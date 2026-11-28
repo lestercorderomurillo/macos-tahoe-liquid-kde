@@ -372,7 +372,11 @@ def _make_installer_bridge():
 
         def run(self) -> None:
             try:
-                self.done.emit(update_status())
+                if self.parent().settings_updates:
+                    from release_updates import installed_status
+                    self.done.emit(installed_status())
+                else:
+                    self.done.emit(update_status())
             except Exception:
                 # Never let a worker-thread exception escape into Qt.
                 self.done.emit({
@@ -381,7 +385,19 @@ def _make_installer_bridge():
                 })
 
     class _UpdateInstallThread(QThread):
+        result = pyqtSignal(str)
+
         def run(self) -> None:
+            if self.parent().settings_updates:
+                from release_updates import update_env, update_launcher
+                try:
+                    proc = subprocess.run([sys.executable, str(update_launcher()), "--update"],
+                                          env=update_env(), capture_output=True, text=True, timeout=180)
+                    message = (proc.stdout + proc.stderr).strip()
+                    self.result.emit("" if proc.returncode == 0 else message or "Update failed.")
+                except (OSError, subprocess.SubprocessError) as exc:
+                    self.result.emit(str(exc))
+                return
             from cli import auto_update_and_reexec
             auto_update_and_reexec([], prog="installer")
 
@@ -394,6 +410,7 @@ def _make_installer_bridge():
         logAppended = pyqtSignal(str)
         updateChecked = pyqtSignal("QVariantMap")
         updateReturned = pyqtSignal()
+        settingsUpdateFinished = pyqtSignal(str)
         languageChanged = pyqtSignal()
 
         def __init__(self, parent=None):
@@ -414,6 +431,7 @@ def _make_installer_bridge():
             self._cancel_file: str | None = None
             self._update_thread: _UpdateCheckThread | None = None
             self._update_install_thread = None
+            self.settings_updates = False
             self._language = get_language()
             self._choices = None
             self.summary = ProgressModel()
@@ -681,7 +699,9 @@ def _make_installer_bridge():
             if self._running or (self._update_install_thread and self._update_install_thread.isRunning()):
                 return
             self._update_install_thread = _UpdateInstallThread(self)
-            self._update_install_thread.finished.connect(self.updateReturned)
+            self._update_install_thread.result.connect(self.settingsUpdateFinished)
+            if not self.settings_updates:
+                self._update_install_thread.finished.connect(self.updateReturned)
             self._update_install_thread.start()
 
         def waitForUpdateWorkers(self):
@@ -860,6 +880,7 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance
     app.setDesktopFileName(DESKTOP_ENTRY.removesuffix(".desktop"))
     app.setQuitOnLastWindowClosed(False)
     bridge = _make_installer_bridge()
+    bridge.settings_updates = mode == "settings"
     window = InstallerWindow(bridge, uninstall=uninstall, mode=mode, section=section, widget=widget)
     bridge.setParent(window)
     app._installer_bridge = bridge
@@ -867,6 +888,15 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance
     window.show()
     if mode == "install":
         bridge.checkForUpdates()
+    elif section == "general":
+        window.check_settings_updates()
+    review_version = os.environ.pop("MAC_TAHOE_REVIEW_UPDATE", None)
+    if mode == "settings" and review_version:
+        if read_version() == review_version:
+            window.open_settings_operation("summary", reinstall=True, update_version=review_version)
+        else:
+            window.update_message = "The selected release could not be loaded."
+            window.render()
     app.aboutToQuit.connect(bridge.waitForUpdateWorkers)
 
     # Qt's C++ event loop blocks Python signal delivery; the idle timer
@@ -944,6 +974,7 @@ def main(argv: list[str]) -> int:
         prog=Path(sys.argv[0]).name or "installer",
         description=__doc__,
     )
+    parser.add_argument("--update", action="store_true", help="Update this checkout to a newer LTS release and exit.")
     parser.add_argument(
         "--check-update",
         action="store_true",
@@ -968,6 +999,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--progress-file", help=argparse.SUPPRESS)
     parser.add_argument("--cancel-file", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.update and argv != ["--update"]:
+        parser.error("--update must be used on its own")
     if args.widget is not None and (args.mode != "settings" or args.section not in {"dock_bar", "weather_panel", "desktop_widget"}
                                     or args.widget <= 0):
         parser.error("--widget requires a positive ID in widget settings")
@@ -977,6 +1010,13 @@ def main(argv: list[str]) -> int:
     rc = drop_root_to_invoking_user()
     if rc != 0:
         return rc
+
+    if args.update:
+        if os.environ.get("GOLDEN_GATE_TAHOE_SOURCE") or os.environ.get("MAC_TAHOE_NO_UPDATE_CHECK", "").lower() == "true":
+            print("Updates are disabled for this invocation.", file=sys.stderr)
+            return 1
+        from cli import _update_published_checkout
+        return _update_published_checkout([], "installer", update_only=True)
 
     if args.supervise:
         if not args.progress_file or not args.cancel_file:

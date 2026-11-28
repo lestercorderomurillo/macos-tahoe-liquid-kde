@@ -367,7 +367,7 @@ def parse_args(argv: list[str]) -> ParsedArgs:
 # ── version checker ─────────────────────────────────────────────────────
 GITHUB_RELEASES_URL = (
     "https://api.github.com/repos/"
-    "lestercorderomurillo/macos-tahoe-liquid-kde/releases/latest"
+    "lestercorderomurillo/macos-tahoe-liquid-kde/releases"
 )
 
 
@@ -382,23 +382,40 @@ def parse_semver(version: str) -> tuple[int, int, int, int, int]:
 
 
 def fetch_latest_release(timeout: float = 2.5) -> str | None:
-    """Latest release tag (bare version string) from GitHub, or ``None``
-    if anything goes wrong — offline, rate-limited, JSON shape changed."""
-    if os.environ.get("MAC_TAHOE_NO_UPDATE_CHECK", "").lower() == "true":
+    """Highest published stable LTS version, empty if none, or None if offline."""
+    if (os.environ.get("MAC_TAHOE_NO_UPDATE_CHECK", "").lower() == "true"
+            or os.environ.get("GOLDEN_GATE_TAHOE_SOURCE")):
         return None
-    try:
-        import urllib.request
+    import urllib.request
+    from release_updates import channel
+    rolling = channel() == "rolling"
+    best = ""
+    page = 1
+    while True:
         req = urllib.request.Request(
-            GITHUB_RELEASES_URL,
+            f"{GITHUB_RELEASES_URL}?per_page=100&page={page}",
             headers={"Accept": "application/vnd.github+json",
                      "User-Agent": "mac-tahoe-liquid-kde-installer"},
         )
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            data = json.loads(r.read().decode("utf-8"))
-    except Exception:
-        return None
-    tag = data.get("tag_name")
-    return tag.lstrip("vV") if isinstance(tag, str) else None
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                releases = json.load(response)
+        except (OSError, ValueError):
+            return None
+        if not isinstance(releases, list):
+            return None
+        for release in releases:
+            if not isinstance(release, dict):
+                return None
+            tag = release.get("tag_name")
+            if (isinstance(tag, str) and re.fullmatch(r"v\d+\.\d+\.\d+", tag)
+                    and release.get("draft") is False and release.get("prerelease") is False
+                    and (rolling or release.get("name") == f"{tag} (LTS)")
+                    and parse_semver(tag) > parse_semver(best)):
+                best = tag[1:]
+        if len(releases) < 100:
+            return best
+        page += 1
 
 
 _CLEAR_LINE = "\r\033[2K"
@@ -430,7 +447,7 @@ def check_for_updates(verbose: bool = False, inline: bool = False) -> bool:
         print(tr('  \x1b[1;33mUpdate available: {current} → {latest}\x1b[0m', current=current, latest=latest))
         print(tr('  \x1b[2mUpdates fix style breakage when KDE / Plasma / Kvantum upstream changes\x1b[0m'))
         print(tr('  \x1b[2mbreak our overrides, plus crash fixes for custom plasmoids.\x1b[0m'))
-        print(tr('  \x1b[2mRun: git pull && ./install\x1b[0m'))
+        print(tr('  \x1b[2mRun: ./installer --update && ./installer\x1b[0m'))
         if inline:
             time.sleep(_VERSION_CHECK_READ_PAUSE)
         return True
@@ -495,21 +512,28 @@ def auto_update_and_reexec(argv: list[str], prog: str = "install") -> None:
                 warn(f'Git maintenance could not finish: {exc}')
 
 
-def _update_published_checkout(argv: list[str], prog: str) -> None:
+def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool = False) -> int:
     current = read_version().strip()
     if not re.fullmatch(r"\d+\.\d+(?:\.\d+|rc[1-9]\d*)", current):
-        return
+        return 1
     latest = fetch_latest_release()
     from repository_cache import hint
     hint('lestercorderomurillo/macos-tahoe-liquid-kde', latest)
-    if (not latest or not re.fullmatch(r"\d+\.\d+(?:\.\d+|rc[1-9]\d*)", latest)
-            or parse_semver(latest) <= parse_semver(current)):
-        return
+    if latest is None:
+        if update_only:
+            print("Could not check for updates.", file=sys.stderr)
+        return 1
+    if not latest or parse_semver(latest) <= parse_semver(current):
+        if update_only:
+            print(f"v{current}: no newer release on this channel.")
+        return 0
+    if not re.fullmatch(r"\d+\.\d+(?:\.\d+|rc[1-9]\d*)", latest):
+        return 1
 
     if not _repo_is_clean_git_checkout():
         note(tr('Update available: {current} → {latest}', current=current, latest=latest))
         note(tr('Keeping local source: changes present or not a clean git checkout'))
-        return
+        return 1
 
     def git_ok(*args):
         result = _git(*args, capture=True)
@@ -524,16 +548,20 @@ def _update_published_checkout(argv: list[str], prog: str) -> None:
     version = git_ok("show", commit + ":VERSION") if re.fullmatch(r"[0-9a-f]{40}", commit) else None
     if version is None or version.stdout.strip() != latest:
         warn(tr('Could not verify the published update — keeping the current checkout'))
-        return
+        return 1
     if git_ok("merge-base", "--is-ancestor", "HEAD", commit) is None:
         note(tr('Update available: {current} → {latest}', current=current, latest=latest))
         note(tr('Keeping local commits: the release is not a fast-forward'))
-        return
+        return 1
     if (not _repo_is_clean_git_checkout()
             or git_ok("merge", "--ff-only", "--no-overwrite-ignore", commit) is None):
         warn(tr('Could not apply the published update — keeping the current checkout'))
         print("  https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v" + latest)
-        return
+        return 1
+
+    if update_only:
+        print(f"Updated to v{latest}.")
+        return 0
 
     ok(tr('Updated to {value1} — restarting installer', value1=read_version()))
 
@@ -546,6 +574,7 @@ def _update_published_checkout(argv: list[str], prog: str) -> None:
     except OSError as exc:
         warn(tr('could not restart installer ({exc}) — installing current version', exc=exc))
         os.environ.pop("MAC_TAHOE_UPDATED", None)
+    return 0
 
 
 def apply_overrides(feat: dict[str, object], parsed: ParsedArgs) -> dict[str, object]:
@@ -1160,6 +1189,8 @@ def _run_install_body(feat: dict[str, object]) -> int:
     with installation_build_cleanup() as cleanup, preserve_button_layout(button_position() == "keep"):
         result = _run_install_steps(feat)
         if result == 0:
+            from settings_launcher import record_installed_version
+            record_installed_version(REPO_ROOT, read_version())
             reclaimed = cleanup()
             if reclaimed:
                 note(tr("Removed {size} MiB of temporary compiler objects.",

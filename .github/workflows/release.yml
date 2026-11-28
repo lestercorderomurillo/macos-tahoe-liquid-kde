@@ -28,8 +28,11 @@ jobs:
         run: |
           tag="v$(cat VERSION)"
           printf 'Focused local checks and reviewed component captures passed. Full remote CI runs independently; inspect its current result before treating this release as fully qualified.\n\nhttps://github.com/%s/actions/workflows/test.yml\n' "$GITHUB_REPOSITORY" > /tmp/release-notes.txt
+          title="$tag"
           release_flags=()
           if [[ "$tag" =~ rc\.?[0-9]+$ ]]; then
             release_flags=(--prerelease --latest=false)
+          elif grep -Fxq "${tag%.*}" .github/lts-series; then
+            title="$tag (LTS)"
           fi
-          gh release create "$tag" --verify-tag --title "$tag" --notes-file /tmp/release-notes.txt "${release_flags[@]}"
+          gh release create "$tag" --verify-tag --title "$title" --notes-file /tmp/release-notes.txt "${release_flags[@]}"

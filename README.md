@@ -330,7 +330,7 @@ cd macos-tahoe-liquid-kde
 ./installer
 ```
 
-Choose **Express** to install. Open `./installer` again to update or uninstall.
+Choose **Express** to install. Open **Settings → General** to check for updates or switch from LTS to rolling releases.
 
 To free disk space while keeping your Git checkout and local work:
 

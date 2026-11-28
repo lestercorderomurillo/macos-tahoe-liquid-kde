@@ -772,3 +772,12 @@ through `dev` first. Markdown and documentation-image-only changes do not start
 the runtime matrix. Use command results as delivery evidence instead of repeated
 publication or branch lookups. Golden Gate validates the immutable Tahoe tag and
 archive once, without waiting for or querying the GitHub release page.
+
+## LTS releases
+
+List each long-term support series on its own line in `.github/lts-series`
+(for example, `v0.86`). The release workflow marks stable patch releases in
+that series with the title `vX.Y.Z (LTS)`. To designate an existing stable
+release individually, use that same title on its GitHub release in each edition.
+Run `./installer --update` to update the checkout, then open `./installer` to
+apply it. The default LTS channel selects the highest marked stable version. The rolling channel follows every published stable release.

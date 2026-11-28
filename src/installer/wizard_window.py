@@ -1466,6 +1466,7 @@ class InstallerWindow(OpaqueSurface):
         self.settings_baseline = None
         self.reconfiguring = False
         self.reinstall_requested = False
+        self.review_version = ""
         self.reopen_settings_section = None
         self.appearance_process = None
         self.appearance_error = ""
@@ -1476,6 +1477,8 @@ class InstallerWindow(OpaqueSurface):
         self.close_pending = False
         self.update_available = ""
         self.updating = False
+        self.checking_updates = False
+        self.update_message = ""
         self.groups = []
         self.setObjectName("installerWindow")
         self.setWindowTitle(self.t("Install") + " " + self.edition)
@@ -1703,6 +1706,7 @@ class InstallerWindow(OpaqueSurface):
         bridge.logAppended.connect(self.append_log)
         bridge.updateChecked.connect(self.update_checked)
         bridge.updateReturned.connect(self.update_returned)
+        bridge.settingsUpdateFinished.connect(self.settings_update_finished)
         self.configure_window_mode()
         self.render()
         if self.settings_mode:
@@ -1775,7 +1779,7 @@ class InstallerWindow(OpaqueSurface):
             terms = (title, *(PANEL_LABELS[panel] for panel in panels))
             terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
             if page == "general":
-                terms += ("Language", "Restoration", "Reinstall", "Uninstall")
+                terms += ("Language", "Restoration", "Reinstall", "Uninstall", "Software Update", "Release channel", "LTS", "Rolling")
             elif page == "theme":
                 terms += ("Light", "Dark", "Auto", "Icon appearance", "Icon color palette", "Tinted")
             elif page == "preferences":
@@ -1978,11 +1982,12 @@ class InstallerWindow(OpaqueSurface):
             self.widget_settings_target = target
         return target
 
-    def open_settings_operation(self, page, *, reinstall=False):
+    def open_settings_operation(self, page, *, reinstall=False, update_version=""):
         if not self.settings_mode or self.bridge.running or self.appearance_process is not None or self.updating:
             return
         self.reconfiguring = True
         self.reinstall_requested = reinstall
+        self.review_version = update_version
         self.settings_mode = False
         self.page = page
         self.configure_window_mode()
@@ -2102,8 +2107,31 @@ class InstallerWindow(OpaqueSurface):
 
     def update_checked(self, status):
         self.update_available = status.get("latest", "") if status.get("available") else ""
-        if self.page == "welcome":
+        self.checking_updates = False
+        self.update_message = ("Could not check for updates." if not status.get("reachable")
+                               else "Up to date" if not self.update_available else "")
+        if self.page in ("welcome", "general"):
             self.render()
+
+    def check_settings_updates(self):
+        self.checking_updates = True
+        self.update_available = ""
+        self.render()
+        self.bridge.checkForUpdates()
+
+    def settings_update_finished(self, error):
+        if not error:
+            from release_updates import update_env, update_launcher
+            import sys
+            env = update_env()
+            env["MAC_TAHOE_REVIEW_UPDATE"] = self.update_available
+            try:
+                os.execve(sys.executable, [sys.executable, str(update_launcher()), "--mode=settings", "--section=general"], env)
+            except OSError as exc:
+                error = str(exc)
+        self.updating = False
+        self.update_message = error
+        self.render()
 
     def update_returned(self):
         self.updating = False
@@ -2111,6 +2139,7 @@ class InstallerWindow(OpaqueSurface):
 
     def update_installer(self):
         self.updating = True
+        self.render()
         self.render()
         self.bridge.updateInstaller()
 
@@ -2519,7 +2548,8 @@ class InstallerWindow(OpaqueSurface):
             self.body.setContentsMargins(28, 16 if compact else 20, 28, 16 if compact else 22)
         titles = {} if self.settings_mode else (dict(STEPS) | {key: value[0] for key, value in INSTALL_SECTIONS.items()})
         if self.reinstall_requested and self.page == "summary":
-            titles["summary"] = "Review your reinstallation"
+            titles["summary"] = (self.t("Software Update") + " · v" + self.review_version
+                                 if self.review_version else "Review your reinstallation")
         if self.page in titles and titles[self.page]:
             self.body.addWidget(self.label(titles[self.page], heading=True))
             self.body.addSpacing(4 if compact else 10)
@@ -2573,6 +2603,7 @@ class InstallerWindow(OpaqueSurface):
                                  else "Uninstall" if self.page == "welcome" else "Back"))
         self.next.setText(self.t(
             "Save" if self.editing else
+            "Update now" if self.review_version and self.page == "summary" else
             "Reinstall" if self.reinstall_requested and self.page == "summary" else
             "Install" if self.page in ("welcome", "summary") else
             "Uninstall" if self.page == "uninstall" else
@@ -3194,6 +3225,50 @@ class InstallerWindow(OpaqueSurface):
         row.addStretch()
         row.addWidget(selector)
         self.body.addWidget(panel)
+
+        from release_updates import channel, set_channel
+        updates = QFrame()
+        updates.setObjectName("settingsPanel")
+        grid = QGridLayout(updates)
+        grid.setContentsMargins(12, 9, 12, 9)
+        grid.setColumnStretch(0, 1)
+        for index, title in enumerate(("Release channel", "Software Update")):
+            label = self.label(title)
+            label.setFont(label_font)
+            grid.addWidget(label, index, 0)
+        channels = GlassComboBox()
+        channels.setFont(control_font)
+        channels.setAccessibleName(self.t("Release channel"))
+        channels.addItem(self.t("Long-term support (LTS)"), "lts")
+        channels.addItem(self.t("Rolling release"), "rolling")
+        channels.setCurrentIndex(channels.findData(channel()))
+        def select_channel():
+            try:
+                set_channel(channels.currentData())
+            except (OSError, ValueError) as exc:
+                self.update_message = str(exc)
+                self.render()
+                return
+            self.check_settings_updates()
+        channels.currentIndexChanged.connect(select_channel)
+        channels.setEnabled(not self.checking_updates and not self.updating)
+        grid.addWidget(channels, 0, 1, Qt.AlignmentFlag.AlignRight)
+        action = GlassButton(self.t("Update now" if self.update_available else "Check for updates"))
+        action.setFont(control_font)
+        action.setEnabled(not self.checking_updates and not self.updating)
+        action.clicked.connect(self.update_installer if self.update_available else self.check_settings_updates)
+        grid.addWidget(action, 1, 1, Qt.AlignmentFlag.AlignRight)
+        status = (self.t("Updating…") if self.updating else self.t("Checking…") if self.checking_updates
+                  else self.t("Update available:") + " " + self.update_available if self.update_available
+                  else self.t(self.update_message) if self.update_message else "")
+        if self.update_message and self.update_available and not self.updating:
+            status += "\n" + self.t(self.update_message)
+        if status:
+            message = self.label(status)
+            message.setFont(control_font)
+            message.setWordWrap(True)
+            grid.addWidget(message, 2, 0, 1, 2)
+        self.body.addWidget(updates)
 
         restoration = QFrame()
         restoration.setObjectName("settingsPanel")
@@ -4249,6 +4324,7 @@ class InstallerWindow(OpaqueSurface):
         if self.reconfiguring and self.page in ("summary", "uninstall", "error"):
             self.reconfiguring = False
             self.reinstall_requested = False
+            self.review_version = ""
             self.settings_mode = True
             self.page, _ = self.settings_history[self.settings_index]
             self.configure_window_mode()
