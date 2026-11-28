@@ -1,22 +1,18 @@
 {
-  "version": "0.85.52",
+  "version": "0.85.53",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Preserve the current light, dark, or automatic appearance on reinstall.",
+  "scope": "Repair the inherited KWin window switcher after reinstall and defer switcher selection to KDE.",
   "checks": [
     {
-      "command": "Run tests/test_cli.py, tests/test_installer_wizard.py, tests/test_appearance_sync.py and tests/test_apply_safety.py, including the legacy preference fallback. 175 cases passed in the disposable guest.",
+      "command": "Press Alt+Tab in a prepared KDE neon Wayland guest with the previous inherited LayoutName. Observe KWin's missing org.kde.breeze.desktop switcher warning. Stage the candidate with Golden Gate --prepare and run installer_backend.py install --only --global-theme --apply-theme. Verify both installed theme defaults omit the invalid selection, the inherited key is gone, the installer succeeds and Alt+Tab no longer logs the warning.",
       "result": "passed"
     },
     {
-      "command": "Set Dark at 10 a.m., submit the graphical Express Install choices through the full Golden Gate installer and restart Plasma. Inspect the dark Qt palette and the rendered Apple menu. Switch to Light and reinstall using the earlier Express payload. Verify the Apple menu follows the new Light preference.",
-      "result": "passed"
-    },
-    {
-      "command": "Select Auto in the graphical wizard after a manual Dark selection. Run the installer, then verify Automatic scheduling and the expected daytime light palette. Run focused CLI reinstalls with explicit Dark, implicit Dark, and native KDE automatic scheduling.",
+      "command": "Restore the obsolete inherited key and choose compact in the user's kwinrc. Repeat the focused reinstall and Alt+Tab. Confirm the installer removes the stale default, preserves compact and produces no switcher warning.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Shared Tahoe installer code, both wizard editions in focused tests. Full desktop reinstalls were exercised on Golden Gate in a disposable KDE neon Wayland guest. The release changes installer preference selection and keeps the previously reviewed menu design.",
+  "coverage_limits": "Shared global theme packages and installer recipe. Native reinstall and Alt+Tab exercised in Golden Gate on KDE neon Wayland with KWin 6.8.1.",
   "captures": [],
-  "source_sha256": "2bc3a9f59bf5163b6b4b202340d66451b75c7b07b53dedcf72d45dbcb88f1ba6"
+  "source_sha256": "cd02b0eb0056c310220f4bfcdef07b05fd357c6051b3ede65f50e773c02bc776"
 }

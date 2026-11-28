@@ -18,11 +18,5 @@ ButtonsOnRight=
 library=org.kde.kwin.aurorae
 theme=__aurorae__svg__MacTahoeLiquidKde-Dark
 
-[kwinrc][DesktopSwitcher]
-LayoutName=org.kde.breeze.desktop
-
-[kwinrc][WindowSwitcher]
-LayoutName=org.kde.breeze.desktop
-
 [plasmarc][Theme]
 name=MacTahoeLiquidKde-Dark

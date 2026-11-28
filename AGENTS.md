@@ -41,6 +41,7 @@ that prevents recurrence. Extend an existing entry when the mistake repeats.
 
 | Mistake | What went wrong | Check before closing |
 | --- | --- | --- |
+| Shipping a global theme ID as a window switcher | Both look-and-feel packages selected the Breeze global theme ID for Alt+Tab. Plasma persisted it in kdedefaults and KWin warned when loading it. | Reinstall over the previous generated default, press Alt+Tab and inspect the KWin journal. Repeat with a user-selected switcher and verify the override survives. |
 | Overstating the Adaptive Contrast sampling limit | The backdrop grid interval was described as a limit on all sampling. The per-glyph sampler uses a separate timer. | Identify each GPU readback path and report the measured cadence for the path changed. |
 | Maximizing the completion window | Bringing the ready page forward was mistakenly implemented as maximizing the wizard. | Minimize the wizard during installation and verify completion restores its original window size. |
 | Treating a local installer as a published fix | After v0.84.32 restored the older installer, the agent provided a local fullscreen launcher and repeatedly explained the rollback. It treated the working candidate as the endpoint even though the user wanted the ordinary published installer. | Follow the release request through both publication workflows once the applicable approval is in hand. Verify each published tag contains or pins the fix and synchronize the ordinary checkouts. Give the user both release links. |

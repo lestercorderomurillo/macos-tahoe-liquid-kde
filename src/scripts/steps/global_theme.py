@@ -1,13 +1,26 @@
 import json
+import os
+from pathlib import Path
+
+from utils import kw_read, kw_write
 
 from steps._helpers import (
-    DATA_HOME, fail, install_tree, offline, ok, remove_tree,
+    DATA_HOME, HOME, fail, install_tree, offline, ok, remove_tree,
 )
 
 DEST_DIR = DATA_HOME / "plasma/look-and-feel"
 
 
 def install() -> None:
+    # Plasma copied the old package's WindowSwitcher default into this
+    # generated file. Replacing the package alone leaves KWin reading it.
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+    defaults = config / "kdedefaults/kwinrc"
+    if defaults.is_file() and kw_read(str(defaults), "TabBox", "LayoutName") == "org.kde.breeze.desktop":
+        if not kw_write("--file", str(defaults), "--group", "TabBox",
+                        "--key", "LayoutName", "--delete"):
+            raise OSError(f"Could not remove the obsolete window switcher setting from {defaults}")
+
     src = offline("look-and-feel")
     DEST_DIR.mkdir(parents=True, exist_ok=True)
     for mode in ("Dark", "Light"):
