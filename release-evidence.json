@@ -1,18 +1,22 @@
 {
-  "version": "0.85.53",
+  "version": "0.86.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Repair the inherited KWin window switcher after reinstall and defer switcher selection to KDE.",
+  "scope": "Settings updates, release channels and desktop notifications.",
   "checks": [
     {
-      "command": "Press Alt+Tab in a prepared KDE neon Wayland guest with the previous inherited LayoutName. Observe KWin's missing org.kde.breeze.desktop switcher warning. Stage the candidate with Golden Gate --prepare and run installer_backend.py install --only --global-theme --apply-theme. Verify both installed theme defaults omit the invalid selection, the inherited key is gone, the installer succeeds and Alt+Tab no longer logs the warning.",
+      "command": "Run focused update selection and checkout tests with stable LTS, rolling, unpublished, dirty, divergent and offline cases.",
       "result": "passed"
     },
     {
-      "command": "Restore the obsolete inherited key and choose compact in the user's kwinrc. Repeat the focused reinstall and Alt+Tab. Confirm the installer removes the stale default, preserves compact and produces no switcher warning.",
+      "command": "Open Settings → General in both editions using the candidate and a controlled release feed in a disposable KDE neon Wayland session. Verify 0.86.0 on LTS and 0.87.0 on rolling. With a tagged local Tahoe remote, click Update now, verify the checkout advances and inspect the review.",
+      "result": "passed"
+    },
+    {
+      "command": "Install the Settings launcher and notification entry in the guest. Check each channel twice, verify notification delivery and suppression of repeats, then uninstall and verify cleanup.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Shared global theme packages and installer recipe. Native reinstall and Alt+Tab exercised in Golden Gate on KDE neon Wayland with KWin 6.8.1.",
+  "coverage_limits": "Guest update test used a controlled release feed and local tagged history. Visual approval covers General, notification and update review. Full distribution CI is tracked separately.",
   "captures": [],
-  "source_sha256": "cd02b0eb0056c310220f4bfcdef07b05fd357c6051b3ede65f50e773c02bc776"
+  "source_sha256": "47c32cf8c71ec93bbb42d1d42d41cc2e70af776d06d17a7e0c6fe1203951a3ec"
 }

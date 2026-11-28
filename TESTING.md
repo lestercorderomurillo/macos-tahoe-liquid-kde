@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.85.53**. Reinstall repairs the inherited KWin task switcher setting and preserves a custom Alt+Tab layout. [Validation and coverage](release-evidence.json).
+**v0.86.0 LTS**. Settings update selection, the update review and Plasma notifications were checked in a disposable KDE neon session. [Validation and coverage](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
