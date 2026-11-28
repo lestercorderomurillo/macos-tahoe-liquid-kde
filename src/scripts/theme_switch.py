@@ -28,7 +28,6 @@ LAF_LIGHT = "org.kde.mac-tahoe-liquid-kde.light"
 LAF_DARK = "org.kde.mac-tahoe-liquid-kde.dark"
 KVANTUM_THEME_LIGHT = "mac-tahoe-liquid-kde"
 KVANTUM_THEME_DARK = "mac-tahoe-liquid-kdeDark"
-KVANTUM_STYLE = "MacTahoe"
 _PROC_ROOT = Path("/proc")
 LEGACY_REDUCED_SUFFIX = "-ReducedTransparency"
 DEFAULT_WALLPAPER = "MacTahoe"
@@ -1185,6 +1184,12 @@ def flush_icon_caches() -> None:
         shutil.rmtree(home / sub, ignore_errors=True)
 
 
+def _widget_style(mode: str) -> str:
+    # KDE rereads the final style name when processing queued notifications.
+    # A busy application can miss the intermediate Breeze style entirely.
+    return "MacTahoeDark" if mode == "dark" else "MacTahoeLight"
+
+
 def _kvantum_theme(mode: str) -> str:
     return KVANTUM_THEME_DARK if mode == "dark" else KVANTUM_THEME_LIGHT
 
@@ -1432,11 +1437,6 @@ def _gtk4_css_is_replaceable(path: Path, themes_root: Path) -> bool:
 
 
 def _apply_local_extras(mode: str) -> None:
-    # MacTahoe wraps Kvantum for continuous menu corners; the profile
-    # itself must match the mode. Both SVGs contain literal surface colors;
-    # respect_DE=true cannot recolor those assets.
-    _set_kvantum_theme(mode)
-
     home = Path.home()
     gtk_dest = home / ".themes"
     gtk_theme = "MacTahoeLiquidKde-Dark" if mode == "dark" else "MacTahoeLiquidKde-Light"
@@ -1531,11 +1531,9 @@ def write_kde_theme_config(
     if mode == "dark":
         laf, icon, cursor = LAF_DARK, "MacTahoeLiquidKde-Icons-dark", "MacTahoeLiquidKde-Dark"
         scheme, plasma = "MacTahoeLiquidKdeDark", "MacTahoeLiquidKde-Dark"
-        widget = KVANTUM_STYLE
     else:
         laf, icon, cursor = LAF_LIGHT, "MacTahoeLiquidKde-Icons", "MacTahoeLiquidKde"
         scheme, plasma = "MacTahoeLiquidKdeLight", "MacTahoeLiquidKde-Light"
-        widget = KVANTUM_STYLE
 
     aurorae = "__aurorae__svg__" + decoration_theme(mode)
 
@@ -1580,7 +1578,7 @@ def write_kde_theme_config(
           if _APPEARANCE_GUARD is None else ()),
         ("kdeglobals", "Icons", "Theme", icon),
         *(() if scheme_name_written else (("kdeglobals", "General", "ColorScheme", scheme),)),
-        ("kdeglobals", "KDE", "widgetStyle", widget),
+        ("kdeglobals", "KDE", "widgetStyle", _widget_style(mode)),
         ("kdeglobals", "MacTahoeLiquidKde", "SystemMenuPreset",
          "golden-gate" if default_wallpaper() == "MacGoldenGate" else "tahoe"),
         ("kcminputrc", "Mouse", "cursorTheme", cursor),
@@ -1944,7 +1942,7 @@ def _apply_unlocked(mode: str, context: str = "user") -> bool:
     Live LAF is skipped during install — Plasma restarts anyway and
     running both races plasmashell's QML teardown."""
     cursor = "MacTahoeLiquidKde-Dark" if mode == "dark" else "MacTahoeLiquidKde"
-    widget = KVANTUM_STYLE
+    widget = _widget_style(mode)
     laf = LAF_DARK if mode == "dark" else LAF_LIGHT
 
     # Record which third-party KWin effects the user has enabled before we
@@ -1972,6 +1970,12 @@ def _apply_unlocked(mode: str, context: str = "user") -> bool:
             print(tr('theme apply: live look-and-feel apply skipped'),
                   file=sys.stderr)
 
+    # A running application may instantiate the style as soon as KDE
+    # publishes its name. Its Kvantum base reads the profile at construction.
+    try:
+        _set_kvantum_theme(mode)
+    except (OSError, subprocess.SubprocessError):
+        return False
     config_ok = write_kde_theme_config(
         mode, force_color_reload=context != "install" and _APPEARANCE_GUARD is None,
     )

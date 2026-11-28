@@ -38,7 +38,7 @@ int main(int argc, char **argv) {
     QTimer timer;
     QObject::connect(&timer, &QTimer::timeout, [&] {
         const QJsonObject result {
-            {"style", app.style()->objectName()},
+            {"pid", app.applicationPid()}, {"style", app.style()->objectName()},
             {"background", app.palette().color(QPalette::Window).lightness()},
             {"foreground", app.palette().color(QPalette::WindowText).lightness()},
             {"system", pixel(system, output + "/system.png")},

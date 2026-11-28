@@ -30,7 +30,7 @@ def test_contour_and_content_inset(menu_plugin, tmp_path, repo, mode, scale):
     (config / "kvantum.kvconfig").write_text(f"[General]\ntheme={profile}\n")
     env = dict(os.environ, QT_PLUGIN_PATH=str(menu_plugin), QT_QPA_PLATFORM="offscreen",
                QT_QPA_PLATFORMTHEME="generic", QT_SCALE_FACTOR=scale,
-               XDG_CONFIG_HOME=str(tmp_path), QT_STYLE_OVERRIDE="MacTahoe")
+               XDG_CONFIG_HOME=str(tmp_path), QT_STYLE_OVERRIDE="MacTahoe" + (mode or "Light"))
     result = subprocess.run([sys.executable, __file__, "--probe"], env=env, capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)
@@ -50,7 +50,7 @@ def probe():
     from PyQt6.QtGui import QImage, QPainter, QPalette
     from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleFactory, QStyleOption
     app = QApplication([])
-    style = app.setStyle("MacTahoe")
+    style = app.setStyle(os.environ["QT_STYLE_OVERRIDE"])
     assert style is not None
     menu = QMenu(); menu.addAction("About Finder"); menu.ensurePolished()
     option = QStyleOption(); option.initFrom(menu); option.rect = QRect(0, 0, 240, 140)

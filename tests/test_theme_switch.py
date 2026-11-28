@@ -170,6 +170,8 @@ def test_system_menu_preset_follows_edition_through_mode_changes(monkeypatch, ed
 
 def _stub_apply_dependencies(monkeypatch, calls):
     import theme_switch
+    monkeypatch.setattr(theme_switch, "_set_kvantum_theme",
+                        lambda mode: calls.append(("kvantum", mode)))
     monkeypatch.setattr(theme_switch, "_current_wallpapers", lambda: [])
     monkeypatch.setattr(theme_switch, "_capture_wallpapers_with_retry",
                         theme_switch._current_wallpapers)
@@ -214,10 +216,10 @@ def test_apply_runs_full_pipeline_in_order(monkeypatch):
         if c[0] == "qdbus" and c[1][0] == "org.kde.KWin"
     )
 
-    assert (laf_idx < write_idx < extras_idx < wallpaper_idx < cursor_idx
+    assert (laf_idx < calls.index(("kvantum", "dark")) < write_idx < extras_idx < wallpaper_idx < cursor_idx
             < cycle_idx < reconfigure_idx)
     assert ("laf", theme_switch.LAF_DARK) in calls
-    assert ("cycle", "MacTahoe") in calls
+    assert ("cycle", "MacTahoeDark") in calls
 
 
 def test_apply_serializes_overlapping_theme_transitions(monkeypatch, tmp_path):
@@ -426,6 +428,7 @@ def test_apply_finishes_cycle_and_reconfigure_when_extras_raise(monkeypatch):
         calls.append(("extras-attempted",))
         raise OSError(17, "File exists", "/home/x/.config/gtk-4.0/assets")
 
+    monkeypatch.setattr(theme_switch, "_set_kvantum_theme", lambda mode: None)
     monkeypatch.setattr(theme_switch, "_apply_local_extras", boom)
     monkeypatch.setattr(theme_switch, "cycle_widget_style_live",
                         lambda target: calls.append(("cycle", target)) or True)
@@ -434,7 +437,7 @@ def test_apply_finishes_cycle_and_reconfigure_when_extras_raise(monkeypatch):
 
     assert theme_switch.apply("light") is False
     assert ("extras-attempted",) in calls
-    assert ("cycle", "MacTahoe") in calls
+    assert ("cycle", "MacTahoeLight") in calls
     assert any(c[0] == "qdbus" and c[1][0] == "org.kde.KWin" for c in calls)
 
 
@@ -535,13 +538,11 @@ def test_local_extras_preserves_user_owned_gtk4_css(monkeypatch, tmp_path):
     ("light", "mac-tahoe-liquid-kde"),
     ("dark", "mac-tahoe-liquid-kdeDark"),
 ])
-def test_local_extras_selects_matching_kvantum_profile(
+def test_selects_matching_kvantum_profile(
         monkeypatch, tmp_path, mode, expected):
     import theme_switch
 
     home = tmp_path / "home"
-    gtk_theme = f"MacTahoeLiquidKde-{mode.capitalize()}"
-    (home / ".themes" / gtk_theme).mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
     monkeypatch.setattr(
@@ -554,15 +555,13 @@ def test_local_extras_selects_matching_kvantum_profile(
         lambda cmd, **kwargs:
         calls.append(cmd) or subprocess.CompletedProcess(cmd, 0),
     )
-    monkeypatch.setattr(theme_switch, "_qdbus", lambda *args: True)
-    monkeypatch.setattr(theme_switch, "flush_icon_caches", lambda: None)
 
-    theme_switch._apply_local_extras(mode)
+    theme_switch._set_kvantum_theme(mode)
 
     assert ["kvantummanager", "--set", expected] in calls
 
 
-def test_local_extras_sets_kvantum_profile_without_manager(monkeypatch, tmp_path):
+def test_sets_kvantum_profile_without_manager(monkeypatch, tmp_path):
     """The bundled Neon engine reads kvantum.kvconfig directly, so theme
     switching must not depend on the unavailable manager package."""
     import theme_switch
@@ -579,10 +578,8 @@ def test_local_extras_sets_kvantum_profile_without_manager(monkeypatch, tmp_path
         lambda cmd, **kwargs:
         calls.append(cmd) or subprocess.CompletedProcess(cmd, 0),
     )
-    monkeypatch.setattr(theme_switch, "_qdbus", lambda *args: True)
-    monkeypatch.setattr(theme_switch, "flush_icon_caches", lambda: None)
 
-    theme_switch._apply_local_extras("dark")
+    theme_switch._set_kvantum_theme("dark")
 
     assert config_home.joinpath("Kvantum").is_dir()
     assert [
@@ -903,6 +900,7 @@ def test_session_env_recovers_custom_xdg_paths_for_openrc_cron(
 
 
 _APPLY_SUBCALLS = (
+    "_set_kvantum_theme",
     "write_kde_theme_config", "_apply_wallpaper", "_apply_local_extras",
     "_apply_lookandfeel_live", "apply_cursortheme_live",
     "cycle_widget_style_live", "_qdbus",
@@ -940,7 +938,7 @@ def test_apply_install_context_skips_live_lookandfeel(monkeypatch):
     assert "_apply_lookandfeel_live" not in calls
     assert "apply_cursortheme_live" in calls
     assert "cycle_widget_style_live" not in calls
-    assert broadcasts == [theme_switch.KVANTUM_STYLE]
+    assert broadcasts == ["MacTahoeDark"]
     assert write_kwargs == [{"force_color_reload": False}]
 
     calls.clear()

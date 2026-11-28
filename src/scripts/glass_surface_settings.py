@@ -339,7 +339,7 @@ def reload_qt_surfaces(switcher: Path) -> bool:
     runtime = runpy.run_path(str(switcher))
     with runtime["_theme_transition_lock"]():
         style = runtime["_kread"]("kdeglobals", "KDE", "widgetStyle")
-        if style.lower() != "mactahoe" and not style.lower().startswith("kvantum"):
+        if style.lower() not in ("mactahoe", "mactahoelight", "mactahoedark") and not style.lower().startswith("kvantum"):
             return True
         return runtime["cycle_widget_style_live"](style)
 

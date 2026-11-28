@@ -154,7 +154,9 @@ class MenuStylePlugin final : public QStylePlugin {
     Q_PLUGIN_METADATA(IID "org.qt-project.Qt.QStyleFactoryInterface" FILE "menu_style.json")
 public:
     QStyle *create(const QString &key) override {
-        if (key.compare("MacTahoe", Qt::CaseInsensitive) != 0) return nullptr;
+        if (key.compare("MacTahoe", Qt::CaseInsensitive) != 0
+            && key.compare("MacTahoeLight", Qt::CaseInsensitive) != 0
+            && key.compare("MacTahoeDark", Qt::CaseInsensitive) != 0) return nullptr;
         auto *base = QStyleFactory::create("kvantum");
         return base ? new MenuStyle(base) : nullptr;
     }

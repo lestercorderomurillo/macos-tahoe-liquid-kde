@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Persistent-app appearance qualification inside the disposable Plasma VM."""
-import argparse,json,subprocess,time,os
+import argparse,json,subprocess,time,os,signal
 parser=argparse.ArgumentParser()
 parser.add_argument("--edition", choices=("tahoe","golden-gate"), default="tahoe")
 parser.add_argument("--output", default="appearance-transitions.json")
@@ -63,6 +63,17 @@ try:
   raise AssertionError((label,s,p,gtk,qml,about,browser_dark))
  switch=str(Path.home()/'.local/bin/mac-tahoe-theme-switch')
  run(switch,'light');wait('light','manual-light')
+ # A busy Qt event loop receives both style notifications after the final
+ # setting is already on disk. Keep the same menu widgets across both changes.
+ menu_pid=json.loads(probe.read_text())['pid']
+ for mode in ('dark','light'):
+  os.kill(menu_pid,signal.SIGSTOP)
+  try:
+   run(switch,mode)
+  finally:
+   os.kill(menu_pid,signal.SIGCONT)
+  wait(mode,'busy-qt-'+mode)
+  assert json.loads(probe.read_text())['pid']==menu_pid
  run('plasma-apply-colorscheme','MacTahoeLiquidKdeDark');wait('dark','native-kde-dark')
  run('plasma-apply-colorscheme','MacTahoeLiquidKdeLight');wait('light','native-kde-light')
  run('plasma-apply-lookandfeel','-a','org.kde.mac-tahoe-liquid-kde.dark');wait('dark','native-global-dark')

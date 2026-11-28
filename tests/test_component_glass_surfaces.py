@@ -130,7 +130,7 @@ def test_live_component_apply_reloads_background_without_restart(installed, tmp_
     assert "LIVE_COMPONENT_SURFACE_OK" in result.stdout
 
 
-@pytest.mark.parametrize("style,cycles", [("MacTahoe", True), ("kvantum-dark", True), ("Breeze", False)])
+@pytest.mark.parametrize("style,cycles", [("MacTahoe", True), ("MacTahoeLight", True), ("MacTahoeDark", True), ("kvantum-dark", True), ("Breeze", False)])
 def test_qt_reload_uses_installed_style_under_transition_lock(tmp_path, style, cycles):
     switcher = tmp_path / "installed-switcher"
     marker = tmp_path / "reload.json"
