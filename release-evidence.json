@@ -1,29 +1,28 @@
 {
-  "version": "0.85.50",
+  "version": "0.85.51",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Alt+Space and Meta+Alt+Space open Launchpad search.",
+  "scope": "Refresh the Qt widget style after delayed light/dark notifications.",
   "checks": [
     {
-      "command": "Press Alt+Space in light mode and Meta+Alt+Space in dark mode in both installed editions. Verify KWin shows the floating Launchpad search and Apps windows, type into search, and dismiss the popup.",
+      "command": "Suspend the persistent Qt probe while switching modes, delay Plasma during the intermediate Breeze update, resume both and inspect the same process IDs, menu surfaces and screenshots in the KDE neon VM.",
       "result": "passed"
     },
     {
-      "command": "Seed the previous Meta+Alt+Space-only assignment in the Tahoe guest and verify both physical shortcuts after installation.",
+      "command": "Exercise native KDE and GTK preference changes and an automatic dusk transition with the installed Golden Gate switcher. Inspect the Apple menu after each change.",
+      "result": "passed"
+    },
+    {
+      "command": "Run the focused theme switcher, appearance sync, continuous menu and component glass pytest suites (172 passing cases including a separate rerun of the native glass test).",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Disposable KDE neon Plasma 6.8.1 Wayland guests at 2x scale. The previous shortcut assignment was explicitly seeded in Tahoe.",
+  "coverage_limits": "Disposable KDE neon Wayland VM. Both editions’ Qt menu profiles were exercised. The approved comparison uses Golden Gate material. No host installation.",
   "captures": [
     {
-      "path": "src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png",
-      "sha256": "f218da2dd50d7e758b3f7724e04b705cf3f00394a909816b5a193eeaef9ba7ae",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-launchpad-shortcuts-dark-60e0e4ae150a.png",
-      "sha256": "60e0e4ae150a9c5960610039d5f865f49c5b8edc06d31b71e628c629c49692ed",
+      "path": "src/screenshots/previews/apple-menu-switch-06febe442ab3.png",
+      "sha256": "06febe442ab321099825f97a52b1e06952585545ec90010d30bb90bb82436d8a",
       "reviewed": true
     }
   ],
-  "source_sha256": "b7349ef32790364856486f7d0b23e9ebe4f0ae79ee3896b1f14a32efee5af192"
+  "source_sha256": "9ccb5d63eea8f6fbd3327d8b1ab405ef95ecc43a2fe87a2a1fd644b183248af1"
 }
