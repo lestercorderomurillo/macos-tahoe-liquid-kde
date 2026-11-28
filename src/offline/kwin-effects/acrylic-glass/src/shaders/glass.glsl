@@ -52,7 +52,9 @@ void main(void)
             if (i >= backdropCount) break;
             float r = backdropRadii[i];
             vec2 q = abs(vertex - backdropShapes[i].xy) - backdropShapes[i].zw + r;
-            dUnion = min(dUnion, min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r);
+            // Interior depth is irrelevant below the nonnegative shadow gap.
+            dUnion = min(dUnion, length(max(q, 0.0)) - r);
+            if (dUnion <= backdropGap) break;
         }
         float cover = pow(1.0 - smoothstep(backdropGap, backdropGap + max(backdropFeather, 1.0), dUnion), backdropCurve);
         if (backdropTopFade > 0.0) {

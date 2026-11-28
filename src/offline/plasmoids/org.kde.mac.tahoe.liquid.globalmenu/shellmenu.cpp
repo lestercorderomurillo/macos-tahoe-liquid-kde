@@ -13,7 +13,7 @@
 
 // Obtain ink coverage from the installed style, including mnemonic underlines,
 // combined glyphs, shortcut alignment and the selected row's font.
-static QImage menuInk(const QMenu *menu, QStyleOptionMenuItem option)
+static QImage menuInk(const QMenu *menu, QStyleOptionMenuItem option, QVector<int> &peakRows)
 {
     const qreal scale = menu->devicePixelRatioF();
     const QSize size(qCeil(option.rect.width() * scale), qCeil(option.rect.height() * scale));
@@ -30,11 +30,17 @@ static QImage menuInk(const QMenu *menu, QStyleOptionMenuItem option)
     };
     auto light = paint(Qt::white);
     const auto dark = paint(Qt::black);
+    peakRows.fill(-1, size.width());
+    QVector<uchar> peakCoverage(size.width(), 0);
     for (int y = 0; y < size.height(); ++y) {
         auto *dst = reinterpret_cast<QRgb *>(light.scanLine(y));
         const auto *src = reinterpret_cast<const QRgb *>(dark.constScanLine(y));
         for (int x = 0; x < size.width(); ++x) {
             const int coverage = qBound(0, qGray(dst[x]) - qGray(src[x]), 255);
+            if (coverage > peakCoverage[x]) {
+                peakCoverage[x] = coverage;
+                peakRows[x] = y;
+            }
             dst[x] = qRgba(coverage, coverage, coverage, coverage);
         }
     }
@@ -161,20 +167,13 @@ void ShellMenu::paintEvent(QPaintEvent *event)
             QStyleOptionMenuItem item;
             QMenu::initStyleOption(&item, action);
             item.rect = row;
-            QImage ink = menuInk(this, item);
+            QVector<int> peak;
+            QImage ink = menuInk(this, item, peak);
             const qreal scale = ink.devicePixelRatio();
             const auto role = item.state.testFlag(QStyle::State_Selected) ? QPalette::HighlightedText : QPalette::Text;
             const QColor base = item.palette.color(role);
             // Qt has already shaped the label. Separate its painted clusters at
             // empty columns; a ligature or joined stroke retains continuous ink.
-            QVector<int> peak(ink.width(), -1);
-            for (int x = 0; x < ink.width(); ++x) {
-                int best = 0;
-                for (int y = 0; y < ink.height(); ++y) {
-                    const int alpha = qAlpha(ink.pixel(x, y));
-                    if (alpha > best) { best = alpha; peak[x] = y; }
-                }
-            }
             int count = 0;
             QList<qreal> centers;
             QList<QColor> targets;

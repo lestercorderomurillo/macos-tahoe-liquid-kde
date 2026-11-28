@@ -46,7 +46,7 @@ public:
     }
     int pixelMetric(PixelMetric metric, const QStyleOption *option, const QWidget *widget) const override {
         const int value = QProxyStyle::pixelMetric(metric, option, widget);
-        if (themed(widget) && (metric == PM_MenuHMargin || metric == PM_MenuVMargin))
+        if ((metric == PM_MenuHMargin || metric == PM_MenuVMargin) && themed(widget))
             return qMax(0, value - 4); // bundled frame 9px -> reference content inset 5px
         return value;
     }
@@ -113,18 +113,25 @@ public:
         const int margin = baseStyle()->pixelMetric(PM_MenuHMargin, option, widget);
         const qreal shadow = translucent ? qMax(0, margin - 9) : 0;
         const QRectF surface = QRectF(option->rect).adjusted(shadow, shadow, -shadow, -shadow);
-        const QPainterPath shape = contour(surface);
+        // Hover and contrast updates repaint the same menu geometry. Keep one
+        // outline set per style instance while resolving material colors live.
+        if (surface != m_surface || shadow != m_shadow) {
+            m_shape = contour(surface);
+            m_rim = m_shape.subtracted(contour(surface.adjusted(.75, .75, -.75, -.75)));
+            m_shadowRings.clear();
+            for (int i = int(shadow); i > 0; --i) {
+                m_shadowRings.append(contour(surface.adjusted(-i, -i, i, i)).subtracted(m_shape));
+            }
+            m_surface = surface;
+            m_shadow = shadow;
+        }
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setCompositionMode(QPainter::CompositionMode_Source);
         painter->fillRect(option->rect, Qt::transparent);
         painter->setCompositionMode(QPainter::CompositionMode_SourceOver);
-        if (shadow > 0) {
-            for (int i = int(shadow); i > 0; --i) {
-                const auto outer = contour(surface.adjusted(-i, -i, i, i));
-                painter->fillPath(outer.subtracted(shape), QColor(0, 0, 0, 8));
-            }
-        }
+        for (const auto &ring : m_shadowRings)
+            painter->fillPath(ring, QColor(0, 0, 0, 8));
         QColor fill = sample.pixelColor(0, 0);
         if (widget->property("_mttkde_shell_menu").toBool()
             && option->palette.color(QPalette::Window).lightnessF() <= .5) {
@@ -135,17 +142,21 @@ public:
             overlay.end();
             fill = sample.pixelColor(0, 0);
         }
-        painter->fillPath(shape, fill);
-        const auto inner = contour(surface.adjusted(.75, .75, -.75, -.75));
+        painter->fillPath(m_shape, fill);
         QLinearGradient rim(surface.topLeft(), surface.bottomLeft());
         rim.setColorAt(0.0, QColor(150, 150, 150, 134));
         rim.setColorAt(0.55, QColor(116, 116, 116, 126));
         rim.setColorAt(1.0, QColor(135, 135, 135, 148));
-        painter->fillPath(shape.subtracted(inner), rim);
+        painter->fillPath(m_rim, rim);
         painter->restore();
         if (translucent && widget->windowHandle())
-            KWindowEffects::enableBlurBehind(widget->windowHandle(), true, QRegion(shape.toFillPolygon().toPolygon()));
+            KWindowEffects::enableBlurBehind(widget->windowHandle(), true, QRegion(m_shape.toFillPolygon().toPolygon()));
     }
+private:
+    mutable QRectF m_surface;
+    mutable qreal m_shadow = -1;
+    mutable QPainterPath m_shape, m_rim;
+    mutable QList<QPainterPath> m_shadowRings;
 };
 }
 

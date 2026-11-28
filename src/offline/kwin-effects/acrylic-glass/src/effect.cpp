@@ -1774,8 +1774,10 @@ void BlurEffect::blur(
     const auto &material = materialFor(w);
     const auto &optics = material.optics;
     const float centerOpacity = material.coverage;
-    const size_t iterationCount = material.iterations;
-    const float blurOffset = material.offset;
+    // Sharp surfaces sample the full-resolution capture. The tile shadow is
+    // procedural, so it has no use for a downsampled texture either.
+    const float blurOffset = optics.surfaceBlur < 0.5f ? 0.0f : material.offset;
+    const size_t iterationCount = blurOffset > 0.0f ? material.iterations : 0;
 
     // 2. Effective blur shape
     // Wobbly supplies its deformation through WindowQuadList rather than
@@ -2359,12 +2361,7 @@ void BlurEffect::blur(
         GLShader *shader = m_roundedOnscreenPass.shader.get();
         ShaderManager::instance()->pushShader(shader);
         shader->setUniform(m_roundedOnscreenPass.mvpMatrixLocation, projectionMatrix);
-        shader->setUniform(m_roundedOnscreenPass.colorMatrixLocation, colorMatrix);
-        shader->setUniform(m_roundedOnscreenPass.halfpixelLocation, halfpixel);
-        shader->setUniform(m_roundedOnscreenPass.offsetLocation, float(blurOffset * viewport.scale()));
         shader->setUniform(m_roundedOnscreenPass.opacityLocation, modulation);
-        shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation,
-            QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
         glUniform1i(shader->uniformLocation("backdropMode"), 1);
         glUniform1i(shader->uniformLocation("backdropCount"), count);
         glUniform4fv(shader->uniformLocation("backdropShapes"), count, boxes.data());
@@ -2374,7 +2371,6 @@ void BlurEffect::blur(
         glUniform1f(shader->uniformLocation("backdropShadow"), optics.backdropShadow);
         glUniform1f(shader->uniformLocation("backdropCurve"), optics.backdropCurve);
         glUniform1f(shader->uniformLocation("backdropTopFade"), optics.backdropTopFade * viewport.scale());
-        read->colorAttachment()->bind();
         glEnable(GL_BLEND);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         vbo->draw(GL_TRIANGLES, 0, 6);
@@ -2412,15 +2408,11 @@ void BlurEffect::blur(
         ShaderManager::instance()->pushShader(m_roundedOnscreenPass.shader.get());
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.mvpMatrixLocation, projectionMatrix);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.colorMatrixLocation, colorMatrix);
-        // Sharp surfaces read the unblurred capture; the blur is kept for the backdrop.
-        const bool sharpSurface = optics.surfaceBlur < 0.5f;
-        const auto &surfaceRead = sharpSurface ? renderInfo.framebuffers[0] : read;
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.halfpixelLocation,
-            sharpSurface ? QVector2D(0.5 / surfaceRead->colorAttachment()->width(), 0.5 / surfaceRead->colorAttachment()->height()) : halfpixel);
+        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.halfpixelLocation, halfpixel);
 
         // The Gaussian finish is a fixed reconstruction filter in source texels.
         // Scale compensation belongs to the Kawase passes; offset gates bypass.
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.offsetLocation, sharpSurface ? 0.0f : float(blurOffset * viewport.scale()));
+        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.offsetLocation, float(blurOffset * viewport.scale()));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.boxLocation,
             QVector4D(nativeBox.x() + nativeBox.width() * 0.5, nativeBox.y() + nativeBox.height() * 0.5, nativeBox.width() * 0.5, nativeBox.height() * 0.5));
 
@@ -2449,7 +2441,7 @@ void BlurEffect::blur(
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.gradientBottomLocation,
             gradientBottom);
 
-        surfaceRead->colorAttachment()->bind();
+        read->colorAttachment()->bind();
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
@@ -2463,7 +2455,7 @@ void BlurEffect::blur(
         // 9. Grain pass (optional)
         // v0.62.0 used NoiseStrength 1: rand() % 1 produces a zero texture.
         // Skipping that no-op preserves the Dock while windows keep their grain.
-        if (material.noise > 0) {
+        if (material.noise > 1) {
             // Additive noise over the blurred image. Masks banding artefacts
             // that show up in smooth gradients after heavy blur.
 

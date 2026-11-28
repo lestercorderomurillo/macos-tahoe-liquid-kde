@@ -41,19 +41,20 @@ def soft_breaks(text):
 def display_text(text, expanded):
     """Return (shown_text, was_truncated). Never cuts silently: truncation always ends in an ellipsis."""
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    while lines and not lines[0].strip():
-        lines.pop(0)
+    first, end = 0, len(lines)
+    while first < end and not lines[first].strip():
+        first += 1
+    if first:
+        del lines[:first]
     while lines and not lines[-1].strip():
         lines.pop()
-    body = "\n".join(lines)
     if expanded:
+        body = "\n".join(lines)
         if len(body) > EXPANDED_CHARS:
             return body[:EXPANDED_CHARS].rstrip() + f"\n… {len(body) - EXPANDED_CHARS} more characters", True
         return body, False
-    cut = False
-    if len(lines) > CAP_LINES:
-        lines = lines[:CAP_LINES]; cut = True
-    body = "\n".join(lines)
+    cut = len(lines) > CAP_LINES
+    body = "\n".join(lines[:CAP_LINES] if cut else lines)
     if len(body) > CAP_CHARS:
         body = body[:CAP_CHARS]; cut = True
     return (body.rstrip() + "…" if cut else body), cut
