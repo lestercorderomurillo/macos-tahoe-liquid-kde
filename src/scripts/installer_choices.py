@@ -11,7 +11,7 @@ from pathlib import Path
 from desktop_widget_settings import NAMES as DESKTOP_WIDGET_NAMES
 from accent_colors import COLORS
 from launcher_defaults import edition_name
-from theme_switch import WALLPAPER_PAIRS as WALLPAPERS
+from theme_switch import WALLPAPER_PAIRS as WALLPAPERS, _appearance_kconfig, _named_mode, _read_appearance_state
 
 GLASS_PRESETS = json.loads((Path(__file__).resolve().parents[1] /
     "offline/kwin-effects/acrylic-glass/src/presets.json").read_text())
@@ -73,7 +73,7 @@ def dock_visibility() -> str:
 def defaults() -> dict:
     edition = "golden" if edition_name() == "MacGoldenGate" else "tahoe"
     return dict(
-        appearance="auto", icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
+        appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
         wallpaper_explicit=True, wallpaper_path="", launcher="keep" if launcher_preference().exists() else "tahoe", panel=True, dock=True, reset_layout=True,
         acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
@@ -89,7 +89,7 @@ def validate(value: object) -> dict:
         value = {key: item for key, item in value.items() if key != "clipboard"}
     if not isinstance(value, dict) or set(value) - defaults().keys():
         raise ValueError("Invalid installer choices")
-    result = defaults() | value
+    result = defaults() | {"appearance_explicit": "appearance" in value} | value
     if result["launcher"] == "golden":
         result["launcher"] = "tahoe"
     for key, allowed in ENUMS.items():
@@ -135,6 +135,21 @@ def installed_choices() -> dict | None:
     except (OSError, SyntaxError, ValueError, TypeError):
         return None
     return None
+
+
+def saved_appearance() -> str | None:
+    """Use the switcher's scheduling preference, including manual changes since install."""
+    preference = _read_appearance_state().get("preference")
+    if preference in ("auto", "native-auto", "light", "dark"):
+        return preference
+    # Older installations may predate the switcher's state file.
+    kde = _appearance_kconfig("kdeglobals")
+    if kde.get("KDE", {}).get("AutomaticLookAndFeel", "").lower() == "true":
+        return "native-auto"
+    previous = installed_choices()
+    if previous:
+        return previous["appearance"]
+    return _named_mode(kde.get("General", {}).get("ColorScheme", ""))
 
 
 def selected() -> dict:

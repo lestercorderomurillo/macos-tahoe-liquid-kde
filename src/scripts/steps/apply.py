@@ -239,8 +239,10 @@ def _run_theme_switch_install(switch: Path) -> int | None:
     """Exit code of the standalone switcher, or None when it could not
     finish (timeout, or the binary failed to launch)."""
     try:
+        mode = theme_mode()
+        args = ["follow-system"] if mode == "native-auto" else [mode, "install"]
         result = run_user(
-            [str(switch), theme_mode(), "install"], check=False,
+            [str(switch), *args], check=False,
             capture_output=True, text=True,
             timeout=_THEME_SWITCH_TIMEOUT,
         )

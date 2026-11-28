@@ -54,6 +54,47 @@ def test_new_wizard_uses_source_defaults_after_other_edition(monkeypatch, tmp_pa
     assert json.loads(config.read_text()) == stale  # Opening is read-only.
 
 
+def test_reinstall_without_switcher_state_uses_legacy_preferences(sandbox):
+    kde = sandbox / ".config/kdeglobals"
+    kde.write_text("[General]\nColorScheme=MacTahoeLiquidKdeDark\n")
+    assert choices.saved_appearance() == "dark"
+    switch = sandbox / ".local/bin/mac-tahoe-theme-switch"
+    switch.parent.mkdir(parents=True)
+    switch.write_text("INSTALLER_OPTIONS = {'appearance': 'auto'}\n")
+    assert choices.saved_appearance() == "auto"
+    kde.write_text("[KDE]\nAutomaticLookAndFeel=true\n")
+    assert choices.saved_appearance() == "native-auto"
+
+
+def test_express_reinstall_shows_saved_dark_and_guided_auto_is_explicit(repo, sandbox):
+    script = """
+from PyQt6.QtWidgets import QApplication
+from installer_ui import _make_installer_bridge
+from theme_switch import _save_appearance_state
+from wizard_window import InstallerWindow
+from pathlib import Path
+switch = Path.home() / '.local/bin/mac-tahoe-theme-switch'
+switch.parent.mkdir(parents=True, exist_ok=True)
+switch.touch()
+_save_appearance_state({'preference': 'dark', 'applied': 'dark'})
+app = QApplication([])
+window = InstallerWindow(_make_installer_bridge())
+window.express_install()
+assert window.choices['appearance'] == 'dark'
+assert window.choices['appearance_explicit'] is False
+window.page = 'theme'
+window.render()
+cards = dict(window.choice_widgets['appearance'])
+assert cards['dark'].isChecked()
+cards['auto'].click()
+assert window.choices['appearance'] == 'auto'
+assert window.choices['appearance_explicit'] is True
+"""
+    env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "MAC_TAHOE_NO_UPDATE_CHECK": "true",
+                        "PYTHONPATH": os.pathsep.join(str(repo / "src" / name) for name in ("installer", "scripts"))}
+    subprocess.run([sys.executable, "-c", script], cwd=repo, env=env, check=True, timeout=30)
+
+
 @pytest.mark.parametrize("payload", [[], {"shell": "echo bad"}, {"icons": "unknown"}, {"shadows": "unknown"}, {"window_controls": "unknown"}, {"button_position": "center"}, {"glass_style": "unknown"},
                                     {"fonts": "false"}, {"oled_interval": True},
                                     {"oled_max_shift": 17}, {"wallpaper": "custom"}])

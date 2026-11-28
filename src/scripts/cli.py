@@ -1462,14 +1462,28 @@ def run_install(argv: list[str],
     check_cancelled()
 
     existing_install = _theme_is_already_installed()
-    if parsed.wizard_options is not None:
+    from installer_choices import saved_appearance
+    # Resolve again at transaction start: the desktop choice can change while
+    # the wizard is open. A clicked card or explicit CLI flag always wins.
+    preference = parsed.theme_mode
+    wizard = parsed.wizard_options
+    if preference is None and wizard is not None and wizard["appearance_explicit"]:
+        preference = wizard["appearance"]
+    if preference is None and existing_install and not parsed.do_reset:
+        preference = saved_appearance()
+    if preference:
+        parsed.theme_mode = preference
+    if wizard is not None:
+        if preference:
+            wizard["appearance"] = "auto" if preference == "native-auto" else preference
         if parsed.do_reset or parsed.do_save:
             apply_overrides({} if parsed.do_reset else load_features(), parsed)
         from installer_choices import features
-        feat = features(parsed.wizard_options, DEFAULT_FEATURES,
-                        existing_install=existing_install)
-        os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(parsed.wizard_options)
-        feat["_preserve_layout"] = not parsed.wizard_options["reset_layout"]
+        feat = features(wizard, DEFAULT_FEATURES, existing_install=existing_install)
+        if preference:
+            feat["theme_mode"] = preference
+        os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(wizard)
+        feat["_preserve_layout"] = not wizard["reset_layout"]
     else:
         feat = apply_overrides({} if parsed.do_reset else load_features(), parsed)
         preserve = not default_layout_reset(existing_install) and "layout" not in parsed.cli_overrides

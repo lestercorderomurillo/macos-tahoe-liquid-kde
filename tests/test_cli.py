@@ -873,6 +873,38 @@ def test_wizard_backend_detects_reinstall_before_selecting_layout(monkeypatch, c
     assert exported[1]["_existing_install"] and not exported[1]["layout"]
 
 
+@pytest.mark.parametrize("saved,wizard,flags,expected", [
+    ("dark", {"appearance": "auto", "appearance_explicit": False}, [], "dark"),
+    ("light", {"appearance": "dark", "appearance_explicit": False}, [], "light"),
+    ("auto", {"appearance": "dark", "appearance_explicit": False}, [], "auto"),
+    ("native-auto", {}, [], "native-auto"),
+    ("dark", {"appearance": "light"}, [], "light"),
+    ("dark", {"appearance": "auto", "appearance_explicit": True}, [], "auto"),
+    ("light", {"appearance": "dark"}, ["--auto"], "auto"),
+    ("dark", None, [], "dark"),
+    ("dark", None, ["--light"], "light"),
+    ("light", None, ["--dark"], "dark"),
+])
+def test_reinstall_resolves_latest_appearance_before_activation(
+        monkeypatch, cli_module, sandbox, saved, wizard, flags, expected):
+    import json
+    import theme_switch
+
+    theme_switch._save_appearance_state({"preference": saved})
+    monkeypatch.setattr(cli_module, "_require_root_and_drop_to_user", lambda *args: True)
+    monkeypatch.setattr(cli_module, "_theme_is_already_installed", lambda: True)
+    monkeypatch.setattr(cli_module, "run_preflight", lambda *args: True)
+    monkeypatch.setattr(cli_module, "_check_selected_inputs", lambda *args: True)
+    monkeypatch.setenv("THEME_MODE", "")
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", "")
+    options = [] if wizard is None else ["--wizard-options", json.dumps(wizard)]
+    assert cli_module.run_install([*options, *flags, "--preflight"]) == 0
+    assert os.environ["THEME_MODE"] == expected
+    if wizard is not None:
+        baked = json.loads(os.environ["MTTKDE_WIZARD_OPTIONS"])
+        assert baked["appearance"] == ("auto" if expected == "native-auto" else expected)
+
+
 # ── globalmenu as a first-class feature ──────────────────────────────
 
 

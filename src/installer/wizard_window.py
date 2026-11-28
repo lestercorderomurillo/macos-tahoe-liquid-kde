@@ -1424,7 +1424,14 @@ class InstallerWindow(OpaqueSurface):
         self._eta_timer.timeout.connect(self.refresh_progress)
         from cli import _theme_is_already_installed, default_layout_reset
         self.defaults = defaults()
-        self.defaults["reset_layout"] = default_layout_reset(_theme_is_already_installed())
+        existing_install = _theme_is_already_installed()
+        self.defaults["reset_layout"] = default_layout_reset(existing_install)
+        self.defaults["appearance_explicit"] = False
+        if existing_install:
+            from installer_choices import saved_appearance
+            preference = saved_appearance()
+            if preference:
+                self.defaults["appearance"] = "auto" if preference == "native-auto" else preference
         if not self.defaults["reset_layout"]:
             from desktop_widget_settings import active_desktop_widgets
             self.defaults["desktop_widget_selection"] = list(dict.fromkeys(
@@ -1870,7 +1877,7 @@ class InstallerWindow(OpaqueSurface):
             from desktop_widget_settings import active_desktop_widgets
             self.choices["desktop_widget_selection"] = list(dict.fromkeys(
                 self.choices["desktop_widget_selection"] + active_desktop_widgets()))
-        self.choices.update(reset_layout=False, wallpaper_explicit=False)
+        self.choices.update(reset_layout=False, wallpaper_explicit=False, appearance_explicit=False)
         self.sync_appearance_choice()
         self.settings_baseline = dict(self.choices) if saved is not None else None
 
@@ -2175,6 +2182,8 @@ class InstallerWindow(OpaqueSurface):
             self.render()
             return
         self.update_choice(key, value)
+        if key == "appearance":
+            self.choices["appearance_explicit"] = True
         if key == "wallpaper":
             self.choices["wallpaper_explicit"] = True
         if key == "window_controls":
