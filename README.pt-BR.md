@@ -160,6 +160,16 @@ Acesse os menus do aplicativo ativo pela barra superior.
 
 <br>
 
+### Busca rápida
+
+Para encontrar um aplicativo rapidamente, pressione **Alt+Space** ou **Meta+Alt+Space** para abrir a barra de pesquisa flutuante.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Busca rápida" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 Abra Apps pelo Dock para buscar por nome, abrir um aplicativo favorito ou explorar as categorias em grade ou lista.

@@ -163,6 +163,16 @@ Dock 아이콘 색상을 바탕 화면에 맞춰 바꿀 수 있습니다.
 
 <br>
 
+### 빠른 검색
+
+앱을 빠르게 찾으려면 **Alt+Space** 또는 **Meta+Alt+Space**를 눌러 플로팅 검색창을 여세요.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="빠른 검색" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 Dock에서 Apps를 열어 이름으로 검색하거나 즐겨찾는 앱을 실행하고, 격자 또는 목록으로 카테고리를 둘러볼 수 있습니다.

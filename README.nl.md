@@ -163,6 +163,16 @@ Open de menu’s van de actieve app via de bovenbalk.
 
 <br>
 
+### Snel zoeken
+
+Druk op **Alt+Space** of **Meta+Alt+Space** om de zwevende zoekbalk te openen en snel een app te vinden.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Snel zoeken" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 Open Apps vanuit het Dock om op naam te zoeken, een favoriet te starten of categorieën als raster of lijst te bekijken.

@@ -163,6 +163,16 @@ Use the active app’s menus from the top bar.
 
 <br>
 
+### Quick Search
+
+For a quick app search, press **Alt+Space** or **Meta+Alt+Space** to open the floating search bar.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Quick Search" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 Open Apps from the Dock to search by name, launch a favorite, or browse categories in grid or list view.

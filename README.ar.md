@@ -163,6 +163,16 @@
 
 <br>
 
+### البحث السريع
+
+للبحث سريعًا عن تطبيق، اضغط على **Alt+Space** أو **Meta+Alt+Space** لفتح شريط البحث العائم.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="البحث السريع" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 افتح «التطبيقات» من Dock للبحث بالاسم أو تشغيل تطبيق مفضّل أو تصفّح الفئات في عرض الشبكة أو القائمة.

@@ -163,6 +163,16 @@ Otwieraj menu aktywnej aplikacji z górnego paska.
 
 <br>
 
+### Szybkie wyszukiwanie
+
+Aby szybko znaleźć aplikację, otwórz pływający pasek wyszukiwania skrótem **Alt+Space** lub **Meta+Alt+Space**.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Szybkie wyszukiwanie" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 Otwórz Apps w Docku, aby wyszukać aplikację po nazwie, uruchomić ulubioną aplikację lub przeglądać kategorie w widoku siatki albo listy.

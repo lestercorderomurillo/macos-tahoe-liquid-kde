@@ -163,6 +163,16 @@ Dock のアイコンをデスクトップに合う色に変更できます。
 
 <br>
 
+### クイック検索
+
+アプリをすばやく探すには、**Alt+Space** または **Meta+Alt+Space** を押してフローティング検索バーを開きます。
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="クイック検索" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 Dock から「Apps」を開くと、名前で検索したり、お気に入りのアプリを起動したり、カテゴリをグリッドやリストで表示したりできます。

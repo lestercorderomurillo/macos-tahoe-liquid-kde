@@ -163,6 +163,16 @@ Dock के आइकन का रंग अपने डेस्कटॉप 
 
 <br>
 
+### त्वरित खोज
+
+कोई ऐप तुरंत खोजने के लिए **Alt+Space** या **Meta+Alt+Space** दबाकर फ़्लोटिंग सर्च बार खोलें।
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="त्वरित खोज" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 नाम से खोजने, कोई पसंदीदा ऐप खोलने या श्रेणियों को ग्रिड या सूची में देखने के लिए Dock से Apps खोलें।

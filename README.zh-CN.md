@@ -160,6 +160,16 @@ Tahoe 和 Golden Gate 的代码贡献者及问题报告者：
 
 <br>
 
+### 快速搜索
+
+要快速查找应用，请按 **Alt+Space** 或 **Meta+Alt+Space** 打开悬浮搜索栏。
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="快速搜索" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 从程序坞打开“Apps”，即可按名称搜索、启动收藏的应用，或以网格或列表方式浏览各个类别。

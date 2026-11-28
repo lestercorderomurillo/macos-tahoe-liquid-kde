@@ -160,6 +160,16 @@
 
 <br>
 
+### Быстрый поиск
+
+Чтобы быстро найти приложение, нажмите **Alt+Space** или **Meta+Alt+Space** и откройте плавающую строку поиска.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Быстрый поиск" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 Откройте Apps из Dock, чтобы найти приложение по имени, запустить избранное приложение или просмотреть категории в виде сетки или списка.

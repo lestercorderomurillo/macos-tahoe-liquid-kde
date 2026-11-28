@@ -163,6 +163,16 @@ Etkin uygulamanın menülerine üst çubuktan erişin.
 
 <br>
 
+### Hızlı arama
+
+Bir uygulamayı hızla bulmak için **Alt+Space** veya **Meta+Alt+Space** ile kayan arama çubuğunu açın.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Hızlı arama" width="538">
+</p>
+
+<br>
+
 ### Launchpad
 
 Ada göre aramak, sık kullanılan bir uygulamayı açmak veya kategorilere ızgara ya da liste görünümünde göz atmak için Dock’tan Apps’i açın.
