@@ -3,6 +3,9 @@
 #include <KIO/ApplicationLauncherJob>
 #include <KService>
 #include <KGlobalAccel>
+#include <KGlobalShortcutInfo>
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include <QAction>
 #include <QQuickItem>
 #include <QVariantList>
@@ -36,8 +39,36 @@ public:
                 QMetaObject::invokeMethod(launchers.first(), "toggleFloatingSearch");
         });
         const QKeySequence preferred(Qt::ALT | Qt::Key_Space);
-        const QKeySequence fallback(Qt::ALT | Qt::META | Qt::Key_Space);
-        KGlobalAccel::setGlobalShortcut(action, KGlobalAccel::isGlobalShortcutAvailable(preferred) ? preferred : fallback);
+        const QKeySequence alternate(Qt::ALT | Qt::META | Qt::Key_Space);
+        const QList<QKeySequence> defaults{preferred, alternate};
+        auto *accel = KGlobalAccel::self();
+        const auto config = KSharedConfig::openConfig(QStringLiteral("kglobalshortcutsrc"),
+                                                       KConfig::SimpleConfig);
+        const KConfigGroup bindings(config, QStringLiteral("plasmashell"));
+        const bool newAction = !bindings.hasKey(action->objectName());
+        const auto previous = accel->globalShortcut(QStringLiteral("plasmashell"), action->objectName());
+        KConfigGroup migration(KSharedConfig::openConfig(QStringLiteral("mactahoelauncherrc")),
+                               QStringLiteral("Shortcuts"));
+        const QString migrated = QStringLiteral("DualSearchShortcuts");
+        if (!migration.readEntry(migrated, false)
+            && (newAction || previous == QList<QKeySequence>{alternate}
+                          || previous == QList<QKeySequence>{preferred})) {
+            // Only transfer KRunner's ordinary Alt+Space binding.
+            const auto owners = KGlobalAccel::globalShortcutsByKey(preferred);
+            if (!owners.isEmpty() && std::all_of(owners.cbegin(), owners.cend(), [](const auto &owner) {
+                    return owner.componentUniqueName() == QStringLiteral("org.kde.krunner.desktop")
+                        && owner.uniqueName() == QStringLiteral("_launch");
+                })) {
+                KGlobalAccel::stealShortcutSystemwide(preferred);
+            }
+            accel->setDefaultShortcut(action, defaults);
+            if (accel->setShortcut(action, defaults, KGlobalAccel::NoAutoloading)) {
+                migration.writeEntry(migrated, true);
+                migration.sync();
+            }
+        } else {
+            KGlobalAccel::setGlobalShortcut(action, defaults);
+        }
     }
 
     Q_INVOKABLE void restackReusedDelegate(QQuickItem *item) const {
