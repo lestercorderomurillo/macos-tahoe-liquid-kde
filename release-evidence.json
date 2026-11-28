@@ -1,28 +1,22 @@
 {
-  "version": "0.85.51",
+  "version": "0.85.52",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Refresh the Qt widget style after delayed light/dark notifications.",
+  "scope": "Preserve the current light, dark, or automatic appearance on reinstall.",
   "checks": [
     {
-      "command": "Suspend the persistent Qt probe while switching modes, delay Plasma during the intermediate Breeze update, resume both and inspect the same process IDs, menu surfaces and screenshots in the KDE neon VM.",
+      "command": "Run tests/test_cli.py, tests/test_installer_wizard.py, tests/test_appearance_sync.py and tests/test_apply_safety.py, including the legacy preference fallback. 175 cases passed in the disposable guest.",
       "result": "passed"
     },
     {
-      "command": "Exercise native KDE and GTK preference changes and an automatic dusk transition with the installed Golden Gate switcher. Inspect the Apple menu after each change.",
+      "command": "Set Dark at 10 a.m., submit the graphical Express Install choices through the full Golden Gate installer and restart Plasma. Inspect the dark Qt palette and the rendered Apple menu. Switch to Light and reinstall using the earlier Express payload. Verify the Apple menu follows the new Light preference.",
       "result": "passed"
     },
     {
-      "command": "Run the focused theme switcher, appearance sync, continuous menu and component glass pytest suites (172 passing cases including a separate rerun of the native glass test).",
+      "command": "Select Auto in the graphical wizard after a manual Dark selection. Run the installer, then verify Automatic scheduling and the expected daytime light palette. Run focused CLI reinstalls with explicit Dark, implicit Dark, and native KDE automatic scheduling.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Disposable KDE neon Wayland VM. Both editions’ Qt menu profiles were exercised. The approved comparison uses Golden Gate material. No host installation.",
-  "captures": [
-    {
-      "path": "src/screenshots/previews/apple-menu-switch-06febe442ab3.png",
-      "sha256": "06febe442ab321099825f97a52b1e06952585545ec90010d30bb90bb82436d8a",
-      "reviewed": true
-    }
-  ],
-  "source_sha256": "9ccb5d63eea8f6fbd3327d8b1ab405ef95ecc43a2fe87a2a1fd644b183248af1"
+  "coverage_limits": "Shared Tahoe installer code, both wizard editions in focused tests. Full desktop reinstalls were exercised on Golden Gate in a disposable KDE neon Wayland guest. The release changes installer preference selection and keeps the previously reviewed menu design.",
+  "captures": [],
+  "source_sha256": "2bc3a9f59bf5163b6b4b202340d66451b75c7b07b53dedcf72d45dbcb88f1ba6"
 }
