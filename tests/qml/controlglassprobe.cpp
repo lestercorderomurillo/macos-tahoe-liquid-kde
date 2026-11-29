@@ -99,11 +99,21 @@ static bool checkPaintedMaterial()
             Q_ARG(QRect, frame), Q_ARG(QByteArray, backdrop), Q_ARG(QString, window.title()))) return false;
     const QColor base(Qt::black);
     const QJsonObject profile{{"scope", "letter"}, {"sampleCount", 1}, {"correction", "flip"}};
-    const auto inkAt = [&](QPointF point) {
+    const auto inkAt = [&](QPointF point, int run) {
         return popup.surfaceForeground(item, QRectF(point-QPointF(.25,.25), QSizeF(.5,.5)),
-                                       base, base, Qt::transparent, profile, &material, Qt::transparent);
+                                       base, base, Qt::transparent, profile, &material, Qt::transparent, run);
     };
-    if (inkAt(first) != QColor(Qt::white) || inkAt(second) != base) return false;
+    if (inkAt(first, 0) != base || inkAt(second, 1) != base) return false;
+    const auto wait = [](int milliseconds) {
+        QEventLoop loop;
+        QTimer::singleShot(milliseconds, Qt::PreciseTimer, &loop, &QEventLoop::quit);
+        loop.exec();
+    };
+    wait(250);
+    const auto halfway = inkAt(first, 0);
+    if (halfway.red() <= 0 || halfway.red() >= 255 || inkAt(second, 1) != base) return false;
+    wait(260);
+    if (inkAt(first, 0) != QColor(Qt::white)) return false;
     // The same two labels can take one correction per tile, independent of
     // their positions within that tile and of the neighboring tile.
     const QJsonObject tileProfile{{"scope", "bubble"}, {"sampleCount", 15}, {"correction", "flip"}};
@@ -112,8 +122,13 @@ static bool checkPaintedMaterial()
         return popup.surfaceForeground(label, tile, base, base, Qt::transparent, tileProfile, &material, Qt::transparent);
     };
     const QRectF darkTile(0,0,7,32), lightTile(10,0,20,32);
+    tileInk(item, darkTile);
+    tileInk(&otherLabel, darkTile);
+    wait(510);
     if (tileInk(item, darkTile) != QColor(Qt::white) || tileInk(&otherLabel, darkTile) != QColor(Qt::white)
-        || tileInk(item, lightTile) != base || tileInk(&otherLabel, darkTile) != QColor(Qt::white)) return false;
+        || tileInk(item, lightTile) != QColor(Qt::white)) return false;
+    wait(510);
+    if (tileInk(item, lightTile) != base || tileInk(&otherLabel, darkTile) != QColor(Qt::white)) return false;
     // Animate a real Qt Quick item over alternating threshold-adjacent cells.
     // The last four cells are clearly light enough to restore the original ink.
     for (int y = 0; y < 64; ++y) for (int x = 0; x < 64; ++x) {
@@ -136,14 +151,19 @@ static bool checkPaintedMaterial()
         const auto r = moving.mapRectToScene(moving.boundingRect());
         const auto ink = popup.surfaceForeground(&moving, r, base, base, Qt::transparent, profile,
                                                  nullptr, Qt::transparent, 0);
-        stable &= ink == QColor(r.center().x() < 960 ? Qt::white : Qt::black);
+        if (r.center().x() < 960) stable &= ink == QColor(Qt::white);
     };
+    popup.surfaceForeground(&moving, moving.mapRectToScene(moving.boundingRect()), base, base, Qt::transparent, profile, nullptr, Qt::transparent, 0);
+    wait(510);
     observe();
     QObject::connect(&moving, &QQuickItem::xChanged, &moving, observe);
     QEventLoop animation;
     QObject::connect(&motion, &QPropertyAnimation::finished, &animation, &QEventLoop::quit);
     motion.start();
     animation.exec();
+    wait(510);
+    if (popup.surfaceForeground(&moving, moving.mapRectToScene(moving.boundingRect()), base, base, Qt::transparent,
+                                profile, nullptr, Qt::transparent, 0) != base) return false;
     if (!stable || decisions < 4) return false;
     std::cout << "Animated Qt Quick item: " << decisions << " observed positions; stable on gray 77/78, returned to black on gray 100.\n";
     const auto shaderPath = qEnvironmentVariable("CONTRAST_SHADER_FRAME");

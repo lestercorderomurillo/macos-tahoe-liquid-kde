@@ -289,5 +289,7 @@ QColor GlassSettings::animatedNotificationForeground(QObject *item, QWindow *win
                                                      QColor fill)
 {
     m_ink.observe(window);
-    return m_ink.color(item, base, notificationForeground(base, backdrop, fill));
+    const auto profile = contrastProfiles().value(QStringLiteral("notifications.card")).toObject();
+    return m_ink.color(item, base, notificationForeground(base, backdrop, fill),
+                       dynamicTinting() && ContrastPreset::settings(profile).mode == GlassInk::Correction::Flip);
 }

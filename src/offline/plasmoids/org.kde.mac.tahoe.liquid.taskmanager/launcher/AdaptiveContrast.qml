@@ -39,7 +39,7 @@ QtObject {
             colors.push(foregroundAt(rect, index));
             if (letters) {
                 const row = run.line;
-                if (!lines[row]) lines[row] = {top: run.lineTop + top, stops: []};
+                if (!lines[row]) lines[row] = {top: run.lineTop + top, stops: [], animatedFlip: profile.correction === "flip"};
                 lines[row].stops.push({x:r.x + r.width / 2 + left, index:index});
             }
         }

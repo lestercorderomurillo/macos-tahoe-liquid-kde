@@ -23,9 +23,11 @@ public:
         connect(&m_timer, &QTimer::timeout, this, [this] {
             const auto now = m_clock.elapsed();
             bool active = false;
-            for (auto &track : m_tracks) {
-                if (now >= track.start + Duration) track.from = track.to;
-                active |= track.from != track.to;
+            for (auto &owner : m_tracks) {
+                for (auto &track : owner.runs) {
+                    if (now >= track.start + track.duration) track.from = track.to;
+                    active |= track.from != track.to;
+                }
             }
             if (!active) m_timer.stop();
             m_repaint();
@@ -62,56 +64,52 @@ public:
     {
         const auto now = m_clock.elapsed();
         m_settledAt = now + QuietPeriod;
-        for (auto &track : m_tracks) {
-            track.from = track.value(now);
-            track.start = m_settledAt;
+        for (auto &owner : m_tracks) {
+            for (auto &track : owner.runs) {
+                if (track.duration == FlipDuration) continue;
+                track.from = track.value(now);
+                track.start = m_settledAt;
+            }
         }
     }
 
     void stationary() { m_settledAt = 0; }
 
-    QColor color(const QObject *item, QColor initial, QColor target)
+    QColor color(const QObject *item, QColor initial, QColor target, bool flip = false, int run = -1)
     {
         if (!item) return initial;
         const auto now = m_clock.elapsed();
         const bool settling = now < m_settledAt;
-        auto it = m_tracks.find(item);
-        if (it != m_tracks.end() && it->base != initial) {
-            it->base = initial;
-            it->from = it->to = target;
-            return target;
+        auto &owner = m_tracks[item];
+        if (!owner.destroyed)
+            owner.destroyed = connect(item, &QObject::destroyed, this, [this, item] { m_tracks.remove(item); });
+        auto &track = owner.runs[run];
+        if (!track.to.isValid() || (!flip && track.base != initial))
+            track.from = track.to = (flip || settling) ? initial : target;
+        track.base = initial;
+        if (track.to != target || track.duration != (flip ? FlipDuration : Duration)) {
+            track.from = (flip || settling) ? track.value(now) : target;
+            track.to = target;
+            track.duration = flip ? FlipDuration : Duration;
+            track.start = flip ? now : m_settledAt;
+            if (track.from != target && !m_timer.isActive()) m_timer.start();
         }
-        if (it == m_tracks.end()) {
-            Track track;
-            track.base = initial;
-            track.from = track.to = settling ? initial : target;
-            track.destroyed = connect(item, &QObject::destroyed, this, [this, item] { m_tracks.remove(item); });
-            it = m_tracks.insert(item, track);
-        }
-        if (it->to != target) {
-            // Rebinding a label or receiving a new stationary sample should
-            // show its final contrast on this paint. Only a window move
-            // arms the settle period and the transition.
-            it->from = settling ? it->value(now) : target;
-            it->to = target;
-            it->start = m_settledAt;
-            if (it->from != it->to && !m_timer.isActive()) m_timer.start();
-        }
-        return it->value(now);
+        return track.value(now);
     }
 
 private:
     static constexpr int Duration = 250;
+    static constexpr int FlipDuration = 500;
     static constexpr int QuietPeriod = 50;
     struct Track {
         QColor base, from, to;
         qint64 start = 0;
-        QMetaObject::Connection destroyed;
+        int duration = Duration;
         QColor value(qint64 now) const
         {
-            if (from == to || now >= start + Duration) return to;
+            if (from == to || now >= start + duration) return to;
             if (now <= start) return from;
-            const double t = double(now - start) / Duration;
+            const double t = double(now - start) / duration;
             const double eased = t * t * (3 - 2 * t);
             const auto mix = [eased](double a, double b) { return a + eased * (b - a); };
             return QColor::fromRgbF(mix(from.redF(), to.redF()), mix(from.greenF(), to.greenF()),
@@ -121,7 +119,11 @@ private:
     QElapsedTimer m_clock;
     QTimer m_timer;
     QPointer<QWindow> m_window;
-    QHash<const QObject *, Track> m_tracks;
+    struct Owner {
+        QHash<int, Track> runs;
+        QMetaObject::Connection destroyed;
+    };
+    QHash<const QObject *, Owner> m_tracks;
     qint64 m_settledAt = 0;
     std::function<void()> m_repaint;
 };

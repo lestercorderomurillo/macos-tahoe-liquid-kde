@@ -40,7 +40,7 @@ public:
                 line.centers.append(data.value(QStringLiteral("x")).toReal());
                 colors.append(QColor::fromString(data.value(QStringLiteral("color")).toString()));
             }
-            line.track.setTarget(colors);
+            line.track.setTarget(colors, !row.value(QStringLiteral("animatedFlip")).toBool());
             if (line.track.animating() && !m_timer.isActive()) m_timer.start();
         }
         update();

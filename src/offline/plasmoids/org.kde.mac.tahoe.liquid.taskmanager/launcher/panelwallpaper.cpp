@@ -2,6 +2,7 @@
 #include "panelwallpaper.h"
 #include "inkpixels.h"
 #include "contrastpreset.h"
+#include "inktransition.h"
 #include "materialsample.h"
 #include "glasssettings.h"
 
@@ -205,7 +206,9 @@ public:
             }
         });
         const auto corrected = m_history.tone(samples, reference, ContrastPreset::settings(profile), owner, run);
-        return GlassInk::applyRoleCorrection(base, reference, corrected);
+        const QColor target = GlassInk::applyRoleCorrection(base, reference, corrected);
+        return ContrastPreset::settings(profile).mode == GlassInk::Correction::Flip
+            ? m_ink.color(owner, base, target, true, run) : target;
     }
     bool observes(Plasma::Containment *panel) const { return m_panel == panel; }
 
@@ -332,6 +335,7 @@ private:
     std::optional<WallpaperSpec> m_requested;
     quint64 m_generation = 0;
     GlassInk::FlipHistory m_history;
+    GlassInk::Transition m_ink{[this] { ++m_revision; Q_EMIT changed(); }};
     MaterialSample m_frame;
     QByteArray m_liveColors;
     QRect m_liveBounds, m_liveFrame;

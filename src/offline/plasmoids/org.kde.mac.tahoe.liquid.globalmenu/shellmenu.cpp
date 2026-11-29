@@ -52,7 +52,7 @@ ShellMenu::ShellMenu(QWidget *parent) : QMenu(parent)
     m_gradientTimer.setInterval(16);
     m_gradientTimer.setSingleShot(true);
     connect(&m_gradientTimer, &QTimer::timeout, this, [this] { update(); });
-    connect(this, &QMenu::aboutToHide, this, [this] { m_gradients.clear(); m_gradientTimer.stop(); });
+    connect(this, &QMenu::aboutToHide, this, [this] { m_gradients.clear(); m_gradientTimer.stop(); m_ink.reset(); });
     setProperty("_mttkde_shell_menu", true);
     connect(this, &QMenu::aboutToShow, this, &ShellMenu::reloadTinting);
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.KWin"),
@@ -191,11 +191,11 @@ void ShellMenu::paintEvent(QPaintEvent *event)
                     sample.add(GlassInk::composite(pixel, local));
                 } else sample.add(surfaceAt(point));
                 centers.append((center + .5) / scale);
-                targets.append(m_history.tone(sample, base, ContrastPreset::settings(m_profile), action, 3 + count++));
+                targets.append(menuInkTone(sample, base, action, 3 + count++));
             }
             if (count) {
                 auto &track = m_gradients[action];
-                track.setTarget(GlassInk::smoothGlyphColors(targets));
+                track.setTarget(GlassInk::smoothGlyphColors(targets), ContrastPreset::settings(m_profile).mode != GlassInk::Correction::Flip);
                 QPainter painter(&ink);
                 painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
                 painter.fillRect(QRect(QPoint(), row.size()), track.brush(row.width(), centers));
@@ -227,6 +227,13 @@ void ShellMenu::initStyleOption(QStyleOptionMenuItem *option, const QAction *act
     const auto role = option->state.testFlag(QStyle::State_Selected) ? QPalette::HighlightedText : QPalette::Text;
     for (auto group : {QPalette::Active, QPalette::Inactive, QPalette::Disabled}) {
         const QColor base = option->palette.color(group, role);
-        option->palette.setColor(group, role, m_history.tone(m_actionSamples.value(action), base, ContrastPreset::settings(m_profile), action, int(group)));
+        option->palette.setColor(group, role, menuInkTone(m_actionSamples.value(action), base, action, int(group)));
     }
+}
+
+QColor ShellMenu::menuInkTone(const GlassInk::Samples &samples, QColor base, const QAction *action, int run) const
+{
+    const auto settings = ContrastPreset::settings(m_profile);
+    const auto target = m_history.tone(samples, base, settings, action, run);
+    return settings.mode == GlassInk::Correction::Flip ? m_ink.color(action, base, target, true, run) : target;
 }

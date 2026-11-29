@@ -10,10 +10,10 @@ namespace GlassInk {
 class GradientTrack
 {
 public:
-    void setTarget(const QList<QColor> &next)
+    void setTarget(const QList<QColor> &next, bool interpolate = true)
     {
         if (next == m_target) return;
-        m_start = next.size() == m_target.size() ? colors() : next;
+        m_start = interpolate && next.size() == m_target.size() ? colors() : next;
         m_target = next;
         m_elapsed.restart();
     }

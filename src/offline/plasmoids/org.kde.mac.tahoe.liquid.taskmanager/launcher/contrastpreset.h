@@ -15,10 +15,11 @@ inline QJsonObject defaults()
     };
     const auto letterFlip = entry(u"letter"_s, 1, u"flip"_s);
     const auto line = entry(u"line"_s, 15), tile = entry(u"bubble"_s, 15), face = entry(u"component"_s, 15);
+    const auto tileFlip = entry(u"bubble"_s, 15, u"flip"_s);
     QJsonObject profiles{
         {u"panel.clock"_s, letterFlip}, {u"panel.menu"_s, entry(u"line"_s, 15, u"flip"_s)},
         {u"panel.symbol"_s, entry(u"component"_s, 5, u"flip"_s)},
-        {u"controlcenter.tile"_s, tile}, {u"notifications.card"_s, tile},
+        {u"controlcenter.tile"_s, tileFlip}, {u"notifications.card"_s, tileFlip},
         {u"launcher.label"_s, line}, {u"launcher.search"_s, tile}, {u"launcher.categories"_s, entry(u"component"_s, 5)},
         {u"menu.options"_s, tile}, {u"menu.native"_s, tile}, {u"about.window"_s, entry(u"component"_s, 45)},
         {u"widget.clock-glass-text"_s, letterFlip}, {u"widget.photos"_s, line}

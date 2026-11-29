@@ -4,6 +4,7 @@
 
 #include "../org.kde.mac.tahoe.liquid.taskmanager/launcher/contrastpreset.h"
 #include "../org.kde.mac.tahoe.liquid.taskmanager/launcher/glyphgradient.h"
+#include "../org.kde.mac.tahoe.liquid.taskmanager/launcher/inktransition.h"
 #include <QImage>
 #include <QMenu>
 #include <QPointer>
@@ -31,7 +32,9 @@ private:
     QTimer m_gradientTimer;
     QHash<QAction *, QImage> m_letterImages;
     QHash<const QAction *, GlassInk::Samples> m_actionSamples;
+    QColor menuInkTone(const GlassInk::Samples &samples, QColor base, const QAction *action, int run) const;
     mutable GlassInk::FlipHistory m_history;
+    mutable GlassInk::Transition m_ink{[this] { update(); }};
     QJsonObject m_profile;
     bool m_dynamicTinting = true;
     QByteArray m_grid;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import org.kde.mac.tahoe.launcher as Native
 
@@ -33,11 +34,32 @@ Item {
         value: ink.foreground
     }
 
+    // Preserve the application's colored artwork and badges while adjusting
+    // their brightness with the same animated foreground as symbolic icons.
+    readonly property bool toneArtwork: wallpaperTint && !monochrome && ink.settings.dynamicTinting
+        && ink.settings.contrastProfiles["panel.symbol"]?.correction === "flip"
+    Binding {
+        target: sample.glyph
+        property: "layer.enabled"
+        when: !!sample.glyph && sample.toneArtwork
+        value: true
+    }
+    Binding {
+        target: sample.glyph
+        property: "layer.effect"
+        when: !!sample.glyph && sample.toneArtwork
+        value: artworkEffect
+    }
+    Component {
+        id: artworkEffect
+        MultiEffect { brightness: (ink.foreground.hslLightness - 0.5) * 0.65 }
+    }
+
     Native.WallpaperInk {
         id: ink
         item: sample.glyph
         base: Kirigami.Theme.textColor
-        active: sample.wallpaperTint && sample.monochrome
+        active: sample.wallpaperTint
     }
 
     // Sample a separate copy so recolouring an earlier notification icon

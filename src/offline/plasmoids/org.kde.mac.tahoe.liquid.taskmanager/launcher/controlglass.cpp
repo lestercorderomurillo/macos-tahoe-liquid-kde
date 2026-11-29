@@ -135,6 +135,8 @@ QColor PopupBackdrop::surfaceForeground(QObject *item, QRectF bounds, QColor ref
     const auto result = GlassInk::applyRoleCorrection(base, reference, corrected);
     // A moving shaped label has independent run histories. Sharing the item
     // animation track across its letters would feed one glyph into the next.
+    if (ContrastPreset::settings(profile).mode == GlassInk::Correction::Flip)
+        return m_ink.color(item, base, result, true, run);
     return run < 0 ? m_ink.color(item, base, result) : result;
 }
 
@@ -170,7 +172,8 @@ QColor PopupBackdrop::profileGroupForeground(QObject *item, QColor base, const Q
     if (m_backdropGrid.isEmpty()) return base;
     GlassInk::Samples samples;
     for (const auto &surface : surfaces) samples.add(surface);
-    return m_ink.color(item, base, m_history.tone(samples, base, ContrastPreset::settings(profile), item));
+    const auto settings = ContrastPreset::settings(profile);
+    return m_ink.color(item, base, m_history.tone(samples, base, settings, item), settings.mode == GlassInk::Correction::Flip);
 }
 
 QRegion ControlGlass::regionFor(const QVariantList &surfaces, bool glassOnly)
