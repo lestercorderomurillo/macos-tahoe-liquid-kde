@@ -148,6 +148,17 @@ public:
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
         QStringLiteral("inkPixels"), this, SLOT(pixelReply(int,QRect,QString,QByteArray)));
         connect(&m_frame, &MaterialSample::changed, this, [this] { ++m_revision; Q_EMIT changed(); });
+        // KWin may not know this layer surface when QML first asks for ink.
+        // Renew the subscription even on a still panel after a compositor restart.
+        m_rowSubscription.setInterval(3100);
+        connect(&m_rowSubscription, &QTimer::timeout, this, [this] {
+            if (!m_window->isVisible() || !m_settings.dynamicTinting()) {
+                m_rowSubscription.stop();
+                return;
+            }
+            ++m_revision;
+            Q_EMIT changed();
+        });
         m_refresh.setSingleShot(true);
         connect(&m_refresh, &QTimer::timeout, this, &PanelInk::refresh);
         connect(&m_settings, &GlassSettings::changed, this, [this] {
@@ -172,6 +183,7 @@ public:
     quint64 revision() const { return m_revision; }
     QColor rowForeground()
     {
+        if (!m_rowSubscription.isActive()) m_rowSubscription.start();
         if (m_rowRevision == m_revision && m_rowColor.isValid()) return m_rowColor;
         const auto base = baseForeground();
         // One evenly spaced row of live samples and one animation for this panel window.
@@ -357,6 +369,7 @@ private:
     QByteArray m_liveColors;
     QRect m_liveBounds, m_liveFrame;
     std::optional<Wallpaper> m_wallpaperPixels;
+    QTimer m_rowSubscription;
     QColor m_rowColor;
     quint64 m_rowRevision = 0;
     quint64 m_revision = 0;
