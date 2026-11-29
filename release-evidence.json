@@ -1,5 +1,5 @@
 {
-  "version": "0.87.2",
+  "version": "0.87.3",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
   "scope": "Shared 500 ms Flip transitions on the panel and status menus, including adaptive tray artwork and the battery profile arrow.",
   "checks": [
@@ -10,11 +10,15 @@
     {
       "command": "Capture the installed tahoe panel in Plasma 6.8.1 Wayland while switching between green and light backgrounds with Wi-Fi and notification menus open. Review the animated previews and the Bluetooth, battery, Control Center and clock captures.",
       "result": "passed"
+    },
+    {
+      "command": "python3 -m pytest -q tests/test_desktop_controls.py::test_desktop_controls_native_state_and_actions",
+      "result": "passed"
     }
   ],
   "coverage_limits": "Motion captures cover Wi-Fi and notifications in isolated Plasma 6.8.1 Wayland sessions. The guests expose their own tray items and hardware.",
   "captures": [],
-  "source_sha256": "0142c974c827a8e00977358bee02f2a2630f83dec2e34cf37361e15236ea8415",
+  "source_sha256": "6ffe6d3b6b49e56ef9c5db2dc606ba314f92ed1cf346d46f37f23fa5966b69df",
   "approved_previews": {
     "wifi.webp": "416436086bbdda5ed4d3b6f94a2cf1e0f39d7be9c460a31dee6bfe056796233b",
     "notifications.webp": "02126760a31afbab9ec218498aac2f7d7fc1fee2a9c56c46c40b17b49dc33090",
