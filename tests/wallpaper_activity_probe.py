@@ -100,24 +100,40 @@ def exercise(log):
         wait(lambda: dbus(PLASMA, script) == "true", "Activity switch")
 
     def settle(condition, reason):
-        # Require fresh reports from both consumers on both outputs twice, so
-        # a transient color during creation or a stale Activity cannot pass.
+        # Flip animates for 500 ms. Record a settled reference before comparing
+        # the same wallpaper on another output or after returning to the Activity.
         latest = {}
+        stable = None
+        since = 0
+        fresh = set()
         with log.open("rb") as stream:
             stream.seek(0, os.SEEK_END)
             def sample():
+                nonlocal stable, since
+                reported = set()
                 for raw in stream.readlines():
                     match = re.search(rb"CONTRAST_(ICON|WIDGET) ([01]) (#[0-9a-f]{6})(?: (\d+))?$", raw.rstrip())
                     if match:
                         kind, screen, color, appearance = match.groups()
                         if kind == b"WIDGET":
                             assert appearance == b"2", raw
-                        latest[kind.decode(), int(screen)] = int(color[1:3], 16)
-                if len(latest) == 4 and condition(latest):
-                    return latest.copy()
-            wait(sample, reason)
-            latest.clear()
+                        key = kind.decode(), int(screen)
+                        latest[key] = int(color[1:3], 16)
+                        reported.add(key)
+                if len(latest) != 4 or not condition(latest):
+                    stable = None
+                    return
+                if latest != stable:
+                    stable = latest.copy()
+                    since = time.monotonic()
+                    fresh.clear()
+                if time.monotonic() - since < 0.8:
+                    return
+                fresh.update(reported)
+                if len(fresh) == 4:
+                    return stable
             return wait(sample, reason)
+
 
     setup("#000000", True)
     original = settle(lambda c: all(c[k, 0] > c[k, 1] for k in ("ICON", "WIDGET")), "Per-output contrast")
