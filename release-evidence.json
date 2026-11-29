@@ -1,26 +1,15 @@
 {
-  "version": "0.87.0",
+  "version": "0.87.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Control Center tile shadows, sharp glass and grain passes, native menu repaint geometry, glyph sampling and clipboard previews.",
+  "scope": "Flip correction for panel menus, status symbols and clock, with local contrast for individual tray glyphs.",
   "checks": [
     {
-      "command": "Build, load and render the candidate in isolated KWin 6.6.5 X11, 6.7.4 X11 and Wayland, and 6.8.2 Wayland. Compare sharp Control Center output against the parent and the blur-enabled control.",
-      "result": "passed"
-    },
-    {
-      "command": "Compare both GLSL profiles on two Radeon GPUs across 288 randomized shadow frames and time dense, sparse and overlapping tiles. Baseline and candidate pixels matched.",
-      "result": "passed"
-    },
-    {
-      "command": "pytest tests/test_release_update.py tests/test_acrylic_glass_wobbly.py tests/test_acrylic_glass_filter.py tests/test_acrylic_glass_config.py tests/test_system_menu_style.py tests/test_continuous_menu.py tests/test_glass_presets.py::test_native_glass_shader_pixels tests/test_clipboard_popup.py",
-      "result": "passed"
-    },
-    {
-      "command": "Exercise the native Global Menu model and popup, compare menu background pixels across sizes and compare glyph masks and selected sample rows at 1x and 2x.",
+      "command": "Install candidate 4cc5e307 in the isolated tahoe KDE neon Wayland session. Capture the complete panel on green and light backgrounds, expand the status tray, and inspect the approved comparison.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "GPU timings cover individual OpenGL draws on two AMD devices. Native captures used isolated compositors and representative materials. The full distribution matrix is tracked separately.",
+  "coverage_limits": "Plasma 6.8.1 Wayland. The guest includes its available tray items. Third-party application inventories vary.",
   "captures": [],
-  "source_sha256": "eda1d67c803b46e10db6944c5029d0540f5120ae263d46a10110aa7b1cf31b94"
+  "source_sha256": "b00760170c22188405d59bd0e7c4e11099532b0e85a85afffc733c99ab875c95",
+  "approved_preview_sha256": "915ddfa32e7db5d45380947b5583d62d37a7f23792d72a990f8eb0a6c9ddd334"
 }

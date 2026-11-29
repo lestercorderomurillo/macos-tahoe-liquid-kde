@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.87.0**. Control Center shadow and menu rendering were compared against the previous implementation. Native rendering checks covered KWin 6.6.5, 6.7.4 and 6.8.2. [Validation and coverage](release-evidence.json).
+**v0.87.1**. The menu bar and expanded tray were checked against green and light backgrounds in an isolated Plasma 6.8.1 Wayland desktop. [Validation and coverage](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
