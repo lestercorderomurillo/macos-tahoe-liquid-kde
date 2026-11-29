@@ -7,6 +7,7 @@ Item {
     id: sample
     required property Item glyph
     property bool wallpaperTint: false
+    property bool useIconPalette: false
     property bool preservePanelSize: false
     property real artworkScale: 1
     property bool monochrome: false
@@ -30,7 +31,7 @@ Item {
     Binding {
         target: sample.glyph
         property: "color"
-        when: sample.glyph !== null && sample.monochrome
+        when: sample.glyph !== null && (sample.monochrome || sample.useIconPalette)
         value: ink.foreground
     }
 

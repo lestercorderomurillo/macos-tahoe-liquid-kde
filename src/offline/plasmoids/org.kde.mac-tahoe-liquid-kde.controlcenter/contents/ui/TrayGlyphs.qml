@@ -2,7 +2,6 @@
 import QtQuick
 import QtQml.Models
 import org.kde.kirigami as Kirigami
-import org.kde.mac.tahoe.launcher as Native
 
 Instantiator {
     id: group
@@ -15,31 +14,12 @@ Instantiator {
         return matches;
     }
     model: container ? glyphs(container) : []
-    delegate: Loader {
-        id: loader
+    delegate: TrayArtwork {
         required property Item modelData
-        sourceComponent: group.notifier ? artwork : symbolic
-        Component {
-            id: artwork
-            TrayArtwork {
-                parent: loader.modelData
-                glyph: loader.modelData
-                wallpaperTint: true
-                preservePanelSize: true
-            }
-        }
-        Component {
-            id: symbolic
-            Native.WallpaperInk {
-                id: ink
-                item: loader.modelData
-                base: Kirigami.Theme.textColor
-                property Binding iconColor: Binding {
-                    target: ink.item
-                    property: "color"
-                    value: ink.foreground
-                }
-            }
-        }
+        parent: modelData
+        glyph: modelData
+        wallpaperTint: true
+        preservePanelSize: true
+        useIconPalette: !group.notifier
     }
 }
