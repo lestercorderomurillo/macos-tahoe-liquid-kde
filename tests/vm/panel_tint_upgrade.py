@@ -83,7 +83,7 @@ def capture(output, state, name, color, mixed=False):
         if max(abs(c - expected) for c in center) > 55:
             raise AssertionError(f"Backdrop did not reach the top panel: {center}")
         strip.save(path)
-        return strip.convert("L"), scale, layout
+        return strip, scale, layout
     finally:
         process.terminate()
         process.wait(timeout=10)
@@ -96,8 +96,8 @@ def measure(output, phase, state, mixed=False):
         raise AssertionError("Panel geometry changed between backgrounds")
     # Only ink gets darker as the backdrop gets lighter. Count it per control
     # so a working clock cannot hide a stale menu or a single broken icon.
-    ink = ImageChops.multiply(first.point(lambda c: 255 if c > 165 else 0),
-                              second.point(lambda c: 255 if c < 85 else 0))
+    ink = ImageChops.multiply(first.convert("L").point(lambda c: 255 if c > 165 else 0),
+                              second.convert("L").point(lambda c: 255 if c < 85 else 0))
     counts = {}
     for widget in layout["widgets"]:
         kind = widget["type"].split(".")[-1]
@@ -115,7 +115,16 @@ def measure(output, phase, state, mixed=False):
                 raise AssertionError("Test StatusNotifierItem was not visible in the tray")
             regions = [("application indicator", x, x+w-34), ("tray expander", x+w-34, x+w)]
         for label, left, right in regions:
-            crop = ink.crop(tuple(round(v*scale) for v in (left, y, right, y+h)))
+            bounds = tuple(round(v*scale) for v in (left, y, right, y+h))
+            if label == "application indicator":
+                # Both source colors must survive at the same pixels on both backgrounds.
+                for channel, name in ((0, "red"), (2, "blue")):
+                    pairs = zip(first.crop(bounds).getdata(), second.crop(bounds).getdata())
+                    pixels = sum(all(rgb[channel] > 165 and max(rgb[1], rgb[2-channel]) < 85
+                                     for rgb in pair) for pair in pairs)
+                    counts[f"indicator {name}"] = pixels / scale**2
+                continue
+            crop = ink.crop(bounds)
             counts[label] = crop.histogram()[255] / scale**2
     return counts
 
@@ -166,11 +175,11 @@ def main():
                   baseline_manifest=baseline_hash, candidate_manifest=candidate_hash,
                   panel=after, baseline_pixels=counts_a, candidate_pixels=counts_b, mixed_pixels=counts_mixed)
     (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
-    required = {"menu icon", "menu labels", "application indicator", "tray expander", "acrylicglass", "notifications",
+    required = {"menu icon", "menu labels", "indicator red", "indicator blue", "tray expander", "acrylicglass", "notifications",
                 "bluetooth", "wifi", "battery", "controlcenter", "digitalclock"}
     failed = sorted(name for name in required if min(counts_b.get(name, 0), counts_mixed.get(name, 0)) < 5)
     if failed:
-        raise AssertionError(f"No settled white-to-dark Flip in {failed}: {counts_b}")
+        raise AssertionError(f"Panel color or Flip check failed in {failed}: {counts_b}, {counts_mixed}")
 
 
 if __name__ == "__main__":

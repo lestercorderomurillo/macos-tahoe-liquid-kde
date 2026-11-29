@@ -571,12 +571,19 @@ assert child(plain, 'probePlainCapsule').width() == 32
 # Changing a monochrome tray icon to a coloured, padded icon must undo
 # the mask and measure its new visible bounds without changing the hit area.
 from PyQt6.QtGui import QImage
-for name, colour, inset in (("full", "#555555", 0), ("padded", "#bf1428", 3)):
+trayCases = (("full", "#555555", 0, True), ("badged", "#555555", 1, False),
+            ("shaded", "#555555", 2, False), ("padded", "#bf1428", 3, False))
+for name, colour, inset, mask in trayCases:
     image = QImage(22, 22, QImage.Format.Format_ARGB32)
     image.fill(Qt.GlobalColor.transparent)
     for x in range(inset, 22-inset):
         for y in range(inset, 22-inset):
             image.setPixelColor(x, y, QColor(colour))
+    if name in ("badged", "shaded"):
+        detail = QColor("#e34848" if name == "badged" else "#bbbbbb")
+        for x in (17, 18):
+            for y in (3, 4):
+                image.setPixelColor(x, y, detail)
     assert image.save(str(applications / (name + ".png")))
 trayWindow = QQuickWindow()
 trayWindow.setGeometry(0, 0, 32, 32)
@@ -589,7 +596,8 @@ Item {
 trayItem.setParentItem(trayWindow.contentItem())
 trayWindow.show()
 glyph = child(trayItem, "sampleGlyph")
-for name, scale, mask in (("full", 16/22, True), ("padded", 1, False)):
+for name, colour, inset, mask in trayCases:
+    scale = min(1, 16 / (22 - 2 * inset))
     glyph.setProperty("source", QUrl.fromLocalFile(str(applications / (name + ".png"))))
     for attempt in range(60):
         QTest.qWait(50)

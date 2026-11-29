@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import org.kde.mac.tahoe.launcher as Native
 
@@ -32,26 +31,6 @@ Item {
         property: "color"
         when: sample.glyph !== null && sample.monochrome
         value: ink.foreground
-    }
-
-    // Keep the original alpha silhouette while matching the panel ink.
-    readonly property bool toneArtwork: wallpaperTint && !monochrome && ink.settings.dynamicTinting
-        && ink.settings.contrastProfiles["panel.symbol"]?.correction === "flip"
-    Binding {
-        target: sample.glyph
-        property: "layer.enabled"
-        when: !!sample.glyph && sample.toneArtwork
-        value: true
-    }
-    Binding {
-        target: sample.glyph
-        property: "layer.effect"
-        when: !!sample.glyph && sample.toneArtwork
-        value: artworkEffect
-    }
-    Component {
-        id: artworkEffect
-        MultiEffect { colorization: 1; colorizationColor: ink.foreground; brightness: ink.foreground.hslLightness * 2 - 1 }
     }
 
     Native.WallpaperInk {
@@ -109,7 +88,8 @@ Item {
             ctx.clearRect(0, 0, w, h)
             ctx.drawImage(pixels, 0, 0, w, h)
             const data = ctx.getImageData(0, 0, w, h).data
-            let left = w, right = -1, top = h, bottom = -1, visible = 0, grey = 0
+            let left = w, right = -1, top = h, bottom = -1, visible = 0
+            let hasColor = false, darkest = 255, lightest = 0
             for (let y = 0; y < h; ++y) {
                 for (let x = 0; x < w; ++x) {
                     const i = 4 * (y * w + x)
@@ -119,7 +99,11 @@ Item {
                     top = Math.min(top, y)
                     bottom = Math.max(bottom, y)
                     ++visible
-                    if (Math.max(data[i], data[i+1], data[i+2]) - Math.min(data[i], data[i+1], data[i+2]) < 24) ++grey
+                    const high = Math.max(data[i], data[i+1], data[i+2])
+                    const low = Math.min(data[i], data[i+1], data[i+2])
+                    if (high - low >= 12) hasColor = true
+                    darkest = Math.min(darkest, low)
+                    lightest = Math.max(lightest, high)
                 }
             }
             sample.grab = null
@@ -129,7 +113,8 @@ Item {
             }
             const extent = Math.max((right-left+1) * raw.width / w, (bottom-top+1) * raw.height / h)
             sample.artworkScale = Math.min(1, 16 / extent)
-            sample.monochrome = grey >= visible * 0.97
+            // A template uses alpha for detail. Preserve colored badges and shaded artwork.
+            sample.monochrome = !hasColor && lightest - darkest < 24
         }
     }
 }
