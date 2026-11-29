@@ -1,18 +1,26 @@
 {
-  "version": "0.87.4",
+  "version": "0.87.5",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Shared full-width adaptive panel foreground using 15 samples; battery label opacity.",
+  "scope": "Preserve KWin screen-edge activation in the rounded menu bar pointer filter on Wayland (#175).",
   "checks": [
     {
-      "command": "python3 tests/vm/panel_tint_upgrade.py --baseline ../baseline --output ../verified-upgrade",
+      "command": "Install candidate 22dc7032 in the KDE neon capture guest. Match the liquidglass debug build identity to build_identity.h and observe plasmashell publishing Virtual-1 corner extent 12 and control 0.28.",
+      "result": "passed"
+    },
+    {
+      "command": "Bind Overview to KWin borders 7,1,5,3. At scales 1.5 and 2.25 approach each upper corner horizontally and vertically and each lower corner vertically with QEMU tablet input. Check that overview enters activeEffects after each approach and dismiss it with Escape.",
+      "result": "passed"
+    },
+    {
+      "command": "At scale 2.25 move the tablet to physical position (2,2) and read workspace.cursorPos in KWin. The rounded corner projects the pointer to logical (3,3).",
+      "result": "passed"
+    },
+    {
+      "command": "python3 -B src/scripts/component_manifest.py",
       "result": "passed"
     }
   ],
-  "coverage_limits": "KDE neon Plasma 6.8.1 Wayland; the guest did not expose the Automatic battery profile.",
+  "coverage_limits": "One 3840x2160 virtual output on KDE neon Plasma 6.8.1 Wayland. Simultaneous multi-output layouts were not exercised. The X11 target does not compile DisplayCornerInput.",
   "captures": [],
-  "source_sha256": "c19726b5358b9707db831a049967cd6cc7325bf03c82029577053e2e3ab340a2",
-  "approved_previews": {
-    "comparacion.png": "0ff21fe632964d2d8b1716de36448f9c0b923928e3d10d66f52d983fe418c9a4",
-    "bateria.png": "5fb7fd91ce927f5291b909c8da5f95093613fc37d7761cbd9e8b54d9c9584bea"
-  }
+  "source_sha256": "c93df86b5cfe33a8befc34ff6829643c58da5e62eb20af2154816271414cd971"
 }
