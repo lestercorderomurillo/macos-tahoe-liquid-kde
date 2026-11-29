@@ -71,7 +71,7 @@ Page {
         indicator: Kirigami.Icon {
             x: profile.width - width - profile.rightPadding
             y: (profile.height - height) / 2
-            source: Style.symbol("mac-menu-chevron"); isMask: true; color: Kirigami.Theme.textColor
+            source: Style.symbol("mac-menu-chevron"); isMask: true; color: profile.contentItem.color
             width: 12; height: 12; opacity: 0.65
         }
         // The KDE style queries cursor geometry on the content item.
