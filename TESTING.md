@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.87.6**. The approved Wi-Fi, Bluetooth, battery and notification captures cover per-line contrast on two backdrops. Native probes exercised adaptive ink at 1× and 1.45×. [Validation and coverage](release-evidence.json).
+**v0.87.7**. Discord’s unread badge and Slack’s shaded artwork survive panel contrast changes on light and dark backgrounds. [Validation and coverage](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

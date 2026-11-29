@@ -1,39 +1,25 @@
 {
-  "version": "0.87.6",
+  "version": "0.87.7",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Animated line-level Flip in status and notification content with neighboring-line sampling and perceptual ink selection.",
+  "scope": "Preserve multicolor, badged and shaded application indicators in the adaptive system tray.",
   "checks": [
     {
-      "command": "Run controlglassprobe at 1x and 1.45x (CONTROL_GLASS_REGIONS_OK at both scales).",
+      "command": "Render the live Slack and Discord pixmaps through StatusNotifierItem in the installed panel on dark and light backdrops. Inspect the approved captures.",
       "result": "passed"
     },
     {
-      "command": "Run the native desktop controls probe (DESKTOP_CONTROLS_OK).",
+      "command": "Measure the red and blue indicator regions on light, dark and mixed backgrounds and verify that the panel controls still change foreground.",
       "result": "passed"
     },
     {
-      "command": "Review the installed tahoe Wi-Fi, Bluetooth, battery, Notification Center and banner on backgrounds A and B and the animated Flip preview.",
-      "result": "passed"
-    },
-    {
-      "command": "python3 -B src/scripts/component_manifest.py (integrated Tahoe source).",
+      "command": "python3 -B -m pytest -q tests/test_desktop_controls.py",
       "result": "passed"
     }
   ],
-  "coverage_limits": "The approved stills cover two backdrops per component and edition. Rendered motion and native checks used the isolated capture environment.",
+  "coverage_limits": "Installed Plasma 6.8.1 Wayland. The capture client supplied the application pixmaps through the notification-item protocol.",
   "captures": [],
-  "source_sha256": "62956d72f19625d3649bfdd99313ad4be76bf8ef0cb8bf912b80ce17ec12ad58",
+  "source_sha256": "3e1855f8cb567d3c79ceed0da7966ca1471165f0e962735dd217317991f32080",
   "approved_previews": {
-    "tahoe-banner-A.png": "a855548674597f81e739053f562c88b7a14eebbf2c406bafdd5ed3e4a5e1b60b",
-    "tahoe-banner-B.png": "550ce7387299d3fd1bc7006e41ad4fe851dcc20c81231df363120ed55b682125",
-    "tahoe-battery-A.png": "57f73a5210a86fc552e545e09abb48bccd56fdea4c028c5004bbd9adeea351ca",
-    "tahoe-battery-B.png": "705e1cead97f19184b2ad6f8d6fa03a6647f19b62e74801857c48ea90223383f",
-    "tahoe-bluetooth-A.png": "e73026760692ac92231251d5c2c7844f05ed42eb3e0c402354c2bfa860d8b8e2",
-    "tahoe-bluetooth-B.png": "5e59e9a709ee63d750101264d6488fca22bb421b9422a5cb945df4cd6919d2ca",
-    "tahoe-notifications-A.png": "807ca9e3fdd4d056596836724e1855591430c82707a3ec3bb0763a5d9ee06274",
-    "tahoe-notifications-B.png": "c67de53c4febb654d9a044676147b38b01a98fa77c8559b5dd8a29d118307808",
-    "tahoe-wifi-A.png": "514cf7c9f84374f23eda955d288ba338761a70c26be1fe4d5917d1282906956e",
-    "tahoe-wifi-B.png": "de0851b3106177e1c12137d7c71234ce09742310168743e94978cb71a32d2ed1",
-    "tahoe-rango.webp": "0eb313645bb108dce0e6a856142206af4d073f719d7c41e0b9827928101fc90e"
+    "system-tray": "e14cca23cf08020a08bfeeb80aff2156078644d90f835f25eb94a30b6ccb917c"
   }
 }
