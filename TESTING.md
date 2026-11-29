@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.87.3**. The native notifications probe checks Flip endpoints on light, dark and gray backgrounds. The approved 500 ms transition is shared with v0.87.2. [Validation and coverage](release-evidence.json).
+**v0.87.4**. An in-place upgrade from 0.87.3 preserved the panel and applet IDs. All 11 measured controls followed the same Flip decision on uniform and mixed backgrounds in Plasma 6.8.1 Wayland. [Validation and coverage](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
