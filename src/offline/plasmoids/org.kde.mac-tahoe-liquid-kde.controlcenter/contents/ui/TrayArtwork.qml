@@ -34,8 +34,7 @@ Item {
         value: ink.foreground
     }
 
-    // Preserve the application's colored artwork and badges while adjusting
-    // their brightness with the same animated foreground as symbolic icons.
+    // Keep the original alpha silhouette while matching the panel ink.
     readonly property bool toneArtwork: wallpaperTint && !monochrome && ink.settings.dynamicTinting
         && ink.settings.contrastProfiles["panel.symbol"]?.correction === "flip"
     Binding {
@@ -52,7 +51,7 @@ Item {
     }
     Component {
         id: artworkEffect
-        MultiEffect { brightness: (ink.foreground.hslLightness - 0.5) * 0.65 }
+        MultiEffect { colorization: 1; colorizationColor: ink.foreground; brightness: ink.foreground.hslLightness * 2 - 1 }
     }
 
     Native.WallpaperInk {

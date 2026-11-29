@@ -178,7 +178,10 @@ public:
             const QColor rendered = material ? material->at(p) : QColor();
             const QColor foreground = rendered.isValid() ? rendered : fill;
             QColor exact;
-            if (profile.value(u"scope"_s) == u"letter"_s && m_panel && m_panel->containmentType() != Plasma::Containment::Desktop) {
+            // Transparent panels may have no blur grid. Sample the live scene for
+            // Flip icons and menu labels just as we do for individual letters.
+            if (m_panel && m_panel->containmentType() != Plasma::Containment::Desktop
+                && (profile.value(u"scope"_s) == u"letter"_s || profile.value(u"correction"_s) == u"flip"_s)) {
                 m_pixels.locate(m_window->geometry(), u"mttkde-panel-ink"_s);
                 exact = m_pixels.at(p);
             }

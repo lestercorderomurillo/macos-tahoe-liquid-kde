@@ -12,6 +12,7 @@ Page {
     title: ""
     spacing: 4
     Layout.preferredWidth: 280
+    readonly property bool adaptiveInk: !!view.Window.window?.adaptiveForeground
     property var battery: nativeBattery
     property var profiles: nativeProfiles
     readonly property bool hasProfiles: profiles.isPowerProfileDaemonInstalled && profiles.profiles.length > 0
@@ -27,7 +28,7 @@ Page {
         ControlLabel {
             objectName: "batteryPercent"
             text: view.battery.hasInternalBatteries ? i18n("%1%", view.battery.percent) : i18n("No internal battery")
-            opacity: 0.65
+            opacity: view.adaptiveInk ? 1 : 0.65
             Accessible.name: text
         }
     }
@@ -35,19 +36,19 @@ Page {
         objectName: "batterySource"
         Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4
         wrapMode: Text.WordWrap
-        font.pixelSize: 12; opacity: 0.65
+        font.pixelSize: 12; opacity: view.adaptiveInk ? 1 : 0.65
         text: !view.battery.hasInternalBatteries ? i18n("Connect a battery to see its status.")
             : view.battery.pluggedIn ? i18n("Power Source: Power Adapter") : i18n("Power Source: Battery")
     }
     ControlLabel {
         Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.bottomMargin: 6
         visible: view.battery.hasInternalBatteries && view.battery.pluggedIn
-        font.pixelSize: 12; opacity: 0.65
+        font.pixelSize: 12; opacity: view.adaptiveInk ? 1 : 0.65
         text: view.battery.state === Power.BatteryControlModel.Charging ? i18n("Charging")
             : view.battery.state === Power.BatteryControlModel.FullyCharged ? i18n("Fully charged") : i18n("Connected to power")
     }
     StatusMenuDivider { visible: view.hasProfiles }
-    ControlLabel { text: i18n("Energy Mode"); font.pixelSize: 12; font.weight: Font.DemiBold; opacity: 0.6; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4; visible: view.hasProfiles }
+    ControlLabel { text: i18n("Energy Mode"); font.pixelSize: 12; font.weight: Font.DemiBold; opacity: view.adaptiveInk ? 1 : 0.6; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4; visible: view.hasProfiles }
     QQC.ComboBox {
         id: profile
         objectName: "powerProfile"
@@ -72,7 +73,7 @@ Page {
             x: profile.width - width - profile.rightPadding
             y: (profile.height - height) / 2
             source: Style.symbol("mac-menu-chevron"); isMask: true; color: profile.contentItem.color
-            width: 12; height: 12; opacity: 0.65
+            width: 12; height: 12; opacity: view.adaptiveInk ? 1 : 0.65
         }
         // The KDE style queries cursor geometry on the content item.
         contentItem: T.TextField {
