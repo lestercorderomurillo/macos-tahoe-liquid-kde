@@ -46,12 +46,6 @@ Item {
     Binding { target: strip.grid; property: "model"; value: emptyModel }
     Binding { target: strip.grid; property: "cellWidth"; value: strip.tray.visibleLayout.cellWidth }
     Binding { target: strip.grid; property: "cellHeight"; value: Math.max(1, strip.height) }
-    function glyphs(item: Item): list<Item> {
-        if (item instanceof Kirigami.Icon) return [item];
-        const matches = [];
-        for (const child of item.children) matches.push(...glyphs(child));
-        return matches;
-    }
     Instantiator {
         model: (icons.contentItem.children ?? []).filter(child => child.item?.iconContainer).map(child => child.item)
         delegate: QtObject {
@@ -60,14 +54,9 @@ Item {
             readonly property Item icon: modelData.iconContainer
             readonly property Item layout: icon.parent
             readonly property Item label: layout?.children.find(child => child instanceof PlasmaComponents.Label) ?? null
-            property Instantiator iconColors: Instantiator {
-                model: strip.glyphs(slot.icon)
-                delegate: Binding {
-                    required property Item modelData
-                    target: modelData
-                    property: "color"
-                    value: ink.foreground
-                }
+            property TrayGlyphs iconColors: TrayGlyphs {
+                container: slot.icon
+                notifier: slot.modelData.model?.itemType === "StatusNotifier"
             }
             property Binding labelVisibility: Binding { target: slot.label; property: "visible"; when: !!slot.label; value: false }
             property Binding padding: Binding { target: slot.layout; property: "anchors.margins"; value: 0 }
@@ -86,7 +75,6 @@ Item {
 
         GridView {
             id: icons
-            Kirigami.Theme.textColor: ink.foreground
             visible: strip.revealed
             Layout.fillHeight: true
             Layout.preferredWidth: Math.min(count * cellWidth, strip.Screen.width / 3)

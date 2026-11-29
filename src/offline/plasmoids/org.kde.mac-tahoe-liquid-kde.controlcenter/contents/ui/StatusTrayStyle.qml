@@ -93,12 +93,17 @@ Item {
             visible: hover.hovered && !modelData?.inHiddenLayout
             HoverHandler { id: hover; parent: capsule.modelData; blocking: false }
 
+            TrayGlyphs {
+                container: style.wallpaperTint && !capsule.modelData?.inHiddenLayout
+                           ? capsule.modelData?.iconContainer ?? null : null
+                notifier: capsule.modelData?.model?.itemType === "StatusNotifier"
+            }
             readonly property var notifier: modelData?.model
             readonly property Item glyph: notifier?.itemType === "StatusNotifier" && !modelData.inHiddenLayout
                 ? modelData.iconContainer.children.find(child => child instanceof Kirigami.Icon) ?? null : null
             Loader {
                 parent: style
-                active: capsule.glyph !== null
+                active: !style.wallpaperTint && capsule.glyph !== null
                 sourceComponent: TrayArtwork {
                     glyph: capsule.glyph
                     wallpaperTint: style.wallpaperTint
