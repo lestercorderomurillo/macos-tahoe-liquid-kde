@@ -1,15 +1,23 @@
 {
-  "version": "0.87.1",
+  "version": "0.87.2",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Flip correction for panel menus, status symbols and clock, with local contrast for individual tray glyphs.",
+  "scope": "Shared 500 ms Flip transitions on the panel and status menus, including adaptive tray artwork and the battery profile arrow.",
   "checks": [
     {
-      "command": "Install candidate 4cc5e307 in the isolated tahoe KDE neon Wayland session. Capture the complete panel on green and light backgrounds, expand the status tray, and inspect the approved comparison.",
+      "command": "Run controlglassprobe at 1x and 1.45x and check per-glyph endpoints, intermediate ink, and stable repeated backdrop samples.",
+      "result": "passed"
+    },
+    {
+      "command": "Capture the installed tahoe panel in Plasma 6.8.1 Wayland while switching between green and light backgrounds with Wi-Fi and notification menus open. Review the animated previews and the Bluetooth, battery, Control Center and clock captures.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Plasma 6.8.1 Wayland. The guest includes its available tray items. Third-party application inventories vary.",
+  "coverage_limits": "Motion captures cover Wi-Fi and notifications in isolated Plasma 6.8.1 Wayland sessions. The guests expose their own tray items and hardware.",
   "captures": [],
-  "source_sha256": "b00760170c22188405d59bd0e7c4e11099532b0e85a85afffc733c99ab875c95",
-  "approved_preview_sha256": "915ddfa32e7db5d45380947b5583d62d37a7f23792d72a990f8eb0a6c9ddd334"
+  "source_sha256": "0142c974c827a8e00977358bee02f2a2630f83dec2e34cf37361e15236ea8415",
+  "approved_previews": {
+    "wifi.webp": "416436086bbdda5ed4d3b6f94a2cf1e0f39d7be9c460a31dee6bfe056796233b",
+    "notifications.webp": "02126760a31afbab9ec218498aac2f7d7fc1fee2a9c56c46c40b17b49dc33090",
+    "paneles.png": "9848b06d4bb43eca5052ac5a352fe0fec4bd770c8f3e5b950991f2cf483bd9fd"
+  }
 }
