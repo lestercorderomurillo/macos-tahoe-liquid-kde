@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.87.8**. Installed tray templates switch foreground on light and dark backgrounds while colored application badges retain their artwork. [Validation and coverage](release-evidence.json).
+**v0.87.9**. The Activity regression waits for settled foreground colors and fresh reports on both outputs. The approved tray implementation is identical to v0.87.8. [Validation and coverage](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
