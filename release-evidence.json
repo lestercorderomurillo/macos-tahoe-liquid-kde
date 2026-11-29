@@ -1,29 +1,25 @@
 {
-  "version": "0.87.9",
+  "version": "0.87.10",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Qualify the approved v0.87.8 tray implementation with stable reference colors when switching Plasma Activities.",
+  "scope": "Apply adaptive monochrome ink to native Plasma tray icons.",
   "checks": [
     {
-      "command": "Render 30 application icons and states through the Tahoe tray on light and dark backgrounds. Compare Slack for Linux and Discord unread with v0.87.7.",
+      "command": "Open the expanded native tray in both editions. Compare the Weather, Printers and Removable Devices glyphs on dark and light backdrops and check the adjacent Vault and chevron crops pixel for pixel.",
       "result": "passed"
     },
     {
-      "command": "Capture the Golden Gate tray and measure the template foreground alongside red and blue indicator pixels on uniform and mixed backgrounds.",
+      "command": "Collapse and reopen the Golden Gate tray. Run panel_tint_upgrade.measure with a colored application indicator and a monochrome template on dark and light backgrounds.",
       "result": "passed"
     },
     {
-      "command": "python3 -B -m pytest -q tests/test_desktop_controls.py",
-      "result": "passed"
-    },
-    {
-      "command": "python3 -B -m pytest -q tests/test_wallpaper_activity.py",
+      "command": "python3 -B src/scripts/component_manifest.py",
       "result": "passed"
     }
   ],
-  "coverage_limits": "KDE neon, Plasma 6.8.1, Wayland, 2x. Application-provided Slack and Discord assets plus Breeze status icons, registered via QSystemTrayIcon. The Golden Gate preview covers four representative states.",
+  "coverage_limits": "Disposable KDE neon Plasma 6.8.1 Wayland at 2x, restored hidden native tray widgets and an idle CUPS printer. Installed base and Regular Light icon theme copied from the reported desktop.",
   "captures": [],
-  "source_sha256": "da49f234f003bbcfc239a16a569459b6d4c764fa8e73c755aff4e75878f362af",
+  "source_sha256": "b41b5aeae91865d19ed8a0843bb94c150ccf2a1801bcf2a8374f2dea53702642",
   "approved_previews": {
-    "30-iconos-bandeja.png": "4733839dc4bda00f6d4180272b4ffab954d34eb639203a7de51a1acecb7d673f"
+    "tahoe-comparison.png": "6500dfbbdf7eb590717d8cfc77bfbf2ca8d67af56b74fd6ddfc73b6aecab1c66"
   }
 }
