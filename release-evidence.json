@@ -1,14 +1,14 @@
 {
-  "version": "0.87.7",
+  "version": "0.87.8",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Preserve multicolor, badged and shaded application indicators in the adaptive system tray.",
+  "scope": "Attach tray artwork sampling to the installed panel window and retain the approved icon size.",
   "checks": [
     {
-      "command": "Render the live Slack and Discord pixmaps through StatusNotifierItem in the installed panel on dark and light backdrops. Inspect the approved captures.",
+      "command": "Render 30 application icons and states through the Tahoe tray on light and dark backgrounds. Compare Slack for Linux and Discord unread with v0.87.7.",
       "result": "passed"
     },
     {
-      "command": "Measure the red and blue indicator regions on light, dark and mixed backgrounds and verify that the panel controls still change foreground.",
+      "command": "Capture the Golden Gate tray and measure the template foreground alongside red and blue indicator pixels on uniform and mixed backgrounds.",
       "result": "passed"
     },
     {
@@ -16,10 +16,10 @@
       "result": "passed"
     }
   ],
-  "coverage_limits": "Installed Plasma 6.8.1 Wayland. The capture client supplied the application pixmaps through the notification-item protocol.",
+  "coverage_limits": "KDE neon, Plasma 6.8.1, Wayland, 2x. Application-provided Slack and Discord assets plus Breeze status icons, registered via QSystemTrayIcon. The Golden Gate preview covers four representative states.",
   "captures": [],
-  "source_sha256": "3e1855f8cb567d3c79ceed0da7966ca1471165f0e962735dd217317991f32080",
+  "source_sha256": "b7ae65a81452e1effc9d9340682ea4cf0a6bb4d1ba3669f72c42502f6e605570",
   "approved_previews": {
-    "system-tray": "e14cca23cf08020a08bfeeb80aff2156078644d90f835f25eb94a30b6ccb917c"
+    "30-iconos-bandeja.png": "4733839dc4bda00f6d4180272b4ffab954d34eb639203a7de51a1acecb7d673f"
   }
 }
