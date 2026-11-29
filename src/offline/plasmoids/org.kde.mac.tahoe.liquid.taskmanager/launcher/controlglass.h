@@ -41,6 +41,17 @@ protected:
     QPointer<QWindow> m_window;
     void notifyBackdropChanged();
 private:
+    struct Line {
+        QPointer<QQuickItem> owner;
+        int run;
+        const MaterialSample *material;
+        QRectF bounds;
+        QColor ink;
+    };
+    QList<Line> m_lines;
+    bool m_linesChanged = false;
+    QColor blendAdjacentLines(QQuickItem *item, int run, const MaterialSample *material, QRectF bounds,
+                              QColor ink, const GlassInk::Samples &local, double target);
     InkPixels m_pixels;
     Q_SLOT void pixelReply(int pid, const QRect &frame, const QString &role, const QByteArray &data);
     Q_SLOT void movingControlSample(int pid, const QRect &frame, const QString &title);

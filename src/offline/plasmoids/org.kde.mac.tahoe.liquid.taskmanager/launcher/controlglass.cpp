@@ -97,6 +97,52 @@ QColor PopupBackdrop::frameFillAt(QPointF point, QColor fallback) const
     return painted.isValid() ? painted : fallback;
 }
 
+QColor PopupBackdrop::blendAdjacentLines(QQuickItem *item, int run, const MaterialSample *material,
+                                         QRectF bounds, QColor ink, const GlassInk::Samples &local, double target)
+{
+    // Store raw Flip endpoints, so mixing cannot feed back into adjacent lines.
+    m_lines.removeIf([](const Line &line) {
+        return !line.owner || !line.owner->isVisible() || line.owner->opacity() == 0
+            || (line.run >= 0 && line.owner->property("lineCount").isValid()
+                && line.run >= line.owner->property("lineCount").toInt());
+    });
+    auto current = std::find_if(m_lines.begin(), m_lines.end(), [&](const Line &line) {
+        return line.owner == item && line.run == run;
+    });
+    const Line state{item, run, material, bounds, ink};
+    if (current == m_lines.end() || current->bounds != bounds || current->ink != ink || current->material != material) {
+        if (current == m_lines.end()) m_lines.append(state);
+        else *current = state;
+        if (!m_linesChanged) {
+            m_linesChanged = true;
+            QTimer::singleShot(0, this, [this] { m_linesChanged = false; notifyBackdropChanged(); });
+        }
+    }
+
+    const Line *above = nullptr, *below = nullptr;
+    for (const auto &line : std::as_const(m_lines)) {
+        if (line.material != material || line.bounds.right() <= bounds.left() || line.bounds.left() >= bounds.right()) continue;
+        const double dy = line.bounds.center().y() - bounds.center().y();
+        if (std::abs(dy) > 3 * std::max(bounds.height(), line.bounds.height())) continue;
+        if (line.bounds.bottom() <= bounds.top() + 1 && (!above || line.bounds.bottom() > above->bounds.bottom())) above = &line;
+        if (line.bounds.top() >= bounds.bottom() - 1 && (!below || line.bounds.top() < below->bounds.top())) below = &line;
+    }
+    if (!above && !below) return ink;
+    const QColor upper = above ? above->ink : ink;
+    const QColor lower = below ? below->ink : ink;
+    const double minimum = std::min(target, local.separation(ink));
+    const double minimumRatio = std::min(4.5, local.contrastRatio(ink));
+    // Each neighbor contributes at most a tenth. Keep the local contrast floor.
+    for (double weight : {.10, .05, .025}) {
+        const auto mix = [weight](double c, double a, double b) { return c + weight * (a + b - 2 * c); };
+        QColor tint = QColor::fromRgbF(mix(ink.redF(), upper.redF(), lower.redF()),
+                                       mix(ink.greenF(), upper.greenF(), lower.greenF()),
+                                       mix(ink.blueF(), upper.blueF(), lower.blueF()), ink.alphaF());
+        if (local.separation(tint) >= minimum && local.contrastRatio(tint) >= minimumRatio) return tint;
+    }
+    return ink;
+}
+
 QColor PopupBackdrop::surfaceForeground(QObject *item, QRectF bounds, QColor reference, QColor base, QColor fill, const QJsonObject &profile, MaterialSample *material, QColor overlay, int run)
 {
     if (!m_window || bounds.isEmpty()) return base;
@@ -108,7 +154,12 @@ QColor PopupBackdrop::surfaceForeground(QObject *item, QRectF bounds, QColor ref
     const auto *control = qobject_cast<const ControlGlass *>(this);
     const bool wholeControl = control && profile.value(QStringLiteral("scope")).toString() == QStringLiteral("component");
     const auto visibleSurfaces = wholeControl ? control->surfaces() : QVariantList{};
-    GlassInk::zonePoints(bounds, count, [&](QPointF p) {
+    const auto settings = ContrastPreset::settings(profile);
+    const double range = profile.value(QStringLiteral("range")).toDouble();
+    const bool lineFlip = range > 0 && profile.value(QStringLiteral("scope")).toString() == QStringLiteral("line")
+        && settings.mode == GlassInk::Correction::Flip;
+    const double margin = lineFlip ? range * bounds.height() : 0.;
+    GlassInk::zonePoints(bounds.adjusted(-margin, -margin / 2, margin, margin / 2), count, [&](QPointF p) {
         QColor localFill = fill;
         MaterialSample *layer = material;
         if (!visibleSurfaces.isEmpty()) {
@@ -131,7 +182,12 @@ QColor PopupBackdrop::surfaceForeground(QObject *item, QRectF bounds, QColor ref
         const QColor surface = GlassInk::composite(pixel.isValid() ? pixel : backdropAt(p), painted.isValid() ? painted : frameFillAt(p, localFill));
         samples.add(GlassInk::composite(surface, overlay));
     });
-    const auto corrected = m_history.tone(samples, reference, ContrastPreset::settings(profile), item, run);
+    auto corrected = m_history.tone(samples, reference, settings, item, run);
+    auto *label = qobject_cast<QQuickItem *>(item);
+    if (lineFlip && label && label->isVisible() && label->opacity() > 0
+        && (run >= 0 || label->property("contrastTextLine").toBool()
+            || (label->metaObject()->indexOfProperty("text") >= 0 && !label->property("perLine").toBool())))
+        corrected = blendAdjacentLines(label, run, material, bounds, corrected, samples, settings.target);
     const auto result = GlassInk::applyRoleCorrection(base, reference, corrected);
     // A moving shaped label has independent run histories. Sharing the item
     // animation track across its letters would feed one glyph into the next.
@@ -212,6 +268,7 @@ void PopupBackdrop::setWindow(QWindow *window)
         m_lastFrame = {};
         m_movingFrame = {};
         m_ink.reset();
+        m_lines.clear();
         m_backdropGrid.clear();
         notifyBackdropChanged();
     };

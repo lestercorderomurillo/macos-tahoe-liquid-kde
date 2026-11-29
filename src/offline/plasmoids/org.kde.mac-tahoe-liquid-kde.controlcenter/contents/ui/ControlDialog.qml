@@ -17,12 +17,13 @@ PlasmaCore.Dialog {
     readonly property bool adaptiveForeground: inkSettings.dynamicTinting
     // When false, the whole window takes pointer input (not only the glass islands).
     property bool inputOnGlassOnly: true
-    function foregroundFor(item: Item, base: color): color {
+    function foregroundFor(item, base, runBounds = null, run = -1) {
         if (!adaptiveForeground) return base;
         let tile = item;
         while (tile && tile.fillColor === undefined) tile = tile.parent;
         return Native.AdaptiveContrast.resolve(glass, item, base, tile?.fillColor ?? "transparent",
-                "controlcenter.tile", tile, glass.window?.contentItem, item.Kirigami.Theme.textColor);
+                mainItem.contrastProfile ?? "controlcenter.tile", tile, glass.window?.contentItem, item.Kirigami.Theme.textColor,
+                undefined, undefined, "transparent", runBounds, run);
     }
     property Native.ControlGlass glass: Native.ControlGlass {
         window: popup

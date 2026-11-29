@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.87.5**. In a KDE neon Wayland guest, Overview opened from all four corners at 150% and 225% scale with the rounded menu bar enabled. [Validation and coverage](release-evidence.json).
+**v0.87.6**. The approved Wi-Fi, Bluetooth, battery and notification captures cover per-line contrast on two backdrops. Native probes exercised adaptive ink at 1× and 1.45×. [Validation and coverage](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

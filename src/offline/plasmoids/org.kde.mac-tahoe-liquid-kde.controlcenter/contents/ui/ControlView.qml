@@ -11,6 +11,8 @@ import org.kde.bluezqt as Bluetooth
 import org.kde.plasma.private.battery as Power
 Item {
     id: view
+    readonly property string contrastProfile: view.section === "NotificationsView.qml" ? "notifications.card"
+        : ["WifiView.qml", "BatteryView.qml", "BluetoothView.qml"].includes(view.section) ? "status.menu" : "controlcenter.tile"
     property string section: ""
     property var preferences: null
     property var openControlSettings: null

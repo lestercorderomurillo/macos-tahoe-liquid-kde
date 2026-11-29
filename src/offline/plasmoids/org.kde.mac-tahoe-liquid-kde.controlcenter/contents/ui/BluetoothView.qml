@@ -36,12 +36,11 @@ ColumnLayout {
         }
     }
     StatusMenuDivider {}
-    ControlLabel {
+    WrappedStatusLabel {
         Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 2; Layout.bottomMargin: 4
         visible: !view.powered
-        wrapMode: Text.WordWrap
         opacity: 0.65
-        text: !Bluetooth.Manager.operational || Bluetooth.Manager.adapters.length === 0 ? i18n("No Bluetooth adapter") : i18n("Bluetooth is off")
+        plainText: !Bluetooth.Manager.operational || Bluetooth.Manager.adapters.length === 0 ? i18n("No Bluetooth adapter") : i18n("Bluetooth is off")
     }
     Repeater {
         model: Bluetooth.DevicesModel { id: devices }

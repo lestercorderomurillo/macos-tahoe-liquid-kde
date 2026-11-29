@@ -152,6 +152,7 @@ Item {
                         model: bodyFrame.lineInk ? description.lineCount : 0
                         delegate: Item {
                             id: strip
+                            readonly property bool contrastTextLine: true
                             required property int index
                             y: index * description.lineHeight
                             width: bodyFrame.width

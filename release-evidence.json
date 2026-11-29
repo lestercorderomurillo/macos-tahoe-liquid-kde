@@ -1,26 +1,39 @@
 {
-  "version": "0.87.5",
+  "version": "0.87.6",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Preserve KWin screen-edge activation in the rounded menu bar pointer filter on Wayland (#175).",
+  "scope": "Animated line-level Flip in status and notification content with neighboring-line sampling and perceptual ink selection.",
   "checks": [
     {
-      "command": "Install candidate 22dc7032 in the KDE neon capture guest. Match the liquidglass debug build identity to build_identity.h and observe plasmashell publishing Virtual-1 corner extent 12 and control 0.28.",
+      "command": "Run controlglassprobe at 1x and 1.45x (CONTROL_GLASS_REGIONS_OK at both scales).",
       "result": "passed"
     },
     {
-      "command": "Bind Overview to KWin borders 7,1,5,3. At scales 1.5 and 2.25 approach each upper corner horizontally and vertically and each lower corner vertically with QEMU tablet input. Check that overview enters activeEffects after each approach and dismiss it with Escape.",
+      "command": "Run the native desktop controls probe (DESKTOP_CONTROLS_OK).",
       "result": "passed"
     },
     {
-      "command": "At scale 2.25 move the tablet to physical position (2,2) and read workspace.cursorPos in KWin. The rounded corner projects the pointer to logical (3,3).",
+      "command": "Review the installed tahoe Wi-Fi, Bluetooth, battery, Notification Center and banner on backgrounds A and B and the animated Flip preview.",
       "result": "passed"
     },
     {
-      "command": "python3 -B src/scripts/component_manifest.py",
+      "command": "python3 -B src/scripts/component_manifest.py (integrated Tahoe source).",
       "result": "passed"
     }
   ],
-  "coverage_limits": "One 3840x2160 virtual output on KDE neon Plasma 6.8.1 Wayland. Simultaneous multi-output layouts were not exercised. The X11 target does not compile DisplayCornerInput.",
+  "coverage_limits": "The approved stills cover two backdrops per component and edition. Rendered motion and native checks used the isolated capture environment.",
   "captures": [],
-  "source_sha256": "c93df86b5cfe33a8befc34ff6829643c58da5e62eb20af2154816271414cd971"
+  "source_sha256": "62956d72f19625d3649bfdd99313ad4be76bf8ef0cb8bf912b80ce17ec12ad58",
+  "approved_previews": {
+    "tahoe-banner-A.png": "a855548674597f81e739053f562c88b7a14eebbf2c406bafdd5ed3e4a5e1b60b",
+    "tahoe-banner-B.png": "550ce7387299d3fd1bc7006e41ad4fe851dcc20c81231df363120ed55b682125",
+    "tahoe-battery-A.png": "57f73a5210a86fc552e545e09abb48bccd56fdea4c028c5004bbd9adeea351ca",
+    "tahoe-battery-B.png": "705e1cead97f19184b2ad6f8d6fa03a6647f19b62e74801857c48ea90223383f",
+    "tahoe-bluetooth-A.png": "e73026760692ac92231251d5c2c7844f05ed42eb3e0c402354c2bfa860d8b8e2",
+    "tahoe-bluetooth-B.png": "5e59e9a709ee63d750101264d6488fca22bb421b9422a5cb945df4cd6919d2ca",
+    "tahoe-notifications-A.png": "807ca9e3fdd4d056596836724e1855591430c82707a3ec3bb0763a5d9ee06274",
+    "tahoe-notifications-B.png": "c67de53c4febb654d9a044676147b38b01a98fa77c8559b5dd8a29d118307808",
+    "tahoe-wifi-A.png": "514cf7c9f84374f23eda955d288ba338761a70c26be1fe4d5917d1282906956e",
+    "tahoe-wifi-B.png": "de0851b3106177e1c12137d7c71234ce09742310168743e94978cb71a32d2ed1",
+    "tahoe-rango.webp": "0eb313645bb108dce0e6a856142206af4d073f719d7c41e0b9827928101fc90e"
+  }
 }

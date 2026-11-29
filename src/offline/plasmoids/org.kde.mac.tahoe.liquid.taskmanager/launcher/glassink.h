@@ -130,28 +130,61 @@ public:
         return ink;
     }
 
-    QColor tone(QColor base, CorrectionSettings settings = {}, bool wasFlipped = false) const
+    // Average log contrast locally: bright edges must not set the perceived
+    // brightness of an entire dark text line. Account for the painted alpha.
+    double contrastRatio(QColor ink) const
+    {
+        if (!m_weight) return 1.;
+        const bool opaque = ink.alpha() == 255;
+        const double solid = luminance(ink);
+        double total = 0.;
+        for (const auto &sample : m_samples) {
+            const double background = luminance(sample.color);
+            const double foreground = opaque ? solid : luminance(composite(sample.color, ink));
+            total += sample.weight * std::abs(std::log((foreground + .05) / (background + .05)));
+        }
+        return std::exp(total / m_weight);
+    }
+
+    double separation(QColor ink) const
+    {
+        if (!m_weight) return 0.;
+        const double background = lightnessFromLuminance(m_luminance / m_weight);
+        if (ink.alphaF() == 1.) return std::abs(lightness(ink) - background);
+        double visible = 0.;
+        for (const auto &sample : m_samples)
+            visible += sample.weight * luminance(composite(sample.color, ink));
+        return std::abs(lightnessFromLuminance(visible / m_weight) - background);
+    }
+
+    QColor tone(QColor base, CorrectionSettings settings = {}, QColor previousInk = {}) const
     {
         if (!m_weight || !base.isValid() || !base.alpha()) return base;
-        const double background = lightnessFromLuminance(m_luminance / m_weight);
-        const auto separation = [&](QColor ink) {
-            if (ink.alphaF() == 1.) return std::abs(lightness(ink) - background);
-            double visible = 0.;
-            for (const auto &sample : m_samples)
-                visible += sample.weight * luminance(composite(sample.color, ink));
-            return std::abs(lightnessFromLuminance(visible / m_weight) - background);
-        };
-
         double best = separation(base);
-        // Once flipped, require three more L* units before returning to base.
-        const double threshold = settings.target + (settings.mode == Correction::Flip && wasFlipped ? .03 : 0.);
-        if (best >= threshold) return base;
-        const Family family = familyOf(base);
         if (settings.mode == Correction::Flip) {
-            QColor opposite = family == Family::Dark ? Qt::white : Qt::black;
-            opposite.setAlphaF(base.alphaF());
-            return separation(opposite) > best ? opposite : base;
+            if (settings.target <= 0.) return base;
+            const double baseRatio = contrastRatio(base);
+            // Keep the theme ink when it clears both the configured lightness
+            // separation and the reading contrast floor. Avoid flicker at crossover.
+            const double margin = previousInk.isValid() && previousInk != base ? 1.05 : 1.;
+            if (best >= settings.target && baseRatio >= 4.5 * margin) return base;
+            QColor selected = base;
+            double score = baseRatio;
+            for (const auto endpoint : {Qt::black, Qt::white}) {
+                QColor candidate(endpoint);
+                candidate.setAlpha(base.alpha());
+                const double ratio = contrastRatio(candidate);
+                if (ratio > score) {
+                    selected = candidate;
+                    score = ratio;
+                }
+            }
+            if (previousInk.isValid() && previousInk != selected
+                && contrastRatio(previousInk) * 1.05 >= score) return previousInk;
+            return selected;
         }
+        if (best >= settings.target) return base;
+        const Family family = familyOf(base);
         QColor result = base;
         for (int step = 1; step <= settings.maximumShift; ++step) {
             for (int direction : {-1, 1}) {
@@ -201,13 +234,13 @@ public:
             }));
         }
         auto &previous = m_runs[owner][run];
-        const auto result = samples.tone(base, settings, previous.flipped && previous.base == base
-                                         && previous.target == settings.target);
-        previous = {base, settings.target, result != base};
+        const auto result = samples.tone(base, settings, previous.base == base && previous.target == settings.target
+                                         ? previous.ink : QColor());
+        previous = {base, settings.target, result};
         return result;
     }
 private:
-    struct Decision { QColor base; double target = 0.; bool flipped = false; };
+    struct Decision { QColor base; double target = 0.; QColor ink; };
     QHash<const QObject *, QHash<int, Decision>> m_runs;
     QHash<const QObject *, QMetaObject::Connection> m_connections;
 };

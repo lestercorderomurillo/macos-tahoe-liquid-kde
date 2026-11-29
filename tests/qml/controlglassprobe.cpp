@@ -132,7 +132,7 @@ static bool checkPaintedMaterial()
     // Animate a real Qt Quick item over alternating threshold-adjacent cells.
     // The last four cells are clearly light enough to restore the original ink.
     for (int y = 0; y < 64; ++y) for (int x = 0; x < 64; ++x) {
-        const int value = x >= 60 ? 100 : 77 + x % 2;
+        const int value = x >= 60 ? 140 : 116 + x % 2;
         std::fill_n(backdrop.data() + 3 * (y * 64 + x), 3, char(value));
     }
     if (!QMetaObject::invokeMethod(&popup, "updateBackdrop", Qt::DirectConnection,
@@ -165,7 +165,7 @@ static bool checkPaintedMaterial()
     if (popup.surfaceForeground(&moving, moving.mapRectToScene(moving.boundingRect()), base, base, Qt::transparent,
                                 profile, nullptr, Qt::transparent, 0) != base) return false;
     if (!stable || decisions < 4) return false;
-    std::cout << "Animated Qt Quick item: " << decisions << " observed positions; stable on gray 77/78, returned to black on gray 100.\n";
+    std::cout << "Animated Qt Quick item: " << decisions << " observed positions; stable on gray 116/117, returned to black on gray 140.\n";
     const auto shaderPath = qEnvironmentVariable("CONTRAST_SHADER_FRAME");
     if (!shaderPath.isEmpty()) {
         const QImage gpu(shaderPath);
@@ -351,9 +351,19 @@ int main(int argc, char **argv)
         frame.add(QColor(gray, gray, gray));
         return history.tone(frame, Qt::black, flip, &label, glyph);
     };
-    if (movingInk(77, 0) != QColor(Qt::white) || movingInk(78, 1) != QColor(Qt::black)) return 38;
-    for (int i = 0; i < 20; ++i) if (movingInk(77 + i % 2, 0) != QColor(Qt::white)) return 38;
-    if (movingInk(100, 0) != QColor(Qt::black) || movingInk(78, 0) != QColor(Qt::black)) return 38;
+    if (movingInk(116, 0) != QColor(Qt::white) || movingInk(117, 1) != QColor(Qt::black)) return 38;
+    for (int i = 0; i < 20; ++i) if (movingInk(116 + i % 2, 0) != QColor(Qt::white)) return 38;
+    if (movingInk(140, 0) != QColor(Qt::black) || movingInk(117, 0) != QColor(Qt::black)) return 38;
+    GlassInk::Samples striped;
+    striped.add(QColor("#3d4e49"), 4);
+    striped.add(QColor("#eeeeee"));
+    const QColor disabledInk("#787878");
+    if (striped.tone(Qt::black, flip) != QColor(Qt::white)
+        || striped.tone(disabledInk, flip) != QColor(Qt::white)) return 38;
+    GlassInk::Samples green, blue;
+    green.add(Qt::green);
+    blue.add(Qt::blue);
+    if (green.tone(Qt::black, flip) != QColor(Qt::black) || blue.tone(Qt::black, flip) != QColor(Qt::white)) return 38;
     GlassInk::Samples gray;
     gray.add(QColor(118, 118, 118));
     if (gray.tone(Qt::white, {GlassInk::Correction::Shift, .9, 112})

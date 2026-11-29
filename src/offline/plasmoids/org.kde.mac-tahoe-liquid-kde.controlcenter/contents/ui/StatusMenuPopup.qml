@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 Item {
     id: popup
+    readonly property string contrastProfile: "status.menu"
     property alias panelHighlight: surface.panelHighlight
     property url source
     implicitWidth: 328

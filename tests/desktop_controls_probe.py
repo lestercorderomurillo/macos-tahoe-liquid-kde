@@ -293,23 +293,18 @@ Item {
     property color foreground: ink.notificationForeground(base, backdrop, surface)
     property bool enabledContrast: ink.dynamicTinting
 }''')
-for base in ('#eeeeee', '#333333'):
+# A middle gray backdrop can need a darker endpoint even when the theme
+# already supplies dark gray. Exercise the public notification color binding.
+for base, endpoints in (
+    ('#eeeeee', ('black', '#eeeeee', 'black', '#eeeeee')),
+    ('#333333', ('#333333', 'white', 'black', 'white')),
+    ('#787878', ('black', '#787878', 'black', 'white')),
+):
     contrast.setProperty('base', QColor(base))
-    for backdrop in ('white', 'black', '#808080'):
+    for backdrop, endpoint in zip(('white', 'black', '#808080', '#3d4e49'), endpoints):
         contrast.setProperty('backdrop', QColor(backdrop)); QTest.qWait(10)
         adjusted = contrast.property('foreground')
-        original = QColor(base)
-        def separation(color):
-            y = ((color.redF() + .055) / 1.055) ** 2.4 if color.redF() > .04045 else color.redF() / 12.92
-            return 1.16 * y ** (1/3) - .16 if y > 216/24389 else y * 24389/2700
-        surface = separation(QColor(backdrop))
-        before = abs(separation(original) - surface)
-        assert abs(separation(adjusted) - surface) >= before
-        expected = original
-        if contrast.property('enabledContrast') and before < .33:
-            opposite = QColor('black' if original.lightnessF() > .5 else 'white')
-            if abs(separation(opposite) - surface) > before:
-                expected = opposite
+        expected = QColor(endpoint if contrast.property('enabledContrast') else base)
         assert adjusted == expected, (base, backdrop, adjusted.name(), expected.name())
 
 sink = fake('QtObject { property bool muted: false; property int volume: 20000; property string description: "Test output" }')

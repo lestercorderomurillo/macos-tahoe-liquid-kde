@@ -44,11 +44,10 @@ Page {
         onClicked: view.handler.enableWireless(!view.wireless.wirelessEnabled)
     }
     StatusMenuDivider {}
-    ControlLabel {
+    WrappedStatusLabel {
         Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4
         visible: !view.wirelessAvailable
-        wrapMode: Text.WordWrap
-        text: !view.devices.wirelessDeviceAvailable ? i18n("No Wi-Fi adapter")
+        plainText: !view.devices.wirelessDeviceAvailable ? i18n("No Wi-Fi adapter")
             : !view.wireless.wirelessHwEnabled ? i18n("Wi-Fi is blocked by the hardware switch") : i18n("Wi-Fi is off")
         opacity: 0.65
     }
@@ -139,7 +138,7 @@ Page {
             }
         }
     }
-    ControlLabel { Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4; visible: view.error.length > 0; text: view.error; textFormat: Text.PlainText; wrapMode: Text.WordWrap }
+    WrappedStatusLabel { Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4; visible: view.error.length > 0; plainText: view.error }
     StatusMenuDivider {}
     SettingsLink {
         Layout.fillWidth: true
