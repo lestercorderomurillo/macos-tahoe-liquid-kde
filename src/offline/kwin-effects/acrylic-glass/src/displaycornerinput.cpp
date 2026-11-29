@@ -75,12 +75,17 @@ bool DisplayCornerInput::pointerMotion(PointerMotionEvent *event)
 {
     if (m_corners.isEmpty() || effects->isScreenLocked() || input()->pointer()->isConstrained()) return false;
 
-    const auto *screen = effects->screenAt(event->position.toPoint());
+    const QPoint pixel = event->position.toPoint();
+    const auto *screen = effects->screenAt(pixel);
     if (!screen) return false;
     const auto corner = m_corners.constFind(screen->name());
     if (corner == m_corners.cend()) return false;
 
     const auto geometry = screen->geometry();
+    // KWin activates screen edges at integer pointer coordinates. Pass the
+    // entire edge pixel through, including fractional positions rounding to it.
+    if (pixel.y() <= geometry.y() || pixel.x() <= geometry.x()
+        || pixel.x() >= geometry.x() + geometry.width() - 1) return false;
     const qreal y = event->position.y() - geometry.y();
     const qreal left = event->position.x() - geometry.x();
     const qreal right = geometry.width() - left;
