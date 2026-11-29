@@ -32,6 +32,15 @@ def backdrop(color, mixed):
     indicator = QSystemTrayIcon(QIcon(pixmap))
     indicator.setToolTip("Panel tint probe")
     indicator.show()
+    # Submit an opaque black template through the same live Plasma tray delegate.
+    template = QPixmap(22, 22)
+    template.fill(QColor("transparent"))
+    painter = QPainter(template)
+    painter.fillRect(QRect(8, 3, 6, 16), QColor("black"))
+    painter.end()
+    symbolic = QSystemTrayIcon(QIcon(template))
+    symbolic.setToolTip("Template tint probe")
+    symbolic.show()
     engine = QQmlApplicationEngine()
     engine.loadData(('''import QtQuick
 import org.kde.layershell as LS
@@ -110,9 +119,9 @@ def measure(output, phase, state, mixed=False):
         if kind == "globalmenu":
             regions = [("menu icon", x, x+28), ("menu labels", x+28, x+w)]
         elif kind == "systemtray":
-            # The capture profile has one visible test indicator followed by the expander.
-            if w <= 40:
-                raise AssertionError("Test StatusNotifierItem was not visible in the tray")
+            # The two indicators precede the expander.
+            if w <= 68:
+                raise AssertionError("Test StatusNotifierItems were not visible in the tray")
             regions = [("application indicator", x, x+w-34), ("tray expander", x+w-34, x+w)]
         for label, left, right in regions:
             bounds = tuple(round(v*scale) for v in (left, y, right, y+h))
@@ -123,7 +132,7 @@ def measure(output, phase, state, mixed=False):
                     pixels = sum(all(rgb[channel] > 165 and max(rgb[1], rgb[2-channel]) < 85
                                      for rgb in pair) for pair in pairs)
                     counts[f"indicator {name}"] = pixels / scale**2
-                continue
+                label = "template indicator"
             crop = ink.crop(bounds)
             counts[label] = crop.histogram()[255] / scale**2
     return counts
@@ -175,7 +184,7 @@ def main():
                   baseline_manifest=baseline_hash, candidate_manifest=candidate_hash,
                   panel=after, baseline_pixels=counts_a, candidate_pixels=counts_b, mixed_pixels=counts_mixed)
     (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
-    required = {"menu icon", "menu labels", "indicator red", "indicator blue", "tray expander", "acrylicglass", "notifications",
+    required = {"menu icon", "menu labels", "indicator red", "indicator blue", "template indicator", "tray expander", "acrylicglass", "notifications",
                 "bluetooth", "wifi", "battery", "controlcenter", "digitalclock"}
     failed = sorted(name for name in required if min(counts_b.get(name, 0), counts_mixed.get(name, 0)) < 5)
     if failed:

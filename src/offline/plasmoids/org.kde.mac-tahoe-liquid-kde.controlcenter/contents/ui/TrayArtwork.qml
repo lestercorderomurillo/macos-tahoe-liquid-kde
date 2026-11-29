@@ -7,6 +7,7 @@ Item {
     id: sample
     required property Item glyph
     property bool wallpaperTint: false
+    property bool preservePanelSize: false
     property real artworkScale: 1
     property bool monochrome: false
     property int revision: 0
@@ -17,7 +18,7 @@ Item {
     Binding {
         target: sample.glyph
         property: "scale"
-        when: sample.glyph !== null
+        when: sample.glyph !== null && !sample.preservePanelSize
         value: sample.artworkScale
     }
     Binding {
@@ -59,12 +60,14 @@ Item {
         monochrome = false
         if (timer) timer.restart()
     }
+    readonly property var sampleWindow: sample.Window.window
+    onSampleWindowChanged: schedule()
     Component.onCompleted: schedule()
     Timer {
         id: timer
         interval: 100
         onTriggered: {
-            if (!raw.valid || raw.width < 1 || raw.height < 1) return
+            if (!sample.sampleWindow || !raw.valid || raw.width < 1 || raw.height < 1) return
             const revision = sample.revision
             raw.grabToImage(result => {
                 if (sample.revision === revision) sample.grab = result

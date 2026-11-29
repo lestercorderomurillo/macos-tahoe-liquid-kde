@@ -21,7 +21,12 @@ Instantiator {
         sourceComponent: group.notifier ? artwork : symbolic
         Component {
             id: artwork
-            TrayArtwork { glyph: loader.modelData; wallpaperTint: true }
+            TrayArtwork {
+                parent: loader.modelData
+                glyph: loader.modelData
+                wallpaperTint: true
+                preservePanelSize: true
+            }
         }
         Component {
             id: symbolic
