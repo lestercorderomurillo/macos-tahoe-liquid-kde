@@ -265,3 +265,20 @@ probe requires GTK 3/4 Python bindings and the libadwaita introspection binding
 (`gir1.2-adw-1` on the reference neon VM). It changes only the disposable guest's
 clock and appearance to observe an automatic boundary; the lifecycle probe
 removes Clipboard and verifies shortcut restoration and history cleanup.
+
+## Top panel upgrade
+
+In a disposable KDE neon Wayland capture VM, install the previous release
+with the wizard backend, then run this from the candidate source using the
+same desktop account. Keep the baseline VERSION and component manifest
+available in the previous checkout.
+
+```sh
+python3 tests/vm/panel_tint_upgrade.py --baseline ../previous --output ../panel-upgrade
+```
+
+The probe photographs the installed panel before and after a wizard-backend
+upgrade with layout reset disabled. It checks panel and applet IDs and measures
+the ink on each control, including a two-color application indicator. The
+split-background case holds the local surface behind both ends of the bar
+constant while changing the center. Both ends must follow the same decision.

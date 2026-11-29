@@ -17,8 +17,11 @@ PanelWallpaper {
     readonly property GlassSettings settings: GlassSettings {}
     readonly property var panelSource: active && item?.Window.window
         ? sampler.sourceFor(item.Window.window, Plasmoid.containment) : null
+    readonly property bool rowFlip: active && settings.dynamicTinting
+        && profileId.startsWith("panel.") && settings.contrastProfiles[profileId]?.correction === "flip"
     function forRect(rect, reference, run = -1) {
         if (!panelSource) return base;
+        if (rowFlip) return panelSource.rowForeground;
         panelSource.revision;
         if (material) material.revision;
         return panelSource.foregroundFor(rect, base, fill, settings.contrastProfiles[profileId], material, reference, item, run);
@@ -27,6 +30,7 @@ PanelWallpaper {
         if (!panelSource) return base;
         const themeColor = panelPalette ? panelSource.baseForeground : base;
         if (!settings.dynamicTinting) return themeColor;
+        if (rowFlip) return panelSource.rowForeground;
         panelSource.revision;
         const profile = settings.contrastProfiles[profileId];
         if (!profile) return themeColor;

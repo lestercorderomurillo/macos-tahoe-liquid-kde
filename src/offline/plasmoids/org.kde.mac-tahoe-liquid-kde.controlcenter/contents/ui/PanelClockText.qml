@@ -31,7 +31,7 @@ Text {
         + clockLocale.toString(now, hours + (withSeconds ? ":ss" : "") + (twelveHour ? "\u2009AP" : ""))
     Accessible.ignored: true
     readonly property var inkProfile: ink.settings.contrastProfiles["panel.clock"]
-    readonly property bool letterInk: ink.active && ink.settings.dynamicTinting && inkProfile.scope === "letter"
+    readonly property bool letterInk: ink.active && !ink.rowFlip && ink.settings.dynamicTinting && inkProfile.scope === "letter"
     // Keep panel and loader geometry tied to the plain shaped date. Resolving
     // the visible letters reads those positions and must not size the panel.
     text: clockValue

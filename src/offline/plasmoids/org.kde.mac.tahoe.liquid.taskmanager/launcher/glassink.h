@@ -122,6 +122,14 @@ public:
         m_samples.append({surface, weight});
     }
 
+    QColor maximumContrast(QColor fallback) const
+    {
+        if (!m_weight) return fallback;
+        QColor ink = isLightInk(m_luminance / m_weight) ? Qt::black : Qt::white;
+        ink.setAlphaF(fallback.alphaF());
+        return ink;
+    }
+
     QColor tone(QColor base, CorrectionSettings settings = {}, bool wasFlipped = false) const
     {
         if (!m_weight || !base.isValid() || !base.alpha()) return base;

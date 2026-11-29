@@ -134,6 +134,7 @@ class PanelInk : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QColor baseForeground READ baseForeground NOTIFY changed)
+    Q_PROPERTY(QColor rowForeground READ rowForeground NOTIFY changed)
     Q_PROPERTY(quint64 revision READ revision NOTIFY changed)
 public:
     PanelInk(QQuickWindow *window, Plasma::Containment *panel)
@@ -169,6 +170,17 @@ public:
     }
     QColor baseForeground() const { return qGuiApp->palette().color(QPalette::Active, QPalette::WindowText); }
     quint64 revision() const { return m_revision; }
+    QColor rowForeground()
+    {
+        if (m_rowRevision == m_revision && m_rowColor.isValid()) return m_rowColor;
+        const auto base = baseForeground();
+        // One evenly spaced row of live samples and one animation for this panel window.
+        static const QJsonObject profile{{u"sampleCount"_s, 15}, {u"correction"_s, u"flip"_s}};
+        const QRectF band(0, m_window->height() * .5, m_window->width(), 1);
+        m_rowColor = foregroundFor(band, base, Qt::transparent, profile, nullptr, base, this);
+        m_rowRevision = m_revision;
+        return m_rowColor;
+    }
     Q_INVOKABLE QColor foregroundFor(QRectF bounds, QColor base, QColor fill, const QJsonObject &profile,
                                      MaterialSample *material, QColor reference, QObject *owner = nullptr, int run = -1)
     {
@@ -178,10 +190,9 @@ public:
             const QColor rendered = material ? material->at(p) : QColor();
             const QColor foreground = rendered.isValid() ? rendered : fill;
             QColor exact;
-            // Transparent panels may have no blur grid. Sample the live scene for
-            // Flip icons and menu labels just as we do for individual letters.
+            // The blur grid can be absent on transparent panels.
             if (m_panel && m_panel->containmentType() != Plasma::Containment::Desktop
-                && (profile.value(u"scope"_s) == u"letter"_s || profile.value(u"correction"_s) == u"flip"_s)) {
+                && (profile.value(u"scope"_s) == u"letter"_s || owner == this)) {
                 m_pixels.locate(m_window->geometry(), u"mttkde-panel-ink"_s);
                 exact = m_pixels.at(p);
             }
@@ -208,7 +219,10 @@ public:
                 samples.add(GlassInk::composite(surface, foreground));
             }
         });
-        const auto corrected = m_history.tone(samples, reference, ContrastPreset::settings(profile), owner, run);
+        const auto settings = ContrastPreset::settings(profile);
+        if (owner == this)
+            return m_ink.color(owner, base, samples.maximumContrast(base), true, run);
+        const auto corrected = m_history.tone(samples, reference, settings, owner, run);
         const QColor target = GlassInk::applyRoleCorrection(base, reference, corrected);
         return ContrastPreset::settings(profile).mode == GlassInk::Correction::Flip
             ? m_ink.color(owner, base, target, true, run) : target;
@@ -343,6 +357,8 @@ private:
     QByteArray m_liveColors;
     QRect m_liveBounds, m_liveFrame;
     std::optional<Wallpaper> m_wallpaperPixels;
+    QColor m_rowColor;
+    quint64 m_rowRevision = 0;
     quint64 m_revision = 0;
 };
 }
