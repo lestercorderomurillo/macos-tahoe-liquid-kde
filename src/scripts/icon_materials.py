@@ -536,7 +536,7 @@ def _render_dock_layers(image, style, mode, tint):
 
 
 def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, int, int],
-                     material: GlassMaterial = DEFAULT_GLASS) -> Image.Image:
+                     material: GlassMaterial = DEFAULT_GLASS, *, cache=None) -> Image.Image:
     """Repaint the original layers without creating tiles, rims or shadows.
 
     Default preserves the original paint. Clear uses neutral translucent paint;
@@ -626,7 +626,13 @@ def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, in
     plate = _recolor_layer(background, plate_low, plate_high,
                            opacity=.60 if clear else 1)
     # Sparse dark lettering needs the opposite polarity against a dark tile.
-    sparse = sum(artwork.getchannel("A").histogram()[128:]) < image.width * image.height * material.sparse_fraction
+    # These measurements depend on the original layers, not the chosen tint.
+    # The installer shares this cache only across variants of this artwork.
+    if cache is None:
+        cache = {}
+    if "opaque_area" not in cache:
+        cache["opaque_area"] = sum(artwork.getchannel("A").histogram()[128:])
+    sparse = cache["opaque_area"] < image.width * image.height * material.sparse_fraction
     if sparse:
         ink = ImageOps.grayscale(artwork).point(
             lambda value: round(255 * (value / 255) ** material.sparse_gamma))
@@ -634,29 +640,33 @@ def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, in
                                       blackpoint=material.ink_blackpoint).convert("RGBA")
         foreground.putalpha(artwork.getchannel("A"))
     else:
-        lifted = dark_foreground(artwork)
+        if "lifted" not in cache:
+            cache["lifted"] = dark_foreground(artwork)
+        lifted = cache["lifted"]
         foreground = _recolor_layer(lifted if dark else artwork,
                                     low if dark or clear else mix(material.relief_tint * .4375, 255), high)
         if not dark and not clear:
             # Exposed black strokes (Finder's face) keep dark ink; the broad
             # illustration uses pale tint paint, as in Tahoe's light appearance.
-            changed = ImageChops.difference(lifted, artwork).convert("RGB")
-            mask = ImageChops.lighter(ImageChops.lighter(*changed.split()[:2]), changed.split()[2])
-            r, g, b = artwork.convert("RGB").split()
-            peak = ImageChops.lighter(ImageChops.lighter(r, g), b)
-            floor = ImageChops.darker(ImageChops.darker(r, g), b)
-            neutral = ImageChops.subtract(peak, floor).point(lambda v: max(0, 255 - v * 12))
-            black = peak.point(lambda v: max(0, min(255, (95 - v) * 8)))
-            mask = ImageChops.lighter(mask.point(lambda v: 255 if v else 0), ImageChops.multiply(neutral, black))
-            ink = _recolor_layer(artwork, low, high, gamma=1.4)
-            if artwork_name == "file-manager":
-                # The smile is beveled in the original, so parts of it are
-                # neither black nor strictly neutral. Keep their ink connected.
-                stroke = peak.point(lambda v: max(0, min(255, (152 - v) * 6)))
-                near_neutral = ImageChops.subtract(peak, floor).point(
-                    lambda v: max(0, min(255, (53 - v) * 10)))
-                mask = ImageChops.lighter(mask, ImageChops.multiply(stroke, near_neutral))
-                ink = _recolor_layer(artwork, low, mix(.65), gamma=1.4)
+            if "ink_mask" not in cache:
+                changed = ImageChops.difference(lifted, artwork).convert("RGB")
+                mask = ImageChops.lighter(ImageChops.lighter(*changed.split()[:2]), changed.split()[2])
+                r, g, b = artwork.convert("RGB").split()
+                peak = ImageChops.lighter(ImageChops.lighter(r, g), b)
+                floor = ImageChops.darker(ImageChops.darker(r, g), b)
+                neutral = ImageChops.subtract(peak, floor).point(lambda v: max(0, 255 - v * 12))
+                black = peak.point(lambda v: max(0, min(255, (95 - v) * 8)))
+                mask = ImageChops.lighter(mask.point(lambda v: 255 if v else 0), ImageChops.multiply(neutral, black))
+                if artwork_name == "file-manager":
+                    # The smile is beveled in the original, so parts of it are
+                    # neither black nor strictly neutral. Keep their ink connected.
+                    stroke = peak.point(lambda v: max(0, min(255, (152 - v) * 6)))
+                    near_neutral = ImageChops.subtract(peak, floor).point(
+                        lambda v: max(0, min(255, (53 - v) * 10)))
+                    mask = ImageChops.lighter(mask, ImageChops.multiply(stroke, near_neutral))
+                cache["ink_mask"] = mask
+            mask = cache["ink_mask"]
+            ink = _recolor_layer(artwork, low, mix(.65) if artwork_name == "file-manager" else high, gamma=1.4)
             foreground = Image.composite(ink, foreground, mask)
     result = Image.alpha_composite(plate, foreground)
     original_alpha = image.getchannel("A")

@@ -1,14 +1,18 @@
 {
-  "version": "0.88.0",
+  "version": "0.88.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Use generated Dock role icons when the selected glass theme includes an accent color.",
+  "scope": "Reduce cold icon installation time and restore native KDE neon SDK qualification.",
   "checks": [
     {
-      "command": "python3 -m pytest -q tests/test_dock_appearance.py::test_dock_roles_use_generated_artwork_for_every_installed_tint",
+      "command": "python3 -m pytest -q tests/test_distro_packages.py tests/test_icon_toolset.py tests/test_component_cache.py (488 passed).",
       "result": "passed"
     },
     {
-      "command": "In KDE neon Plasma 6.8.1 Wayland, reproduce the mixed purple Dock, load the rebuilt applet and switch green to purple with the same plasmashell process and an open Konsole window. Inspect the captured Dock after each switch.",
+      "command": "Profile steps.icons.install() with the default wizard choices, an empty isolated install prefix and cProfile on the same 24-logical-CPU CachyOS host, Pillow 12.3.0 and librsvg 2.62.3. Released v0.87.11: 714.9 seconds. Batched rendering: 145.7 seconds. Receipt-verified reinstall: 2.1 seconds.",
+      "result": "passed"
+    },
+    {
+      "command": "Compare paths, modes and SHA-256 contents of the full installed theme library, including 30,802 PNGs, 28,067 SVGs, all 24 theme indexes and 130,271 link targets. Generation metadata matches after omitting the renderer source-code hashes.",
       "result": "passed"
     },
     {
@@ -16,9 +20,9 @@
       "result": "passed"
     }
   ],
-  "coverage_limits": "Shared Dock behavior was captured on Tahoe, KDE neon Plasma 6.8.1 Wayland. Golden Gate uses the same pinned implementation. No separate Golden Gate runtime capture.",
+  "coverage_limits": "Timing is for the complete shared icon installation step on one host with a fresh destination and warm filesystem caches. Golden Gate uses the same icon sources and installer. Full remote distribution checks run separately.",
   "captures": [],
-  "source_sha256": "19cc56179bd5401b1b2c7dbd04f3aef9dd9209b60b30f8615461b9c8974f4ec1",
+  "source_sha256": "2157d472b233e0e2d473f172317bebfec3ff441c63c92e325d8d770a209fd8d8",
   "approved_previews": {
     "dock-tint-preview.png": "77880fa9283cabbb6888233b5505e5401eb93668f4fa82778c85756df91ba55b"
   }

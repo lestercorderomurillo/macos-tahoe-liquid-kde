@@ -84,6 +84,7 @@ def deps():
         "epoxy-cmake:libepoxy",
         "x11-cmake:libx11",
         "xcb-cmake:libxcb",
+        "xcb-render-cmake:libxcb",
         # Extension headers included transitively by KWin's public SDK.
         "xcb-composite-cmake:libxcb",
         "xcb-randr-cmake:libxcb",

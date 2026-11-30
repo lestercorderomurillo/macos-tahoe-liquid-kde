@@ -520,6 +520,34 @@ def test_installer_recipe_is_reproducible_and_parameters_change_pixels(source, t
         assert not output.exists()
 
 
+def test_installer_library_reuses_layers_and_preserves_each_variant(source, tmp_path, monkeypatch):
+    import icon_toolset
+    from icon_sources import inventory
+
+    staging = tmp_path / "staging"
+    unpack(source, staging)
+    variants = [("regular", "#007aff", "Regular"), ("dark", "#007aff", "Dark"),
+                ("clear", "#007aff", "Clear"), ("glass", "#007aff", "Glass"),
+                ("glass", "#ff3b30", "Glass-Red")]
+    expected = {}
+    for style, tint, label in variants:
+        output = tmp_path / label
+        for name in icon_toolset.installer_themes(staging, output, style, tint, theme_style=label):
+            expected[name] = inventory(output / name)
+
+    calls = []
+    prepare = icon_toolset.prepare_source
+    def counted(path, size, **kwargs):
+        calls.append((path.name, kwargs["regular_only"]))
+        return prepare(path, size, **kwargs)
+
+    monkeypatch.setattr(icon_toolset, "prepare_source", counted)
+    output = tmp_path / "library"
+    names = icon_toolset.installer_library(staging, output, iter(variants))
+    assert calls == [("demo.svg", True), ("demo.svg", False)]
+    assert {name: inventory(output / name) for name in names} == expected
+
+
 def test_installer_worker_failure_never_publishes_partial_output(source, tmp_path, monkeypatch):
     import icon_toolset
     def fail(*args, **kwargs):

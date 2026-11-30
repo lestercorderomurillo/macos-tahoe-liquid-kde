@@ -1277,6 +1277,17 @@ _PACKAGE_MAP: dict[str, dict[str, str]] = {
     },
     # KWin's exported headers include XCB extensions even for Wayland
     # effects. Debian/Ubuntu split these headers out of libxcb1-dev.
+    "xcb-render-cmake": {
+        "arch":     "libxcb",
+        "debian":   "libxcb-render0-dev",
+        "ubuntu":   "libxcb-render0-dev",
+        "fedora":   "libxcb-devel",
+        "rhel":     "libxcb-devel",
+        "centos":   "libxcb-devel",
+        "opensuse": "libxcb-devel",
+        "alpine":   "libxcb-dev",
+        "void":     "libxcb-devel",
+    },
     "xcb-composite-cmake": {
         "arch":     "libxcb",
         "debian":   "libxcb-composite0-dev",

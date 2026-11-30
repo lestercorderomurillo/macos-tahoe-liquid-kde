@@ -66,20 +66,12 @@ def installer_themes(source: Path, output: Path, style: str, tint: str, *,
                      progress: Callable[[int, int], None] | None = None,
                      material: GlassMaterial = DEFAULT_GLASS,
                      icons: list[str] | None = None, workers: int = 4, theme_style: str | None = None) -> list[str]:
-    """Build explicitly selected installer overlays in a fresh staging tree.
+    return installer_library(source, output, [(style, tint, theme_style or style.title())],
+                             progress=progress, material=material, icons=icons, workers=workers)
 
-    The maintainer CLI still never changes installed themes or defaults.
-    Application aliases share artwork; interface icons inherit the base pack.
-    """
-    from utils import check_cancelled
-    if style not in ("regular", "dark", "clear", "glass"):
-        raise ValueError("Unknown installer icon style")
-    if isinstance(workers, bool) or not isinstance(workers, int) or not 1 <= workers <= 32:
-        raise ValueError("Icon jobs must be between 1 and 32")
-    rgb = color(tint)
-    output = new_destination(output)
-    output.mkdir()
-    names = [f"{BASE}-{theme_style or style.title()}-{mode.title()}" for mode in ("light", "dark")]
+
+def _theme_directories(output, label):
+    names = [f"{BASE}-{label}-{mode.title()}" for mode in ("light", "dark")]
     for name, mode in zip(names, ("light", "dark")):
         target = output / name
         (target / "apps/256").mkdir(parents=True)
@@ -92,6 +84,10 @@ def installer_themes(source: Path, output: Path, style: str, tint: str, *,
             "Transformations: Copyright (C) 2026 Lester Cordero Murillo; GPL-3.0-or-later.\n")
         for notice in ("NOTICE", "LICENSING.md", "THIRD_PARTY_NOTICES.md"):
             shutil.copyfile(ROOT / notice, target / notice)
+    return names
+
+
+def _artwork_entries(source, places, icons, checksum):
     # Extensions disappear in the PNG output: Grsync.SVG and Grsync.svg
     # must not write the same file twice. Prefer SVG, then lowercase suffixes.
     entries = {}
@@ -102,7 +98,7 @@ def installer_themes(source: Path, output: Path, style: str, tint: str, *,
             entries[path.stem] = path
     # Files requests inode-directory for ordinary folders and distinct names
     # for XDG user directories. Share their material with the Dock places.
-    if style in ("glass", "clear"):
+    if places:
         for name in (
             "folder", "inode-directory", "folder-open", "user-desktop",
             "folder-documents", "folder-download", "folder-music", "folder-pictures",
@@ -117,81 +113,121 @@ def installer_themes(source: Path, output: Path, style: str, tint: str, *,
         if missing:
             raise ValueError("Unknown icon names: " + ", ".join(sorted(missing)))
         entries = {name: entries[name] for name in sorted(set(icons))}
-    entries = [(path, digest(path)) for _, path in sorted(entries.items())]
+    entries = [(path, checksum(path)) for _, path in sorted(entries.items())]
     unique = {}
     for path, checksum in entries:
         unique.setdefault(checksum, path)
 
-    dark_sources = installer_dark_sources() if style in ("regular", "dark") else {}
-
-    def generate(path, checksum):
-        check_cancelled()
-        override = dark_sources.get(checksum)
-        if override is not None:
-            dark = raster(override, 512)
-            light = dark if style == "dark" else raster(path, 512)
-        else:
-            regular = style in ("regular", "dark")
-            prepared = prepare_source(path, 512, clean_rim=regular, regular_only=regular)
-            if regular:
-                light = prepared[0]
-                dark = (render_installer(prepared, "regular", "dark", rgb, material)
-                        if prepared[2] == "vector-light" else light)
-                if style == "dark":
-                    light = dark
-            else:
-                light = render_installer(prepared, style, "light", rgb, material)
-                dark = render_installer(prepared, style, "dark", rgb, material)
-        light_path, dark_path = (output / name / "apps/256" / (path.stem + ".png") for name in names)
-        light.resize((256, 256), Image.Resampling.LANCZOS).save(light_path)
-        if dark is light:
-            shutil.copyfile(light_path, dark_path)
-        else:
-            dark.resize((256, 256), Image.Resampling.LANCZOS).save(dark_path)
-
-    records = {}
-    total = len(entries)
-    last_report = monotonic()
-    if progress:
-        progress(0, total)
-    # Each artwork owns distinct output files. Ordered collection keeps aliases,
-    # progress and metadata independent of worker scheduling.
-    with ThreadPoolExecutor(max_workers=workers) as executor:
-        pending = {checksum: executor.submit(generate, path, checksum)
-                   for checksum, path in unique.items()}
-        try:
-            for completed, (path, checksum) in enumerate(entries, 1):
-                check_cancelled()
-                pending[checksum].result()
-                original = unique[checksum]
-                if path != original:
-                    for name in names:
-                        (output / name / "apps/256" / (path.stem + ".png")).symlink_to(original.stem + ".png")
-                records[path.name] = checksum
-                if progress and (completed == total or monotonic() - last_report >= 5):
-                    progress(completed, total)
-                    last_report = monotonic()
-        except BaseException:
-            for future in pending.values():
-                future.cancel()
-            raise
-    if not records:
+    if not entries:
         raise ValueError("No application artwork found")
-    symbolic = _shadowed_symbols(source, output, names, [path.stem for path, _ in entries])
-    for name, mode in zip(names, ("light", "dark")):
-        write_json(output / name / "generation.json", {"style": style, "tint": tint, "sources": records,
-            "dark_artwork": {path.name: digest(path) for checksum, path in dark_sources.items()
-                             if checksum in unique and (mode == "dark" or style == "dark")},
-            "material": asdict(material) if style == "glass" else None, "partial": bool(icons),
-            "symbolic": symbolic[name],
-            "generator": {file: digest(Path(__file__).with_name(file)) for file in
-                          ("icon_toolset.py", "icon_materials.py")},
-            "renderer": {"pillow": PIL.__version__, "librsvg": subprocess.check_output(
-                ["rsvg-convert", "--version"], text=True).strip()}})
-    return names
+    return entries, unique
 
 
-def _shadowed_symbols(source: Path, output: Path, names: list[str], stems: list[str]) -> dict[str, list[str]]:
+def installer_library(source, output, variants, *, progress=None, material=DEFAULT_GLASS,
+                      icons=None, workers=4):
+    """Prepare each original once per layer treatment, then paint its requested variants."""
+    from utils import check_cancelled
+    from functools import lru_cache
+    if isinstance(workers, bool) or not isinstance(workers, int) or not 1 <= workers <= 32:
+        raise ValueError("Icon jobs must be between 1 and 32")
+    output = new_destination(output)
+    output.mkdir()
+    all_names = []
+    variants = tuple(variants)
+    dark_sources = installer_dark_sources() if any(style in ("regular", "dark") for style, _, _ in variants) else {}
+    renderer = {"pillow": PIL.__version__, "librsvg": subprocess.check_output(
+        ["rsvg-convert", "--version"], text=True).strip()}
+    generator = {file: digest(Path(__file__).with_name(file)) for file in ("icon_toolset.py", "icon_materials.py")}
+    @lru_cache(maxsize=None)
+    def checksum(path):
+        return digest(path)
+
+    base_symbols = _base_symbols(source)
+    for regular in (True, False):
+        group = []
+        for style, tint, label in variants:
+            if style not in ("regular", "dark", "clear", "glass"):
+                raise ValueError("Unknown installer icon style")
+            if (style in ("regular", "dark")) == regular:
+                names = _theme_directories(output, label)
+                group.append((style, tint, color(tint), names))
+                all_names.extend(names)
+        if not group:
+            continue
+        entries, unique = _artwork_entries(source, not regular, icons, checksum)
+        def generate(sha, path):
+            check_cancelled()
+            override = dark_sources.get(sha) if regular else None
+            if override:
+                dark_image = raster(override, 512)
+                light_image = raster(path, 512) if any(v[0] == "regular" for v in group) else dark_image
+            else:
+                prepared = prepare_source(path, 512, clean_rim=regular, regular_only=regular)
+                if regular:
+                    light_image = prepared[0]
+                    dark_image = (render_installer(prepared, "regular", "dark", group[0][2], material)
+                                  if prepared[2] == "vector-light" else light_image)
+            saved = {}
+            material_cache = {}
+            for style, _, rgb, names in group:
+                for mode, name in zip(("light", "dark"), names):
+                    target = output / name / "apps/256" / (path.stem + ".png")
+                    if regular:
+                        image = dark_image if mode == "dark" or style == "dark" else light_image
+                        if id(image) in saved:
+                            shutil.copyfile(saved[id(image)], target)
+                            continue
+                        saved[id(image)] = target
+                    else:
+                        image = render_installer(prepared, style, mode, rgb, material, cache=material_cache)
+                    image.resize((256, 256), Image.Resampling.LANCZOS).save(target)
+
+        total = len(entries)
+        if progress:
+            progress(0, total)
+        last_report = monotonic()
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            pending = {sha: executor.submit(generate, sha, path) for sha, path in unique.items()}
+            try:
+                for completed, (path, sha) in enumerate(entries, 1):
+                    check_cancelled()
+                    pending[sha].result()
+                    original = unique[sha]
+                    if path != original:
+                        for _, _, _, names in group:
+                            for name in names:
+                                (output / name / "apps/256" / (path.stem + ".png")).symlink_to(original.stem + ".png")
+                    if progress and (completed == total or monotonic() - last_report >= 5):
+                        progress(completed, total)
+                        last_report = monotonic()
+            except BaseException:
+                for future in pending.values():
+                    future.cancel()
+                raise
+        records = {path.name: sha for path, sha in entries}
+        stems = [path.stem for path, _ in entries]
+        for style, tint, _, names in group:
+            symbolic = _shadowed_symbols(base_symbols, output, names, stems)
+            for name, mode in zip(names, ("light", "dark")):
+                write_json(output / name / "generation.json", {"style": style, "tint": tint, "sources": records,
+                    "dark_artwork": {path.name: digest(path) for sha, path in dark_sources.items()
+                                     if regular and sha in unique and (mode == "dark" or style == "dark")},
+                    "material": asdict(material) if style == "glass" else None, "partial": bool(icons),
+                    "symbolic": symbolic[name], "generator": generator, "renderer": renderer})
+    return all_names
+
+
+def _base_symbols(source):
+    def scan(theme):
+        return {path.name[:-len("-symbolic.svg")]: path
+                for path in sorted(theme.rglob("*-symbolic.svg"))
+                if "@2x" not in path.parent.as_posix() and path.is_file()}
+
+    light = scan(source / BASE)
+    return {"light": light, "dark": {**light, **scan(source / (BASE + "-dark"))}}
+
+
+def _shadowed_symbols(base_symbols, output: Path, names: list[str], stems: list[str]) -> dict[str, list[str]]:
     """Copy the base theme's ``<name>-symbolic`` next to each generated ``<name>``.
 
     KIconLoader tries the generic fallbacks of a name (``input-mouse`` for
@@ -203,17 +239,7 @@ def _shadowed_symbols(source: Path, output: Path, names: list[str], stems: list[
     """
     copied = {}
     for name, mode in zip(names, ("light", "dark")):
-        themes = [source / (BASE + "-dark"), source / BASE] if mode == "dark" else [source / BASE]
-        found = {}
-        for theme in reversed(themes):  # the dark theme's own symbols win
-            if not theme.is_dir():
-                continue
-            for path in sorted(theme.rglob("*-symbolic.svg")):
-                if "@2x" in path.parent.as_posix():
-                    continue
-                stem = path.name[:-len("-symbolic.svg")]
-                if path.is_file():
-                    found[stem] = path
+        found = base_symbols[mode]
         out = [stem + "-symbolic.svg" for stem in sorted(set(stems) & found.keys())]
         copied[name] = out
         if not out:

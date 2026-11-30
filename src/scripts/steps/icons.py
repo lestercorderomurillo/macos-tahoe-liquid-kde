@@ -6,6 +6,7 @@ from accent_colors import COLORS
 from localization import tr
 from log import status
 
+import os
 import re
 import shutil
 import subprocess
@@ -120,16 +121,16 @@ def _install_payload() -> None:
         from installer_choices import selected
         options = selected()
         if options:
-            from icon_toolset import installer_themes
-            for style, color, label in icon_variants():
-                generated = staging / ("generated-" + label)
-                overlays = installer_themes(
-                    staging, generated, style, COLORS[color], theme_style=label,
-                    progress=lambda completed, total: status(tr(
-                        'Generating icons: {completed}/{total}', completed=completed, total=total)))
-                for name in overlays:
-                    (generated / name).rename(staging / name)
-                names.extend(overlays)
+            from icon_toolset import installer_library
+            variants = [(style, COLORS[color], label) for style, color, label in icon_variants()]
+            generated = staging / "generated"
+            overlays = installer_library(
+                staging, generated, variants, workers=min(12, len(os.sched_getaffinity(0))),
+                progress=lambda completed, total: status(tr(
+                    'Generating icons: {completed}/{total}', completed=completed, total=total)))
+            for name in overlays:
+                (generated / name).rename(staging / name)
+            names.extend(overlays)
         for name in names:
             source = staging / name
             if not (source / "index.theme").is_file():
