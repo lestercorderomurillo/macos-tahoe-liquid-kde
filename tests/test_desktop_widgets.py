@@ -111,6 +111,16 @@ widget.set_values({'enabledCalendarPlugins': ['astronomicalevents'], 'firstDayOf
 widget.save_settings()
 assert saved == [(PREFIX + 'calendar', identifier,
                   {'enabledCalendarPlugins': ['astronomicalevents'], 'firstDayOfWeek': 1})]
+# A pasted style goes through the same persistence path as a direct edit.
+import json
+from desktop_widget_settings import STYLE_KEYS
+short = next(short for short, key in STYLE_KEYS.items() if key == "cornerRadius")
+style = {short: 37, "s": widget.values()["styleMode"]}
+app.clipboard().setText(json.dumps(style))
+widget.paste_style()
+assert saved[-1] == (PREFIX + "calendar", identifier, {"cornerRadius": 37})
+assert not widget.has_changes() and widget.status.text() == "Saved"
+
 '''
     result = subprocess.run([sys.executable, "-c", script, str(tmp_path)], cwd=ROOT,
                             env=os.environ | {"QT_QPA_PLATFORM": "offscreen"},

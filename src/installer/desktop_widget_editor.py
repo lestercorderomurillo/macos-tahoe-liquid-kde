@@ -387,7 +387,7 @@ class DesktopWidgetEditor(QWidget):
             self.message("The clipboard doesn't contain a copied style.")
             return
         self.set_values(values)
-        self.message("Style applied. Press Save to keep it.")
+        self.save_settings()
 
     def changes(self):
         changes = {key: value for key, value in self.values().items()
