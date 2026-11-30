@@ -16,6 +16,12 @@ ENV PYTHONUNBUFFERED=1
 #
 # Noble's qt5-style-kvantum does not ship a Qt 6 style plugin. The installer
 # therefore builds the pinned, bundled Qt 6 engine instead of adding a PPA.
+# Neon build12 names the PyQt extensions with a suffix Noble's Python 3.12
+# cannot import. Exclude that build only, allowing corrected uploads to win.
+RUN printf '%s\n' 'Package: python3-pyqt6 python3-pyqt6.*' \
+        'Pin: version 6.12.0-2+24.04+noble+release+build12' 'Pin-Priority: -1' \
+        > /etc/apt/preferences.d/pyqt6-noble
+
 # Retry the same signed archive at KDE's origin when the CDN is unavailable.
 RUN (apt-get update || { \
         for apt_source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do \
@@ -28,24 +34,26 @@ RUN (apt-get update || { \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold neon-settings-2 && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        python3 python3-pytest python3-gi gir1.2-gtk-4.0 python3-pil python3-pyqt6 python3-pyqt6.qtquick python3-pyqt6.qtsvg plasma5support librsvg2-bin git \
+        python3 python3-pytest python3-gi gir1.2-gtk-3.0 gir1.2-gtk-4.0 python3-pil python3-pyqt6 python3-pyqt6.qtquick python3-pyqt6.qtsvg plasma5support librsvg2-bin git \
         cmake make ccache g++ extra-cmake-modules pkgconf \
         qmake6 qdbus-qt6 \
         qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-tools-dev \
         qt6-svg-dev qt6-wayland-dev \
         libkf6config-bin libkf6config-dev libkf6configwidgets-dev \
         libkf6coreaddons-dev libkf6crash-dev libkf6globalaccel-dev \
-        libsodium-dev libkf6guiaddons-dev libkf6i18n-dev libkf6itemmodels-dev \
+        libsodium-dev libkf6guiaddons-dev libkf6iconthemes-dev libkf6i18n-dev libkf6itemmodels-dev \
         libkf6kcmutils-dev libkf6kio-dev libkf6notifications-dev \
         libkf6service-dev libkf6widgetsaddons-dev libkf6windowsystem-dev \
         libplasma-dev plasma-activities-dev plasma-activities-stats-dev \
         libksysguard-dev plasma-workspace plasma-nm plasma-pa powerdevil qml6-module-org-kde-bluezqt plasma-workspace-dev \
         kwin-dev libkdecorations3-dev \
         libepoxy-dev libdrm-dev libwayland-dev libx11-dev libxext-dev libxtst-dev \
-        libxcb1-dev \
-        libvulkan-dev zstd xvfb x11-utils dbus-bin dbus-daemon \
+        libxcb1-dev libxcb-render0-dev libxcb-composite0-dev libxcb-randr0-dev libxcb-res0-dev \
+        libxcb-shm0-dev libxcb-sync-dev \
+        libvulkan-dev zstd xvfb xauth x11-utils dbus-bin dbus-daemon \
         libgl1-mesa-dri libglx-mesa0 fonts-dejavu-core breeze-icon-theme && \
     DEBIAN_FRONTEND=noninteractive apt-get dist-upgrade -y --allow-downgrades && \
+    python3 -c "from PyQt6 import QtGui, QtWidgets, QtSvg, QtQuickWidgets" && \
     apt-get clean && \
     python3 -c "import platform; assert platform.freedesktop_os_release()['ID'] == 'neon'"
 
