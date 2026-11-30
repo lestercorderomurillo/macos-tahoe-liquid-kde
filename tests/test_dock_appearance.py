@@ -170,6 +170,19 @@ def test_064_defaults_once_or_explicit_reset(monkeypatch, revision, reset):
     assert result['dockPresetRevision'] == 3
 
 
+def test_dock_roles_use_generated_artwork_for_every_installed_tint():
+    from steps.icons import icon_variants
+
+    js = (PACKAGE / 'contents/ui/DockRoles.js').read_text().replace('.pragma library', '')
+    themes = [f'MacTahoeLiquidKde-Icons-{label}-{mode}'
+              for style, _, label in icon_variants() if style in ('glass', 'clear')
+              for mode in ('Light', 'Dark')]
+    result = evaluate(js + '\nJSON.stringify(' + json.dumps(themes) + """
+        .map(theme => Object.keys(materialIcons).every(role =>
+            materialIcon(role, theme) === materialIcons[role])));""")
+    assert all(result)
+
+
 def test_browser_keeps_real_app_artwork_and_label():
     js = (PACKAGE / 'contents/ui/DockRoles.js').read_text().replace('.pragma library', '')
     urls = ['applications:' + app for app in dock_apps.CANDIDATES['browser']] + ['preferred://browser']

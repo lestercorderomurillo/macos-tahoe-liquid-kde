@@ -111,7 +111,7 @@ var materialIcons = {
 };
 
 function materialIcon(role, themeName) {
-    return /^MacTahoeLiquidKde-Icons-(Glass|Clear)-(Light|Dark)$/.test(themeName)
+    return /^MacTahoeLiquidKde-Icons-(Glass(?:-[A-Za-z]+)?|Clear)-(Light|Dark)$/.test(themeName)
         ? materialIcons[role] || "" : "";
 }
 
