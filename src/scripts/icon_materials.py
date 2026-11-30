@@ -12,6 +12,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from collections import deque
 from dataclasses import dataclass, asdict
+from functools import lru_cache, partial
 import math
 from pathlib import Path
 
@@ -389,17 +390,33 @@ def dark_foreground(artwork: Image.Image) -> Image.Image:
     return Image.composite(lifted, artwork, mask)
 
 
-def _recolor_layer(layer: Image.Image, low: tuple, high: tuple,
-                   *, opacity: float = 1.0, invert: bool = False, gamma: float = 1.0) -> Image.Image:
-    """Change paint only: retain the layer's coverage, holes and tonal detail."""
-    luminance = ImageOps.grayscale(layer)
-    if gamma != 1:
-        luminance = luminance.point(lambda v: round(255 * (v / 255) ** gamma))
-    if invert:
-        luminance = ImageOps.invert(luminance)
-    result = ImageOps.colorize(luminance, low, high).convert("RGBA")
-    alpha = layer.getchannel("A")
-    result.putalpha(alpha if opacity == 1 else alpha.point(lambda a: round(a * opacity)))
+@lru_cache(maxsize=256)
+def _paint_palette(low, high, blackpoint):
+    ramp = Image.frombytes("L", (256, 1), bytes(range(256)))
+    return ImageOps.colorize(ramp, low, high, blackpoint=blackpoint).tobytes()
+
+
+def _paint_tones(luminance, low, high, blackpoint=0):
+    indexed = luminance.copy()
+    indexed.putpalette(_paint_palette(low, high, blackpoint))
+    return indexed.convert("RGBA")
+
+
+def _recolor_layer(layer: Image.Image, low: tuple, high: tuple, *, opacity: float = 1.0,
+                   gamma: float = 1.0, cache: dict) -> Image.Image:
+    """Reuse the original coverage and tone map while applying a new palette."""
+    tone_key = ("tones", id(layer), gamma)
+    if tone_key not in cache:
+        tones = ImageOps.grayscale(layer)
+        if gamma != 1:
+            tones = tones.point(lambda v: round(255 * (v / 255) ** gamma))
+        cache[tone_key] = tones
+    alpha_key = ("alpha", id(layer), opacity)
+    if alpha_key not in cache:
+        alpha = layer.getchannel("A")
+        cache[alpha_key] = alpha if opacity == 1 else alpha.point(lambda a: round(a * opacity))
+    result = _paint_tones(cache[tone_key], low, high)
+    result.putalpha(cache[alpha_key])
     return result
 
 
@@ -560,12 +577,15 @@ def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, in
         return result
     if "material_svg" in image.info:
         return _render_dock_layers(image, style, mode, tint)
+    if cache is None:
+        cache = {}
+    paint = partial(_recolor_layer, cache=cache)
     dark = mode == "dark"
     if image.info.get("artwork_name") in ("user-trash", "user-trash-full"):
         # Both Dock states use a neutral material independent of the accent.
         if dark:
-            return _recolor_layer(image, (8, 8, 8), (78, 78, 78), gamma=2.5)
-        return _recolor_layer(image, (45, 45, 45), (243, 243, 243), gamma=1.45)
+            return paint(image, (8, 8, 8), (78, 78, 78), gamma=2.5)
+        return paint(image, (45, 45, 45), (243, 243, 243), gamma=1.45)
     clear = style == "clear"
     artwork_name = image.info.get("artwork_name")
     rgb = (142, 142, 147) if clear else tint
@@ -582,13 +602,13 @@ def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, in
         low, high = ((135, 140, 148), (250, 252, 255)) if dark else ((35, 40, 48), (250, 252, 255))
     if background is None or artwork is None:
         # No background layer exists. Do not invent a squircle behind the asset.
-        return _recolor_layer(image, low if dark or clear else mix(.30),
+        return paint(image, low if dark or clear else mix(.30),
                               high if dark or clear else mix(.65, 255), opacity=.85 if clear else 1)
     if artwork_name in ("firefox", "thunderbird"):
         # Transmit the backdrop through the original plate and the illustration's
         # shadows. Keep the brightest folds of the flame and feathers reflective.
         base, plate_opacity, highlight, _ = _dock_palette("finder", clear, dark, tint)
-        plate = _recolor_layer(background, base, base, opacity=plate_opacity)
+        plate = paint(background, base, base, opacity=plate_opacity)
         alpha = artwork.getchannel("A")
         tones = ImageOps.autocontrast(ImageOps.grayscale(artwork), cutoff=2,
                                       mask=alpha.point(lambda a: 255 if a > 224 else 0))
@@ -616,34 +636,34 @@ def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, in
             # Lift their midtones while keeping the original deepest folds distinct.
             tones = tones.point(lambda v: round(255 * (v / 255) ** .40))
             shade = (36, 36, 36) if clear else mix(.66)
-            foreground = ImageOps.colorize(tones, shade, highlight).convert("RGBA")
+            foreground = _paint_tones(tones, shade, highlight)
             opacity = tones.point(lambda v: round(140 + 115 * v / 255))
             foreground.putalpha(ImageChops.multiply(alpha, opacity))
         glint = Image.new("RGBA", artwork.size, _blend(highlight, (255, 255, 255), .78))
         glint.putalpha(alpha)
         foreground = Image.composite(glint, foreground, edge)
         return Image.alpha_composite(plate, foreground)
-    plate = _recolor_layer(background, plate_low, plate_high,
+    plate = paint(background, plate_low, plate_high,
                            opacity=.60 if clear else 1)
     # Sparse dark lettering needs the opposite polarity against a dark tile.
     # These measurements depend on the original layers, not the chosen tint.
     # The installer shares this cache only across variants of this artwork.
-    if cache is None:
-        cache = {}
     if "opaque_area" not in cache:
         cache["opaque_area"] = sum(artwork.getchannel("A").histogram()[128:])
     sparse = cache["opaque_area"] < image.width * image.height * material.sparse_fraction
     if sparse:
-        ink = ImageOps.grayscale(artwork).point(
-            lambda value: round(255 * (value / 255) ** material.sparse_gamma))
-        foreground = ImageOps.colorize(ink, high if dark else low, low if dark else high,
-                                      blackpoint=material.ink_blackpoint).convert("RGBA")
+        if "sparse_ink" not in cache:
+            cache["sparse_ink"] = ImageOps.grayscale(artwork).point(
+                lambda value: round(255 * (value / 255) ** material.sparse_gamma))
+        ink = cache["sparse_ink"]
+        foreground = _paint_tones(ink, high if dark else low, low if dark else high,
+                                  blackpoint=material.ink_blackpoint)
         foreground.putalpha(artwork.getchannel("A"))
     else:
         if "lifted" not in cache:
             cache["lifted"] = dark_foreground(artwork)
         lifted = cache["lifted"]
-        foreground = _recolor_layer(lifted if dark else artwork,
+        foreground = paint(lifted if dark else artwork,
                                     low if dark or clear else mix(material.relief_tint * .4375, 255), high)
         if not dark and not clear:
             # Exposed black strokes (Finder's face) keep dark ink; the broad
@@ -666,7 +686,7 @@ def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, in
                     mask = ImageChops.lighter(mask, ImageChops.multiply(stroke, near_neutral))
                 cache["ink_mask"] = mask
             mask = cache["ink_mask"]
-            ink = _recolor_layer(artwork, low, mix(.65) if artwork_name == "file-manager" else high, gamma=1.4)
+            ink = paint(artwork, low, mix(.65) if artwork_name == "file-manager" else high, gamma=1.4)
             foreground = Image.composite(ink, foreground, mask)
     result = Image.alpha_composite(plate, foreground)
     original_alpha = image.getchannel("A")

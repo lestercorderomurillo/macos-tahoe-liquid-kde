@@ -548,6 +548,37 @@ def test_installer_library_reuses_layers_and_preserves_each_variant(source, tmp_
     assert {name: inventory(output / name) for name in names} == expected
 
 
+def test_installer_renders_eight_accents_concurrently(source, tmp_path, monkeypatch):
+    from threading import Barrier, Lock, local
+
+    from accent_colors import COLORS
+    import icon_toolset
+
+    staging = tmp_path / "staging"
+    unpack(source, staging)
+    for i in range(1, len(COLORS)):
+        (staging / BASE / f"apps/scalable/icon-{i}.svg").write_bytes(
+            ARTWORK.replace(b"#f05020", f"#{i:06x}".encode()))
+    rendezvous = Barrier(len(COLORS), timeout=30)
+    lock = Lock()
+    worker = local()
+    first_colors = set()
+    render = icon_toolset.render_installer
+
+    def observe(prepared, style, mode, rgb, *args, **kwargs):
+        if not getattr(worker, "started", False):
+            worker.started = True
+            with lock:
+                first_colors.add(rgb)
+            rendezvous.wait()
+        return render(prepared, style, mode, rgb, *args, **kwargs)
+
+    monkeypatch.setattr(icon_toolset, "render_installer", observe)
+    variants = [("glass", tint, label) for label, tint in COLORS.items()]
+    icon_toolset.installer_library(staging, tmp_path / "colors", variants, workers=len(COLORS))
+    assert first_colors == {color(tint) for tint in COLORS.values()}
+
+
 def test_installer_worker_failure_never_publishes_partial_output(source, tmp_path, monkeypatch):
     import icon_toolset
     def fail(*args, **kwargs):

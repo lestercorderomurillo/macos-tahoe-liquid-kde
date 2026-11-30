@@ -155,7 +155,7 @@ def installer_library(source, output, variants, *, progress=None, material=DEFAU
         if not group:
             continue
         entries, unique = _artwork_entries(source, not regular, icons, checksum)
-        def generate(sha, path):
+        def generate(index, sha, path):
             check_cancelled()
             override = dark_sources.get(sha) if regular else None
             if override:
@@ -169,7 +169,9 @@ def installer_library(source, output, variants, *, progress=None, material=DEFAU
                                   if prepared[2] == "vector-light" else light_image)
             saved = {}
             material_cache = {}
-            for style, _, rgb, names in group:
+            # Stagger accents across workers without copying the prepared layers.
+            offset = index % len(group)
+            for style, _, rgb, names in group[offset:] + group[:offset]:
                 for mode, name in zip(("light", "dark"), names):
                     target = output / name / "apps/256" / (path.stem + ".png")
                     if regular:
@@ -187,7 +189,8 @@ def installer_library(source, output, variants, *, progress=None, material=DEFAU
             progress(0, total)
         last_report = monotonic()
         with ThreadPoolExecutor(max_workers=workers) as executor:
-            pending = {sha: executor.submit(generate, sha, path) for sha, path in unique.items()}
+            pending = {sha: executor.submit(generate, index, sha, path)
+                       for index, (sha, path) in enumerate(unique.items())}
             try:
                 for completed, (path, sha) in enumerate(entries, 1):
                     check_cancelled()
