@@ -985,6 +985,22 @@ def test_manual_reapply_repairs_mixed_palette_without_changing_material(
                for key, value in material.items())
 
 
+def test_reinstall_reloads_replaced_accent_in_active_scheme(seeded_color_schemes, monkeypatch):
+    import theme_switch
+    if not has_command("plasma-apply-colorscheme"):
+        pytest.skip("plasma-apply-colorscheme required")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    monkeypatch.setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent")
+    scheme = "MacTahoeLiquidKdeLight"
+    assert theme_switch.apply_color_scheme(scheme)
+    assert theme_switch._kwrite("--file", "kdeglobals", "--group", "Colors:Selection",
+                                "--key", "BackgroundNormal", "133,133,138")
+    assert theme_switch.write_kde_theme_config("light")
+    expected = theme_switch._parse_ini(theme_switch._find_scheme_file(scheme))
+    assert theme_switch._kread("kdeglobals", "Colors:Selection", "BackgroundNormal") == (
+        expected["Colors:Selection"]["BackgroundNormal"])
+
+
 def test_main_passes_install_context_to_apply(monkeypatch):
     import theme_switch
     seen: dict = {}
@@ -2093,6 +2109,7 @@ def test_switch_uninstall_targets_xdg_wallpaper_state_and_fixed_layout_state(
 
     assert step._managed_state_files() == (
         custom / "mac-tahoe-liquid-kde/wallpapers.json",
+        custom / "mac-tahoe-liquid-kde/personalization.json",
         tmp_path / "fixed/layout-installed",
         custom / "mac-tahoe-liquid-kde/appearance.json",
         custom / "mac-tahoe-liquid-kde/appearance-request.json",
@@ -2270,7 +2287,7 @@ def test_empty_wallpaper_capture_preserves_ownership_unless_reset(
     before = ts._load_wallpaper_state()
     applied = []
     saved = []
-    monkeypatch.setattr(ts, "_save_wallpaper_state", lambda state: saved.append(state))
+    monkeypatch.setattr(ts, "_save_wallpaper_state", lambda state: saved.append(state) or True)
     monkeypatch.setattr(ts, "_apply_theme_wallpaper",
                         lambda mode: applied.append(mode) or (True, theme))
     monkeypatch.setattr(ts, "_apply_wallpaper_snapshot",

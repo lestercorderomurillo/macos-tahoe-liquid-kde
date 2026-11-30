@@ -93,7 +93,7 @@ def test_icon_reinstall_skips_generation_but_changed_choices_and_damage_repair(m
     calls = []
     def generate():
         calls.append(1)
-        names = [*icons._THEME_NAMES, 'MacTahoeLiquidKde-Icons-Regular-Light', 'MacTahoeLiquidKde-Icons-Regular-Dark']
+        names = [*icons._THEME_NAMES, *icons._OVERLAY_NAMES]
         for name in names:
             path = icons.DEST_DIR / name
             path.mkdir(parents=True, exist_ok=True)
@@ -103,32 +103,32 @@ def test_icon_reinstall_skips_generation_but_changed_choices_and_damage_repair(m
     assert len(calls) == 1
     options['color'] = 'red'
     icons.install()
-    assert len(calls) == 2
+    assert len(calls) == 1
     (icons.DEST_DIR / icons._THEME_NAMES[0] / 'index.theme').unlink()
     icons.install()
-    assert len(calls) == 3
+    assert len(calls) == 2
     native = scripts / 'steps/_native_build.py'
     native.write_text(native.read_text() + '\nNATIVE_RECIPE_REVISION = 2\n')
     icons.install()
-    assert len(calls) == 3  # Compiler-only changes do not regenerate icons.
+    assert len(calls) == 2  # Compiler-only changes do not regenerate icons.
     shared = scripts / 'steps/_helpers.py'
     shared.write_text(shared.read_text() + '\nCOPY_RECIPE_REVISION = 2\n')
     icons.install()
-    assert len(calls) == 4  # Installation recipe changes still invalidate.
+    assert len(calls) == 3  # Installation recipe changes still invalidate.
     artwork.write_text('changed artwork')
     icons.install()
-    assert len(calls) == 5
+    assert len(calls) == 4
     generator = scripts / 'icon_toolset.py'
     generator.write_text(generator.read_text() + '\nRENDERER_REVISION = 2\n')
     icons.install()
-    assert len(calls) == 6
+    assert len(calls) == 5
     switcher = scripts / 'theme_switch.py'
     switcher.write_text(switcher.read_text() + '\n# scheduled login fix\n')
     icons.install()
-    assert len(calls) == 6
+    assert len(calls) == 5
     (source / 'NOTICE').write_text('revised notice')
     icons.install()
-    assert len(calls) == 7
+    assert len(calls) == 6
 
 
 def test_icon_failure_never_marks_success(monkeypatch, tmp_path):

@@ -25,9 +25,16 @@ _THEME_NAMES = (
     "MacTahoeLiquidKde-Icons",
     "MacTahoeLiquidKde-Icons-dark",
 )
+def icon_variants():
+    for style in ("regular", "dark", "clear"):
+        yield style, "blue", style.title()
+    for color in COLORS:
+        yield "glass", color, "Glass" if color == "blue" else "Glass-" + color.title()
+
+
 _OVERLAY_NAMES = {
-    f"MacTahoeLiquidKde-Icons-{style}-{mode}"
-    for style in ("Regular", "Dark", "Clear", "Glass") for mode in ("Light", "Dark")
+    f"MacTahoeLiquidKde-Icons-{name}-{mode}"
+    for _, _, name in icon_variants() for mode in ("Light", "Dark")
 }
 
 # Subdirs _assemble() cherry-picks from upstream into the default theme.
@@ -59,11 +66,10 @@ def install() -> None:
     def outputs():
         names = list(_THEME_NAMES)
         if options:
-            style = options["icons"].capitalize()
-            names += [f"MacTahoeLiquidKde-Icons-{style}-{mode}" for mode in ("Light", "Dark")]
+            names.extend(sorted(_OVERLAY_NAMES))
         return [DEST_DIR / name for name in names]
     try:
-        key = identity(inputs, (options.get("icons"), COLORS[options["color"]] if options else None))
+        key = identity(inputs, tuple(COLORS.items()) if options else None)
         receipt = Receipt("icons", key)
         if receipt.current(outputs()):
             check_cancelled()
@@ -115,13 +121,15 @@ def _install_payload() -> None:
         options = selected()
         if options:
             from icon_toolset import installer_themes
-            generated = staging / "generated"
-            names += installer_themes(
-                staging, generated, options["icons"], COLORS[options["color"]],
-                progress=lambda completed, total: status(tr(
-                    'Generating icons: {completed}/{total}', completed=completed, total=total)))
-            for name in names[len(_THEME_NAMES):]:
-                shutil.move(str(generated / name), str(staging / name))
+            for style, color, label in icon_variants():
+                generated = staging / ("generated-" + label)
+                overlays = installer_themes(
+                    staging, generated, style, COLORS[color], theme_style=label,
+                    progress=lambda completed, total: status(tr(
+                        'Generating icons: {completed}/{total}', completed=completed, total=total)))
+                for name in overlays:
+                    (generated / name).rename(staging / name)
+                names.extend(overlays)
         for name in names:
             source = staging / name
             if not (source / "index.theme").is_file():

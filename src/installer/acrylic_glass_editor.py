@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QLibraryInfo, QPoint, QSignalBlocker, Qt, QTimer
+from PyQt6.QtCore import QEvent, QLibraryInfo, QPoint, QSignalBlocker, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont
 from PyQt6.QtWidgets import (
     QCheckBox, QColorDialog, QComboBox, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
@@ -95,6 +95,8 @@ class MaterialSlider(QSlider):
 
 
 class EmbeddedEditor(QWidget):
+    applied = pyqtSignal()
+
     def __init__(self, host, attach):
         super().__init__(host)
         self.host = host
@@ -106,6 +108,11 @@ class EmbeddedEditor(QWidget):
         attach(sip.unwrapinstance(self.module))
         self.buttons = self.module.findChild(QDialogButtonBox, "glassEditorButtons")
         self.apply_button = self.buttons.button(QDialogButtonBox.StandardButton.Apply)
+        self.preset = self.module.findChild(QComboBox, "kcfg_MaterialPreset")
+        self.save_timer = QTimer(self)
+        self.save_timer.setSingleShot(True)
+        self.save_timer.setInterval(180)
+        self.save_timer.timeout.connect(self.save)
         self.bindings = []
         self.slider_readouts = []
         self.body = QVBoxLayout(self)
@@ -149,6 +156,11 @@ class EmbeddedEditor(QWidget):
         for role in (QDialogButtonBox.StandardButton.Reset, QDialogButtonBox.StandardButton.RestoreDefaults):
             self.action(actions, self.buttons.button(role))
         self.body.addLayout(actions)
+        self.error = QLabel()
+        self.error.setWordWrap(True)
+        self.error.hide()
+        self.body.addWidget(self.error)
+        self.apply_button.installEventFilter(self)
         self.refresh()
 
     def card(self, column):
@@ -254,6 +266,7 @@ class EmbeddedEditor(QWidget):
             control.setPlaceholderText(field.placeholderText())
             control.setMaximumHeight(120)
             control.textChanged.connect(lambda: field.setPlainText(control.toPlainText()))
+            control.textChanged.connect(self.schedule_save)
             def sync():
                 if control.toPlainText() != field.toPlainText():
                     control.setPlainText(field.toPlainText())
@@ -310,6 +323,7 @@ class EmbeddedEditor(QWidget):
             container.setEnabled(field.isEnabled())
         slider.valueChanged.connect(lambda value: field.setValue(value / scale if decimals else value))
         field.valueChanged.connect(sync)
+        slider.valueChanged.connect(self.schedule_save)
         self.bindings.append(sync)
         return container
 
@@ -317,14 +331,27 @@ class EmbeddedEditor(QWidget):
         for update in self.bindings:
             update()
 
-    def bind_actions(self, on_change):
-        self.on_change = on_change
-        self.apply_button.installEventFilter(self)
+        self.schedule_save()
+
+    def schedule_save(self, *_):
+        if self.apply_button.isEnabled():
+            self.save_timer.start()
+
+    def save(self):
+        self.save_timer.stop()
+        if self.apply_button.isEnabled():
+            self.apply_button.click()
+            detail = self.module.findChild(QLabel, "applyError")
+            self.error.setText(detail.text() if detail else "")
+            self.error.setVisible(detail is not None and not detail.isHidden())
+            if not self.apply_button.isEnabled():
+                self.applied.emit()
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.Type.EnabledChange:
-            QTimer.singleShot(0, self.on_change)
-            QTimer.singleShot(0, self.refresh)
+            self.schedule_save()
+            if not self.apply_button.isEnabled():
+                QTimer.singleShot(0, self.refresh)
         return super().eventFilter(obj, event)
 
 

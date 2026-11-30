@@ -305,7 +305,7 @@ def _install_one(name: str) -> None:
             if ext == ".svg":
                 apply_kvantum_surface_defaults(dst / f.name)
             from theme_accent import apply as apply_accent
-            apply_accent(dst / f.name)
+            apply_accent(dst / f.name, component="kvantum", relative=Path(dst.name) / f.name)
         else:
             fail(tr('Kvantum file {value1} not found', value1=f.name))
 
@@ -404,6 +404,8 @@ def _remove_bundled_engine() -> None:
 
 
 def uninstall() -> None:
+    from theme_accent import remove_library
+    remove_library("kvantum")
     for directory in (DEST_DIR, DEST_DIR_DARK):
         shutil.rmtree(directory.with_name(directory.name + "-ReducedTransparency"), ignore_errors=True)
     any_was_installed = False

@@ -268,12 +268,7 @@ def refresh_installed_packages():
             install_tree(source, target, label)
 
 
-def configure_dock() -> None:
-    from installer_choices import dock_visibility, dock_visibility_preference, selected
-    choices = selected()
-    if not choices.get("dock", True):
-        return
-    mode = choices.get("dock_visibility", dock_visibility())
+def _dock_visibility_script(mode, required):
     script = """
     (function () {
         let found = false;
@@ -287,8 +282,32 @@ def configure_dock() -> None:
         if (REQUIRED && !found) throw new Error("Tahoe Dock is missing");
     })()
     """.replace("MODE", json.dumps(plasma_dock_hiding(mode)))
-    required = choices.get("reset_layout", False)
     script = script.replace("REQUIRED", json.dumps(required))
+    return script
+
+
+def set_dock_visibility(mode):
+    from installer_choices import dock_visibility_preference
+    from glass_surface_settings import atomic_write
+    if not _evaluate_layout_script(_dock_visibility_script(mode, True)):
+        raise RuntimeError(tr("Dock preset update failed"))
+    fit = "true" if mode == "none" else "false"
+    for group in ("Script-" + DOCK_SCRIPT_ID, "Effect-" + DOCK_FLUSH_ID):
+        if not kw_write("--file", "kwinrc", "--group", group, "--key", "FitAboveDock", fit):
+            raise RuntimeError(tr("Dock preset update failed"))
+    qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", DOCK_FLUSH_ID)
+    qdbus_call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
+    atomic_write(dock_visibility_preference(), (mode + "\n").encode())
+
+
+def configure_dock() -> None:
+    from installer_choices import dock_visibility, dock_visibility_preference, selected
+    choices = selected()
+    if not choices.get("dock", True):
+        return
+    mode = choices.get("dock_visibility", dock_visibility())
+    script = _dock_visibility_script(mode, choices.get("reset_layout", False))
+    required = choices.get("reset_layout", False)
     if (DATA_HOME / "plasma/plasmoids/org.kde.mac-tahoe-liquid-kde.downloads/metadata.json").is_file():
         script += "\n" + offline("layouts/migrate-downloads.js").read_text()
     if not _evaluate_layout_script(script):

@@ -365,24 +365,21 @@ def _make_installer_bridge():
     _ESTIMATED_TOTAL_STEPS = 25
 
     class _UpdateCheckThread(QThread):
-        """Runs the blocking GitHub round-trip off the GUI thread; the
-        cross-thread ``done`` emit is marshalled back onto the GUI thread."""
-
-        done = pyqtSignal("QVariantMap")
+        """Run the blocking GitHub round-trip off the GUI thread."""
 
         def run(self) -> None:
             try:
                 if self.parent().settings_updates:
                     from release_updates import installed_status
-                    self.done.emit(installed_status())
+                    self.status = installed_status()
                 else:
-                    self.done.emit(update_status())
+                    self.status = update_status()
             except Exception:
                 # Never let a worker-thread exception escape into Qt.
-                self.done.emit({
+                self.status = {
                     "current": read_version(), "latest": "",
                     "available": False, "reachable": False,
-                })
+                }
 
     class _UpdateInstallThread(QThread):
         result = pyqtSignal(str)
@@ -687,12 +684,19 @@ def _make_installer_bridge():
         def checkForUpdates(self) -> None:
             """One-shot background update check; verdict via ``updateChecked``.
             Re-entrant calls are ignored so a double-call can't spawn two threads."""
-            if self._update_thread is not None and self._update_thread.isRunning():
+            if self._update_thread is not None:
                 return
             thread = _UpdateCheckThread(self)
-            thread.done.connect(self.updateChecked)
+            thread.finished.connect(self._update_check_finished)
             self._update_thread = thread
             thread.start()
+
+        @pyqtSlot()
+        def _update_check_finished(self):
+            thread = self._update_thread
+            self._update_thread = None
+            self.updateChecked.emit(thread.status)
+            thread.deleteLater()
 
         @pyqtSlot()
         def updateInstaller(self):

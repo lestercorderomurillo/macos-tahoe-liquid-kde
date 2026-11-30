@@ -1,3 +1,4 @@
+from pathlib import Path
 from localization import tr
 import shutil
 
@@ -32,13 +33,15 @@ def install() -> None:
             shutil.copytree(src / v, source)
             apply_plasma_surface_defaults(source)
             from theme_accent import apply as apply_accent
-            apply_accent(source)
+            apply_accent(source, component="plasma_theme", relative=Path(v))
             if install_tree(source, DEST_DIR / v, v):
                 n += 1
     info(tr('{n} Plasma themes installed/reinstalled', n=n))
 
 
 def uninstall() -> None:
+    from theme_accent import remove_library
+    remove_library("plasma_theme")
     n = 0
     for v in VARIANTS:
         remove_tree(DEST_DIR / (v + "-ReducedTransparency"))

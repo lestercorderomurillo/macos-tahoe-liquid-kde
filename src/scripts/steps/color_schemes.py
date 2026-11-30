@@ -1,3 +1,4 @@
+from pathlib import Path
 from localization import tr
 from steps._helpers import DATA_HOME, fail, info, ok, offline, reinstall
 
@@ -25,7 +26,7 @@ def install() -> None:
         try:
             dest.write_bytes(cs.read_bytes())
             from theme_accent import apply as apply_accent
-            apply_accent(dest)
+            apply_accent(dest, component="color_schemes", relative=Path(cs.name))
         except OSError as exc:
             fail(f"{cs.stem}: {exc}")
             continue
@@ -37,6 +38,8 @@ def install() -> None:
 
 
 def uninstall() -> None:
+    from theme_accent import remove_library
+    remove_library("color_schemes")
     n = 0
     for palette in offline("color-schemes").glob("*.colors"):
         cs = DEST_DIR / palette.name

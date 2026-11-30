@@ -31,7 +31,7 @@ def _managed_state_files() -> tuple[Path, ...]:
     state_home = Path(os.environ.get("XDG_STATE_HOME") or
                       HOME / ".local/state")
     wallpaper_state = state_home / "mac-tahoe-liquid-kde/wallpapers.json"
-    return (wallpaper_state, LAYOUT_STATE_FILE,
+    return (wallpaper_state, wallpaper_state.with_name("personalization.json"), LAYOUT_STATE_FILE,
             state_home / "mac-tahoe-liquid-kde/appearance.json",
             state_home / "mac-tahoe-liquid-kde/appearance-request.json",
             state_home / "mac-tahoe-liquid-kde/appearance-request.lock")
@@ -296,6 +296,9 @@ def install() -> None:
             'DEFAULT_WALLPAPER = "MacTahoe"',
             f'DEFAULT_WALLPAPER = {json.dumps(default_wallpaper())}', 1))
         BIN_DEST.chmod(0o755)
+        # The new transaction now contains the committed selections.
+        from theme_switch import personalization_file
+        personalization_file().unlink(missing_ok=True)
     SVC_DIR.mkdir(parents=True, exist_ok=True)
 
     with _theme_transition_lock():

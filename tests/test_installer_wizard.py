@@ -249,6 +249,10 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 from installer_ui import _make_installer_bridge
 from wizard_window import CheckOption, ChoiceCard, InstallerWindow, RadioOption, STEPS, INSTALL_FLOW, ASSETS
+# This stock-session fixture must not load a plugin from a different installed
+# version. The installed editor is exercised by tests/vm/settings_stress.py.
+import acrylic_glass_editor
+acrylic_glass_editor._loaded_editor = lambda: None
 import installer_choices
 import cli
 cli._theme_is_already_installed = lambda: False
@@ -814,6 +818,21 @@ window.settings_back.click()
 assert window.page == 'theme' and window.settings_forward.isEnabled()
 window.settings_forward.click()
 assert window.page == 'general'
+import release_updates
+from PyQt6.QtCore import QTimer
+def checked():
+    QTimer.singleShot(0, lambda: bridge.updateChecked.emit({'reachable': True, 'available': False}))
+bridge.checkForUpdates = checked
+for value in ('rolling', 'lts') * 8:
+    combo = next(w for w in window.content.findChildren(QComboBox) if w.findData('rolling') >= 0)
+    combo.showPopup()
+    view = combo.view()
+    row = combo.model().index(combo.findData(value), 0)
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=view.visualRect(row).center())
+    QTest.qWait(20)
+    assert release_updates.channel() == value and not window.checking_updates
+# The offscreen platform has no window manager to restore popup focus.
+window.activateWindow(); app.processEvents()
 window.navigate_settings('desktop')
 QTest.qWait(50)
 assert set(window.panel_frames) == {'wallpaper'}
@@ -886,9 +905,8 @@ assert window.choices['appearance'] == 'light'
 window.update_choice('fonts', not window.settings_baseline['fonts'])
 assert window.settings_review.text() == window.t('Review changes')
 window.select('appearance', 'dark')
-assert window.appearance_process is None and window.choices['appearance'] == 'light'
-assert window.settings_review.text() == window.t('Save')
-window.settings_review.click()
+assert window.appearance_process is not None and window.choices['appearance'] == 'light'
+assert window.settings_review.text() == window.t('Review changes')
 for _ in range(100):
     if window.appearance_process is None:
         break
@@ -900,13 +918,15 @@ assert window.choices['fonts'] != window.settings_baseline['fonts']
 window.update_choice('fonts', window.settings_baseline['fonts'])
 assert not window.settings_review.isVisible()
 window.select('appearance', 'light')
-window.settings_review.click()
+window.select('appearance', 'dark')
+window.select('appearance', 'light')
+assert window.queued_appearance == 'light'
 for _ in range(100):
     if window.appearance_process is None:
         break
     QTest.qWait(10)
 assert window.choices['appearance'] == 'dark' and window.appearance_error
-assert window.settings_review.text() == window.t('Save')
+assert not window.settings_review.isVisible()
 window.select('appearance', 'dark')
 window.navigate_settings('startup')
 assert set(window.panel_frames) == {'boot'}

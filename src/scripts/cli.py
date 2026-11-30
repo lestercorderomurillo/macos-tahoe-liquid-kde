@@ -936,6 +936,10 @@ def verify_config(feat: dict[str, object]) -> None:
 
 
 def should_process(feature: str, feat: dict[str, object]) -> bool:
+    # Install the optional artwork library even when the wizard preserves the
+    # current desktop. Feature flags still govern activation and verification.
+    if feature in ("icons", "wallpapers") and feat.get("_personalization_library"):
+        return True
     return bool(feat.get(feature, True))
 
 

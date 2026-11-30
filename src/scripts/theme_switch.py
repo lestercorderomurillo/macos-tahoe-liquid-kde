@@ -49,6 +49,35 @@ def default_wallpaper() -> str:
     return DEFAULT_WALLPAPER
 
 
+def personalization_file() -> Path:
+    return _wallpaper_state_file().with_name("personalization.json")
+
+
+def personalization() -> dict:
+    try:
+        saved = json.loads(personalization_file().read_text())
+    except (ValueError, OSError):
+        return {}
+    if not isinstance(saved, dict):
+        return {}
+    allowed = {
+        "icons": ("regular", "dark", "clear", "glass", "keep"),
+        "icon_appearance": ("auto", "light", "dark"),
+        "color": ("blue", "purple", "pink", "red", "orange", "yellow", "green", "gray"),
+        "button_position": ("left", "right", "keep"),
+        "dock_visibility": ("autohide", "none", "dodgewindows"),
+    }
+    result = {key: saved[key] for key, values in allowed.items() if saved.get(key) in values}
+    if isinstance(saved.get("preserved_icon"), str):
+        result["preserved_icon"] = saved["preserved_icon"]
+    choice = saved.get("wallpaper")
+    path = saved.get("wallpaper_path", "")
+    if (choice in (*WALLPAPER_PAIRS, "custom", "keep") and isinstance(path, str)
+            and "\0" not in path and len(path) <= 4096 and (choice != "custom" or os.path.isabs(path))):
+        result.update(wallpaper=choice, wallpaper_path=path, wallpaper_explicit=True)
+    return result
+
+
 def _installer_options() -> dict:
     """This transaction's choices, or the ones baked into the switcher."""
     options = INSTALLER_OPTIONS
@@ -57,6 +86,13 @@ def _installer_options() -> dict:
             options = json.loads(os.environ.get("MTTKDE_WIZARD_OPTIONS", "{}"))
         except ValueError:
             options = {}
+    elif isinstance(options, dict):
+        live = personalization()
+        if options.get("preserved_icon"):
+            # A running switcher captured the latest third-party theme before
+            # applying look-and-feel. Prefer that to an earlier Settings save.
+            live.pop("preserved_icon", None)
+        options = options | live
     return options if isinstance(options, dict) else {}
 
 
@@ -1118,8 +1154,7 @@ def _apply_wallpaper(
         if choice == "keep":
             state["user_screens"] = sorted(user_screens.union(current_by_screen))
         state["last_applied"] = current
-        _save_wallpaper_state(state)
-        return True
+        return _save_wallpaper_state(state)
 
     if reset:
         if not choice:
@@ -1149,8 +1184,7 @@ def _apply_wallpaper(
     if current and not managed:
         absent = [item for item in last_applied if item["screen"] not in current_by_screen]
         state["last_applied"] = _normalize_wallpaper_snapshot(absent + current)
-        _save_wallpaper_state(state)
-        return True
+        return _save_wallpaper_state(state)
 
     # Only an explicit selection or the initial install owns the whole desktop.
     # Scheduled switches and updates target the screens we actually captured.
@@ -1174,8 +1208,7 @@ def _apply_wallpaper(
         if choice == "custom":
             state.pop("choice", None)
             state["user_screens"] = sorted(user_screens.union(item["screen"] for item in applied))
-    _save_wallpaper_state(state)
-    return success
+    return success and _save_wallpaper_state(state)
 
 
 def flush_icon_caches() -> None:
@@ -1523,6 +1556,25 @@ def _apply_local_extras(mode: str) -> None:
         except OSError: pass
 
 
+def selected_icon_theme(options: dict, mode: str, fallback: str) -> str:
+    style = options.get("icons")
+    if style == "keep":
+        return options.get("preserved_icon", fallback)
+    if style in ("regular", "dark", "clear", "glass"):
+        variant = options.get("icon_appearance", "auto")
+        variant = mode if variant == "auto" else variant
+        # Older installations only generated a single tinted theme.
+        label = style.title()
+        color = options.get("color", "blue")
+        if style == "glass" and color in ("purple", "pink", "red", "orange", "yellow", "green", "gray"):
+            candidate = f"MacTahoeLiquidKde-Icons-Glass-{color.title()}-{variant.title()}"
+            data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+            if (data / "icons" / candidate / "index.theme").is_file():
+                return candidate
+        return f"MacTahoeLiquidKde-Icons-{label}-{variant.title()}"
+    return fallback
+
+
 def write_kde_theme_config(
         mode: str, *, force_color_reload: bool = False) -> bool:
     if not _have("kwriteconfig6"):
@@ -1546,6 +1598,14 @@ def write_kde_theme_config(
     # the requested name is already on disk, briefly apply the opposite scheme
     # first so KDE observes a real transition and notifies running consumers,
     # even outside the installer where Plasma will not be restarted.
+    if _APPEARANCE_GUARD is None and not force_color_reload:
+        # A reinstall can replace the active scheme file with another accent
+        # while KDE still has the previous accent loaded under the same name.
+        source = _find_scheme_file(scheme)
+        if source is not None:
+            selection = _parse_ini(source).get("Colors:Selection", {}).get("BackgroundNormal")
+            force_color_reload = bool(selection and selection != _kread(
+                "kdeglobals", "Colors:Selection", "BackgroundNormal"))
     if force_color_reload and _kread(
             "kdeglobals", "General", "ColorScheme") == scheme:
         opposite = ("MacTahoeLiquidKdeLight" if mode == "dark"
@@ -1563,15 +1623,7 @@ def write_kde_theme_config(
 
     # AutomaticLookAndFeel=false: Plasma's sunrise/sunset scheduler must
     # not fight our 06:00 / 18:00 timer (idempotent).
-    if INSTALLER_OPTIONS.get("icons") == "keep":
-        icon = INSTALLER_OPTIONS.get("preserved_icon", icon)
-    elif INSTALLER_OPTIONS.get("icons") in ("regular", "dark", "clear", "glass"):
-        style = INSTALLER_OPTIONS["icons"].capitalize()
-        # "auto" follows the appearance; "light"/"dark" keep that variant in
-        # both appearances, like macOS's separate icon appearance setting.
-        variant = INSTALLER_OPTIONS.get("icon_appearance", "auto")
-        dark_icons = mode == "dark" if variant not in ("light", "dark") else variant == "dark"
-        icon = f"MacTahoeLiquidKde-Icons-{style}-{'Dark' if dark_icons else 'Light'}"
+    icon = selected_icon_theme(_installer_options(), mode, icon)
     fixed = (
         ("kdeglobals", "KDE", "LookAndFeelPackage", laf),
         *(((("kdeglobals", "KDE", "AutomaticLookAndFeel", "false"),))
@@ -1951,7 +2003,7 @@ def _apply_unlocked(mode: str, context: str = "user") -> bool:
     # letting it break silently (#46). We never touch its config key.
     foreign_effects = _snapshot_foreign_effects()
 
-    if INSTALLER_OPTIONS.get("icons") == "keep":
+    if _installer_options().get("icons") == "keep":
         current_icon = _kread("kdeglobals", "Icons", "Theme")
         if current_icon:
             INSTALLER_OPTIONS["preserved_icon"] = current_icon

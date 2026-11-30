@@ -53,22 +53,31 @@ def _update_package(source: Path, target: Path) -> bool:
     return True
 
 
+def install_custom(source: Path) -> None:
+    from PyQt6.QtGui import QImageReader
+    from steps.fonts import _copy_font
+
+    if not source.is_file() or not QImageReader(str(source)).canRead():
+        raise ValueError("The selected wallpaper is not a readable image")
+    custom = DEST_DIR / "MacTahoe-Custom"
+    custom.mkdir(parents=True, exist_ok=True)
+
+    def copy(src, dst):
+        _copy_font(src, dst)
+        return True
+
+    install_owned("wallpapers", source, custom / "wallpaper", copy)
+
+
 def install() -> None:
     from installer_choices import selected
     options = selected()
     if options.get("wallpaper") == "custom":
-        source = Path(options["wallpaper_path"])
-        from PyQt6.QtGui import QImageReader
-        if not source.is_file() or not QImageReader(str(source)).canRead():
-            fail("The selected wallpaper is not a readable image")
+        try:
+            install_custom(Path(options["wallpaper_path"]))
+        except ValueError as exc:
+            fail(str(exc))
             return
-        custom = DEST_DIR / "MacTahoe-Custom"
-        custom.mkdir(parents=True, exist_ok=True)
-        from steps.fonts import _copy_font
-        def copy(src, dst):
-            _copy_font(src, dst)
-            return True
-        install_owned("wallpapers", source, custom / "wallpaper", copy)
     pre = {p.name for p in DEST_DIR.glob("*/") if p.is_dir()}
     DEST_DIR.mkdir(parents=True, exist_ok=True)
 

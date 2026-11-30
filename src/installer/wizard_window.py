@@ -10,6 +10,7 @@ import os
 import shutil
 import unicodedata
 import subprocess
+import sys
 import time
 
 from PyQt6 import sip
@@ -26,6 +27,7 @@ from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_
 from installer_choices import COLORS, GLASS_PRESETS, defaults, validate
 from localization import effective_language
 from window_controls import button_svg
+from personalization_settings import GROUPS, LIVE_KEYS, WALLPAPER
 from progress_model import ProgressModel, elapsed_text
 
 ASSETS = Path(__file__).with_name("assets")
@@ -1428,6 +1430,10 @@ class InstallerWindow(OpaqueSurface):
         self.defaults["reset_layout"] = default_layout_reset(existing_install)
         self.defaults["appearance_explicit"] = False
         if existing_install:
+            from theme_switch import personalization
+            for key, value in personalization().items():
+                if key in LIVE_KEYS:
+                    self.defaults[key] = value
             from installer_choices import saved_appearance
             preference = saved_appearance()
             if preference:
@@ -1461,9 +1467,16 @@ class InstallerWindow(OpaqueSurface):
         self.requested_install_panel = None
         self.panel_frames = {}
         self.immediate_forms = {}
-        self.draft_appearance = None
-        self.draft_language = None
+        self.pending_appearance = None
+        self.queued_appearance = None
         self.settings_baseline = None
+        self.personalization_process = None
+        self.personalization_queue = {}
+        self.personalization_timer = QTimer(self)
+        self.personalization_timer.setSingleShot(True)
+        self.personalization_timer.timeout.connect(self.apply_personalization)
+        self.personalization_baseline = {}
+        self.close_after_personalization = False
         self.reconfiguring = False
         self.reinstall_requested = False
         self.review_version = ""
@@ -1834,14 +1847,13 @@ class InstallerWindow(OpaqueSurface):
             self.sync_appearance_choice()
             if self.settings_baseline is not None:
                 self.settings_baseline["appearance"] = self.choices["appearance"]
-            if self.draft_appearance == self.choices["appearance"]:
-                self.draft_appearance = None
             self.update_settings_review()
             if before != self.choices["appearance"] and self.page == "theme":
                 self.render()
 
     def apply_appearance_choice(self, value):
         if self.appearance_process is not None:
+            self.queued_appearance = value
             return
         binary = shutil.which("mac-tahoe-theme-switch")
         if binary is None:
@@ -1853,6 +1865,7 @@ class InstallerWindow(OpaqueSurface):
             self.render()
             return
         process = QProcess(self)
+        self.pending_appearance = value
         self.appearance_process = process
         self.appearance_error = ""
         process.finished.connect(lambda code, _: self.appearance_applied(code))
@@ -1865,12 +1878,15 @@ class InstallerWindow(OpaqueSurface):
         process = self.appearance_process
         self.appearance_process = None
         process.deleteLater()
-        if code == 0:
-            self.draft_appearance = None
+        queued = self.queued_appearance
+        self.pending_appearance = self.queued_appearance = None
         self.appearance_error = "" if code == 0 else "Could not apply the appearance. Try again."
         self.sync_appearance_choice()
         if self.settings_baseline is not None:
             self.settings_baseline["appearance"] = self.choices["appearance"]
+        if queued is not None and queued != self.choices["appearance"]:
+            self.apply_appearance_choice(queued)
+            return
         self.render()
 
     def load_settings_choices(self):
@@ -1884,50 +1900,99 @@ class InstallerWindow(OpaqueSurface):
         self.choices.update(reset_layout=False, wallpaper_explicit=False, appearance_explicit=False)
         self.sync_appearance_choice()
         self.settings_baseline = dict(self.choices) if saved is not None else None
+        self.personalization_baseline = {key: self.choices[key] for key in LIVE_KEYS}
+
+    def queue_personalization(self, key):
+        if key == "wallpaper":
+            self.personalization_queue.update({k: self.choices[k] for k in WALLPAPER})
+        else:
+            self.personalization_queue[key] = self.choices[key]
+        self.personalization_timer.start(90)
+        self.update_settings_review()
+
+    def apply_personalization(self):
+        if self.personalization_process is not None or not self.personalization_queue:
+            return
+        from personalization_settings import __file__ as worker
+        changes = self.personalization_queue
+        # Commit the wallpaper independently of a concurrent icon/color edit.
+        group = next(group for group in GROUPS if any(key in changes for key in group))
+        request = {key: changes.pop(key) for key in group if key in changes}
+        process = QProcess(self)
+        self.personalization_process = process
+
+        def finished(code):
+            if process is not self.personalization_process:
+                return
+            self.personalization_process = None
+            if code == 0:
+                if "wallpaper" in request:
+                    # The one-shot reset has already happened. A subsequent
+                    # component install must preserve new per-screen overrides.
+                    request["wallpaper_explicit"] = False
+                    if "wallpaper" not in self.personalization_queue:
+                        self.choices["wallpaper_explicit"] = False
+                self.personalization_baseline.update(request)
+                if self.settings_baseline is not None:
+                    self.settings_baseline.update(request)
+            else:
+                for key in request:
+                    if key not in self.personalization_queue:
+                        self.choices[key] = self.personalization_baseline[key]
+                self.close_after_personalization = False
+                self.render()
+                detail = bytes(process.readAllStandardError()).decode(errors="replace").strip()
+                QMessageBox.warning(self, self.t("Save failed"), self.t(detail or "Save failed"))
+            process.deleteLater()
+            self.update_settings_review()
+            if self.personalization_queue:
+                self.apply_personalization()
+            elif self.close_after_personalization:
+                self.close()
+
+        process.finished.connect(lambda code, _: finished(code))
+        process.errorOccurred.connect(lambda err: finished(1) if err == QProcess.ProcessError.FailedToStart else None)
+        process.start(sys.executable, [worker, json.dumps(request)])
+
+    def has_component_changes(self):
+        return self.settings_baseline is not None and any(
+            self.settings_baseline[key] != value for key, value in self.choices.items()
+            if key not in self.personalization_baseline)
 
     def has_pending_settings_save(self):
-        return (self.draft_language is not None or self.draft_appearance is not None
-                or any(dirty() for _, dirty, _ in self.immediate_forms.values()))
+        return any(dirty() for _, dirty, _ in self.immediate_forms.values())
 
     def update_settings_review(self):
-        reinstall = self.settings_baseline is not None and self.choices != self.settings_baseline
+        reinstall = self.has_component_changes()
         pending = self.has_pending_settings_save()
         self.settings_review.setText(self.t("Review changes" if reinstall and not pending else "Save"))
         self.settings_review.setVisible(self.settings_mode and (reinstall or pending))
-        self.settings_review.setEnabled(self.appearance_process is None)
+        self.settings_review.setEnabled(self.appearance_process is None and self.personalization_process is None
+                                        and not self.personalization_queue)
 
     def review_settings_changes(self):
         if not self.settings_mode or self.appearance_process is not None:
             return
         if (not self.has_pending_settings_save() and self.settings_baseline is not None
-                and self.choices != self.settings_baseline):
+                and self.has_component_changes()):
             self.open_settings_operation("summary")
             return
-        for panel, dirty, save in list(self.immediate_forms.values()):
-            if dirty():
-                save()
-                if dirty():
-                    detail = panel.findChild(QLabel, "applyError") or panel.findChild(QLabel, "saveStatus")
-                    QMessageBox.warning(self, self.t("Save"), detail.text() if detail else self.t("Save failed"))
-                    return
-        if self.draft_language is not None:
-            if not self.bridge.setLanguage(self.draft_language):
-                QMessageBox.warning(self, self.t("Save"), self.t("Save failed"))
-                return
-            self.draft_language = None
-            for panel, _, _ in self.immediate_forms.values():
-                panel.deleteLater()
-            self.immediate_forms.clear()
-            self.acrylic_glass_editor = None
-        if self.draft_appearance is not None:
-            self.apply_appearance_choice(self.draft_appearance)
-        else:
+        if self.flush_settings_forms():
             self.render()
 
     def watch_settings_form(self, panel, dirty, save, key):
         self.immediate_forms[key] = panel, dirty, save
+        timer = QTimer(panel)
+        timer.setSingleShot(True)
+        def apply_changes():
+            if dirty():
+                save()
+            self.update_settings_review()
+        timer.timeout.connect(apply_changes)
+
         def changed(*_):
-            QTimer.singleShot(0, self.update_settings_review)
+            timer.start(0)
+
         for control in panel.findChildren(QWidget):
             if isinstance(control, QKeySequenceEdit):
                 control.keySequenceChanged.connect(changed)
@@ -1936,12 +2001,15 @@ class InstallerWindow(OpaqueSurface):
             elif isinstance(control, (QSpinBox, QDoubleSpinBox)):
                 control.valueChanged.connect(changed)
             elif isinstance(control, QLineEdit):
-                control.textChanged.connect(changed)
+                control.editingFinished.connect(changed)
+                control.textChanged.connect(lambda _, timer=timer: timer.start(500))
             elif isinstance(control, QAbstractButton):
                 control.clicked.connect(changed)
                 control.toggled.connect(changed)
             elif isinstance(control, QListWidget):
                 control.itemChanged.connect(changed)
+                control.itemActivated.connect(changed)
+                control.itemClicked.connect(changed)
             elif hasattr(control, "rootObject") and control.rootObject():
                 obj = control.rootObject()
                 for name in ("configurationChanged", "unsavedChangesChanged"):
@@ -1983,7 +2051,10 @@ class InstallerWindow(OpaqueSurface):
         return target
 
     def open_settings_operation(self, page, *, reinstall=False, update_version=""):
-        if not self.settings_mode or self.bridge.running or self.appearance_process is not None or self.updating:
+        if (not self.settings_mode or self.bridge.running or self.appearance_process is not None or self.updating
+                or self.personalization_queue or self.personalization_process is not None):
+            return
+        if not self.flush_settings_forms():
             return
         self.reconfiguring = True
         self.reinstall_requested = reinstall
@@ -2110,13 +2181,16 @@ class InstallerWindow(OpaqueSurface):
         self.checking_updates = False
         self.update_message = ("Could not check for updates." if not status.get("reachable")
                                else "Up to date" if not self.update_available else "")
-        if self.page in ("welcome", "general"):
+        if self.page == "general":
+            self.refresh_update_controls()
+        elif self.page == "welcome":
             self.render()
 
     def check_settings_updates(self):
         self.checking_updates = True
         self.update_available = ""
-        self.render()
+        if self.page == "general":
+            self.refresh_update_controls()
         self.bridge.checkForUpdates()
 
     def settings_update_finished(self, error):
@@ -2140,7 +2214,6 @@ class InstallerWindow(OpaqueSurface):
     def update_installer(self):
         self.updating = True
         self.render()
-        self.render()
         self.bridge.updateInstaller()
 
     def t(self, text):
@@ -2158,17 +2231,35 @@ class InstallerWindow(OpaqueSurface):
                 if families:
                     family = "Noto Sans Devanagari" if "Noto Sans Devanagari" in families else families[0]
                     control.setItemData(control.count() - 1, QFont(family), Qt.ItemDataRole.FontRole)
-        control.setCurrentIndex(max(0, control.findData(self.draft_language or self.bridge.language)))
+        control.setCurrentIndex(max(0, control.findData(self.bridge.language)))
         control.currentIndexChanged.connect(control.updateGeometry)
         control.currentIndexChanged.connect(lambda: self.change_language(control.currentData()))
         return control
 
     def change_language(self, code):
-        if self.settings_mode:
-            self.draft_language = code if code != self.bridge.language else None
-            self.update_settings_review()
-        elif self.bridge.setLanguage(code):
-            self.render()
+        if code == self.bridge.language:
+            return
+        if self.settings_mode and not self.flush_settings_forms():
+            QTimer.singleShot(0, self.render)
+            return
+        if self.bridge.setLanguage(code):
+            for panel, _, _ in self.immediate_forms.values():
+                panel.deleteLater()
+            self.immediate_forms.clear()
+            self.acrylic_glass_editor = None
+        else:
+            QMessageBox.warning(self, self.t("Language"), self.t("Save failed"))
+        QTimer.singleShot(0, self.render)
+
+    def flush_settings_forms(self):
+        for panel, dirty, save in self.immediate_forms.values():
+            if dirty():
+                save()
+                if dirty():
+                    detail = panel.findChild(QLabel, "applyError") or panel.findChild(QLabel, "saveStatus")
+                    QMessageBox.warning(self, self.t("Save failed"), detail.text() if detail else self.t("Save failed"))
+                    return False
+        return True
 
     def label(self, text, *, heading=False):
         widget = QLabel(self.t(text))
@@ -2206,10 +2297,18 @@ class InstallerWindow(OpaqueSurface):
 
     def select(self, key, value):
         if self.settings_mode and key == "appearance":
-            self.draft_appearance = value if value != self.choices["appearance"] else None
-            self.appearance_error = ""
-            self.render()
+            if self.appearance_process is not None or value != self.choices["appearance"]:
+                self.apply_appearance_choice(value)
             return
+        if self.settings_mode and key == "glass_style" and self.acrylic_glass_editor:
+            editor = self.acrylic_glass_editor
+            title = next(preset["title"] for preset in GLASS_PRESETS if preset["choice"] == value)
+            index = editor.preset.findText(title) if editor.preset is not None else -1
+            if index >= 0:
+                editor.preset.setCurrentIndex(index)
+                editor.preset.activated.emit(index)
+                editor.refresh()
+                return
         self.update_choice(key, value)
         if key == "appearance":
             self.choices["appearance_explicit"] = True
@@ -2250,7 +2349,9 @@ class InstallerWindow(OpaqueSurface):
         elif key == "oled_care":
             for spin in self.content.findChildren(QSpinBox):
                 spin.setEnabled(value)
-        if key == "wallpaper":
+        if self.settings_mode and key in LIVE_KEYS:
+            self.queue_personalization(key)
+        elif key == "wallpaper":
             self.update_settings_review()
 
     def update_choice(self, key, value):
@@ -2804,14 +2905,28 @@ class InstallerWindow(OpaqueSurface):
             self.acrylic_glass_editor = create_acrylic_glass_editor(self)
             if self.acrylic_glass_editor is not None:
                 editor = self.acrylic_glass_editor
-                editor.bind_actions(self.update_settings_review)
-                self.immediate_forms["acrylic"] = editor, editor.apply_button.isEnabled, editor.apply_button.click
+                editor.applied.connect(self.sync_glass_preset)
+                self.immediate_forms["acrylic"] = editor, editor.apply_button.isEnabled, editor.save
         if self.acrylic_glass_editor is None:
             layout.addWidget(self.label("Install Acrylic Glass to edit its materials."))
         else:
             self.acrylic_glass_editor.setFont(relative_font(self, .76))
             layout.addWidget(self.acrylic_glass_editor)
             self.acrylic_glass_editor.show()
+            self.sync_glass_preset()
+
+    def sync_glass_preset(self):
+        editor = self.acrylic_glass_editor
+        if self.settings_baseline is None or editor.preset is None or editor.apply_button.isEnabled():
+            return
+        for preset in GLASS_PRESETS:
+            if preset["title"] == editor.preset.currentText():
+                value = preset["choice"]
+                self.settings_baseline["glass_style"] = self.choices["glass_style"] = value
+                for choice, button in self.choice_widgets.get("glass_style", ()):
+                    button.setChecked(choice == value)
+                self.update_settings_review()
+                break
 
     def reveal_requested_widget(self):
         if self.widget_settings_target is not None:
@@ -3246,28 +3361,25 @@ class InstallerWindow(OpaqueSurface):
             try:
                 set_channel(channels.currentData())
             except (OSError, ValueError) as exc:
+                channels.blockSignals(True)
+                channels.setCurrentIndex(channels.findData(channel()))
+                channels.blockSignals(False)
                 self.update_message = str(exc)
-                self.render()
+                self.refresh_update_controls()
                 return
             self.check_settings_updates()
         channels.currentIndexChanged.connect(select_channel)
-        channels.setEnabled(not self.checking_updates and not self.updating)
         grid.addWidget(channels, 0, 1, Qt.AlignmentFlag.AlignRight)
-        action = GlassButton(self.t("Update now" if self.update_available else "Check for updates"))
+        action = GlassButton()
         action.setFont(control_font)
-        action.setEnabled(not self.checking_updates and not self.updating)
-        action.clicked.connect(self.update_installer if self.update_available else self.check_settings_updates)
+        action.clicked.connect(lambda: self.update_installer() if self.update_available else self.check_settings_updates())
         grid.addWidget(action, 1, 1, Qt.AlignmentFlag.AlignRight)
-        status = (self.t("Updating…") if self.updating else self.t("Checking…") if self.checking_updates
-                  else self.t("Update available:") + " " + self.update_available if self.update_available
-                  else self.t(self.update_message) if self.update_message else "")
-        if self.update_message and self.update_available and not self.updating:
-            status += "\n" + self.t(self.update_message)
-        if status:
-            message = self.label(status)
-            message.setFont(control_font)
-            message.setWordWrap(True)
-            grid.addWidget(message, 2, 0, 1, 2)
+        message = self.label("")
+        message.setFont(control_font)
+        message.setWordWrap(True)
+        grid.addWidget(message, 2, 0, 1, 2)
+        self.channel_selector, self.update_action, self.update_status_label = channels, action, message
+        self.refresh_update_controls()
         self.body.addWidget(updates)
 
         restoration = QFrame()
@@ -3289,6 +3401,21 @@ class InstallerWindow(OpaqueSurface):
         actions.addWidget(uninstall)
         self.body.addWidget(restoration)
 
+    def refresh_update_controls(self):
+        # QComboBox still owns the native popup event when the selection
+        # changes. Update the existing controls without rebuilding its page.
+        enabled = not self.checking_updates and not self.updating
+        self.channel_selector.setEnabled(enabled)
+        self.update_action.setEnabled(enabled)
+        self.update_action.setText(self.t("Update now" if self.update_available else "Check for updates"))
+        status = (self.t("Updating…") if self.updating else self.t("Checking…") if self.checking_updates
+                  else self.t("Update available:") + " " + self.update_available if self.update_available
+                  else self.t(self.update_message) if self.update_message else "")
+        if self.update_message and self.update_available and not self.updating:
+            status += "\n" + self.t(self.update_message)
+        self.update_status_label.setText(status)
+        self.update_status_label.setVisible(bool(status))
+
     def page_appearance(self):
         if self.page not in SECTIONS and self.page not in INSTALL_SECTIONS:
             self.body.addSpacing(10)
@@ -3298,7 +3425,7 @@ class InstallerWindow(OpaqueSurface):
             layout = QHBoxLayout()
             layout.addWidget(self.label("Appearance"), 1, Qt.AlignmentFlag.AlignTop)
             self.body.addLayout(layout)
-        group = self.cards("appearance", [
+        self.cards("appearance", [
             ("auto", "Auto", "", picture(stem+"light.jpg", 232, 131, stem+"dark.jpg")),
             ("light", "Light", "", picture(stem+"light.jpg", 232, 131)),
             ("dark", "Dark", "", picture(stem+"dark.jpg", 232, 131)),
@@ -3306,11 +3433,9 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode:
             layout.setStretch(1, 1)
             for value, button in self.choice_widgets["appearance"]:
-                button.setChecked(value == (self.draft_appearance or self.choices["appearance"]))
+                button.setChecked(value == (self.queued_appearance or self.pending_appearance or self.choices["appearance"]))
                 button.setMaximumWidth(154)
             if self.appearance_process:
-                for button in group.buttons():
-                    button.setEnabled(False)
                 self.body.addWidget(self.label("Applying appearance…"))
             if self.appearance_error:
                 self.body.addWidget(self.label(self.appearance_error))
@@ -4395,12 +4520,18 @@ class InstallerWindow(OpaqueSurface):
             self.activateWindow()
 
     def closeEvent(self, event):
-        if self.appearance_process is not None:
+        if self.personalization_process is not None or self.personalization_queue:
+            self.close_after_personalization = True
+            self.apply_personalization()
+            event.ignore()
+        elif self.appearance_process is not None:
             event.ignore()
         elif self.bridge.running and self.bridge.summary.application_started:
             event.ignore()
         elif self.bridge.running:
             self.close_pending = True; self.bridge.cancel(); event.ignore()
+        elif self.settings_mode and not self.flush_settings_forms():
+            event.ignore()
         else:
             self.dismiss_transition()
             event.accept()

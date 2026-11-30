@@ -1,0 +1,201 @@
+"""Apply installed personalization assets in the current Plasma session."""
+import ast
+import gzip
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+from glass_surface_settings import atomic_write
+from installer_choices import COLORS, installed_choices, validate, defaults
+import theme_switch as switch
+
+WALLPAPER = ("wallpaper", "wallpaper_path", "wallpaper_explicit")
+ICONS = ("icons", "icon_appearance", "color")
+GROUPS = (WALLPAPER, ICONS, ("button_position",), ("dock_visibility",))
+LIVE_KEYS = frozenset(key for group in GROUPS for key in group)
+
+
+def apply_wallpaper(options, mode):
+    from steps import wallpapers
+    choice = options["wallpaper"]
+    if choice == "custom":
+        wallpapers.install_custom(Path(options["wallpaper_path"]))
+    elif choice != "keep":
+        for name in set(switch.WALLPAPER_PAIRS[choice]):
+            target = wallpapers.DEST_DIR / name
+            if not (target / "metadata.json").is_file():
+                from owned_assets import install
+                source = wallpapers.OFFLINE_DIR / name
+                if not (source / "metadata.json").is_file():
+                    raise FileNotFoundError(source)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                install("wallpapers", source, target, wallpapers._update_package)
+    os.environ.update(FEAT_WALLPAPERS=str(choice != "keep").lower(),
+                      MTTKDE_RESET_WALLPAPERS=str(choice != "keep").lower())
+    if not switch._apply_wallpaper(mode):
+        raise RuntimeError("Save failed")
+
+
+def apply_color(color, mode, previous):
+    from steps import color_schemes, gtk, kvantum, plasma_theme
+    from theme_accent import library
+    from log import errors
+
+    locations = {"color_schemes": color_schemes.DEST_DIR, "gtk": gtk.DEST_DIR,
+                 "kvantum": kvantum.DEST_DIR.parent, "plasma_theme": plasma_theme.DEST_DIR}
+    if not (library() / "color_schemes" / color).is_dir():
+        # Upgrade an older asset library without invoking the installer.
+        color_schemes.install()
+        gtk.install()
+        for name in kvantum._THEMES:
+            kvantum._install_one(name)
+        plasma_theme.install()
+        if errors:
+            raise RuntimeError(errors[-1])
+    for component, destination in locations.items():
+        palette = library() / component / color
+        for source in palette.rglob("*"):
+            if source.is_file():
+                target = destination / source.relative_to(palette)
+                if not target.resolve().is_relative_to(destination.resolve()):
+                    raise ValueError(str(target))
+                prior = palette.parent / previous / source.relative_to(palette)
+                if prior.is_file() and target.is_file():
+                    existing, expected = target.read_bytes(), prior.read_bytes()
+                    if source.suffix == ".svgz":
+                        existing, expected = gzip.decompress(existing), gzip.decompress(expected)
+                    if existing != expected:
+                        # Keep user-edited material/GTK resources.
+                        continue
+                atomic_write(target, source.read_bytes())
+    scheme = "MacTahoeLiquidKde" + mode.title()
+    if switch._have("plasma-apply-colorscheme") and switch._kread("kdeglobals", "General", "ColorScheme") == scheme:
+        # KDE skips its current scheme by name, even when its colors changed.
+        # Load the new palette under a temporary name, then select its ordinary
+        # name again. Both activations have the same light/dark appearance.
+        with tempfile.TemporaryDirectory() as temp:
+            alias = scheme + "Accent"
+            directory = Path(temp) / "color-schemes"
+            directory.mkdir()
+            text = (color_schemes.DEST_DIR / (scheme + ".colors")).read_text()
+            (directory / (alias + ".colors")).write_text(text.replace(scheme, alias))
+            env = os.environ.copy()
+            env["XDG_DATA_DIRS"] = temp + ":" + (env.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share")
+            switch._run_user(["plasma-apply-colorscheme", alias], env=env, timeout=15).check_returncode()
+    if not switch.apply_color_scheme(scheme):
+        raise RuntimeError("Save failed")
+    switch._apply_local_extras(mode)
+    switch._broadcast_widget_style_change(switch._widget_style(mode))
+
+
+def apply_icons(options, mode, *, legacy=False):
+    from steps import icons
+
+    if options["icons"] == "keep":
+        options["preserved_icon"] = switch._kread("kdeglobals", "Icons", "Theme") or "breeze"
+        return
+    style, color = options["icons"], options["color"]
+    label = style.title()
+    if not legacy and style == "glass" and color != "blue":
+        label += "-" + color.title()
+    names = [f"MacTahoeLiquidKde-Icons-{label}-{variant}" for variant in ("Light", "Dark")]
+    ready = all((icons.DEST_DIR / name / "index.theme").is_file() for name in names)
+    if ready and style == "glass":
+        try:
+            ready = all(json.loads((icons.DEST_DIR / name / "generation.json").read_text())["tint"] == COLORS[color]
+                        for name in names)
+        except (OSError, ValueError, KeyError, TypeError):
+            ready = False
+    if not ready:
+        # Pre-library installations have only their originally selected style.
+        if not (icons.DEST_DIR / icons._THEME_NAMES[0] / "index.theme").is_file():
+            icons.install()
+        else:
+            from owned_assets import install
+            from icon_toolset import installer_themes
+            with tempfile.TemporaryDirectory(dir=icons.DEST_DIR) as work:
+                generated = Path(work) / "generated"
+                for name in installer_themes(icons.DEST_DIR, generated, style, COLORS[color], theme_style=label):
+                    install("icons", generated / name, icons.DEST_DIR / name,
+                            lambda src, dst: icons.install_tree(src, dst, consume_staged=True))
+    variant = options["icon_appearance"]
+    name = names[(mode if variant == "auto" else variant) == "dark"]
+    if not (icons.DEST_DIR / name / "index.theme").is_file() or not switch._kwrite(
+            "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", name):
+        raise RuntimeError("Save failed")
+    switch.refresh_icons_live()
+
+
+def apply_button_position(options):
+    from window_controls import record_button_position
+    layout = switch.BUTTON_LAYOUTS.get(options["button_position"])
+    if layout:
+        for key, value in zip(("ButtonsOnLeft", "ButtonsOnRight"), layout):
+            if not switch._kwrite("--file", "kwinrc", "--group", "org.kde.kdecoration2", "--key", key, value):
+                raise RuntimeError("Save failed")
+        if switch._have("gsettings"):
+            switch._run_user(["gsettings", "set", "org.gnome.desktop.wm.preferences",
+                              "button-layout", layout[2]], timeout=5).check_returncode()
+        if not switch._qdbus("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"):
+            raise RuntimeError("Save failed")
+    record_button_position()
+
+
+def save_preferences(saved):
+    # Previous releases embedded the selections in the standalone executable.
+    # Keep that reader in sync until the next ordinary installer upgrade.
+    binary = Path.home() / ".local/bin/mac-tahoe-theme-switch"
+    if binary.is_file() and not binary.is_symlink():
+        script = binary.read_text()
+        if "def personalization_file(" not in script:
+            for line in script.splitlines():
+                if line.startswith("INSTALLER_OPTIONS = "):
+                    previous = ast.literal_eval(line.partition(" = ")[2])
+                    if isinstance(previous, dict):
+                        updated = "INSTALLER_OPTIONS = " + repr(previous | saved)
+                        atomic_write(binary, script.replace(line, updated, 1).encode())
+                    break
+    atomic_write(switch.personalization_file(), json.dumps(saved).encode())
+
+
+def apply(changes):
+    if not changes or not set(changes) <= LIVE_KEYS:
+        raise ValueError("Invalid installer choices")
+    with switch._theme_transition_lock():
+        previous = installed_choices() or defaults()
+        options = validate(previous | changes)
+        os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(options)
+        mode = switch.detect_mode_by_system() or switch.detect_mode_by_time()
+        if set(changes).intersection(WALLPAPER):
+            apply_wallpaper(options, mode)
+        if set(changes).intersection(ICONS):
+            changed_color = "color" in changes
+            binary = Path.home() / ".local/bin/mac-tahoe-theme-switch"
+            legacy = binary.is_file() and "def personalization_file(" not in binary.read_text()
+            try:
+                if changed_color:
+                    apply_color(options["color"], mode, previous["color"])
+                apply_icons(options, mode, legacy=legacy)
+            except Exception:
+                if changed_color:
+                    os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(previous)
+                    apply_color(previous["color"], mode, options["color"])
+                raise
+        if "button_position" in changes:
+            apply_button_position(options)
+        if "dock_visibility" in changes:
+            from steps.layout import set_dock_visibility
+            set_dock_visibility(options["dock_visibility"])
+        saved = switch.personalization() | changes
+        if options.get("preserved_icon"):
+            saved["preserved_icon"] = options["preserved_icon"]
+        save_preferences(saved)
+
+
+if __name__ == "__main__":
+    try:
+        apply(json.loads(sys.argv[1]))
+    except Exception as exc:
+        sys.exit(str(exc) or type(exc).__name__)

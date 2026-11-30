@@ -67,8 +67,6 @@ def install() -> None:
         if install_tree(src / v, DEST_DIR / v, v):
             from window_controls import apply_gtk_controls
             apply_gtk_controls(DEST_DIR / v)
-            from theme_accent import apply as apply_accent
-            apply_accent(DEST_DIR / v)
             from window_shadows import apply_gtk
             apply_gtk(DEST_DIR / v)
             from theme_switch import gtk4_compatible_css
@@ -77,6 +75,8 @@ def install() -> None:
                 compatible = gtk4_compatible_css(source)
                 if compatible != source:
                     css.write_text(compatible, encoding="utf-8")
+            from theme_accent import apply as apply_accent
+            apply_accent(DEST_DIR / v, component="gtk", relative=Path(v))
             n += 1
     # A minimal Plasma session may have started before deps installed this
     # module. Load it now so the final theme switch also reaches GTK settings.
@@ -93,6 +93,8 @@ def install() -> None:
 
 
 def uninstall() -> None:
+    from theme_accent import remove_library
+    remove_library("gtk")
     # Compare overrides before removing their installed reference sources.
     _remove_owned_gtk4_overrides()
     n = 0

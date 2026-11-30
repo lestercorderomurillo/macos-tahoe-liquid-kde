@@ -65,7 +65,7 @@ def installer_dark_sources() -> dict[str, Path]:
 def installer_themes(source: Path, output: Path, style: str, tint: str, *,
                      progress: Callable[[int, int], None] | None = None,
                      material: GlassMaterial = DEFAULT_GLASS,
-                     icons: list[str] | None = None, workers: int = 4) -> list[str]:
+                     icons: list[str] | None = None, workers: int = 4, theme_style: str | None = None) -> list[str]:
     """Build explicitly selected installer overlays in a fresh staging tree.
 
     The maintainer CLI still never changes installed themes or defaults.
@@ -79,7 +79,7 @@ def installer_themes(source: Path, output: Path, style: str, tint: str, *,
     rgb = color(tint)
     output = new_destination(output)
     output.mkdir()
-    names = [f"{BASE}-{style.title()}-{mode.title()}" for mode in ("light", "dark")]
+    names = [f"{BASE}-{theme_style or style.title()}-{mode.title()}" for mode in ("light", "dark")]
     for name, mode in zip(names, ("light", "dark")):
         target = output / name
         (target / "apps/256").mkdir(parents=True)

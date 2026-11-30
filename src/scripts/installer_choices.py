@@ -128,6 +128,9 @@ def installed_choices() -> dict | None:
             for line in stream:
                 if line.startswith("INSTALLER_OPTIONS = "):
                     stored = ast.literal_eval(line.split(" = ", 1)[1].strip())
+                    from theme_switch import personalization
+                    if isinstance(stored, dict):
+                        stored.update(personalization())
                     if not isinstance(stored, dict) or not stored:
                         return None
                     stored.pop("preserved_icon", None)
@@ -171,6 +174,7 @@ def features(choices: dict, baseline: dict, *, existing_install: bool = False) -
         result[key] = choices[key]
     result.update(
         clipboard=choices["launcher"] != "keep",
+        _personalization_library=True,
         theme_mode=choices["appearance"], icons=choices["icons"] != "keep",
         wallpapers=choices["wallpaper"] != "keep",
         layout=(choices["panel"] or choices["dock"]) and

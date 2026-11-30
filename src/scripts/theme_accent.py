@@ -2,6 +2,8 @@
 
 import colorsys
 import gzip
+import os
+import shutil
 import re
 from pathlib import Path
 
@@ -99,11 +101,15 @@ def recolor(text: str, accent: str) -> str:
     return text
 
 
-def apply(path: Path) -> None:
+def library() -> Path:
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    return data / "mac-tahoe-liquid-kde/accents"
+
+
+def apply(path: Path, *, component: str, relative: Path) -> None:
     options = selected()
     if not options:
         return
-    color = COLORS[options["color"]]
     files = path.rglob("*") if path.is_dir() else (path,)
     for file in files:
         if file.is_symlink() or not file.is_file():
@@ -112,6 +118,22 @@ def apply(path: Path) -> None:
             continue
         original = file.read_bytes()
         data = gzip.decompress(original) if file.suffix == ".svgz" else original
-        updated = recolor(data.decode("utf-8"), color).encode("utf-8")
-        if data != updated:
-            file.write_bytes(gzip.compress(updated, mtime=0) if file.suffix == ".svgz" else updated)
+        source = data.decode("utf-8")
+        # Skip artwork with no accent paint before rendering eight copies.
+        if recolor(source, COLORS["red"]) == source:
+            continue
+        target = relative / file.relative_to(path) if path.is_dir() else relative
+        for name, color in COLORS.items():
+            rendered = recolor(source, color).encode()
+            payload = gzip.compress(rendered, mtime=0) if file.suffix == ".svgz" else rendered
+            cached = library() / component / name / target
+            cached.parent.mkdir(parents=True, exist_ok=True)
+            cached.write_bytes(payload)
+            if name == options["color"] and data != rendered:
+                file.write_bytes(payload)
+
+
+def remove_library(component: str) -> None:
+    directory = library() / component
+    if directory.is_dir():
+        shutil.rmtree(directory)
