@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.87.10**. Weather, Printers and Removable Devices follow the panel foreground in the expanded tray. [Validation and coverage](release-evidence.json).
+**v0.87.11**. Settings retains the release channel and applies wallpapers, icon styles and accent colors directly. [Validation and coverage](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

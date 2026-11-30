@@ -1,14 +1,26 @@
 {
-  "version": "0.87.10",
+  "version": "0.87.11",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Apply adaptive monochrome ink to native Plasma tray icons.",
+  "scope": "Fix the Settings release-channel crash and save personalization directly using the installed wallpaper, icon and accent libraries.",
   "checks": [
     {
-      "command": "Open the expanded native tray in both editions. Compare the Weather, Printers and Removable Devices glyphs on dark and light backdrops and check the adjacent Vault and chevron crops pixel for pixel.",
+      "command": "Run the ordinary Tahoe installer and reinstall, then install the Golden Gate wrapper-staged candidate in a disposable Plasma session and open the installed Settings launcher.",
       "result": "passed"
     },
     {
-      "command": "Collapse and reopen the Golden Gate tray. Run panel_tint_upgrade.measure with a colored application indicator and a monochrome template on dark and light backgrounds.",
+      "command": "Run tests/vm/settings_stress.py across all 16 Settings sections. Switch the release channel 32 times in each edition and check all 20 bundled wallpapers, all eight accent colors, four icon styles and three icon appearance preferences.",
+      "result": "passed"
+    },
+    {
+      "command": "On Golden Gate, switch both live release channels while navigating away and back. Close Settings immediately after choosing Coastal Railway, reopen it in a new process and compare unobstructed desktop pixels against the wallpaper file.",
+      "result": "passed"
+    },
+    {
+      "command": "Cross dusk and dawn in the Golden Gate guest with persistent Qt, GTK 3 and GTK 4 applications, then verify the native manual override survives a scheduled check.",
+      "result": "passed"
+    },
+    {
+      "command": "Exercise 366 widget field and instance combinations in isolated Qt editors and run the desktop widget paste persistence regression.",
       "result": "passed"
     },
     {
@@ -16,10 +28,10 @@
       "result": "passed"
     }
   ],
-  "coverage_limits": "Disposable KDE neon Plasma 6.8.1 Wayland at 2x, restored hidden native tray widgets and an idle CUPS printer. Installed base and Regular Light icon theme copied from the reported desktop.",
+  "coverage_limits": "Native KDE neon Plasma 6.8.1 Wayland with virtual devices. Widget field coverage also used an in-memory save endpoint. Physical radio and battery hardware were outside this run.",
   "captures": [],
-  "source_sha256": "b41b5aeae91865d19ed8a0843bb94c150ccf2a1801bcf2a8374f2dea53702642",
+  "source_sha256": "734c01c83fa95f9c68cf9d52fd8c2506f2f43acd3c11e617444678667ee84746",
   "approved_previews": {
-    "tahoe-comparison.png": "6500dfbbdf7eb590717d8cfc77bfbf2ca8d67af56b74fd6ddfc73b6aecab1c66"
+    "golden-wallpaper.jpg": "2f69a2d5002a14397005586fd61cecb4c10f3a536b07012783e688a05fd18398"
   }
 }
