@@ -25,6 +25,7 @@ PlasmoidItem {
     readonly property real iconThickness: vertical ? (manager?.width || width) : (manager?.height || height)
     readonly property int cellSize: NativeLauncher.DockMetrics.preferredCellSize(iconThickness)
     readonly property int length: gap + (recentApps.length ? gap + recentApps.length * cellSize : 0)
+    NativeLauncher.IconThemeWatcher { id: iconThemeWatcher }
     property var recentApps: []
     Layout.minimumWidth: vertical ? 0 : length
     Layout.maximumWidth: vertical ? Infinity : length
@@ -42,8 +43,7 @@ PlasmoidItem {
             const index = history.index(row, 0);
             const id = String(history.data(index, role) || "").split(/[/:]/).pop();
             if (!id || excluded.includes(id)) continue;
-            result.push({row, name: history.data(index, Qt.DisplayRole),
-                         icon: history.data(index, Qt.DecorationRole)});
+            result.push({row, name: history.data(index, Qt.DisplayRole)});
         }
         recentApps = result;
     }
@@ -90,11 +90,26 @@ PlasmoidItem {
                 Keys.onReturnPressed: activate()
                 Keys.onSpacePressed: activate()
                 NativeLauncher.DockIcon {
+                    id: recentIcon
                     anchors.centerIn: parent
                     width: root.vertical ? root.iconThickness : recent.width
                     height: root.vertical ? recent.height : root.iconThickness
                     location: Plasmoid.location
-                    source: recent.modelData.icon
+                    function currentSource() {
+                        const decoration = history.data(history.index(recent.modelData.row, 0), Qt.DecorationRole);
+                        return root.manager?.backend?.iconSource(decoration) ?? decoration;
+                    }
+                    source: currentSource()
+                    Connections {
+                        target: iconThemeWatcher
+                        function onChanged() {
+                            recentIcon.source = "";
+                            Qt.callLater(recentIcon.restoreSource);
+                        }
+                    }
+                    function restoreSource() {
+                        source = Qt.binding(() => currentSource());
+                    }
                     hovered: hover.hovered
                     HoverHandler { id: hover }
                     TapHandler { onTapped: recent.activate() }
