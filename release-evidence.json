@@ -1,18 +1,14 @@
 {
-  "version": "0.88.1",
+  "version": "0.88.2",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Reduce cold icon installation time and restore native KDE neon SDK qualification.",
+  "scope": "Refresh the three recent application icons in the Dock when the icon theme changes.",
   "checks": [
     {
-      "command": "python3 -m pytest -q tests/test_distro_packages.py tests/test_icon_toolset.py tests/test_component_cache.py (489 passed, including simultaneous execution of all eight accent colors).",
+      "command": "Switch the tint from red to green and back on the installed Dock in a disposable KDE neon Plasma 6.8.1 guest. Compare all three recent app icons without activating an app. The two red captures matched pixel for pixel.",
       "result": "passed"
     },
     {
-      "command": "Profile steps.icons.install() with the default wizard choices, an empty isolated install prefix and cProfile on the same 24-logical-CPU CachyOS host, Pillow 12.3.0 and librsvg 2.62.3. Released v0.87.11: 714.9 seconds. Batched rendering with parallel accents: 118.8 seconds. Receipt-verified reinstall: 2.0 seconds.",
-      "result": "passed"
-    },
-    {
-      "command": "Compare paths, modes and SHA-256 contents of the full installed theme library, including 30,802 PNGs, 28,067 SVGs, all 24 theme indexes and 130,271 link targets. Generation metadata matches after omitting the renderer source-code hashes.",
+      "command": "Compare the installed separator QML SHA-256 with the approved candidate.",
       "result": "passed"
     },
     {
@@ -20,10 +16,10 @@
       "result": "passed"
     }
   ],
-  "coverage_limits": "Timing is for the complete shared icon installation step on one host with a fresh destination and warm filesystem caches. Golden Gate uses the same icon sources and installer. Full remote distribution checks run separately.",
+  "coverage_limits": "The desktop capture used Tahoe. Golden Gate consumes the identical pinned separator.",
   "captures": [],
-  "source_sha256": "e1cbd2c2826018cb186298b18b7692f88a26abec5d8c524308e79880c8f1d2c4",
+  "source_sha256": "a73680b33deacb04f80b655e4f96e352fd6753d969095f349b65ce31ef1ef796",
   "approved_previews": {
-    "dock-tint-preview.png": "77880fa9283cabbb6888233b5505e5401eb93668f4fa82778c85756df91ba55b"
+    "recent-apps-red-green.png": "39e873bf9c5f175aa23d20a68201d4f57d1451e0ffad94bb5d01c22218be02bd"
   }
 }

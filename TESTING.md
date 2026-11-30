@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.88.1**. The installer shares icon rendering across accent colors. [Cold installation benchmark and artwork verification](release-evidence.json).
+**v0.88.2**. All three recent Dock apps refresh when the icon tint changes. [Validation and coverage](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
