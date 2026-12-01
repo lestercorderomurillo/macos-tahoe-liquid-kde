@@ -66,10 +66,12 @@
     "recipe/rounded_corners": "45b7790a53daf477f542e83515a514f4d791d0514598d213ab33b158a8619461",
     "recipe/sddm": "df3c03909d415d61a38d5f9d9ee0fde25e9fc746f3fd8515c17fbe94f17c06b3",
     "recipe/sounds": "c199555b4a7c8b6efba7fb172f6aac807a5987d6503dfd2c4e5cacd32be282f1",
+    "recipe/spotlight": "f50d4511c65c3f8fd9adf2d5f83c89dc300f31a9a0ef836db6e536d5b66ea36d",
     "recipe/theme_switch": "8730cb1e56ccbcc4b6bb4be70c4ae70bf5649a64427f73707675d036c9293464",
     "recipe/wallpapers": "e75f03d6130b9f86f28a1ad047955814afee6201b20ed21a81de7fb6618c14c5",
     "recipe/window_decorations": "e3c191b3116ea3ed135f1dd96fa25b8481d75256daec875f2e7eeea01af3d74a",
     "sounds": "41b191475f74e3949de2f5a0b2af1e590abd90d8f5ffc1cd2ed765ff6d17e6aa",
+    "spotlight": "c261eac36ab5f374d56a6589052ca0a9dc9440712d6009a220daa7a84d8a7fbe",
     "wallpapers": "b45e77eac591d86352b3e484c79d4e3f7212f4fbb4c7a4c01ce095386b453be7"
   },
   "schema": 1

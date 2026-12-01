@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#E6E9F0" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <mask id="cutTop">
+      <rect x="0" y="0" width="24" height="24" fill="white"/>
+      <path d="M10.4 3.8 Q12.0 2.6 13.6 3.8 L19.6 7.9 Q21.2 9.0 19.6 10.1 L13.6 14.2 Q12.0 15.4 10.4 14.2 L4.4 10.1 Q2.8 9.0 4.4 7.9 Z" fill="black"/>
+    </mask>
+  </defs>
+  <path mask="url(#cutTop)" d="M10.4 9.8 Q12.0 8.6 13.6 9.8 L19.6 13.9 Q21.2 15.0 19.6 16.1 L13.6 20.2 Q12.0 21.4 10.4 20.2 L4.4 16.1 Q2.8 15.0 4.4 13.9 Z"/>
+  <path d="M10.4 3.8 Q12.0 2.6 13.6 3.8 L19.6 7.9 Q21.2 9.0 19.6 10.1 L13.6 14.2 Q12.0 15.4 10.4 14.2 L4.4 10.1 Q2.8 9.0 4.4 7.9 Z"/>
+</svg>
