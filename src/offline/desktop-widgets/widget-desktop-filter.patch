@@ -1,0 +1,20 @@
+--- a/contents/ui/components/MacOSColors.qml
++++ b/contents/ui/components/MacOSColors.qml
+@@ -46,7 +46,16 @@
+     readonly property Loader _windows: Loader {
+         active: macColors.autoStyle
+         sourceComponent: TaskManager.TasksModel {
+-            filterByCurrentVirtualDesktop: true
++            id: windows
++            readonly property TaskManager.VirtualDesktopInfo desktops: TaskManager.VirtualDesktopInfo {}
++            Component.onCompleted: {
++                if (windows.hasOwnProperty("filterByCurrentVirtualDesktop")) {
++                    windows.filterByCurrentVirtualDesktop = true
++                } else {
++                    windows.virtualDesktop = Qt.binding(function () { return windows.desktops.currentDesktop })
++                    windows.filterByVirtualDesktop = true
++                }
++            }
+             filterByActivity: true
+             filterByScreen: true
+             filterHidden: true

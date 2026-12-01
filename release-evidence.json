@@ -1,25 +1,22 @@
 {
-  "version": "0.88.2",
+  "version": "0.88.3",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Refresh the three recent application icons in the Dock when the icon theme changes.",
+  "scope": "Restore desktop widget loading with the pre-6.7 TasksModel API and preserve per-output filtering on newer Plasma.",
   "checks": [
     {
-      "command": "Switch the tint from red to green and back on the installed Dock in a disposable KDE neon Plasma 6.8.1 guest. Compare all three recent app icons without activating an app. The two red captures matched pixel for pixel.",
+      "command": "Instantiate all 14 bundled MacOSColors.qml components with autoStyle enabled using QQmlEngine in isolated Kubuntu 26.04.1 (Plasma 6.6.6) and CachyOS (6.7.4) runtimes. Inspect the loaded TasksModel and its active virtual desktop filter. The previous Calendar palette reproduces the reported load error on Kubuntu.",
       "result": "passed"
     },
     {
-      "command": "Compare the installed separator QML SHA-256 with the approved candidate.",
+      "command": "python -B -m pytest -q tests/test_desktop_widgets.py (9 passed)",
       "result": "passed"
     },
     {
-      "command": "python3 -B src/scripts/component_manifest.py",
+      "command": "python -B src/scripts/component_manifest.py",
       "result": "passed"
     }
   ],
-  "coverage_limits": "The desktop capture used Tahoe. Golden Gate consumes the identical pinned separator.",
+  "coverage_limits": "The two real SDK checks exercised the shared palette offscreen. Full widget startup on X11 and Wayland and other Plasma versions are separate coverage.",
   "captures": [],
-  "source_sha256": "a73680b33deacb04f80b655e4f96e352fd6753d969095f349b65ce31ef1ef796",
-  "approved_previews": {
-    "recent-apps-red-green.png": "39e873bf9c5f175aa23d20a68201d4f57d1451e0ffad94bb5d01c22218be02bd"
-  }
+  "source_sha256": "1740c818977c3a208d4f5518396efae4899bf7f5efbaafd52148db268d404294"
 }

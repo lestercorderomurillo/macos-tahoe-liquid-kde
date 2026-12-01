@@ -27,4 +27,5 @@ To rebuild: merge the two branches onto upstream `master`, run
 `KPlugin.Id`, apply `patch -p0 < calendar-providers.patch` from the unpacked widget directory,
 apply `patch -p1 < widget-blur-transition.patch` inside each desktop widget package that contains `contents/ui/components/LiquidGlass.qml`,
 apply `patch -p1 < widget-selection.patch` in those same packages,
+apply `patch -p1 < widget-desktop-filter.patch` in each package containing `MacOSColors.qml`,
 then `tar -cf - . | zstd -19 --long=27`.
