@@ -6,8 +6,8 @@
 const OPEN_MS = 150;
 const CLOSE_MS = 120;
 const ZOOM = 1.015;
-// Private EffectWindow data role shared with Acrylic Glass.
-const GLASS_ZOOM_SCALE_ROLE = 0x4d54475a;
+// Acrylic Glass holds the material at zero for -1, then reveals it over the supplied milliseconds.
+const GLASS_REVEAL_ROLE = 0x4d54475a;
 const GG_SCALE = 1.08;
 const PANEL = "mttkde-control-center";
 const SEARCH = "mttkde-search";
@@ -67,7 +67,7 @@ function opened(w) {
     w.setData(Effect.WindowForceBlurRole, true);
     w.goldenGateMotion = effect.readConfig("GoldenGateMotion", false);
     if (w.goldenGateMotion) {
-        w.setData(GLASS_ZOOM_SCALE_ROLE, GG_SCALE);
+        w.setData(GLASS_REVEAL_ROLE, -1);
         const duration = animationTime(220);
         w.zoomStarted = Date.now();
         w.zoomDuration = duration;
@@ -96,7 +96,6 @@ function closed(w) {
     if (!isPanel(w)) return;
     w.setData(Effect.WindowClosedGrabRole, effect);
     if (w.goldenGateMotion ?? effect.readConfig("GoldenGateMotion", false)) {
-        w.setData(GLASS_ZOOM_SCALE_ROLE, GG_SCALE);
         let scale = 1;
         if (w.openZoom) {
             const progress = Math.max(0, Math.min(1, (Date.now() - w.zoomStarted) / Math.max(1, w.zoomDuration)));
@@ -127,7 +126,7 @@ function closed(w) {
 effect.animationEnded.connect(function (w) {
     if (w && w.openZoom) {
         delete w.openZoom;
-        w.setData(GLASS_ZOOM_SCALE_ROLE, null);
+        w.setData(GLASS_REVEAL_ROLE, animationTime(180));
     }
 });
 

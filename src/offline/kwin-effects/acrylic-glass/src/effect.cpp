@@ -1749,6 +1749,25 @@ void BlurEffect::blur(
         return;
     }
 
+    if (w->caption() == QStringLiteral("mttkde-control-center")) {
+        // The scripted transition publishes the reveal duration only after the
+        // opening zoom ends. Keep the last painted material when dismissed early.
+        constexpr int glassRevealRole = 0x4d54475a;
+        const int duration = w->data(glassRevealRole).toInt();
+        if (duration < 0) {
+            blurInfo.glassRevealTimer.invalidate();
+            blurInfo.glassReveal = 0.0f;
+        } else if (duration == 0) {
+            blurInfo.glassReveal = 1.0f;
+        } else if (!w->isDeleted()) {
+            if (!blurInfo.glassRevealTimer.isValid()) blurInfo.glassRevealTimer.start();
+            const float t = std::min(1.0f, float(blurInfo.glassRevealTimer.elapsed()) / duration);
+            blurInfo.glassReveal = t * t * (3.0f - 2.0f * t);
+            if (t < 1.0f) effects->addRepaint(w->frameGeometry().toAlignedRect());
+        }
+        if (blurInfo.glassReveal == 0.0f) return;
+    }
+
     // Decoration blur may synthesize a frame even for a fullscreen game.
     // Skip its capture and shaders only when the client covers the entire
     // frame. Recheck at draw time for opacity animations and buffer changes.
@@ -2230,17 +2249,7 @@ void BlurEffect::blur(
     const auto &gradientTop = gradientColorForPalette(material.top, material.topDark, windowPalette);
     const auto &gradientCenter = gradientColorForPalette(material.center, material.centerDark, windowPalette);
     const auto &gradientBottom = gradientColorForPalette(material.bottom, material.bottomDark, windowPalette);
-    float modulation = opacity * opacity;
-    if (data.xScale() > 1.0 && w->caption() == QStringLiteral("mttkde-control-center")) {
-        // The transition script advertises its outer scale on this window.
-        // Both zoom curves encode the remaining clear fraction as a cube.
-        constexpr int glassZoomScaleRole = 0x4d54475a;
-        const double outerScale = w->data(glassZoomScaleRole).toDouble();
-        if (outerScale > 1.0) {
-            const double enlarged = (data.xScale() - 1.0) / (outerScale - 1.0);
-            modulation *= 1.0 - std::cbrt(std::clamp(enlarged, 0.0, 1.0));
-        }
-    }
+    const float modulation = opacity * opacity * blurInfo.glassReveal;
 
     // 7. Resolve per-window corner radius
     // KDecoration provides the client-declared corner radius; we override
