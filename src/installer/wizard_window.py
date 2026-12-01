@@ -1436,10 +1436,15 @@ class InstallerWindow(OpaqueSurface):
                 # Keep installed selections, including explicit opt-outs. Edition-specific
                 # material and window buttons follow the incoming edition on a switch.
                 switching = self.defaults["reset_layout"]
+                outgoing_golden = self.defaults["wallpaper"] == "tahoe"
+                outgoing_defaults = {
+                    "glass_style": "official" if outgoing_golden else "classic",
+                    "window_controls": "glassy" if outgoing_golden else "flat",
+                }
                 for key, value in saved.items():
                     if key in ("reset_layout", "appearance_explicit", "wallpaper_explicit"):
                         continue
-                    if switching and (key in ("glass_style", "window_controls") or
+                    if switching and (outgoing_defaults.get(key) == value or
                                       (key == "wallpaper" and not saved["wallpaper_explicit"]
                                        and value in ("tahoe", "golden"))):
                         continue
@@ -4394,7 +4399,7 @@ class InstallerWindow(OpaqueSurface):
             title = self.t("Removing {edition}" if self.action == "uninstall" else "Installing {edition}").format(edition=self.edition)
             context = self.t("{appearance} appearance · {launcher} launcher").format(
                 appearance=self.t(self.choices["appearance"].capitalize()),
-                launcher=self.t("Launchpad" if self.choices["launcher"] == "tahoe" else "Use my launcher"))
+                launcher=self.t("Launchpad" if self.choices["launcher"] == "tahoe" else "Keep"))
             text = title + '\n' + context + '\n\n' + self.bridge.summary.text(self.t)
             if self.bridge.statusMessage:
                 text += '\n\n' + self.bridge.statusMessage

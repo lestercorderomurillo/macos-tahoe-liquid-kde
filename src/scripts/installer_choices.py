@@ -41,7 +41,9 @@ def launcher_preference() -> Path:
 
 def use_user_launcher() -> bool:
     choices = selected()
-    return choices["launcher"] == "keep" if choices else (os.environ.get("MTTKDE_EXISTING_INSTALL") != "false" and launcher_preference().exists())
+    if choices:
+        return choices["launcher"] == "keep"
+    return os.environ.get("MTTKDE_EXISTING_INSTALL") != "false" and launcher_preference().exists()
 
 
 def dock_visibility_preference() -> Path:

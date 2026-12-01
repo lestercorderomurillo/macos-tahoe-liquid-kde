@@ -974,3 +974,28 @@ def test_project_qml_load_failure_overrides_successful_install(monkeypatch, sand
     record = json.loads(state.last_run_file().read_text())
     assert record["status"] == "failed"
     assert message in record["install"]["desktop_load_errors"]
+
+
+def test_layout_default_uses_the_applied_edition(cli_module, sandbox, monkeypatch):
+    import launcher_defaults as editions
+
+    monkeypatch.setattr(editions, "edition_name", lambda: "MacGoldenGate")
+    editions.record_applied_edition(sandbox, "MacTahoe")
+    assert cli_module.default_layout_reset(True)
+    editions.record_applied_edition(sandbox, "MacGoldenGate")
+    assert not cli_module.default_layout_reset(True)
+    editions.edition_state_file(sandbox).write_text("incomplete")
+    assert not cli_module.default_layout_reset(True)
+
+
+def test_fresh_install_ignores_stale_keep_launcher_marker(sandbox, monkeypatch):
+    import installer_choices as choices
+
+    marker = choices.launcher_preference()
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.touch()
+    monkeypatch.setenv("MTTKDE_EXISTING_INSTALL", "false")
+    assert choices.defaults()["launcher"] == "tahoe"
+    assert not choices.use_user_launcher()
+    monkeypatch.setenv("MTTKDE_EXISTING_INSTALL", "true")
+    assert choices.use_user_launcher()

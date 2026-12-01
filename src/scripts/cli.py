@@ -768,7 +768,10 @@ def default_layout_reset(existing_install: bool) -> bool:
     if not existing_install:
         return True
     from launcher_defaults import applied_edition, edition_name
-    previous = applied_edition(Path.home())
+    try:
+        previous = applied_edition(Path.home())
+    except (OSError, ValueError):
+        return False
     return previous in ("MacTahoe", "MacGoldenGate") and previous != edition_name()
 
 
