@@ -28,4 +28,5 @@ To rebuild: merge the two branches onto upstream `master`, run
 apply `patch -p1 < widget-blur-transition.patch` inside each desktop widget package that contains `contents/ui/components/LiquidGlass.qml`,
 apply `patch -p1 < widget-selection.patch` in those same packages,
 apply `patch -p1 < widget-desktop-filter.patch` in each package containing `MacOSColors.qml`,
+apply `patch -p0 < widget-font-weight.patch` from the unpacked widget directory,
 then `tar -cf - . | zstd -19 --long=27`.

@@ -121,6 +121,8 @@ jobs:
         distro:
           - cachyos
           - arch
+          - artix
+          - kubuntu
           - manjaro
           - endeavouros
           - garuda

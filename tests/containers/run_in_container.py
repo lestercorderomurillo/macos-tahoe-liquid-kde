@@ -233,6 +233,7 @@ def step_package_manager_layer() -> bool:
     # better to know now.
     probers = {
         "arch":     ["pacman", "-Si"],
+        "artix":    ["pacman", "-Si"],
         "fedora":   ["dnf", "info", "--quiet"],
         "rhel":     ["dnf", "info", "--quiet"],
         "centos":   ["dnf", "info", "--quiet"],
@@ -517,7 +518,7 @@ def main() -> int:
     target = os.environ.get("MTTKDE_EXPECT_DISTRO")
     if target:
         import distro
-        expected = {"arch-kdeunstable": "arch", "opensuse": "opensuse-tumbleweed"}.get(target, target)
+        expected = {"arch-kdeunstable": "arch", "kubuntu": "ubuntu", "opensuse": "opensuse-tumbleweed"}.get(target, target)
         if distro.current_distro() != expected:
             print(f"FAIL: {target} expected ID={expected}, found {distro.current_distro()}")
             return 1

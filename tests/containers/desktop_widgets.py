@@ -27,7 +27,7 @@ OBSERVER = """
         onTriggered: {
             const view = root.fullRepresentationItem
             if (view && view.visible && view.width > 0 && view.height > 0)
-                console.log("WIDGET_READY", Plasmoid.pluginName, Qt.platform.pluginName)
+                console.warn("WIDGET_READY", Plasmoid.pluginName, Qt.platform.pluginName)
         }
     }
 """
@@ -69,7 +69,12 @@ def open_widgets():
                 deadline = time.monotonic() + 15
                 while time.monotonic() < deadline:
                     output = log.read_text(errors="replace")
-                    if viewer.poll() is not None or "error when loading applet" in output:
+                    for line in output.splitlines():
+                        if package.name in line and any(error in line for error in
+                                ("error when loading applet", "Unable to assign [undefined]",
+                                 "ReferenceError:", "TypeError:")):
+                            raise RuntimeError(line)
+                    if viewer.poll() is not None:
                         break
                     # Two ticks verify that the view survives startup and
                     # that the client is actually using the requested backend.
@@ -112,10 +117,16 @@ def qualify(work, module):
     runtime.mkdir(mode=0o700)
     env.update(HOME=str(work), XDG_RUNTIME_DIR=str(runtime), XDG_DATA_HOME=str(work / "data"),
                QML_IMPORT_PATH=str(module), QT_FORCE_STDERR_LOGGING="1",
-               QT_QUICK_BACKEND="software", LIBGL_ALWAYS_SOFTWARE="1")
+               QT_LOGGING_RULES="qml.warning=true", QT_QUICK_BACKEND="software", LIBGL_ALWAYS_SOFTWARE="1")
     from PyQt6.QtCore import qVersion
-    version = subprocess.check_output(["plasmashell", "--version"], text=True,
-                                      env=env | {"QT_QPA_PLATFORM": "offscreen"})
+    # Query the distribution package without starting another Plasma shell.
+    if shutil.which("pacman"):
+        query = ["pacman", "-Q", "plasma-workspace"]
+    elif shutil.which("dpkg-query"):
+        query = ["dpkg-query", "-W", "plasma-workspace"]
+    else:
+        query = ["rpm", "-qf", shutil.which("plasmashell")]
+    version = subprocess.check_output(query, text=True, env=env)
     print(f"{platform.freedesktop_os_release()['PRETTY_NAME']}, {version.strip()}, Qt {qVersion()}", flush=True)
     subprocess.run([sys.executable, HERE, "--install"], env=env, check=True)
     bus = work / "bus.conf"

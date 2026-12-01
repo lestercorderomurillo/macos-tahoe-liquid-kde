@@ -17,7 +17,7 @@ cd "$(dirname "$0")/../.."
 REPO_ROOT="$(pwd)"
 
 ALL_DISTROS=(
-    cachyos arch manjaro endeavouros garuda
+    cachyos arch artix kubuntu manjaro endeavouros garuda
     fedora nobara
     opensuse
     debian
