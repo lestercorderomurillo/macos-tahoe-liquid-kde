@@ -1,31 +1,33 @@
 {
-  "version": "0.88.8",
+  "version": "0.88.9",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Fresh and upgrade installer choices, shared Launchpad label and edition-specific global-theme names in KDE.",
+  "scope": "LTS Settings update: independent modules, wallpaper grid, Spotlight preference, audio devices, Help and panel gear order.",
   "checks": [
     {
-      "command": "Run tests/test_cli.py, tests/test_installer_wizard.py and tests/test_edition_transition.py on the Tahoe candidate (163 passed), plus the two native Express upgrade preference regressions and tests/test_window_controls.py (16 passed).",
+      "command": "On the integrated candidate, exercise installer wizard navigation for both editions, CLI, edition transitions, release update selection, translation catalogs and component hashes. Check Express upgrades and Spotlight summary edits.",
       "result": "passed"
     },
     {
-      "command": "Prepare the Golden Gate wrapper with the candidate and run the 14 focused fresh-install, upgrade and global-theme identity cases from the prepared tree.",
+      "command": "Install the integrated candidate with Golden Gate defaults through the installer backend in a disposable KDE neon Wayland overlay.",
       "result": "passed"
     },
     {
-      "command": "Install Golden Gate v0.88.2 on KDE neon Wayland and upgrade in place using the candidate installer backend with layout preservation. Verify panel and applet identities survive, both installed global-theme names, and capture the native panel with the installed theme switcher in light and dark mode.",
+      "command": "Exercise Settings navigation and Wi-Fi-provider removal/retry on the reviewed candidate in both editions. Verify all four wallpaper categories fit at 960 \u00d7 700.",
       "result": "passed"
     },
     {
-      "command": "Start a fresh Fedora 45 Plasma 6.8.3 Wayland session, read the native Express choices, install Golden Gate with those choices, check both installed KDE global-theme names and reopen the installer to verify the default preserves the installed layout. Capture the installed panel after each appearance change.",
+      "command": "Check the Golden Gate Spotlight off/on launcher windows, output and microphone selection and mute readback, Help issue URL and native KDE Settings, and gear position immediately before Notifications in light and dark panel captures.",
       "result": "passed"
     }
   ],
   "captures_sha256": {
-    "neon-light.png": "940f1eace43f3860837c8fe3c554b028b3fce61457ad4ec8212053ca9d872498",
-    "neon-dark.png": "8d83b9b0fe3f6f6690470e3bf0396d066291caff3e0fc614e4defd09b4cbd522",
-    "golden-light.png": "2f2d699a11d07d87bfbfe056ec9924f5e6b6ccdabc2931b35540aeb7511d42ae",
-    "golden-dark.png": "1dd9fde45e45baedd2ad573dbf0a8744190e22442f09b0145a08ce74d566a794"
+    "gear-preview/panel-dark.png": "1a375b56df9912979b27145bbced4055ec29460f720c8fc7f8dc48f9ce673eea",
+    "gear-preview/panel-light.png": "890ef97f257ada3ae3f7d0625bc8763050553031b57ba4c321997d6cfbd6c73e",
+    "volume-preview/final/Volumen-dark.png": "ce4a0c373beaa06b9eba02d361b605250d857904b9d99d50ac91b6698689ae61",
+    "support-preview/Ayuda-light.png": "bd29ede23d43616a1d63b3b78044bc44532b6378e22e41ddd2c40acd547cf178",
+    "spotlight-preview/Instalador.png": "8fb983e55fc5cdeea75e1f7bd0837fff67fd5b4ba98681b610e45dfb8fa91b12",
+    "preview/Escritorio.png": "f3d73ff14fee04f2f8284e0e2f4aea31337939481b0fa2de95e93d480b1ec860"
   },
-  "coverage_limits": "The reported Fedora Workstation installation and personal wallpaper were unavailable. Fedora used the official Fedora 45 Cloud image with the KDE desktop group. The Fedora guest had no Firefox profile and installed the missing Plymouth script plugin. The neon synthetic-backdrop upgrade probe stopped after panel identity verification because the dark frame measured 11 instead of 24. Separate installed-wallpaper captures on both guests showed black panel icons in light mode and white in dark mode.",
-  "source_sha256": "4d82c52f0de02ce1c2844d73b5a66525b02d4ae4e1d3a59b710f1ed8a55bfb3b"
+  "coverage_limits": "Live audio routing used virtual devices. Physical Wi-Fi association and Bluetooth pairing were not exercised. Visual captures preceded integration of the v0.88.8 installer fixes; upgrade behavior was checked again on the integrated candidate.",
+  "source_sha256": "2c93af44fa93d15cea75036e05f2bd5a8aaf01df1b826f651fe2142c55843387"
 }
