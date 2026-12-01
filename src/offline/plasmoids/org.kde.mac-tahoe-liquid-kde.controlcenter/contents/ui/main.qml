@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "MenuBarSync.js" as MenuBarSync
@@ -42,18 +43,56 @@ PlasmoidItem {
     }
     ControlDialog {
         id: popup
-        // KWin animates the popup using the active edition’s transition.
-        function toggle() { visible = !visible; }
-        function dismiss() { visible = false; }
+        property bool closing: false
+        property bool glassReady: true
+        property real tileScale: 1
+        hideOnWindowDeactivate: !controls.goldenGate
+        onActiveChanged: if (!active && visible && controls.goldenGate) dismiss()
+        function toggle() {
+            if (visible && !closing) { dismiss(); return; }
+            closeZoom.stop();
+            closing = false;
+            if (controls.goldenGate && !visible) {
+                tileScale = 1.08;
+                glassReady = false;
+            }
+            visible = true;
+            requestActivate();
+            if (controls.goldenGate) openZoom.restart();
+        }
+        function dismiss() {
+            if (!visible || closing) return;
+            if (!controls.goldenGate) { visible = false; return; }
+            openZoom.stop();
+            closing = true;
+            closeZoom.restart();
+        }
+        property NumberAnimation openZoomAnimation: NumberAnimation {
+            id: openZoom
+            target: popup; property: "tileScale"; to: 1
+            duration: Math.round(Kirigami.Units.longDuration * 1.1)
+            easing.type: Easing.OutCubic
+            onFinished: popup.glassReady = true
+        }
+        property NumberAnimation closeZoomAnimation: NumberAnimation {
+            id: closeZoom
+            target: popup; property: "tileScale"; to: 1.08
+            duration: Math.round(Kirigami.Units.longDuration * 0.75)
+            easing.type: Easing.InCubic
+            onFinished: popup.visible = false
+        }
         title: "mttkde-control-center"
         // The transparent shadow margin must not let the pointer reach windows below.
         inputOnGlassOnly: false
         visible: false
         visualParent: root
-        location: Plasmoid.location
+        // An edge location also asks KWin to slide the entire window.
+        location: controls.goldenGate ? PlasmaCore.Types.Floating : Plasmoid.location
         surfaces: controls.surfaces
         mainItem: ControlView {
             id: controls
+            tileScale: popup.tileScale
+            glassReady: popup.glassReady
             shadowMargin: 170
             preferences: Plasmoid.configuration
             openControlSettings: settingsEntry.available ? () => settingsEntry.trigger() : null
@@ -61,6 +100,16 @@ PlasmoidItem {
             height: implicitHeight
             onCloseRequested: popup.dismiss()
         }
-        onVisibleChanged: { if (visible) { requestActivate(); controls.forceActiveFocus(); } else controls.section = ""; }
+        onVisibleChanged: {
+            if (visible) {
+                requestActivate();
+                controls.forceActiveFocus();
+            } else {
+                openZoom.stop();
+                closeZoom.stop();
+                closing = false;
+                controls.section = "";
+            }
+        }
     }
 }

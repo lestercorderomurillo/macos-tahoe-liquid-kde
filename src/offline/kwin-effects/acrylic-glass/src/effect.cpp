@@ -1750,15 +1750,13 @@ void BlurEffect::blur(
     }
 
     if (w->caption() == QStringLiteral("mttkde-control-center")) {
-        // The scripted transition publishes the reveal duration only after the
-        // opening zoom ends. Keep the last painted material when dismissed early.
+        // The client submits tile regions after its in-place zoom settles.
         constexpr int glassRevealRole = 0x4d54475a;
         const int duration = w->data(glassRevealRole).toInt();
-        if (duration < 0) {
-            blurInfo.glassRevealTimer.invalidate();
-            blurInfo.glassReveal = 0.0f;
-        } else if (duration == 0) {
+        if (duration == 0) {
             blurInfo.glassReveal = 1.0f;
+        } else if (blurInfo.clientShapes.isEmpty()) {
+            return;
         } else if (!w->isDeleted()) {
             if (!blurInfo.glassRevealTimer.isValid()) blurInfo.glassRevealTimer.start();
             const float t = std::min(1.0f, float(blurInfo.glassRevealTimer.elapsed()) / duration);

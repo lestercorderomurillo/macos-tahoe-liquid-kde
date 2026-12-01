@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQml.Models
 import org.kde.mac.tahoe.launcher as Native
@@ -63,7 +64,26 @@ Item {
     property var batteryState: nativeBattery
     Power.BatteryControlModel { id: nativeBattery }
     readonly property var surfaces: section === "" ? [surface(wifi),surface(bluetooth),surface(sharing),surface(overview),surface(mirroring),surface(darkMode),surface(screenshot),surface(battery),surface(media),surface(focus),surface(notifications),surface(settings),surface(display),surface(audio),surface(edit)] : [surface(detail)]
-    function surface(item) { if (!item.visible) return {}; return {x:item.x + (item === detail || item === edit ? 0 : grid.x), y:item.y + (item === detail || item === edit ? 0 : grid.y), width:item.width, height:item.height, radius:Math.floor(item.cornerRadius), fill:item.fillColor, material:item.contrastMaterial ?? null, revision:item.contrastMaterial?.revision ?? 0}; }
+    property real tileScale: 1
+    property bool glassReady: true
+    readonly property bool goldenGate: wifi.goldenGate
+    component PopupTile: ControlTile {
+        scale: view.tileScale
+        transformOrigin: Item.Center
+    }
+    function surface(item) {
+        if (!item.visible) return {};
+        const inGrid = item.parent === grid;
+        const width = item.width * tileScale;
+        const height = item.height * tileScale;
+        return {
+            x: item.x + (inGrid ? grid.x : 0) + (item.width - width) / 2,
+            y: item.y + (inGrid ? grid.y : 0) + (item.height - height) / 2,
+            width, height, radius: Math.floor(item.cornerRadius * tileScale),
+            glass: glassReady, fill: item.fillColor, material: item.contrastMaterial ?? null,
+            revision: item.contrastMaterial?.revision ?? 0
+        };
+    }
     GridLayout {
         id: grid
         x: 10 + view.shadowMargin; y: 16
@@ -72,7 +92,7 @@ Item {
         columns: 4
         columnSpacing: 13
         rowSpacing: 13
-        ControlTile {
+        PopupTile {
             id: wifi
             visible: view.showControl("showWifi")
             Layout.columnSpan: 2; Layout.fillWidth: false; Layout.preferredWidth: 139; Layout.minimumWidth: 0; Layout.preferredHeight: 63
@@ -88,14 +108,14 @@ Item {
                 onClicked: view.section = "WifiView.qml"
             }
         }
-        ControlTile {
+        PopupTile {
             id: media
             visible: view.showControl("showMedia")
             Layout.columnSpan: 2; Layout.rowSpan: 2; Layout.fillWidth: false; Layout.preferredWidth: 139; Layout.minimumWidth: 0; Layout.fillHeight: true
             cornerRadius: 24; padding: 13
             contentItem: MediaView {}
         }
-        ControlTile {
+        PopupTile {
             id: bluetooth
             visible: view.showControl("showBluetooth")
             Layout.columnSpan: 2; Layout.fillWidth: false; Layout.preferredWidth: 139; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
@@ -109,25 +129,25 @@ Item {
                 onClicked: view.section = "BluetoothView.qml"
             }
         }
-        ControlTile {
+        PopupTile {
             id: sharing
             visible: view.showControl("showSharing")
             Layout.columnSpan: 2; Layout.fillWidth: false; Layout.preferredWidth: 139; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
             contentItem: ControlAction { text: i18n("File Sharing"); symbol: "mac-airdrop-off"; iconDisc: true; serviceOff: true; onClicked: commands.run("sharing") }
         }
-        ControlTile {
+        PopupTile {
             id: overview
             visible: view.showControl("showOverview")
             Layout.fillWidth: false; Layout.preferredWidth: 63; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
             contentItem: ControlAction { text: i18n("Overview"); symbol: "mac-stage-manager"; compact: true; symbolSize: 32; onClicked: commands.run("overview") }
         }
-        ControlTile {
+        PopupTile {
             id: mirroring
             visible: view.showControl("showMirroring")
             Layout.fillWidth: false; Layout.preferredWidth: 63; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
             contentItem: ControlAction { text: i18n("Screen Mirroring"); symbol: "mac-mirroring"; compact: true; symbolSize: 28; onClicked: commands.run("display") }
         }
-        ControlTile {
+        PopupTile {
             id: darkMode
             visible: view.showControl("showDarkMode")
             Layout.fillWidth: false; Layout.preferredWidth: 63; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
@@ -143,44 +163,44 @@ Item {
                 onClicked: commands.run(mode === "light" ? "dark" : mode === "dark" ? "auto" : "light")
             }
         }
-        ControlTile {
+        PopupTile {
             id: screenshot
             visible: view.showControl("showScreenshot")
             Layout.fillWidth: false; Layout.preferredWidth: 63; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
             contentItem: ControlAction { text: i18n("Screenshot"); symbol: "mac-screenshot"; compact: true; symbolSize: 22; onClicked: { view.closeRequested(); commands.run("screenshot"); } }
         }
-        ControlTile {
+        PopupTile {
             id: focus
             visible: view.showControl("showFocus")
             Layout.columnSpan: 2; Layout.fillWidth: false; Layout.preferredWidth: 139; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
             contentItem: FocusSwitch {}
         }
-        ControlTile {
+        PopupTile {
             id: notifications
             visible: view.preferences && view.preferences.showNotifications === true
             Layout.fillWidth: false; Layout.preferredWidth: 63; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
             contentItem: ControlAction { text: i18n("Notifications"); symbol: "notifications"; compact: true; onClicked: view.section = "NotificationsView.qml" }
         }
-        ControlTile {
+        PopupTile {
             id: settings
             visible: view.preferences && view.preferences.showSettings === true
             Layout.fillWidth: false; Layout.preferredWidth: 63; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
             contentItem: ControlAction { text: i18n("Bluetooth Settings…"); symbol: "configure"; compact: true; onClicked: view.section = "BluetoothView.qml" }
         }
-        ControlTile {
+        PopupTile {
             id: battery
             objectName: "batteryTile"
             visible: view.showControl("showBattery") && view.batteryState.hasInternalBatteries
             Layout.fillWidth: false; Layout.preferredWidth: 63; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
             contentItem: ControlAction { text: i18n("Battery"); symbol: "battery"; compact: true; onClicked: view.section = "BatteryView.qml" }
         }
-        ControlTile {
+        PopupTile {
             id: display
             visible: view.showControl("showDisplay")
             Layout.columnSpan: 4; Layout.fillWidth: true; Layout.preferredHeight: 63; cornerRadius: 24; padding: 0
             contentItem: DisplayView { onDetailsRequested: view.section = "DisplayDetails.qml" }
         }
-        ControlTile {
+        PopupTile {
             id: audio
             visible: view.showControl("showAudio")
             Layout.columnSpan: 4; Layout.fillWidth: true; Layout.preferredHeight: 63; cornerRadius: 24; padding: 0
@@ -188,7 +208,7 @@ Item {
         }
     }
     TextMetrics { id: editMetrics; text: i18n("Edit Controls"); font.family: Style.family; font.pixelSize: Style.tileTitle }
-    ControlTile {
+    PopupTile {
         id: edit
         // Center on whole logical pixels so the compositor can recover this capsule from its mask.
         width: Math.min(291, 2 * Math.ceil((editMetrics.width + 22) / 2)); height: 22
@@ -216,7 +236,7 @@ Item {
             }
         }
     }
-    ControlTile {
+    PopupTile {
         id: detail
         x: 10 + view.shadowMargin; y: 16
         width: 291

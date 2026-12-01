@@ -6,9 +6,8 @@
 const OPEN_MS = 150;
 const CLOSE_MS = 120;
 const ZOOM = 1.015;
-// Acrylic Glass holds the material at zero for -1, then reveals it over the supplied milliseconds.
+// The client submits its glass regions when the centered tile zoom settles.
 const GLASS_REVEAL_ROLE = 0x4d54475a;
-const GG_SCALE = 1.08;
 const PANEL = "mttkde-control-center";
 const SEARCH = "mttkde-search";
 
@@ -60,23 +59,16 @@ function opened(w) {
         return;
     }
     if (!isPanel(w)) return;
-    // Claim the window so Plasma's sliding popup does not also animate it.
-    w.setData(Effect.WindowAddedGrabRole, effect);
-    w.setData(Effect.WindowClosedGrabRole, effect);
-    // Liquid Glass skips scaled windows unless forced.
-    w.setData(Effect.WindowForceBlurRole, true);
     w.goldenGateMotion = effect.readConfig("GoldenGateMotion", false);
     if (w.goldenGateMotion) {
-        w.setData(GLASS_REVEAL_ROLE, -1);
-        const duration = animationTime(220);
-        w.zoomStarted = Date.now();
-        w.zoomDuration = duration;
-        w.openZoom = animate({
-            window: w, type: Effect.Scale, from: GG_SCALE, to: 1,
-            duration: duration, curve: QEasingCurve.OutCubic
-        });
+        effect.grab(w, Effect.WindowAddedGrabRole, true);
+        effect.grab(w, Effect.WindowClosedGrabRole, true);
+        w.setData(GLASS_REVEAL_ROLE, animationTime(180));
         return;
     }
+    w.setData(Effect.WindowAddedGrabRole, effect);
+    w.setData(Effect.WindowClosedGrabRole, effect);
+    w.setData(Effect.WindowForceBlurRole, true);
     animate({
         window: w,
         duration: OPEN_MS,
@@ -94,22 +86,11 @@ function closed(w) {
         return;
     }
     if (!isPanel(w)) return;
-    w.setData(Effect.WindowClosedGrabRole, effect);
     if (w.goldenGateMotion ?? effect.readConfig("GoldenGateMotion", false)) {
-        let scale = 1;
-        if (w.openZoom) {
-            const progress = Math.max(0, Math.min(1, (Date.now() - w.zoomStarted) / Math.max(1, w.zoomDuration)));
-            scale += (GG_SCALE - 1) * Math.pow(1 - progress, 3);
-            const opening = w.openZoom;
-            delete w.openZoom;
-            cancel(opening);
-        }
-        animate({
-            window: w, type: Effect.Scale, from: scale, to: GG_SCALE,
-            duration: animationTime(150), curve: QEasingCurve.InCubic, keepAlive: true
-        });
+        effect.grab(w, Effect.WindowClosedGrabRole, true);
         return;
     }
+    w.setData(Effect.WindowClosedGrabRole, effect);
     // A finite animation releases the closed window once it ends.
     animate({
         window: w,
@@ -122,13 +103,6 @@ function closed(w) {
         ]
     });
 }
-
-effect.animationEnded.connect(function (w) {
-    if (w && w.openZoom) {
-        delete w.openZoom;
-        w.setData(GLASS_REVEAL_ROLE, animationTime(180));
-    }
-});
 
 effects.windowAdded.connect(opened);
 effects.windowClosed.connect(closed);
