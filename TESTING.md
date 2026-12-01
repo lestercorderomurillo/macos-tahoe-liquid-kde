@@ -1,6 +1,8 @@
 # Installer testing
 
-**v0.88.11 LTS**. A widget added after its menu bar registers inherits the matching widget settings from another screen. Reinstallation records the Dock and Control Center motion preferences even when the current compositor cannot run scripted animations. [Qualification and limits](release-evidence.json).
+**v0.88.12 LTS**. Keep-layout upgrades recover missing Dock motion packages. The installer and Theme Settings enable Control Center backdrop blur by default and can switch it off. [Qualification and limits](release-evidence.json).
+
+**v0.88.11 LTS**. A widget added after its menu bar registers inherits the matching widget settings from another screen. Reinstallation records the Dock and Control Center motion preferences even when the current compositor cannot run scripted animations.
 
 **v0.88.10 LTS**. On KDE neon with Plasma 6.8.1 Wayland, a maximized Dolphin window ended at the top of the 68-pixel Dock and the system menu displayed the bundled Apple logo. The legacy Dock retained its panel ID during repair.
 

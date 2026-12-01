@@ -222,6 +222,7 @@
   "Back": "Zurück",
   "Below is the tail of the install log. Retry runs the same action again; Close dismisses.": "Unten steht das Ende des Installationsprotokolls. Erneut versuchen wiederholt die Aktion; Schließen schließt dieses Fenster.",
   "Bend the background near the glass edge. 0 disables distortion.": "Verzerrt den Hintergrund am Glasrand. 0 deaktiviert die Verzerrung.",
+  "Blur behind Control Center tiles": "Hintergrund der Kontrollzentrum-Kacheln weichzeichnen",
   "Blur strength": "Unschärfestärke",
   "Blur window decorations": "Fensterdekorationen weichzeichnen",
   "Bookmarks written ({value1} entries)": "Lesezeichen gespeichert ({value1} Einträge)",

@@ -251,6 +251,7 @@
   "Back": "Retour",
   "Below is the tail of the install log. Retry runs the same action again; Close dismisses.": "La fin du journal d’installation figure ci-dessous. Réessayer relance la même action ; Fermer ferme cette fenêtre.",
   "Bend the background near the glass edge. 0 disables distortion.": "Déforme l’arrière-plan près du bord du verre. 0 désactive la distorsion.",
+  "Blur behind Control Center tiles": "Flouter l’arrière-plan des tuiles du centre de contrôle",
   "Blur strength": "Intensité du flou",
   "Blur window decorations": "Flouter les décorations des fenêtres",
   "Bookmarks written ({value1} entries)": "Signets enregistrés ({value1} entrées)",

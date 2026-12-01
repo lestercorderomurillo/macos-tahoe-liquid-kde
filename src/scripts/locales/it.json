@@ -221,6 +221,7 @@
   "Back": "Indietro",
   "Below is the tail of the install log. Retry runs the same action again; Close dismisses.": "Di seguito è riportata la coda del registro di installazione. Retry esegue nuovamente la stessa azione; Chiudere i licenziamenti.",
   "Bend the background near the glass edge. 0 disables distortion.": "Deforma lo sfondo vicino al bordo del vetro. Il valore 0 disattiva la distorsione.",
+  "Blur behind Control Center tiles": "Sfoca lo sfondo dei riquadri del Centro di Controllo",
   "Blur strength": "Intensità della sfocatura",
   "Blur window decorations": "Sfoca le decorazioni delle finestre",
   "Bookmarks written ({value1} entries)": "Segnalibri scritti ({value1} voci)",

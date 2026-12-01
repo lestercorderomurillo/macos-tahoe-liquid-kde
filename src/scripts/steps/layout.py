@@ -236,7 +236,9 @@ def _configure_dock_flush() -> None:
     kw_write("--file", "kwinrc", "--group", "Effect-" + DOCK_FLUSH_ID, "--key", "FitAboveDock", "false")
     dest = DATA_HOME / "kwin/effects" / DOCK_FLUSH_ID
     if install_tree(offline("kwin-effects", "dock-flush"), dest, "Dock motion"):
-        kw_write("--file", "kwinrc", "--group", "Plugins", "--key", DOCK_FLUSH_ID + "Enabled", "true")
+        if not kw_write("--file", "kwinrc", "--group", "Plugins", "--key", DOCK_FLUSH_ID + "Enabled", "true"):
+            fail(tr("Dock preset update failed"))
+            return
         if scripted_transition_unavailable(DOCK_FLUSH_ID):
             return
         # Never unload a running copy: loading picks up the new files.
@@ -271,12 +273,6 @@ def refresh_installed_packages():
     _restore_reserved_dock_space()
     if any(path.is_dir() for path in _colorizer_dirs()):
         _ensure_panel_colorizer()
-    for source, target, label in (
-        (offline("kwin-effects", "dock-flush"), DATA_HOME / "kwin/effects" / DOCK_FLUSH_ID, "Dock motion"),
-        (offline("kwin-scripts", DOCK_SCRIPT_ID), DATA_HOME / "kwin/scripts" / DOCK_SCRIPT_ID, "Dock follows screen"),
-    ):
-        if target.is_dir() and not target.is_symlink():
-            install_tree(source, target, label)
 
 
 def _dock_visibility_script(mode, required):
@@ -327,11 +323,33 @@ def configure_dock() -> None:
         preference = dock_visibility_preference()
         preference.parent.mkdir(parents=True, exist_ok=True)
         preference.write_text(mode + "\n")
+    _install_dock_motion()
+
+
+def repair_kept_dock_motion() -> None:
+    from installer_choices import selected
+
+    if not selected().get("dock", True):
+        return
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+    try:
+        applets = (config / "plasma-org.kde.plasma.desktop-appletsrc").read_text()
+    except FileNotFoundError:
+        return
+    for body in re.findall(r"^\[Containments\]\[\d+\]\[Applets\]\[\d+\]\n([^\[]*)", applets, re.M):
+        if "plugin=" + MAC_TASKS_ID in body.splitlines():
+            _install_dock_motion()
+            return
+
+
+def _install_dock_motion() -> None:
     script_id = DOCK_SCRIPT_ID
     _configure_dock_flush()
     if install_tree(offline("kwin-scripts", script_id), DATA_HOME / "kwin/scripts" / script_id,
                     "Dock follows screen"):
-        kw_write("--file", "kwinrc", "--group", "Plugins", "--key", script_id + "Enabled", "true")
+        if not kw_write("--file", "kwinrc", "--group", "Plugins", "--key", script_id + "Enabled", "true"):
+            fail(tr("Dock preset update failed"))
+            return
         qdbus_call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
 
 

@@ -25,6 +25,7 @@ uniform vec4 backdropShapes[24];   // centre xy, half size zw (background-local 
 uniform float backdropRadii[24];
 uniform float backdropGap;         // fully covered distance outside the tiles
 uniform float backdropFeather;     // fade length beyond backdropGap
+uniform bool backdropBlurMix;
 uniform float backdropShadow;      // darkening at full coverage
 uniform float backdropCurve;       // falloff exponent
 uniform float backdropTopFade;     // fade below the top edge
@@ -46,8 +47,7 @@ out vec4 fragColor;
 void main()
 {
     if (backdropMode) {
-        // Cast a shadow around Control Center tiles while preserving desktop detail in the
-        // gaps and outside the panel.
+        // The backdrop and its shadow share the tile silhouette and feather.
         float dUnion = 1e6;
         for (int i = 0; i < 24; ++i) {
             if (i >= backdropCount) break;
@@ -64,7 +64,17 @@ void main()
         if (cover <= 0.001) {
             discard;
         }
-        LG_OUT = vec4(0.0, 0.0, 0.0, cover * backdropShadow * opacity);
+        float shadow = cover * backdropShadow;
+        if (backdropBlurMix) {
+            vec2 size = max(backgroundSize, vec2(1.0));
+            vec2 coord = vec2(vertex.x / size.x, 1.0 - vertex.y / size.y);
+            vec3 sampleColor = offset > 0.0 ? lgGaussianBlur(texUnit, halfpixel * 2.0, coord)
+                                            : LG_SAMPLE(texUnit, coord).rgb;
+            vec3 blurred = (vec4(sampleColor, 1.0) * colorMatrix).rgb;
+            LG_OUT = vec4(blurred * cover * (1.0 - shadow), cover + shadow * (1.0 - cover)) * opacity;
+        } else {
+            LG_OUT = vec4(0.0, 0.0, 0.0, shadow * opacity);
+        }
         return;
     }
     vec2 halfSize = blurSize * 0.5;

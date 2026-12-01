@@ -765,6 +765,11 @@ assert window.choices['dock_visibility'] == 'dodgewindows'
 visibility.setCurrentIndex(visibility.findData(original_visibility))
 assert window.scroll.verticalScrollBar().maximum() == 0
 window.page = 'effects'; window.render(); app.processEvents()
+blur = window.content.findChild(SettingsSwitch, 'choice-backdrop_blur_mix')
+assert blur.isChecked()
+blur.click()
+assert window.choices['backdrop_blur_mix'] is False
+blur.click()
 assert not window.content.findChildren(ChoiceCard)
 assert [option.objectName() for option in window.content.findChildren(CheckOption)] == [
     'choice-acrylic_glass', 'choice-rounded_corners']
@@ -890,6 +895,13 @@ assert window.content.findChild(QPushButton, 'optionPanelTitle') is None
 window.navigate_settings('theme')
 QTest.qWait(50)
 assert {'effects', 'glass_style', 'acrylic_glass_editor'} <= set(window.panel_frames)
+from installer_choices import backdrop_blur_mix
+blur = window.content.findChild(SettingsSwitch, 'choice-backdrop_blur_mix')
+assert blur.isChecked() and backdrop_blur_mix()
+blur.click()
+assert not backdrop_blur_mix()
+blur.click()
+assert backdrop_blur_mix()
 bar = window.scroll.verticalScrollBar()
 assert bar.maximum() > 0
 assert window.scroll.horizontalScrollBar().maximum() == 0

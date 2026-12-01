@@ -2447,13 +2447,13 @@ class InstallerWindow(OpaqueSurface):
         if inline and option_layout is None and not settings_row:
             self.body.addLayout(row)
 
-    def checkbox(self, key, text):
+    def checkbox(self, key, text, layout=None):
         button = SettingsSwitch(self.t(text)) if self.settings_mode else CheckOption(self.t(text))
         button.setFont(relative_font(self, .78, QFont.Weight.Medium) if self.settings_mode else relative_font(self, .93))
         button.setObjectName(f"choice-{key}")
         button.setChecked(self.choices[key])
         button.toggled.connect(lambda value: self.update_choice(key, value))
-        self.body.addWidget(button)
+        (layout if layout is not None else self.body).addWidget(button)
         return button
 
     def render(self):
@@ -3951,9 +3951,34 @@ class InstallerWindow(OpaqueSurface):
             self.render()
 
     def page_effects(self):
+        from installer_choices import backdrop_blur_mix, save_backdrop_blur_mix
+        from utils import qdbus_call
+        row = self.body
+        if not self.settings_mode:
+            row = QHBoxLayout()
+            self.body.addLayout(row)
         for key, label in (("acrylic_glass", "Transparency and blur"),
                            ("rounded_corners", "Rounded corners")):
-            self.bind_choice(key, True, self.checkbox(key, label))
+            self.bind_choice(key, True, self.checkbox(key, label, row))
+
+        key = "backdrop_blur_mix"
+        toggle = SettingsSwitch(self.t("Blur behind Control Center tiles"))
+        toggle.setObjectName("choice-backdrop_blur_mix")
+        toggle.setChecked(backdrop_blur_mix() if self.settings_mode else self.choices[key])
+        self.body.addWidget(toggle)
+
+        def choose(enabled):
+            if self.settings_mode:
+                if not save_backdrop_blur_mix(enabled):
+                    toggle.setChecked(backdrop_blur_mix())
+                    QMessageBox.warning(self, self.t("Save failed"), toggle.text())
+                    return
+                qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "liquidglass")
+                if self.settings_baseline is not None:
+                    self.settings_baseline[key] = enabled
+            self.update_choice(key, enabled)
+
+        toggle.clicked.connect(choose)
 
     def page_window_controls(self):
         height = 94

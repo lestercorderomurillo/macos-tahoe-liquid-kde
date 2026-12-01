@@ -133,3 +133,23 @@ def test_reinstall_enables_motion_for_the_next_supported_session(monkeypatch):
         monkeypatch.setattr(module, "qdbus_call", unexpected_load)
         install()
         assert ("--file", "kwinrc", "--group", "Plugins", "--key", effect + "Enabled", "true") in writes
+
+
+def test_kept_dock_recovers_missing_and_disabled_motion(monkeypatch, tmp_path):
+    import installer_choices
+
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setattr(installer_choices, "selected", lambda: {"dock": True})
+    monkeypatch.setattr(layout, "scripted_transition_unavailable", lambda _: False)
+    calls = _record(monkeypatch, tmp_path)
+    config = tmp_path / "plasma-org.kde.plasma.desktop-appletsrc"
+    config.write_text("[Containments][2][Applets][3]\nplugin=org.kde.plasma.icontasks\n")
+    layout.repair_kept_dock_motion()
+    assert not calls
+    content = config.read_text().replace("org.kde.plasma.icontasks", layout.MAC_TASKS_ID)
+    config.write_text(content)
+    layout.repair_kept_dock_motion()
+    for plugin in (layout.DOCK_FLUSH_ID, layout.DOCK_SCRIPT_ID):
+        assert ("install", plugin) in calls
+        assert any(c[0] == "write" and c[-2:] == (plugin + "Enabled", "true") for c in calls)
+    assert config.read_text() == content

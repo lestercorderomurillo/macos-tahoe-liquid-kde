@@ -810,6 +810,7 @@ def test_wizard_update_preserves_layout_and_respects_file_manager(
     import installer_choices
     from steps import nautilus
 
+    monkeypatch.setattr(installer_choices, "save_backdrop_blur_mix", lambda enabled: True)
     selected = installer_choices.defaults() | {"reset_layout": reset, "files": file_manager}
     monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(selected))
     features = installer_choices.features(selected, cli_module.DEFAULT_FEATURES,
@@ -833,7 +834,7 @@ def test_wizard_update_preserves_layout_and_respects_file_manager(
     else:
         assert ("layout", "finish_reset") not in phases
     if not reset:
-        assert [phase for step, phase in phases if step == "layout"] == ["refresh_installed_packages"]
+        assert [phase for step, phase in phases if step == "layout"] == ["refresh_installed_packages", "repair_kept_dock_motion"]
     assert (("nautilus", "install") in phases) == (file_manager == "nautilus")
     assert defaults == ([(nautilus.DOLPHIN_DESKTOP, mime)
                          for mime in (nautilus.MIME_FOLDER, nautilus.MIME_SEARCH)]

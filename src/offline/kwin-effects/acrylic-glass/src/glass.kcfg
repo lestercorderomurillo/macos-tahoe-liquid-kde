@@ -5,6 +5,9 @@
     http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
     <kcfgfile arg="true"/>
     <group name="Effect-liquidglass">
+        <entry name="BackdropBlurMix" type="Bool">
+            <default>true</default>
+        </entry>
         <entry name="DynamicTinting" type="Bool">
             <default>true</default>
         </entry>

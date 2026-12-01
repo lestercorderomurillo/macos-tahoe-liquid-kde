@@ -1,21 +1,25 @@
 {
-  "version": "0.88.11",
+  "version": "0.88.12",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Synchronize late-loaded menu bar widgets and persist animation settings for supported sessions.",
+  "scope": "Repair Dock motion on preserved layouts and restore optional Control Center backdrop blur, enabled by default.",
   "checks": [
     {
-      "command": "Run 136 focused tests for Dock behavior, layout, menu synchronization, widget settings, glass surfaces and native menu styles.",
+      "command": "Run 169 focused installer, native wizard, menu synchronization and Dock tests, plus 95 localization, layout and glass tests.",
       "result": "passed"
     },
     {
-      "command": "Exercise late widget registration and bidirectional configuration updates using Qt 6.11.2 qmltestrunner.",
+      "command": "Build the native Wayland and X11 effects and the configuration module. Render the blur-enabled and shadow-only paths through both GLSL profiles.",
       "result": "passed"
     },
     {
-      "command": "Verify the installation component fingerprints.",
+      "command": "Verify in a disposable KDE neon guest that the repair installs the missing Dock packages and that KWin loads the effect and script.",
+      "result": "passed"
+    },
+    {
+      "command": "Verify the component installation fingerprints.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "The new synchronization behavior was exercised in Qt and the installer behavior in focused tests. The reported Debian Plasma 6.7.4 desktop was not visually verified.",
-  "source_sha256": "c27e7b9fa4f2bbab83863ca7125518655ae3c45a52d4a339290a478dac2dcfaf"
+  "coverage_limits": "The Dock repair was exercised on a single-output KDE neon Wayland guest. The two-screen dwell was covered by regression tests. Debian Plasma 6.7.4 was not exercised.",
+  "source_sha256": "2cb3a6fb793b0505d9df05264ea3bd2befbf411b27e636dc5c7fbbebb9cc2cb9"
 }

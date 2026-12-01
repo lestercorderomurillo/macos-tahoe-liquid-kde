@@ -122,6 +122,23 @@ int main(int argc, char **argv)
         auto image = render();
         require(qAlpha(image.pixel(0,0)) == 0, QStringLiteral("corner mask lost"));
         require(std::abs(qRed(image.pixel(96,64)) - 160) <= 1, QStringLiteral("Gaussian must preserve a constant backdrop"));
+        shader.setUniformValue("backdropMode", true);
+        shader.setUniformValue("backdropCount", 2);
+        const QVector4D tiles[] = {QVector4D(64,64,28,24), QVector4D(128,64,28,24)};
+        shader.setUniformValueArray("backdropShapes", tiles, 2);
+        shader.setUniformValue("backdropGap", 8.0f);
+        shader.setUniformValue("backdropFeather", 16.0f);
+        shader.setUniformValue("backdropCurve", 1.0f);
+        shader.setUniformValue("backdropShadow", 0.25f);
+        shader.setUniformValue("backdropBlurMix", true);
+        const auto blurredGap = render().pixel(96,64);
+        require(qAlpha(blurredGap) == 255 && std::abs(qRed(blurredGap) - 120) <= 1,
+                QStringLiteral("Control Center gap must composite the blurred backdrop and shadow"));
+        shader.setUniformValue("backdropBlurMix", false);
+        const auto clearGap = render().pixel(96,64);
+        require(std::abs(qAlpha(clearGap) - 64) <= 1 && qRed(clearGap) == 0,
+                QStringLiteral("Disabling backdrop blur must retain only the gap shadow"));
+        shader.setUniformValue("backdropMode", false);
         shader.setUniformValue("darkGradientOverlay", true);
         shader.setUniformValue("gradientTop", QVector4D(0,0,0,0.38f));
         shader.setUniformValue("gradientBottom", QVector4D(0,0,0,0.02f));

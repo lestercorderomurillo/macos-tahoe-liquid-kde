@@ -1328,7 +1328,10 @@ def _run_install_steps(feat: dict[str, object]) -> int:
             run_phase("plasmoids", "place_desktop_widgets")
         if not keep_layout and not feat.get("layout", True) and step_exists("layout"):
             run_phase("layout", "migrate_dock_preset")
-        if not keep_layout and step_exists("layout") and (feat.get("layout", True) or _layout_is_installed()):
+        if keep_layout and step_exists("layout"):
+            if not run_phase("layout", "repair_kept_dock_motion"):
+                return 1
+        elif step_exists("layout") and (feat.get("layout", True) or _layout_is_installed()):
             run_phase("layout", "configure_dock")
         run_phase("theme_switch", "start_schedule")
         if not keep_layout and (feat.get("layout", True) or _layout_is_installed()):
@@ -1343,7 +1346,13 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         note(tr('--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.'))
 
     if not errors and selected():
-        from installer_choices import save_spotlight
+        from installer_choices import save_backdrop_blur_mix, save_spotlight
+        if feat.get("acrylic_glass", True):
+            if not save_backdrop_blur_mix(selected()["backdrop_blur_mix"]):
+                fail(tr("Save failed"))
+            elif feat.get("apply_theme", True):
+                from utils import qdbus_call
+                qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "liquidglass")
         if not save_spotlight(selected()["always_show_spotlight"]):
             fail(tr("Could not save the Spotlight search preference."))
     return 1 if errors else 0

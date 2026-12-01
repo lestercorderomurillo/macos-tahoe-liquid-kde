@@ -190,6 +190,7 @@
   "Back": "Назад",
   "Below is the tail of the install log. Retry runs the same action again; Close dismisses.": "Ниже приведён конец журнала установки. «Повторить» запускает то же действие снова; «Закрыть» скрывает окно.",
   "Bend the background near the glass edge. 0 disables distortion.": "Искривлять фон у края стекла. 0 отключает искажение.",
+  "Blur behind Control Center tiles": "Размывать фон за плитками Пункта управления",
   "Blur strength": "Сила размытия",
   "Blur window decorations": "Размывать оформление окон",
   "Bookmarks written ({value1} entries)": "Закладки записаны (записей: {value1})",

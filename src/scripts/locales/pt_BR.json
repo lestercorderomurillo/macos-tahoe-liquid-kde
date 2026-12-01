@@ -222,6 +222,7 @@
   "Back": "Voltar",
   "Below is the tail of the install log. Retry runs the same action again; Close dismisses.": "Abaixo está o final do registro de instalação. Tentar novamente repete a ação; Fechar dispensa esta janela.",
   "Bend the background near the glass edge. 0 disables distortion.": "Distorce o fundo próximo à borda do vidro. 0 desativa a distorção.",
+  "Blur behind Control Center tiles": "Desfocar o fundo dos blocos da Central de Controle",
   "Blur strength": "Intensidade do desfoque",
   "Blur window decorations": "Desfocar decorações de janelas",
   "Bookmarks written ({value1} entries)": "Favoritos gravados ({value1} entradas)",
