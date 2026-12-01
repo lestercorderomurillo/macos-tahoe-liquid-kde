@@ -222,8 +222,22 @@ def configure_view(window, page, panel, view, root):
         settings.setEnabled(shutil.which("systemsettings") is not None)
         settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [module]))
         column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignRight)
-    if page == "microphone":
-        root.setProperty("microphone", True)
+    if page in ("volume", "microphone"):
+        from wizard_window import SettingsSwitch
+        root.setProperty("microphone", page == "microphone")
+        mute = SettingsSwitch(window.t("Mute"))
+        mute.setObjectName(page + "Mute")
+        mute.setAccessibleName(window.t(CONTROLS[page][0]) + " · " + mute.text())
+
+        def sync_mute():
+            mute.setEnabled(root.property("deviceAvailable"))
+            mute.setChecked(root.property("muted"))
+
+        root.deviceAvailableChanged.connect(sync_mute)
+        root.mutedChanged.connect(sync_mute)
+        mute.clicked.connect(root.setDeviceMuted)
+        column.addWidget(mute)
+        sync_mute()
     if page == "display":
         title, module = "Display Settings…", "kcm_kscreen"
         root.setProperty("detailed", True)

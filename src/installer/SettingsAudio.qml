@@ -9,6 +9,11 @@ ColumnLayout {
     id: view
     property bool microphone: false
     readonly property var device: microphone ? Audio.PreferredDevice.source : Audio.PreferredDevice.sink
+    readonly property bool deviceAvailable: !!device
+    readonly property bool muted: deviceAvailable && device.muted
+    function setDeviceMuted(value: bool) {
+        if (device) device.muted = value
+    }
     spacing: 4
 
     Audio.SinkModel { id: outputs }
@@ -44,11 +49,6 @@ ColumnLayout {
             to: Audio.PulseAudio.NormalVolume
             value: view.device ? view.device.volume : 0
             onMoved: if (view.device) view.device.volume = Math.round(value)
-        }
-        Controls.Switch {
-            text: i18n("Mute")
-            checked: view.device ? view.device.muted : false
-            onClicked: if (view.device) view.device.muted = checked
         }
         Item { Layout.fillWidth: true }
     }
