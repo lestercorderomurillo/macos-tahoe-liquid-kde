@@ -71,6 +71,9 @@ msgstr "يتم التحكم بها من خلال طلب آخر"
 msgid "Dark Mode"
 msgstr "الوضع المظلم"
 
+msgid "Devices"
+msgstr "الأجهزة"
+
 msgid "Dismiss"
 msgstr "تجاهل"
 
@@ -91,6 +94,9 @@ msgstr "وضع الطاقة"
 
 msgid "Energy mode"
 msgstr "وضع الطاقة"
+
+msgid "Ethernet"
+msgstr "إيثرنت"
 
 msgid "Expand"
 msgstr "وسع"
@@ -142,6 +148,9 @@ msgstr "لا بطارية داخلية"
 
 msgid "No notifications"
 msgstr "لا إشعارات"
+
+msgid "No paired devices"
+msgstr "لا توجد أجهزة مقترنة"
 
 msgid "Not connected"
 msgstr "غير متّصل"
@@ -223,6 +232,9 @@ msgstr "أظهر الأيقونات المخفية"
 
 msgid "Sound"
 msgstr "صوت"
+
+msgid "Unavailable"
+msgstr "غير متاح"
 
 msgid "Volume"
 msgstr "الصوت"

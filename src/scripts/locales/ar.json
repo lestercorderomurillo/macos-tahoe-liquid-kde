@@ -1811,5 +1811,9 @@
   "Updating…": "جارٍ التحديث…",
   "Up to date": "محدّث",
   "Could not check for updates.": "تعذّر التحقق من التحديثات.",
-  "The selected release could not be loaded.": "تعذّر تحميل الإصدار المحدد."
+  "The selected release could not be loaded.": "تعذّر تحميل الإصدار المحدد.",
+  "Ethernet": "إيثرنت",
+  "Devices": "الأجهزة",
+  "Unavailable": "غير متاح",
+  "No paired devices": "لا توجد أجهزة مقترنة"
 }

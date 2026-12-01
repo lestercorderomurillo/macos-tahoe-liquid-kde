@@ -6,6 +6,8 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.networkmanagement as Network
 Page {
     id: view
+    property bool settingsPage: false
+    property bool serviceAvailable: true
     title: ""
     spacing: 4
     Layout.preferredWidth: 280
@@ -39,33 +41,44 @@ Page {
         id: toggle
         objectName: "wirelessToggle"
         text: i18n("Wi-Fi")
-        checked: view.wireless.wirelessEnabled
-        enabled: view.devices.wirelessDeviceAvailable && view.wireless.wirelessHwEnabled
+        checked: view.settingsPage ? view.wirelessAvailable : view.wireless.wirelessEnabled
+        enabled: view.serviceAvailable && view.devices.wirelessDeviceAvailable && view.wireless.wirelessHwEnabled
         onClicked: view.handler.enableWireless(!view.wireless.wirelessEnabled)
     }
     StatusMenuDivider {}
     WrappedStatusLabel {
         Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4
-        visible: !view.wirelessAvailable
-        plainText: !view.devices.wirelessDeviceAvailable ? i18n("No Wi-Fi adapter")
+        visible: !view.serviceAvailable || !view.wirelessAvailable
+        plainText: !view.serviceAvailable ? i18n("Unavailable") : !view.devices.wirelessDeviceAvailable ? i18n("No Wi-Fi adapter")
             : !view.wireless.wirelessHwEnabled ? i18n("Wi-Fi is blocked by the hardware switch") : i18n("Wi-Fi is off")
         opacity: 0.65
     }
+    ControlLabel {
+        visible: view.settingsPage && wiredRows.implicitHeight > 0
+        text: i18n("Ethernet")
+        Layout.leftMargin: 6
+    }
     // Wired links have no switch on macOS; list the active ones as known networks.
-    Repeater {
-        id: wiredRepeater
-        model: view.connections
-        delegate: StatusMenuRow {
-            objectName: "wiredRow"
-            required property var model
-            Layout.fillWidth: true
-            visible: model.Type === Network.Enums.Wired && !!model.ConnectionPath
-            text: model.Name || ""
-            symbol: "network-wired-symbolic"
-            selected: model.ConnectionState === Network.Enums.Activated
-            busy: model.ConnectionState === Network.Enums.Activating
-            enabled: !busy
-            onClicked: view.activate(model)
+    ColumnLayout {
+        id: wiredRows
+        visible: implicitHeight > 0
+        spacing: view.spacing
+        Layout.fillWidth: true
+        Repeater {
+            id: wiredRepeater
+            model: view.connections
+            delegate: StatusMenuRow {
+                objectName: "wiredRow"
+                required property var model
+                Layout.fillWidth: true
+                visible: model.Type === Network.Enums.Wired && !!model.ConnectionPath
+                text: model.Name || ""
+                symbol: "network-wired-symbolic"
+                selected: model.ConnectionState === Network.Enums.Activated
+                busy: model.ConnectionState === Network.Enums.Activating
+                enabled: !busy
+                onClicked: view.activate(model)
+            }
         }
     }
     // Only between the wired rows and the network list; without Wi-Fi the
@@ -76,7 +89,7 @@ Page {
         padding: 0
         contentWidth: availableWidth
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(networksColumn.implicitHeight, 300)
+        Layout.preferredHeight: view.settingsPage ? networksColumn.implicitHeight : Math.min(networksColumn.implicitHeight, 300)
         visible: view.wirelessAvailable
         clip: true
         QQC.ScrollBar.horizontal.policy: QQC.ScrollBar.AlwaysOff
@@ -84,6 +97,30 @@ Page {
             id: networksColumn
             width: networkScroll.availableWidth
             spacing: 4
+            ControlLabel {
+                Layout.fillWidth: true
+                Layout.leftMargin: 6
+                visible: view.settingsPage && connectedRows.implicitHeight > 0
+                text: i18n("Connected")
+                font.weight: Font.DemiBold
+            }
+            ColumnLayout {
+                id: connectedRows
+                Layout.fillWidth: true
+                visible: view.settingsPage && implicitHeight > 0
+                Repeater {
+                    model: view.settingsPage ? view.connections : null
+                    delegate: StatusMenuRow {
+                        required property var model
+                        Layout.fillWidth: true
+                        visible: model.Type === Network.Enums.Wireless && model.ConnectionState === Network.Enums.Activated
+                        text: model.Name || ""
+                        symbol: "network-wireless"
+                        selected: true
+                        onClicked: view.activate(model)
+                    }
+                }
+            }
             ControlLabel { text: i18n("Known Networks"); font.weight: Font.DemiBold; font.pixelSize: 12; opacity: 0.6; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4 }
             Repeater {
                 model: view.connections
@@ -92,6 +129,7 @@ Page {
                     required property var model
                     Layout.fillWidth: true
                     visible: model.Type === Network.Enums.Wireless && !!model.ConnectionPath
+                        && (!view.settingsPage || model.ConnectionState !== Network.Enums.Activated)
                     text: model.Name || ""
                     symbol: "network-wireless"
                     selected: model.ConnectionState === Network.Enums.Activated
@@ -139,8 +177,9 @@ Page {
         }
     }
     WrappedStatusLabel { Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4; visible: view.error.length > 0; plainText: view.error }
-    StatusMenuDivider {}
+    StatusMenuDivider { visible: !view.settingsPage }
     SettingsLink {
+        visible: !view.settingsPage
         Layout.fillWidth: true
         text: i18n("Wi-Fi Settings…"); module: "kcm_networkmanagement"
         implicitHeight: 36

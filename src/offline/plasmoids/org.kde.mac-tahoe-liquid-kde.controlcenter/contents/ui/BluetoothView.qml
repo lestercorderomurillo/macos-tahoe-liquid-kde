@@ -8,6 +8,8 @@ import org.kde.bluezqt as Bluetooth
 // battery level on the right) and the settings link.
 ColumnLayout {
     id: view
+    property bool settingsPage: false
+    property bool serviceAvailable: true
     spacing: 2
     Layout.preferredWidth: 280
     readonly property bool powered: Bluetooth.Manager.bluetoothOperational && !Bluetooth.Manager.bluetoothBlocked
@@ -24,7 +26,7 @@ ColumnLayout {
         objectName: "bluetoothToggle"
         text: i18n("Bluetooth")
         checked: view.powered
-        enabled: Bluetooth.Manager.operational && Bluetooth.Manager.adapters.length > 0
+        enabled: view.serviceAvailable && Bluetooth.Manager.operational && Bluetooth.Manager.adapters.length > 0
         onClicked: {
             const enable = !view.powered;
             if (enable)
@@ -38,28 +40,47 @@ ColumnLayout {
     StatusMenuDivider {}
     WrappedStatusLabel {
         Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 2; Layout.bottomMargin: 4
-        visible: !view.powered
+        visible: !view.serviceAvailable || !view.powered
         opacity: 0.65
-        plainText: !Bluetooth.Manager.operational || Bluetooth.Manager.adapters.length === 0 ? i18n("No Bluetooth adapter") : i18n("Bluetooth is off")
+        plainText: !view.serviceAvailable ? i18n("Unavailable") : !Bluetooth.Manager.operational || Bluetooth.Manager.adapters.length === 0 ? i18n("No Bluetooth adapter") : i18n("Bluetooth is off")
     }
-    Repeater {
-        model: Bluetooth.DevicesModel { id: devices }
-        delegate: StatusMenuRow {
-            objectName: "bluetoothDeviceRow"
-            required property var model
-            readonly property var device: model.Device
-            Layout.fillWidth: true
-            visible: view.powered && !!device && device.paired
-            text: device ? device.name : ""
-            symbol: view.deviceSymbol(device ? device.icon : "")
-            selected: !!device && device.connected
-            detail: device && device.connected && device.battery ? device.battery.percentage + " %" : ""
-            busy: false
-            onClicked: { if (device.connected) device.disconnectFromDevice(); else device.connectToDevice(); }
+    ControlLabel {
+        visible: view.settingsPage && view.powered
+        text: i18n("Devices")
+        Layout.leftMargin: 6
+    }
+    ColumnLayout {
+        id: pairedRows
+        Layout.fillWidth: true
+        spacing: view.spacing
+        visible: implicitHeight > 0
+        Repeater {
+            model: Bluetooth.DevicesModel { id: devices }
+            delegate: StatusMenuRow {
+                objectName: "bluetoothDeviceRow"
+                required property var model
+                readonly property var device: model.Device
+                Layout.fillWidth: true
+                visible: view.powered && !!device && device.paired
+                text: device ? device.name : ""
+                symbol: view.deviceSymbol(device ? device.icon : "")
+                selected: !!device && device.connected
+                detail: device && device.connected && device.battery ? device.battery.percentage + " %" : ""
+                busy: false
+                onClicked: { if (device.connected) device.disconnectFromDevice(); else device.connectToDevice(); }
+            }
         }
     }
-    StatusMenuDivider {}
+    WrappedStatusLabel {
+        visible: view.settingsPage && view.serviceAvailable && view.powered && pairedRows.implicitHeight === 0
+        Layout.fillWidth: true
+        Layout.leftMargin: 6
+        opacity: 0.65
+        plainText: i18n("No paired devices")
+    }
+    StatusMenuDivider { visible: !view.settingsPage }
     SettingsLink {
+        visible: !view.settingsPage
         Layout.fillWidth: true
         text: i18n("Bluetooth Settings…"); module: "kcm_bluetooth"
         implicitHeight: 32

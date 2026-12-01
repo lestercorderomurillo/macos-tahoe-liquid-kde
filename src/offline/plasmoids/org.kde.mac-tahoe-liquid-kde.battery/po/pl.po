@@ -74,6 +74,9 @@ msgstr "Kontroliwane przez inne wnioski"
 msgid "Dark Mode"
 msgstr "Tryb ciemny"
 
+msgid "Devices"
+msgstr "Urządzenia"
+
 msgid "Dismiss"
 msgstr "Odrzuć"
 
@@ -94,6 +97,9 @@ msgstr "Mód energetyczny"
 
 msgid "Energy mode"
 msgstr "Tryb energetyczny"
+
+msgid "Ethernet"
+msgstr "Ethernet"
 
 msgid "Expand"
 msgstr "Rozwiń"
@@ -145,6 +151,9 @@ msgstr "Brak baterii wewnętrznej"
 
 msgid "No notifications"
 msgstr "Brak powiadomień"
+
+msgid "No paired devices"
+msgstr "Brak sparowanych urządzeń"
 
 msgid "Not connected"
 msgstr "Nie połączono"
@@ -226,6 +235,9 @@ msgstr "Pokaż ukryte ikony"
 
 msgid "Sound"
 msgstr "Dźwięk"
+
+msgid "Unavailable"
+msgstr "Niedostępne"
 
 msgid "Volume"
 msgstr "Głośność"

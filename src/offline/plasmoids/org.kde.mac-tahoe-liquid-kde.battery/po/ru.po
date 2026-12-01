@@ -74,6 +74,9 @@ msgstr "Управляется другим приложением"
 msgid "Dark Mode"
 msgstr "Тёмный режим"
 
+msgid "Devices"
+msgstr "Устройства"
+
 msgid "Dismiss"
 msgstr "Закрыть"
 
@@ -94,6 +97,9 @@ msgstr "Режим энергопотребления"
 
 msgid "Energy mode"
 msgstr "Режим энергопотребления"
+
+msgid "Ethernet"
+msgstr "Ethernet"
 
 msgid "Expand"
 msgstr "Развернуть"
@@ -145,6 +151,9 @@ msgstr "Нет встроенного аккумулятора"
 
 msgid "No notifications"
 msgstr "Нет уведомлений"
+
+msgid "No paired devices"
+msgstr "Нет сопряжённых устройств"
 
 msgid "Not connected"
 msgstr "Не подключено"
@@ -226,6 +235,9 @@ msgstr "Показать скрытые значки"
 
 msgid "Sound"
 msgstr "Звук"
+
+msgid "Unavailable"
+msgstr "Недоступно"
 
 msgid "Volume"
 msgstr "Громкость"

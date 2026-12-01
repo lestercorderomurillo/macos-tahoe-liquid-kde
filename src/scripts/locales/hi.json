@@ -1811,5 +1811,9 @@
   "Updating…": "अपडेट जारी है…",
   "Up to date": "अप टू डेट",
   "Could not check for updates.": "अपडेट की जाँच नहीं हो सकी।",
-  "The selected release could not be loaded.": "चुना गया संस्करण लोड नहीं हो सका।"
+  "The selected release could not be loaded.": "चुना गया संस्करण लोड नहीं हो सका।",
+  "Ethernet": "ईथरनेट",
+  "Devices": "डिवाइस",
+  "Unavailable": "अनुपलब्ध",
+  "No paired devices": "कोई युग्मित डिवाइस नहीं"
 }

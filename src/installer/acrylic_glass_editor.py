@@ -9,7 +9,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QLibraryInfo, QPoint, QSignalBlocker, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont
 from PyQt6.QtWidgets import (
-    QCheckBox, QColorDialog, QComboBox, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
+    QBoxLayout, QCheckBox, QColorDialog, QComboBox, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
     QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QPlainTextEdit, QPushButton,
     QRadioButton, QSlider, QSpinBox, QStyle, QStyleOptionSlider, QTabWidget, QVBoxLayout, QWidget, QWidgetAction,
 )
@@ -115,6 +115,7 @@ class EmbeddedEditor(QWidget):
         self.save_timer.timeout.connect(self.save)
         self.bindings = []
         self.slider_readouts = []
+        self.action_rows = []
         self.body = QVBoxLayout(self)
         self.body.setContentsMargins(0, 0, 0, 0)
         self.body.setSpacing(7)
@@ -122,16 +123,28 @@ class EmbeddedEditor(QWidget):
         groups = (("presetGroup", "surfaceGroup", "gradientGroup"), ("opticsGroup",),
                   ("groupCornerRadius",), ("groupForceBlurList", "groupMatchMode"))
         for index, group_names in enumerate(groups):
-            title = host.label(tabs.tabText(index), heading=True)
-            title.setContentsMargins(4, 10, 0, 0)
-            self.body.addWidget(title)
+            group_column = self.body
+            if index:
+                caption = tabs.tabText(index)
+                disclosure = GlassButton("▸  " + caption)
+                disclosure.setCheckable(True)
+                disclosure.setAccessibleName(caption)
+                details = QWidget()
+                group_column = QVBoxLayout(details)
+                group_column.setContentsMargins(0, 0, 0, 0)
+                disclosure.toggled.connect(details.setVisible)
+                disclosure.toggled.connect(lambda open_, b=disclosure, t=caption: b.setText(("▾  " if open_ else "▸  ") + t))
+                self.body.addWidget(disclosure, alignment=Qt.AlignmentFlag.AlignLeft)
+                self.body.addWidget(details)
+                details.hide()
             for name in group_names:
                 group = self.module.findChild(QGroupBox, name)
-                heading = host.label(group.title())
-                heading.setFont(relative_font(host, .88, QFont.Weight.DemiBold))
-                heading.setContentsMargins(4, 7, 0, 0)
-                self.body.addWidget(heading)
-                card = self.card(self.body)
+                if len(group_names) > 1:
+                    heading = host.label(group.title())
+                    heading.setFont(relative_font(host, .88, QFont.Weight.DemiBold))
+                    heading.setContentsMargins(12, 4, 0, 0)
+                    group_column.addWidget(heading)
+                card = self.card(group_column)
                 if name == "gradientGroup":
                     self.gradient(card, group)
                 elif name == "groupMatchMode":
@@ -160,6 +173,8 @@ class EmbeddedEditor(QWidget):
         self.error.setWordWrap(True)
         self.error.hide()
         self.body.addWidget(self.error)
+        self.host.scroll.viewport().installEventFilter(self)
+        self.fit_actions()
         self.apply_button.installEventFilter(self)
         self.refresh()
 
@@ -215,11 +230,26 @@ class EmbeddedEditor(QWidget):
 
         if actions.count() > 1:
             column.addLayout(actions)
+            self.action_rows.append(actions)
+
+    def fit_actions(self):
+        # Base wrapping on the viewport. A wide button row can otherwise force
+        # the scroll content wider and prevent the layout from ever wrapping.
+        width = self.host.scroll.viewport().width() - 60
+        for row in self.action_rows:
+            buttons = [row.itemAt(i).widget() for i in range(1, row.count())]
+            needed = sum(button.sizeHint().width() for button in buttons) + row.spacing() * len(buttons)
+            row.setDirection(QBoxLayout.Direction.TopToBottom if needed > width else QBoxLayout.Direction.LeftToRight)
 
     def gradient(self, column, group):
         grid = group.layout()
         toggle = group.findChild(QCheckBox)
         self.add_field(column, toggle.text(), toggle)
+        fields = QWidget()
+        column.addWidget(fields)
+        subform = QVBoxLayout(fields)
+        subform.setContentsMargins(0, 0, 0, 0)
+        self.bindings.append(lambda: fields.setVisible(toggle.isChecked()))
         table = QGridLayout()
         table.setColumnStretch(0, 1)
         table.setHorizontalSpacing(10)
@@ -233,9 +263,9 @@ class EmbeddedEditor(QWidget):
                 control = self.control(field)
                 alignment = Qt.AlignmentFlag.AlignRight if col == 3 else Qt.AlignmentFlag.AlignCenter
                 table.addWidget(control, row-1, col, alignment)
-        column.addLayout(table)
+        subform.addLayout(table)
         field = group.findChild(QDoubleSpinBox, "kcfg_GradientCenterPosition")
-        self.add_field(column, grid.itemAtPosition(5, 0).widget().text(), field)
+        self.add_field(subform, grid.itemAtPosition(5, 0).widget().text(), field)
 
     def add_field(self, layout, title, field):
         control = self.control(field)
@@ -348,7 +378,9 @@ class EmbeddedEditor(QWidget):
                 self.applied.emit()
 
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.Type.EnabledChange:
+        if event.type() == QEvent.Type.Resize and obj is self.host.scroll.viewport():
+            self.fit_actions()
+        if obj is self.apply_button and event.type() == QEvent.Type.EnabledChange:
             self.schedule_save()
             if not self.apply_button.isEnabled():
                 QTimer.singleShot(0, self.refresh)

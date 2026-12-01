@@ -74,6 +74,9 @@ msgstr "Başka bir başvuru ile kontrol edilir"
 msgid "Dark Mode"
 msgstr "Koyu Kip"
 
+msgid "Devices"
+msgstr "Aygıtlar"
+
 msgid "Dismiss"
 msgstr "Reddet"
 
@@ -94,6 +97,9 @@ msgstr "Enerji Modu"
 
 msgid "Energy mode"
 msgstr "Enerji modusu"
+
+msgid "Ethernet"
+msgstr "Ethernet"
 
 msgid "Expand"
 msgstr "Genişlet"
@@ -145,6 +151,9 @@ msgstr "İç batarya yok"
 
 msgid "No notifications"
 msgstr "İletişim yok"
+
+msgid "No paired devices"
+msgstr "Eşlenmiş aygıt yok"
 
 msgid "Not connected"
 msgstr "Bağlı değil"
@@ -226,6 +235,9 @@ msgstr "Gizli simgeleri göster"
 
 msgid "Sound"
 msgstr "Ses"
+
+msgid "Unavailable"
+msgstr "Kullanılamıyor"
 
 msgid "Volume"
 msgstr "Ses Düzeyi"

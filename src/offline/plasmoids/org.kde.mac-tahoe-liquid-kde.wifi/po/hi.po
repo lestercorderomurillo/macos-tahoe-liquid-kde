@@ -71,6 +71,9 @@ msgstr "किसी अन्य आवेदन द्वारा निय�
 msgid "Dark Mode"
 msgstr "अंधेरा मोड"
 
+msgid "Devices"
+msgstr "डिवाइस"
+
 msgid "Dismiss"
 msgstr "निरस्त करना"
 
@@ -91,6 +94,9 @@ msgstr "ऊर्जा मोड"
 
 msgid "Energy mode"
 msgstr "ऊर्जा मोड"
+
+msgid "Ethernet"
+msgstr "ईथरनेट"
 
 msgid "Expand"
 msgstr "बढ़ाना"
@@ -142,6 +148,9 @@ msgstr "कोई आंतरिक बैटरी नहीं"
 
 msgid "No notifications"
 msgstr "कोई अधिसूचना नहीं"
+
+msgid "No paired devices"
+msgstr "कोई युग्मित डिवाइस नहीं"
 
 msgid "Not connected"
 msgstr "जुड़े नहीं हैं"
@@ -223,6 +232,9 @@ msgstr "छुपे प्रतीक दिखाएँ"
 
 msgid "Sound"
 msgstr "ध्वनि"
+
+msgid "Unavailable"
+msgstr "अनुपलब्ध"
 
 msgid "Volume"
 msgstr "मात्रा"

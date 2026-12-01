@@ -1811,5 +1811,9 @@
   "Updating…": "Aktualizowanie…",
   "Up to date": "Aktualne",
   "Could not check for updates.": "Nie udało się sprawdzić aktualizacji.",
-  "The selected release could not be loaded.": "Nie udało się wczytać wybranej wersji."
+  "The selected release could not be loaded.": "Nie udało się wczytać wybranej wersji.",
+  "Ethernet": "Ethernet",
+  "Devices": "Urządzenia",
+  "Unavailable": "Niedostępne",
+  "No paired devices": "Brak sparowanych urządzeń"
 }

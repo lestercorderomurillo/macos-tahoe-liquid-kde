@@ -1811,5 +1811,9 @@
   "Updating…": "更新中…",
   "Up to date": "最新です",
   "Could not check for updates.": "アップデートを確認できませんでした。",
-  "The selected release could not be loaded.": "選択したバージョンを読み込めませんでした。"
+  "The selected release could not be loaded.": "選択したバージョンを読み込めませんでした。",
+  "Ethernet": "Ethernet",
+  "Devices": "デバイス",
+  "Unavailable": "利用できません",
+  "No paired devices": "ペアリング済みのデバイスはありません"
 }

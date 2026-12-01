@@ -71,6 +71,9 @@ msgstr "Gecontroleerd door een andere aanvraag"
 msgid "Dark Mode"
 msgstr "Donkere modus"
 
+msgid "Devices"
+msgstr "Apparaten"
+
 msgid "Dismiss"
 msgstr "Gezien"
 
@@ -91,6 +94,9 @@ msgstr "Energie-modus"
 
 msgid "Energy mode"
 msgstr "Energie-modus"
+
+msgid "Ethernet"
+msgstr "Ethernet"
 
 msgid "Expand"
 msgstr "Uitvouwen"
@@ -142,6 +148,9 @@ msgstr "Geen interne batterij"
 
 msgid "No notifications"
 msgstr "Geen meldingen"
+
+msgid "No paired devices"
+msgstr "Geen gekoppelde apparaten"
 
 msgid "Not connected"
 msgstr "Niet verbonden"
@@ -223,6 +232,9 @@ msgstr "Verborgen pictogrammen tonen"
 
 msgid "Sound"
 msgstr "Geluid"
+
+msgid "Unavailable"
+msgstr "Niet beschikbaar"
 
 msgid "Volume"
 msgstr "Volume"

@@ -74,6 +74,9 @@ msgstr "다른 응용 프로그램에서 제어"
 msgid "Dark Mode"
 msgstr "어두운 모드"
 
+msgid "Devices"
+msgstr "기기"
+
 msgid "Dismiss"
 msgstr "끄기"
 
@@ -94,6 +97,9 @@ msgstr "에너지 모드"
 
 msgid "Energy mode"
 msgstr "에너지 모드"
+
+msgid "Ethernet"
+msgstr "이더넷"
 
 msgid "Expand"
 msgstr "펴기"
@@ -145,6 +151,9 @@ msgstr "내부 배터리가 없습니다"
 
 msgid "No notifications"
 msgstr "통지 없음"
+
+msgid "No paired devices"
+msgstr "페어링된 기기 없음"
 
 msgid "Not connected"
 msgstr "연결되지 않음"
@@ -226,6 +235,9 @@ msgstr "숨은 아이콘 보기"
 
 msgid "Sound"
 msgstr "소리"
+
+msgid "Unavailable"
+msgstr "사용할 수 없음"
 
 msgid "Volume"
 msgstr "음량"

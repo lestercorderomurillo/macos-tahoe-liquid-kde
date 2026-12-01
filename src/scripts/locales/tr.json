@@ -1811,5 +1811,9 @@
   "Updating…": "Güncelleniyor…",
   "Up to date": "Güncel",
   "Could not check for updates.": "Güncellemeler denetlenemedi.",
-  "The selected release could not be loaded.": "Seçilen sürüm yüklenemedi."
+  "The selected release could not be loaded.": "Seçilen sürüm yüklenemedi.",
+  "Ethernet": "Ethernet",
+  "Devices": "Aygıtlar",
+  "Unavailable": "Kullanılamıyor",
+  "No paired devices": "Eşlenmiş aygıt yok"
 }

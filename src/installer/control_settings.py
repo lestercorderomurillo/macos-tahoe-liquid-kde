@@ -35,59 +35,186 @@ def add_page_controls(window, page):
     for key, parent in MERGED.items():
         if parent != page or key == "mirroring":
             continue
-        if key == "media":
+        if key in ("media", "focus"):
             window.body.addWidget(section_heading(window, window.t(CONTROLS[key][0])))
         add_controls(window, key)
 
 
 def add_controls(window, page):
-    from PyQt6.QtCore import QProcess, QTimer, QUrl, Qt
-    from PyQt6.QtWidgets import QFileDialog, QVBoxLayout
-    from wizard_window import CONTROL_SYMBOLS, GlassButton
+    from PyQt6.QtCore import QProcess, QUrl
+    from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QVBoxLayout
+    from wizard_window import GlassButton
 
+    if page not in ACTIONS:
+        panel = window.control_panels[page]
+        window.body.addWidget(panel)
+        panel.show()
+        return
     panel = window.option_card()
     column = QVBoxLayout(panel)
     window.body.addWidget(panel)
-    if page in ACTIONS:
-        _, _, title, command = ACTIONS[page]
-        if page == "sharing":
-            send = GlassButton(window.t("Choose a file…"))
-            send.setEnabled(shutil.which("kdeconnect-handler") is not None)
-            def share():
-                files, _ = QFileDialog.getOpenFileNames(window, window.t("File Sharing"))
-                if files:
-                    QProcess.startDetached("kdeconnect-handler", [QUrl.fromLocalFile(f).toString() for f in files])
-            send.clicked.connect(share)
-            column.addWidget(send, alignment=Qt.AlignmentFlag.AlignLeft)
+    column.setContentsMargins(12, 8, 12, 8)
+    def action(label, title, command, callback):
+        row = QHBoxLayout()
+        row.addWidget(window.label(label), 1)
         button = GlassButton(window.t(title))
-        button.setEnabled(shutil.which(command[0]) is not None)
-        button.clicked.connect(lambda: QProcess.startDetached(command[0], list(command[1:])))
-        column.addWidget(button, alignment=Qt.AlignmentFlag.AlignLeft)
-        return
+        button.setEnabled(shutil.which(command) is not None)
+        if not button.isEnabled():
+            button.setToolTip(window.t("Unavailable"))
+        button.clicked.connect(callback)
+        row.addWidget(button)
+        column.addLayout(row)
 
-    try:
-        from PyQt6.QtQml import QQmlEngine
-        from PyQt6.QtQuickWidgets import QQuickWidget
-    except ImportError:
-        column.addWidget(window.label("Unavailable"))
-        return
-    from calendar_provider_settings import SettingsTranslations
-    if not hasattr(window, "control_engine"):
-        window.control_engine = QQmlEngine(window)
-        window.control_engine.rootContext().setContextObject(SettingsTranslations(window.t, window.control_engine))
-    view = QQuickWidget(window.control_engine, panel)
-    view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
-    panel.ensurePolished()
-    view.setClearColor(panel.palette().window().color())
-    source = "DisplayView" if page == "display" else VIEWS[page][2]
-    view.setSource(QUrl.fromLocalFile(str(CONTROL_SYMBOLS.parent / (source + ".qml"))))
-    root = view.rootObject()
-    if root is None:
-        label = window.label("Unavailable")
-        label.setToolTip("\n".join(error.toString() for error in view.errors()))
-        column.addWidget(label)
-        view.deleteLater()
-        return
+    label, _, title, command = ACTIONS[page]
+    if page == "sharing":
+        def share():
+            files, _ = QFileDialog.getOpenFileNames(window, window.t("File Sharing"))
+            if files:
+                QProcess.startDetached("kdeconnect-handler", [QUrl.fromLocalFile(f).toString() for f in files])
+        action("Files", "Choose a file…", "kdeconnect-handler", share)
+    action(label, title, command[0], lambda: QProcess.startDetached(command[0], list(command[1:])))
+
+
+def prepare_control_views(window):
+    """Attach Quick surfaces before the native window is shown. Compile each view independently."""
+    from PyQt6.QtCore import QTimer, QUrl, Qt
+    from PyQt6.QtWidgets import QFrame, QVBoxLayout
+    from wizard_window import CONTROL_SYMBOLS, GlassButton
+
+    def prepare(page, source, *, retrying=False):
+        panel = QFrame(window)
+        panel.setObjectName("settingsOptionPanel")
+        panel.hide()
+        window.control_panels[page] = panel
+        column = QVBoxLayout(panel)
+        column.setContentsMargins(12, 8, 12, 8)
+        status = window.label("…")
+        column.addWidget(status)
+        retry = GlassButton(window.t("Retry"))
+        column.addWidget(retry, alignment=Qt.AlignmentFlag.AlignLeft)
+        retry.hide()
+
+        def retry_load():
+            # A QML engine caches failed imports. Give only this provider a
+            # fresh engine and view, leaving healthy modules and edits alive.
+            layout = panel.parentWidget().layout()
+            position = layout.indexOf(panel)
+            prepare(page, source, retrying=True)
+            replacement = window.control_panels[page]
+            layout.insertWidget(position, replacement)
+            replacement.show()
+            panel.hide()
+            panel.deleteLater()
+
+        retry.clicked.connect(retry_load)
+        try:
+            from PyQt6.QtQml import QQmlComponent, QQmlEngine
+            from PyQt6.QtQuickWidgets import QQuickWidget
+        except ImportError as exc:
+            status.setText(window.t("Unavailable"))
+            status.setToolTip(str(exc))
+            retry.show()
+            return
+        from calendar_provider_settings import SettingsTranslations
+        if retrying or not hasattr(window, "control_engine"):
+            engine = QQmlEngine(panel if retrying else window)
+            context = engine.rootContext()
+            context.setContextObject(SettingsTranslations(window.t, engine))
+            if not retrying:
+                window.control_engine = engine
+        else:
+            engine = window.control_engine
+        view = QQuickWidget(engine, panel)
+        if retrying:
+            engine.setParent(view)
+        panel.quick_view = view
+        from PyQt6.QtGui import QColor
+        light = window.palette().window().color().lightnessF() > .5
+        view.setClearColor(QColor("#f0f0f0" if light else "#333333"))
+        view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
+        column.addWidget(view)
+        view.hide()
+        component = QQmlComponent(engine, panel)
+        timer = QTimer(panel)
+        timer.setSingleShot(True)
+        url = QUrl.fromLocalFile(str(CONTROL_SYMBOLS.parent / (source + ".qml")))
+
+        def fail(message):
+            timer.stop()
+            view.hide()
+            status.setText(window.t("Unavailable"))
+            status.setToolTip(message)
+            status.show()
+            retry.show()
+
+        def finish(state):
+            if not timer.isActive():
+                return
+            if state == QQmlComponent.Status.Error:
+                fail("\n".join(e.toString() for e in component.errors()))
+            elif state == QQmlComponent.Status.Ready:
+                timer.stop()
+                root = component.create()
+                if root is None:
+                    fail("\n".join(e.toString() for e in component.errors()))
+                    return
+                view.setContent(url, component, root)
+                if view.status() != QQuickWidget.Status.Ready:
+                    fail("\n".join(e.toString() for e in view.errors()))
+                    return
+                try:
+                    configure_view(window, page, panel, view, root)
+                except (AttributeError, TypeError, RuntimeError) as error:
+                    fail(str(error))
+                    return
+                status.hide()
+                retry.hide()
+                view.show()
+
+        def load():
+            status.setText("…")
+            retry.hide()
+            timer.start(12000)
+            component.loadUrl(url, QQmlComponent.CompilationMode.Asynchronous)
+
+        timer.timeout.connect(lambda: fail(url.fileName()))
+        component.statusChanged.connect(finish)
+        view.sceneGraphError.connect(lambda _, message: fail(message))
+        # A page retired during a language change must cancel its queued load.
+        start = QTimer(panel)
+        start.setSingleShot(True)
+        start.timeout.connect(load)
+        start.start(0)
+
+    sources = {key: entry[2] for key, entry in VIEWS.items()}
+    sources["display"] = "DisplayView"
+    for page in sorted(sources, key=lambda key: MERGED.get(key, key) != window.page):
+        prepare(page, sources[page])
+
+
+def configure_view(window, page, panel, view, root):
+    from PyQt6.QtCore import QProcess, QTimer, Qt
+    from wizard_window import GlassButton
+    column = panel.layout()
+    if page in ("bluetooth", "wifi"):
+        from PyQt6.QtDBus import QDBusConnection, QDBusServiceWatcher
+        root.setProperty("settingsPage", True)
+        bus = QDBusConnection.systemBus()
+        service = "org.bluez" if page == "bluetooth" else "org.freedesktop.NetworkManager"
+        watcher = QDBusServiceWatcher(service, bus, QDBusServiceWatcher.WatchModeFlag.WatchForOwnerChange, view)
+        def update_service():
+            interface = bus.interface()
+            owner = interface.isServiceRegistered(service) if interface else None
+            root.setProperty("serviceAvailable", bool(owner and owner.isValid() and owner.value()))
+        watcher.serviceOwnerChanged.connect(update_service)
+        update_service()
+        module = "kcm_bluetooth" if page == "bluetooth" else "kcm_networkmanagement"
+        title = "Bluetooth Settings…" if page == "bluetooth" else "Wi-Fi Settings…"
+        settings = GlassButton(window.t(title) + " ↗")
+        settings.setToolTip(window.t("System Settings"))
+        settings.setEnabled(shutil.which("systemsettings") is not None)
+        settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [module]))
+        column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignRight)
     if page in ("volume", "display"):
         title, module = (("Audio outputs", "kcm_pulseaudio") if page == "volume"
                          else ("Display Settings…", "kcm_kscreen"))
@@ -114,4 +241,3 @@ def add_controls(window, page):
     timer.timeout.connect(resize)
     root.implicitHeightChanged.connect(timer.start)
     resize()
-    column.insertWidget(0, view)

@@ -71,6 +71,9 @@ msgstr "由其他应用控制"
 msgid "Dark Mode"
 msgstr "深色模式"
 
+msgid "Devices"
+msgstr "设备"
+
 msgid "Dismiss"
 msgstr "关闭"
 
@@ -91,6 +94,9 @@ msgstr "电源模式"
 
 msgid "Energy mode"
 msgstr "电源模式"
+
+msgid "Ethernet"
+msgstr "以太网"
 
 msgid "Expand"
 msgstr "展开"
@@ -142,6 +148,9 @@ msgstr "没有内置电池"
 
 msgid "No notifications"
 msgstr "没有通知"
+
+msgid "No paired devices"
+msgstr "没有已配对的设备"
 
 msgid "Not connected"
 msgstr "未连接"
@@ -223,6 +232,9 @@ msgstr "显示隐藏的图标"
 
 msgid "Sound"
 msgstr "声音"
+
+msgid "Unavailable"
+msgstr "不可用"
 
 msgid "Volume"
 msgstr "音量"

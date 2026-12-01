@@ -71,6 +71,9 @@ msgstr "Controlado por outro aplicativo"
 msgid "Dark Mode"
 msgstr "Modo escuro"
 
+msgid "Devices"
+msgstr "Dispositivos"
+
 msgid "Dismiss"
 msgstr "Dispensar"
 
@@ -91,6 +94,9 @@ msgstr "Modo de energia"
 
 msgid "Energy mode"
 msgstr "Modo de energia"
+
+msgid "Ethernet"
+msgstr "Ethernet"
 
 msgid "Expand"
 msgstr "Expandir"
@@ -142,6 +148,9 @@ msgstr "Nenhuma bateria interna"
 
 msgid "No notifications"
 msgstr "Nenhuma notificação"
+
+msgid "No paired devices"
+msgstr "Nenhum dispositivo emparelhado"
 
 msgid "Not connected"
 msgstr "Desconectado"
@@ -223,6 +232,9 @@ msgstr "Mostrar ícones ocultos"
 
 msgid "Sound"
 msgstr "Som"
+
+msgid "Unavailable"
+msgstr "Indisponível"
 
 msgid "Volume"
 msgstr "Volume"

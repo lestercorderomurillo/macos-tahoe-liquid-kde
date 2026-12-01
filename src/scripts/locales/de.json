@@ -1811,5 +1811,9 @@
   "Updating…": "Aktualisierung läuft…",
   "Up to date": "Aktuell",
   "Could not check for updates.": "Die Suche nach Updates ist fehlgeschlagen.",
-  "The selected release could not be loaded.": "Die ausgewählte Version konnte nicht geladen werden."
+  "The selected release could not be loaded.": "Die ausgewählte Version konnte nicht geladen werden.",
+  "Ethernet": "Ethernet",
+  "Devices": "Geräte",
+  "Unavailable": "Nicht verfügbar",
+  "No paired devices": "Keine gekoppelten Geräte"
 }

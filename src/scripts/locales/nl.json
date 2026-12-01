@@ -1811,5 +1811,9 @@
   "Updating…": "Bijwerken…",
   "Up to date": "Bijgewerkt",
   "Could not check for updates.": "Zoeken naar updates is mislukt.",
-  "The selected release could not be loaded.": "De geselecteerde versie kon niet worden geladen."
+  "The selected release could not be loaded.": "De geselecteerde versie kon niet worden geladen.",
+  "Ethernet": "Ethernet",
+  "Devices": "Apparaten",
+  "Unavailable": "Niet beschikbaar",
+  "No paired devices": "Geen gekoppelde apparaten"
 }

@@ -1811,5 +1811,9 @@
   "Updating…": "Mise à jour…",
   "Up to date": "À jour",
   "Could not check for updates.": "Impossible de rechercher des mises à jour.",
-  "The selected release could not be loaded.": "Impossible de charger la version sélectionnée."
+  "The selected release could not be loaded.": "Impossible de charger la version sélectionnée.",
+  "Ethernet": "Ethernet",
+  "Devices": "Appareils",
+  "Unavailable": "Indisponible",
+  "No paired devices": "Aucun appareil jumelé"
 }

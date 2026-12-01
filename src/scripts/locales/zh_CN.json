@@ -1811,5 +1811,9 @@
   "Updating…": "正在更新…",
   "Up to date": "已是最新版本",
   "Could not check for updates.": "无法检查更新。",
-  "The selected release could not be loaded.": "无法加载所选版本。"
+  "The selected release could not be loaded.": "无法加载所选版本。",
+  "Ethernet": "以太网",
+  "Devices": "设备",
+  "Unavailable": "不可用",
+  "No paired devices": "没有已配对的设备"
 }

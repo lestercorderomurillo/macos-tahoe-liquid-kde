@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls
+from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views
 from installer_choices import COLORS, GLASS_PRESETS, defaults, validate
 from localization import effective_language
 from window_controls import button_svg
@@ -1741,6 +1741,7 @@ class InstallerWindow(OpaqueSurface):
         bridge.updateChecked.connect(self.update_checked)
         bridge.updateReturned.connect(self.update_returned)
         bridge.settingsUpdateFinished.connect(self.settings_update_finished)
+        self.control_panels = {}
         self.configure_window_mode()
         self.render()
         if self.settings_mode:
@@ -2472,6 +2473,9 @@ class InstallerWindow(OpaqueSurface):
         return button
 
     def render(self):
+        if self.settings_mode:
+            self._render()
+            return
         updates_enabled = self.updatesEnabled()
         self.setUpdatesEnabled(False)
         try:
@@ -2491,11 +2495,21 @@ class InstallerWindow(OpaqueSurface):
             self.setLocale(locale)
             self.setLayoutDirection(locale.textDirection())
             self._qt_language = language
+            for panel in self.control_panels.values():
+                panel.hide()
+                panel.deleteLater()
+            self.control_panels.clear()
+        if self.settings_mode and not self.control_panels:
+            prepare_control_views(self)
         scroll_bar = self.scroll.verticalScrollBar()
         if self.rendered_settings_index is not None:
             page, _ = self.settings_history[self.rendered_settings_index]
             self.settings_history[self.rendered_settings_index] = (page, scroll_bar.value())
         self.rendered_settings_index = self.settings_index if self.settings_mode else None
+        for panel in self.control_panels.values():
+            if panel.parentWidget() is not self:
+                panel.hide()
+                panel.setParent(self)
         for panel, _, _ in self.immediate_forms.values():
             if panel.parentWidget() is not self:
                 panel.hide()
@@ -2548,6 +2562,9 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode:
             panel_surface = "#f0f0f0" if light else "#333333"
             separator = "#dddddd" if light else "#414141"
+            for panel in self.control_panels.values():
+                if hasattr(panel, "quick_view"):
+                    panel.quick_view.setClearColor(QColor(panel_surface))
         self.close_button.setAccessibleName(self.t("Close"))
         self.close_button.setToolTip(self.t("Close"))
         self.refresh_window_controls()
@@ -2656,14 +2673,17 @@ class InstallerWindow(OpaqueSurface):
         self.choice_widgets = {}
         self.panel_frames = {}
         self.widget_settings_target = None
-        self.content = OpaqueSurface()
+        self.content = OpaqueSurface(self.scroll.viewport() if self.settings_mode else None)
+        if self.settings_mode:
+            self.content.setMaximumWidth(800)
+            self.scroll.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
         self.content.surface_color = QColor(surface)
         self.content.setObjectName("wizardContent")
         self.content.setPalette(self.palette())
         self.content.setFont(relative_font(self, .76) if self.settings_mode else self.font())
         self.body = QVBoxLayout(self.content)
         self.body.setContentsMargins(*((18, 16, 18, 18) if self.settings_mode else (38, 28, 38, 22)))
-        self.body.setSpacing(9 if self.settings_mode else 12)
+        self.body.setSpacing(12)
         sections = SECTIONS if self.settings_mode else INSTALL_SECTIONS
         compact = not self.settings_mode and self.page in ("windows", "window_details", "startup")
         if not self.settings_mode and self.page in INSTALL_SECTIONS:
@@ -2678,14 +2698,17 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode and self.page in CONTROL_PAGES:
             add_page_controls(self, self.page)
         elif self.page in sections:
-            if self.settings_mode and self.page in MERGED.values():
+            if self.settings_mode and self.page == "display":
                 add_page_controls(self, self.page)
             self.page_section(compact=compact)
+            if self.settings_mode and self.page == "windows":
+                add_page_controls(self, self.page)
         else:
             getattr(self, "page_" + self.page)()
         self.body.addStretch()
         self.scroll.setWidget(self.content)
         if self.settings_mode:
+            self.content.show()
             content = self.content
             _, offset = self.settings_history[self.settings_index]
 
@@ -2772,7 +2795,7 @@ class InstallerWindow(OpaqueSurface):
     def page_section(self, *, compact=False):
         panels = SECTIONS[self.page][2] if self.settings_mode else INSTALL_SECTIONS[self.page][1]
         original = self.body
-        original.setSpacing(7 if compact else 10 if self.settings_mode else 17)
+        original.setSpacing(7 if compact else 14 if self.settings_mode else 17)
         for panel in panels:
             section = QWidget()
             layout = QVBoxLayout(section)
@@ -2783,7 +2806,7 @@ class InstallerWindow(OpaqueSurface):
                 desktop_title = not self.settings_mode and panel in ("wallpaper", "desktop_widgets")
                 title.setFont(relative_font(self, .72 if desktop_title else .88,
                                             QFont.Weight.Medium if desktop_title else QFont.Weight.DemiBold))
-                title.setContentsMargins(4, 0, 0, 0)
+                title.setContentsMargins(12 if self.settings_mode else 4, 0, 0, 0)
                 layout.addWidget(title)
             frame = QWidget() if panel == "acrylic_glass_editor" else self.option_card()
             layout.addWidget(frame)
@@ -2795,10 +2818,15 @@ class InstallerWindow(OpaqueSurface):
                 side = vertical = 0
             self.body.setContentsMargins(side, vertical, side, vertical)
             self.body.setSpacing(6 if compact else 9)
-            if panel == "acrylic_glass_editor":
-                self.mount_acrylic_glass_editor(self.body)
-            else:
-                getattr(self, "page_" + panel)()
+            try:
+                if panel == "acrylic_glass_editor":
+                    self.mount_acrylic_glass_editor(self.body)
+                else:
+                    getattr(self, "page_" + panel)()
+            except (ImportError, OSError, RuntimeError) as error:
+                if not self.settings_mode:
+                    raise
+                self.unavailable_section(self.body, error)
             if self.settings_mode and self.settings_baseline is None and panel not in ("appearance", "acrylic_glass_editor"):
                 frame.setEnabled(False)
             self.body = original
@@ -2819,21 +2847,40 @@ class InstallerWindow(OpaqueSurface):
         if self.page == "preferences":
             self.page_widget_preferences((("launcher", "Apps preferences"),))
         if self.page == "widgets":
-            self.page_weather_panel()
-            from desktop_widget_editor import DesktopWidgetEditor, installed_instances
-            widgets = installed_instances()
-            if widgets:
-                from desktop_widget_settings import NAMES, PREFIX
-                names = {i: f"{self.t(NAMES[plugin.removeprefix(PREFIX)])} ({i})"
-                         for i, (plugin, _, _) in widgets.items()}
-                def build(identifier):
-                    panel = self.option_card()
-                    editor = DesktopWidgetEditor({identifier: widgets[identifier]}, identifier, self)
-                    editor.picker.hide()
-                    QVBoxLayout(panel).addWidget(editor)
-                    return panel, editor.has_changes, editor.save_settings
-                self.instance_form("desktop_widgets", names, build)
-                self.requested_desktop_widget = False
+            try:
+                self.page_weather_panel()
+            except (ImportError, OSError, RuntimeError) as error:
+                self.unavailable_section(self.body, error)
+            try:
+                self.page_installed_widgets()
+            except (ImportError, OSError, RuntimeError) as error:
+                self.unavailable_section(self.body, error)
+
+    def page_installed_widgets(self):
+        from desktop_widget_editor import DesktopWidgetEditor, installed_instances
+        widgets = installed_instances()
+        if widgets:
+            from desktop_widget_settings import NAMES, PREFIX
+            names = {i: f"{self.t(NAMES[plugin.removeprefix(PREFIX)])} ({i})"
+                     for i, (plugin, _, _) in widgets.items()}
+            def build(identifier):
+                panel = self.option_card()
+                editor = DesktopWidgetEditor({identifier: widgets[identifier]}, identifier, self)
+                editor.picker.hide()
+                QVBoxLayout(panel).addWidget(editor)
+                return panel, editor.has_changes, editor.save_settings
+            self.instance_form("desktop_widgets", names, build)
+            self.requested_desktop_widget = False
+
+    def unavailable_section(self, layout, error):
+        row = QHBoxLayout()
+        status = self.label("Unavailable")
+        status.setToolTip(str(error))
+        row.addWidget(status, 1)
+        retry = GlassButton(self.t("Retry"))
+        retry.clicked.connect(self.render)
+        row.addWidget(retry)
+        layout.addLayout(row)
 
     def page_weather_panel(self):
         from plasmoid_settings import instances
@@ -2985,7 +3032,10 @@ class InstallerWindow(OpaqueSurface):
                          for i, name in sorted(labels.items(), key=lambda pair: (pair[1].casefold(), pair[0]))}
             def build(identifier, kind=kind, title=title, widgets=widgets):
                 return self.widget_form(kind, title, identifier, widgets, text_fields)
-            self.instance_form(kind, names, build)
+            try:
+                self.instance_form(kind, names, build)
+            except (ImportError, OSError, RuntimeError) as error:
+                self.unavailable_section(self.body, error)
 
     def widget_form(self, kind, title, identifier, widgets, text_fields):
         import dock_preferences
@@ -3700,7 +3750,7 @@ class InstallerWindow(OpaqueSurface):
             switch.toggled.connect(lambda checked: self.select("desktop_widgets", checked))
             self.body.addWidget(switch)
             self.separator()
-            self.body.addWidget(self.label("Widgets to install"))
+            self.body.addWidget(section_heading(self, self.t("Widgets to install")))
             grid = QGridLayout()
             grid.setHorizontalSpacing(28)
             defaults = self.defaults["desktop_widget_selection"]
@@ -3756,7 +3806,7 @@ class InstallerWindow(OpaqueSurface):
             layouts = [("tahoe", "Launchpad", "", picture(f"launcher-tahoe-{mode}.jpg", 210, 117))]
             group = self.cards("launcher", layouts, default_first=False)
             for button in group.buttons():
-                button.setMaximumWidth(210)
+                button.setMaximumWidth(154)
                 button.setEnabled(choice != "keep")
         else:
             self.launcher_art = self.image(f"launcher-{choice}-art.png", SETTING_ART_SIZE, SETTING_ART_SIZE)
@@ -3776,7 +3826,8 @@ class InstallerWindow(OpaqueSurface):
         self.launcher_warning.setVisible(bool(warning))
 
     def page_layout(self):
-        self.body.addSpacing(4)
+        if not self.settings_mode:
+            self.body.addSpacing(4)
         reset = self.checkbox("reset_layout", "Reset Dock and panel customization")
         reset_hint = self.label("Clear this option to keep your panels, widgets and pinned apps.")
         reset_hint.setObjectName("detail")
@@ -3909,15 +3960,14 @@ class InstallerWindow(OpaqueSurface):
             self.bind_choice(key, True, self.checkbox(key, label))
 
     def page_window_controls(self):
-        compact = not self.settings_mode
-        height = 94 if compact else 190
-        crop = (0, 17, 760, 197) if compact else None
+        height = 94
+        crop = (0, 17, 760, 197)
         self.cards("window_controls", [
             ("flat", "Flat", "",
              picture(f"window-controls-flat-{self.mode}.png", 362, height, crop=crop)),
             ("glassy", "Glassy", "",
              picture(f"window-controls-glassy-{self.mode}.png", 362, height, crop=crop)),
-        ], compact=compact, preview_height_limit=92 if compact else None)
+        ], compact=True, preview_height_limit=92)
 
     def button_position_sample(self, position):
         dark = self.mode == "dark"
@@ -3978,8 +4028,7 @@ class InstallerWindow(OpaqueSurface):
             ("left", "Left", "Close, minimize, maximize.", self.button_position_sample("left")),
             ("right", "Right", "Minimize, maximize, close.", self.button_position_sample("right")),
             ("keep", "Keep my layout", "", self.button_position_sample("keep")),
-        ], columns=3, compact=not self.settings_mode,
-            preview_height_limit=37 if not self.settings_mode else None)
+        ], columns=3, compact=True, preview_height_limit=48 if self.settings_mode else 37)
 
     def page_glass_style(self):
         mode = self.mode
@@ -3996,7 +4045,7 @@ class InstallerWindow(OpaqueSurface):
         self.cards("glass_style", items, columns=4 if self.settings_mode else 2, compact=True, preview_height_limit=99 if compact else None)
 
     def page_shadows(self):
-        compact = not self.settings_mode and self.page == "window_details"
+        compact = self.settings_mode or self.page == "window_details"
         height = 92 if compact else 116
         crop = (0, 0, 1140, 290) if compact else None
         self.cards("shadows", [
@@ -4057,8 +4106,7 @@ class InstallerWindow(OpaqueSurface):
     def page_boot(self):
         if self.settings_mode:
             self.settings_switch("plymouth", "Use the theme animation")
-            self.separator()
-        size = 200 if self.settings_mode else 108
+        size = 120 if self.settings_mode else 108
         preview = self.image("boot-preview.png", width=size, height=size)
         preview.setObjectName("bootAnimationPreview")
         self.body.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)

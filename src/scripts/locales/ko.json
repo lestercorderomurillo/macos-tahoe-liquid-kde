@@ -1811,5 +1811,9 @@
   "Updating…": "업데이트 중…",
   "Up to date": "최신 상태",
   "Could not check for updates.": "업데이트를 확인할 수 없습니다.",
-  "The selected release could not be loaded.": "선택한 버전을 불러올 수 없습니다."
+  "The selected release could not be loaded.": "선택한 버전을 불러올 수 없습니다.",
+  "Ethernet": "이더넷",
+  "Devices": "기기",
+  "Unavailable": "사용할 수 없음",
+  "No paired devices": "페어링된 기기 없음"
 }

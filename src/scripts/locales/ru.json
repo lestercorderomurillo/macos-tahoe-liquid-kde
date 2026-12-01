@@ -1811,5 +1811,9 @@
   "Updating…": "Обновление…",
   "Up to date": "Установлена актуальная версия",
   "Could not check for updates.": "Не удалось проверить обновления.",
-  "The selected release could not be loaded.": "Не удалось загрузить выбранную версию."
+  "The selected release could not be loaded.": "Не удалось загрузить выбранную версию.",
+  "Ethernet": "Ethernet",
+  "Devices": "Устройства",
+  "Unavailable": "Недоступно",
+  "No paired devices": "Нет сопряжённых устройств"
 }

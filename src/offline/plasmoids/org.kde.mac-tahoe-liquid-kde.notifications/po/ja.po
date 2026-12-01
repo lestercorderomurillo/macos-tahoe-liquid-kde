@@ -71,6 +71,9 @@ msgstr "他のアプリケーションで制御される"
 msgid "Dark Mode"
 msgstr "ダークモード"
 
+msgid "Devices"
+msgstr "デバイス"
+
 msgid "Dismiss"
 msgstr "無視"
 
@@ -91,6 +94,9 @@ msgstr "エネルギーモード"
 
 msgid "Energy mode"
 msgstr "エネルギーモード"
+
+msgid "Ethernet"
+msgstr "Ethernet"
 
 msgid "Expand"
 msgstr "展開する"
@@ -142,6 +148,9 @@ msgstr "内部のバッテリーがない"
 
 msgid "No notifications"
 msgstr "通知なし"
+
+msgid "No paired devices"
+msgstr "ペアリング済みのデバイスはありません"
 
 msgid "Not connected"
 msgstr "未接続"
@@ -223,6 +232,9 @@ msgstr "非表示のアイコンを表示"
 
 msgid "Sound"
 msgstr "サウンド"
+
+msgid "Unavailable"
+msgstr "利用できません"
 
 msgid "Volume"
 msgstr "音量"
