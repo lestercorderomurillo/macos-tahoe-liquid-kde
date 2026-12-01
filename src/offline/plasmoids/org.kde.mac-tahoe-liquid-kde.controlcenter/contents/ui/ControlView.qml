@@ -67,6 +67,7 @@ Item {
     property real tileScale: 1
     readonly property bool goldenGate: wifi.goldenGate
     component PopupTile: ControlTile {
+        brightRim: goldenGate
         rimWidth: goldenGate ? 1.15 : 0.75
         scale: view.tileScale
         transformOrigin: Item.Center

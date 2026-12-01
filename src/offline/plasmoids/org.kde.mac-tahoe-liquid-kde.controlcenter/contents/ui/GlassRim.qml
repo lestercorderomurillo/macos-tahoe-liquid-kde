@@ -6,6 +6,8 @@ Canvas {
     id: rim
     property real cornerRadius: 24
     property real lineWidth: 1.25
+    property bool brightRim: false
+    onBrightRimChanged: requestPaint()
     property bool lightMode: true
     property bool panelHighlight: true
     onPanelHighlightChanged: requestPaint()
@@ -63,5 +65,18 @@ Canvas {
         ctx.lineWidth = rim.lineWidth + 1.8;
         ctx.stroke();
         ctx.restore();
+
+        if (brightRim) {
+            // A narrow specular reflection follows the outline inside its existing width.
+            const glint = ctx.createLinearGradient(0, 0, width * 0.36, height);
+            glint.addColorStop(0, "white");
+            glint.addColorStop(0.24, "rgba(255,255,255,0.97)");
+            glint.addColorStop(0.52, "rgba(255,255,255,0.46)");
+            glint.addColorStop(0.78, "rgba(255,255,255,0.76)");
+            glint.addColorStop(1, "white");
+            ctx.lineWidth = rim.lineWidth;
+            ctx.strokeStyle = glint;
+            ctx.stroke();
+        }
     }
 }
