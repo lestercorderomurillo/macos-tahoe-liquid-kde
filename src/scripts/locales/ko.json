@@ -1825,5 +1825,7 @@
   "No audio input": "오디오 입력 없음",
   "Mute": "음소거",
   "Report a bug": "버그 신고",
-  "Advanced options": "고급 옵션"
+  "Advanced options": "고급 옵션",
+  "View System Settings": "시스템 설정 열기",
+  "View Distribution System Settings": "배포판 시스템 설정 열기"
 }

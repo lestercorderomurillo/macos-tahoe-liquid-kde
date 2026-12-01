@@ -1825,5 +1825,7 @@
   "No audio input": "Geen audio-invoer",
   "Mute": "Dempen",
   "Report a bug": "Een fout melden",
-  "Advanced options": "Geavanceerde opties"
+  "Advanced options": "Geavanceerde opties",
+  "View System Settings": "Systeeminstellingen bekijken",
+  "View Distribution System Settings": "Systeeminstellingen van de distributie bekijken"
 }

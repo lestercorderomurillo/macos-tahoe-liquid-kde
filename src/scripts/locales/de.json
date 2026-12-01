@@ -1825,5 +1825,7 @@
   "No audio input": "Kein Audioeingang",
   "Mute": "Stummschalten",
   "Report a bug": "Fehler melden",
-  "Advanced options": "Erweiterte Optionen"
+  "Advanced options": "Erweiterte Optionen",
+  "View System Settings": "Systemeinstellungen anzeigen",
+  "View Distribution System Settings": "Systemeinstellungen der Distribution anzeigen"
 }

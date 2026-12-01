@@ -260,6 +260,12 @@ msgstr "Enkele knop gebruiken voor menu van toepassing"
 msgid "Use system font instead of SF Pro"
 msgstr "Gebruik systeem lettertypen in plaats van SF Pro"
 
+msgid "View Distribution System Settings"
+msgstr "Systeeminstellingen van de distributie bekijken"
+
+msgid "View System Settings"
+msgstr "Systeeminstellingen bekijken"
+
 msgid "Zoom"
 msgstr "Zoom"
 

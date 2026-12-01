@@ -260,6 +260,12 @@ msgstr "앱 메뉴에 단추 한 개만 사용"
 msgid "Use system font instead of SF Pro"
 msgstr "SF Pro 대신 시스템 글꼴을 사용"
 
+msgid "View Distribution System Settings"
+msgstr "배포판 시스템 설정 열기"
+
+msgid "View System Settings"
+msgstr "시스템 설정 열기"
+
 msgid "Zoom"
 msgstr "확대"
 

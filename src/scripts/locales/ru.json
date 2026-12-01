@@ -1825,5 +1825,7 @@
   "No audio input": "Нет аудиовхода",
   "Mute": "Выключить звук",
   "Report a bug": "Сообщить об ошибке",
-  "Advanced options": "Расширенные параметры"
+  "Advanced options": "Расширенные параметры",
+  "View System Settings": "Открыть параметры системы",
+  "View Distribution System Settings": "Открыть параметры системы дистрибутива"
 }

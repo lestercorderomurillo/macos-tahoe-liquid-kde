@@ -1825,5 +1825,7 @@
   "No audio input": "Ses girişi yok",
   "Mute": "Sessize al",
   "Report a bug": "Hata bildir",
-  "Advanced options": "Gelişmiş seçenekler"
+  "Advanced options": "Gelişmiş seçenekler",
+  "View System Settings": "Sistem ayarlarını göster",
+  "View Distribution System Settings": "Dağıtımın sistem ayarlarını göster"
 }

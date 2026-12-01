@@ -260,6 +260,12 @@ msgstr "Uygulama menüsü için tek düğme kullan"
 msgid "Use system font instead of SF Pro"
 msgstr "SF Pro yerine sistem fontunu kullan"
 
+msgid "View Distribution System Settings"
+msgstr "Dağıtımın sistem ayarlarını göster"
+
+msgid "View System Settings"
+msgstr "Sistem ayarlarını göster"
+
 msgid "Zoom"
 msgstr "Zoom"
 

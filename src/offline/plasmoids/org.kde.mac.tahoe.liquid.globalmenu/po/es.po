@@ -260,6 +260,12 @@ msgstr "Usar un solo botón para el menú de aplicaciones"
 msgid "Use system font instead of SF Pro"
 msgstr "Usar la tipografía del sistema en lugar de SF Pro"
 
+msgid "View Distribution System Settings"
+msgstr "Ver los ajustes del sistema de la distribución"
+
+msgid "View System Settings"
+msgstr "Ver los ajustes del sistema"
+
 msgid "Zoom"
 msgstr "Ampliar"
 
