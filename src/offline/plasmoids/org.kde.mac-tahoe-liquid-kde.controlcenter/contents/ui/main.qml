@@ -42,8 +42,7 @@ PlasmoidItem {
     }
     ControlDialog {
         id: popup
-        // The 200 ms macOS Tahoe zoom and fade are run by the
-        // mttkde_controlcenter_transition KWin effect, at display rate.
+        // KWin animates the popup using the active edition’s transition.
         function toggle() { visible = !visible; }
         function dismiss() { visible = false; }
         title: "mttkde-control-center"
