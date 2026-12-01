@@ -10,6 +10,8 @@ Canvas {
     property real glowStrength: 1
     onHighlightColorChanged: requestPaint()
     onGlowStrengthChanged: requestPaint()
+    property bool fadeSides: false
+    onFadeSidesChanged: requestPaint()
     property bool brightRim: false
     onBrightRimChanged: requestPaint()
     property bool lightMode: true
@@ -81,6 +83,20 @@ Canvas {
             ctx.lineWidth = rim.lineWidth;
             ctx.strokeStyle = glint;
             ctx.stroke();
+        }
+
+        if (fadeSides) {
+            // Attenuate the entire painted rim, including the keyline and glint.
+            // A radius-relative ramp keeps long vertical sides quiet on tall tiles.
+            const fade = ctx.createLinearGradient(0, y, 0, y + h);
+            const shoulder = Math.min(0.5, r / h);
+            fade.addColorStop(0, "white");
+            fade.addColorStop(shoulder, "rgba(255,255,255,0.08)");
+            fade.addColorStop(1 - shoulder, "rgba(255,255,255,0.08)");
+            fade.addColorStop(1, "white");
+            ctx.globalCompositeOperation = "destination-in";
+            ctx.fillStyle = fade;
+            ctx.fillRect(0, 0, width, height);
         }
     }
 }
