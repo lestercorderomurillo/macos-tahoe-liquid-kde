@@ -17,6 +17,7 @@ QQC.Pane {
     property color surfaceTint: "transparent"
     property bool brightRim: false
     property alias rimHighlight: rim.highlightColor
+    property alias rimVisible: rim.visible
     property alias fadeRimSides: rim.fadeSides
     property alias rimGlow: rim.glowStrength
     property real rimWidth: 0.75
