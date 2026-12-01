@@ -6,6 +6,10 @@ Canvas {
     id: rim
     property real cornerRadius: 24
     property real lineWidth: 1.25
+    property color highlightColor: "white"
+    property real glowStrength: 1
+    onHighlightColorChanged: requestPaint()
+    onGlowStrengthChanged: requestPaint()
     property bool brightRim: false
     onBrightRimChanged: requestPaint()
     property bool lightMode: true
@@ -44,10 +48,10 @@ Canvas {
         const reach = Math.max(1, Math.min(h / 2, r * 0.72));
         const stop = Math.min(0.5, reach / height);
         const ends = ctx.createLinearGradient(0, 0, 0, height);
-        ends.addColorStop(0, "white");
+        ends.addColorStop(0, rim.highlightColor.toString());
         ends.addColorStop(stop, "transparent");
         ends.addColorStop(1 - stop, "transparent");
-        ends.addColorStop(1, "white");
+        ends.addColorStop(1, rim.highlightColor.toString());
         ctx.save();
         ctx.globalCompositeOperation = "destination-out";
         ctx.fillStyle = ends;
@@ -58,10 +62,10 @@ Canvas {
         ctx.stroke();
         // Clip the faint, wider strokes to the inside of the glass.
         ctx.clip();
-        ctx.globalAlpha = 0.09;
+        ctx.globalAlpha = 0.09 * rim.glowStrength;
         ctx.lineWidth = rim.lineWidth + 4;
         ctx.stroke();
-        ctx.globalAlpha = 0.15;
+        ctx.globalAlpha = 0.15 * rim.glowStrength;
         ctx.lineWidth = rim.lineWidth + 1.8;
         ctx.stroke();
         ctx.restore();
@@ -69,10 +73,10 @@ Canvas {
         if (brightRim) {
             // A narrow specular reflection follows the outline inside its existing width.
             const glint = ctx.createLinearGradient(0, 0, width * 0.36, height);
-            glint.addColorStop(0, "white");
-            glint.addColorStop(0.24, "rgba(255,255,255,0.97)");
+            glint.addColorStop(0, rim.highlightColor.toString());
+            glint.addColorStop(0.24, "rgba(234,246,255,0.97)");
             glint.addColorStop(0.52, "rgba(255,255,255,0.46)");
-            glint.addColorStop(0.78, "rgba(255,255,255,0.76)");
+            glint.addColorStop(0.78, "rgba(246,236,255,0.76)");
             glint.addColorStop(1, "white");
             ctx.lineWidth = rim.lineWidth;
             ctx.strokeStyle = glint;

@@ -75,7 +75,9 @@ Item {
         palette.text: "white"
         palette.buttonText: "white"
         brightRim: goldenGate
-        rimWidth: goldenGate ? 0.85 : 0.60
+        rimWidth: goldenGate ? 0.70 : 0.50
+        rimHighlight: "#e2f3ff"
+        rimGlow: 0.90
         scale: view.tileScale
         transformOrigin: Item.Center
     }
