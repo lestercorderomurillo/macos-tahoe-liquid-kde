@@ -1,26 +1,84 @@
 {
-  "version": "0.88.6",
+  "version": "0.88.7",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Apply Shift correction to native popup menu rows, including system menu labels, symbols and shortcuts, and use the adaptive popup for fallback lists.",
+  "scope": "Recover missing and interrupted installer dependencies, limit native build concurrency, preserve appearance with an unreliable clock, and verify live panel attachment on a sleeping display.",
   "checks": [
     {
-      "command": "Install the candidate in disposable KDE neon Plasma 6.8.1 Wayland guests for Tahoe and Golden Gate. Capture the system menu in dark and light appearance against a split backdrop with the native menu correction enabled and with target separation set to zero. Compare pixels inside the rows and across the top bar.",
+      "command": "Boot two disposable Kubuntu 26.04.1 Wayland desktops with 3 vCPUs, 6 GiB RAM, no swap and Mesa llvmpipe. Run the normal installer backend with automatic appearance, 50 required packages absent, a held APT frontend lock, an interrupted dpkg journal and an unpacked package with missing dependencies. KWin upgraded from 6.6.6 to 6.6.7. Complete activation after a new login.",
       "result": "passed"
     },
     {
-      "command": "Open the Golden Gate Edit menu using keyboard navigation and compare its rendered commands and shortcuts over the same backdrop.",
+      "command": "On current KWin remove kwin-dev, plasma-workspace-dev, libsodium-dev and libxcb-res0-dev. Seed an interrupted unpack requiring kwin-dev. Run the Tahoe backend from this state and verify all four packages and the fixture are configured in the same session. Check dpkg --audit.",
+      "result": "passed"
+    },
+    {
+      "command": "Keep guest NTP enabled but unsynchronized. With dependencies installed and sources cached, set the guest wall clock back 31 days and 12 hours and perform a full reinstall of each edition. Parse GUI progress events through final verification.",
+      "result": "passed"
+    },
+    {
+      "command": "Run layout activation with the Wayland display asleep in both editions. Detach the existing Dock to screen -1, turn the display off, and run layout activation again. Verify the resulting live top and bottom panels use screen 0 and the progress channel has zero warnings.",
+      "result": "passed"
+    },
+    {
+      "command": "Offer a local package conflicting with plasma-workspace. Verify APT refuses eight removals and plasma-workspace remains installed at its original version.",
+      "result": "passed"
+    },
+    {
+      "command": "Run focused pytest coverage for installer dependencies, preflight, appearance, clock synchronization, native builds, layout, Dock defaults and edition transitions. Run the scheduled-session Unix socket case with a short repository-local pytest base.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "The captures cover the system menu in both editions and the Golden Gate Edit list. Other application menus were not captured individually.",
-  "approved_candidate": "c5d77f07",
-  "approved_previews": {
-    "golden-gate-dark.png": "bca9690dbcfd11d47d5946fd61878a7d811bff2c24f4299f26ec45f9fc5834a1",
-    "golden-gate-edit.png": "2cb1cb88320b305e8d53566e1103e2e54b981291d57a436d29d7eb53cf85505d",
-    "golden-gate-light.png": "03fa66b4e7e32354093b55126fb87c5036e5aa65706fa421fa0a72c7cafdfbda",
-    "tahoe-dark.png": "180a27951abab625e576d48e8120a3684c119cc26030fc469aa7e70c311fc121",
-    "tahoe-light.png": "9580f503baf4350d11c273e75aba57b4ad46fe84586f686128cdbb2b8cedb35e"
+  "native_stress_runs": {
+    "tahoe_dependency_repair": {
+      "exit": 0,
+      "warning_events": 0,
+      "final_checks": "passed",
+      "progress_sha256": "01af47ebf0e3cde358865162156ce37b5c661e65adafa0b4528f0b40e4251146"
+    },
+    "tahoe_clock_skew": {
+      "exit": 0,
+      "warning_events": 0,
+      "final_checks": "passed",
+      "progress_sha256": "01af47ebf0e3cde358865162156ce37b5c661e65adafa0b4528f0b40e4251146"
+    },
+    "golden_gate_fresh": {
+      "exit": 0,
+      "warning_events": 0,
+      "final_checks": "passed",
+      "progress_sha256": "2b580d766cb231b151d57d2d606e0d1fdaee56f8719c48274398bc540b779597"
+    },
+    "golden_gate_clock_skew": {
+      "exit": 0,
+      "warning_events": 0,
+      "final_checks": "passed",
+      "progress_sha256": "01af47ebf0e3cde358865162156ce37b5c661e65adafa0b4528f0b40e4251146"
+    },
+    "tahoe_display_sleep": {
+      "exit": 0,
+      "warning_events": 0,
+      "final_checks": "passed",
+      "progress_sha256": "23a33c541c63d8716c3b8f4a223ed056a2da427f6cbaa0da79f70701ac79cc2e"
+    },
+    "golden_gate_display_sleep": {
+      "exit": 0,
+      "warning_events": 0,
+      "final_checks": "passed",
+      "progress_sha256": "23a33c541c63d8716c3b8f4a223ed056a2da427f6cbaa0da79f70701ac79cc2e"
+    },
+    "tahoe_detached_dock": {
+      "exit": 0,
+      "warning_events": 0,
+      "final_checks": "passed",
+      "progress_sha256": "23a33c541c63d8716c3b8f4a223ed056a2da427f6cbaa0da79f70701ac79cc2e"
+    },
+    "golden_gate_detached_dock": {
+      "exit": 0,
+      "warning_events": 0,
+      "final_checks": "passed",
+      "progress_sha256": "23a33c541c63d8716c3b8f4a223ed056a2da427f6cbaa0da79f70701ac79cc2e"
+    }
   },
-  "captures": [],
-  "source_sha256": "2adbe618923c5a35aee4b6e77465423f9c1a867c77d2eb94e4056ee391a50eed"
+  "media_sha256": "831e4d4bb85098339ba43d3502cd6619b27e76daf37246a084cd68a6413090b8",
+  "coverage_limits": "Native installer stress was exercised on Kubuntu 26.04.1 amd64 Wayland, Plasma 6.6.6\u20136.6.7 and Qt 6.10.2. Fetching signed updates used valid wall time. Severe clock skew was exercised with dependencies and downloads present. KWin binary replacement required a new login. The zero-warning browser case used an initialized Firefox profile. Other package managers, GPU drivers and X11 were not exercised by these native installer runs.",
+  "source_sha256": "21b59f854c70db21864d0a39a54ced560c5a14b446fdef1647f877a6d0716c39"
 }

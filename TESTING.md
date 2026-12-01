@@ -1,6 +1,8 @@
 # Installer testing
 
-**v0.88.5**. All 15 desktop widgets have startup and dependency coverage across Plasma 6.6–6.8, X11 and Wayland. [Tested distributions, versions and limits](release-evidence.json).
+**v0.88.7**. Both editions completed Kubuntu installer stress runs with zero final-check warnings, including interrupted dependency installation, unsynchronized time and a sleeping display. [Installer stress evidence](release-evidence.json).
+
+**v0.88.5**. All 15 desktop widgets have startup and dependency coverage across Plasma 6.6–6.8, X11 and Wayland. [Tested distributions, versions and limits](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/blob/v0.88.5/release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
