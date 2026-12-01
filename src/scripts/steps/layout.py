@@ -608,13 +608,42 @@ def _layout_looks_installed() -> bool:
     return all(needle in text for needle in needles)
 
 
-def _wait_for_layout_install(timeout_seconds: float = 5.0) -> bool:
-    deadline = time.monotonic() + timeout_seconds
-    while time.monotonic() < deadline:
-        if _layout_looks_installed():
-            return True
-        time.sleep(0.2)
-    return _layout_looks_installed()
+def _wait_for_layout_install(timeout_seconds: float = 15.0) -> bool:
+    from installer_choices import selected
+
+    choices = selected()
+    # A saved containment can outlive its PanelView. During a slow restart
+    # Plasma can also report screen -1 while restoring the desktop applets.
+    checks = []
+    if choices.get("panel", True):
+        checks.append('for (let screen = 0; screen < screenCount; ++screen) '
+                      'requirePanel(screen, "top", "org.kde.mac.tahoe.liquid.globalmenu");')
+    if choices.get("dock", True):
+        checks.append('requirePanel(0, "bottom", "org.kde.mac.tahoe.liquid.icontasks");')
+    script = """
+        if (!screenCount) throw Error("No screens");
+        function requirePanel(screen, edge, plugin) {
+            if (!panels().some(p => p.screen === screen && p.location === edge &&
+                    p.widgets().some(w => w.type === plugin))) throw Error("Panel view pending");
+        }
+    """ + "\n".join(checks)
+    for attempt in range(2):
+        deadline = time.monotonic() + timeout_seconds
+        while True:
+            saved = _layout_looks_installed()
+            if saved and qdbus_call("org.kde.plasmashell", "/PlasmaShell",
+                                    "org.kde.PlasmaShell.evaluateScript", script):
+                return True
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(0.5)
+        if not saved or attempt:
+            return False
+        # Reopen the saved containments once. Replaying the creation script
+        # here can duplicate panels and displace pinned applications.
+        from steps.apply import restart_plasma
+        restart_plasma()
+    return False
 
 
 # The layout sets the Dock's live opacity. Also persist panel glass settings

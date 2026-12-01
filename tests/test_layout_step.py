@@ -567,3 +567,14 @@ def test_layout_rejects_incomplete_sibling_qml_before_plasma_edit(monkeypatch, t
     helper.parent.mkdir(parents=True)
     helper.write_text("import QtQuick\nItem {}")
     assert not layout._missing_settings_entries()
+
+
+@pytest.mark.parametrize("restored", [True, False])
+def test_saved_panels_wait_for_a_live_view_before_accepting_layout(monkeypatch, restored):
+    from steps import apply
+    restarts = []
+    monkeypatch.setattr(layout, "_layout_looks_installed", lambda: True)
+    monkeypatch.setattr(layout, "qdbus_call", lambda *_: bool(restarts) and restored)
+    monkeypatch.setattr(apply, "restart_plasma", lambda: restarts.append(True))
+    assert layout._wait_for_layout_install(timeout_seconds=0) is restored
+    assert len(restarts) == 1

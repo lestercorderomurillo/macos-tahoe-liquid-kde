@@ -282,3 +282,13 @@ upgrade with layout reset disabled. It checks panel and applet IDs and measures
 the ink on each control, including a two-color application indicator. The
 split-background case holds the local surface behind both ends of the bar
 constant while changing the center. Both ends must follow the same decision.
+
+### Kubuntu installer recovery
+
+Use a disposable Kubuntu 26.04.1 Plasma session with three virtual CPUs, 6 GiB of RAM, software rendering and swap disabled. Start from the desktop image before installing development packages. For the Firefox integration case, open Firefox once to initialize its profile.
+
+1. Leave the distribution's signed package sources enabled. Unpack a guest-only test package that depends on the missing `libdrm-dev`. With no package manager running, seed an interrupted dpkg journal in the disposable guest by saving the installed `bash` status stanza to `/var/lib/dpkg/updates/0000`. Confirm that an ordinary APT install reports the interruption.
+2. Block guest NTP traffic while keeping the initial wall time valid for package signatures. Verify `NTP=yes` and `NTPSynchronized=no`. Hold a POSIX write lock on `/var/lib/dpkg/lock-frontend` for 15 seconds while starting the installer with automatic appearance. Keep the default native build, activation and final checks enabled.
+3. Verify the missing SDK packages and the unpacked fixture reach the installed state, `dpkg --audit` prints nothing and APT removes zero packages. If the SDK upgrade replaces the running KWin, log into a fresh guest session and run the installer again. Repeat with an up-to-date KWin and missing development packages to exercise recovery in one invocation.
+4. Once dependencies and downloads are available, move the guest clock back 31 days and 12 hours. Run a full reinstall, record the actual wall time and NTP state, and restore the guest clock. Require the progress channel to finish verification and emit `__DONE__` with exit code zero. Count warning events separately. Verify the configured top panel and Dock are attached to live screens through Plasma scripting.
+5. As a failure control, offer a local package that conflicts with `plasma-workspace`. Require the installer package transaction to fail and verify the desktop package remains installed at its original version.
