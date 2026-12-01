@@ -491,11 +491,11 @@ window.page = 'summary'; window.render()
 window.content.findChild(QPushButton, 'edit-icons').click()
 assert window.page == 'personalization' and window.panel_frames['icons'].isVisible()
 window.select('icons', 'glass'); app.processEvents(); window.advance()
-assert window.page == 'summary' and window.choices['launcher'] == selected
+assert window.page == 'summary' and window.choices['always_show_spotlight'] is initial
 window.content.findChild(QPushButton, 'edit-launcher').click(); app.processEvents()
 assert window.page == 'desktop' and window.panel_frames['launcher'].isVisible()
 window.advance(); app.processEvents()
-assert window.page == 'summary' and window.choices['launcher'] == selected
+assert window.page == 'summary' and window.choices['always_show_spotlight'] is initial
 window.advance()
 assert window.page == 'progress' and calls[-1][0] == 'install'
 bridge._handle_record('13\tInstalling Icons\tInstalling Icons')
