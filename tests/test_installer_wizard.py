@@ -103,14 +103,16 @@ from pathlib import Path
 from PyQt6.QtWidgets import QApplication
 from installer_ui import _make_installer_bridge
 from wizard_window import InstallerWindow
-from launcher_defaults import record_applied_edition
+import launcher_defaults
 home = Path.home()
+launcher_defaults.DEFAULTS_FILE = home / "incoming.json"
+launcher_defaults.DEFAULTS_FILE.write_text(json.dumps({"wallpaper": "MacTahoe"}))
 source = home / ".local/bin/mac-tahoe-theme-switch"
 source.parent.mkdir(parents=True, exist_ok=True)
 options = {"wallpaper": "keep", "launcher": "keep", "icons": "clear", "color": "red",
            "glass_style": "official", "window_controls": "glassy", "reset_layout": True}
 source.write_text("INSTALLER_OPTIONS = " + repr(options) + "\\n")
-record_applied_edition(home, sys.argv[1])
+launcher_defaults.record_applied_edition(home, sys.argv[1])
 app = QApplication([])
 window = InstallerWindow(_make_installer_bridge())
 window.express_install()
