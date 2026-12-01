@@ -1815,5 +1815,7 @@
   "Ethernet": "Ethernet",
   "Devices": "Appareils",
   "Unavailable": "Indisponible",
-  "No paired devices": "Aucun appareil jumelé"
+  "No paired devices": "Aucun appareil jumelé",
+  "Always show Spotlight search": "Toujours afficher la recherche Spotlight",
+  "Could not save the Spotlight search preference.": "Impossible d’enregistrer la préférence de recherche Spotlight."
 }

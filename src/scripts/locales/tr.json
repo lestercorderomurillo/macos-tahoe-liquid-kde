@@ -1815,5 +1815,7 @@
   "Ethernet": "Ethernet",
   "Devices": "Aygıtlar",
   "Unavailable": "Kullanılamıyor",
-  "No paired devices": "Eşlenmiş aygıt yok"
+  "No paired devices": "Eşlenmiş aygıt yok",
+  "Always show Spotlight search": "Spotlight aramasını her zaman göster",
+  "Could not save the Spotlight search preference.": "Spotlight arama tercihi kaydedilemedi."
 }

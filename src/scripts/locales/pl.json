@@ -1815,5 +1815,7 @@
   "Ethernet": "Ethernet",
   "Devices": "Urządzenia",
   "Unavailable": "Niedostępne",
-  "No paired devices": "Brak sparowanych urządzeń"
+  "No paired devices": "Brak sparowanych urządzeń",
+  "Always show Spotlight search": "Zawsze pokazuj wyszukiwanie Spotlight",
+  "Could not save the Spotlight search preference.": "Nie udało się zapisać ustawienia wyszukiwania Spotlight."
 }

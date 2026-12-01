@@ -17,6 +17,11 @@ class LauncherApplications : public QObject {
     QML_ELEMENT
     QML_SINGLETON
 public:
+    Q_INVOKABLE bool alwaysShowSpotlight() const {
+        const KConfig config(QStringLiteral("mactahoelauncherrc"), KConfig::SimpleConfig);
+        return KConfigGroup(&config, QStringLiteral("Search")).readEntry("AlwaysShowSpotlight", false);
+    }
+
     Q_INVOKABLE void registerSearchShortcut(QQuickItem *launcher, const QString &label) {
         // Plasma may load more than one launcher or recreate its QML engine.
         // Keep one shortcut and let a surviving applet handle activation.

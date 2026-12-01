@@ -3388,5 +3388,82 @@
     "kind": "launcher-preview",
     "source_commit": "ba278ea28a29cbd25ee35293fda6e02b3efe868a",
     "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "launcher-spotlight-off.jpg": {
+    "source": "spot-off.png",
+    "source_sha256": "1f3db01f2945a167950b995246885e3e05829137157f188995775bde6cc51d18",
+    "crop": [
+      668,
+      292,
+      3172,
+      1866
+    ],
+    "windows": [
+      {
+        "id": "{0f460e01-3c74-4d43-a13d-bca2d0051881}",
+        "caption": "mttkde-apps",
+        "resourceClass": "org.kde.plasmashell",
+        "type": 18,
+        "appletPopup": true,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 446,
+          "y": 223,
+          "width": 1028,
+          "height": 634
+        }
+      }
+    ],
+    "sha256": "a4182ad401d65c8e4cc904d1af6eac09fe2b8fb3d15b0bc297576e362bd54f0d",
+    "file": "launcher-spotlight-off-a4182ad401d6.jpg",
+    "edition": "golden-gate",
+    "kind": "installer-launcher"
+  },
+  "launcher-spotlight-on.jpg": {
+    "source": "spot-on.png",
+    "source_sha256": "9c138d09ffd36e36c9b72ab953ef18835ed06f5e28462a0f802c15d5482dd326",
+    "crop": [
+      668,
+      292,
+      3172,
+      1866
+    ],
+    "windows": [
+      {
+        "id": "{ba648f77-cea9-43f9-9a88-79ba6c342d1f}",
+        "caption": "mttkde-apps",
+        "resourceClass": "org.kde.plasmashell",
+        "type": 18,
+        "appletPopup": true,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 446,
+          "y": 281,
+          "width": 1028,
+          "height": 634
+        }
+      },
+      {
+        "id": "{3b4d4382-bec8-4bfa-90c8-0b2f915f80fd}",
+        "caption": "mttkde-search",
+        "resourceClass": "org.kde.plasmashell",
+        "type": 18,
+        "appletPopup": true,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 643,
+          "y": 164,
+          "width": 634,
+          "height": 104
+        }
+      }
+    ],
+    "sha256": "4357c9e7ea7b8524871b73a3867f388c66df34b1e213ea6dcce9447cea80b7cc",
+    "file": "launcher-spotlight-on-4357c9e7ea7b.jpg",
+    "edition": "golden-gate",
+    "kind": "installer-launcher"
   }
 }

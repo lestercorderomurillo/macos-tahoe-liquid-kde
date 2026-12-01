@@ -72,10 +72,20 @@ def dock_visibility() -> str:
     return value if value in ENUMS["dock_visibility"] else "none"
 
 
+def always_show_spotlight() -> bool:
+    return _appearance_kconfig("mactahoelauncherrc").get("Search", {}).get("AlwaysShowSpotlight", "").lower() == "true"
+
+
+def save_spotlight(enabled: bool) -> bool:
+    from utils import kw_write
+    return kw_write("--file", "mactahoelauncherrc", "--group", "Search", "--key",
+                    "AlwaysShowSpotlight", "--type", "bool", str(enabled).lower())
+
+
 def defaults() -> dict:
     edition = "golden" if edition_name() == "MacGoldenGate" else "tahoe"
     return dict(
-        appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
+        always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
         wallpaper_explicit=True, wallpaper_path="", launcher="tahoe", panel=True, dock=True, reset_layout=True,
         acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
@@ -136,6 +146,7 @@ def installed_choices() -> dict | None:
                     if not isinstance(stored, dict) or not stored:
                         return None
                     stored.pop("preserved_icon", None)
+                    stored["always_show_spotlight"] = always_show_spotlight()
                     return validate(stored)
     except (OSError, SyntaxError, ValueError, TypeError):
         return None

@@ -417,19 +417,16 @@ for page, key in [('firefox', 'firefox'), ('boot', 'plymouth')]:
     options[1].click(); app.processEvents()
     assert window.choices[key] is False
 window.page = 'launcher'; window.render(); app.processEvents()
-options = window.content.findChildren(RadioOption)
-preview = window.content.findChild(QLabel, 'launcherArtwork')
-assert len(options) == 2 and options[0].isChecked()
-assert options[0].x() == options[1].x()
-assert preview.geometry().bottom() < options[0].y() < options[1].y()
-selected = window.choices['launcher']
-assert selected == 'tahoe'
-original_art = preview.pixmap().toImage()
-options[0].setFocus(); QTest.keyClick(options[0], Qt.Key.Key_Down); app.processEvents()
-assert options[1].isChecked() and window.choices['launcher'] == 'keep'
-assert preview.pixmap().toImage() != original_art
-options[0].click(); app.processEvents()
-assert window.choices['launcher'] == selected and preview.pixmap().toImage() == original_art
+from wizard_window import SettingsSwitch
+toggle = window.content.findChild(SettingsSwitch, 'choice-always_show_spotlight')
+photos = [window.content.findChild(QLabel, 'spotlightPreview-' + state) for state in ('off', 'on')]
+assert all(photo and not photo.pixmap().isNull() for photo in photos)
+assert photos[0].pixmap().toImage() != photos[1].pixmap().toImage()
+initial = toggle.isChecked()
+toggle.setFocus(); QTest.keyClick(toggle, Qt.Key.Key_Space); app.processEvents()
+assert window.choices['always_show_spotlight'] is not initial
+toggle.click(); app.processEvents()
+assert window.choices['always_show_spotlight'] is initial
 # Selection leaves the dot rail centered despite unequal button labels.
 assert abs(window.dots.mapTo(window, window.dots.rect().center()).x() - window.width()/2) <= 2
 window.page = 'wallpaper'; window.render(); window.advance(); app.processEvents()

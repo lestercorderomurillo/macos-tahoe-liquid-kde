@@ -1815,5 +1815,7 @@
   "Ethernet": "إيثرنت",
   "Devices": "الأجهزة",
   "Unavailable": "غير متاح",
-  "No paired devices": "لا توجد أجهزة مقترنة"
+  "No paired devices": "لا توجد أجهزة مقترنة",
+  "Always show Spotlight search": "إظهار بحث Spotlight دائمًا",
+  "Could not save the Spotlight search preference.": "تعذّر حفظ تفضيل بحث Spotlight."
 }

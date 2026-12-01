@@ -1815,5 +1815,7 @@
   "Ethernet": "이더넷",
   "Devices": "기기",
   "Unavailable": "사용할 수 없음",
-  "No paired devices": "페어링된 기기 없음"
+  "No paired devices": "페어링된 기기 없음",
+  "Always show Spotlight search": "Spotlight 검색 항상 표시",
+  "Could not save the Spotlight search preference.": "Spotlight 검색 설정을 저장할 수 없습니다."
 }

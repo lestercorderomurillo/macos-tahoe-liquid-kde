@@ -1815,5 +1815,7 @@
   "Ethernet": "Ethernet",
   "Devices": "デバイス",
   "Unavailable": "利用できません",
-  "No paired devices": "ペアリング済みのデバイスはありません"
+  "No paired devices": "ペアリング済みのデバイスはありません",
+  "Always show Spotlight search": "Spotlight 検索を常に表示",
+  "Could not save the Spotlight search preference.": "Spotlight 検索の設定を保存できませんでした。"
 }

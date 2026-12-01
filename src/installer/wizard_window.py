@@ -51,7 +51,7 @@ STEPS = (
     ("icons", "Which icons and color would you like?"),
     ("wallpaper", "Which wallpaper would you like?"),
     ("desktop_widgets", "Desktop widgets"),
-    ("launcher", "Which launcher would you like?"),
+    ("launcher", "Always show Spotlight search"),
     ("layout", "What would you like to add to your desktop?"),
     ("effects", "Which effects would you like to enable?"),
     ("window_controls", "Which window controls would you like?"),
@@ -2368,14 +2368,6 @@ class InstallerWindow(OpaqueSurface):
         self.update_settings_review()
         if key in ("files", "acrylic_glass") and "glass_style" in self.panel_frames:
             self.panel_frames["glass_style"].setVisible(self.show_glass_style())
-        if key == "launcher" and key in self.choice_widgets:
-            if self.settings_mode:
-                self.keep_launcher.setChecked(value == "keep")
-                for _, button in self.choice_widgets[key]:
-                    button.setEnabled(value != "keep")
-            else:
-                self.launcher_art.setPixmap(picture(f"launcher-{value}-art.png", SETTING_ART_SIZE, SETTING_ART_SIZE))
-            self.refresh_launcher_warning()
 
     def cards(self, key, items, *, columns=2, independent=False, compact=False, default_first=True,
               layout=None, fixed_width=None, preview_height_limit=None):
@@ -2814,7 +2806,7 @@ class InstallerWindow(OpaqueSurface):
                 if not self.settings_mode:
                     raise
                 self.unavailable_section(self.body, error)
-            if self.settings_mode and self.settings_baseline is None and panel not in ("appearance", "acrylic_glass_editor"):
+            if self.settings_mode and self.settings_baseline is None and panel not in ("appearance", "acrylic_glass_editor", "launcher"):
                 frame.setEnabled(False)
             self.body = original
             original.addWidget(section)
@@ -3764,32 +3756,39 @@ class InstallerWindow(OpaqueSurface):
         return switch
 
     def page_launcher(self):
-        choice = self.choices["launcher"]
-        if self.settings_mode:
-            self.keep_launcher = self.keep_switch("launcher", "Use my launcher", lambda: "tahoe")
-            self.body.addWidget(self.keep_launcher)
-            mode = "dark" if self.surface_color.lightnessF() <= .5 else "light"
-            layouts = [("tahoe", "Launchpad", "", picture(f"launcher-tahoe-{mode}.jpg", 210, 117))]
-            group = self.cards("launcher", layouts, default_first=False)
-            for button in group.buttons():
-                button.setMaximumWidth(154)
-                button.setEnabled(choice != "keep")
-        else:
-            self.launcher_art = self.image(f"launcher-{choice}-art.png", SETTING_ART_SIZE, SETTING_ART_SIZE)
-            self.launcher_art.setObjectName("launcherArtwork")
-            self.body.addWidget(self.launcher_art, alignment=Qt.AlignmentFlag.AlignHCenter)
-            self.body.addSpacing(8)
-            self.radio("launcher", [("tahoe", "Launchpad"), ("keep", "Use my launcher")])
-        self.launcher_warning = self.label("")
-        self.launcher_warning.setObjectName("detail")
-        self.launcher_warning.setFont(relative_font(self, .85))
-        self.body.addWidget(self.launcher_warning)
-        self.refresh_launcher_warning()
+        from installer_choices import always_show_spotlight, save_spotlight
+        key = "always_show_spotlight"
+        toggle = SettingsSwitch(self.t("Always show Spotlight search"))
+        toggle.setObjectName("choice-always_show_spotlight")
+        value = always_show_spotlight() if self.settings_mode else self.choices[key]
+        toggle.setChecked(value)
+        self.body.addWidget(toggle)
 
-    def refresh_launcher_warning(self):
-        warning = self.launcher_notice() if self.choices["launcher"] == "keep" else ""
-        self.launcher_warning.setText(self.t(warning))
-        self.launcher_warning.setVisible(bool(warning))
+        def choose(enabled):
+            if self.settings_mode:
+                if not save_spotlight(enabled):
+                    toggle.setChecked(always_show_spotlight())
+                    QMessageBox.warning(self, self.t("Save failed"), self.t("Could not save the Spotlight search preference."))
+                    return
+                if self.settings_baseline is not None:
+                    self.settings_baseline[key] = enabled
+            self.update_choice(key, enabled)
+
+        toggle.clicked.connect(choose)
+        if self.settings_mode:
+            return
+        previews = QHBoxLayout()
+        for state, title in (("off", "Disabled"), ("on", "Enabled")):
+            column = QVBoxLayout()
+            photo = self.image(f"launcher-spotlight-{state}.jpg", 280, 176)
+            photo.setObjectName("spotlightPreview-" + state)
+            photo.setAccessibleName(toggle.text() + " · " + self.t(title))
+            column.addWidget(photo, alignment=Qt.AlignmentFlag.AlignHCenter)
+            caption = self.label(title)
+            caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            column.addWidget(caption)
+            previews.addLayout(column, 1)
+        self.body.addLayout(previews)
 
     def page_layout(self):
         if not self.settings_mode:
@@ -4145,7 +4144,7 @@ class InstallerWindow(OpaqueSurface):
             ("color", "Color", value("color"), "icons"),
             ("wallpaper", "Background", value("wallpaper"), "wallpaper"),
             ("desktop_widgets", "Desktop widgets", enabled("desktop_widgets"), "desktop_widgets"),
-            ("launcher", "Launcher", self.t("Use my launcher") if c["launcher"] == "keep" else self.t("Launchpad"), "launcher"),
+            ("launcher", "Spotlight", enabled("always_show_spotlight"), "launcher"),
             ("panel", "Desktop", desktop or self.t("Keep"), "layout"),
             ("dock_apps", "Dock apps", self.dock_app_summary() + (" · " + self.t("macOS-style Dock icons" if c["dock_appearance"] == "macos" else "Application icons") if not keep_layout and c["dock"] and c["dock_appearance"] not in ("auto", "keep") else ""), "layout"),
             ("acrylic_glass", "Effects", effects or self.t("Disabled"), "effects"),
@@ -4411,9 +4410,9 @@ class InstallerWindow(OpaqueSurface):
             text = self.bridge.logTail()
         else:
             title = self.t("Removing {edition}" if self.action == "uninstall" else "Installing {edition}").format(edition=self.edition)
-            context = self.t("{appearance} appearance · {launcher} launcher").format(
-                appearance=self.t(self.choices["appearance"].capitalize()),
-                launcher=self.t("Launchpad" if self.choices["launcher"] == "tahoe" else "Keep"))
+            spotlight = self.t("Enabled" if self.choices["always_show_spotlight"] else "Disabled")
+            context = " · ".join((self.t(self.choices["appearance"].capitalize()),
+                                  self.t("Always show Spotlight search"), spotlight))
             text = title + '\n' + context + '\n\n' + self.bridge.summary.text(self.t)
             if self.bridge.statusMessage:
                 text += '\n\n' + self.bridge.statusMessage

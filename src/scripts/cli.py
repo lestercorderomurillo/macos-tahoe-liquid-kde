@@ -1342,6 +1342,10 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         step('Skipping Activation')
         note(tr('--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.'))
 
+    if not errors and selected():
+        from installer_choices import save_spotlight
+        if not save_spotlight(selected()["always_show_spotlight"]):
+            fail(tr("Could not save the Spotlight search preference."))
     return 1 if errors else 0
 
 

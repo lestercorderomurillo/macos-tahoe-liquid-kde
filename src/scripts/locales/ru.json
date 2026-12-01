@@ -1815,5 +1815,7 @@
   "Ethernet": "Ethernet",
   "Devices": "Устройства",
   "Unavailable": "Недоступно",
-  "No paired devices": "Нет сопряжённых устройств"
+  "No paired devices": "Нет сопряжённых устройств",
+  "Always show Spotlight search": "Всегда показывать поиск Spotlight",
+  "Could not save the Spotlight search preference.": "Не удалось сохранить настройку поиска Spotlight."
 }

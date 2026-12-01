@@ -49,7 +49,7 @@ PlasmoidItem {
     function toggleDockApps(anchor) {
         const app = Plasmoid.configuration.launcherApplication;
         if (app && NativeLauncher.LauncherApplications.open(app)) return;
-        toggleAppsWindow(anchor, false);
+        toggleAppsWindow(anchor, NativeLauncher.LauncherApplications.alwaysShowSpotlight());
     }
     function toggleFloatingSearch() {
         toggleAppsWindow(null, true);

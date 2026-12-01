@@ -1815,5 +1815,7 @@
   "Ethernet": "以太网",
   "Devices": "设备",
   "Unavailable": "不可用",
-  "No paired devices": "没有已配对的设备"
+  "No paired devices": "没有已配对的设备",
+  "Always show Spotlight search": "始终显示 Spotlight 搜索",
+  "Could not save the Spotlight search preference.": "无法保存 Spotlight 搜索偏好设置。"
 }

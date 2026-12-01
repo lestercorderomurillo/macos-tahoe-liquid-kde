@@ -1815,5 +1815,7 @@
   "Ethernet": "Ethernet",
   "Devices": "Apparaten",
   "Unavailable": "Niet beschikbaar",
-  "No paired devices": "Geen gekoppelde apparaten"
+  "No paired devices": "Geen gekoppelde apparaten",
+  "Always show Spotlight search": "Spotlight-zoekfunctie altijd tonen",
+  "Could not save the Spotlight search preference.": "De voorkeur voor Spotlight-zoeken kon niet worden opgeslagen."
 }
