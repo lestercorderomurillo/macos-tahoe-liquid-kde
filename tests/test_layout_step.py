@@ -573,8 +573,29 @@ def test_layout_rejects_incomplete_sibling_qml_before_plasma_edit(monkeypatch, t
 def test_saved_panels_wait_for_a_live_view_before_accepting_layout(monkeypatch, restored):
     from steps import apply
     restarts = []
+    monkeypatch.setattr(layout, "_wake_sleeping_outputs", lambda: False)
     monkeypatch.setattr(layout, "_layout_looks_installed", lambda: True)
     monkeypatch.setattr(layout, "qdbus_call", lambda *_: bool(restarts) and restored)
     monkeypatch.setattr(apply, "restart_plasma", lambda: restarts.append(True))
     assert layout._wait_for_layout_install(timeout_seconds=0) is restored
     assert len(restarts) == 1
+
+
+@pytest.mark.parametrize("states, wake", [
+    ("dpms mode for screen Virtual-1: off", True),
+    ("dpms mode for screen A: off\ndpms mode for screen B: on", False),
+    ("", False),
+    ("unknown", False),
+])
+def test_layout_wakes_only_confirmed_sleeping_outputs(monkeypatch, states, wake):
+    from subprocess import CompletedProcess
+    calls = []
+    def run(cmd, **kwargs):
+        calls.append(cmd[-1])
+        return CompletedProcess(cmd, 0, stdout=states)
+
+    monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-test")
+    monkeypatch.setattr(layout, "have", lambda _: True)
+    monkeypatch.setattr(layout, "run_user", run)
+    assert layout._wake_sleeping_outputs() is wake
+    assert calls == (["show", "on"] if wake else ["show"])

@@ -608,6 +608,22 @@ def _layout_looks_installed() -> bool:
     return all(needle in text for needle in needles)
 
 
+def _wake_sleeping_outputs() -> bool:
+    if not os.environ.get("WAYLAND_DISPLAY") or not have("kscreen-doctor"):
+        return False
+    command = ["kscreen-doctor", "--dpms"]
+    try:
+        reply = run_user([*command, "show"], capture_output=True, text=True, timeout=5,
+                         env={**os.environ, "LC_ALL": "C.UTF-8", "LANGUAGE": "C"})
+        states = reply.stdout.strip().splitlines()
+        if reply.returncode or not states or not all(
+                re.fullmatch(r"dpms mode for screen .+: off", line) for line in states):
+            return False
+        return run_user([*command, "on"], capture_output=True, timeout=5).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def _wait_for_layout_install(timeout_seconds: float = 15.0) -> bool:
     from installer_choices import selected
 
@@ -641,8 +657,9 @@ def _wait_for_layout_install(timeout_seconds: float = 15.0) -> bool:
             return False
         # Reopen the saved containments once. Replaying the creation script
         # here can duplicate panels and displace pinned applications.
-        from steps.apply import restart_plasma
-        restart_plasma()
+        if not _wake_sleeping_outputs():
+            from steps.apply import restart_plasma
+            restart_plasma()
     return False
 
 
