@@ -44,7 +44,6 @@ PlasmoidItem {
     ControlDialog {
         id: popup
         property bool closing: false
-        property bool glassReady: true
         property real tileScale: 1
         hideOnWindowDeactivate: !controls.goldenGate
         onActiveChanged: if (!active && visible && controls.goldenGate) dismiss()
@@ -52,10 +51,7 @@ PlasmoidItem {
             if (visible && !closing) { dismiss(); return; }
             closeZoom.stop();
             closing = false;
-            if (controls.goldenGate) {
-                if (!visible) tileScale = 1.08;
-                glassReady = false;
-            }
+            if (controls.goldenGate && !visible) tileScale = 1.08;
             visible = true;
             requestActivate();
             if (controls.goldenGate) openZoom.restart();
@@ -72,7 +68,6 @@ PlasmoidItem {
             target: popup; property: "tileScale"; to: 1
             duration: Math.round(Kirigami.Units.longDuration * 1.1)
             easing.type: Easing.OutCubic
-            onFinished: popup.glassReady = true
         }
         property NumberAnimation closeZoomAnimation: NumberAnimation {
             id: closeZoom
@@ -92,7 +87,6 @@ PlasmoidItem {
         mainItem: ControlView {
             id: controls
             tileScale: popup.tileScale
-            glassReady: popup.glassReady
             shadowMargin: 170
             preferences: Plasmoid.configuration
             openControlSettings: settingsEntry.available ? () => settingsEntry.trigger() : null

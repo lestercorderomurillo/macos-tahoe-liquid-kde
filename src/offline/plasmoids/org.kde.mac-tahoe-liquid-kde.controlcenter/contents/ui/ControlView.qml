@@ -65,7 +65,6 @@ Item {
     Power.BatteryControlModel { id: nativeBattery }
     readonly property var surfaces: section === "" ? [surface(wifi),surface(bluetooth),surface(sharing),surface(overview),surface(mirroring),surface(darkMode),surface(screenshot),surface(battery),surface(media),surface(focus),surface(notifications),surface(settings),surface(display),surface(audio),surface(edit)] : [surface(detail)]
     property real tileScale: 1
-    property bool glassReady: true
     readonly property bool goldenGate: wifi.goldenGate
     component PopupTile: ControlTile {
         scale: view.tileScale
@@ -80,7 +79,7 @@ Item {
             x: item.x + (inGrid ? grid.x : 0) + (item.width - width) / 2,
             y: item.y + (inGrid ? grid.y : 0) + (item.height - height) / 2,
             width, height, radius: Math.floor(item.cornerRadius * tileScale),
-            glass: glassReady, fill: item.fillColor, material: item.contrastMaterial ?? null,
+            fill: item.fillColor, material: item.contrastMaterial ?? null,
             revision: item.contrastMaterial?.revision ?? 0
         };
     }

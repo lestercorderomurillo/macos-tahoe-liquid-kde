@@ -6,7 +6,7 @@
 const OPEN_MS = 150;
 const CLOSE_MS = 120;
 const ZOOM = 1.015;
-// The client submits its glass regions when the centered tile zoom settles.
+// Match the 220 ms opening zoom in Control Center, including the system motion factor.
 const GLASS_REVEAL_ROLE = 0x4d54475a;
 const PANEL = "mttkde-control-center";
 const SEARCH = "mttkde-search";
@@ -63,7 +63,7 @@ function opened(w) {
     if (w.goldenGateMotion) {
         effect.grab(w, Effect.WindowAddedGrabRole, true);
         effect.grab(w, Effect.WindowClosedGrabRole, true);
-        w.setData(GLASS_REVEAL_ROLE, animationTime(180));
+        w.setData(GLASS_REVEAL_ROLE, animationTime(220));
         return;
     }
     w.setData(Effect.WindowAddedGrabRole, effect);

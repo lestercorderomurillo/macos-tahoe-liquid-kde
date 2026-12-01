@@ -1750,7 +1750,7 @@ void BlurEffect::blur(
     }
 
     if (w->caption() == QStringLiteral("mttkde-control-center")) {
-        // The client submits tile regions after its in-place zoom settles.
+        // The first scaled tile regions arrive with the opening frame.
         constexpr int glassRevealRole = 0x4d54475a;
         const int duration = w->data(glassRevealRole).toInt();
         if (duration == 0) {
@@ -1760,7 +1760,8 @@ void BlurEffect::blur(
         } else if (!w->isDeleted()) {
             if (!blurInfo.glassRevealTimer.isValid()) blurInfo.glassRevealTimer.start();
             const float t = std::min(1.0f, float(blurInfo.glassRevealTimer.elapsed()) / duration);
-            blurInfo.glassReveal = t * t * (3.0f - 2.0f * t);
+            const float remaining = 1.0f - t;
+            blurInfo.glassReveal = 1.0f - remaining * remaining * remaining;
             if (t < 1.0f) effects->addRepaint(w->frameGeometry().toAlignedRect());
         }
         if (blurInfo.glassReveal == 0.0f) return;
