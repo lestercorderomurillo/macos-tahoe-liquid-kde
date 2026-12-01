@@ -41,6 +41,7 @@ that prevents recurrence. Extend an existing entry when the mistake repeats.
 
 | Mistake | What went wrong | Check before closing |
 | --- | --- | --- |
+| Using beta footage for current Control Center motion | An early Golden Gate recording led to a stationary fade. The user identified a zoom from enlarged glass to resting size. | Check the macOS build and the exact popup in the reference. Track tile edges as well as brightness during entry and dismissal. Label any unmeasured scale and timing in the preview. |
 | Shipping a global theme ID as a window switcher | Both look-and-feel packages selected the Breeze global theme ID for Alt+Tab. Plasma persisted it in kdedefaults and KWin warned when loading it. | Reinstall over the previous generated default, press Alt+Tab and inspect the KWin journal. Repeat with a user-selected switcher and verify the override survives. |
 | Tuning contrast per menu after photo review | A connectivity-only threshold missed the shared cause. Flip treated disabled gray as light ink and only compared it with black. | Measure the foreground and backdrop on the rejected line, check both endpoints against the actual theme ink, and compare the new capture with the accepted scenes. |
 | Overstating the Adaptive Contrast sampling limit | The backdrop grid interval was described as a limit on all sampling. The per-glyph sampler uses a separate timer. | Identify each GPU readback path and report the measured cadence for the path changed. |
