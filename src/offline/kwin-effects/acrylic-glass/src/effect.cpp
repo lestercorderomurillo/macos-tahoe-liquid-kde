@@ -1787,6 +1787,10 @@ void BlurEffect::blur(
     const bool wobblySurface = wobblyIt != wobblyShapes.end();
     const QRectF frameRect = w->frameGeometry();
 
+    const bool history = w->caption() == QStringLiteral("mttkde-notification-center")
+        && isProjectNotification(w->window()->resourceClass(), w->caption());
+    const bool seamlessBackdrop = optics.backdropFeather > 0 && !blurInfo.clientShapes.isEmpty()
+        && (history || (blurInfo.clientShapes.size() >= 2 && w->caption() == QStringLiteral("mttkde-control-center")));
     Region blurShape = blurRegion(w).translated(w->pos().toPoint());
     if (!wobblySurface && !blurInfo.clientShapes.isEmpty()) {
         // Integer scanline clipping cuts off the shader's fractional coverage.
@@ -1830,8 +1834,7 @@ void BlurEffect::blur(
         backgroundRect = blurShape.boundingRect();
         // The seamless backdrop shadow reaches past the tiles: capture and draw
         // it over the window's transparent margin too, or it ends in a hard edge.
-        if (blurInfo.clientShapes.size() >= 2 && optics.backdropFeather > 0
-            && w->caption() == QStringLiteral("mttkde-control-center")) {
+        if (seamlessBackdrop) {
             const int reach = int(std::ceil(optics.backdropGap + optics.backdropFeather));
             const QRectF frame = w->frameGeometry();
             const QRectF moved{w->x() + (frame.x() - w->x()) * data.xScale() + data.xTranslation(),
@@ -2333,8 +2336,7 @@ void BlurEffect::blur(
     const QVector2D halfpixel(0.5 / read->colorAttachment()->width(), 0.5 / read->colorAttachment()->height());
 
     // Seamless backdrop: one pass over the captured quad beneath all surfaces.
-    if (!wobblySurface && blurInfo.clientShapes.size() >= 2 && optics.backdropFeather > 0
-        && w->caption() == QStringLiteral("mttkde-control-center")) {
+    if (!wobblySurface && seamlessBackdrop) {
         constexpr int maxShapes = 24;
         std::array<float, maxShapes * 4> boxes{};
         std::array<float, maxShapes> radii{};
@@ -2393,6 +2395,9 @@ void BlurEffect::blur(
     for (qsizetype surfaceIndex = 0; surfaceIndex < surfaceCount; ++surfaceIndex) {
         if (!wobblySurface && !blurInfo.clientShapes.isEmpty()) {
             const auto &shape = blurInfo.clientShapes[surfaceIndex];
+            // The flat header defines background coverage only. Its text floats
+            // directly over the feathered backdrop, without a lens or rim.
+            if (history && shape.radius == 0.0f) continue;
             surfaceRect = shape.surfaceRect().translated(w->pos());
             const float radius = shape.cornerRadius();
             cornerRadius = BorderRadius(radius, radius, radius, radius);

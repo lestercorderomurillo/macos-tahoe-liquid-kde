@@ -34,6 +34,7 @@
 #include <QScreen>
 #include <QStandardPaths>
 #include <QStyleOptionMenuItem>
+#include <QStyleFactory>
 #include <QTimer>
 #include <abstracttasksmodel.h>
 
@@ -326,7 +327,24 @@ void AppMenuApplet::showMenu(QQuickItem* ctx, QMenu* actionMenu, int idx)
         m_currentMenu->setActiveAction(nullptr);
         // Keep the application style and palette live on this popup, just as
         // on its cascading QMenus. Only the system menu has a custom row style.
-        m_currentMenu->setStyle(actionMenu == m_systemMenu ? actionMenu->style() : nullptr);
+        QStyle *popupStyle = actionMenu == m_systemMenu ? actionMenu->style() : nullptr;
+        if (actionMenu->objectName() == QStringLiteral("finderHelpMenu")) {
+            // Plasma can keep its startup style after the theme is installed.
+            // Load the project's native menu renderer for this popup as well.
+            if (!QApplication::style()->name().startsWith(QStringLiteral("MacTahoe"), Qt::CaseInsensitive)) {
+                auto *glass = actionMenu->findChild<QStyle *>(QStringLiteral("finderHelpGlass"), Qt::FindDirectChildrenOnly);
+                if (!glass) {
+                    glass = QStyleFactory::create(QStringLiteral("MacTahoe"));
+                    if (glass) {
+                        glass->setParent(actionMenu);
+                        glass->setObjectName(QStringLiteral("finderHelpGlass"));
+                    }
+                }
+                popupStyle = glass;
+            }
+            m_currentMenu->setAttribute(Qt::WA_TranslucentBackground);
+        }
+        m_currentMenu->setStyle(popupStyle);
         m_currentMenu->setFont(actionMenu->font());
         m_sourceMenu = actionMenu;
         auto menuAction = m_sourceMenu->menuAction();

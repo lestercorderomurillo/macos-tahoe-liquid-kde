@@ -81,7 +81,7 @@ inline QString classify(const QString &resource, const QString &caption, bool do
 {
     const QString name = resource.toLower();
     if (name == QStringLiteral("plasmashell") || name == QStringLiteral("org.kde.plasmashell")) {
-        if (isControlPanel(caption) || caption == QStringLiteral("mttkde-notifications")) return QStringLiteral("control-center");
+        if (isControlPanel(caption) || caption == QStringLiteral("mttkde-notifications") || caption == QStringLiteral("mttkde-notification-center")) return QStringLiteral("control-center");
         if (caption == QStringLiteral("mttkde-apps")) return QStringLiteral("apps");
         if (caption == QStringLiteral("mttkde-search")) return QStringLiteral("search");
         if (caption == aboutTitle || caption == QStringLiteral("About This Computer")) return QStringLiteral("about");

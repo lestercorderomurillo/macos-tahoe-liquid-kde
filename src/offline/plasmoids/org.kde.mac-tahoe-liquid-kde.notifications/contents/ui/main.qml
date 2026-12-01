@@ -31,10 +31,11 @@ PlasmoidItem {
     Native.NotificationBanner {
         id: popup
         // Notification history and banners share the popup material.
-        title: "mttkde-notifications"
+        title: "mttkde-notification-center"
         visible: false
         takeFocus: true
-        width: 364; height: history.implicitHeight + 20
+        readonly property int shadowMargin: 170
+        width: 364 + shadowMargin; height: history.implicitHeight + 20 + shadowMargin
         property bool hadFocus: false
         onActiveChanged: {
             if (active) hadFocus = true;
@@ -58,7 +59,7 @@ PlasmoidItem {
             Kirigami.Theme.disabledTextColor: root.notificationDisabledColor
             Controls.NotificationsView {
                 id: history
-                x: 10; y: 10; width: 344; height: implicitHeight
+                x: 10 + popup.shadowMargin; y: 10; width: 344; height: implicitHeight
                 standalone: true
                 backdropColor: popup.backdropColor
                 focus: true
@@ -76,7 +77,7 @@ PlasmoidItem {
     }
     Native.ControlGlass {
         window: popup
-        maskWindow: false
-        surfaces: history.surfaces.map(area => ({x:area.x+10,y:area.y+10,width:area.width,height:area.height,radius:area.radius,glass:area.glass !== false}))
+        maskWindow: true
+        surfaces: history.surfaces.map(area => ({x:area.x+history.x,y:area.y+history.y,width:area.width,height:area.height,radius:area.radius,glass:area.glass !== false}))
     }
 }

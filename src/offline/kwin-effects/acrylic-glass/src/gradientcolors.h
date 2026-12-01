@@ -34,6 +34,6 @@ inline bool gradientEnabledForSurface(bool enabled, bool dock, const QString &re
 
 inline bool isProjectNotification(const QString &resourceClass, const QString &caption)
 {
-    return caption == QStringLiteral("mttkde-notifications")
+    return (caption == QStringLiteral("mttkde-notifications") || caption == QStringLiteral("mttkde-notification-center"))
         && (resourceClass == QStringLiteral("plasmashell") || resourceClass == QStringLiteral("org.kde.plasmashell"));
 }

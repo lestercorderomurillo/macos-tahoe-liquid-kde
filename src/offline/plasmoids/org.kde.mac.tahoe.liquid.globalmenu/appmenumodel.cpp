@@ -417,9 +417,13 @@ void AppMenuModel::updateFinderMenu()
             connect(go->addAction(label), &QAction::triggered, this, [url] { openFinderLocation(url); });
         }
         auto *help = addPopupMenu(m_finderMenu.get(), i18n("&Help"));
+        help->setObjectName(QStringLiteral("finderHelpMenu"));
         auto *search = new QLineEdit;
         search->setPlaceholderText(i18n("Search…"));
         search->setClearButtonEnabled(true);
+        search->setFrame(false);
+        search->setContentsMargins(8, 4, 8, 4);
+        search->setStyleSheet(QStringLiteral("QLineEdit { background: transparent; }"));
         search->setMinimumWidth(200);
         auto *field = new QWidgetAction(help);
         field->setDefaultWidget(search);

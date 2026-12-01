@@ -26,11 +26,11 @@ def clear_notification_history(vm, snapshot):
     matches = [
         w
         for w in record["windows"]
-        if w["caption"] == "mttkde-notifications" and not w["hidden"]
+        if w["caption"] == "mttkde-notification-center" and not w["hidden"]
     ]
     require(len(matches) == 1, "Cannot clear notification history")
     g = matches[0]["geometry"]
-    vm.click(2 * (g["x"] + g["width"] - 30), 2 * (g["y"] + 30))
+    vm.click(2 * (g["x"] + g["width"] - 20), 2 * (g["y"] + 22))
     time.sleep(0.3)
     vm.click(1200, 890)
 
@@ -153,7 +153,7 @@ def photograph_materials(vm, edition, mode, guest, snapshot, save, taken):
         im,
         record,
         "notification-history",
-        lambda w: w["caption"] == "mttkde-notifications",
+        lambda w: w["caption"] == "mttkde-notification-center",
     )
     vm.click(1200, 890)
     guest("clipboard")
