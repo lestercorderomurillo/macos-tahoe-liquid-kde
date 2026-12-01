@@ -192,3 +192,20 @@ def test_explicit_style_overrides_edition_for_gtk_and_installed_switcher(repo, t
     monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", '{"window_controls":"other"}')
     for mode in ("light", "dark", "light"):
         assert module.decoration_theme(mode) == f"{family}LiquidKde-{mode.title()}"
+
+
+@pytest.mark.parametrize("edition,name", [("MacGoldenGate", "Golden Gate"), ("MacTahoe", "MacTahoe")])
+def test_installed_global_theme_names(tmp_path, monkeypatch, edition, name):
+    from steps import global_theme
+
+    monkeypatch.setattr(global_theme, "edition_name", lambda: edition)
+    monkeypatch.setattr(global_theme, "DEST_DIR", tmp_path)
+    monkeypatch.setattr(global_theme, "install_tree", lambda src, dest, label:
+                        shutil.copytree(src, dest, dirs_exist_ok=True))
+    global_theme.install()
+    for variant in ("light", "dark"):
+        package = f"org.kde.mac-tahoe-liquid-kde.{variant}"
+        plugin = json.loads((tmp_path / package / "metadata.json").read_text())["KPlugin"]
+        assert plugin["Id"] == package
+        assert plugin["Name"] == f"{name} Liquid ({variant.title()})"
+        assert all(name in value for key, value in plugin.items() if key.startswith("Name["))

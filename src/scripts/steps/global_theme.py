@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 
+from launcher_defaults import edition_name
 from utils import kw_read, kw_write
 
 from steps._helpers import (
@@ -34,6 +35,15 @@ def install() -> None:
             fail(tr('{dir_name}: metadata.json missing KPlugin.Id', dir_name=theme.name))
             continue
         if install_tree(theme, DEST_DIR / theme_id, theme.name):
+            if edition_name() == "MacGoldenGate":
+                plugin = meta["KPlugin"]
+                for key, value in plugin.items():
+                    if key.split("[", 1)[0] in ("Name", "Description"):
+                        plugin[key] = value.replace("MacTahoe", "Golden Gate").replace("Tahoe", "Golden Gate")
+                plugin["Website"] = plugin["Website"].replace("macos-tahoe-", "macos-golden-gate-")
+                meta["Keywords"] = meta["Keywords"].replace("Tahoe", "Golden Gate")
+                (DEST_DIR / theme_id / "metadata.json").write_text(
+                    json.dumps(meta, ensure_ascii=False, indent=4) + "\n")
             from window_controls import apply_global_theme
             apply_global_theme(DEST_DIR / theme_id)
             from installer_choices import use_user_launcher
