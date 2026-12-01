@@ -1,25 +1,13 @@
 {
-  "version": "0.88.13",
+  "version": "0.88.14",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Ship the Dock and Control Center fixes with the complete installer error catalogs.",
+  "scope": "Enable layout reset by default in Express and guided installation.",
   "checks": [
     {
-      "command": "Run 191 multilingual catalog and localization tests.",
-      "result": "passed"
-    },
-    {
-      "command": "Complete a keep-layout wizard backend upgrade on KDE neon Wayland and verify both Dock KWin components are loaded.",
-      "result": "passed"
-    },
-    {
-      "command": "Capture the open Control Center with backdrop blur on, off and on again. The mean RGB difference over the comparison region was 1.278 levels on/off and 0.000 on/on.",
-      "result": "passed"
-    },
-    {
-      "command": "Verify component fingerprints and release evidence.",
+      "command": "Run the offscreen wizard for both incoming and outgoing editions and verify explicit keep-layout handling (9 focused tests).",
       "result": "passed"
     }
   ],
-  "coverage_limits": "The VM used one output. The exact Debian Plasma 6.7.4 setup and a physical multi-monitor session were not exercised.",
-  "source_sha256": "4968a25c6b1ea7369f2da0e848dc5fbd3fceb7656bb653f5702554e010156be1"
+  "coverage_limits": "Verified the shared wizard and feature selection in isolation. A full desktop installation was outside this check.",
+  "source_sha256": "8bf753ef3607a6878e1d4daf95087dd84854091e058efca84a8c7855d2a9cf5d"
 }

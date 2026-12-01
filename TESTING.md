@@ -1,5 +1,7 @@
 # Installer testing
 
+**v0.88.14 LTS**. Express and guided installation start with Dock and panel reset selected, including same-edition reinstalls. The guided installer honors clearing the checkbox.
+
 **v0.88.13 LTS**. The installer now localizes the backdrop blur save error in all 14 supported languages. On KDE neon Wayland, the keep-layout reinstall succeeded, both Dock motion components loaded, and turning backdrop blur off and back on restored the original Control Center pixels. [Qualification and limits](release-evidence.json).
 
 **v0.88.12 LTS**. Keep-layout upgrades recover missing Dock motion packages. The installer and Theme Settings enable Control Center backdrop blur by default and can switch it off.
