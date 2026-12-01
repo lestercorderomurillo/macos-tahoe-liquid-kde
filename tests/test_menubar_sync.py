@@ -106,3 +106,19 @@ a.applets[1].configuration.iconSpacing = 8;
 console.log(JSON.stringify(b.applets[1].configuration.iconSpacing));
 ''')
     assert out == 3
+
+
+def test_settings_reach_a_widget_loaded_after_its_bar():
+    out = run(r'''
+const a = bar(), b = bar();
+const clock = b.applets.pop();
+register(a);
+const second = register(b);
+a.applets[2].configuration.showSeconds = 2;
+b.applets.push(clock);
+refresh(second);
+const initial = clock.configuration.showSeconds;
+clock.configuration.showSeconds = 1;
+console.log(JSON.stringify([initial, a.applets[2].configuration.showSeconds]));
+''')
+    assert out == [2, 1]

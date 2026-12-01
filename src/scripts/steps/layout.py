@@ -236,9 +236,9 @@ def _configure_dock_flush() -> None:
     kw_write("--file", "kwinrc", "--group", "Effect-" + DOCK_FLUSH_ID, "--key", "FitAboveDock", "false")
     dest = DATA_HOME / "kwin/effects" / DOCK_FLUSH_ID
     if install_tree(offline("kwin-effects", "dock-flush"), dest, "Dock motion"):
+        kw_write("--file", "kwinrc", "--group", "Plugins", "--key", DOCK_FLUSH_ID + "Enabled", "true")
         if scripted_transition_unavailable(DOCK_FLUSH_ID):
             return
-        kw_write("--file", "kwinrc", "--group", "Plugins", "--key", DOCK_FLUSH_ID + "Enabled", "true")
         # Never unload a running copy: loading picks up the new files.
         qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.loadEffect", DOCK_FLUSH_ID)
         qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", DOCK_FLUSH_ID)

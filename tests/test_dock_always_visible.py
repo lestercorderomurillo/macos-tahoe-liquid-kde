@@ -114,3 +114,22 @@ dock.windowHiddenChanged.emit();
 assert.equal(active.size, 0);
 """
     subprocess.run(["node", "-e", harness + script.read_text() + checks], check=True)
+
+
+def test_reinstall_enables_motion_for_the_next_supported_session(monkeypatch):
+    from steps import acrylic_glass
+
+    def unexpected_load(*args):
+        raise AssertionError("Tried to load an unsupported effect")
+
+    for module, effect, install in (
+        (layout, layout.DOCK_FLUSH_ID, layout._configure_dock_flush),
+        (acrylic_glass, acrylic_glass.TRANSITION_ID, acrylic_glass._install_transition),
+    ):
+        writes = []
+        monkeypatch.setattr(module, "install_tree", lambda *args: True)
+        monkeypatch.setattr(module, "scripted_transition_unavailable", lambda effect: True)
+        monkeypatch.setattr(module, "kw_write", lambda *args: writes.append(args) or True)
+        monkeypatch.setattr(module, "qdbus_call", unexpected_load)
+        install()
+        assert ("--file", "kwinrc", "--group", "Plugins", "--key", effect + "Enabled", "true") in writes

@@ -31,11 +31,11 @@ TRANSITION_DEST = DATA_HOME / "kwin/effects" / TRANSITION_ID
 def _install_transition() -> None:
     if not install_tree(TRANSITION_SRC, TRANSITION_DEST, "Control Center transition"):
         return
-    if scripted_transition_unavailable(TRANSITION_ID):
-        return
     if not kw_write("--file", "kwinrc", "--group", "Plugins",
                     "--key", f"{TRANSITION_ID}Enabled", "true"):
         warn(tr('Control Center transition could not be enabled in kwinrc'))
+        return
+    if scripted_transition_unavailable(TRANSITION_ID):
         return
     # Scripted effects are re-read on load, so a reload picks up an update.
     qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.unloadEffect", TRANSITION_ID)

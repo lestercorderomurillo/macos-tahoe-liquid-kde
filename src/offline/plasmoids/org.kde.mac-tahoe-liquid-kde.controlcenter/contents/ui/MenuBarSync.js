@@ -98,46 +98,47 @@ function propagate(source, applet, key, value) {
 function watch(bar, applet) {
     if (!applet || !applet.configuration || skippedPlugins.indexOf(applet.pluginName) >= 0) return;
     for (var i = 0; i < bar.watched.length; i++) if (bar.watched[i].applet === applet) return;
+    adoptWidget(bar, applet);
     var handler = function (key, value) { propagate(bar, applet, key, value); };
     applet.configuration.valueChanged.connect(handler);
     bar.watched.push({ applet: applet, handler: handler });
 }
 
-function unwatchAll(bar) {
-    for (var i = 0; i < bar.watched.length; i++) {
+function unwatch(bar, remaining) {
+    for (var i = bar.watched.length - 1; i >= 0; i--) {
         var entry = bar.watched[i];
+        if (remaining.indexOf(entry.applet) >= 0) continue;
         try { entry.applet.configuration.valueChanged.disconnect(entry.handler); } catch (e) {}
+        bar.watched.splice(i, 1);
     }
-    bar.watched = [];
 }
 
-// A new bar, for example on a screen that was just plugged in, takes the
-// settings of a bar that already exists.
-function adoptFrom(source, bar) {
-    var applets = bar.containment.applets;
-    for (var i = 0; i < applets.length; i++) {
-        var applet = applets[i];
-        if (!applet.configuration || skippedPlugins.indexOf(applet.pluginName) >= 0) continue;
-        var original = matching(source, applet.pluginName, occurrenceOf(bar, applet));
+// Plasma can finish constructing a panel after its Control Center registers.
+function adoptWidget(bar, applet) {
+    var occurrence = occurrenceOf(bar, applet);
+    for (var i = 0; i < bars.length; i++) {
+        if (bars[i] === bar) continue;
+        var original = matching(bars[i], applet.pluginName, occurrence);
         if (!original || !original.configuration) continue;
         var changed = false;
         var keys = configKeys(original.configuration);
         for (var k = 0; k < keys.length; k++)
             if (copyValue(applet, keys[k], original.configuration[keys[k]])) changed = true;
         if (changed) applet.configuration.writeConfig();
+        return;
     }
 }
 
 function refresh(bar) {
-    prioritizeTray(bar);
     var applets = bar.containment.applets;
+    unwatch(bar, applets);
     for (var i = 0; i < applets.length; i++) watch(bar, applets[i]);
+    prioritizeTray(bar);
 }
 
 function register(containment) {
     for (var i = 0; i < bars.length; i++) if (bars[i].containment === containment) return bars[i];
     var bar = { containment: containment, watched: [] };
-    if (bars.length > 0) adoptFrom(bars[0], bar);
     bars.push(bar);
     refresh(bar);
     return bar;
@@ -146,6 +147,6 @@ function register(containment) {
 function unregister(bar) {
     var index = bars.indexOf(bar);
     if (index < 0) return;
-    unwatchAll(bar);
+    unwatch(bar, []);
     bars.splice(index, 1);
 }

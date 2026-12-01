@@ -1,21 +1,21 @@
 {
-  "version": "0.88.10",
+  "version": "0.88.11",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Restore the always-visible Dock work area and the bundled Apple menu icon.",
+  "scope": "Synchronize late-loaded menu bar widgets and persist animation settings for supported sessions.",
   "checks": [
     {
-      "command": "Run 206 focused Dock, installer layout, system-menu settings and qualification harness tests.",
+      "command": "Run 136 focused tests for Dock behavior, layout, menu synchronization, widget settings, glass surfaces and native menu styles.",
       "result": "passed"
     },
     {
-      "command": "Install Tahoe in a disposable KDE neon Wayland guest. Inspect the Apple logo in the rendered menu bar. With a 1080-pixel logical screen and a 68-pixel Dock, verify maximized Dolphin ends at 1012.",
+      "command": "Exercise late widget registration and bidirectional configuration updates using Qt 6.11.2 qmltestrunner.",
       "result": "passed"
     },
     {
-      "command": "Seed the old always-visible Dock mode in the guest and verify that the retained panel changes from visibility 3 to 0 with the old window-fitting workaround disabled.",
+      "command": "Verify the installation component fingerprints.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Desktop verification used Plasma 6.8.1. The reported Debian Plasma 6.7.4 environment was not exercised.",
-  "source_sha256": "dc818e2ba470830c1443bf3333d5aaad807669b1c3b90c2399773ec0efb7d2cb"
+  "coverage_limits": "The new synchronization behavior was exercised in Qt and the installer behavior in focused tests. The reported Debian Plasma 6.7.4 desktop was not visually verified.",
+  "source_sha256": "c27e7b9fa4f2bbab83863ca7125518655ae3c45a52d4a339290a478dac2dcfaf"
 }

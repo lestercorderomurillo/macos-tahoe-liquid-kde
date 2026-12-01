@@ -38,7 +38,7 @@ PlasmoidItem {
     Connections {
         target: root.menuBar ? Plasmoid.containment : null
         function onAppletAdded() { MenuBarSync.refresh(root.menuBar); }
-        function onAppletRemoved() { MenuBarSync.unwatchAll(root.menuBar); MenuBarSync.refresh(root.menuBar); }
+        function onAppletRemoved() { MenuBarSync.refresh(root.menuBar); }
     }
     ControlDialog {
         id: popup
