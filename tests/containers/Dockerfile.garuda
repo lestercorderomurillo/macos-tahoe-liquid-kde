@@ -1,9 +1,11 @@
 # First-party Garuda Distrobox with the signed Garuda and Chaotic-AUR repositories.
 FROM registry.gitlab.com/garuda-linux/tools/garuda-distrobox/garuda-distrobox@sha256:f4e148ffe77e7bbeb34cc48940648d585eae361c0cea1cf7f7b0df50e4057344 AS sdk
 
+# Reinstall filesystem once garuda-hooks is present so the distribution
+# applies its packaged os-release hook, including on a cached base image.
 RUN pacman -Sy --noconfirm --needed archlinux-keyring && \
     pacman -Syu --noconfirm --needed \
-    python python-pytest git zstd python-pillow python-pyqt6 python-gobject gtk3 gtk4 kvantum xorg-xauth plasma5support librsvg \
+    garuda-hooks python python-pytest git zstd python-pillow python-pyqt6 python-gobject gtk3 gtk4 kvantum xorg-xauth plasma5support librsvg \
     cmake make ccache gcc extra-cmake-modules \
     xorg-server-xvfb dbus ttf-dejavu \
     qt6-base qt6-tools qt6-declarative qt6-svg qt6-wayland \
@@ -15,6 +17,8 @@ RUN pacman -Sy --noconfirm --needed archlinux-keyring && \
     plasma-workspace plasma-nm plasma-pa powerdevil bluez-qt \
     kwin kdecoration vulkan-headers \
     libepoxy libx11 libxcb libxtst \
+    && pacman -S --noconfirm filesystem \
+    && . /etc/os-release && test "$ID" = garuda \
     && pacman -Scc --noconfirm
 
 WORKDIR /repo
