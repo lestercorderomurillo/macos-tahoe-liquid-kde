@@ -4,7 +4,7 @@
     "Id": "org.kde.mac-tahoe-liquid-kde.acrylicglass",
     "Name": "Acrylic Glass",
     "Description": "Open Acrylic Glass settings",
-    "Icon": "draw-brush-symbolic",
+    "Icon": "configure",
     "Category": "Utilities",
     "License": "GPL-3.0-or-later",
     "Authors": [
