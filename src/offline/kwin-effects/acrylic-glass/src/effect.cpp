@@ -1761,7 +1761,10 @@ void BlurEffect::blur(
             if (!blurInfo.glassRevealTimer.isValid()) blurInfo.glassRevealTimer.start();
             const float t = std::min(1.0f, float(blurInfo.glassRevealTimer.elapsed()) / duration);
             const float remaining = 1.0f - t;
-            blurInfo.glassReveal = 1.0f - remaining * remaining * remaining;
+            // Give the first enlarged frame visible glass, then resolve the
+            // remaining strength along the same out-cubic curve as the zoom.
+            constexpr float initialReveal = 0.35f;
+            blurInfo.glassReveal = 1.0f - (1.0f - initialReveal) * remaining * remaining * remaining;
             if (t < 1.0f) effects->addRepaint(w->frameGeometry().toAlignedRect());
         }
         if (blurInfo.glassReveal == 0.0f) return;

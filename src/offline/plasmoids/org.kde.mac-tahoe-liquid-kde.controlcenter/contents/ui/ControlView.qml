@@ -73,12 +73,15 @@ Item {
     function surface(item) {
         if (!item.visible) return {};
         const inGrid = item.parent === grid;
-        const width = item.width * tileScale;
-        const height = item.height * tileScale;
+        // Wayland blur regions use whole pixels. Keep opposite edges symmetric
+        // so KWin can recover each rounded mask on every frame of the zoom.
+        const dx = Math.round(item.width * (tileScale - 1) / 2);
+        const dy = Math.round(item.height * (tileScale - 1) / 2);
         return {
-            x: item.x + (inGrid ? grid.x : 0) + (item.width - width) / 2,
-            y: item.y + (inGrid ? grid.y : 0) + (item.height - height) / 2,
-            width, height, radius: Math.floor(item.cornerRadius * tileScale),
+            x: item.x + (inGrid ? grid.x : 0) - dx,
+            y: item.y + (inGrid ? grid.y : 0) - dy,
+            width: item.width + 2 * dx, height: item.height + 2 * dy,
+            radius: Math.floor(item.cornerRadius * tileScale),
             fill: item.fillColor, material: item.contrastMaterial ?? null,
             revision: item.contrastMaterial?.revision ?? 0
         };
