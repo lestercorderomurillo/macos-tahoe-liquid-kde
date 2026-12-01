@@ -2381,14 +2381,13 @@ void BlurEffect::blur(
         ShaderManager::instance()->pushShader(shader);
         shader->setUniform(m_roundedOnscreenPass.mvpMatrixLocation, projectionMatrix);
         shader->setUniform(m_roundedOnscreenPass.opacityLocation, modulation);
+        shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation, QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
         const bool blurBackdrop = BlurConfig::backdropBlurMix();
         glUniform1i(shader->uniformLocation("backdropBlurMix"), blurBackdrop);
         if (blurBackdrop) {
             shader->setUniform(m_roundedOnscreenPass.colorMatrixLocation, colorMatrix);
             shader->setUniform(m_roundedOnscreenPass.halfpixelLocation, halfpixel);
             shader->setUniform(m_roundedOnscreenPass.offsetLocation, float(blurOffset * viewport.scale()));
-            shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation,
-                QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
             read->colorAttachment()->bind();
         }
         glUniform1i(shader->uniformLocation("backdropMode"), 1);

@@ -138,6 +138,15 @@ int main(int argc, char **argv)
         const auto clearGap = render().pixel(96,64);
         require(std::abs(qAlpha(clearGap) - 64) <= 1 && qRed(clearGap) == 0,
                 QStringLiteral("Disabling backdrop blur must retain only the gap shadow"));
+        // The requested shadow extends beyond this popup's available margin.
+        shader.setUniformValue("backdropFeather", 170.0f);
+        for (bool blur : {false, true}) {
+            shader.setUniformValue("backdropBlurMix", blur);
+            image = render();
+            const auto alpha = [&](int y) { return qAlpha(image.pixel(64, y)); };
+            require(alpha(89) > alpha(106) && alpha(106) > alpha(122) && alpha(127) <= 1,
+                    QStringLiteral("Backdrop must fall off smoothly to zero at a clipped bottom edge"));
+        }
         shader.setUniformValue("backdropMode", false);
         shader.setUniformValue("darkGradientOverlay", true);
         shader.setUniformValue("gradientTop", QVector4D(0,0,0,0.38f));

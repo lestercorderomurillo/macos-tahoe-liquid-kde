@@ -54,9 +54,16 @@ void main(void)
             vec2 q = abs(vertex - backdropShapes[i].xy) - backdropShapes[i].zw + r;
             // Interior depth is irrelevant below the nonnegative shadow gap.
             dUnion = min(dUnion, length(max(q, 0.0)) - r);
-            if (dUnion <= backdropGap) break;
+            if (dUnion <= 0.0) break;
         }
-        float cover = pow(1.0 - smoothstep(backdropGap, backdropGap + max(backdropFeather, 1.0), dUnion), backdropCurve);
+        // Fit the outer feather into the transparent margin when the window
+        // clips the requested reach. Keep the falloff anchored to the tiles.
+        float reach = backdropGap + max(backdropFeather, 1.0);
+        float room = max(0.0, min(vertex.x, min(backgroundSize.x - vertex.x,
+                                               backgroundSize.y - vertex.y)) - 0.5);
+        float outside = max(dUnion, 0.0);
+        float distance = max(outside, reach * outside / max(outside + room, 0.001));
+        float cover = pow(1.0 - smoothstep(backdropGap, reach, distance), backdropCurve);
         if (backdropTopFade > 0.0) {
             cover *= smoothstep(0.0, backdropTopFade, vertex.y);
         }
