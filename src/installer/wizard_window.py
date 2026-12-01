@@ -1207,19 +1207,6 @@ class WallpaperStrip(QScrollArea):
         self.viewport().setAutoFillBackground(False)
         self.horizontalScrollBar().setSingleStep(36)
 
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        if self.horizontalScrollBarPolicy() != Qt.ScrollBarPolicy.ScrollBarAlwaysOff or not self.widget():
-            return
-        grid = self.widget().layout().itemAt(0).layout()
-        gap = grid.horizontalSpacing()
-        width = max(166, (self.viewport().width() - gap * (self.columns - 1)) // self.columns)
-        for index in range(grid.count()):
-            card = grid.itemAt(index).widget()
-            if card.width() != width:
-                card.setFixedWidth(width)
-        self.setFixedHeight(6 + round((width - 6) * 96 / 170))
-
     def wheelEvent(self, event):
         pixels = event.pixelDelta()
         angle = event.angleDelta()
@@ -3649,7 +3636,14 @@ class InstallerWindow(OpaqueSurface):
                 ("macOS", ("big-sur", "macos", "ventura", "sonoma", "sequoia")),
             )
             for category, keys in categories:
-                self.wallpaper_strip(category, keys)
+                title = self.label(category)
+                title.setFont(relative_font(self, .88, QFont.Weight.DemiBold))
+                self.body.addWidget(title)
+                items = self.wallpaper_items(keys, 340, 192)
+                group = self.cards("wallpaper", items, columns=len(keys), compact=True,
+                                   layout=self.body, default_first=False)
+                for card in group.buttons():
+                    card.setToolTip(card.accessibleName())
         else:
             self.wallpaper_strip()
         row = QHBoxLayout()
@@ -3665,53 +3659,25 @@ class InstallerWindow(OpaqueSurface):
         self.body.addLayout(row)
         self.refresh_wallpaper_controls()
 
-    def wallpaper_strip(self, category=None, keys=None):
-        keys = WALLPAPER_TITLES if keys is None else keys
-        columns = len(keys) if category else (len(keys) + 1) // 2
+    def wallpaper_items(self, keys, width, height):
+        return [(key, WALLPAPER_TITLES[key], "",
+                 picture(f"{key}.jpg", width, height, f"{key}-dark.jpg", cover=True))
+                for key in keys]
+
+    def wallpaper_strip(self):
+        columns = (len(WALLPAPER_TITLES) + 1) // 2
         strip = WallpaperStrip(columns)
         strip.setAccessibleName(self.t("Wallpaper"))
-        if category:
-            strip.setAccessibleName(self.t(category))
-            strip.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-            header = QHBoxLayout()
-            title = self.label(category)
-            title.setFont(relative_font(self, .88, QFont.Weight.DemiBold))
-            header.addWidget(title)
-            header.addStretch()
-            bar = strip.horizontalScrollBar()
-            for direction, action in ((-1, "Back"), (1, "Next")):
-                button = HistoryButton(direction)
-                button.setAccessibleName(f"{title.text()} · {self.t(action)}")
-                button.setToolTip(button.accessibleName())
-                button.clicked.connect(lambda _, step=direction: bar.setValue(
-                    bar.value() + step * max(166, strip.viewport().width() // 180 * 180)))
-                def update_navigation(*_, button=button, direction=direction):
-                    button.setVisible(bar.maximum() > bar.minimum())
-                    button.setEnabled(bar.value() > bar.minimum() if direction < 0 else bar.value() < bar.maximum())
-                bar.rangeChanged.connect(update_navigation)
-                bar.valueChanged.connect(update_navigation)
-                update_navigation()
-                header.addWidget(button)
-            self.body.addLayout(header)
         content = QWidget()
         content.setObjectName("wallpaperStripContent")
         layout = QVBoxLayout(content)
         layout.setContentsMargins(0, 0, 0, 0)
-        if category:
-            layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-        items = []
-        for key in keys:
-            label = WALLPAPER_TITLES[key]
-            size = (340, 192) if category else (170, 96)
-            preview = picture(f"{key}.jpg", *size, f"{key}-dark.jpg", cover=True)
-            items.append((key, label, "", preview))
+        items = self.wallpaper_items(WALLPAPER_TITLES, 170, 96)
         group = self.cards("wallpaper", items, columns=columns, compact=True, layout=layout, fixed_width=166)
         strip.setWidget(content)
         content.setAutoFillBackground(False)
-        strip.setFixedHeight(layout.sizeHint().height() + (0 if category else strip.horizontalScrollBar().sizeHint().height()))
+        strip.setFixedHeight(layout.sizeHint().height() + strip.horizontalScrollBar().sizeHint().height())
         for card in group.buttons():
-            if category:
-                card.setToolTip(card.accessibleName())
             card.installEventFilter(strip)
         selected = group.checkedButton()
         if selected:
