@@ -18,18 +18,20 @@ from steps._helpers import (
     running_kwin_plugin_matches as _running_plugin_matches,
 )
 from utils import have, qdbus_cmd, run_user
-from theme_switch import default_wallpaper
+from theme_switch import CONTROL_CENTER_TRANSITION, default_wallpaper, scripted_transition_unavailable
 from installer_choices import GLASS_PRESETS, selected
 
 SRC = offline("kwin-effects/acrylic-glass")
 # Scripted KWin effect for the Control Center zoom/fade; Liquid Glass follows it.
-TRANSITION_ID = "mttkde_controlcenter_transition"
+TRANSITION_ID = CONTROL_CENTER_TRANSITION
 TRANSITION_SRC = offline("kwin-effects/controlcenter-transition")
 TRANSITION_DEST = DATA_HOME / "kwin/effects" / TRANSITION_ID
 
 
 def _install_transition() -> None:
     if not install_tree(TRANSITION_SRC, TRANSITION_DEST, "Control Center transition"):
+        return
+    if scripted_transition_unavailable(TRANSITION_ID):
         return
     if not kw_write("--file", "kwinrc", "--group", "Plugins",
                     "--key", f"{TRANSITION_ID}Enabled", "true"):

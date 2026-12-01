@@ -2506,3 +2506,26 @@ def test_slideshow_and_panel_stale_images_survive_offline_update(monkeypatch, tm
     assert ts._load_wallpaper_state()["user_screens"] == [0]
     assert len(writes) == 1
     assert writes[0][writes[0].index("Containments") + 2] == "2"
+
+
+@pytest.mark.parametrize("available, built_in_support, expect_warning", [
+    (True, "false", False),
+    (True, "true", True),
+    (False, "false", True),
+    (True, None, True),
+])
+def test_transition_respects_compositor_animation_support(monkeypatch, capsys, available, built_in_support, expect_warning):
+    import theme_switch as ts
+    transition = ts.CONTROL_CENTER_TRANSITION
+    def query(method, *args):
+        if method == "listOfEffects":
+            return "fade\n" + (transition if available else "")
+        return built_in_support if args == ("fade",) else "false"
+
+    monkeypatch.setattr(ts, "_kwin_effects_query", query)
+    monkeypatch.setattr(ts, "_kwin_loaded_effects", lambda: set())
+    monkeypatch.setattr(ts, "_qdbus", lambda *_: False)
+    monkeypatch.setattr(ts.time, "sleep", lambda _: None)
+    missing = ts._restore_or_warn_foreign_effects([transition])
+    assert bool(missing) == expect_warning
+    assert (transition in capsys.readouterr().err) == expect_warning

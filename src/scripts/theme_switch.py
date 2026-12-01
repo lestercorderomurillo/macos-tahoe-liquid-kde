@@ -1717,28 +1717,39 @@ def _snapshot_foreign_effects() -> list[str]:
     ]
 
 
-def _kwin_loaded_effects() -> set[str] | None:
-    """KWin's currently-LOADED effect ids (not activeEffects -- an enabled but
-    idle effect is loaded yet not active). None when the query can't run (no
-    session bus / no qdbus / timeout), so callers degrade to silence rather
-    than a false 'effect broke' warning on headless or first-login installs."""
+CONTROL_CENTER_TRANSITION = "mttkde_controlcenter_transition"
+DOCK_FLUSH_ID = "mttkde_dock_flush"
+
+
+def _kwin_effects_query(method: str, *args: str) -> str | None:
     if not _has_session_dbus():
         return None
     for q in ("qdbus6", "qdbus-qt6", "qdbus"):
-        if not _have(q):
-            continue
-        try:
-            res = _run_user(
-                [q, "org.kde.KWin", "/Effects",
-                 "org.kde.kwin.Effects.loadedEffects"],
-                timeout=10, capture=True)
-        except subprocess.TimeoutExpired:
-            return None
-        if res.returncode != 0:
-            return None
-        return {e.strip() for e in res.stdout.replace("\n", ",").split(",")
-                if e.strip()}
+        if _have(q):
+            try:
+                reply = _run_user([q, "org.kde.KWin", "/Effects",
+                                   f"org.kde.kwin.Effects.{method}", *args],
+                                  timeout=10, capture=True)
+            except (OSError, subprocess.TimeoutExpired):
+                return None
+            return reply.stdout.strip() if reply.returncode == 0 else None
     return None
+
+
+def _kwin_loaded_effects() -> set[str] | None:
+    reply = _kwin_effects_query("loadedEffects")
+    if reply is None:
+        return None
+    return {effect.strip() for effect in reply.replace("\n", ",").split(",") if effect.strip()}
+
+
+def scripted_transition_unavailable(effect: str) -> bool:
+    # Software rendering or reduced motion can disable all scripted animation.
+    # Verify discovery of both packages so a missing installation is reported.
+    offered = (_kwin_effects_query("listOfEffects") or "").replace(",", " ").split()
+    return (effect in offered and "fade" in offered
+            and _kwin_effects_query("isEffectSupported", effect) == "false"
+            and _kwin_effects_query("isEffectSupported", "fade") == "false")
 
 
 def _effect_is_loaded(effect: str, loaded: set[str]) -> bool:
@@ -1768,6 +1779,9 @@ def _restore_or_warn_foreign_effects(enabled_before: list[str]) -> list[str]:
         effect for effect in enabled_before
         if not _effect_is_loaded(effect, loaded)
     ]
+    for effect in (CONTROL_CENTER_TRANSITION, DOCK_FLUSH_ID):
+        if effect in missing and scripted_transition_unavailable(effect):
+            missing.remove(effect)
     for effect in missing:
         _qdbus("org.kde.KWin", "/Effects",
                "org.kde.kwin.Effects.loadEffect", effect)

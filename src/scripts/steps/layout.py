@@ -1,3 +1,4 @@
+from theme_switch import DOCK_FLUSH_ID, scripted_transition_unavailable
 from localization import tr
 from log import fail
 import json
@@ -227,7 +228,6 @@ for (const panel of panelList) {
 
 
 DOCK_SCRIPT_ID = "mttkde-dock-follows-screen"
-DOCK_FLUSH_ID = "mttkde_dock_flush"
 
 
 def plasma_dock_hiding(mode: str) -> str:
@@ -250,6 +250,8 @@ def _configure_dock_flush(mode: str) -> None:
     kw_write("--file", "kwinrc", "--group", "Effect-" + DOCK_FLUSH_ID, "--key", "FitAboveDock", fit)
     dest = DATA_HOME / "kwin/effects" / DOCK_FLUSH_ID
     if install_tree(offline("kwin-effects", "dock-flush"), dest, "Dock motion"):
+        if scripted_transition_unavailable(DOCK_FLUSH_ID):
+            return
         kw_write("--file", "kwinrc", "--group", "Plugins", "--key", DOCK_FLUSH_ID + "Enabled", "true")
         # Never unload a running copy: loading picks up the new files.
         qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.loadEffect", DOCK_FLUSH_ID)
