@@ -1136,6 +1136,7 @@
   "Save": "Guardar",
   "Save installation log": "Guardar el registro de instalación",
   "Save log…": "Salva el registro…",
+  "Save failed": "No se pudo guardar",
   "Saved": "Guardado",
   "Saved to {path}": "Salvado a {path}",
   "Scale text with widget size": "Ajustar el texto al tamaño del widget",

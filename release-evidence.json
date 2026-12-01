@@ -1,25 +1,25 @@
 {
-  "version": "0.88.12",
+  "version": "0.88.13",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Repair Dock motion on preserved layouts and restore optional Control Center backdrop blur, enabled by default.",
+  "scope": "Ship the Dock and Control Center fixes with the complete installer error catalogs.",
   "checks": [
     {
-      "command": "Run 169 focused installer, native wizard, menu synchronization and Dock tests, plus 95 localization, layout and glass tests.",
+      "command": "Run 191 multilingual catalog and localization tests.",
       "result": "passed"
     },
     {
-      "command": "Build the native Wayland and X11 effects and the configuration module. Render the blur-enabled and shadow-only paths through both GLSL profiles.",
+      "command": "Complete a keep-layout wizard backend upgrade on KDE neon Wayland and verify both Dock KWin components are loaded.",
       "result": "passed"
     },
     {
-      "command": "Verify in a disposable KDE neon guest that the repair installs the missing Dock packages and that KWin loads the effect and script.",
+      "command": "Capture the open Control Center with backdrop blur on, off and on again. The mean RGB difference over the comparison region was 1.278 levels on/off and 0.000 on/on.",
       "result": "passed"
     },
     {
-      "command": "Verify the component installation fingerprints.",
+      "command": "Verify component fingerprints and release evidence.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "The Dock repair was exercised on a single-output KDE neon Wayland guest. The two-screen dwell was covered by regression tests. Debian Plasma 6.7.4 was not exercised.",
-  "source_sha256": "2cb3a6fb793b0505d9df05264ea3bd2befbf411b27e636dc5c7fbbebb9cc2cb9"
+  "coverage_limits": "The VM used one output. The exact Debian Plasma 6.7.4 setup and a physical multi-monitor session were not exercised.",
+  "source_sha256": "4968a25c6b1ea7369f2da0e848dc5fbd3fceb7656bb653f5702554e010156be1"
 }

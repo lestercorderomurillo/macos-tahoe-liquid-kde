@@ -1136,6 +1136,7 @@
   "Save": "保存",
   "Save installation log": "保存安装日志",
   "Save log…": "保存日志…",
+  "Save failed": "保存失败",
   "Saved": "已保存",
   "Saved to {path}": "保存到{path}",
   "Scale text with widget size": "随小组件大小缩放文字",

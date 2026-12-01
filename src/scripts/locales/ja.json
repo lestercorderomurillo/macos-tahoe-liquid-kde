@@ -1136,6 +1136,7 @@
   "Save": "保存",
   "Save installation log": "インストールログを保存する",
   "Save log…": "ログを保存…",
+  "Save failed": "保存に失敗しました",
   "Saved": "保存された",
   "Saved to {path}": "{path} に保存された",
   "Scale text with widget size": "widget のサイズでスケールテキスト",

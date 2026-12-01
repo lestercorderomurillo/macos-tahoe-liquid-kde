@@ -1136,6 +1136,7 @@
   "Save": "Kaydet",
   "Save installation log": "Kurulum günlüğünü kaydet",
   "Save log…": "Günlüğü kaydet…",
+  "Save failed": "Kaydetme başarısız oldu",
   "Saved": "Kurtarıldı",
   "Saved to {path}": "{path}'e kaydedildi.",
   "Scale text with widget size": "Widget boyutu ile ölçekleme metni",

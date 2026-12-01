@@ -1136,6 +1136,7 @@
   "Save": "احفظ",
   "Save installation log": "حفظ سجل التثبيت",
   "Save log…": "حفظ السجل…",
+  "Save failed": "تعذّر الحفظ",
   "Saved": "تم إنقاذها",
   "Saved to {path}": "تم حفظها إلى {path}",
   "Scale text with widget size": "النص على نطاق مع حجم الويجيت",

@@ -1,6 +1,8 @@
 # Installer testing
 
-**v0.88.12 LTS**. Keep-layout upgrades recover missing Dock motion packages. The installer and Theme Settings enable Control Center backdrop blur by default and can switch it off. [Qualification and limits](release-evidence.json).
+**v0.88.13 LTS**. The installer now localizes the backdrop blur save error in all 14 supported languages. On KDE neon Wayland, the keep-layout reinstall succeeded, both Dock motion components loaded, and turning backdrop blur off and back on restored the original Control Center pixels. [Qualification and limits](release-evidence.json).
+
+**v0.88.12 LTS**. Keep-layout upgrades recover missing Dock motion packages. The installer and Theme Settings enable Control Center backdrop blur by default and can switch it off.
 
 **v0.88.11 LTS**. A widget added after its menu bar registers inherits the matching widget settings from another screen. Reinstallation records the Dock and Control Center motion preferences even when the current compositor cannot run scripted animations.
 
