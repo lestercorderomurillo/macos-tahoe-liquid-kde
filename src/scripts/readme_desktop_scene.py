@@ -30,7 +30,7 @@ def clear_notification_history(vm, snapshot):
     ]
     require(len(matches) == 1, "Cannot clear notification history")
     g = matches[0]["geometry"]
-    vm.click(2 * (g["x"] + g["width"] - 20), 2 * (g["y"] + 22))
+    vm.click(2 * (g["x"] + g["width"] - 30), 2 * (g["y"] + 30))
     time.sleep(0.3)
     vm.click(1200, 890)
 

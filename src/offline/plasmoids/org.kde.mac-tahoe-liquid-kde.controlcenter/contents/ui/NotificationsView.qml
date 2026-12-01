@@ -32,7 +32,9 @@ Page {
                 // Input only: glass here would merge with the card corner it overlaps.
                 areas.push({x:point.x-6, y:point.y-4, width:20, height:20, radius:10, glass:false});
         }
-        areas.push({x:clear.mapToItem(view,0,0).x, y:clear.mapToItem(view,0,0).y, width:20, height:20, radius:10});
+        if (standalone)
+            areas.push({x:header.x, y:header.y, width:header.width, height:header.height,
+                radius:headerSurface.cornerRadius, fill:header.fillColor, material:headerSurface.contrastMaterial});
         return areas;
     }
     property var history: nativeHistory
@@ -56,54 +58,69 @@ Page {
         showJobs: true
         groupMode: Notifications.Notifications.GroupDisabled
     }
-    RowLayout {
+    QQC.Control {
+        id: header
         Layout.fillWidth: true
-        Layout.preferredHeight: 24
-        NotificationBackdropLabel {
-            id: heading
-            objectName: "notificationCenterHeading"
-            text: view.standalone ? i18n("Notification Center") : i18n("Notifications")
-            font.family: "SF Pro Display"; font.pixelSize: 18; font.weight: Font.DemiBold
-            backdropColor: view.backdropColor
-            floating: view.standalone
-            Layout.fillWidth: true
+        leftPadding: view.standalone ? 14 : 0
+        rightPadding: view.standalone ? 10 : 0
+        verticalPadding: view.standalone ? 8 : 0
+        readonly property color fillColor: view.standalone ? headerSurface.fillColor : "transparent"
+        background: NotificationSurface {
+            id: headerSurface
+            visible: view.standalone
         }
-        QQC.AbstractButton {
-            id: clear
-            objectName: "clearHistory"
-            implicitWidth: 20; implicitHeight: 20
-            Accessible.name: i18n("Clear History")
-            enabled: view.history.expiredNotificationsCount > 0
-            readonly property color fillColor: disc.fillColor
-            background: ControlTile {
-                id: disc
-                padding: 0
-                materialComponent: view.standalone ? "notifications" : "control-center"
-                contentItem: Rectangle {
-                    radius: disc.cornerRadius
-                    color: Kirigami.Theme.textColor
-                    opacity: clear.down ? 0.14 : clear.hovered || clear.visualFocus ? 0.08 : 0
+        contentItem: ColumnLayout {
+            spacing: view.spacing
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 24
+                NotificationBackdropLabel {
+                    id: heading
+                    objectName: "notificationCenterHeading"
+                    text: view.standalone ? i18n("Notification Center") : i18n("Notifications")
+                    font.family: "SF Pro Display"; font.pixelSize: 18; font.weight: Font.DemiBold
+                    backdropColor: view.backdropColor
+                    floating: view.standalone
+                    Layout.fillWidth: true
+                }
+                QQC.AbstractButton {
+                    id: clear
+                    objectName: "clearHistory"
+                    implicitWidth: 20; implicitHeight: 20
+                    Accessible.name: i18n("Clear History")
+                    enabled: view.history.expiredNotificationsCount > 0
+                    readonly property color fillColor: disc.fillColor
+                    background: ControlTile {
+                        id: disc
+                        padding: 0
+                        materialComponent: view.standalone ? "notifications" : "control-center"
+                        contentItem: Rectangle {
+                            radius: disc.cornerRadius
+                            color: Kirigami.Theme.textColor
+                            opacity: clear.down ? 0.14 : clear.hovered || clear.visualFocus ? 0.08 : 0
+                        }
+                    }
+                    contentItem: Kirigami.Icon {
+                        id: clearMark
+                        source: Qt.resolvedUrl("symbols/mttkde-control-notification-close.svg")
+                        isMask: true
+                        color: {
+                            const popup = clear.Window.window;
+                            const base = Kirigami.Theme.textColor;
+                            return popup && typeof popup.foregroundFor === "function"
+                                ? popup.foregroundFor(clearMark, base) : base;
+                        }
+                    }
+                    onClicked: view.history.clear(Notifications.Notifications.ClearExpired)
                 }
             }
-            contentItem: Kirigami.Icon {
-                id: clearMark
-                source: Qt.resolvedUrl("symbols/mttkde-control-notification-close.svg")
-                isMask: true
-                color: {
-                    const popup = clear.Window.window;
-                    const base = Kirigami.Theme.textColor;
-                    return popup && typeof popup.foregroundFor === "function"
-                        ? popup.foregroundFor(clearMark, base) : base;
-                }
+            NotificationBackdropLabel {
+                text: i18n("No notifications")
+                backdropColor: view.backdropColor
+                floating: view.standalone
+                visible: view.history.count === 0
             }
-            onClicked: view.history.clear(Notifications.Notifications.ClearExpired)
         }
-    }
-    NotificationBackdropLabel {
-        text: i18n("No notifications")
-        backdropColor: view.backdropColor
-        floating: view.standalone
-        visible: view.history.count === 0
     }
     Item {
         id: scroll
