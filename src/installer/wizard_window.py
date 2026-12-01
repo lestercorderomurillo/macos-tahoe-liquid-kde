@@ -1598,6 +1598,12 @@ class InstallerWindow(OpaqueSurface):
         self.no_results.setWordWrap(True)
         self.no_results.setContentsMargins(6, 4, 6, 4)
         sidebar.addWidget(self.no_results)
+        sidebar.addSpacing(6)
+        self.system_settings = GlassButton()
+        self.system_settings.setObjectName("openSystemSettings")
+        self.system_settings.setFont(relative_font(self, .86, QFont.Weight.Medium))
+        self.system_settings.clicked.connect(self.open_system_settings)
+        sidebar.addWidget(self.system_settings)
         self.main_row.addWidget(self.sidebar)
         self.find_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Find), self)
         self.find_shortcut.activated.connect(self.focus_search)
@@ -2519,6 +2525,12 @@ class InstallerWindow(OpaqueSurface):
         title = self.edition + " " + self.t("Settings") if self.settings_mode else self.t(operation) + " " + self.edition
         self.setWindowTitle(title + " · v" + self.bridge.version)
         if self.settings_mode:
+            shortcut = QKeySequence("Ctrl+Shift+,")
+            self.system_settings.setText(self.t("System Settings") + " ↗")
+            self.system_settings.setShortcut(shortcut)
+            self.system_settings.setAccessibleName(self.t("System Settings"))
+            self.system_settings.setToolTip(self.t("System Settings") + " · KDE (" +
+                                            shortcut.toString(QKeySequence.SequenceFormat.NativeText) + ")")
             self.settings_title.setText(self.t(SETTINGS_PAGES[self.page][0]))
             self.settings_back.setAccessibleName(self.t("Back"))
             self.settings_forward.setAccessibleName(self.t("Forward"))
@@ -3378,31 +3390,34 @@ class InstallerWindow(OpaqueSurface):
                                       if error == QProcess.ProcessError.FailedToStart else None)
         process.start(picker, ["--geticon", "Desktop", "--title", self.t("Choose an icon")])
 
+    def open_system_settings(self):
+        if not QProcess.startDetached("systemsettings", [])[0]:
+            QMessageBox.warning(self, self.t("System Settings"), self.t("Unavailable"))
+
     def page_support(self):
+        self.body.addWidget(self.label("Advanced options", heading=True))
+        settings = GlassButton("KDE · " + self.t("System Settings") + " ↗")
+        settings.setObjectName("supportSystemSettings")
+        settings.setFont(relative_font(self, .94, QFont.Weight.Medium))
+        settings.setMinimumHeight(40)
+        settings.clicked.connect(self.open_system_settings)
+        self.body.addWidget(settings)
+
         issue_url = QUrl(f"https://github.com/lestercorderomurillo/macos-{self.asset_edition}-liquid-kde/issues/new")
         panel = self.option_card()
-        rows = QGridLayout(panel)
-        rows.setContentsMargins(12, 8, 12, 8)
-        rows.setColumnStretch(0, 1)
+        row = QHBoxLayout(panel)
+        row.setContentsMargins(12, 8, 12, 8)
         self.body.addWidget(panel)
 
         def report():
             if not QDesktopServices.openUrl(issue_url):
                 QMessageBox.warning(self, self.t("Report a bug"), issue_url.toString())
 
-        def open_system_settings():
-            if not QProcess.startDetached("systemsettings", [])[0]:
-                QMessageBox.warning(self, self.t("System Settings"), self.t("Unavailable"))
-
-        for index, (label, title, callback) in enumerate((
-            ("Report a bug", "GitHub", report),
-            ("Advanced options", "System Settings", open_system_settings),
-        )):
-            rows.addWidget(self.label(label), index, 0)
-            button = GlassButton(self.t(title) + " ↗")
-            button.setAccessibleName(self.t(label) + " · " + self.t(title))
-            button.clicked.connect(callback)
-            rows.addWidget(button, index, 1, Qt.AlignmentFlag.AlignRight)
+        row.addWidget(self.label("Report a bug"), 1)
+        button = GlassButton("GitHub ↗")
+        button.setAccessibleName(self.t("Report a bug") + " · GitHub")
+        button.clicked.connect(report)
+        row.addWidget(button)
 
     def page_general(self):
         label_font = relative_font(self, .78, QFont.Weight.Medium)

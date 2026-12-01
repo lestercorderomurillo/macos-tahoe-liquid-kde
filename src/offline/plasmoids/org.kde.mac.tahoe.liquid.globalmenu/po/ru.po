@@ -260,6 +260,12 @@ msgstr "Одна кнопка для меню приложения"
 msgid "Use system font instead of SF Pro"
 msgstr "Использовать системный шрифт вместо SF Pro"
 
+msgid "View Distribution System Settings"
+msgstr "Открыть параметры системы дистрибутива"
+
+msgid "View System Settings"
+msgstr "Открыть параметры системы"
+
 msgid "Zoom"
 msgstr "Масштаб"
 

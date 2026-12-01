@@ -260,6 +260,12 @@ msgstr "应用菜单使用单个按钮"
 msgid "Use system font instead of SF Pro"
 msgstr "使用系统字体代替 SF Pro"
 
+msgid "View Distribution System Settings"
+msgstr "查看发行版系统设置"
+
+msgid "View System Settings"
+msgstr "查看系统设置"
+
 msgid "Zoom"
 msgstr "缩放"
 

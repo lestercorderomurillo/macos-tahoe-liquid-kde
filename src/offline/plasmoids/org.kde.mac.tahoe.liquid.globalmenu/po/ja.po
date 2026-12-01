@@ -260,6 +260,12 @@ msgstr "アプリケーションメニューに単一のボタンを使用する
 msgid "Use system font instead of SF Pro"
 msgstr "SF Pro の代わりにシステムフォントを使用する"
 
+msgid "View Distribution System Settings"
+msgstr "ディストリビューションのシステム設定を開く"
+
+msgid "View System Settings"
+msgstr "システム設定を開く"
+
 msgid "Zoom"
 msgstr "拡大する"
 

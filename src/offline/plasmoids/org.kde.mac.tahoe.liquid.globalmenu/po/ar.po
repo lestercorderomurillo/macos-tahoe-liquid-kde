@@ -260,6 +260,12 @@ msgstr "استخدم زرًّا واحدًا لقائمة التّطبيق"
 msgid "Use system font instead of SF Pro"
 msgstr "استخدم فونت النظام بدلا من SF Pro"
 
+msgid "View Distribution System Settings"
+msgstr "عرض إعدادات النظام الخاصة بالتوزيعة"
+
+msgid "View System Settings"
+msgstr "عرض إعدادات النظام"
+
 msgid "Zoom"
 msgstr "زوم"
 

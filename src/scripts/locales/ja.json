@@ -1825,5 +1825,7 @@
   "No audio input": "オーディオ入力なし",
   "Mute": "消音",
   "Report a bug": "バグを報告",
-  "Advanced options": "詳細オプション"
+  "Advanced options": "詳細オプション",
+  "View System Settings": "システム設定を開く",
+  "View Distribution System Settings": "ディストリビューションのシステム設定を開く"
 }

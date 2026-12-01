@@ -1825,5 +1825,7 @@
   "No audio input": "لا يوجد إدخال صوتي",
   "Mute": "كتم الصوت",
   "Report a bug": "الإبلاغ عن خطأ",
-  "Advanced options": "خيارات متقدمة"
+  "Advanced options": "خيارات متقدمة",
+  "View System Settings": "عرض إعدادات النظام",
+  "View Distribution System Settings": "عرض إعدادات النظام الخاصة بالتوزيعة"
 }

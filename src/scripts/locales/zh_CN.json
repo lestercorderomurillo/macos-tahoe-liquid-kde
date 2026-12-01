@@ -1825,5 +1825,7 @@
   "No audio input": "无音频输入",
   "Mute": "静音",
   "Report a bug": "报告错误",
-  "Advanced options": "高级选项"
+  "Advanced options": "高级选项",
+  "View System Settings": "查看系统设置",
+  "View Distribution System Settings": "查看发行版系统设置"
 }

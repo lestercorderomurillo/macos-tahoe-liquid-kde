@@ -260,6 +260,12 @@ msgstr "Eine einzelne Schaltfläche für das Anwendungsmenü verwenden"
 msgid "Use system font instead of SF Pro"
 msgstr "Systemschrift statt SF Pro verwenden"
 
+msgid "View Distribution System Settings"
+msgstr "Systemeinstellungen der Distribution anzeigen"
+
+msgid "View System Settings"
+msgstr "Systemeinstellungen anzeigen"
+
 msgid "Zoom"
 msgstr "Vergrößern"
 

@@ -260,6 +260,12 @@ msgstr "अनुप्रयोग मेनू के लिए एक ही 
 msgid "Use system font instead of SF Pro"
 msgstr "SF Pro के बजाय सिस्टम फ़ॉन्ट का उपयोग करें"
 
+msgid "View Distribution System Settings"
+msgstr "वितरण की सिस्टम सेटिंग्स देखें"
+
+msgid "View System Settings"
+msgstr "सिस्टम सेटिंग्स देखें"
+
 msgid "Zoom"
 msgstr "ज़ूम"
 

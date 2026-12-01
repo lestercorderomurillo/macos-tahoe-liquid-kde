@@ -32,7 +32,13 @@ Page {
                 // Input only: glass here would merge with the card corner it overlaps.
                 areas.push({x:point.x-6, y:point.y-4, width:20, height:20, radius:10, glass:false});
         }
-        areas.push({x:clear.mapToItem(view,0,0).x, y:clear.mapToItem(view,0,0).y, width:20, height:20, radius:10});
+        // A flat sampling region feeds the backdrop pass behind the floating labels.
+        // The compositor draws lenses only on the rounded notification cards.
+        if (standalone)
+            areas.push({x:0, y:header.y, width:view.width,
+                height:(emptyLabel.visible ? emptyLabel.y + emptyLabel.height : header.y + header.height) - header.y,
+                radius:0});
+        else areas.push({x:clear.mapToItem(view,0,0).x, y:clear.mapToItem(view,0,0).y, width:20, height:20, radius:10});
         return areas;
     }
     property var history: nativeHistory
@@ -57,6 +63,7 @@ Page {
         groupMode: Notifications.Notifications.GroupDisabled
     }
     RowLayout {
+        id: header
         Layout.fillWidth: true
         Layout.preferredHeight: 24
         NotificationBackdropLabel {
@@ -100,6 +107,7 @@ Page {
         }
     }
     NotificationBackdropLabel {
+        id: emptyLabel
         text: i18n("No notifications")
         backdropColor: view.backdropColor
         floating: view.standalone

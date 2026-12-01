@@ -1,5 +1,7 @@
 # Installer testing
 
+**v0.88.16 LTS**. On KDE neon Wayland, Finder Help opened both the theme settings and the distribution settings. The notification history heading floated over the feathered Control Center backdrop with the history empty and with a message present. [Qualification and limits](release-evidence.json).
+
 **v0.88.15 LTS**. After replacing the top panel, the installer reloads the saved layout so the retired KDE notification widget stops displaying duplicate banners. [Installer qualification](release-evidence.json).
 
 **v0.88.13 LTS**. The installer now localizes the backdrop blur save error in all 14 supported languages. On KDE neon Wayland, the keep-layout reinstall succeeded, both Dock motion components loaded, and turning backdrop blur off and back on restored the original Control Center pixels. [Qualification and limits](release-evidence.json).

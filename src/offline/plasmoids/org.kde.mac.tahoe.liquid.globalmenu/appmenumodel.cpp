@@ -417,11 +417,52 @@ void AppMenuModel::updateFinderMenu()
             connect(go->addAction(label), &QAction::triggered, this, [url] { openFinderLocation(url); });
         }
         auto *help = addPopupMenu(m_finderMenu.get(), i18n("&Help"));
+        help->setObjectName(QStringLiteral("finderHelpMenu"));
+        auto *search = new QLineEdit;
+        search->setPlaceholderText(i18n("Search…"));
+        search->setClearButtonEnabled(true);
+        search->setFrame(false);
+        search->setContentsMargins(8, 4, 8, 4);
+        search->setStyleSheet(QStringLiteral("QLineEdit { background: transparent; }"));
+        search->setMinimumWidth(200);
+        auto *field = new QWidgetAction(help);
+        field->setDefaultWidget(search);
+        help->addAction(field);
+        help->addSeparator();
+        connect(help->addAction(i18n("View System Settings")), &QAction::triggered, this, [] {
+            const auto home = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
+            QProcess::startDetached(home + QStringLiteral("/.local/bin/mac-tahoe-settings"), {});
+        });
+        connect(help->addAction(i18n("View Distribution System Settings")), &QAction::triggered, this, [] {
+            QProcess::startDetached(QStringLiteral("systemsettings"), {});
+        });
+        help->addSeparator();
         connect(help->addAction(i18n("Help")), &QAction::triggered, this, [] {
             if (!QStandardPaths::findExecutable(QStringLiteral("khelpcenter")).isEmpty())
                 QProcess::startDetached(QStringLiteral("khelpcenter"), {});
             else
                 QDesktopServices::openUrl(QUrl(QStringLiteral("https://userbase.kde.org/")));
+        });
+        // The panel borrows these actions into its visible Wayland popup.
+        const auto entries = help->actions();
+        connect(search, &QLineEdit::textChanged, help, [entries, field](const QString &query) {
+            for (auto *action : entries) {
+                if (action != field && !action->isSeparator())
+                    action->setVisible(action->text().contains(query.trimmed(), Qt::CaseInsensitive));
+            }
+        });
+        connect(search, &QLineEdit::returnPressed, help, [entries, field, search] {
+            for (auto *action : entries) {
+                if (action != field && !action->isSeparator() && action->isVisible()) {
+                    search->window()->close();
+                    action->trigger();
+                    break;
+                }
+            }
+        });
+        connect(help, &QMenu::aboutToHide, search, &QLineEdit::clear);
+        connect(help, &QMenu::aboutToShow, search, [search] {
+            QTimer::singleShot(0, search, [search] { search->setFocus(Qt::PopupFocusReason); });
         });
     }
     if (m_menu == m_finderMenu.get()) return;

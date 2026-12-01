@@ -1825,5 +1825,7 @@
   "No audio input": "No hay entrada de audio",
   "Mute": "Silenciar",
   "Report a bug": "Reportar un error",
-  "Advanced options": "Opciones avanzadas"
+  "Advanced options": "Opciones avanzadas",
+  "View System Settings": "Ver los ajustes del sistema",
+  "View Distribution System Settings": "Ver los ajustes del sistema de la distribución"
 }
