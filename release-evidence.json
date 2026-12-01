@@ -1,152 +1,26 @@
 {
-  "version": "0.88.5",
+  "version": "0.88.6",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Correct undefined font weights and continuously qualify desktop widget loading and automatic styling across Plasma 6 versions and distribution packages.",
+  "scope": "Apply Shift correction to native popup menu rows, including system menu labels, symbols and shortcuts, and use the adaptive popup for fallback lists.",
   "checks": [
     {
-      "command": "Kubuntu 26.04.1 LTS amd64 installation media, SHA-256 831e4d4bb85098339ba43d3502cd6619b27e76daf37246a084cd68a6413090b8 (Plasma 6.6.6, Qt 6.10.2). Build the native module with the 26.04 SDK and run Calendar, Timer and the other 13 installed widgets from each edition on private X11 and KWin Wayland displays. Repeat for the corrected widget archive with automatic desktop filtering. Replacing the Calendar palette with the previous broken component reproduces the reported filterByCurrentVirtualDesktop load failure and fails the startup check.",
+      "command": "Install the candidate in disposable KDE neon Plasma 6.8.1 Wayland guests for Tahoe and Golden Gate. Capture the system menu in dark and light appearance against a split backdrop with the native menu correction enabled and with target separation set to zero. Compare pixels inside the rows and across the top bar.",
       "result": "passed"
     },
     {
-      "command": "On the Kubuntu 26.04.1 package database, APT resolves a single simulated install of all 72 mapped package names from 77 dependency tokens with desktop widgets enabled and zero packages to remove.",
-      "result": "passed"
-    },
-    {
-      "command": "Install all 15 widgets through the normal staging function. Open each with plasmawindowed on private X11 and KWin Wayland displays. Check two visible full-representation observations, process survival and QML load errors. For each affected palette, enable automatic style and inspect the live virtual-desktop filter.",
-      "result": "passed"
-    },
-    {
-      "command": "Run failure controls for an early widget process crash and a QML ReferenceError. Both controls failed qualification as expected.",
-      "result": "passed"
-    },
-    {
-      "command": "Upgrade the released widget set in isolated Tahoe and Golden Gate homes. Verify that all 15 installed package trees match a fresh candidate install in each edition, that the two editions produce identical widget trees, and that the saved automatic-style setting survives.",
-      "result": "passed"
-    },
-    {
-      "command": "Resolve installer dependency mappings with desktop widgets enabled and build the required native modules in the distribution SDK jobs listed below.",
-      "result": "passed"
-    },
-    {
-      "command": "Run all 15 widgets for both edition sources in native EndeavourOS (Plasma 6.7.4, Qt 6.11.1) and Nobara (Plasma 6.7.5, Qt 6.11.2) userspaces on each backend. Verify all 58 EndeavourOS and 64 Nobara mapped package names or providers.",
-      "result": "passed"
-    },
-    {
-      "command": "Compare 420 by 420 rendered frames for Calendar, Music, Timer, Weather and Weather Panel between v0.88.4 and the candidate on isolated X11. All five default views were pixel-identical after replacing Font.Regular with the Qt Font.Normal enum.",
-      "result": "passed"
-    },
-    {
-      "command": "Verify the desktop widget archive and the three installer staging scripts match in Tahoe and the prepared Golden Gate source. Check the component manifest.",
+      "command": "Open the Golden Gate Edit menu using keyboard navigation and compare its rendered commands and shortcuts over the same backdrop.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Each CI job exercises the shared Tahoe implementation. EndeavourOS and Nobara CI use parent-distribution SDKs. Separate tests ran both edition sources with native EndeavourOS and Nobara media and the released editions in a KDE neon VM (Plasma 6.8.1, Qt 6.11.1). Kubuntu CI uses Ubuntu 26.04 packages and a native build. The additional 26.04.1 media check uses the installation media’s Plasma, Qt and KWin with a private Xvfb server. The checks cover startup and automatic-style transitions in the listed versions. Other patch releases, extended uptime, physical GPU sessions and experimental NixOS widget startup are unqualified. Plasma 6.0–6.5 is below the installer minimum.",
+  "coverage_limits": "The captures cover the system menu in both editions and the Golden Gate Edit list. Other application menus were not captured individually.",
+  "approved_candidate": "c5d77f07",
+  "approved_previews": {
+    "golden-gate-dark.png": "bca9690dbcfd11d47d5946fd61878a7d811bff2c24f4299f26ec45f9fc5834a1",
+    "golden-gate-edit.png": "2cb1cb88320b305e8d53566e1103e2e54b981291d57a436d29d7eb53cf85505d",
+    "golden-gate-light.png": "03fa66b4e7e32354093b55126fb87c5036e5aa65706fa421fa0a72c7cafdfbda",
+    "tahoe-dark.png": "180a27951abab625e576d48e8120a3684c119cc26030fc469aa7e70c311fc121",
+    "tahoe-light.png": "9580f503baf4350d11c273e75aba57b4ad46fe84586f686128cdbb2b8cedb35e"
+  },
   "captures": [],
-  "source_sha256": "eaf081f887ff1fd674be64a78112fd86ca7f44f365fc4e70e6ac58d5f1a78ed6",
-  "widget_matrix": [
-    {
-      "job": "cross-distro (arch)",
-      "environment": "Arch Linux, plasma-workspace 6.8.3-1, Qt 6.12.1",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557347"
-    },
-    {
-      "job": "cross-distro (arch-kdeunstable)",
-      "environment": "Arch Linux, plasma-workspace 6.8.3-1, Qt 6.12.1",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557574"
-    },
-    {
-      "job": "cross-distro (artix)",
-      "environment": "Artix Linux, plasma-workspace 6.8.3-1, Qt 6.12.1",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557141"
-    },
-    {
-      "job": "cross-distro (cachyos)",
-      "environment": "CachyOS, plasma-workspace 6.8.3-1, Qt 6.12.1",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557578"
-    },
-    {
-      "job": "cross-distro (debian)",
-      "environment": "Debian GNU/Linux forky/sid, plasma-workspace\t4:6.7.4-3, Qt 6.11.2",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557682"
-    },
-    {
-      "job": "cross-distro (endeavouros, Arch simulation)",
-      "environment": "EndeavourOS, plasma-workspace 6.8.3-1, Qt 6.12.1",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557375"
-    },
-    {
-      "job": "cross-distro (fedora)",
-      "environment": "Fedora Linux 45 (Container Image), plasma-workspace-6.8.3-1.fc45.x86_64, Qt 6.11.2",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557431"
-    },
-    {
-      "job": "cross-distro (garuda)",
-      "environment": "Garuda Linux, plasma-workspace 6.8.3-1, Qt 6.12.1",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557441"
-    },
-    {
-      "job": "cross-distro (kubuntu)",
-      "environment": "Ubuntu 26.04.1 LTS, plasma-workspace\t4:6.6.7-0ubuntu0.1, Qt 6.10.2",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557095"
-    },
-    {
-      "job": "cross-distro (manjaro)",
-      "environment": "Manjaro Linux, plasma-workspace 6.8.2-1, Qt 6.12.0",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557485"
-    },
-    {
-      "job": "cross-distro (neon)",
-      "environment": "KDE neon User Edition, plasma-workspace\t4:6.8.3-0zneon+24.04+noble+release+build110, Qt 6.12.0",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557336"
-    },
-    {
-      "job": "cross-distro (nobara, Fedora simulation)",
-      "environment": "Nobara Linux, plasma-workspace-6.8.3-1.fc45.x86_64, Qt 6.11.2",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557136"
-    },
-    {
-      "job": "cross-distro (opensuse)",
-      "environment": "openSUSE Tumbleweed, plasma6-workspace-6.8.3-1.1.x86_64, Qt 6.12.0",
-      "x11": 15,
-      "wayland": 15,
-      "dependency_mapping": "passed",
-      "evidence": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/46556685537/job/142333557534"
-    }
-  ]
+  "source_sha256": "2adbe618923c5a35aee4b6e77465423f9c1a867c77d2eb94e4056ee391a50eed"
 }
