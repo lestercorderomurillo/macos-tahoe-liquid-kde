@@ -1,13 +1,18 @@
 {
-  "version": "0.88.14",
+  "version": "0.88.15",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Enable layout reset by default in Express and guided installation.",
+  "scope": "After replacing the top panel, the installer reloads the saved layout so the retired KDE notification widget stops displaying duplicate banners.",
   "checks": [
     {
-      "command": "Run the offscreen wizard for both incoming and outgoing editions and verify explicit keep-layout handling (9 focused tests).",
+      "command": "python -m pytest -q tests/test_cli.py -k wizard_update_preserves_layout (9 passed)",
+      "result": "passed"
+    },
+    {
+      "command": "KDE neon Plasma 6.8.1 Wayland, Golden Gate layout reinstall with a stock notification widget present. Sent normal and critical D-Bus notifications separately. KWin reported one visible themed banner for each.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Verified the shared wizard and feature selection in isolation. A full desktop installation was outside this check.",
-  "source_sha256": "8bf753ef3607a6878e1d4daf95087dd84854091e058efca84a8c7855d2a9cf5d"
+  "coverage_limits": "The desktop check exercised the shared installer with Golden Gate defaults on KDE neon. The maintainer approved the captured result.",
+  "approved_preview_sha256": "ac9e44ef8dd02fe60c02240a664c1d4e1ee334e42c885b935b6b201212564317",
+  "source_sha256": "789312fa2c8eec25070378bd550ecf197c422a4684658acbf0383dc133f99bc9"
 }

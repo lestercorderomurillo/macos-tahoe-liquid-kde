@@ -839,7 +839,10 @@ def test_wizard_update_preserves_layout_and_respects_file_manager(
     assert defaults == ([(nautilus.DOLPHIN_DESKTOP, mime)
                          for mime in (nautilus.MIME_FOLDER, nautilus.MIME_SEARCH)]
                         if file_manager == "dolphin" else [])
-    assert phases.count(("apply", "restart_plasma")) == 1
+    restarts = [i for i, phase in enumerate(phases) if phase == ("apply", "restart_plasma")]
+    assert len(restarts) == (2 if layout_runs and selected["panel"] else 1)
+    if len(restarts) == 2:
+        assert phases.index(("layout", "migrate_status_controls")) < restarts[-1] < phases.index(("layout", "finish_reset"))
 
 
 @pytest.mark.parametrize("file_manager", ["dolphin", "keep"])

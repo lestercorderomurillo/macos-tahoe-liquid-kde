@@ -1321,6 +1321,12 @@ def _run_install_steps(feat: dict[str, object]) -> int:
             note(tr('Retries the panel layout after Plasma reloads new plasmoids'))
             run_phase("layout", "install")
         if feat.get("layout", True) and step_exists("layout"):
+            # Removing the stock notification applet leaves its popup singleton
+            # listening until Plasma exits. Reload the saved replacement panel
+            # before cleaning up any retired containments restored on startup.
+            if selected().get("panel", True) and not run_phase("apply", "restart_plasma"):
+                progress_event("phase", id="verify", state="failed")
+                return 1
             run_phase("layout", "finish_reset")
         if feat.get("plasmoids", True) or feat.get("layout", True):
             run_phase("plasmoids", "migrate_settings_context")
