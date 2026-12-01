@@ -63,6 +63,19 @@ def apply_interface_icons(directory: Path) -> None:
     """Adapt extracted themes only; retain canonical sources and notices."""
     directory = directory.resolve()
     apply_status_palette(directory)
+    # The monitor stand's shadow needs a nonempty filter surface at fractional
+    # display scales. Both themes share this scalable device icon.
+    monitor = directory / "MacTahoeLiquidKde-Icons/devices/scalable/computer.svg"
+    if monitor.is_file():
+        if not monitor.resolve().is_relative_to(directory):
+            raise ValueError(f"Computer icon escapes staging: {monitor}")
+        original = monitor.read_bytes()
+        corrected = original.replace(
+            b'<filter id="i" width="1.082" height="2.008" x="-.041" y="-.504"',
+            b'<filter id="i" width="1.082" height="4.000" x="-.041" y="-1.50"',
+        )
+        if original != corrected:
+            monitor.write_bytes(corrected)
     for theme_name in ("MacTahoeLiquidKde-Icons", "MacTahoeLiquidKde-Icons-dark"):
         theme = directory / theme_name
         if not theme.is_dir():
