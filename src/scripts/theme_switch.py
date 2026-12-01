@@ -2358,7 +2358,16 @@ def select_appearance(preference: str, context: str = "user") -> int:
         if not _kwrite("--file", "kdeglobals", "--group", "KDE",
                        "--key", "AutomaticLookAndFeel", "false"):
             return 1
-        mode = detect_mode_by_time() if preference == "auto" else preference
+        mode = preference
+        if preference == "auto":
+            if context == "install" and not wait_for_clock_sync(timeout=2):
+                # Install the active desktop appearance even when the RTC is
+                # unreliable. Saving auto lets the scheduler reconcile later.
+                snapshot = _appearance_snapshot()
+                mode = (snapshot["colors"] or snapshot["global"]
+                        or detect_mode_by_system() or "light")
+            else:
+                mode = detect_mode_by_time()
         return 0 if _synchronize_appearance(mode, preference, context=context) else 1
 
 
@@ -2426,6 +2435,8 @@ def main(argv: list[str]) -> int:
     if mode == "follow-system":
         return follow_system()
     preference = mode
+    if argv == ["auto", "install"]:
+        return select_appearance("auto", context="install")
     if mode == "auto":
         if not wait_for_clock_sync():
             print("theme apply: waiting for clock synchronization; "

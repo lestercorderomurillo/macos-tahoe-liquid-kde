@@ -698,6 +698,17 @@ def pkg_remove(*pkgs: str) -> bool:
     return _run_pkg_cmd(base, *pkgs)
 
 
+def _dpkg_journal_pending() -> bool:
+    # dpkg's numbered update records indicate an interrupted transaction.
+    directory = Path("/var/lib/dpkg/updates")
+    try:
+        ctx = _pkg_cmd_root() if os.getuid() == 0 and os.geteuid() != 0 else contextlib.nullcontext()
+        with ctx:
+            return any(path.name.isdecimal() for path in directory.iterdir())
+    except (FileNotFoundError, PermissionError):
+        return False
+
+
 def pkg_sync_install(*pkgs: str) -> bool:
     """Refresh when required by the distro, then install the packages.
     --needed lets the package manager skip what's already current."""
@@ -714,6 +725,21 @@ def pkg_sync_install(*pkgs: str) -> bool:
         return False
     if sync is not None and not _run_pkg_cmd(sync):
         return False
+    if install[0] == "apt-get":
+        # Never unlink a live lock or let APT remove desktop packages. Give a
+        # background upgrade time to finish and let APT solve broken Depends
+        # together with the packages we actually need.
+        install = [*install, "-o", "DPkg::Lock::Timeout=60", "--fix-broken"]
+        if _run_pkg_cmd(install, *pkgs):
+            return True
+        if _dpkg_journal_pending():
+            # Replay dpkg's interrupted journal. Unconfigured packages may
+            # still need dependencies before the second APT transaction.
+            _run_pkg_cmd(["dpkg", "--force-confdef", "--force-confold", "--configure", "--pending"])
+        elif _run_pkg_cmd(["apt-get", "check"]):
+            return False
+        # APT can require a separate repair before it resolves new packages.
+        return _run_pkg_cmd(install) and _run_pkg_cmd(install, *pkgs)
     installed = _run_pkg_cmd(install, *pkgs)
     if not installed and install[0] == "pacman":
         note(tr("If your mirrors no longer have the required package versions, complete a normal system update and retry the installer."))

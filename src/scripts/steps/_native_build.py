@@ -136,6 +136,20 @@ def _record_build_objects(directory, source_key):
     builds[directory] = (source_key, objects)
 
 
+def _build_jobs():
+    # Qt/KWin translation units can each consume over a GiB. Leave memory
+    # for Plasma and the linker, even on a many-core machine without swap.
+    cores = len(os.sched_getaffinity(0))
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                available_kib = int(line.split()[1])
+                return max(1, min(cores, (available_kib - 512 * 1024) // (1536 * 1024)))
+    except (OSError, ValueError, IndexError):
+        pass
+    return 1
+
+
 def cmake_build(
     src_dir_: Path,
     build_dir: Path,
@@ -200,9 +214,8 @@ def cmake_build(
         fail(tr('{label}: cmake configure failed', label=label))
         _emit_cmd_log(label, "cmake", cfg.stdout, cfg.stderr, build_dir / "cmake-configure.log")
         return False
-    nproc = os.cpu_count() or 1
     mk = subprocess.run(
-        ["make", "-C", str(build_dir), f"-j{nproc}", *targets],
+        ["make", "-C", str(build_dir), f"-j{_build_jobs()}", *targets],
         check=False, capture_output=True, text=True,
         preexec_fn=_drop_privs_in_child,
     )

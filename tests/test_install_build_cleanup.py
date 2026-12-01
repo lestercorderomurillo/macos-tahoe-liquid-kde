@@ -139,3 +139,11 @@ def test_cleanup_preserves_active_legacy_build(tmp_path):
         assert obj.exists()
     finally:
         process.terminate(); process.wait()
+
+
+def test_build_parallelism_reserves_desktop_memory(monkeypatch):
+    from steps import _native_build
+    monkeypatch.setattr(_native_build.os, 'sched_getaffinity', lambda _: {0, 1, 2})
+    for available_mib, jobs in [(400, 1), (3400, 1), (3600, 2), (9000, 3)]:
+        monkeypatch.setattr(Path, 'read_text', lambda self: f'MemAvailable: {available_mib * 1024} kB')
+        assert _native_build._build_jobs() == jobs

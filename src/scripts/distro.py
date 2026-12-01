@@ -359,6 +359,7 @@ def _qt6_plugins_query() -> str | None:
 def _qt6_qml_query() -> str | None:
     for cmd in (
         ["qmake6", "-query", "QT_INSTALL_QML"],
+        ["qtpaths6", "--query", "QT_INSTALL_QML"],
         ["pkg-config", "--variable=qmldir", "Qt6Qml"],
     ):
         out = _run_query(cmd)

@@ -417,3 +417,18 @@ def test_delayed_kde_gtk_file_echo_cannot_reverse_newer_native_palette(sandbox, 
     guard.check()
     guard.check()
     assert guard.previous['gtk'] == 'light'
+
+
+def test_install_with_unsynchronized_clock_preserves_palette_until_sync(desktop, monkeypatch):
+    native, calls, _ = desktop
+    native('dark')
+    monkeypatch.setattr(ts, '_scheduled_desktop_ready', lambda: True)
+    monkeypatch.setattr(ts, 'detect_mode_by_time', lambda: 'light')
+    monkeypatch.setattr(ts, 'wait_for_clock_sync', lambda **_: False)
+    assert ts.main(['auto', 'install']) == 0
+    assert ts._read_appearance_state()['preference'] == 'auto'
+    assert ts.main(['scheduled']) == 75
+    assert calls == ['dark']
+    monkeypatch.setattr(ts, 'wait_for_clock_sync', lambda **_: True)
+    assert ts.main(['scheduled']) == 0
+    assert calls == ['dark', 'light']

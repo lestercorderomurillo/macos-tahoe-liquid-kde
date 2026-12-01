@@ -423,3 +423,38 @@ def test_has_session_dbus_returns_false_on_timeout(monkeypatch):
     monkeypatch.setattr(utils, "have", lambda cmd: True)
     monkeypatch.setattr(utils.subprocess, "run", _raise_timeout)
     assert utils._has_session_dbus() is False
+
+
+@pytest.mark.parametrize("repair_succeeds", [True, False])
+def test_apt_replays_journal_and_repairs_before_retry(monkeypatch, repair_succeeds):
+    import distro
+    monkeypatch.setattr(distro, "current_distro", lambda: "ubuntu")
+    monkeypatch.setattr(utils, "_dpkg_journal_pending", lambda: True)
+    outcomes = iter([True, False, False, repair_succeeds, True])
+    calls = []
+
+    def transaction(base, *packages):
+        calls.append((base, packages))
+        return next(outcomes)
+
+    monkeypatch.setattr(utils, "_run_pkg_cmd", transaction)
+    assert utils.pkg_sync_install("cmake") == repair_succeeds
+    assert [base[0] for base, _ in calls[:4]] == ["apt-get", "apt-get", "dpkg", "apt-get"]
+    assert "--no-remove" in calls[3][0] and "--fix-broken" in calls[3][0]
+    assert calls[3][1] == ()
+    assert len(calls) == (5 if repair_succeeds else 4)
+
+
+def test_apt_healthy_database_does_not_trigger_repair_for_unavailable_package(monkeypatch):
+    import distro
+    monkeypatch.setattr(distro, "current_distro", lambda: "ubuntu")
+    monkeypatch.setattr(utils, "_dpkg_journal_pending", lambda: False)
+    calls = []
+
+    def transaction(command, *packages):
+        calls.append(command)
+        return command[1] != "install"
+
+    monkeypatch.setattr(utils, "_run_pkg_cmd", transaction)
+    assert not utils.pkg_sync_install("unavailable")
+    assert [command[1] for command in calls] == ["update", "install", "check"]
