@@ -161,7 +161,11 @@ jobs:
       - name: Verify ${{ matrix.distro }} dependencies, native builds and platform behavior
         run: |
           mkdir -p "$RUNNER_TEMP/ccache"
-          docker run --rm \
+          if [[ ! -c /dev/udmabuf ]]; then
+            sudo modprobe udmabuf
+            sudo udevadm settle
+          fi
+          docker run --rm --device=/dev/udmabuf \
             -v "$PWD:/repo" -w /repo \
             -v "$RUNNER_TEMP/ccache:/ccache" \
             -e CMAKE_C_COMPILER_LAUNCHER=ccache \

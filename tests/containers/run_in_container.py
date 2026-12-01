@@ -535,6 +535,8 @@ def main() -> int:
         icons_ok = subprocess.run([
             sys.executable, str(REPO / "tests/containers/installed_icons.py"), "--dock-plugin", str(dock_plugin), "--materials",
         ], check=False).returncode == 0
+        subprocess.run([sys.executable, str(REPO / "tests/containers/desktop_widgets.py"),
+                        str(dock_build / "bin")], check=True)
         tests_ok = step_pytest()
     finally:
         if install_engine and kvantum.ENGINE_MARKER.is_file():
