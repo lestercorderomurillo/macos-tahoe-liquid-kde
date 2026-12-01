@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Controls as QQC
-import org.kde.notificationmanager as Notifications
+import org.kde.mac.tahoe.launcher as Native
 ControlAction {
     id: control
     text: i18n("Focus")
@@ -11,13 +11,13 @@ ControlAction {
     active: checked
     subtitle: checked ? i18n("Do Not Disturb") : ""
     property var settings: nativeSettings
-    Notifications.Settings { id: nativeSettings }
+    Native.FocusSettings { id: nativeSettings }
     property date now: new Date()
     Timer { interval: 1000; running: control.visible; repeat: true; onTriggered: control.now = new Date() }
-    checked: control.settings.notificationsInhibitedUntil > now || control.settings.notificationsInhibitedByApplication
+    checked: control.settings.until > now || control.settings.notificationsInhibitedByApplication
     enabled: !control.settings.notificationsInhibitedByApplication
     onClicked: {
-        control.settings.notificationsInhibitedUntil = checked ? new Date(Date.now() + 3600000) : new Date(0);
+        control.settings.until = checked ? new Date(Date.now() + 3600000) : new Date(0);
         control.settings.save();
     }
     QQC.ToolTip.visible: hovered

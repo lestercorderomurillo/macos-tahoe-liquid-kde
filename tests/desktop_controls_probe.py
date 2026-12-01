@@ -357,7 +357,7 @@ wireless.setProperty('wirelessHwEnabled',True);devices.setProperty('wirelessDevi
 QTest.qWait(10);assert not toggle.property('enabled')
 
 settings = fake('''QtObject {
-    property date notificationsInhibitedUntil: new Date(0)
+    property date until: new Date(0)
     property bool notificationsInhibitedByApplication: false
     property int saves: 0
     function save() { saves++; }

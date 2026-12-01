@@ -1,30 +1,21 @@
 {
-  "version": "0.88.16",
+  "version": "0.88.17",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Publish the approved Finder Help, theme settings entry points and floating notification history backdrop.",
+  "scope": "Keep the Focus control from enumerating desktop windows in Settings.",
   "checks": [
     {
-      "command": "Open KDE System Settings from the settings sidebar, Help page and keyboard shortcut in both edition configurations.",
+      "command": "Build the launcher module, open Golden Gate Settings on KDE neon Wayland and compare WAYLAND_DEBUG client traces across Settings navigation. The baseline bound org_kde_plasma_window_management and the candidate made zero binds.",
       "result": "passed"
     },
     {
-      "command": "Check all 14 compiled widget catalogs.",
+      "command": "Activate and deactivate Focus in Settings and read the persisted plasmanotifyrc deadline after both actions. Verify an hour on enable and epoch on disable.",
       "result": "passed"
     },
     {
-      "command": "Open Finder Help on KDE neon Wayland and launch both settings applications. Capture the approved menu over a detailed desktop background.",
-      "result": "passed"
-    },
-    {
-      "command": "Open the installed notification history over text, receive a notification, clear the history and verify the empty state in Tahoe and Golden Gate.",
+      "command": "python3 -m pytest -q tests/test_desktop_controls.py in the disposable KDE neon guest (1 passed)",
       "result": "passed"
     }
   ],
-  "coverage_limits": "The desktop preview and interaction checks used KDE neon Plasma 6.8.1 Wayland. Other Plasma versions and X11 were not exercised in this qualification.",
-  "approved_previews": {
-    "finder-help": "ca5083cc1c3f6a281dc51e9365e2636b8e7d195b1bcf21bd999839c0a689600b",
-    "notification-empty": "c09e2ca7e830ae1232d713b641f8b4ebc3e6bb48614d0d100352b3e9bf6cbdd3",
-    "notification-history": "56b022bd55012b64b0825f96e70429cc7192fe78b2d653bd29196451d282cd11"
-  },
-  "source_sha256": "29963135ad4d4aecede17b90927fe2383cd0dfb6481e9a4666e4a2e422f5e5e3"
+  "coverage_limits": "Wayland desktop check used KDE neon Plasma 6.8.1. The separate SVG warning remains under investigation.",
+  "source_sha256": "26a84a9694889869a708523435ab12fe4eb32285adb5b82ac360133359be8f30"
 }
