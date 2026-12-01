@@ -41,7 +41,7 @@ def launcher_preference() -> Path:
 
 def use_user_launcher() -> bool:
     choices = selected()
-    return choices["launcher"] == "keep" if choices else launcher_preference().exists()
+    return choices["launcher"] == "keep" if choices else (os.environ.get("MTTKDE_EXISTING_INSTALL") != "false" and launcher_preference().exists())
 
 
 def dock_visibility_preference() -> Path:
@@ -74,7 +74,7 @@ def defaults() -> dict:
     edition = "golden" if edition_name() == "MacGoldenGate" else "tahoe"
     return dict(
         appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
-        wallpaper_explicit=True, wallpaper_path="", launcher="keep" if launcher_preference().exists() else "tahoe", panel=True, dock=True, reset_layout=True,
+        wallpaper_explicit=True, wallpaper_path="", launcher="tahoe", panel=True, dock=True, reset_layout=True,
         acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
         files="nautilus", nautilus_bookmarks=True, plymouth=True, glass_style="official" if edition == "golden" else "classic",

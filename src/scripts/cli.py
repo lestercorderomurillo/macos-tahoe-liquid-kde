@@ -765,30 +765,11 @@ def _theme_is_already_installed() -> bool:
 
 
 def default_layout_reset(existing_install: bool) -> bool:
-    if existing_install:
-        return False
-    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    try:
-        text = (config / "plasma-org.kde.plasma.desktop-appletsrc").read_text()
-    except FileNotFoundError:
+    if not existing_install:
         return True
-    except (OSError, UnicodeError):
-        return False
-    panels = set()
-    applets = []
-    for match in re.finditer(r"^\[Containments\]\[(\d+)\](\[Applets\]\[\d+\])?\n([^\[]*)", text, re.M):
-        panel, applet, body = match.groups()
-        plugin = re.search(r"^plugin=(.+)$", body, re.M)
-        if not plugin:
-            continue
-        if applet:
-            applets.append((panel, plugin[1]))
-        elif plugin[1] == "org.kde.panel":
-            if re.search(r"^location=[356]$", body, re.M):  # top, left or right
-                return False
-            panels.add(panel)
-    return len(panels) <= 1 and all(
-        plugin.startswith("org.kde.plasma.") for panel, plugin in applets if panel in panels)
+    from launcher_defaults import applied_edition, edition_name
+    previous = applied_edition(Path.home())
+    return previous in ("MacTahoe", "MacGoldenGate") and previous != edition_name()
 
 
 def _restore_user_session_env(uid: int) -> None:
@@ -1497,6 +1478,7 @@ def run_install(argv: list[str],
     check_cancelled()
 
     existing_install = _theme_is_already_installed()
+    os.environ["MTTKDE_EXISTING_INSTALL"] = _b(existing_install)
     from installer_choices import saved_appearance
     # Resolve again at transaction start: the desktop choice can change while
     # the wizard is open. A clicked card or explicit CLI flag always wins.

@@ -949,9 +949,9 @@ def test_failed_download_stops_before_build_or_application(monkeypatch, cli_modu
 @pytest.mark.parametrize("layout,reset", [
     ("", True),
     ("[Containments][7]\nplugin=org.kde.panel\nlocation=4\n", True),
-    ("[Containments][7]\nplugin=org.kde.panel\nlocation=5\n", False),
-    ("[Containments][7]\nplugin=org.kde.panel\n[Containments][9]\nplugin=org.kde.panel\n", False),
-    ("[Containments][7]\nplugin=org.kde.panel\n[Containments][7][Applets][11]\nplugin=vendor.clock\n", False),
+    ("[Containments][7]\nplugin=org.kde.panel\nlocation=5\n", True),
+    ("[Containments][7]\nplugin=org.kde.panel\n[Containments][9]\nplugin=org.kde.panel\n", True),
+    ("[Containments][7]\nplugin=org.kde.panel\n[Containments][7][Applets][11]\nplugin=vendor.clock\n", True),
 ])
 def test_initial_layout_choice_tracks_existing_profile(cli_module, sandbox, layout, reset):
     (sandbox / ".config/plasma-org.kde.plasma.desktop-appletsrc").write_text(layout)

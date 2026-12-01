@@ -1430,6 +1430,22 @@ class InstallerWindow(OpaqueSurface):
         self.defaults["reset_layout"] = default_layout_reset(existing_install)
         self.defaults["appearance_explicit"] = False
         if existing_install:
+            from installer_choices import installed_choices, launcher_preference
+            saved = installed_choices()
+            if saved:
+                # Keep installed selections, including explicit opt-outs. Edition-specific
+                # material and window buttons follow the incoming edition on a switch.
+                switching = self.defaults["reset_layout"]
+                for key, value in saved.items():
+                    if key in ("reset_layout", "appearance_explicit", "wallpaper_explicit"):
+                        continue
+                    if switching and (key in ("glass_style", "window_controls") or
+                                      (key == "wallpaper" and not saved["wallpaper_explicit"]
+                                       and value in ("tahoe", "golden"))):
+                        continue
+                    self.defaults[key] = value
+            if launcher_preference().exists():
+                self.defaults["launcher"] = "keep"
             from theme_switch import personalization
             for key, value in personalization().items():
                 if key in LIVE_KEYS:
@@ -3732,7 +3748,7 @@ class InstallerWindow(OpaqueSurface):
             self.keep_launcher = self.keep_switch("launcher", "Use my launcher", lambda: "tahoe")
             self.body.addWidget(self.keep_launcher)
             mode = "dark" if self.surface_color.lightnessF() <= .5 else "light"
-            layouts = [("tahoe", "Tahoe", "", picture(f"launcher-tahoe-{mode}.jpg", 210, 117))]
+            layouts = [("tahoe", "Launchpad", "", picture(f"launcher-tahoe-{mode}.jpg", 210, 117))]
             group = self.cards("launcher", layouts, default_first=False)
             for button in group.buttons():
                 button.setMaximumWidth(210)
@@ -3742,7 +3758,7 @@ class InstallerWindow(OpaqueSurface):
             self.launcher_art.setObjectName("launcherArtwork")
             self.body.addWidget(self.launcher_art, alignment=Qt.AlignmentFlag.AlignHCenter)
             self.body.addSpacing(8)
-            self.radio("launcher", [("tahoe", "Tahoe"), ("keep", "Use my launcher")])
+            self.radio("launcher", [("tahoe", "Launchpad"), ("keep", "Use my launcher")])
         self.launcher_warning = self.label("")
         self.launcher_warning.setObjectName("detail")
         self.launcher_warning.setFont(relative_font(self, .85))
@@ -4110,7 +4126,7 @@ class InstallerWindow(OpaqueSurface):
             ("color", "Color", value("color"), "icons"),
             ("wallpaper", "Background", value("wallpaper"), "wallpaper"),
             ("desktop_widgets", "Desktop widgets", enabled("desktop_widgets"), "desktop_widgets"),
-            ("launcher", "Launcher", self.t("Use my launcher") if c["launcher"] == "keep" else value("launcher"), "launcher"),
+            ("launcher", "Launcher", self.t("Use my launcher") if c["launcher"] == "keep" else self.t("Launchpad"), "launcher"),
             ("panel", "Desktop", desktop or self.t("Keep"), "layout"),
             ("dock_apps", "Dock apps", self.dock_app_summary() + (" · " + self.t("macOS-style Dock icons" if c["dock_appearance"] == "macos" else "Application icons") if not keep_layout and c["dock"] and c["dock_appearance"] not in ("auto", "keep") else ""), "layout"),
             ("acrylic_glass", "Effects", effects or self.t("Disabled"), "effects"),
@@ -4378,7 +4394,7 @@ class InstallerWindow(OpaqueSurface):
             title = self.t("Removing {edition}" if self.action == "uninstall" else "Installing {edition}").format(edition=self.edition)
             context = self.t("{appearance} appearance · {launcher} launcher").format(
                 appearance=self.t(self.choices["appearance"].capitalize()),
-                launcher=self.choices["launcher"].replace("tahoe", "Tahoe"))
+                launcher=self.t("Launchpad" if self.choices["launcher"] == "tahoe" else "Use my launcher"))
             text = title + '\n' + context + '\n\n' + self.bridge.summary.text(self.t)
             if self.bridge.statusMessage:
                 text += '\n\n' + self.bridge.statusMessage
