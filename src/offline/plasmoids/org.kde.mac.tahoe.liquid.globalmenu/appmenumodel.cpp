@@ -439,16 +439,18 @@ void AppMenuModel::updateFinderMenu()
             else
                 QDesktopServices::openUrl(QUrl(QStringLiteral("https://userbase.kde.org/")));
         });
-        connect(search, &QLineEdit::textChanged, help, [help, field](const QString &query) {
-            for (auto *action : help->actions()) {
+        // The panel borrows these actions into its visible Wayland popup.
+        const auto entries = help->actions();
+        connect(search, &QLineEdit::textChanged, help, [entries, field](const QString &query) {
+            for (auto *action : entries) {
                 if (action != field && !action->isSeparator())
                     action->setVisible(action->text().contains(query.trimmed(), Qt::CaseInsensitive));
             }
         });
-        connect(search, &QLineEdit::returnPressed, help, [help, field] {
-            for (auto *action : help->actions()) {
+        connect(search, &QLineEdit::returnPressed, help, [entries, field, search] {
+            for (auto *action : entries) {
                 if (action != field && !action->isSeparator() && action->isVisible()) {
-                    help->close();
+                    search->window()->close();
                     action->trigger();
                     break;
                 }
