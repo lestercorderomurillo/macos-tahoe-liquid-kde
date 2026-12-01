@@ -25,6 +25,7 @@ OBSERVER = """
         repeat: true
         running: true
         onTriggered: {
+            // CHECK_DESKTOP_FILTER
             const view = root.fullRepresentationItem
             if (view && view.visible && view.width > 0 && view.height > 0)
                 console.warn("WIDGET_READY", Plasmoid.pluginName, Qt.platform.pluginName)
@@ -52,7 +53,24 @@ def install_widgets():
         body, end, tail = source.rpartition("}")
         if not end or tail.strip():
             raise ValueError(f"Unexpected applet root in {main}")
-        main.write_text(body + OBSERVER + end + tail)
+        observer = OBSERVER
+        if package.name != PLUGIN:
+            # Enable automatic styling after normal startup. The regression
+            # involved a lazily created TasksModel with different Plasma APIs.
+            observer = observer.replace("// CHECK_DESKTOP_FILTER", """
+            if (!colors.autoStyle) {
+                Plasmoid.configuration.autoStyle = true
+                return
+            }
+            const model = colors._windows.item
+            if (!model) return
+            if (model.hasOwnProperty("filterByCurrentVirtualDesktop")) {
+                if (!model.filterByCurrentVirtualDesktop) return
+            } else if (!model.filterByVirtualDesktop ||
+                       model.virtualDesktop !== model.desktops.currentDesktop) {
+                return
+            }""")
+        main.write_text(body + observer + end + tail)
 
 
 def open_widgets():

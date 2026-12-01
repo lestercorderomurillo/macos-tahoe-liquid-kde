@@ -142,8 +142,6 @@ jobs:
         include:
           - distro: endeavouros
             sdk_label: ', Arch simulation'
-          - distro: garuda
-            sdk_label: ', Arch simulation'
           - distro: nobara
             sdk_label: ', Fedora simulation'
     steps:

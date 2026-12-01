@@ -1,12 +1,6 @@
-# Garuda Linux — Arch-derived with Chaotic-AUR enabled and a custom
-# performance-tuned kernel. Same /usr/lib/qt6 layout. Garuda also has
-# no first-party Docker image, so we synthesise /etc/os-release on top
-# of the Arch base.
-FROM archlinux:latest AS sdk
+# First-party Garuda Distrobox with the signed Garuda and Chaotic-AUR repositories.
+FROM registry.gitlab.com/garuda-linux/tools/garuda-distrobox/garuda-distrobox@sha256:f4e148ffe77e7bbeb34cc48940648d585eae361c0cea1cf7f7b0df50e4057344 AS sdk
 
-RUN printf 'NAME="Garuda Linux"\nID=garuda\nID_LIKE=arch\nPRETTY_NAME="Garuda Linux"\n' > /etc/os-release
-
-# Refresh signing keys immediately before the full upgrade.
 RUN pacman -Sy --noconfirm --needed archlinux-keyring && \
     pacman -Syu --noconfirm --needed \
     python python-pytest git zstd python-pillow python-pyqt6 python-gobject gtk3 gtk4 kvantum xorg-xauth plasma5support librsvg \
