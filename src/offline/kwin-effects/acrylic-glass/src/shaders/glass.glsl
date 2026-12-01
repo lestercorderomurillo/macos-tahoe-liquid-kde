@@ -9,6 +9,8 @@
 #include "highlight.glsl"
 
 uniform sampler2D texUnit;
+uniform sampler2D sharpBackdrop;
+uniform float glassReveal;
 uniform mat4 colorMatrix;
 uniform float offset;
 uniform vec2 halfpixel;
@@ -155,5 +157,10 @@ void main(void)
     // Only the Dock reveals sharp backdrop through its centre. Applet popups
     // need full blur coverage behind their thin client fills.
     float coverage = mix(centerOpacity, 1.0, edgeQ);
+    // Both passes share the settle curve. Blending a translucent tile over
+    // an already revealing backdrop would apply that curve twice inside it.
+    if (glassReveal < 1.0) {
+        surface = mix(LG_SAMPLE(sharpBackdrop, backgroundUV), surface, glassReveal);
+    }
     LG_OUT = surface * (mask * opacity * coverage);
 }

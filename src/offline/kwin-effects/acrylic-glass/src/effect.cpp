@@ -2405,6 +2405,12 @@ void BlurEffect::blur(
         ShaderManager::instance()->popShader();
     }
 
+    // Level zero retains the sharp capture throughout the Kawase passes.
+    if (blurInfo.glassReveal < 1.0f) {
+        glActiveTexture(GL_TEXTURE1);
+        renderInfo.textures.front()->bind();
+        glActiveTexture(GL_TEXTURE0);
+    }
     const qsizetype surfaceCount = wobblySurface ? 1 : std::max(qsizetype(1), blurInfo.clientShapes.size());
     for (qsizetype surfaceIndex = 0; surfaceIndex < surfaceCount; ++surfaceIndex) {
         if (!wobblySurface && !blurInfo.clientShapes.isEmpty()) {
@@ -2444,7 +2450,9 @@ void BlurEffect::blur(
 
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cornerSquircleLocation, cornerSquircle);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cornerRadiusLocation, nativeCornerRadius.toVector());
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.opacityLocation, modulation);
+        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.opacityLocation, float(opacity * opacity));
+        glUniform1f(m_roundedOnscreenPass.shader->uniformLocation("glassReveal"), blurInfo.glassReveal);
+        glUniform1i(m_roundedOnscreenPass.shader->uniformLocation("sharpBackdrop"), 1);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.blurSizeLocation, QVector2D(nativeBox.width(), nativeBox.height()));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.rgbDriftStrengthLocation,
             float(optics.rgbDrift * viewport.scale()));

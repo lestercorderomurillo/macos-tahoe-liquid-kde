@@ -52,8 +52,8 @@ PlasmoidItem {
             if (visible && !closing) { dismiss(); return; }
             closeZoom.stop();
             closing = false;
-            if (controls.goldenGate && !visible) {
-                tileScale = 1.08;
+            if (controls.goldenGate) {
+                if (!visible) tileScale = 1.08;
                 glassReady = false;
             }
             visible = true;
