@@ -95,6 +95,38 @@ assert window.choices['appearance_explicit'] is True
     subprocess.run([sys.executable, "-c", script], cwd=repo, env=env, check=True, timeout=30)
 
 
+@pytest.mark.parametrize("outgoing,changed", [("MacTahoe", False), ("MacGoldenGate", True)])
+def test_express_upgrade_retains_choices_and_updates_edition_defaults(repo, sandbox, outgoing, changed):
+    script = """
+import json, sys
+from pathlib import Path
+from PyQt6.QtWidgets import QApplication
+from installer_ui import _make_installer_bridge
+from wizard_window import InstallerWindow
+from launcher_defaults import record_applied_edition
+home = Path.home()
+source = home / ".local/bin/mac-tahoe-theme-switch"
+source.parent.mkdir(parents=True, exist_ok=True)
+options = {"wallpaper": "keep", "launcher": "keep", "icons": "clear", "color": "red",
+           "glass_style": "official", "window_controls": "glassy", "reset_layout": True}
+source.write_text("INSTALLER_OPTIONS = " + repr(options) + "\\n")
+record_applied_edition(home, sys.argv[1])
+app = QApplication([])
+window = InstallerWindow(_make_installer_bridge())
+window.express_install()
+for key in ("wallpaper", "launcher", "icons", "color"):
+    assert window.choices[key] == options[key]
+changed = sys.argv[2] == "yes"
+assert window.choices["reset_layout"] == changed
+assert window.choices["glass_style"] == ("classic" if changed else "official")
+assert window.choices["window_controls"] == ("flat" if changed else "glassy")
+"""
+    env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "MAC_TAHOE_NO_UPDATE_CHECK": "true",
+                        "PYTHONPATH": os.pathsep.join(str(repo / "src" / name) for name in ("installer", "scripts"))}
+    subprocess.run([sys.executable, "-c", script, outgoing, "yes" if changed else "no"],
+                   cwd=repo, env=env, check=True, timeout=30)
+
+
 @pytest.mark.parametrize("payload", [[], {"shell": "echo bad"}, {"icons": "unknown"}, {"shadows": "unknown"}, {"window_controls": "unknown"}, {"button_position": "center"}, {"glass_style": "unknown"},
                                     {"fonts": "false"}, {"oled_interval": True},
                                     {"oled_max_shift": 17}, {"wallpaper": "custom"}])
