@@ -170,7 +170,7 @@ public:
         const QRect iconRect = visualRect(item->direction, item->rect,
             QRect(item->rect.left() + qRound(12 * scale),
                   qRound(rect.center().y() - iconSize / 2.0), iconSize, iconSize));
-        const QColor foreground = item->palette.color(group, selected ? QPalette::HighlightedText : QPalette::WindowText);
+        const QColor foreground = item->palette.color(group, selected ? QPalette::HighlightedText : QPalette::Text);
         if (!drawReferenceIcon(item->icon.name(), painter, iconRect, foreground, m_preset)) {
             item->icon.paint(painter, iconRect, Qt::AlignCenter,
                              !enabled ? QIcon::Disabled : selected ? QIcon::Selected : QIcon::Normal);

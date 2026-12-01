@@ -47,6 +47,14 @@ protected:
     QIcon iconForName(const QString& name) override { return QIcon::fromTheme(name); }
 };
 
+static QMenu *addPopupMenu(QMenu *parent, const QString &title)
+{
+    auto *menu = new ShellMenu(parent);
+    menu->setTitle(title);
+    parent->addMenu(menu);
+    return menu;
+}
+
 // Lifecycle
 
 /// Wire up the TasksModel subscriptions + DBus service watcher. On
@@ -117,7 +125,7 @@ AppMenuModel::AppMenuModel(QObject* parent)
         m_searchAction->setText(i18n("Search"));
         m_searchAction->setObjectName(QStringLiteral("appmenu"));
 
-        m_searchMenu.reset(new QMenu);
+        m_searchMenu = std::make_unique<ShellMenu>();
         auto searchAction = new QWidgetAction(this);
         auto searchBar = new QLineEdit;
         searchBar->setClearButtonEnabled(true);
@@ -382,20 +390,20 @@ void AppMenuModel::updateFinderMenu()
 {
     if (!m_enableGenericMenu) return;
     if (!m_finderMenu) {
-        m_finderMenu = std::make_unique<QMenu>();
+        m_finderMenu = std::make_unique<ShellMenu>();
         m_finderMenu->setObjectName(QStringLiteral("tahoe-finder-menu"));
         auto folder = [](QStandardPaths::StandardLocation location) {
             return QUrl::fromLocalFile(QStandardPaths::writableLocation(location));
         };
-        auto *file = m_finderMenu->addMenu(i18n("&File"));
+        auto *file = addPopupMenu(m_finderMenu.get(), i18n("&File"));
         auto *window = file->addAction(i18n("New Finder Window"));
-        m_finderTitleMenu = std::make_unique<QMenu>();
+        m_finderTitleMenu = std::make_unique<ShellMenu>();
         m_finderTitleMenu->addAction(window);
         window->setShortcut(QKeySequence::New);
         connect(window, &QAction::triggered, this, [folder] {
             openFinderLocation(folder(QStandardPaths::HomeLocation), true);
         });
-        auto *go = m_finderMenu->addMenu(i18n("&Go"));
+        auto *go = addPopupMenu(m_finderMenu.get(), i18n("&Go"));
         const QList<std::pair<QString, QUrl>> places = {
             {i18n("Recents"), QUrl(QStringLiteral("recentlyused:/"))},
             {i18n("Documents"), folder(QStandardPaths::DocumentsLocation)},
@@ -408,7 +416,7 @@ void AppMenuModel::updateFinderMenu()
         for (const auto &[label, url] : places) {
             connect(go->addAction(label), &QAction::triggered, this, [url] { openFinderLocation(url); });
         }
-        auto *help = m_finderMenu->addMenu(i18n("&Help"));
+        auto *help = addPopupMenu(m_finderMenu.get(), i18n("&Help"));
         connect(help->addAction(i18n("Help")), &QAction::triggered, this, [] {
             if (!QStandardPaths::findExecutable(QStringLiteral("khelpcenter")).isEmpty())
                 QProcess::startDetached(QStringLiteral("khelpcenter"), {});
@@ -582,7 +590,7 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
                 }
             }
             if (!windowView && m_tasksModel->activeTask().isValid()) {
-                windowView = m_menu->addMenu(i18n("&View"));
+                windowView = addPopupMenu(m_menu.data(), i18n("&View"));
                 windowView->setProperty("tahoeLocalView", true);
             }
             if (windowView) windowView->setProperty("tahoeWindowView", true);
@@ -682,11 +690,11 @@ void AppMenuModel::updateGenericMenu()
     Q_EMIT menuSourceAboutToChange();
     removeSearchActionsFromMenu();
     m_menu.clear();
-    m_genericMenu = std::make_unique<QMenu>();
+    m_genericMenu = std::make_unique<ShellMenu>();
     m_genericTarget = target;
     ++m_shortcutGeneration;
     m_genericMenu->setObjectName(QStringLiteral("tahoe-generic-menu"));
-    auto *edit = m_genericMenu->addMenu(i18n("&Edit"));
+    auto *edit = addPopupMenu(m_genericMenu.get(), i18n("&Edit"));
     auto addShortcut = [this, edit, target](const QString &label, QKeySequence::StandardKey key) {
         auto *action = edit->addAction(label);
         action->setShortcut(QKeySequence(key));
@@ -703,7 +711,7 @@ void AppMenuModel::updateGenericMenu()
     addShortcut(i18n("&Paste"), QKeySequence::Paste);
     edit->addSeparator();
     addShortcut(i18n("Select &All"), QKeySequence::SelectAll);
-    auto *view = m_genericMenu->addMenu(i18n("&View"));
+    auto *view = addPopupMenu(m_genericMenu.get(), i18n("&View"));
     view->setProperty("tahoeWindowView", true);
     refreshWindowActions(view);
     m_menu = m_genericMenu.get();
