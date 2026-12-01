@@ -8,6 +8,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import org.kde.mac.tahoe.launcher as NativeLauncher
 import QtQuick.Layouts
 
 import org.kde.plasma.core as PlasmaCore
@@ -57,6 +58,8 @@ PlasmaCore.ToolTipArea {
     readonly property bool appsButton: !inPopup && tasksRoot.hasAppsPin
         && (String(model.LauncherUrlWithoutIcon) === tasksRoot.appsPin
             || appId === "org.kde.mac-tahoe-liquid-kde.apps")
+    readonly property bool settingsLauncher: DockRoles.roleFor(model.LauncherUrlWithoutIcon, model.AppId) === "settings"
+    function openSettings() { NativeLauncher.SettingsRoute.open(); }
     readonly property int pid: model.AppPid
     readonly property string appName: model.AppName
     readonly property string appRole: tasksRoot.iconsOnly && Plasmoid.configuration.macOSDockIcons

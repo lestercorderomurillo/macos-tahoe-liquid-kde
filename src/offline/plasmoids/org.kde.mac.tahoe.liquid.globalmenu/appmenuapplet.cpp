@@ -602,7 +602,7 @@ void AppMenuApplet::triggerSystemMenu(QQuickItem* ctx)
     menu->addSeparator();
 
     menu->addAction(icon("iconSystemSettings", QStringLiteral("preferences-system")), i18n("System Settings…"),
-        []() { runCommand(QStringLiteral("systemsettings")); });
+        this, [this]() { Q_EMIT systemSettingsRequested(); });
     const QString storeCommand = readSetting("cmdAppStore", QString()).trimmed();
     QStringList storeArgs = QProcess::splitCommand(storeCommand.isEmpty() ? QStringLiteral("plasma-discover") : storeCommand);
     if (!storeArgs.isEmpty()) {

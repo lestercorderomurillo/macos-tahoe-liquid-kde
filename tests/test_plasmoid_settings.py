@@ -183,3 +183,16 @@ def test_panel_weather_coordinates_and_temperature_unit(monkeypatch):
     assert plasmoid_settings.apply("weather_panel", 77, desired) == desired | {"activationShortcut": ""}
     with pytest.raises(ValueError, match="Invalid weather preference value"):
         plasmoid_settings.apply("weather_panel", 77, {"latitude": 95.0})
+
+
+def test_native_settings_launch_order(tmp_path, launcher_popup_module):
+    import os
+    import subprocess
+    import sys
+
+    script = Path(__file__).parent / "native/settings_route.py"
+    env = os.environ | {"HOME": str(tmp_path), "XDG_STATE_HOME": str(tmp_path / "state"),
+                        "XDG_DATA_HOME": str(tmp_path / "data"), "XDG_CONFIG_HOME": str(tmp_path / "config"),
+                        "XDG_CACHE_HOME": str(tmp_path / "cache"), "QT_QPA_PLATFORM": "offscreen"}
+    subprocess.run(["dbus-run-session", "--", sys.executable, script, launcher_popup_module],
+                   env=env, check=True, timeout=30)

@@ -121,6 +121,10 @@ function activateTask(index, model, modifiers, task, plasmoid, tasks, windowView
         tasks.launcherCell.applet.toggleDockApps(task);
         return;
     }
+    if (model.IsLauncher && task.settingsLauncher) {
+        task.openSettings();
+        return;
+    }
     if (modifiers & Qt.ShiftModifier) {
         tasks.tasksModel.requestNewInstance(index);
         return;

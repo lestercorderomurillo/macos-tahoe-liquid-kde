@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.88.3**. The desktop widget palette loads on Plasma versions with either virtual desktop filter API. [Validation and coverage](release-evidence.json).
+**v0.88.4**. The Dock, system menu and Acrylic brush open project Settings with a KDE System Settings fallback. [Validation and coverage](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
