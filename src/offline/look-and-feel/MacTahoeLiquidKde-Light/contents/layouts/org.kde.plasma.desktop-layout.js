@@ -127,7 +127,7 @@ dock.alignment = "center";
 dock.lengthMode = "fit";
 dock.floating = true;
 dock.opacity = "translucent";
-dock.hiding = "windowsgobelow";
+dock.hiding = "none";
 dock.height = 68;
 
 if (typeof userLauncherTypes !== "undefined") {

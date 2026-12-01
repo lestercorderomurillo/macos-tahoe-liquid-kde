@@ -1,33 +1,21 @@
 {
-  "version": "0.88.9",
+  "version": "0.88.10",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "LTS Settings update: independent modules, wallpaper grid, Spotlight preference, audio devices, Help and panel gear order.",
+  "scope": "Restore the always-visible Dock work area and the bundled Apple menu icon.",
   "checks": [
     {
-      "command": "On the integrated candidate, exercise installer wizard navigation for both editions, CLI, edition transitions, release update selection, translation catalogs and component hashes. Check Express upgrades and Spotlight summary edits.",
+      "command": "Run 206 focused Dock, installer layout, system-menu settings and qualification harness tests.",
       "result": "passed"
     },
     {
-      "command": "Install the integrated candidate with Golden Gate defaults through the installer backend in a disposable KDE neon Wayland overlay.",
+      "command": "Install Tahoe in a disposable KDE neon Wayland guest. Inspect the Apple logo in the rendered menu bar. With a 1080-pixel logical screen and a 68-pixel Dock, verify maximized Dolphin ends at 1012.",
       "result": "passed"
     },
     {
-      "command": "Exercise Settings navigation and Wi-Fi-provider removal/retry on the reviewed candidate in both editions. Verify all four wallpaper categories fit at 960 \u00d7 700.",
-      "result": "passed"
-    },
-    {
-      "command": "Check the Golden Gate Spotlight off/on launcher windows, output and microphone selection and mute readback, Help issue URL and native KDE Settings, and gear position immediately before Notifications in light and dark panel captures.",
+      "command": "Seed the old always-visible Dock mode in the guest and verify that the retained panel changes from visibility 3 to 0 with the old window-fitting workaround disabled.",
       "result": "passed"
     }
   ],
-  "captures_sha256": {
-    "gear-preview/panel-dark.png": "1a375b56df9912979b27145bbced4055ec29460f720c8fc7f8dc48f9ce673eea",
-    "gear-preview/panel-light.png": "890ef97f257ada3ae3f7d0625bc8763050553031b57ba4c321997d6cfbd6c73e",
-    "volume-preview/final/Volumen-dark.png": "ce4a0c373beaa06b9eba02d361b605250d857904b9d99d50ac91b6698689ae61",
-    "support-preview/Ayuda-light.png": "bd29ede23d43616a1d63b3b78044bc44532b6378e22e41ddd2c40acd547cf178",
-    "spotlight-preview/Instalador.png": "8fb983e55fc5cdeea75e1f7bd0837fff67fd5b4ba98681b610e45dfb8fa91b12",
-    "preview/Escritorio.png": "f3d73ff14fee04f2f8284e0e2f4aea31337939481b0fa2de95e93d480b1ec860"
-  },
-  "coverage_limits": "Live audio routing used virtual devices. Physical Wi-Fi association and Bluetooth pairing were not exercised. Visual captures preceded integration of the v0.88.8 installer fixes; upgrade behavior was checked again on the integrated candidate.",
-  "source_sha256": "2c93af44fa93d15cea75036e05f2bd5a8aaf01df1b826f651fe2142c55843387"
+  "coverage_limits": "Desktop verification used Plasma 6.8.1. The reported Debian Plasma 6.7.4 environment was not exercised.",
+  "source_sha256": "dc818e2ba470830c1443bf3333d5aaad807669b1c3b90c2399773ec0efb7d2cb"
 }

@@ -29,7 +29,7 @@
     </entry>
 
     <entry name="menuIconPreset" type="String">
-      <default>custom</default>
+      <default>apple</default>
     </entry>
     <entry name="menuIcon" type="String">
       <default>start-here-symbolic</default>

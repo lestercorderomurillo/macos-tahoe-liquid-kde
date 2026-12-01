@@ -12,6 +12,7 @@ import org.kde.plasma.plasmoid
 KCM.SimpleKCM {
     id: configSystemMenu
 
+    property string cfg_menuIconPreset: Plasmoid.configuration.menuIconPreset
     property alias cfg_menuIcon:         iconButton.currentIcon
     property alias cfg_useSystemFont:    useSystemFontCheck.checked
     property alias cfg_iconAbout:          iconAboutField.text
@@ -48,7 +49,12 @@ KCM.SimpleKCM {
 
         KIconThemes.IconDialog {
             id: iconDialog
-            onIconNameChanged: iconButton.currentIcon = iconName
+            onIconNameChanged: {
+                if (iconName) {
+                    iconButton.currentIcon = iconName
+                    configSystemMenu.cfg_menuIconPreset = "custom"
+                }
+            }
         }
 
         QQC2.Button {

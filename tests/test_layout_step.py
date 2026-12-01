@@ -154,7 +154,7 @@ def test_bundled_layouts_keep_dock_and_top_bar_visible(
     script = (offline / relative_path).read_text()
 
     # Issue #87: dodge can leave the Dock stuck over maximized windows.
-    assert 'dock.hiding = "windowsgobelow";' in script
+    assert 'dock.hiding = "none";' in script
     assert 'bar.hiding = "none";' in script
     assert '"dodgewindows"' not in script
 
@@ -360,7 +360,7 @@ def test_reinstall_applies_default_visibility_with_preserved_pins(monkeypatch, t
     layout.install()
 
     script = captured["script"]
-    assert 'dock.hiding = "windowsgobelow";' in script
+    assert 'dock.hiding = "none";' in script
     assert 'bar.hiding = "none";' in script
     expected = json.dumps(["preferred://filemanager", "applications:steam.desktop", "preferred://browser"])
     assert f"writeConfig('launchers', {expected})" in script

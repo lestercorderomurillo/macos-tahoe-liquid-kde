@@ -1,13 +1,47 @@
-"""The always-visible Dock keeps floating, as on macOS."""
+"""The always-visible Dock reserves space for maximized windows."""
 from steps import layout
 
 
-def test_always_visible_dock_uses_windows_go_below():
-    # Plasma de-floats an always-visible panel touched by a window, which
-    # squares the Dock's corners; "windows go below" never de-floats.
-    assert layout.plasma_dock_hiding("none") == "windowsgobelow"
-    assert layout.plasma_dock_hiding("autohide") == "autohide"
-    assert layout.plasma_dock_hiding("dodgewindows") == "dodgewindows"
+def test_visibility_script_applies_native_panel_modes():
+    for mode in ("none", "autohide", "dodgewindows"):
+        assert f'panel.hiding = "{mode}"' in layout._dock_visibility_script(mode, True)
+
+
+def test_reinstall_repairs_only_an_old_project_dock(monkeypatch):
+    import shutil
+    import subprocess
+
+    import installer_choices
+    import pytest
+
+    if not shutil.which("node"):
+        pytest.skip("node is unavailable")
+    modes = [3, 1, 2, 3]
+    writes = []
+    monkeypatch.setattr(installer_choices, "selected", lambda: {"dock": True})
+    monkeypatch.setattr(installer_choices, "dock_visibility", lambda: "none")
+    monkeypatch.setattr(layout, "kw_read", lambda *args: "true")
+    monkeypatch.setattr(layout, "kw_write", lambda *args: writes.append(args) or True)
+
+    def evaluate(script):
+        harness = f"""
+const modes = {modes};
+const docks = modes.map((mode, id) => ({{id, location: "bottom", hiding: "unchanged",
+    widgets: () => [{{type: id < 3 ? "org.kde.mac.tahoe.liquid.icontasks" : "other"}}]}}));
+function panels() {{ return docks; }}
+function ConfigFile(file, group) {{ return {{readEntry: () => modes[Number(group.split(" ")[1])]}}; }}
+"""
+        result = subprocess.check_output(["node", "-e", harness + script +
+            "console.log(docks.map(p => p.hiding).join(','))"], text=True)
+        assert result.strip() == "none,unchanged,unchanged,unchanged"
+        return True
+
+    monkeypatch.setattr(layout, "_evaluate_layout_script", evaluate)
+    layout._restore_reserved_dock_space()
+    assert len(writes) == 2
+    monkeypatch.setattr(layout, "kw_read", lambda *args: "false")
+    monkeypatch.setattr(layout, "_evaluate_layout_script", lambda script: pytest.fail("unexpected repair"))
+    layout._restore_reserved_dock_space()
 
 
 def _record(monkeypatch, tmp_path):
@@ -24,20 +58,13 @@ def _record(monkeypatch, tmp_path):
     return calls
 
 
-def test_always_visible_installs_the_flush_effect_and_window_fitting(monkeypatch, tmp_path):
+def test_motion_effect_leaves_window_geometry_to_plasma(monkeypatch, tmp_path):
     calls = _record(monkeypatch, tmp_path)
-    layout._configure_dock_flush("none")
-    assert ("install", layout.DOCK_FLUSH_ID) in calls
-    assert any(c[0] == "write" and "FitAboveDock" in c and c[-1] == "true" for c in calls)
-    assert not any(c[0] == "dbus" and c[-2:] == ("org.kde.kwin.Effects.unloadEffect", layout.DOCK_FLUSH_ID) for c in calls)
-
-
-def test_auto_hide_keeps_the_slide_but_not_the_flush(monkeypatch, tmp_path):
-    calls = _record(monkeypatch, tmp_path)
-    layout._configure_dock_flush("autohide")
+    layout._configure_dock_flush()
     assert ("install", layout.DOCK_FLUSH_ID) in calls
     fits = [c for c in calls if c[0] == "write" and "FitAboveDock" in c]
     assert len(fits) == 2 and all(c[-1] == "false" for c in fits)
+    assert not any(c[0] == "dbus" and c[-2:] == ("org.kde.kwin.Effects.unloadEffect", layout.DOCK_FLUSH_ID) for c in calls)
 
 
 def test_motion_effect_declares_the_setting_it_reads():

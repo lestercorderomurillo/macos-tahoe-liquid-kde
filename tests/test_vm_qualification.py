@@ -27,9 +27,10 @@ def test_missing_dock_cannot_pass(panels):
 
 
 @pytest.mark.parametrize(('saved', 'live', 'accepted'), [
-    ('3', 'windowsgobelow', True),
-    ('3', 'none', True),
-    ('0', 'none', False),
+    ('3', 'windowsgobelow', False),
+    ('3', 'none', False),
+    ('0', 'none', True),
+    ('', 'none', True),
     ('3', 'autohide', False),
 ])
 def test_dock_visibility_checks_saved_and_live_modes(monkeypatch, saved, live, accepted):

@@ -16,7 +16,7 @@ from launcher_defaults import (
 from steps._helpers import (
     DATA_HOME, HOME, have, install_tree, kw_write, ok, offline, qdbus_call, remove_tree, warn,
 )
-from utils import qdbus_cmd, run_user
+from utils import kw_read, qdbus_cmd, run_user
 
 LAYOUT_SCRIPT = offline("layouts/mac-tahoe.js")
 LAYOUT_RESET = offline("layouts/default.js")
@@ -230,24 +230,10 @@ for (const panel of panelList) {
 DOCK_SCRIPT_ID = "mttkde-dock-follows-screen"
 
 
-def plasma_dock_hiding(mode: str) -> str:
-    """Plasma panel mode for an installer Dock visibility choice.
-
-    Plasma de-floats an always-visible panel as soon as a window touches it,
-    and the non-floating panel drops its bottom border, which squares the
-    Dock's corners. macOS keeps the Dock floating, so the always-visible Dock
-    uses "windows go below", which never de-floats; the dock-flush effect and
-    the dock-follows-screen script then give it the macOS behaviour next to
-    maximized windows.
-    """
-    return "windowsgobelow" if mode == "none" else mode
-
-
-def _configure_dock_flush(mode: str) -> None:
-    """Install the Dock motion effect; the flush part only for the always-visible Dock."""
-    fit = "true" if mode == "none" else "false"
-    kw_write("--file", "kwinrc", "--group", "Script-" + DOCK_SCRIPT_ID, "--key", "FitAboveDock", fit)
-    kw_write("--file", "kwinrc", "--group", "Effect-" + DOCK_FLUSH_ID, "--key", "FitAboveDock", fit)
+def _configure_dock_flush() -> None:
+    """Keep screen movement animated while Plasma reserves the native work area."""
+    kw_write("--file", "kwinrc", "--group", "Script-" + DOCK_SCRIPT_ID, "--key", "FitAboveDock", "false")
+    kw_write("--file", "kwinrc", "--group", "Effect-" + DOCK_FLUSH_ID, "--key", "FitAboveDock", "false")
     dest = DATA_HOME / "kwin/effects" / DOCK_FLUSH_ID
     if install_tree(offline("kwin-effects", "dock-flush"), dest, "Dock motion"):
         if scripted_transition_unavailable(DOCK_FLUSH_ID):
@@ -258,8 +244,31 @@ def _configure_dock_flush(mode: str) -> None:
         qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", DOCK_FLUSH_ID)
 
 
+def _restore_reserved_dock_space():
+    from installer_choices import dock_visibility, selected
+
+    # Earlier installers paired windows-go-below with this KWin workaround.
+    if (not selected().get("dock", True) or dock_visibility() != "none" or
+            kw_read("kwinrc", "Script-" + DOCK_SCRIPT_ID, "FitAboveDock").lower() != "true"):
+        return
+    if not _evaluate_layout_script("""
+        for (const panel of panels()) {
+            if (panel.location !== "bottom" || !panel.widgets().some(
+                    w => w.type === "org.kde.mac.tahoe.liquid.icontasks")) continue;
+            const view = ConfigFile(ConfigFile("plasmashellrc", "PlasmaViews"), "Panel " + panel.id);
+            if (Number(view.readEntry("panelVisibility", 0)) === 3) panel.hiding = "none";
+        }
+    """):
+        fail(tr("Dock preset update failed"))
+        return
+    for group in ("Script-" + DOCK_SCRIPT_ID, "Effect-" + DOCK_FLUSH_ID):
+        if not kw_write("--file", "kwinrc", "--group", group, "--key", "FitAboveDock", "false"):
+            fail(tr("Dock preset update failed"))
+
+
 def refresh_installed_packages():
-    """Refresh installed layout dependencies without changing any panel settings."""
+    """Refresh installed packages and repair the legacy always-visible Dock in place."""
+    _restore_reserved_dock_space()
     if any(path.is_dir() for path in _colorizer_dirs()):
         _ensure_panel_colorizer()
     for source, target, label in (
@@ -283,7 +292,7 @@ def _dock_visibility_script(mode, required):
         }
         if (REQUIRED && !found) throw new Error("Tahoe Dock is missing");
     })()
-    """.replace("MODE", json.dumps(plasma_dock_hiding(mode)))
+    """.replace("MODE", json.dumps(mode))
     script = script.replace("REQUIRED", json.dumps(required))
     return script
 
@@ -293,9 +302,8 @@ def set_dock_visibility(mode):
     from glass_surface_settings import atomic_write
     if not _evaluate_layout_script(_dock_visibility_script(mode, True)):
         raise RuntimeError(tr("Dock preset update failed"))
-    fit = "true" if mode == "none" else "false"
     for group in ("Script-" + DOCK_SCRIPT_ID, "Effect-" + DOCK_FLUSH_ID):
-        if not kw_write("--file", "kwinrc", "--group", group, "--key", "FitAboveDock", fit):
+        if not kw_write("--file", "kwinrc", "--group", group, "--key", "FitAboveDock", "false"):
             raise RuntimeError(tr("Dock preset update failed"))
     qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", DOCK_FLUSH_ID)
     qdbus_call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
@@ -320,7 +328,7 @@ def configure_dock() -> None:
         preference.parent.mkdir(parents=True, exist_ok=True)
         preference.write_text(mode + "\n")
     script_id = DOCK_SCRIPT_ID
-    _configure_dock_flush(mode)
+    _configure_dock_flush()
     if install_tree(offline("kwin-scripts", script_id), DATA_HOME / "kwin/scripts" / script_id,
                     "Dock follows screen"):
         kw_write("--file", "kwinrc", "--group", "Plugins", "--key", script_id + "Enabled", "true")
@@ -386,7 +394,7 @@ def _dock_migration_script() -> str:
     requested = choices.get("dock_apps", []) if choices.get("dock", True) else []
     appearance = choices.get("dock_appearance", "auto") if choices.get("dock", True) else "keep"
     return ("var mttkdeResetDock = " + json.dumps(choices.get("reset_layout", False)) + ";\n"
-            + "var mttkdeDockVisibility = " + json.dumps(plasma_dock_hiding(choices.get("dock_visibility", dock_visibility()))) + ";\n"
+            + "var mttkdeDockVisibility = " + json.dumps(choices.get("dock_visibility", dock_visibility())) + ";\n"
             + "var mttkdeDockAppearance = " + json.dumps(appearance) + ";\n"
             + "var mttkdeRequestedDockApps = " + json.dumps(requested) + ";\n"
             + DOCK_MIGRATION.read_text())

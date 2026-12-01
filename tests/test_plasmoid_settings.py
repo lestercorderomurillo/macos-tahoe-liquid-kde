@@ -74,6 +74,7 @@ def test_system_menu_automatic_icon_and_offline_presets(monkeypatch, detected, i
 
     monkeypatch.setattr(distro, "current_distro", lambda: detected)
     assert system_menu_preferences.detected_distro_icon() == icon
+    assert system_menu_preferences.DEFAULTS["menuIconPreset"] == "apple"
     presets = set(system_menu_preferences.CHOICES["menuIconPreset"]) - {"distro", "custom"}
     assert presets == {path.stem for path in system_menu_preferences.ICON_DIR.glob("*.svg")}
 

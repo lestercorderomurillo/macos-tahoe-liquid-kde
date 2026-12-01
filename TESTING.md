@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.88.9 LTS**. Verified Settings navigation and module recovery, the wallpaper grid, Spotlight, virtual audio devices, Help links and the panel gear beside Notifications. [Qualification and limits](release-evidence.json).
+**v0.88.10 LTS**. On KDE neon with Plasma 6.8.1 Wayland, a maximized Dolphin window ended at the top of the 68-pixel Dock and the system menu displayed the bundled Apple logo. The legacy Dock retained its panel ID during repair. [Qualification and limits](release-evidence.json).
 
 **v0.88.8**. Verified fresh Golden Gate defaults on Fedora 45, the upgrade from v0.88.2 on KDE neon, installed light and dark panel ink, and global-theme names. [Installer qualification](release-evidence.json).
 
