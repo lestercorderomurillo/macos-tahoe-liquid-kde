@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Liquid KDE Installer
+Name[es]=Instalador de Liquid KDE
+Icon=system-software-install
+Exec=python3 -c "from pathlib import Path; import os,sys; p=Path(sys.argv[1]).resolve().parents[2]/'installer'; os.execl(p,str(p))" %k
+Categories=System;
+NoDisplay=true

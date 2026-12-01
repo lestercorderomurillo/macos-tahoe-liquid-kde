@@ -871,6 +871,7 @@ def _make_installer_bridge():
 def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance", widget=None) -> int:
     try:
         from PyQt6.QtCore import QLoggingCategory, QTimer
+        from PyQt6.QtGui import QIcon
         from PyQt6.QtWidgets import QApplication
         from settings_launcher import DESKTOP_ENTRY
         from wizard_window import InstallerWindow
@@ -880,8 +881,16 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance
     QLoggingCategory.setFilterRules("qt.text.font.db.info=false")
     os.environ.setdefault("QT_NO_XDG_DESKTOP_PORTAL", "1")
     app = QApplication.instance() or QApplication(sys.argv[:1])
-    app.setApplicationName("mac-tahoe-liquid-kde-installer")
-    app.setDesktopFileName(DESKTOP_ENTRY.removesuffix(".desktop"))
+    if mode == "settings":
+        desktop_id = DESKTOP_ENTRY.removesuffix(".desktop")
+        icon_name = "preferences-system"
+    else:
+        # Plasma can resolve the bundled entry even on the first run from a checkout.
+        desktop_id = str(Path(__file__).with_name("org.kde.mac-tahoe-liquid-kde.installer").resolve())
+        icon_name = "system-software-install"
+    app.setApplicationName(Path(desktop_id).name)
+    app.setDesktopFileName(desktop_id)
+    app.setWindowIcon(QIcon.fromTheme(icon_name))
     app.setQuitOnLastWindowClosed(False)
     bridge = _make_installer_bridge()
     bridge.settings_updates = mode == "settings"
