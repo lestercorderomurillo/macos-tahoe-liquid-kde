@@ -1821,5 +1821,7 @@
   "Audio output": "オーディオ出力",
   "Microphone": "マイク",
   "No audio input": "オーディオ入力なし",
-  "Mute": "消音"
+  "Mute": "消音",
+  "Report a bug": "バグを報告",
+  "Advanced options": "詳細オプション"
 }

@@ -1821,5 +1821,7 @@
   "Audio output": "Ses çıkışı",
   "Microphone": "Mikrofon",
   "No audio input": "Ses girişi yok",
-  "Mute": "Sessize al"
+  "Mute": "Sessize al",
+  "Report a bug": "Hata bildir",
+  "Advanced options": "Gelişmiş seçenekler"
 }

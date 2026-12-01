@@ -995,7 +995,7 @@ def main(argv: list[str]) -> int:
     from control_settings import CONTROLS as control_pages
     parser.add_argument("--section", choices=("appearance", "general", "theme", "desktop", "widgets", "preferences", "dock_bar", "windows",
                                              "acrylic_glass", "weather_panel", "desktop_widget", "applications", "startup",
-                                             "display", *control_pages),
+                                             "display", "support", *control_pages),
                         default="appearance",
                         help="Section to open in settings mode.")
     parser.add_argument("--widget", type=int, help="Open settings for a Plasma widget instance.")

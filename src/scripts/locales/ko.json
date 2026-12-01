@@ -1821,5 +1821,7 @@
   "Audio output": "오디오 출력",
   "Microphone": "마이크",
   "No audio input": "오디오 입력 없음",
-  "Mute": "음소거"
+  "Mute": "음소거",
+  "Report a bug": "버그 신고",
+  "Advanced options": "고급 옵션"
 }

@@ -1821,5 +1821,7 @@
   "Audio output": "Audio-uitvoer",
   "Microphone": "Microfoon",
   "No audio input": "Geen audio-invoer",
-  "Mute": "Dempen"
+  "Mute": "Dempen",
+  "Report a bug": "Een fout melden",
+  "Advanced options": "Geavanceerde opties"
 }

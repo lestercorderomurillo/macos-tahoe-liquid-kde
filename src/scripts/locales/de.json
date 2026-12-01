@@ -1821,5 +1821,7 @@
   "Audio output": "Audioausgabe",
   "Microphone": "Mikrofon",
   "No audio input": "Kein Audioeingang",
-  "Mute": "Stummschalten"
+  "Mute": "Stummschalten",
+  "Report a bug": "Fehler melden",
+  "Advanced options": "Erweiterte Optionen"
 }

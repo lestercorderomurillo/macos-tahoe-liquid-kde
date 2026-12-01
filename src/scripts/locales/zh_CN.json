@@ -1821,5 +1821,7 @@
   "Audio output": "音频输出",
   "Microphone": "麦克风",
   "No audio input": "无音频输入",
-  "Mute": "静音"
+  "Mute": "静音",
+  "Report a bug": "报告错误",
+  "Advanced options": "高级选项"
 }

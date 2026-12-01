@@ -1821,5 +1821,7 @@
   "Audio output": "إخراج الصوت",
   "Microphone": "الميكروفون",
   "No audio input": "لا يوجد إدخال صوتي",
-  "Mute": "كتم الصوت"
+  "Mute": "كتم الصوت",
+  "Report a bug": "الإبلاغ عن خطأ",
+  "Advanced options": "خيارات متقدمة"
 }

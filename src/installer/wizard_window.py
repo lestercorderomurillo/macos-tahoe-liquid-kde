@@ -15,7 +15,7 @@ import time
 
 from PyQt6 import sip
 from PyQt6.QtCore import QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
-from PyQt6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
+from PyQt6.QtGui import QDesktopServices, QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
 from PyQt6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
     QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
@@ -114,12 +114,15 @@ SETTINGS_PAGES = {
     "general": ("General", "settings", ()),
     **SECTIONS,
     **CONTROL_PAGES,
+    "support": ("Help", "help", ()),
 }
 SECTION_ALIASES = {**MERGED, "appearance": "theme", "acrylic_glass": "theme", "weather_panel": "widgets", "desktop_widget": "widgets"}
 PANEL_SECTIONS = {panel: section for section, (_, _, panels) in SUMMARY_SECTIONS.items() for panel in panels}
 PANEL_STEPS = {panel: step for step, (_, panels) in INSTALL_SECTIONS.items() for panel in panels}
 
 SETTINGS_GLYPHS = {
+    "help": '<circle cx="12" cy="12" r="9.4"/><path d="M9.4 9a2.7 2.7 0 0 1 5.4 0c0 2-2.8 2.2-2.8 4.5"/>'
+            '<circle cx="12" cy="16.6" r="1" stroke="none" fill="white"/>',
     "wallpaper": '<rect x="2" y="3.5" width="20" height="17" rx="3"/>'
                  '<path d="m3 18 6-6 4 4 3-3 5 5"/><circle cx="16.8" cy="8.2" r="1.3" fill="white" stroke="none"/>',
     "dock": '<rect x="1.5" y="6" width="21" height="12" rx="3"/>'
@@ -1553,7 +1556,7 @@ class InstallerWindow(OpaqueSurface):
         sidebar.addWidget(self.search)
         sidebar.addSpacing(12)
         self.section_list = QVBoxLayout()
-        self.section_list.setSpacing(3)
+        self.section_list.setSpacing(2)
         section_scroll = QScrollArea()
         section_scroll.setWidgetResizable(True)
         section_scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -1802,6 +1805,8 @@ class InstallerWindow(OpaqueSurface):
             terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
             if page == "general":
                 terms += ("Language", "Restoration", "Reinstall", "Uninstall", "Software Update", "Release channel", "LTS", "Rolling")
+            elif page == "support":
+                terms += ("Report a bug", "Advanced options", "System Settings", "GitHub", "KDE")
             elif page == "theme":
                 terms += ("Light", "Dark", "Auto", "Icon appearance", "Icon color palette", "Tinted")
             elif page == "preferences":
@@ -3373,6 +3378,32 @@ class InstallerWindow(OpaqueSurface):
         process.errorOccurred.connect(lambda error: process.deleteLater()
                                       if error == QProcess.ProcessError.FailedToStart else None)
         process.start(picker, ["--geticon", "Desktop", "--title", self.t("Choose an icon")])
+
+    def page_support(self):
+        issue_url = QUrl(f"https://github.com/lestercorderomurillo/macos-{self.asset_edition}-liquid-kde/issues/new")
+        panel = self.option_card()
+        rows = QGridLayout(panel)
+        rows.setContentsMargins(12, 8, 12, 8)
+        rows.setColumnStretch(0, 1)
+        self.body.addWidget(panel)
+
+        def report():
+            if not QDesktopServices.openUrl(issue_url):
+                QMessageBox.warning(self, self.t("Report a bug"), issue_url.toString())
+
+        def open_system_settings():
+            if not QProcess.startDetached("systemsettings", [])[0]:
+                QMessageBox.warning(self, self.t("System Settings"), self.t("Unavailable"))
+
+        for index, (label, title, callback) in enumerate((
+            ("Report a bug", "GitHub", report),
+            ("Advanced options", "System Settings", open_system_settings),
+        )):
+            rows.addWidget(self.label(label), index, 0)
+            button = GlassButton(self.t(title) + " ↗")
+            button.setAccessibleName(self.t(label) + " · " + self.t(title))
+            button.clicked.connect(callback)
+            rows.addWidget(button, index, 1, Qt.AlignmentFlag.AlignRight)
 
     def page_general(self):
         label_font = relative_font(self, .78, QFont.Weight.Medium)

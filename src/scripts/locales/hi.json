@@ -1821,5 +1821,7 @@
   "Audio output": "ऑडियो आउटपुट",
   "Microphone": "माइक्रोफ़ोन",
   "No audio input": "कोई ऑडियो इनपुट नहीं",
-  "Mute": "म्यूट करें"
+  "Mute": "म्यूट करें",
+  "Report a bug": "बग की रिपोर्ट करें",
+  "Advanced options": "उन्नत विकल्प"
 }

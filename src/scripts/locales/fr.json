@@ -1821,5 +1821,7 @@
   "Audio output": "Sortie audio",
   "Microphone": "Microphone",
   "No audio input": "Aucune entrée audio",
-  "Mute": "Couper le son"
+  "Mute": "Couper le son",
+  "Report a bug": "Signaler un bug",
+  "Advanced options": "Options avancées"
 }

@@ -1821,5 +1821,7 @@
   "Audio output": "Salida de audio",
   "Microphone": "Micrófono",
   "No audio input": "No hay entrada de audio",
-  "Mute": "Silenciar"
+  "Mute": "Silenciar",
+  "Report a bug": "Reportar un error",
+  "Advanced options": "Opciones avanzadas"
 }
