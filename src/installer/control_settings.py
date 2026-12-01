@@ -1,10 +1,12 @@
 """Control Center pages for the installed Settings window."""
 
 import shutil
+from pathlib import Path
 
 # Native detail views and actions match the panel's ControlView.qml.
 VIEWS = {
-    "volume": ("Volume", "speaker", "AudioView"),
+    "volume": ("Volume", "speaker", "SettingsAudio"),
+    "microphone": ("Microphone", "speaker", "SettingsAudio"),
     "bluetooth": ("Bluetooth", "bluetooth", "BluetoothView"),
     "wifi": ("Wi-Fi", "wifi", "WifiView"),
     "focus": ("Focus", "moon", "FocusSwitch"),
@@ -21,7 +23,7 @@ ACTIONS = {
     "mirroring": ("Screen Mirroring", "mirroring", "Display Settings…", ("systemsettings", "kcm_kscreen")),
     "screenshot": ("Screenshot", "screenshot", "Screenshot", ("spectacle", "-r", "-d", "300")),
 }
-MERGED = {"focus": "notifications", "media": "volume", "overview": "windows",
+MERGED = {"microphone": "volume", "focus": "notifications", "media": "volume", "overview": "windows",
           "mirroring": "display", "screenshot": "display"}
 CONTROLS = VIEWS | ACTIONS
 PAGES = {key: (entry[0], entry[1], ()) for key, entry in CONTROLS.items() if key not in MERGED}
@@ -31,11 +33,13 @@ def add_page_controls(window, page):
     from wizard_window import section_heading
 
     if page in VIEWS or page in ACTIONS or page == "display":
+        if page == "volume":
+            window.body.addWidget(section_heading(window, window.t("Audio output")))
         add_controls(window, page)
     for key, parent in MERGED.items():
         if parent != page or key == "mirroring":
             continue
-        if key in ("media", "focus"):
+        if key in ("media", "focus", "microphone"):
             window.body.addWidget(section_heading(window, window.t(CONTROLS[key][0])))
         add_controls(window, key)
 
@@ -85,6 +89,8 @@ def prepare_control_views(window):
         panel = QFrame(window)
         panel.setObjectName("settingsOptionPanel")
         panel.hide()
+        if page == "media":
+            panel.setFixedWidth(158)
         window.control_panels[page] = panel
         column = QVBoxLayout(panel)
         column.setContentsMargins(12, 8, 12, 8)
@@ -137,7 +143,8 @@ def prepare_control_views(window):
         component = QQmlComponent(engine, panel)
         timer = QTimer(panel)
         timer.setSingleShot(True)
-        url = QUrl.fromLocalFile(str(CONTROL_SYMBOLS.parent / (source + ".qml")))
+        directory = Path(__file__).parent if source == "SettingsAudio" else CONTROL_SYMBOLS.parent
+        url = QUrl.fromLocalFile(str(directory / (source + ".qml")))
 
         def fail(message):
             timer.stop()
@@ -215,22 +222,20 @@ def configure_view(window, page, panel, view, root):
         settings.setEnabled(shutil.which("systemsettings") is not None)
         settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [module]))
         column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignRight)
-    if page in ("volume", "display"):
-        title, module = (("Audio outputs", "kcm_pulseaudio") if page == "volume"
-                         else ("Display Settings…", "kcm_kscreen"))
+    if page == "microphone":
+        root.setProperty("microphone", True)
+    if page == "display":
+        title, module = "Display Settings…", "kcm_kscreen"
         root.setProperty("detailed", True)
         settings = GlassButton(window.t(title))
         settings.setEnabled(shutil.which("systemsettings") is not None)
         settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [module]))
         root.detailsRequested.connect(settings.click)
-        if page == "display":
-            from PyQt6.QtWidgets import QHBoxLayout
-            row = QHBoxLayout()
-            row.addWidget(window.label("Screen Mirroring"), 1)
-            row.addWidget(settings)
-            column.addLayout(row)
-        else:
-            column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignLeft)
+        from PyQt6.QtWidgets import QHBoxLayout
+        row = QHBoxLayout()
+        row.addWidget(window.label("Screen Mirroring"), 1)
+        row.addWidget(settings)
+        column.addLayout(row)
     def resize():
         view.setFixedHeight(max(42, round(root.implicitHeight())))
     # Qt Quick layouts can change implicit size while destroying their children.

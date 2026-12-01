@@ -1817,5 +1817,9 @@
   "Unavailable": "利用できません",
   "No paired devices": "ペアリング済みのデバイスはありません",
   "Always show Spotlight search": "Spotlight 検索を常に表示",
-  "Could not save the Spotlight search preference.": "Spotlight 検索の設定を保存できませんでした。"
+  "Could not save the Spotlight search preference.": "Spotlight 検索の設定を保存できませんでした。",
+  "Audio output": "オーディオ出力",
+  "Microphone": "マイク",
+  "No audio input": "オーディオ入力なし",
+  "Mute": "消音"
 }

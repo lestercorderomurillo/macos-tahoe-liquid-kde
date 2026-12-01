@@ -1817,5 +1817,9 @@
   "Unavailable": "Indisponible",
   "No paired devices": "Aucun appareil jumelé",
   "Always show Spotlight search": "Toujours afficher la recherche Spotlight",
-  "Could not save the Spotlight search preference.": "Impossible d’enregistrer la préférence de recherche Spotlight."
+  "Could not save the Spotlight search preference.": "Impossible d’enregistrer la préférence de recherche Spotlight.",
+  "Audio output": "Sortie audio",
+  "Microphone": "Microphone",
+  "No audio input": "Aucune entrée audio",
+  "Mute": "Couper le son"
 }

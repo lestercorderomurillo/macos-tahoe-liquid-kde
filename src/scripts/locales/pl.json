@@ -1817,5 +1817,9 @@
   "Unavailable": "Niedostępne",
   "No paired devices": "Brak sparowanych urządzeń",
   "Always show Spotlight search": "Zawsze pokazuj wyszukiwanie Spotlight",
-  "Could not save the Spotlight search preference.": "Nie udało się zapisać ustawienia wyszukiwania Spotlight."
+  "Could not save the Spotlight search preference.": "Nie udało się zapisać ustawienia wyszukiwania Spotlight.",
+  "Audio output": "Wyjście dźwięku",
+  "Microphone": "Mikrofon",
+  "No audio input": "Brak wejścia dźwięku",
+  "Mute": "Wycisz"
 }

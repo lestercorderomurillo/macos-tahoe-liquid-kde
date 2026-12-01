@@ -1817,5 +1817,9 @@
   "Unavailable": "Nicht verfügbar",
   "No paired devices": "Keine gekoppelten Geräte",
   "Always show Spotlight search": "Spotlight-Suche immer anzeigen",
-  "Could not save the Spotlight search preference.": "Die Einstellung für die Spotlight-Suche konnte nicht gespeichert werden."
+  "Could not save the Spotlight search preference.": "Die Einstellung für die Spotlight-Suche konnte nicht gespeichert werden.",
+  "Audio output": "Audioausgabe",
+  "Microphone": "Mikrofon",
+  "No audio input": "Kein Audioeingang",
+  "Mute": "Stummschalten"
 }

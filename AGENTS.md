@@ -65,6 +65,7 @@ that prevents recurrence. Extend an existing entry when the mistake repeats.
 | Blurring the desktop between Control Center tiles | The backdrop pass applied blur across the transparent gaps. Checking refraction inside the tiles missed the sharp-exterior requirement in issue #134. | Compare fine desktop detail in the gaps and around the popup with the popup closed and open, and verify the lens independently inside a control. |
 | Giving the launcher menu a heavy black or white fill | The launcher used its own popup tint and compositor preset even though the surface already had the notification card shape. | Open Launchpad options and Notification Center in each edition and appearance. Check that their interiors use the same live material and compare actual captures over desktop content. |
 | Counting a Settings shortcut as a status menu | The Acrylic Glass brush was counted as a seventh popup from its position on the panel. It opens the Acrylic Glass section of Settings. | Trace the click handler before listing popup contents. Verify the brush icon on the panel and identify its Settings destination separately. |
+| Stretching the Settings media player across the pane | The Volume page expanded a Control Center tile to the form width and delegated device selection to a separate window. | Check the player with an active track at its compact width. Select two outputs and two microphones from the page and read back the default device, volume and mute for each direction. |
 
 ## Non-negotiable execution discipline
 

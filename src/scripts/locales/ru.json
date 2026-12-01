@@ -1817,5 +1817,9 @@
   "Unavailable": "Недоступно",
   "No paired devices": "Нет сопряжённых устройств",
   "Always show Spotlight search": "Всегда показывать поиск Spotlight",
-  "Could not save the Spotlight search preference.": "Не удалось сохранить настройку поиска Spotlight."
+  "Could not save the Spotlight search preference.": "Не удалось сохранить настройку поиска Spotlight.",
+  "Audio output": "Аудиовыход",
+  "Microphone": "Микрофон",
+  "No audio input": "Нет аудиовхода",
+  "Mute": "Выключить звук"
 }

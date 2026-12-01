@@ -1817,5 +1817,9 @@
   "Unavailable": "غير متاح",
   "No paired devices": "لا توجد أجهزة مقترنة",
   "Always show Spotlight search": "إظهار بحث Spotlight دائمًا",
-  "Could not save the Spotlight search preference.": "تعذّر حفظ تفضيل بحث Spotlight."
+  "Could not save the Spotlight search preference.": "تعذّر حفظ تفضيل بحث Spotlight.",
+  "Audio output": "إخراج الصوت",
+  "Microphone": "الميكروفون",
+  "No audio input": "لا يوجد إدخال صوتي",
+  "Mute": "كتم الصوت"
 }

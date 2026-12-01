@@ -1817,5 +1817,9 @@
   "Unavailable": "Niet beschikbaar",
   "No paired devices": "Geen gekoppelde apparaten",
   "Always show Spotlight search": "Spotlight-zoekfunctie altijd tonen",
-  "Could not save the Spotlight search preference.": "De voorkeur voor Spotlight-zoeken kon niet worden opgeslagen."
+  "Could not save the Spotlight search preference.": "De voorkeur voor Spotlight-zoeken kon niet worden opgeslagen.",
+  "Audio output": "Audio-uitvoer",
+  "Microphone": "Microfoon",
+  "No audio input": "Geen audio-invoer",
+  "Mute": "Dempen"
 }
