@@ -107,6 +107,7 @@ def component_inputs(root):
                 inputs.append(('desktop-controls', shared))
             if path.name == 'plasmoids' and payload.name in (
                 'org.kde.mac.tahoe.liquid.globalmenu',
+                'org.kde.mac-tahoe-liquid-kde.acrylicglass',
                 'org.kde.mac-tahoe-liquid-kde.launcher',
                 'org.kde.mac-tahoe-liquid-kde.controlcenter',
                 'org.kde.mac-tahoe-liquid-kde.battery',

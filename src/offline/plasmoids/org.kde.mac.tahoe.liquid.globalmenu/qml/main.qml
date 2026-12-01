@@ -142,6 +142,7 @@ PlasmoidItem {
 
     Connections {
         target: Plasmoid
+        function onSystemSettingsRequested() { Native.SettingsRoute.open(); }
         function onAboutRequested() {
             aboutWindow.show();
             aboutWindow.raise();

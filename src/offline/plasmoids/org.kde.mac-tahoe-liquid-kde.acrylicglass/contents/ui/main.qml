@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import org.kde.mac.tahoe.launcher as NativeLauncher
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Controls
 
 PlasmoidItem {
     id: root
-    Controls.SettingsEntry {
-        id: settingsEntry
-        section: "acrylic_glass"
-        widgetId: 0
-        onLaunchFailed: commands.run("acrylic")
+    readonly property PlasmaCore.Action settingsEntry: PlasmaCore.Action {
+        text: i18nd("plasma_applet_org.kde.mac-tahoe-liquid-kde.controlcenter", "Configure in Settings…")
+        icon.name: "configure"
+        onTriggered: NativeLauncher.SettingsRoute.open("acrylic_glass")
     }
-    Plasmoid.hasConfigurationInterface: !settingsEntry.available
+    Plasmoid.hasConfigurationInterface: false
     Plasmoid.contextualActions: [settingsEntry]
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
@@ -21,11 +21,10 @@ PlasmoidItem {
         wallpaperTint: Plasmoid.location === PlasmaCore.Types.TopEdge
         symbol: Plasmoid.icon
         label: Plasmoid.title
-        onClicked: settingsEntry.open()
+        onClicked: root.settingsEntry.trigger()
     }
-    Controls.ControlCommands { id: commands }
     Connections {
         target: Plasmoid
-        function onActivated() { settingsEntry.open(); }
+        function onActivated() { root.settingsEntry.trigger(); }
     }
 }
