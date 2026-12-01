@@ -43,6 +43,7 @@ PlasmoidItem {
     }
     ControlDialog {
         id: popup
+        fixedForeground: "white"
         property bool closing: false
         property real tileScale: 1
         hideOnWindowDeactivate: !controls.goldenGate
@@ -86,6 +87,7 @@ PlasmoidItem {
         surfaces: controls.surfaces
         mainItem: ControlView {
             id: controls
+            backdrop: popup.glass
             tileScale: popup.tileScale
             shadowMargin: 170
             preferences: Plasmoid.configuration

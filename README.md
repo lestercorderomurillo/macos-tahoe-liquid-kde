@@ -293,7 +293,7 @@ A themed splash screen appears at startup.
 
 ### Adaptive Contrast
 
-Text adjusts to the background so labels stay readable.
+Text tinting adjusts foreground colors to the backdrop. Control Center keeps its labels white in both editions. Its `controlcenter.glass` surface profile averages four backdrop samples and shades all bubbles together, up to 18% black on a white background. Surface profiles use `shift`. Text profiles support both `shift` and `flip`.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Adaptive Contrast · Tahoe · OFF / ON" width="900">

@@ -157,6 +157,15 @@ public:
         return std::abs(lightnessFromLuminance(visible / m_weight) - background);
     }
 
+    QColor surfaceTint(QColor foreground, double target, double maximumOpacity) const
+    {
+        if (!m_weight || target <= 0. || !foreground.isValid() || !foreground.alpha()) return Qt::transparent;
+        const double deficit = std::clamp(1. - separation(foreground) / target, 0., 1.);
+        QColor tint = familyOf(foreground) == Family::Light ? Qt::black : Qt::white;
+        tint.setAlphaF(deficit * std::clamp(maximumOpacity, 0., 1.));
+        return tint;
+    }
+
     QColor tone(QColor base, CorrectionSettings settings = {}, QColor previousInk = {}) const
     {
         if (!m_weight || !base.isValid() || !base.alpha()) return base;

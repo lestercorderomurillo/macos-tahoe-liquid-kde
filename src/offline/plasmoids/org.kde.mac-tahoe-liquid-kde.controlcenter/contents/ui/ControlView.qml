@@ -64,9 +64,16 @@ Item {
     property var batteryState: nativeBattery
     Power.BatteryControlModel { id: nativeBattery }
     readonly property var surfaces: section === "" ? [surface(wifi),surface(bluetooth),surface(sharing),surface(overview),surface(mirroring),surface(darkMode),surface(screenshot),surface(battery),surface(media),surface(focus),surface(notifications),surface(settings),surface(display),surface(audio),surface(edit)] : [surface(detail)]
+    property var backdrop: null
+    readonly property color glassTint: Native.AdaptiveContrast.surfaceTint(
+        backdrop, section === "" ? grid : detail, "white", wifi.fillColor, "controlcenter.glass")
     property real tileScale: 1
     readonly property bool goldenGate: wifi.goldenGate
     component PopupTile: ControlTile {
+        surfaceTint: view.glassTint
+        palette.windowText: "white"
+        palette.text: "white"
+        palette.buttonText: "white"
         brightRim: goldenGate
         rimWidth: goldenGate ? 1.15 : 0.75
         scale: view.tileScale
