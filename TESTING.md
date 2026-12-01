@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.88.16 LTS**. On KDE neon Wayland, Finder Help opened both the theme settings and the distribution settings. The notification history heading floated over the feathered Control Center backdrop with the history empty and with a message present. [Qualification and limits](release-evidence.json).
+**v0.88.18 LTS**. Golden Gate reports elapsed time and the current startup operation before opening the installer window. [Wrapper qualification](release-evidence.json).
 
 **v0.88.15 LTS**. After replacing the top panel, the installer reloads the saved layout so the retired KDE notification widget stops displaying duplicate banners. [Installer qualification](release-evidence.json).
 

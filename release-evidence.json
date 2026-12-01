@@ -1,21 +1,17 @@
 {
-  "version": "0.88.17",
+  "version": "0.88.18",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Keep the Focus control from enumerating desktop windows in Settings.",
+  "scope": "Golden Gate reports elapsed time and the current startup operation before opening the installer window.",
   "checks": [
     {
-      "command": "Build the launcher module, open Golden Gate Settings on KDE neon Wayland and compare WAYLAND_DEBUG client traces across Settings navigation. The baseline bound org_kde_plasma_window_management and the candidate made zero binds.",
+      "command": "python -m pytest -q tests in the Golden Gate wrapper (127 passed).",
       "result": "passed"
     },
     {
-      "command": "Activate and deactivate Focus in Settings and read the persisted plasmanotifyrc deadline after both actions. Verify an hour on enable and epoch on disable.",
-      "result": "passed"
-    },
-    {
-      "command": "python3 -m pytest -q tests/test_desktop_controls.py in the disposable KDE neon guest (1 passed)",
+      "command": "Exercised the wrapper launch with local release repositories and captured progress on stderr through the final handoff.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Wayland desktop check used KDE neon Plasma 6.8.1. The separate SVG warning remains under investigation.",
-  "source_sha256": "26a84a9694889869a708523435ab12fe4eb32285adb5b82ac360133359be8f30"
+  "coverage_limits": "Terminal startup reporting in the Golden Gate wrapper. No changes to the shared desktop or installation lifecycle.",
+  "source_sha256": "1e70a403351df12d4deedc98e89cc585d3925084e7ef7c25a9f4e6fefe382120"
 }
