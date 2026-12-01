@@ -1,84 +1,31 @@
 {
-  "version": "0.88.7",
+  "version": "0.88.8",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Recover missing and interrupted installer dependencies, limit native build concurrency, preserve appearance with an unreliable clock, and verify live panel attachment on a sleeping display.",
+  "scope": "Fresh and upgrade installer choices, shared Launchpad label and edition-specific global-theme names in KDE.",
   "checks": [
     {
-      "command": "Boot two disposable Kubuntu 26.04.1 Wayland desktops with 3 vCPUs, 6 GiB RAM, no swap and Mesa llvmpipe. Run the normal installer backend with automatic appearance, 50 required packages absent, a held APT frontend lock, an interrupted dpkg journal and an unpacked package with missing dependencies. KWin upgraded from 6.6.6 to 6.6.7. Complete activation after a new login.",
+      "command": "Run tests/test_cli.py, tests/test_installer_wizard.py and tests/test_edition_transition.py on the Tahoe candidate (163 passed), plus the two native Express upgrade preference regressions and tests/test_window_controls.py (16 passed).",
       "result": "passed"
     },
     {
-      "command": "On current KWin remove kwin-dev, plasma-workspace-dev, libsodium-dev and libxcb-res0-dev. Seed an interrupted unpack requiring kwin-dev. Run the Tahoe backend from this state and verify all four packages and the fixture are configured in the same session. Check dpkg --audit.",
+      "command": "Prepare the Golden Gate wrapper with the candidate and run the 14 focused fresh-install, upgrade and global-theme identity cases from the prepared tree.",
       "result": "passed"
     },
     {
-      "command": "Keep guest NTP enabled but unsynchronized. With dependencies installed and sources cached, set the guest wall clock back 31 days and 12 hours and perform a full reinstall of each edition. Parse GUI progress events through final verification.",
+      "command": "Install Golden Gate v0.88.2 on KDE neon Wayland and upgrade in place using the candidate installer backend with layout preservation. Verify panel and applet identities survive, both installed global-theme names, and capture the native panel with the installed theme switcher in light and dark mode.",
       "result": "passed"
     },
     {
-      "command": "Run layout activation with the Wayland display asleep in both editions. Detach the existing Dock to screen -1, turn the display off, and run layout activation again. Verify the resulting live top and bottom panels use screen 0 and the progress channel has zero warnings.",
-      "result": "passed"
-    },
-    {
-      "command": "Offer a local package conflicting with plasma-workspace. Verify APT refuses eight removals and plasma-workspace remains installed at its original version.",
-      "result": "passed"
-    },
-    {
-      "command": "Run focused pytest coverage for installer dependencies, preflight, appearance, clock synchronization, native builds, layout, Dock defaults and edition transitions. Run the scheduled-session Unix socket case with a short repository-local pytest base.",
+      "command": "Start a fresh Fedora 45 Plasma 6.8.3 Wayland session, read the native Express choices, install Golden Gate with those choices, check both installed KDE global-theme names and reopen the installer to verify the default preserves the installed layout. Capture the installed panel after each appearance change.",
       "result": "passed"
     }
   ],
-  "native_stress_runs": {
-    "tahoe_dependency_repair": {
-      "exit": 0,
-      "warning_events": 0,
-      "final_checks": "passed",
-      "progress_sha256": "01af47ebf0e3cde358865162156ce37b5c661e65adafa0b4528f0b40e4251146"
-    },
-    "tahoe_clock_skew": {
-      "exit": 0,
-      "warning_events": 0,
-      "final_checks": "passed",
-      "progress_sha256": "01af47ebf0e3cde358865162156ce37b5c661e65adafa0b4528f0b40e4251146"
-    },
-    "golden_gate_fresh": {
-      "exit": 0,
-      "warning_events": 0,
-      "final_checks": "passed",
-      "progress_sha256": "2b580d766cb231b151d57d2d606e0d1fdaee56f8719c48274398bc540b779597"
-    },
-    "golden_gate_clock_skew": {
-      "exit": 0,
-      "warning_events": 0,
-      "final_checks": "passed",
-      "progress_sha256": "01af47ebf0e3cde358865162156ce37b5c661e65adafa0b4528f0b40e4251146"
-    },
-    "tahoe_display_sleep": {
-      "exit": 0,
-      "warning_events": 0,
-      "final_checks": "passed",
-      "progress_sha256": "23a33c541c63d8716c3b8f4a223ed056a2da427f6cbaa0da79f70701ac79cc2e"
-    },
-    "golden_gate_display_sleep": {
-      "exit": 0,
-      "warning_events": 0,
-      "final_checks": "passed",
-      "progress_sha256": "23a33c541c63d8716c3b8f4a223ed056a2da427f6cbaa0da79f70701ac79cc2e"
-    },
-    "tahoe_detached_dock": {
-      "exit": 0,
-      "warning_events": 0,
-      "final_checks": "passed",
-      "progress_sha256": "23a33c541c63d8716c3b8f4a223ed056a2da427f6cbaa0da79f70701ac79cc2e"
-    },
-    "golden_gate_detached_dock": {
-      "exit": 0,
-      "warning_events": 0,
-      "final_checks": "passed",
-      "progress_sha256": "23a33c541c63d8716c3b8f4a223ed056a2da427f6cbaa0da79f70701ac79cc2e"
-    }
+  "captures_sha256": {
+    "neon-light.png": "940f1eace43f3860837c8fe3c554b028b3fce61457ad4ec8212053ca9d872498",
+    "neon-dark.png": "8d83b9b0fe3f6f6690470e3bf0396d066291caff3e0fc614e4defd09b4cbd522",
+    "golden-light.png": "2f2d699a11d07d87bfbfe056ec9924f5e6b6ccdabc2931b35540aeb7511d42ae",
+    "golden-dark.png": "1dd9fde45e45baedd2ad573dbf0a8744190e22442f09b0145a08ce74d566a794"
   },
-  "media_sha256": "831e4d4bb85098339ba43d3502cd6619b27e76daf37246a084cd68a6413090b8",
-  "coverage_limits": "Native installer stress was exercised on Kubuntu 26.04.1 amd64 Wayland, Plasma 6.6.6\u20136.6.7 and Qt 6.10.2. Fetching signed updates used valid wall time. Severe clock skew was exercised with dependencies and downloads present. KWin binary replacement required a new login. The zero-warning browser case used an initialized Firefox profile. Other package managers, GPU drivers and X11 were not exercised by these native installer runs.",
-  "source_sha256": "21b59f854c70db21864d0a39a54ced560c5a14b446fdef1647f877a6d0716c39"
+  "coverage_limits": "The reported Fedora Workstation installation and personal wallpaper were unavailable. Fedora used the official Fedora 45 Cloud image with the KDE desktop group. The Fedora guest had no Firefox profile and installed the missing Plymouth script plugin. The neon synthetic-backdrop upgrade probe stopped after panel identity verification because the dark frame measured 11 instead of 24. Separate installed-wallpaper captures on both guests showed black panel icons in light mode and white in dark mode.",
+  "source_sha256": "4d82c52f0de02ce1c2844d73b5a66525b02d4ae4e1d3a59b710f1ed8a55bfb3b"
 }
