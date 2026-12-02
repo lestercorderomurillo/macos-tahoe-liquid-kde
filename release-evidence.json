@@ -1,24 +1,34 @@
 {
-  "version": "0.88.21",
+  "version": "0.89.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Recommended releases and opt-in experimental updates.",
+  "scope": "Recommended release of the approved glass, notification and Control Center motion and card-only adaptive contrast.",
   "checks": [
     {
-      "command": "Published-release selection tests, including default and experimental feeds, drafts and release candidates.",
+      "command": "Installed KDE neon Wayland recordings of Wi-Fi, Bluetooth, Battery, notification banners, Notification Center and Control Center. Both edition previews approved for release.",
       "result": "passed"
     },
     {
-      "command": "Release workflow flag checks for recommended, intermediate, and release-candidate tags.",
+      "command": "Notification Center photo comparison with adaptive contrast off and on. Sampled heading and backlight pixels matched in both scenes. The forest card stayed unchanged and the near-white card darkened.",
       "result": "passed"
     },
     {
-      "command": "Settings switch rendered and toggled in a KDE neon VM; translation and release update tests passed.",
+      "command": "ControlGlass native probe and both glass shader pixel profiles in the capture guest.",
+      "result": "passed"
+    },
+    {
+      "command": "Build the shared effect against KWin 6.6.5 X11 and 6.7.5 Wayland SDKs. Render notification glass with the candidate plugin in an isolated X11 compositor.",
+      "result": "passed"
+    },
+    {
+      "command": "Run the native desktop controls behavior probe and acrylic blur region tests against the candidate.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Focused updater, release workflow and Settings validation. Full remote CI runs separately.",
+  "coverage_limits": "Edition videos captured on KDE neon KWin 6.8.1 Wayland. The additional X11 render used KWin 6.6.5. KWin 6.7.5 coverage is a native SDK build.",
   "approved_previews": {
-    "experimental-updates-preview.png": "0b4972e7f4c802d1642b4cc7fdfa091279e87739d83bfe027244d73ad940947d"
+    "card-backlight.png": "3dd72e0524daa1d6771b787278e84ed05612ddf5a77591407a36b8d6107cd62d",
+    "tahoe.mp4": "b33e86b377152dda6e3441140218215fd70c6a19ba0c2a7f2399112de0e9f204",
+    "golden-gate.mp4": "c52657dba29adb28e76cbe862be3d1d1b9722e2430da2caa7717719851b1cf29"
   },
-  "source_sha256": "5c889d86aac6d4717af54f0c543740fffe6b906ba4cef2233a8f72f9fced47d9"
+  "source_sha256": "36f764374e5127c9f937947ef1d0f1c1e0098b04d890ae5a08644d4140714e8a"
 }
