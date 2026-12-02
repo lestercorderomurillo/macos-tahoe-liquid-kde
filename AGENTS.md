@@ -43,7 +43,7 @@ that prevents recurrence. Extend an existing entry when the mistake repeats.
 
 | Mistake | What went wrong | Check before closing |
 | --- | --- | --- |
-| Using beta footage for current Control Center motion | An early Golden Gate recording led to a stationary fade. The user identified a zoom from enlarged glass to resting size. Reviewing settled frames also missed the surface tint arriving after entry. | Check the macOS build and the exact popup in the reference. Track tile edges as well as brightness during entry and dismissal. Label any unmeasured scale and timing in the preview. Check both the zoom and the rim timing against the latest approved motion. A guest kept the previous edition’s wallpaper after the configuration changed. Verify the rendered wallpaper and unobstructed menu before labeling each recording. Check the first visible frame against bright and dark backdrops, then change the backdrop with the menu open. The first-frame check missed an almost white frame when the application went from dark to light. Measure the surface through the entire change in both directions and compare its peak with both settled endpoints. Track the card interior as the notification slides into view. The first live grid covered only five pixels at the screen edge. |
+| Using beta footage for current Control Center motion | An early Golden Gate recording led to a stationary fade. The user identified a zoom from enlarged glass to resting size. Reviewing settled frames also missed the surface tint arriving after entry. | Check the macOS build and the exact popup in the reference. Track tile edges as well as brightness during entry and dismissal. Label any unmeasured scale and timing in the preview. Check both the zoom and the rim timing against the latest approved motion. A guest kept the previous edition’s wallpaper after the configuration changed. Verify the rendered wallpaper and unobstructed menu before labeling each recording. Check the first visible frame against bright and dark backdrops, then change the backdrop with the menu open. The first-frame check missed an almost white frame when the application went from dark to light. Measure the surface through the entire change in both directions and compare its peak with both settled endpoints. Track the card interior as the notification slides into view. The first live grid covered only five pixels at the screen edge. A later fix replaced glass detail with an averaged colour and tinted the floating heading. Compare the same photograph with correction off and on, including pixels outside the cards. |
 | Shipping a global theme ID as a window switcher | Both look-and-feel packages selected the Breeze global theme ID for Alt+Tab. Plasma persisted it in kdedefaults and KWin warned when loading it. | Reinstall over the previous generated default, press Alt+Tab and inspect the KWin journal. Repeat with a user-selected switcher and verify the override survives. |
 | Tuning contrast per menu after photo review | A connectivity-only threshold missed the shared cause. Flip treated disabled gray as light ink and only compared it with black. | Measure the foreground and backdrop on the rejected line, check both endpoints against the actual theme ink, and compare the new capture with the accepted scenes. |
 | Overstating the Adaptive Contrast sampling limit | The backdrop grid interval was described as a limit on all sampling. The per-glyph sampler uses a separate timer. | Identify each GPU readback path and report the measured cadence for the path changed. |
@@ -220,6 +220,12 @@ released commit on dev in both repositories. Follow pending runs to completion,
 investigate failures, and report each final result with its run link.
 
 ## Appearance synchronization qualification
+
+Adaptive surface tint belongs only inside a glass card when its white text
+would otherwise be unreadable. Darken the blurred image itself and preserve
+its detail. Never tint the backlight, including Notification Center’s
+floating heading and Control Center’s gaps. Compare the same open popup with
+tint off and on over a detailed image and a near-white backdrop.
 
 Every shipped plasmoid, glass surface and menu must follow the effective system
 appearance in both editions. Qualify light, dark and automatic mode, including

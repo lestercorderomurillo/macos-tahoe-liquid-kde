@@ -54,6 +54,7 @@
 #include <QPalette>
 #include "gradientcolors.h"
 #include "componentmaterials.h"
+#include "../../../plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher/contrastpreset.h"
 #include "presets.h"
 #include <KLocalizedString>
 #include <QScreen>
@@ -385,6 +386,7 @@ BlurEffect::BlurEffect()
         m_roundedOnscreenPass.highlightStrengthLocation = m_roundedOnscreenPass.shader->uniformLocation("highlightStrength");
         m_roundedOnscreenPass.darkGradientOverlayLocation = m_roundedOnscreenPass.shader->uniformLocation("darkGradientOverlay");
         m_roundedOnscreenPass.centerOpacityLocation = m_roundedOnscreenPass.shader->uniformLocation("centerOpacity");
+        m_roundedOnscreenPass.cardContrastLocation = m_roundedOnscreenPass.shader->uniformLocation("cardContrast");
         m_roundedOnscreenPass.dockSurfaceLocation = m_roundedOnscreenPass.shader->uniformLocation("dockSurface");
         m_roundedOnscreenPass.backgroundSizeLocation = m_roundedOnscreenPass.shader->uniformLocation("backgroundSize");
         m_roundedOnscreenPass.gradientTopLocation = m_roundedOnscreenPass.shader->uniformLocation("gradientTop");
@@ -812,6 +814,16 @@ void BlurEffect::configureComponentMaterials()
         }
     }
     auto components = GlassMaterials::read(group, preset, BlurConfig::backingTint() != 0, presets.at(0).toObject().value(QStringLiteral("values")).toObject());
+    QJsonObject profiles = ContrastPreset::defaults();
+    const auto saved = QJsonDocument::fromJson(group.readEntry("AdaptiveContrastPreset", QByteArray())).object();
+    if (!saved.isEmpty()) ContrastPreset::resolve(saved, profiles);
+    const auto contrast = ContrastPreset::settings(profiles.value(QStringLiteral("controlcenter.glass")).toObject());
+    // Translate the white-label L* separation into a linear luminance threshold.
+    m_cardContrast = QVector2D(std::pow((116. - 100. * contrast.target) / 116., 3.),
+                               0.7 * contrast.maximumShift / 255.);
+    const auto card = components.value(QStringLiteral("control-center")).toObject();
+    m_cardTransmission = QVector2D(card.value(QStringLiteral("SurfaceTransparencyLight")).toDouble(82.) / 100.,
+                                   card.value(QStringLiteral("SurfaceTransparencyDark")).toDouble(93.) / 100.);
     const auto darkDefaults = preset.value(QStringLiteral("dark_shell_menu")).toObject();
     if (!darkDefaults.isEmpty()) {
         auto menu = components.value(QStringLiteral("menus")).toObject();
@@ -2448,6 +2460,32 @@ void BlurEffect::blur(
 
     const QVector2D halfpixel(0.5 / read->colorAttachment()->width(), 0.5 / read->colorAttachment()->height());
 
+    const QString resourceClass = w->window()->resourceClass();
+    const bool plasma = resourceClass == QStringLiteral("plasmashell") || resourceClass == QStringLiteral("org.kde.plasmashell");
+    const auto caption = w->caption();
+    const bool notification = isProjectNotification(resourceClass, caption);
+    const bool predictedPopup = notification || (plasma && (caption == QStringLiteral("mttkde-control-center")
+        || caption == QStringLiteral("mttkde-wifi") || caption == QStringLiteral("mttkde-bluetooth")
+        || caption == QStringLiteral("mttkde-battery")));
+    const bool inPlace = qFuzzyIsNull(data.xTranslation()) && qFuzzyIsNull(data.yTranslation())
+        && qFuzzyCompare(data.xScale(), 1.0) && qFuzzyCompare(data.yScale(), 1.0);
+    const QRect sampleRect = backgroundRect.intersected(w->frameGeometry().toAlignedRect());
+    constexpr int settledInterval = 500;
+    // Feed the client the untinted resting backdrop. Reading our own adjusted
+    // output here would toggle the correction on and off over a white page.
+    const bool cardDue = predictedPopup && BlurConfig::dynamicTinting() && inPlace && !sampleRect.isEmpty()
+        && (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= settledInterval);
+    const QByteArray naturalGrid = cardDue ? readBackdropGrid(renderTarget, viewport, sampleRect, 64) : QByteArray();
+    QVector4D cardContrast;
+    if (predictedPopup && BlurConfig::dynamicTinting() && !wobblySurface && !blurInfo.clientShapes.isEmpty()) {
+        const bool light = w->window()->palette().color(QPalette::WindowText).lightnessF() < 0.5;
+        const float transmission = light ? m_cardTransmission.x() : m_cardTransmission.y();
+        // Use the darker possible fill in dark mode. The client knows its
+        // exact theme and handles the remaining correction.
+        const float whiteFill = light ? 1.f - transmission : 0.f;
+        cardContrast = QVector4D(m_cardContrast.x(), m_cardContrast.y(), transmission, whiteFill);
+    }
+
     // Seamless backdrop: one pass over the captured quad beneath all surfaces.
     if (!wobblySurface && seamlessBackdrop) {
         constexpr int maxShapes = 24;
@@ -2571,6 +2609,8 @@ void BlurEffect::blur(
             int(material.gradient));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.centerOpacityLocation, centerOpacity);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.dockSurfaceLocation, int(dockSurface));
+        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cardContrastLocation,
+            cardContrast.y() > 0 && blurInfo.clientShapes[surfaceIndex].cornerRadius() > 0 ? cardContrast : QVector4D());
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation,
             QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.gradientTopLocation,
@@ -2636,15 +2676,11 @@ void BlurEffect::blur(
 
     // Foreground contrast uses the captured backdrop, never the notification's
     // own pixels. The existing blur/material passes and saved optics are unchanged.
-    const QString resourceClass = w->window()->resourceClass();
-    const bool plasma = resourceClass == QStringLiteral("plasmashell") || resourceClass == QStringLiteral("org.kde.plasmashell");
     // Native QMenus are xdg_popups on Wayland and have no client title.
     const bool namedPopup = GlassMaterials::isControlPanel(w->caption()) || w->caption() == QStringLiteral("mttkde-apps")
         || w->caption() == QStringLiteral("mttkde-search") || w->caption() == QStringLiteral("mttkde-options");
-    const bool notification = isProjectNotification(resourceClass, w->caption());
     const bool shellMenu = plasma && !namedPopup && !notification && (w->isPopupMenu() || w->isDropdownMenu() || w->isMenu()
         || (w->isPopupWindow() && !w->isAppletPopup() && !w->isTooltip()));
-    const auto caption = w->caption();
     const bool aboutApp = (!m_aboutAppPrefix.isEmpty() || !m_aboutAppSuffix.isEmpty())
         && caption.startsWith(m_aboutAppPrefix) && caption.endsWith(m_aboutAppSuffix)
         && caption.size() > m_aboutAppPrefix.size() + m_aboutAppSuffix.size();
@@ -2652,24 +2688,14 @@ void BlurEffect::blur(
     const auto panelMaterial = m_componentMaterials.constFind(QStringLiteral("panel"));
     const bool panel = plasma && w->isDock() && panelMaterial != m_componentMaterials.cend() && &panelMaterial.value() == &material;
     const bool spatialBackdrop = (plasma && namedPopup) || shellMenu || about || notification || panel;
-    const QRect sampleRect = backgroundRect.intersected(w->frameGeometry().toAlignedRect());
-    // During a slide only a sliver of the transformed window may overlap its
-    // resting frame. Keep the predicted grid until a live sample is in the
-    // same coordinate system as the client surfaces.
-    const bool predictedPopup = notification || (plasma && (caption == QStringLiteral("mttkde-control-center")
-        || caption == QStringLiteral("mttkde-wifi") || caption == QStringLiteral("mttkde-bluetooth")
-        || caption == QStringLiteral("mttkde-battery")));
-    const bool inPlace = qFuzzyIsNull(data.xTranslation()) && qFuzzyIsNull(data.yTranslation())
-        && qFuzzyCompare(data.xScale(), 1.0) && qFuzzyCompare(data.yScale(), 1.0);
     if (BlurConfig::dynamicTinting() && spatialBackdrop && !sampleRect.isEmpty() && (!predictedPopup || inPlace)) {
         constexpr int movingAboutInterval = 250;
-        constexpr int settledInterval = 500;
         const int sampleInterval = about && w->isUserMove() ? movingAboutInterval : settledInterval;
-        if (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= sampleInterval) {
+        if (predictedPopup ? cardDue : (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= sampleInterval)) {
             blurInfo.contrastTimer.start();
             // Keep the spatial resolution independent of the sampling interval.
             constexpr int side = 64;
-            const auto pixels = readBackdropGrid(renderTarget, viewport, sampleRect, side);
+            const auto pixels = predictedPopup ? naturalGrid : readBackdropGrid(renderTarget, viewport, sampleRect, side);
             if (!pixels.isEmpty()) {
                 const bool sameGrid = blurInfo.contrastGrid.size() == side * side * 3
                     && blurInfo.sampleBounds == sampleRect

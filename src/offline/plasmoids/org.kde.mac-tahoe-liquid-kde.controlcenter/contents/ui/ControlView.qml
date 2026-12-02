@@ -71,7 +71,7 @@ Item {
     component PopupTile: ControlTile {
         id: popupTile
         surfaceTint: Native.AdaptiveContrast.surfaceTint(view.backdrop, popupTile, "white", fillColor,
-                        "controlcenter.glass", view.section === "" ? grid : detail)
+                        "controlcenter.glass")
         palette.windowText: "white"
         palette.text: "white"
         palette.buttonText: "white"

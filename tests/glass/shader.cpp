@@ -123,6 +123,32 @@ int main(int argc, char **argv)
         auto image = render();
         require(qAlpha(image.pixel(0,0)) == 0, QStringLiteral("corner mask lost"));
         require(std::abs(qRed(image.pixel(96,64)) - 160) <= 1, QStringLiteral("Gaussian must preserve a constant backdrop"));
+        for (int x = 0; x < width; ++x)
+            for (int y = 0; y < height; ++y)
+                backdrop.setPixelColor(x,y, QColor(x < width/2 ? 235 : 251, 245, 236));
+        texture.setData(QOpenGLTexture::RGBA, QOpenGLTexture::UInt8, backdrop.constBits());
+        const auto uncorrected = render();
+        shader.setUniformValue("cardContrast", QVector4D(0.68f, 0.13f, 1.f, 0.f));
+        const auto corrected = render();
+        const auto left = corrected.pixelColor(48,64), right = corrected.pixelColor(144,64);
+        require(left.red() < uncorrected.pixelColor(48,64).red() && right.red() - left.red() >= 12
+                && right.green() == left.green(), QStringLiteral("Card tint must retain the underlying colour detail"));
+        shader.setUniformValue("backdropMode", true);
+        shader.setUniformValue("backdropBlurMix", true);
+        shader.setUniformValue("backdropCount", 1);
+        const QVector4D backlight(96,64,90,55);
+        shader.setUniformValueArray("backdropShapes", &backlight, 1);
+        shader.setUniformValue("backdropCurve", 1.f);
+        const auto backlightOn = render();
+        shader.setUniformValue("cardContrast", QVector4D());
+        require(backlightOn == render(), QStringLiteral("Card contrast modified the backlight"));
+        shader.setUniformValue("backdropMode", false);
+        backdrop.fill(QColor(160,160,160));
+        texture.setData(QOpenGLTexture::RGBA, QOpenGLTexture::UInt8, backdrop.constBits());
+        const auto readable = render();
+        shader.setUniformValue("cardContrast", QVector4D(0.68f, 0.13f, 1.f, 0.f));
+        require(readable == render(), QStringLiteral("Readable glass must keep its original pixels"));
+        shader.setUniformValue("cardContrast", QVector4D());
         shader.setUniformValue("backdropMode", true);
         shader.setUniformValue("backdropCount", 2);
         const QVector4D tiles[] = {QVector4D(64,64,28,24), QVector4D(128,64,28,24)};

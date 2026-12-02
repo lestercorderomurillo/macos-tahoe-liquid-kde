@@ -262,27 +262,22 @@ int main(int argc, char **argv)
     const auto darkTint = tintAt(QRectF(0,0,200,200));
     const auto brightTint = tintAt(QRectF(330,0,80,200));
     const auto mixedTint = tintAt(QRectF(250,0,150,150));
-    if (darkTint.alpha() || brightTint != QColor(0,0,0,145)
-        || mixedTint.alpha() <= 0 || mixedTint.alpha() >= brightTint.alpha()) return 41;
+    if (darkTint.alpha() || brightTint != QColor(0,0,0,72) || mixedTint.alpha()) return 41;
     QObject tintOwner;
     const auto animated = [&](int x) {
         return glass.animatedSurfaceTint(&tintOwner, QRectF(x,0,60,150), Qt::white, Qt::transparent, tintProfile);
     };
     const auto brightLayer = animated(330);
-    const auto brightLevel = GlassInk::composite(Qt::white, brightLayer).red();
-    if (brightLevel != GlassInk::composite(Qt::white, brightTint).red() || animated(0) != brightLayer) return 44;
+    if (brightLayer.red() || brightLayer.green() || brightLayer.blue()
+        || brightLayer.alpha() != qRound(72 * .3) || animated(0).alpha()) return 44;
     QEventLoop transition;
+    QTimer::singleShot(520, Qt::PreciseTimer, &transition, &QEventLoop::quit);
+    transition.exec();
+    if (animated(330).alpha() > 1) return 45;
     QTimer::singleShot(225, Qt::PreciseTimer, &transition, &QEventLoop::quit);
     transition.exec();
-    const int intermediate = GlassInk::composite(Qt::black, animated(0)).red();
-    if (intermediate <= 0 || intermediate >= GlassInk::composite(Qt::black, brightLayer).red()) return 45;
-    QTimer::singleShot(310, Qt::PreciseTimer, &transition, &QEventLoop::quit);
-    transition.exec();
-    const auto darkLayer = animated(0);
-    if (GlassInk::composite(Qt::black, darkLayer).red() != 0) return 46;
-    // The desktop changes immediately, while the old layer is still on screen.
-    const int firstBrightFrame = GlassInk::composite(Qt::white, darkLayer).red();
-    if (firstBrightFrame > brightLevel || animated(330) != darkLayer) return 47;
+    const int intermediate = animated(330).alpha();
+    if (intermediate <= 0 || intermediate >= brightLayer.alpha()) return 46;
     auto document = ContrastPreset::empty();
     document.insert("components", ContrastPreset::defaults());
     QJsonObject resolved;

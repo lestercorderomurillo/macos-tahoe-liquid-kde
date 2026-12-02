@@ -334,6 +334,7 @@ private:
         int darkGradientOverlayLocation;
         int centerOpacityLocation;
         int dockSurfaceLocation;
+        int cardContrastLocation;
         int backgroundSizeLocation;
         int gradientTopLocation;
         int gradientCenterLocation;
@@ -432,6 +433,8 @@ private:
 #if defined(GLASS_WAYLAND)
     std::unique_ptr<DisplayCornerInput> m_displayCornerInput;
 #endif
+    QVector2D m_cardContrast;
+    QVector2D m_cardTransmission;
     QString m_aboutTitle;
     QString m_aboutAppPrefix;
     QString m_aboutAppSuffix;

@@ -95,13 +95,12 @@ QtObject {
         return sampler.surfaceForeground(item, r, surface ? reference : base, base, fill, profile, material, overlay, run);
     }
 
-    function surfaceTint(sampler, item, foreground, fill, profileId, group = null) {
+    function surfaceTint(sampler, item, foreground, fill, profileId) {
         if (!item || !sampler?.window || !settings.dynamicTinting) return "transparent";
         const profile = settings.contrastProfiles[profileId];
         if (profile?.tintTarget !== "surface") return "transparent";
         sampler.backdropRevision;
-        const bounds = surfaceBounds(item);
-        return sampler.animatedSurfaceTint(item, bounds, foreground, fill, profile, group ? surfaceBounds(group) : bounds);
+        return sampler.animatedSurfaceTint(item, surfaceBounds(item), foreground, fill, profile);
     }
 
     function foreground(sampler, item, base, fill, centerX, textWidth) {

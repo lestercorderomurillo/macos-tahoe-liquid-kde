@@ -35,6 +35,7 @@ uniform float highlightWidth;
 uniform float highlightStrength;
 uniform float centerOpacity;
 uniform bool dockSurface;
+uniform vec4 cardContrast;
 uniform vec2 backgroundSize;
 uniform vec4 gradientTop;
 uniform vec4 gradientCenter;
@@ -164,6 +165,10 @@ void main()
     // an already revealing backdrop would apply that curve twice inside it.
     if (glassReveal < 1.0) {
         surface = mix(LG_SAMPLE(sharpBackdrop, backgroundUV), surface, glassReveal);
+    }
+    if (cardContrast.y > 0.0 && cardContrast.x < 1.0) {
+        surface.rgb *= lgCardGain(texUnit, lensCenter, halfSize * 0.5 / safeBackgroundSize,
+                                  colorMatrix, surface.rgb - (vec4(col, 1.0) * colorMatrix).rgb, cardContrast);
     }
     LG_OUT = surface * (mask * opacity * coverage);
 }

@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as Notifications
-import org.kde.mac.tahoe.launcher as Native
 Page {
     id: view
     title: ""
@@ -62,24 +61,6 @@ Page {
         showDismissed: true
         showJobs: true
         groupMode: Notifications.Notifications.GroupDisabled
-    }
-    Rectangle {
-        id: headerTint
-        parent: heading
-        z: -1
-        x: -10 - heading.x
-        y: -16 - heading.y
-        width: header.width + 20
-        height: (emptyLabel.visible ? emptyLabel.y + emptyLabel.height - header.y : header.height) + 32
-        radius: 16
-        readonly property color tint: Native.AdaptiveContrast.surfaceTint(view.backdrop, header, "white", "transparent", "controlcenter.glass")
-        visible: view.standalone
-        gradient: Gradient {
-            GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 0.35; color: headerTint.tint }
-            GradientStop { position: 0.65; color: headerTint.tint }
-            GradientStop { position: 1; color: "transparent" }
-        }
     }
     RowLayout {
         id: header

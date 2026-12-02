@@ -5,7 +5,6 @@
 #include <KWindowEffects>
 #include <PlasmaQuick/Dialog>
 #include <QUuid>
-#include <QVector3D>
 #include <QDBusMessage>
 #include <QEvent>
 #include <QDBusConnection>
@@ -97,43 +96,16 @@ void PopupBackdrop::openingBackdrop(const QString &id, const QRect &bounds, cons
     Q_EMIT openingPrepared();
 }
 
-QColor PopupBackdrop::animatedSurfaceTint(QObject *item, QRectF bounds, QColor foreground, QColor fill,
-                                         const QJsonObject &profile, QRectF contrastBounds)
+QColor PopupBackdrop::animatedSurfaceTint(QObject *item, QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile)
 {
-    if (!foreground.isValid() || !foreground.alpha() || profile.value(QStringLiteral("tintTarget")) != QStringLiteral("surface")
-        || profile.value(QStringLiteral("correction")) != QStringLiteral("shift")) return Qt::transparent;
-    const auto settings = ContrastPreset::settings(profile);
-    if (settings.maximumShift <= 0 || settings.target <= 0) return Qt::transparent;
-    const double maximum = settings.maximumShift / 255.;
-    // A popup can time out waiting for the compositor. Keep white labels
-    // readable until the first usable sample arrives.
-    QColor fallback = GlassInk::familyOf(foreground) == GlassInk::Family::Light ? Qt::black : Qt::white;
-    fallback.setAlphaF(maximum);
-    if (m_backdropGrid.isEmpty()) return fallback;
-    // Control Center shares the contrast decision across its controls, but each
-    // tile transmits the colours at its own position on the desktop.
-    const auto tint = surfaceTint(contrastBounds.isEmpty() ? bounds : contrastBounds, foreground, fill, profile);
-    QVector3D mean;
-    int count = 0;
-    GlassInk::zonePoints(bounds.intersected(QRectF(m_sampleBounds)), profile.value(QStringLiteral("sampleCount")).toInt(4), [&](QPointF point) {
-        const auto color = GlassInk::composite(backdropAt(point), fill);
-        mean += QVector3D(color.redF(), color.greenF(), color.blueF());
-        ++count;
-    });
-    if (!count) return fallback;
-    mean /= count;
-    // A clear layer on a dark desktop would transmit the next white frame in
-    // full before Plasma receives another sample. Reserve optical density in
-    // the glass, and return the sampled colour through the animated layer.
-    // At the sampled mean this composites to the same RGB as the target tint.
-    const double transmission = (1. - maximum) * (1. - maximum);
-    const double opacity = 1. - transmission;
-    const auto channel = [&](double background, double ink) {
-        return std::clamp((background * (opacity - tint.alphaF()) + ink * tint.alphaF()) / opacity, 0., 1.);
-    };
-    const QColor target = QColor::fromRgbF(channel(mean.x(), tint.redF()), channel(mean.y(), tint.greenF()),
-                                           channel(mean.z(), tint.blueF()), opacity);
-    return m_ink.color(item, target, target, true);
+    if (m_backdropGrid.isEmpty()) return Qt::transparent;
+    auto target = surfaceTint(bounds, foreground, fill, profile);
+    // The compositor supplies the immediate part on the live card pixels.
+    target.setAlphaF(target.alphaF() * 0.3);
+    // Black source-over scales each channel of the existing glass equally.
+    // A missing or readable sample leaves the card clear immediately.
+    const auto animated = m_ink.color(item, target, target, true);
+    return target.alpha() ? animated : QColor(Qt::transparent);
 }
 
 void PopupBackdrop::pixelReply(int pid, const QRect &frame, const QString &role, const QByteArray &data)

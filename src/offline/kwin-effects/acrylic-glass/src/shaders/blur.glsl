@@ -19,4 +19,23 @@ vec3 lgGaussianBlur(sampler2D texUnit, vec2 texel, vec2 uvCenter)
     return total / 256.0;
 }
 
+// The window backlight never calls this function. Evaluate the blurred card
+// against white ink, then scale the original RGB without replacing its image.
+float lgCardLuminance(vec3 rgb)
+{
+    vec3 linear = mix(pow((rgb + 0.055) / 1.055, vec3(2.4)), rgb / 12.92,
+                      step(rgb, vec3(0.04045)));
+    return dot(linear, vec3(0.2126, 0.7152, 0.0722));
+}
+
+float lgCardGain(sampler2D texUnit, vec2 center, vec2 delta, mat4 matrix, vec3 materialOffset, vec4 contrast)
+{
+    vec3 mean = (LG_SAMPLE(texUnit, center + delta).rgb + LG_SAMPLE(texUnit, center - delta).rgb
+               + LG_SAMPLE(texUnit, center + vec2(delta.x, -delta.y)).rgb
+               + LG_SAMPLE(texUnit, center + vec2(-delta.x, delta.y)).rgb) * 0.25;
+    vec3 painted = ((vec4(mean, 1.0) * matrix).rgb + materialOffset) * contrast.z + contrast.w;
+    float average = lgCardLuminance(clamp(painted, 0.0, 1.0));
+    return 1.0 - contrast.y * smoothstep(contrast.x, mix(contrast.x, 1.0, 0.55), average);
+}
+
 #endif
