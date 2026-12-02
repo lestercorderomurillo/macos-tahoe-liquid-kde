@@ -1,20 +1,17 @@
 """Select an actual installed icon appearance inside the README photo guest."""
 
-import configparser
 import json
-import tempfile
 import time
 from pathlib import Path
 
-from icon_toolset import BASE, SYSTEM_MENU_ICONS, installer_themes
-from installer_choices import COLORS
-from release_capture_guest import plasma, run, run_user_service, session, windows
-from theme_switch import refresh_icons_live
+from icon_toolset import BASE
+from personalization_settings import apply_icons
+from release_capture_guest import plasma, run, session, windows
+from theme_switch import selected_icon_theme
 
 
 def appearance(style, mode, profile):
     session()
-    theme_root = Path.home() / ".local/share/icons"
     # The gallery demonstrates installed icon themes. The Dock's separate
     # role-artwork option deliberately overrides those themes.
     pins_by_id = {}
@@ -55,61 +52,11 @@ def appearance(style, mode, profile):
         + json.dumps(pins)
         + ");}}))"
     )
-    material = style if style in ("regular", "clear") else "glass"
-    theme = f"{BASE}-{material.title()}-{mode.title()}"
-    if material != "regular":
-        cache = Path.home() / "release-capture" / ("readme-dock-icons-" + style)
-        if not cache.exists():
-            names = {"view-app-grid", "folder-download", "user-trash", "user-trash-full"}
-            for app in profile["pins"]:
-                filename = app.split(":")[1]
-                desktop = Path("/usr/share/applications") / filename
-                if not desktop.is_file():
-                    desktop = Path.home() / ".local/share/applications" / filename
-                parser = configparser.ConfigParser(strict=False, interpolation=None)
-                if desktop.is_file():
-                    parser.read(desktop)
-                    names.add(parser["Desktop Entry"]["Icon"])
-                names.add(filename.removesuffix(".desktop"))
-            names.difference_update(SYSTEM_MENU_ICONS)
-            names.add("systemsettings")
-            names = [
-                n
-                for n in sorted(names)
-                if n == "folder-download" or n.startswith("user-trash")
-                or any(
-                    (theme_root / BASE / "apps/scalable" / (n + ext)).exists()
-                    for ext in (".svg", ".png")
-                )
-            ]
-            with tempfile.TemporaryDirectory(dir=cache.parent) as temp:
-                generated = Path(temp) / "themes"
-                installer_themes(
-                    theme_root,
-                    generated,
-                    material,
-                    COLORS.get(style, COLORS["blue"]),
-                    icons=names,
-                )
-                generated.rename(cache)
-        name = BASE + "-Readme-Dock-" + style + "-" + mode
-        target = theme_root / name
-        if not target.exists():
-            target.symlink_to(cache / theme, target_is_directory=True)
-        theme = name
-    run(
-        "kwriteconfig6",
-        "--file",
-        "kdeglobals",
-        "--group",
-        "Icons",
-        "--key",
-        "Theme",
-        theme,
-    )
-    refresh_icons_live()
-    run_user_service("reset-failed", "plasma-plasmashell.service")
-    run_user_service("restart", "plasma-plasmashell.service")
+    material = style if style in ("regular", "dark", "clear") else "glass"
+    options = {"icons": material, "color": style if material == "glass" else "blue",
+               "icon_appearance": mode}
+    apply_icons(options, mode)
+    theme = selected_icon_theme(options, mode, BASE)
     for _ in range(25):
         try:
             session()

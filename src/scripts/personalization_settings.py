@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 from glass_surface_settings import atomic_write
-from installer_choices import COLORS, installed_choices, validate, defaults
+from installer_choices import installed_choices, validate, defaults
 import theme_switch as switch
 
 WALLPAPER = ("wallpaper", "wallpaper_path", "wallpaper_explicit")
@@ -98,28 +98,16 @@ def apply_icons(options, mode, *, legacy=False):
         return
     style, color = options["icons"], options["color"]
     label = style.title()
+    from icon_palette import shared, select
     if not legacy and style == "glass" and color != "blue":
         label += "-" + color.title()
     names = [f"MacTahoeLiquidKde-Icons-{label}-{variant}" for variant in ("Light", "Dark")]
-    ready = all((icons.DEST_DIR / name / "index.theme").is_file() for name in names)
-    if ready and style == "glass":
-        try:
-            ready = all(json.loads((icons.DEST_DIR / name / "generation.json").read_text())["tint"] == COLORS[color]
-                        for name in names)
-        except (OSError, ValueError, KeyError, TypeError):
-            ready = False
-    if not ready:
-        # Pre-library installations have only their originally selected style.
-        if not (icons.DEST_DIR / icons._THEME_NAMES[0] / "index.theme").is_file():
-            icons.install()
-        else:
-            from owned_assets import install
-            from icon_toolset import installer_themes
-            with tempfile.TemporaryDirectory(dir=icons.DEST_DIR) as work:
-                generated = Path(work) / "generated"
-                for name in installer_themes(icons.DEST_DIR, generated, style, COLORS[color], theme_style=label):
-                    install("icons", generated / name, icons.DEST_DIR / name,
-                            lambda src, dst: icons.install_tree(src, dst, consume_staged=True))
+    if not shared(icons.DEST_DIR) or not all((icons.DEST_DIR / name / "index.theme").is_file() for name in names):
+        # Bring pre-library installs onto the same palette-aware installer path.
+        # Settings sets the wizard options before invoking this function.
+        icons.install()
+    if style == "glass":
+        select(icons.DEST_DIR, color)
     variant = options["icon_appearance"]
     name = names[(mode if variant == "auto" else variant) == "dark"]
     if not (icons.DEST_DIR / name / "index.theme").is_file() or not switch._kwrite(
@@ -182,6 +170,7 @@ def apply(changes):
                 if changed_color:
                     os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(previous)
                     apply_color(previous["color"], mode, options["color"])
+                    apply_icons(previous, mode, legacy=legacy)
                 raise
         if "button_position" in changes:
             apply_button_position(options)

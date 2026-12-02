@@ -26,17 +26,18 @@ _THEME_NAMES = (
     "MacTahoeLiquidKde-Icons",
     "MacTahoeLiquidKde-Icons-dark",
 )
+
+
 def icon_variants():
     for style in ("regular", "dark", "clear"):
         yield style, "blue", style.title()
-    for color in COLORS:
-        yield "glass", color, "Glass" if color == "blue" else "Glass-" + color.title()
+    yield "glass", "blue", "Glass"
 
 
 _OVERLAY_NAMES = {
     f"MacTahoeLiquidKde-Icons-{name}-{mode}"
     for _, _, name in icon_variants() for mode in ("Light", "Dark")
-}
+} | {f"MacTahoeLiquidKde-Icons-Glass-{c.title()}-{m}" for c in COLORS if c != "blue" for m in ("Light", "Dark")}
 
 # Subdirs _assemble() cherry-picks from upstream into the default theme.
 _DEFAULT_DIRS = (
@@ -74,6 +75,9 @@ def install() -> None:
         receipt = Receipt("icons", key)
         if receipt.current(outputs()):
             check_cancelled()
+            if options:
+                from icon_palette import select
+                select(DEST_DIR, options["color"])
             info(tr("Icons unchanged — skipping generation and installation"))
             return
         receipt.invalidate()
@@ -125,9 +129,11 @@ def _install_payload() -> None:
             variants = [(style, COLORS[color], label) for style, color, label in icon_variants()]
             generated = staging / "generated"
             overlays = installer_library(
-                staging, generated, variants, workers=min(12, len(os.sched_getaffinity(0))),
+                staging, generated, variants, shared_tint=True, workers=min(12, len(os.sched_getaffinity(0))),
                 progress=lambda completed, total: status(tr(
                     'Generating icons: {completed}/{total}', completed=completed, total=total)))
+            from icon_palette import install_aliases
+            overlays.extend(install_aliases(generated))
             for name in overlays:
                 (generated / name).rename(staging / name)
             names.extend(overlays)
@@ -145,6 +151,10 @@ def _install_payload() -> None:
                 return True
             if install_owned("icons", source, DEST_DIR / name, copy):
                 n += 1
+
+        if options and n == len(names):
+            from icon_palette import select
+            select(DEST_DIR, options["color"])
 
     label = "icon theme" if n == 1 else "icon themes"
     info(tr('{n} {label} installed/reinstalled', n=n, label=tr(label)))

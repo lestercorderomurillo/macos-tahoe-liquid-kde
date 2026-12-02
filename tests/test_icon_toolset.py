@@ -667,3 +667,109 @@ def test_overlay_keeps_symbols_that_share_an_app_icon_name(source, tmp_path, sty
         # Only symbols that collide with generated artwork are copied.
         assert [p.name for p in (theme / "symbolic").iterdir()] == ["input-mouse-symbolic.svg"]
         assert json.loads((theme / "generation.json").read_text())["symbolic"] == ["input-mouse-symbolic.svg"]
+
+
+def test_live_tints_use_one_artwork_for_every_color_and_preserve_ownership(source, tmp_path):
+    from accent_colors import COLORS, ICON_PAINT_PREFIX
+    from component_cache import fingerprint
+    from icon_palette import install_aliases, select
+    from icon_toolset import installer_library
+    from PyQt6.QtGui import QImage, QPainter
+    from PyQt6.QtSvg import QSvgRenderer
+
+    staging, output = tmp_path / "raw", tmp_path / "installed"
+    unpack(source, staging)
+    names = installer_library(staging, output, [("glass", COLORS["blue"], "Glass")], shared_tint=True)
+    for alias in install_aliases(output):
+        assert not list((output / alias).rglob("*.svg"))
+    for name in names:
+        theme = output / name
+        icon = theme / "apps/256/demo.svg"
+        alias = icon.with_name("org.example.Demo.svg")
+        assert alias.resolve() == icon
+        inode, original = icon.stat().st_ino, icon.read_bytes()
+        offset = len(ICON_PAINT_PREFIX)
+        owned = fingerprint(theme, icon_paint=True)
+        pixels = set()
+        for color in COLORS:
+            select(output, color)
+            data = icon.read_bytes()
+            assert icon.stat().st_ino == inode
+            assert (data[:offset], data[offset+1:]) == (original[:offset], original[offset+1:])
+            assert fingerprint(theme, icon_paint=True) == owned
+            image = QImage(64, 64, QImage.Format.Format_RGBA8888)
+            image.fill(0)
+            painter = QPainter(image)
+            QSvgRenderer(str(alias)).render(painter)
+            painter.end()
+            pixels.add(image.constBits().asstring(image.sizeInBytes()))
+        assert len(pixels) == len(COLORS)
+        icon.write_bytes(icon.read_bytes() + b"\n")
+        assert fingerprint(theme, icon_paint=True) != owned
+
+
+def test_all_installer_styles_colors_and_pinned_appearances(source, tmp_path, monkeypatch):
+    from accent_colors import COLORS
+    from icon_toolset import installer_library
+    from icon_palette import install_aliases
+    from personalization_settings import apply_icons
+    from steps import icons
+    import theme_switch
+
+    staging, output = tmp_path / "raw", tmp_path / "installed"
+    unpack(source, staging)
+    installer_library(staging, output, [(style, COLORS[c], label) for style, c, label in icons.icon_variants()],
+                      shared_tint=True)
+    list(install_aliases(output))
+    monkeypatch.setattr(icons, "DEST_DIR", output)
+    writes = []
+    monkeypatch.setattr(theme_switch, "_kwrite", lambda *args: writes.append(args[-1]) is None)
+    monkeypatch.setattr(theme_switch, "_kread", lambda *args: "personal-theme")
+    monkeypatch.setattr(theme_switch, "refresh_icons_live", lambda: None)
+    for style in ("regular", "dark", "clear", "glass", "keep"):
+        for color in COLORS:
+            for appearance in ("auto", "light", "dark"):
+                for desktop in ("light", "dark"):
+                    opts = {"icons": style, "color": color, "icon_appearance": appearance}
+                    writes.clear()
+                    apply_icons(opts, desktop)
+                    if style == "keep":
+                        assert not writes and opts["preserved_icon"] == "personal-theme"
+                        continue
+                    mode = desktop if appearance == "auto" else appearance
+                    label = "Glass-" + color.title() if style == "glass" and color != "blue" else style.title()
+                    assert writes == [f"{BASE}-{label}-{mode.title()}"]
+                    assert (output / writes[0] / "index.theme").is_file()
+                    if style == "dark":
+                        forced = output / writes[0] / "apps/256/demo.png"
+                        assert forced.samefile(output / f"{BASE}-Regular-Dark/apps/256/demo.png")
+
+
+def test_qt_and_gtk_paint_the_original_finder_and_store_gradients(tmp_path):
+    from PyQt6.QtGui import QImage, QPainter
+    from PyQt6.QtSvg import QSvgRenderer
+    gi = pytest.importorskip("gi")
+    gi.require_version("GdkPixbuf", "2.0")
+    from gi.repository import GdkPixbuf
+    from icon_toolset import ROOT, installer_library
+    from icon_palette import select
+
+    staging, output = tmp_path / "raw", tmp_path / "installed"
+    unpack(ROOT / "src/offline/icons" / (BASE + ".tar.zst"), staging)
+    icons = ["file-manager", "org.kde.discover"]
+    names = installer_library(staging, output, [("glass", "#007aff", "Glass")], icons=icons, shared_tint=True)
+    for color in ("red", "blue"):
+        select(output, color)
+        for name in names:
+            for stem in icons:
+                path = str(output / name / "apps/256" / (stem + ".svg"))
+                qt = QImage(64, 64, QImage.Format.Format_ARGB32)
+                qt.fill(0)
+                painter = QPainter(qt)
+                QSvgRenderer(path).render(painter)
+                painter.end()
+                gtk = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 64, 64, True)
+                offset = 15 * gtk.get_rowstride() + 20 * 4
+                pixel = gtk.read_pixel_bytes().get_data()[offset:offset + 4]
+                assert (pixel[0] > pixel[2]) == (color == "red")
+                assert max(abs(a - b) for a, b in zip(pixel, qt.pixelColor(20, 15).getRgb())) < 12

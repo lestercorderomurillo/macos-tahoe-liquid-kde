@@ -12,7 +12,7 @@ import stat
 import tempfile
 
 
-def fingerprint(path: Path, *, portable: bool = False) -> str:
+def fingerprint(path: Path, *, portable: bool = False, icon_paint: bool = False) -> str:
     """Hash names, types, permissions, bytes and link targets, never follow links."""
     value = hashlib.sha256()
     def visit(item, relative):
@@ -33,6 +33,16 @@ def fingerprint(path: Path, *, portable: bool = False) -> str:
         if kind == 'file':
             value.update(metadata.st_size.to_bytes(8, 'big'))
             with item.open('rb') as stream:
+                if (icon_paint and Path(path).name in ("MacTahoeLiquidKde-Icons-Glass-Light",
+                                                       "MacTahoeLiquidKde-Icons-Glass-Dark")
+                        and relative.startswith("./apps/256/") and relative.endswith(".svg")):
+                    from accent_colors import ICON_PAINT_PREFIX, ICON_PAINT_IDS
+                    size = len(ICON_PAINT_PREFIX)
+                    head = stream.read(size + 2)
+                    if (head.startswith(ICON_PAINT_PREFIX) and head[size:size+1] in ICON_PAINT_IDS.values()
+                            and head[-1:] == b'"'):
+                        head = ICON_PAINT_PREFIX + ICON_PAINT_IDS["blue"] + b'"'
+                    value.update(head)
                 for chunk in iter(lambda: stream.read(1024 * 1024), b''):
                     value.update(chunk)
         else:
@@ -76,7 +86,7 @@ class Receipt:
 
     def record(self, outputs):
         return dict(schema=1, component=self.component, key=self.key,
-                    outputs={str(path): fingerprint(path) for path in outputs})
+                    outputs={str(path): fingerprint(path, icon_paint=self.component == "icons") for path in outputs})
 
     def invalidate(self):
         self.path.unlink(missing_ok=True)

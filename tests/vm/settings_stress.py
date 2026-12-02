@@ -116,8 +116,9 @@ def main():
             if window.choices["icons"] == "keep":
                 window.keep_icons.click()
             for key in ("icons", "icon_appearance", "color"):
-                for value, button in window.choice_widgets[key]:
-                    button.click()
+                for value in dict(window.choice_widgets[key]):
+                    # Saving a choice can rebuild the page and replace its buttons.
+                    dict(window.choice_widgets[key])[value].click()
                     settle(idle)
                     assert installer_choices.installed_choices()[key] == value, (key, value)
                     mode = theme_switch.detect_mode_by_system() or "light"
@@ -132,8 +133,8 @@ def main():
                     if key == "color" and value == "red":
                         preview("icons-and-color")
             for _ in range(4):
-                for value, button in window.choice_widgets["color"]:
-                    button.click()
+                for value in dict(window.choice_widgets["color"]):
+                    dict(window.choice_widgets["color"])[value].click()
             settle(idle)
             assert installer_choices.installed_choices()["color"] == value
             assert not window.settings_review.isVisible()

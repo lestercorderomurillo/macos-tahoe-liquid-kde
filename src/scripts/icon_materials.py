@@ -463,9 +463,8 @@ def _dock_palette(kind, clear, dark, tint):
     return plate, opacity, ink, pigment
 
 
-def _render_dock_layers(image, style, mode, tint):
+def dock_vector(kind, data, style, mode, tint):
     """Paint the existing face, smile, petals and overlaps before compositing."""
-    kind, data = image.info["material_svg"]
     root = ET.fromstring(data)
     clear = style == "clear"
     dark = mode == "dark"
@@ -549,7 +548,43 @@ def _render_dock_layers(image, style, mode, tint):
             for stop in gradients[key]:
                 stop.set("stop-color", color(ink))
                 stop.set("stop-opacity", str(float(stop.get("stop-opacity", 1)) * .72))
-    return raster_svg(ET.tostring(root), image.width)
+    return root
+
+
+def folded_foreground(artwork, clear, dark, shade, highlight):
+    alpha = artwork.getchannel("A")
+    tones = ImageOps.autocontrast(ImageOps.grayscale(artwork), cutoff=2,
+                                  mask=alpha.point(lambda a: 255 if a > 224 else 0))
+    # Sample the original silhouette and painted folds in the direction
+    # of the light. The reflection stays inside the original coverage.
+    distance = max(1, round(artwork.width / 64))
+    offset = (0, -distance) if clear and not dark else (distance, distance)
+    outer = ImageChops.subtract(alpha, ImageChops.offset(alpha, *offset))
+    folds = ImageChops.subtract(tones, ImageChops.offset(tones, *offset))
+    edge = ImageChops.lighter(outer, folds).point(lambda v: min(234, v * 2))
+    if clear and not dark:
+        # Separate the illuminated facets from the transparent folds, then
+        # fade the reflection vertically like the light side of Finder.
+        def reflect(value):
+            t = max(0, min(1, (value - 12) / 145))
+            return round(6 + 249 * t * t * (3 - 2 * t))
+
+        fade = Image.linear_gradient("L").resize(artwork.size).point(
+            lambda y: round(255 - 106 * y / 255))
+        reflection = ImageChops.multiply(tones.point(reflect), fade)
+        foreground = Image.new("RGBA", artwork.size, highlight)
+        foreground.putalpha(ImageChops.multiply(alpha, reflection))
+    else:
+        # The blue feather and globe layers occupy the low end of luminance.
+        # Lift their midtones while keeping the original deepest folds distinct.
+        tones = tones.point(lambda v: round(255 * (v / 255) ** .40))
+        foreground = _paint_tones(tones, shade, highlight)
+        opacity = tones.point(lambda v: round(140 + 115 * v / 255))
+        foreground.putalpha(ImageChops.multiply(alpha, opacity))
+    glint = Image.new("RGBA", artwork.size, _blend(highlight, (255, 255, 255), .78))
+    glint.putalpha(alpha)
+    foreground = Image.composite(glint, foreground, edge)
+    return foreground
 
 
 def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, int, int],
@@ -576,7 +611,7 @@ def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, in
         result.putalpha(image.getchannel("A"))
         return result
     if "material_svg" in image.info:
-        return _render_dock_layers(image, style, mode, tint)
+        return raster_svg(ET.tostring(dock_vector(*image.info["material_svg"], style, mode, tint)), image.width)
     if cache is None:
         cache = {}
     paint = partial(_recolor_layer, cache=cache)
@@ -609,39 +644,8 @@ def render_installer(prepared: tuple, style: str, mode: str, tint: tuple[int, in
         # shadows. Keep the brightest folds of the flame and feathers reflective.
         base, plate_opacity, highlight, _ = _dock_palette("finder", clear, dark, tint)
         plate = paint(background, base, base, opacity=plate_opacity)
-        alpha = artwork.getchannel("A")
-        tones = ImageOps.autocontrast(ImageOps.grayscale(artwork), cutoff=2,
-                                      mask=alpha.point(lambda a: 255 if a > 224 else 0))
-        # Sample the original silhouette and painted folds in the direction
-        # of the light. The reflection stays inside the original coverage.
-        distance = max(1, round(artwork.width / 64))
-        offset = (0, -distance) if clear and not dark else (distance, distance)
-        outer = ImageChops.subtract(alpha, ImageChops.offset(alpha, *offset))
-        folds = ImageChops.subtract(tones, ImageChops.offset(tones, *offset))
-        edge = ImageChops.lighter(outer, folds).point(lambda v: min(234, v * 2))
-        if clear and not dark:
-            # Separate the illuminated facets from the transparent folds, then
-            # fade the reflection vertically like the light side of Finder.
-            def reflect(value):
-                t = max(0, min(1, (value - 12) / 145))
-                return round(6 + 249 * t * t * (3 - 2 * t))
-
-            fade = Image.linear_gradient("L").resize(artwork.size).point(
-                lambda y: round(255 - 106 * y / 255))
-            reflection = ImageChops.multiply(tones.point(reflect), fade)
-            foreground = Image.new("RGBA", artwork.size, highlight)
-            foreground.putalpha(ImageChops.multiply(alpha, reflection))
-        else:
-            # The blue feather and globe layers occupy the low end of luminance.
-            # Lift their midtones while keeping the original deepest folds distinct.
-            tones = tones.point(lambda v: round(255 * (v / 255) ** .40))
-            shade = (36, 36, 36) if clear else mix(.66)
-            foreground = _paint_tones(tones, shade, highlight)
-            opacity = tones.point(lambda v: round(140 + 115 * v / 255))
-            foreground.putalpha(ImageChops.multiply(alpha, opacity))
-        glint = Image.new("RGBA", artwork.size, _blend(highlight, (255, 255, 255), .78))
-        glint.putalpha(alpha)
-        foreground = Image.composite(glint, foreground, edge)
+        shade = (36, 36, 36) if clear else mix(.66)
+        foreground = folded_foreground(artwork, clear, dark, shade, highlight)
         return Image.alpha_composite(plate, foreground)
     plate = paint(background, plate_low, plate_high,
                            opacity=.60 if clear else 1)

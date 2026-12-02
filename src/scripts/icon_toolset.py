@@ -9,6 +9,7 @@ import argparse
 import gzip
 from dataclasses import asdict
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -124,7 +125,7 @@ def _artwork_entries(source, places, icons, checksum):
 
 
 def installer_library(source, output, variants, *, progress=None, material=DEFAULT_GLASS,
-                      icons=None, workers=4):
+                      icons=None, workers=4, shared_tint=False):
     """Prepare each original once per layer treatment, then paint its requested variants."""
     from utils import check_cancelled
     from functools import lru_cache
@@ -142,6 +143,8 @@ def installer_library(source, output, variants, *, progress=None, material=DEFAU
     def checksum(path):
         return digest(path)
 
+    from accent_colors import COLORS
+    from icon_palette import folded_artwork, folded_rules, tonal_artwork, vector_artwork, write_svg
     base_symbols = _base_symbols(source)
     for regular in (True, False):
         group = []
@@ -174,10 +177,29 @@ def installer_library(source, output, variants, *, progress=None, material=DEFAU
             for style, _, rgb, names in group[offset:] + group[:offset]:
                 for mode, name in zip(("light", "dark"), names):
                     target = output / name / "apps/256" / (path.stem + ".png")
+                    if shared_tint and style == "glass":
+                        base = prepared[0]
+                        if "material_svg" in base.info:
+                            body, rules = vector_artwork(*base.info["material_svg"], mode)
+                        elif base.info.get("artwork_name") in ("firefox", "thunderbird") and prepared[3] is not None and "icon_background" in base.info:
+                            body = folded_artwork(prepared, mode)
+                            rules = {c: folded_rules(mode, v) for c, v in COLORS.items()}
+                        else:
+                            body = tonal_artwork(prepared, mode)
+                            rules = {c: [f".accent{{fill:{v}}}"] for c, v in COLORS.items()}
+                        write_svg(target.with_suffix(".svg"), body, rules)
+                        continue
+                    if shared_tint and style == "dark":
+                        canonical = output / f"{BASE}-Regular-Dark/apps/256" / target.name
+                        target.symlink_to(os.path.relpath(canonical, target.parent))
+                        continue
                     if regular:
                         image = dark_image if mode == "dark" or style == "dark" else light_image
                         if id(image) in saved:
-                            shutil.copyfile(saved[id(image)], target)
+                            if shared_tint:
+                                target.symlink_to(os.path.relpath(saved[id(image)], target.parent))
+                            else:
+                                shutil.copyfile(saved[id(image)], target)
                             continue
                         saved[id(image)] = target
                     else:
@@ -197,9 +219,10 @@ def installer_library(source, output, variants, *, progress=None, material=DEFAU
                     pending[sha].result()
                     original = unique[sha]
                     if path != original:
-                        for _, _, _, names in group:
+                        for style, _, _, names in group:
+                            suffix = ".svg" if shared_tint and style == "glass" else ".png"
                             for name in names:
-                                (output / name / "apps/256" / (path.stem + ".png")).symlink_to(original.stem + ".png")
+                                (output / name / "apps/256" / (path.stem + suffix)).symlink_to(original.stem + suffix)
                     if progress and (completed == total or monotonic() - last_report >= 5):
                         progress(completed, total)
                         last_report = monotonic()
@@ -210,6 +233,9 @@ def installer_library(source, output, variants, *, progress=None, material=DEFAU
         records = {path.name: sha for path, sha in entries}
         stems = [path.stem for path, _ in entries]
         for style, tint, _, names in group:
+            if shared_tint and style == "glass":
+                for name in names:
+                    write_json(output / name / "paint-files.json", sorted(path.stem + ".svg" for path in unique.values()))
             symbolic = _shadowed_symbols(base_symbols, output, names, stems)
             for name, mode in zip(names, ("light", "dark")):
                 write_json(output / name / "generation.json", {"style": style, "tint": tint, "sources": records,

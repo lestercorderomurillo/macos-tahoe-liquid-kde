@@ -71,7 +71,7 @@ def install(component, source, target, copier):
     previous = _read(record, target)
     backups = list(previous.get('backups', [])) if previous else []
     exists = _exists(target)
-    changed = exists and (previous is None or fingerprint(target) != previous['fingerprint'])
+    changed = exists and (previous is None or fingerprint(target, icon_paint=component == "icons") != previous['fingerprint'])
     saved = None
     if changed:
         root.mkdir(parents=True, exist_ok=True)
@@ -88,7 +88,7 @@ def install(component, source, target, copier):
         result = copier(source, target)
         if result is False:
             raise OSError(f'Asset installation failed: {target}')
-        _save(record, dict(target=str(target), fingerprint=fingerprint(target), backups=backups))
+        _save(record, dict(target=str(target), fingerprint=fingerprint(target, icon_paint=component == "icons"), backups=backups))
     except BaseException:
         # A successful replacement with a failed receipt must retain its backup.
         if saved is not None:
@@ -115,7 +115,7 @@ def remove_owned(component, base):
             raise ValueError('Asset record escapes destination')
         _plain_parents(target)
         data = _read(record, target)
-        if _exists(target) and fingerprint(target) != data['fingerprint']:
+        if _exists(target) and fingerprint(target, icon_paint=component == "icons") != data['fingerprint']:
             warn(f'Preserving modified asset: {target}')
             continue
         backups = data.get('backups', [])

@@ -98,6 +98,8 @@ def test_icon_reinstall_skips_generation_but_changed_choices_and_damage_repair(m
             path = icons.DEST_DIR / name
             path.mkdir(parents=True, exist_ok=True)
             (path / 'index.theme').write_text('generated')
+            if name in ('MacTahoeLiquidKde-Icons-Glass-Light', 'MacTahoeLiquidKde-Icons-Glass-Dark'):
+                (path / 'paint-files.json').write_text('[]')
     monkeypatch.setattr(icons, '_install_payload', generate)
     icons.install(); icons.install()
     assert len(calls) == 1
