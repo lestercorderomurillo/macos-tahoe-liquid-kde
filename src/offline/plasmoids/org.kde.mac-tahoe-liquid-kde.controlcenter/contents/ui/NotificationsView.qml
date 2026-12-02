@@ -29,8 +29,7 @@ Page {
                         height:bottom-top, radius:area.radius, fill:i === 0 ? card.fillColor : undefined, material:card.contrastMaterial});
             }
             if (card.contentItem.closeVisible)
-                // Input only: glass here would merge with the card corner it overlaps.
-                areas.push({x:point.x-6, y:point.y-4, width:20, height:20, radius:10, glass:false});
+                areas.push({x:point.x-6, y:point.y-4, width:20, height:20, radius:10});
         }
         // A flat sampling region feeds the backdrop pass behind the floating labels.
         // The compositor draws lenses only on the rounded notification cards.

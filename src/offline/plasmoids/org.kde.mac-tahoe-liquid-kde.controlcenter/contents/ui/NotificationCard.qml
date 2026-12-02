@@ -37,7 +37,7 @@ Item {
     }
     readonly property bool hovered: hover.hovered
     readonly property bool interacting: hovered || dismiss.hovered || reply.activeFocus || options.visible
-    readonly property bool closeVisible: dismiss.opacity > 0
+    readonly property bool closeVisible: dismiss.visible && dismiss.opacity > 0
     implicitWidth: 316
     implicitHeight: content.implicitHeight
     HoverHandler { id: hover }
@@ -194,13 +194,16 @@ Item {
         visible: !!row.model.closable
         opacity: row.hovered || hovered || activeFocus ? 1 : 0
         Accessible.name: i18n("Dismiss")
-        background: Rectangle {
-            radius: 10
-            color: Kirigami.Theme.textColor.r < 0.5
-                ? Qt.rgba(1, 1, 1, dismiss.hovered ? 0.85 : 0.65)
-                : Qt.rgba(0.22, 0.22, 0.22, dismiss.hovered ? 0.95 : 0.85)
-            border.width: 0.5
-            border.color: Qt.rgba(1, 1, 1, 0.35)
+        background: ControlTile {
+            id: disc
+            padding: 0
+            materialComponent: "notifications"
+            panelHighlight: false
+            contentItem: Rectangle {
+                radius: disc.cornerRadius
+                color: Kirigami.Theme.textColor
+                opacity: dismiss.down ? 0.14 : dismiss.hovered || dismiss.visualFocus ? 0.08 : 0
+            }
         }
         contentItem: Kirigami.Icon {
             source: Qt.resolvedUrl("symbols/mttkde-control-notification-close.svg")
