@@ -1,25 +1,17 @@
 {
-  "version": "0.89.1",
+  "version": "0.89.2",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Stabilize panel text on stationary backgrounds and bound tint response. Handle sounds when grouped notifications arrive during opening.",
+  "scope": "Panel-launched installer survives a Plasma service restart (issue #179, contributor PR #180).",
   "checks": [
     {
-      "command": "Record Firefox on both edition wallpapers, then change the backdrop and measure the panel region across 180 frames per edition. The first 60 frames matched in each recording and changes settled within 0.92 seconds.",
+      "command": "77 installer UI and progress tests passed, including the Settings entry point and direct-launch fallbacks.",
       "result": "passed"
     },
     {
-      "command": "Check rapid successive backdrop changes and the final panel foreground.",
-      "result": "passed"
-    },
-    {
-      "command": "Run the native desktop controls probe with a burst of grouped notifications and verify expansion preserves the sound history.",
+      "command": "KDE neon Wayland VM reinstall launched with the Settings shortcut inside plasma-plasmashell.service. Verified the GUI moved into a user scope, Plasma restarted, the GUI reported success, installed-version advanced, and the timer and watcher were active.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Visual checks used KDE neon with KWin 6.8.1 on Wayland.",
-  "approved_previews": {
-    "firefox-golden-gate.mp4": "ff3125dff434cac7d819f57df226107adfa5b3a9f5f9d87e43b3bf9a778c94fd",
-    "firefox-tahoe.mp4": "9bd068b5e3a95c50103fc59e2e672bf0c50320a17d4433bf63ab5887b68f2bb6"
-  },
-  "source_sha256": "06757c6cb02558661f6f2eb3f6d9069bbf7d32a3fb3133ac63fa53ecf6acae9e"
+  "coverage_limits": "Focused reinstall exercised on a prepared KDE neon Wayland guest. The reported CachyOS system was not used.",
+  "source_sha256": "d84996fca0fcafd4d90512cce543a44fb8b23d35fbd2ea01fdd74ceb87309d29"
 }
