@@ -142,7 +142,7 @@ T.ItemDelegate {
 				}
 			} else { trigger(); }
 		}
-		onReleased: { isDraging: false; }
+		onReleased: { isDraging = false; }
 
 		onEntered: {
 			// - When the movedWithKeyboard condition is broken, we do not want to
@@ -164,7 +164,7 @@ T.ItemDelegate {
 		}
 		onPositionChanged: {
 			isDraging = pressed
-			if (pressed && canDrag){
+			if (pressed){
 				if ("pluginName" in model) {
 					dragHelper.startDrag(kicker, model.url, model.decoration, "text/x-plasmoidservicename", model.pluginName);
 				} else {
