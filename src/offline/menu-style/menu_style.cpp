@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Lester Cordero Murillo
+#include "../plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher/glassink.h"
 #include <QApplication>
 #include <QMenu>
 #include <QPainter>
@@ -143,6 +144,31 @@ public:
             fill = sample.pixelColor(0, 0);
         }
         painter->fillPath(m_shape, fill);
+        const auto backdrop = widget->property("_mttkde_menu_samples").value<QImage>();
+        const double target = widget->property("_mttkde_menu_target").toDouble();
+        if (!backdrop.isNull() && target > 0
+            && widget->property("_mttkde_menu_frame").toRect() == QRect(widget->mapToGlobal(QPoint()), widget->size())) {
+            const double maximum = widget->property("_mttkde_menu_maximum").toDouble();
+            if (backdrop.cacheKey() != m_backdropKey || target != m_target || maximum != m_maximum || fill != m_fill) {
+                m_tint = QImage(backdrop.size(), QImage::Format_ARGB32_Premultiplied);
+                for (int y = 0; y < backdrop.height(); ++y) {
+                    for (int x = 0; x < backdrop.width(); ++x) {
+                        GlassInk::Samples sample;
+                        sample.add(GlassInk::composite(backdrop.pixelColor(x, y), fill));
+                        m_tint.setPixelColor(x, y, sample.surfaceTint(Qt::white, target, maximum));
+                    }
+                }
+                m_backdropKey = backdrop.cacheKey();
+                m_target = target;
+                m_maximum = maximum;
+                m_fill = fill;
+            }
+            painter->save();
+            painter->setClipPath(m_shape, Qt::IntersectClip);
+            painter->setRenderHint(QPainter::SmoothPixmapTransform);
+            painter->drawImage(widget->property("_mttkde_menu_bounds").toRect(), m_tint);
+            painter->restore();
+        }
         QLinearGradient rim(surface.topLeft(), surface.bottomLeft());
         rim.setColorAt(0.0, QColor(150, 150, 150, 134));
         rim.setColorAt(0.55, QColor(116, 116, 116, 126));
@@ -153,6 +179,10 @@ public:
             KWindowEffects::enableBlurBehind(widget->windowHandle(), true, QRegion(m_shape.toFillPolygon().toPolygon()));
     }
 private:
+    mutable qint64 m_backdropKey = 0;
+    mutable double m_target = 0, m_maximum = 0;
+    mutable QColor m_fill;
+    mutable QImage m_tint;
     mutable QRectF m_surface;
     mutable qreal m_shadow = -1;
     mutable QPainterPath m_shape, m_rim;
