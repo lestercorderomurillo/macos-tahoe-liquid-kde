@@ -262,14 +262,16 @@ int main(int argc, char **argv)
     const auto darkTint = tintAt(QRectF(0,0,200,200));
     const auto brightTint = tintAt(QRectF(330,0,80,200));
     const auto mixedTint = tintAt(QRectF(250,0,150,150));
-    if (darkTint.alpha() || brightTint != QColor(0,0,0,72) || mixedTint.alpha()) return 41;
+    // The half-white fixture has L* 76.07. With the selected 28-point
+    // separation and 159-channel cap, it needs a 23-channel correction.
+    if (darkTint.alpha() || brightTint != QColor(0,0,0,159) || mixedTint.alpha() != 23) return 41;
     QObject tintOwner;
     const auto animated = [&](int x) {
         return glass.animatedSurfaceTint(&tintOwner, QRectF(x,0,60,150), Qt::white, Qt::transparent, tintProfile);
     };
     const auto brightLayer = animated(330);
     if (brightLayer.red() || brightLayer.green() || brightLayer.blue()
-        || brightLayer.alpha() != qRound(72 * .3) || animated(0).alpha()) return 44;
+        || brightLayer.alpha() != qRound(159 * .3) || animated(0).alpha()) return 44;
     QEventLoop transition;
     QTimer::singleShot(520, Qt::PreciseTimer, &transition, &QEventLoop::quit);
     transition.exec();

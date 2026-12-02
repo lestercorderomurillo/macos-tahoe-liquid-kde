@@ -56,7 +56,14 @@ in rec {
       runHook postInstall
     '';
   };
-  menu-style = buildPlugin "menu-style" (offline + "/menu-style") {
+  menu-style = buildPlugin "menu-style" (lib.fileset.toSource {
+    root = offline;
+    fileset = lib.fileset.unions [
+      (offline + "/menu-style")
+      (offline + "/plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher/glassink.h")
+    ];
+  }) {
+    sourceRoot = "source/menu-style";
     cmakeFlags = [ "-DCMAKE_BUILD_TYPE=Release"
       "-DMENU_STYLE_PLUGIN_DIR=${placeholder "out"}/${kde.qtbase.qtPluginPrefix}/styles" ];
   };
