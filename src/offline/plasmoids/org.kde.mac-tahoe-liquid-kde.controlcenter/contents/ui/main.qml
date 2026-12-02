@@ -45,7 +45,7 @@ PlasmoidItem {
         id: popup
         fixedForeground: "white"
         property bool closing: false
-        property bool rimReady: false
+        property real rimProgress: 0
         property real tileScale: 1
         hideOnWindowDeactivate: !controls.goldenGate
         onActiveChanged: if (!active && visible && controls.goldenGate) dismiss()
@@ -54,8 +54,10 @@ PlasmoidItem {
             closeZoom.stop();
             closing = false;
             if (controls.goldenGate) {
-                rimReady = false;
-                if (!visible) tileScale = 1.08;
+                if (!visible) {
+                    rimProgress = 0;
+                    tileScale = 1.08;
+                }
             }
             visible = true;
             requestActivate();
@@ -65,6 +67,7 @@ PlasmoidItem {
             if (!visible || closing) return;
             if (!controls.goldenGate) { visible = false; return; }
             openZoom.stop();
+            revealRim.stop();
             closing = true;
             closeZoom.restart();
         }
@@ -73,7 +76,13 @@ PlasmoidItem {
             target: popup; property: "tileScale"; to: 1
             duration: Math.round(Kirigami.Units.longDuration * 1.1)
             easing.type: Easing.OutCubic
-            onFinished: popup.rimReady = true
+            onFinished: revealRim.restart()
+        }
+        property NumberAnimation rimAnimation: NumberAnimation {
+            id: revealRim
+            target: popup; property: "rimProgress"; to: 1
+            duration: Kirigami.Units.longDuration
+            easing.type: Easing.InOutSine
         }
         property NumberAnimation closeZoomAnimation: NumberAnimation {
             id: closeZoom
@@ -93,7 +102,7 @@ PlasmoidItem {
         mainItem: ControlView {
             id: controls
             backdrop: popup.glass
-            showRim: !goldenGate || popup.rimReady
+            rimProgress: goldenGate ? popup.rimProgress : 1
             tileScale: popup.tileScale
             shadowMargin: 170
             preferences: Plasmoid.configuration
@@ -107,6 +116,7 @@ PlasmoidItem {
                 requestActivate();
                 controls.forceActiveFocus();
             } else {
+                revealRim.stop();
                 openZoom.stop();
                 closeZoom.stop();
                 closing = false;

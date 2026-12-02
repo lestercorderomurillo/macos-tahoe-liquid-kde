@@ -5,6 +5,8 @@ import QtQuick
 Canvas {
     id: rim
     property real cornerRadius: 24
+    property real reveal: 1
+    onRevealChanged: requestPaint()
     property real lineWidth: 1.25
     property color highlightColor: "white"
     property real glowStrength: 1
@@ -26,7 +28,18 @@ Canvas {
     onPaint: {
         const ctx = getContext("2d"); ctx.reset();
         const inset = rim.lineWidth / 2, w = width - 2 * inset, h = height - 2 * inset;
-        if (w <= 0 || h <= 0) return;
+        if (w <= 0 || h <= 0 || reveal <= 0) return;
+        if (reveal < 1) {
+            // Reveal both halves from twelve o'clock, correcting for long capsules.
+            const phase = Math.PI * reveal;
+            const angle = Math.atan2(w * Math.sin(phase), h * Math.cos(phase));
+            const top = -Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(width / 2, height / 2);
+            ctx.arc(width / 2, height / 2, Math.max(width, height), top - angle, top + angle, false);
+            ctx.closePath();
+            ctx.clip();
+        }
         const r = Math.max(0, Math.min(cornerRadius - inset, w / 2, h / 2));
         const x = inset, y = inset;
         ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);

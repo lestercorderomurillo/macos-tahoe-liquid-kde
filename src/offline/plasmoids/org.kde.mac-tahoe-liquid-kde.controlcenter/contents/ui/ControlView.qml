@@ -67,7 +67,7 @@ Item {
     property var backdrop: null
     readonly property color glassTint: Native.AdaptiveContrast.surfaceTint(
         backdrop, section === "" ? grid : detail, "white", wifi.fillColor, "controlcenter.glass")
-    property bool showRim: true
+    property real rimProgress: 1
     property real tileScale: 1
     readonly property bool goldenGate: wifi.goldenGate
     component PopupTile: ControlTile {
@@ -78,7 +78,7 @@ Item {
         brightRim: goldenGate
         rimWidth: goldenGate ? 0.55 : 0.42
         fadeRimSides: true
-        rimVisible: view.showRim
+        rimReveal: view.rimProgress
         rimHighlight: "#e2f3ff"
         rimGlow: 0.90
         scale: view.tileScale
