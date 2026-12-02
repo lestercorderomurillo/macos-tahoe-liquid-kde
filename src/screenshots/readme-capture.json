@@ -4226,10 +4226,10 @@
     "source_commit": "df3fc87299e6c4913170db24fcb285a961c93ffe"
   },
   "dock_settings_animation": {
-    "path": "previews/tahoe-dock-settings-2bb9fe808964.gif",
-    "sha256": "2bb9fe808964f67d3916ee8006ac3cb324c1b6e76d159e4c8a03d18e1a25e37f",
+    "path": "previews/tahoe-dock-settings-a96562a8e7cb.gif",
+    "sha256": "a96562a8e7cb07080279ad5317eaa2c0aede9815d4a2038f35aaa6ca11b3191c",
     "edition": "tahoe",
-    "source_commit": "94f8dd77c07130184cfd665d593116185d6e5c04",
+    "source_commit": "aea57ce6f4f04d6d253ebb2f5b0fe38bdddcdcd5",
     "capture_environment": "Full suite installed in KDE neon 24.04, Plasma 6.8.1 / Qt 6.11.1 Wayland, virtio-gpu GL, 3840x2160 at 2x; lossless RGB scanout",
     "wallpaper": [
       {
@@ -4247,37 +4247,37 @@
       1660,
       1412
     ],
-    "source_frames": 82,
+    "source_frames": 170,
     "settings_events": [
       [
         "color",
         "red",
-        1.7169853580053314,
-        4.62713928300218
+        1.53905522399873,
+        5.875735134999559
       ],
       [
         "icons",
         "clear",
-        8.204099473005044,
-        9.219045180005196
+        9.240754629994626,
+        11.082949880001252
       ],
       [
         "icons",
         "glass",
-        13.145232775001205,
-        14.206155435000255
+        14.6394136089948,
+        16.52835589100141
       ],
       [
         "color",
         "green",
-        18.116902904002927,
-        21.121134135006287
+        20.16174232999765,
+        24.49201677599922
       ],
       [
         "color",
         "blue",
-        24.894501139002386,
-        27.79066565800167
+        28.125893687996722,
+        32.46635142699961
       ]
     ],
     "animation_duration_factor": 1,
@@ -4356,29 +4356,56 @@
     "settled_states": [
       {
         "choice": "red",
-        "last_change": 4.898328536000918,
-        "hold": 3.2666838630029815
+        "last_change": 5.875735134999559,
+        "hold": 3.2953769989981083
       },
       {
         "choice": "clear",
-        "last_change": 9.794874495004478,
-        "hold": 3.2949198959977366
+        "last_change": 11.339473278996593,
+        "hold": 3.2552573310022126
       },
       {
         "choice": "glass",
-        "last_change": 14.803356292002718,
-        "hold": 3.259277935998398
+        "last_change": 16.799435733999417,
+        "hold": 3.28145031099848
       },
       {
         "choice": "green",
-        "last_change": 21.563483294004982,
-        "hold": 3.270200727994961
+        "last_change": 24.753516855998896,
+        "hold": 3.305540009998367
       },
       {
         "choice": "blue",
-        "last_change": 28.294589611003175,
-        "hold": 3.274279826997372
+        "last_change": 32.708921207995445,
+        "hold": 3.287345896998886
       }
-    ]
+    ],
+    "pending_selection_timing": {
+      "red": {
+        "first_visible_dock_change": 4.57,
+        "selected_frame": 5.812,
+        "dock_fraction_at_selection": 1.0
+      },
+      "clear": {
+        "first_visible_dock_change": 10.473,
+        "selected_frame": 11.339,
+        "dock_fraction_at_selection": 1.0
+      },
+      "glass": {
+        "first_visible_dock_change": 15.541,
+        "selected_frame": 16.799,
+        "dock_fraction_at_selection": 1.0
+      },
+      "green": {
+        "first_visible_dock_change": 23.316,
+        "selected_frame": 24.754,
+        "dock_fraction_at_selection": 1.0
+      },
+      "blue": {
+        "first_visible_dock_change": 31.245,
+        "selected_frame": 32.709,
+        "dock_fraction_at_selection": 1.0
+      }
+    }
   }
 }
