@@ -150,6 +150,7 @@ Page {
                         index: entry.index
                         history: view.history
                         previewHistory: details
+                        backdrop: view.backdrop
                         backdropColor: view.backdropColor
                         surfaceColor: card.fillColor
                     }

@@ -59,6 +59,7 @@ Native.NotificationBanner {
                 index: banner.index
                 history: banner.history
                 previewHistory: banner.members
+                backdrop: banner.glass
                 backdropColor: banner.backdropColor
                 surfaceColor: tile.fillColor
                 compact: true
