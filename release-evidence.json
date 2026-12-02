@@ -1,21 +1,22 @@
 {
-  "version": "0.89.3",
+  "version": "0.90.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Control Center tile zoom and rim sweep in both editions, including upgrades over the older whole-popup animation.",
+  "scope": "Panel popup switching and light/dark glass contrast in global menus and submenus.",
   "checks": [
     {
-      "command": "Recorded two Control Center openings and dismissals in each edition in KDE neon Wayland. Maintainer approved both candidate recordings.",
+      "command": "Opened Dolphin File > Create New in Golden Gate light and dark in a disposable KDE neon Wayland session, reviewed the final captures and obtained maintainer release approval.",
       "result": "passed"
     },
     {
-      "command": "Upgraded a previous installed transition with the widget-only reinstall, compared installed applet and effect sources, and ran the unsupported-session enablement regression.",
+      "command": "Switched directly between Control Center, Battery, Wi-Fi, Bluetooth and Notification Center and checked the sole visible popup with KWin.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Focused captures used KDE neon with KWin 6.8.1 on Wayland.",
+  "coverage_limits": "Local desktop captures used KDE neon Wayland. Remote CI runs separately.",
   "approved_previews": {
-    "tahoe.mp4": "157d577b2fbbaa82c766bed5a44e83771f8e37a8bd65e5871d536e98b3e45a0e",
-    "golden-gate.mp4": "df49476bad1a6af54762e2944ed143c3dead799e9c4da868df0cb7cdbde8c964"
+    "claro.png": "67c74e0a5e8c6a5b2b99f27c13c73d1bc6c72bb5c90043aa15c73e1c241fd18c",
+    "oscuro.png": "b9f0c8e3d11bc782bafcece9e56df281e186c5762026936227173da2d3fd26b3",
+    "switching.mp4": "d84f88110ea7d8f55ec7d19c9130e40f4f3bc39423da3311a004e4d98c037569"
   },
-  "source_sha256": "b709852d307c05167cb8799fee25874071cf9a5c77c6e1275f5938936e578961"
+  "source_sha256": "29cfb8cb6fe940ff7fa7f3409ab8bf5fc6f573574de32e053e8fce8d778e85bb"
 }
