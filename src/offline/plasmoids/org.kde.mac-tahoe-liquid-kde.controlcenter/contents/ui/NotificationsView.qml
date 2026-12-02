@@ -10,6 +10,7 @@ Page {
     title: ""
     property color backdropColor: "transparent"
     property bool standalone: false
+    property var backdrop: null
     spacing: 6
     readonly property var surfaces: {
         const offset = list.contentY;
@@ -61,6 +62,24 @@ Page {
         showDismissed: true
         showJobs: true
         groupMode: Notifications.Notifications.GroupDisabled
+    }
+    Rectangle {
+        id: headerTint
+        parent: header
+        z: -1
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: -16
+        width: parent.width + 20
+        height: (emptyLabel.visible ? emptyLabel.y + emptyLabel.height - header.y : header.height) + 32
+        radius: 16
+        readonly property color tint: Native.AdaptiveContrast.surfaceTint(view.backdrop, header, "white", "transparent", "controlcenter.glass")
+        visible: view.standalone
+        gradient: Gradient {
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: 0.35; color: headerTint.tint }
+            GradientStop { position: 0.65; color: headerTint.tint }
+            GradientStop { position: 1; color: "transparent" }
+        }
     }
     RowLayout {
         id: header
@@ -143,6 +162,7 @@ Page {
                 height: visible ? card.implicitHeight + 6 : 0
                 NotificationStackSurface {
                     id: card
+                    backdrop: view.backdrop
                     width: parent.width; height: implicitHeight
                     depth: entry.stacked ? Math.min(2, Math.max(1, Number(entry.model.groupChildrenCount || 2)-1)) : 0
                     contentItem: NotificationCard {

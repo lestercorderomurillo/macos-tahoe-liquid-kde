@@ -12,7 +12,7 @@ Page {
     title: ""
     spacing: 4
     Layout.preferredWidth: 280
-    readonly property bool adaptiveInk: !!view.Window.window?.adaptiveForeground
+    readonly property bool adaptiveInk: !!view.Window.window?.fixedForeground?.a || !!view.Window.window?.adaptiveForeground
     property var battery: nativeBattery
     property var profiles: nativeProfiles
     readonly property bool hasProfiles: profiles.isPowerProfileDaemonInstalled && profiles.profiles.length > 0

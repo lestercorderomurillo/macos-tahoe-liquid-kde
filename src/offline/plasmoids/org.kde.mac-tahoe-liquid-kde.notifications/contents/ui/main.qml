@@ -42,15 +42,7 @@ PlasmoidItem {
             if (active) hadFocus = true;
             else if (hadFocus) visible = false;
         }
-        property Native.PopupBackdrop inkBackdrop: Native.PopupBackdrop { window: popup }
-        property Native.GlassSettings inkSettings: Native.GlassSettings { component: "notifications" }
-        function foregroundFor(item, base) {
-            if (!inkSettings.dynamicTinting) return base;
-            let tile = item;
-            while (tile && tile.fillColor === undefined) tile = tile.parent;
-            return Native.AdaptiveContrast.resolve(inkBackdrop, item, base, tile?.fillColor ?? "transparent",
-                "notifications.card", tile, inkBackdrop.window?.contentItem, item.Kirigami.Theme.textColor);
-        }
+        function foregroundFor(item, base) { return "white"; }
         mainItem: Item {
             id: tile
             width: popup.width; height: popup.height
@@ -62,6 +54,7 @@ PlasmoidItem {
                 id: history
                 x: 10 + popup.shadowMargin; y: popup.historyTopInset; width: 344; height: implicitHeight
                 standalone: true
+                backdrop: historyGlass
                 backdropColor: popup.backdropColor
                 focus: true
                 Keys.onEscapePressed: popup.visible = false
@@ -77,6 +70,7 @@ PlasmoidItem {
         }
     }
     Native.ControlGlass {
+        id: historyGlass
         window: popup
         maskWindow: true
         surfaces: history.surfaces.map(area => ({x:area.x+history.x,y:area.y+history.y,width:area.width,height:area.height,radius:area.radius,glass:area.glass !== false}))

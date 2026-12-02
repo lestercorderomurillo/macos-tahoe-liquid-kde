@@ -106,15 +106,13 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: description.restingLines * description.lineHeight
                     visible: (!row.model.isGroup || !row.model.isGroupExpanded) && description.text.length > 0
-                    readonly property bool lineInk: visible && Native.AdaptiveContrast.settings.dynamicTinting
-                        && Native.AdaptiveContrast.settings.contrastProfiles["notifications.card"]?.scope === "line"
                     ControlLabel {
                         baseForeground: row.Kirigami.Theme.textColor
                         id: description
                         objectName: "notificationBody"
                         anchors.fill: parent
                         readonly property int restingLines: Math.min(measure.lineCount, row.compact || row.model.isGroup ? 2 : 100)
-                        opacity: bodyFrame.lineInk ? 0 : 1
+                        linkColor: color
                         text: {
                             // Read the aggregate role as well, so a new message in
                             // an existing collapsed group refreshes its preview.
@@ -146,41 +144,7 @@ Item {
                             lineHeightMode: Text.FixedHeight; lineHeight: 16
                         }
                     }
-                    // Clip copies of the same shaped, elided layout. The original label
-                    // owns accessibility and link activation at its real coordinates.
-                    Repeater {
-                        model: bodyFrame.lineInk ? description.lineCount : 0
-                        delegate: Item {
-                            id: strip
-                            readonly property bool contrastTextLine: true
-                            required property int index
-                            y: index * description.lineHeight
-                            width: bodyFrame.width
-                            height: Math.min(description.lineHeight, bodyFrame.height - y)
-                            clip: true
-                            Text {
-                                y: -strip.y
-                                width: description.width
-                                height: description.height
-                                text: description.text
-                                textFormat: description.textFormat
-                                font: description.font
-                                renderType: description.renderType
-                                wrapMode: description.wrapMode
-                                maximumLineCount: description.maximumLineCount
-                                lineHeight: description.lineHeight
-                                lineHeightMode: description.lineHeightMode
-                                rightPadding: description.rightPadding
-                                elide: description.elide
-                                verticalAlignment: description.verticalAlignment
-                                horizontalAlignment: description.horizontalAlignment
-                                color: row.foregroundFor(strip)
-                                linkColor: description.linkColor
-                                enabled: false
-                                Accessible.ignored: true
-                            }
-                        }
-                    }
+
                 }
             }
         }

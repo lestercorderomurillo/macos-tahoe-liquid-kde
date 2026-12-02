@@ -41,7 +41,7 @@ ColumnLayout {
     WrappedStatusLabel {
         Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 2; Layout.bottomMargin: 4
         visible: !view.serviceAvailable || !view.powered
-        opacity: 0.65
+        opacity: view.Window.window?.fixedForeground?.a ? 1 : 0.65
         plainText: !view.serviceAvailable ? i18n("Unavailable") : !Bluetooth.Manager.operational || Bluetooth.Manager.adapters.length === 0 ? i18n("No Bluetooth adapter") : i18n("Bluetooth is off")
     }
     ControlLabel {
@@ -75,7 +75,7 @@ ColumnLayout {
         visible: view.settingsPage && view.serviceAvailable && view.powered && pairedRows.implicitHeight === 0
         Layout.fillWidth: true
         Layout.leftMargin: 6
-        opacity: 0.65
+        opacity: view.Window.window?.fixedForeground?.a ? 1 : 0.65
         plainText: i18n("No paired devices")
     }
     StatusMenuDivider { visible: !view.settingsPage }

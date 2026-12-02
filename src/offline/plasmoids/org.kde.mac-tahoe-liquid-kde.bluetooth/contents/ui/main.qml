@@ -20,6 +20,7 @@ PlasmoidItem {
     }
     Connections { target: Plasmoid; function onActivated() { popup.visible = !popup.visible; } }
     Controls.ControlDialog {
+        fixedForeground: "white"
         id: popup
         title: "mttkde-bluetooth"
         visible: false

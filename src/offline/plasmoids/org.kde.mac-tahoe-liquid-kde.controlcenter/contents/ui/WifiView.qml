@@ -51,7 +51,7 @@ Page {
         visible: !view.serviceAvailable || !view.wirelessAvailable
         plainText: !view.serviceAvailable ? i18n("Unavailable") : !view.devices.wirelessDeviceAvailable ? i18n("No Wi-Fi adapter")
             : !view.wireless.wirelessHwEnabled ? i18n("Wi-Fi is blocked by the hardware switch") : i18n("Wi-Fi is off")
-        opacity: 0.65
+        opacity: view.Window.window?.fixedForeground?.a ? 1 : 0.65
     }
     ControlLabel {
         visible: view.settingsPage && wiredRows.implicitHeight > 0
@@ -121,7 +121,7 @@ Page {
                     }
                 }
             }
-            ControlLabel { text: i18n("Known Networks"); font.weight: Font.DemiBold; font.pixelSize: 12; opacity: 0.6; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4 }
+            ControlLabel { text: i18n("Known Networks"); font.weight: Font.DemiBold; font.pixelSize: 12; opacity: view.Window.window?.fixedForeground?.a ? 1 : 0.6; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4 }
             Repeater {
                 model: view.connections
                 delegate: StatusMenuRow {

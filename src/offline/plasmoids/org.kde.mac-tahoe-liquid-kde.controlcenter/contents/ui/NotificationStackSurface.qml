@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Effects
+import org.kde.mac.tahoe.launcher as Native
 
 Item {
     id: stack
     objectName: "notificationStackSurface"
     property bool panelHighlight: true
+    property var backdrop: null
+    readonly property color glassTint: Native.AdaptiveContrast.surfaceTint(backdrop, surface, "white", fillColor, "controlcenter.glass")
     property int depth: 0
     property alias contentItem: surface.contentItem
     readonly property alias contrastMaterial: surface.contrastMaterial
@@ -50,6 +53,7 @@ Item {
                     maskSource: occluder
                 }
                 NotificationSurface {
+                    surfaceTint: stack.glassTint
                     panelHighlight: stack.panelHighlight
                     anchors.bottom: parent.bottom
                     width: parent.width
@@ -73,6 +77,7 @@ Item {
         }
     }
     NotificationSurface {
+        surfaceTint: stack.glassTint
         panelHighlight: stack.panelHighlight
         id: surface
         width: parent.width; height: implicitHeight

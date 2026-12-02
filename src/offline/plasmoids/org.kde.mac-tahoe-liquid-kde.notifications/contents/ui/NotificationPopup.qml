@@ -29,15 +29,7 @@ Native.NotificationBanner {
     height: tile.implicitHeight + 20
     takeFocus: card.interacting
     isCritical: model.urgency === Notifications.Notifications.CriticalUrgency
-    property Native.PopupBackdrop inkBackdrop: Native.PopupBackdrop { window: banner }
-    property Native.GlassSettings inkSettings: Native.GlassSettings { component: "notifications" }
-    function foregroundFor(item, base) {
-        if (!inkSettings.dynamicTinting) return base;
-        let tile = item;
-        while (tile && tile.fillColor === undefined) tile = tile.parent;
-        return Native.AdaptiveContrast.resolve(inkBackdrop, item, base, tile?.fillColor ?? "transparent",
-                "notifications.card", tile, inkBackdrop.window?.contentItem, item.Kirigami.Theme.textColor);
-    }
+    function foregroundFor(item, base) { return "white"; }
     mainItem: Item {
         width: banner.width; height: banner.height
         // QQuickWindow has no Plasma Dialog palette bridge. Inherit the live
@@ -48,6 +40,7 @@ Native.NotificationBanner {
         Kirigami.Theme.disabledTextColor: banner.disabledColor
         Controls.NotificationStackSurface {
             panelHighlight: false
+            backdrop: banner.glass
             id: tile
             x: 10; y: 10
             width: banner.width - 20
