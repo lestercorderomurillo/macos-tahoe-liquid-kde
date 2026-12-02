@@ -10,15 +10,17 @@ out vec4 fragColor;
 
 void main(void)
 {
-    // Hexagonal disc downsample — 7-tap (center + 6 on a circle at 60° steps).
-    // Produces a rounder kernel than axis-aligned Kawase, avoiding squared artifacts.
-    vec4 sum = texture(texUnit, uv) * 4.0;
-    sum += texture(texUnit, uv + vec2( 1.0,    0.0)   * halfpixel * offset);
-    sum += texture(texUnit, uv + vec2( 0.5,    0.866)  * halfpixel * offset);
-    sum += texture(texUnit, uv + vec2(-0.5,    0.866)  * halfpixel * offset);
-    sum += texture(texUnit, uv + vec2(-1.0,    0.0)   * halfpixel * offset);
-    sum += texture(texUnit, uv + vec2(-0.5,   -0.866)  * halfpixel * offset);
-    sum += texture(texUnit, uv + vec2( 0.5,   -0.866)  * halfpixel * offset);
-
-    fragColor = sum / 10.0;
+    // Low-pass both axes before decimation. At 2:1 the unit-width kernel
+    // is the separable binomial [1, 5, 10, 10, 5, 1] / 32. Linear filtering
+    // combines adjacent weights, including the two centre texels. This
+    // spreads small highlights across the grid before the coarser passes.
+    vec2 stepUV = halfpixel * (10.0 / 3.0) * sqrt(1.0 + 0.24 * offset * offset);
+    vec2 dx = vec2(stepUV.x, 0.0);
+    vec2 dy = vec2(0.0, stepUV.y);
+    vec4 center = texture(texUnit, uv);
+    vec4 axes = texture(texUnit, uv + dx) + texture(texUnit, uv - dx)
+              + texture(texUnit, uv + dy) + texture(texUnit, uv - dy);
+    vec4 corners = texture(texUnit, uv + dx + dy) + texture(texUnit, uv + dx - dy)
+                 + texture(texUnit, uv - dx + dy) + texture(texUnit, uv - dx - dy);
+    fragColor = (100.0 * center + 30.0 * axes + 9.0 * corners) / 256.0;
 }

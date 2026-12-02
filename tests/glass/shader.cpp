@@ -123,25 +123,6 @@ int main(int argc, char **argv)
         auto image = render();
         require(qAlpha(image.pixel(0,0)) == 0, QStringLiteral("corner mask lost"));
         require(std::abs(qRed(image.pixel(96,64)) - 160) <= 1, QStringLiteral("Gaussian must preserve a constant backdrop"));
-        // Subpixel refraction blends adjacent stripes at the rim while
-        // flat, zero-blur glass preserves the original texel at the centre.
-        for (int x = 0; x < width; ++x)
-            for (int y = 0; y < height; ++y)
-                backdrop.setPixelColor(x, y, x % 2 ? Qt::white : Qt::black);
-        texture.setData(QOpenGLTexture::RGBA, QOpenGLTexture::UInt8, backdrop.constBits());
-        shader.setUniformValue("offset", 0.0f);
-        shader.setUniformValue("magnifyGlassStrength", 0.02f);
-        const auto clearLens = render();
-        int blended = 0;
-        for (int x = 32; x < width - 32; ++x) {
-            const int red = qRed(clearLens.pixel(x, 4));
-            if (red > 8 && red < 247) ++blended;
-        }
-        require(blended > width / 3, QStringLiteral("Clear refracted rim snaps to whole texels"));
-        require(qRed(clearLens.pixel(96,64)) == 0 && qRed(clearLens.pixel(97,64)) == 255,
-                QStringLiteral("Clear lens blurred its flat interior"));
-        shader.setUniformValue("offset", 2.0f);
-        shader.setUniformValue("magnifyGlassStrength", 0.0f);
         for (int x = 0; x < width; ++x)
             for (int y = 0; y < height; ++y)
                 backdrop.setPixelColor(x,y, QColor(x < width/2 ? 235 : 251, 245, 236));

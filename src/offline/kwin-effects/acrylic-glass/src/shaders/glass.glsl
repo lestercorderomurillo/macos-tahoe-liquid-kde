@@ -124,13 +124,10 @@ void main(void)
     if (offset > 0.0) {
         col = lgReconstructBlur(texUnit, texel, lensUV);
     } else {
-        // Keep flat glass pixel-exact. A refracted rim needs fractional UVs
-        // so its backdrop moves continuously across source texel boundaries.
-        vec2 coord = lensUV;
-        if (edgeQ == 0.0 || all(equal(lensUV, backgroundUV))) {
-            coord = (floor(backgroundUV / texel) + 0.5) * texel;
-        }
-        col = LG_SAMPLE(texUnit, clamp(coord, 0.0, 1.0)).rgb;
+        // Pixel-exact passthrough: snap to texel center so GL_LINEAR returns
+        // the underlying texel exactly instead of a sub-pixel bilinear blend.
+        vec2 snapped = (floor(lensUV / texel) + 0.5) * texel;
+        col = LG_SAMPLE(texUnit, clamp(snapped, 0.0, 1.0)).rgb;
     }
     // The RGB split contributes only within the refractive rim.
     if (rgbDriftStrength > 0.0 && edgeQ > 0.0) {
