@@ -672,7 +672,8 @@ def test_overlay_keeps_symbols_that_share_an_app_icon_name(source, tmp_path, sty
 def test_live_tints_use_one_artwork_for_every_color_and_preserve_ownership(source, tmp_path):
     from accent_colors import COLORS, ICON_PAINT_PREFIX
     from component_cache import fingerprint
-    from icon_palette import install_aliases, select
+    from icon_palette import install_aliases
+    from icon_selection import select
     from icon_toolset import installer_library
     from PyQt6.QtGui import QImage, QPainter
     from PyQt6.QtSvg import QSvgRenderer
@@ -752,7 +753,7 @@ def test_qt_and_gtk_paint_the_original_finder_and_store_gradients(tmp_path):
     gi.require_version("GdkPixbuf", "2.0")
     from gi.repository import GdkPixbuf
     from icon_toolset import ROOT, installer_library
-    from icon_palette import select
+    from icon_selection import select
 
     staging, output = tmp_path / "raw", tmp_path / "installed"
     unpack(ROOT / "src/offline/icons" / (BASE + ".tar.zst"), staging)

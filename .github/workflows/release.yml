@@ -34,4 +34,19 @@ jobs:
             title="$tag (Recommended)"
             release_flags=(--latest)
           fi
-          gh release create "$tag" --verify-tag --title "$title" --notes-file /tmp/release-notes.txt "${release_flags[@]}"
+          archive=MacTahoeLiquidKde-Icons.zip
+          parts=src/offline/icons/prebuilt
+          cat "$parts/$archive".[0-9][0-9][0-9] > "$RUNNER_TEMP/$archive"
+          checksum="$PWD/$parts/$archive.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum -c "$checksum")
+          if gh release view "$tag" >/dev/null 2>&1; then
+            digest=$(gh release view "$tag" --json assets --jq '.assets[] | select(.name=="MacTahoeLiquidKde-Icons.zip") | .digest')
+            expected="sha256:$(cut -d ' ' -f 1 "$checksum")"
+            if [[ -z "$digest" ]]; then
+              gh release upload "$tag" "$RUNNER_TEMP/$archive"
+            else
+              test "$digest" = "$expected"
+            fi
+          else
+            gh release create "$tag" "$RUNNER_TEMP/$archive" --verify-tag --title "$title" --notes-file /tmp/release-notes.txt "${release_flags[@]}"
+          fi

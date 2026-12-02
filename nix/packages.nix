@@ -50,8 +50,7 @@ in rec {
       runHook preInstall
       PYTHONPATH=${../src/scripts} python ${./install-assets.py} . "$out"
       mkdir -p "$out/share/icons"
-      tar --zstd -xf "$src/icons/MacTahoeLiquidKde-Icons.tar.zst" -C "$out/share/icons"
-      PYTHONPATH=${../src/scripts} python ${../src/scripts/interface_icons.py} "$out/share/icons"
+      PYTHONPATH=${../src/scripts} python -c 'from pathlib import Path; from prebuilt_icons import extract; import sys; extract(*map(Path, sys.argv[1:]))' "$src/icons/prebuilt" "$out/share/icons"
       tar --zstd -xf "$src/cursors/MacTahoeLiquidKde-Cursors.tar.zst" -C "$out/share/icons"
       runHook postInstall
     '';

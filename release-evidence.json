@@ -1,14 +1,18 @@
 {
-  "version": "0.90.3",
+  "version": "0.90.4",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Shared icon artwork and live installer and Settings tint selection.",
+  "scope": "Ship the prebuilt UNIX icon ZIP and migrate previous installed icon libraries.",
   "checks": [
     {
-      "command": "116 focused tests passed, including all 240 combinations of style, color, desktop mode and icon appearance.",
+      "command": "510 icon, ownership, personalization, receipt and distro mapping checks passed. Prepared the Golden Gate source and installed its staged ZIP, verified all 24 theme indices and selected red, green and blue.",
       "result": "passed"
     },
     {
-      "command": "KDE neon Wayland native Settings theme page tested all eight tints. Installer reinstall selected red across 1,402 artworks in each mode and skipped generation. Verified final staged Golden Gate sources and its defaults.",
+      "command": "KDE neon 24.04 Wayland on a disposable overlay: installer backend --only --icons install, install and uninstall passed. Checked component upgrades from tag v0.17.5 (before receipts), v0.90.2 (24 full material themes), v0.90.3 (shared tints), a preinstalled unrecorded guest, and fresh installation. Changed tint on reinstall, checked 1402 SVGs per mode, double removal, preservation of personal themes and absence of the renderer in the installer process.",
+      "result": "passed"
+    },
+    {
+      "command": "Compared 94090 ZIP files and links with the real v0.90.3 installer in the same reference guest. Artwork bytes and link targets matched; generation records were compared apart from the updated tool source hash.",
       "result": "passed"
     }
   ],
@@ -20,5 +24,5 @@
     }
   ],
   "approval": "User approved the reviewed icon previews for release on December 2, 2026.",
-  "source_sha256": "15ee2280d0cf5f4026099a0697cead9c3ec00e0a606c2b968d3071e991d176b4"
+  "source_sha256": "01d8dc12ec8e899e14f3543035c50acf4605fe5bd83c605993d375a4c1014ca0"
 }

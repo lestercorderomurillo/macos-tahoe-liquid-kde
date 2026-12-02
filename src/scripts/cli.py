@@ -1049,10 +1049,8 @@ def _check_selected_inputs(feat: dict[str, object], operation: str) -> bool:
             if feature == "firefox":
                 module.read_manifest()
             if feature == "icons" and operation == "install":
-                archive = module.OFFLINE_DIR / "MacTahoeLiquidKde-Icons.tar.zst"
-                if not archive.is_file() or not archive.stat().st_size:
-                    fail(tr('offline tarball missing: {tarball}', tarball=archive))
-                    return False
+                from prebuilt_icons import parts
+                parts(module.OFFLINE_DIR / "prebuilt")
         except (ImportError, OSError, ValueError) as exc:
             fail(tr('{feature}: {phase} raised {value3}: {exc}', feature=feature,
                     phase=operation, value3=type(exc).__name__, exc=exc))

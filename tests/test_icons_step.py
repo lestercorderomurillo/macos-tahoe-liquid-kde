@@ -1,7 +1,8 @@
 """Regression tests for staged icon-theme installation."""
 
 import shutil
-import subprocess
+import hashlib
+from zipfile import ZipFile
 import sys
 from pathlib import Path
 
@@ -32,29 +33,28 @@ def test_install_stages_archive_before_replacing_active_themes(
         theme = dest / name
         theme.mkdir()
         (theme / "index.theme").write_text("previous material\n")
-    (offline / "MacTahoeLiquidKde-Icons.tar.zst").touch()
-
-    def fake_tar(args, **_kwargs):
-        # The active themes must remain resolvable during the entire extraction.
-        assert all((dest / name / "index.theme").is_file()
-                   for name in icons._THEME_NAMES)
-        staging = Path(args[args.index("-C") + 1])
-        for name in icons._THEME_NAMES:
-            theme = staging / name
-            theme.mkdir()
-            (theme / "index.theme").write_text("new\n")
-        return subprocess.CompletedProcess(args, 0, "", "")
+    from prebuilt_icons import NAME
+    payload = offline / "prebuilt"
+    payload.mkdir()
+    part = payload / (NAME + ".001")
+    names = (*icons._THEME_NAMES, *icons._OVERLAY_NAMES)
+    with ZipFile(part, "w") as bundle:
+        for name in names:
+            bundle.writestr(name + "/index.theme", "new\n")
+    (payload / (NAME + ".sha256")).write_text(hashlib.sha256(part.read_bytes()).hexdigest() + "  " + NAME)
+    (offline / "legacy-base-hashes.json").write_text("{}")
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
 
     def fake_install_tree(source, target, _label, *, consume_staged):
         assert consume_staged
-        assert (target / "index.theme").read_text() == "old\n"
+        assert all((dest / n / "index.theme").exists() for n in names)
+        assert (target / "index.theme").read_text() in {"old\n", "previous material\n"}
         shutil.rmtree(target)
         shutil.copytree(source, target)
         return True
 
     monkeypatch.setattr(icons, "DEST_DIR", dest)
     monkeypatch.setattr(icons, "OFFLINE_DIR", offline)
-    monkeypatch.setattr(icons.subprocess, "run", fake_tar)
     monkeypatch.setattr(icons, "install_tree", fake_install_tree)
     monkeypatch.setattr(icons.shutil, "which", lambda _cmd: None)
 
@@ -62,7 +62,7 @@ def test_install_stages_archive_before_replacing_active_themes(
 
     assert all((dest / name / "index.theme").read_text() == "new\n"
                for name in icons._THEME_NAMES)
-    assert all((dest / name / "index.theme").read_text() == "previous material\n"
+    assert all((dest / name / "index.theme").read_text() == "new\n"
                for name in icons._OVERLAY_NAMES)
 
 
@@ -74,17 +74,13 @@ def test_failed_icon_extraction_preserves_active_themes(monkeypatch, tmp_path):
     dest.mkdir()
     offline.mkdir()
     _existing_themes(dest)
-    (offline / "MacTahoeLiquidKde-Icons.tar.zst").touch()
-
+    from prebuilt_icons import NAME
+    payload = offline / "prebuilt"
+    payload.mkdir()
+    (payload / (NAME + ".001")).write_bytes(b"corrupt")
+    (payload / (NAME + ".sha256")).write_text("0" * 64 + "  " + NAME)
     monkeypatch.setattr(icons, "DEST_DIR", dest)
     monkeypatch.setattr(icons, "OFFLINE_DIR", offline)
-    monkeypatch.setattr(
-        icons.subprocess,
-        "run",
-        lambda args, **kwargs: subprocess.CompletedProcess(
-            args, 2, "", "corrupt archive"),
-    )
-
     icons.install()
 
     assert all((dest / name / "index.theme").read_text() == "old\n"

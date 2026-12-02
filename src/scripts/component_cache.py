@@ -12,7 +12,7 @@ import stat
 import tempfile
 
 
-def fingerprint(path: Path, *, portable: bool = False, icon_paint: bool = False) -> str:
+def fingerprint(path: Path, *, portable: bool = False, icon_paint: bool = False, ignore_icon_cache: bool = False) -> str:
     """Hash names, types, permissions, bytes and link targets, never follow links."""
     value = hashlib.sha256()
     def visit(item, relative):
@@ -49,6 +49,8 @@ def fingerprint(path: Path, *, portable: bool = False, icon_paint: bool = False)
             value.update(len(data).to_bytes(8, 'big')); value.update(data)
         if kind == 'directory':
             for child in sorted(item.iterdir()):
+                if ignore_icon_cache and relative == '.' and child.name == 'icon-theme.cache' and child.is_file() and not child.is_symlink():
+                    continue
                 visit(child, relative + '/' + child.name)
     visit(Path(path), '.')
     return value.hexdigest()

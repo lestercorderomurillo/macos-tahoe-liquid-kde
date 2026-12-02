@@ -97,6 +97,43 @@ def install(component, source, target, copier):
     return result
 
 
+def adopt_legacy_icons(target, known_hashes):
+    """Claim only an exact released base theme from before ownership receipts."""
+    target, _, record = _entry("icons", target)
+    _plain_parents(target)
+    if record.exists() or target.is_symlink() or not target.is_dir():
+        return
+    if fingerprint(target, portable=True, ignore_icon_cache=True) in known_hashes:
+        _save(record, dict(target=str(target), fingerprint=fingerprint(target), backups=[]))
+
+
+def archive_legacy_icons(target):
+    """Retain an unrecorded generated overlay outside live icon lookup on removal."""
+    target, root, record = _entry("icons", target)
+    _plain_parents(target)
+    if record.exists() or target.is_symlink() or not target.is_dir():
+        return
+    notice = target / "GENERATION-NOTICE.txt"
+    index = target / "index.theme"
+    manifest = target / "generation.json"
+    if any(p.is_symlink() or not p.is_file() for p in (notice, manifest, index)):
+        return
+    if (not notice.read_bytes().startswith(b"Generated from the bundled MacTahoe icon archive by icon-toolset.")
+            or f"Name={target.name}" not in index.read_text().splitlines()):
+        return
+    try:
+        data = json.loads(manifest.read_text())
+    except (ValueError, UnicodeError):
+        return
+    if not isinstance(data, dict) or not isinstance(data.get("sources"), dict):
+        return
+    root.mkdir(parents=True, exist_ok=True)
+    saved = root / ("backup-" + uuid.uuid4().hex)
+    _save(saved.with_suffix(".recovery"), dict(target=str(target), backups=[saved.name]))
+    shutil.move(str(target), str(saved))
+    warn(f"Previous icon theme retained at {saved}")
+
+
 def has_record(component, target):
     target, _, record = _entry(component, target)
     return _read(record, target) is not None

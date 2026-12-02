@@ -98,7 +98,7 @@ def apply_icons(options, mode, *, legacy=False):
         return
     style, color = options["icons"], options["color"]
     label = style.title()
-    from icon_palette import shared, select
+    from icon_selection import shared, select
     if not legacy and style == "glass" and color != "blue":
         label += "-" + color.title()
     names = [f"MacTahoeLiquidKde-Icons-{label}-{variant}" for variant in ("Light", "Dark")]

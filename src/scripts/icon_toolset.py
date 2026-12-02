@@ -585,6 +585,47 @@ def pack(args) -> None:
     print(f"{digest(output)}  {output}")
 
 
+def installer_zip(args):
+    """Package the complete installed tree, preserving cross-theme artwork links."""
+    import stat
+    from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+    from accent_colors import COLORS
+    from interface_icons import apply_interface_icons
+    from icon_palette import install_aliases
+    from steps.icons import icon_variants
+
+    output = new_destination(args.output)
+    with tempfile.TemporaryDirectory() as work:
+        staging = Path(work) / "themes"
+        unpack(ROOT / "src/offline/icons" / (BASE + ".tar.zst"), staging)
+        apply_interface_icons(staging)
+        generated = Path(work) / "materials"
+        variants = [(style, COLORS[color], label) for style, color, label in icon_variants()]
+        names = installer_library(staging, generated, variants, shared_tint=True, workers=args.jobs)
+        names.extend(install_aliases(generated))
+        for name in names:
+            (generated / name).rename(staging / name)
+        archive = Path(work) / "themes.zip"
+        with ZipFile(archive, "w") as bundle:
+            for path in sorted(staging.rglob("*")):
+                name = path.relative_to(staging).as_posix()
+                mode = path.lstat().st_mode
+                info = ZipInfo(name + "/" if stat.S_ISDIR(mode) else name)
+                info.create_system = 3
+                info.external_attr = mode << 16
+                info.compress_type = ZIP_DEFLATED
+                if path.is_symlink():
+                    data = os.fsencode(path.readlink())
+                elif path.is_dir():
+                    info.external_attr |= 0x10
+                    data = b""
+                else:
+                    data = path.read_bytes()
+                bundle.writestr(info, data)
+        with archive.open("rb") as src, output.open("xb") as dst:
+            shutil.copyfileobj(src, dst)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -604,6 +645,9 @@ def main(argv=None) -> int:
     installer_parser.add_argument("--material", type=Path, help="JSON glass parameter overrides; values recorded in generation.json")
     installer_parser.add_argument("--jobs", type=int, default=4, help="Concurrent unique artworks (1-32); output is schedule-independent")
     installer_parser.add_argument("--icons", nargs="+", help="Only named icons; records partial generation")
+    zip_parser = commands.add_parser("installer-zip", help="Prebuild all installer themes in one ZIP")
+    zip_parser.add_argument("--output", required=True, type=Path)
+    zip_parser.add_argument("--jobs", type=int, default=4)
     verify_parser = commands.add_parser("verify", help="Check hashes, aliases, themes and generated image sizes")
     verify_parser.add_argument("bundle", type=Path)
     preview_parser = commands.add_parser("preview", help="Render an artwork contact sheet on light/dark backdrops")
@@ -620,6 +664,8 @@ def main(argv=None) -> int:
             build(args)
         elif args.command == "installer-build":
             installer_build(args)
+        elif args.command == "installer-zip":
+            installer_zip(args)
         elif args.command == "verify":
             manifest = verify(args.bundle)
             print(f"Verified {len(manifest['icons'])} icon names in {len(manifest['variants'])} appearances")

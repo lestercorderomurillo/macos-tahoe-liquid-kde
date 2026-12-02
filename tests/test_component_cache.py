@@ -123,14 +123,14 @@ def test_icon_reinstall_skips_generation_but_changed_choices_and_damage_repair(m
     generator = scripts / 'icon_toolset.py'
     generator.write_text(generator.read_text() + '\nRENDERER_REVISION = 2\n')
     icons.install()
-    assert len(calls) == 5
+    assert len(calls) == 4  # Rebuilding the ZIP changes the payload itself.
     switcher = scripts / 'theme_switch.py'
     switcher.write_text(switcher.read_text() + '\n# scheduled login fix\n')
     icons.install()
-    assert len(calls) == 5
+    assert len(calls) == 4
     (source / 'NOTICE').write_text('revised notice')
     icons.install()
-    assert len(calls) == 6
+    assert len(calls) == 5
 
 
 def test_icon_failure_never_marks_success(monkeypatch, tmp_path):

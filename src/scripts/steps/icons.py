@@ -1,43 +1,25 @@
-"""MacTahoe icon themes: extracts the pre-built
-MacTahoeLiquidKde-Icons.tar.zst into ~/.local/share/icons. The tarball is
-rebuilt offline via _assemble() (maintainer refresh workflow, see below)."""
+"""Install prebuilt icon themes. The artwork toolset runs during packaging."""
 
-from accent_colors import COLORS
 from localization import tr
-from log import status
+from prebuilt_icons import (
+    BASE_THEMES as _THEME_NAMES, OVERLAYS as _OVERLAY_NAMES, THEMES, extract, icon_variants,
+)
 
-import os
+import json
 import re
 import shutil
 import subprocess
-import tarfile
 import tempfile
 from pathlib import Path
 
 from steps._helpers import (
-    DATA_HOME, fail, info, install_tree, offline, ok,
+    DATA_HOME, fail, info, install_tree, offline,
 )
 from utils import remove_path, run_user
 from owned_assets import install as install_owned, remove_owned
 
 OFFLINE_DIR = offline("icons")
 DEST_DIR = DATA_HOME / "icons"
-_THEME_NAMES = (
-    "MacTahoeLiquidKde-Icons",
-    "MacTahoeLiquidKde-Icons-dark",
-)
-
-
-def icon_variants():
-    for style in ("regular", "dark", "clear"):
-        yield style, "blue", style.title()
-    yield "glass", "blue", "Glass"
-
-
-_OVERLAY_NAMES = {
-    f"MacTahoeLiquidKde-Icons-{name}-{mode}"
-    for _, _, name in icon_variants() for mode in ("Light", "Dark")
-} | {f"MacTahoeLiquidKde-Icons-Glass-{c.title()}-{m}" for c in COLORS if c != "blue" for m in ("Light", "Dark")}
 
 # Subdirs _assemble() cherry-picks from upstream into the default theme.
 _DEFAULT_DIRS = (
@@ -49,10 +31,7 @@ _AT2X_DIRS = (*_DEFAULT_DIRS, "status")
 
 
 def deps():
-    from installer_choices import selected
-    if selected():
-        return ["zstd", "python-pillow", "rsvg-convert:librsvg"]
-    return ["zstd"]
+    return []
 
 
 def install() -> None:
@@ -65,18 +44,14 @@ def install() -> None:
     from component_manifest import icon_recipe_inputs
     inputs = [("icons", OFFLINE_DIR), *icon_recipe_inputs(REPO_ROOT)]
     receipt = None
-    def outputs():
-        names = list(_THEME_NAMES)
-        if options:
-            names.extend(sorted(_OVERLAY_NAMES))
-        return [DEST_DIR / name for name in names]
+    outputs = [DEST_DIR / name for name in THEMES]
     try:
-        key = identity(inputs, tuple(COLORS.items()) if options else None)
+        key = identity(inputs)
         receipt = Receipt("icons", key)
-        if receipt.current(outputs()):
+        if receipt.current(outputs):
             check_cancelled()
             if options:
-                from icon_palette import select
+                from icon_selection import select
                 select(DEST_DIR, options["color"])
             info(tr("Icons unchanged — skipping generation and installation"))
             return
@@ -88,60 +63,35 @@ def install() -> None:
     check_cancelled()
     if receipt is not None and len(errors) == before:
         try:
-            receipt.save(outputs())
+            receipt.save(outputs)
         except (OSError, ValueError) as exc:
             warn(f"Could not save icon installation fingerprint: {exc}")
 
 
-def _install_payload() -> None:
-    """Extract the pre-built MacTahoeLiquidKde-Icons tarball into
-    ~/.local/share/icons, then rebuild GTK icon caches."""
-    DEST_DIR.mkdir(parents=True, exist_ok=True)
-    tarball = OFFLINE_DIR / "MacTahoeLiquidKde-Icons.tar.zst"
-    if not tarball.is_file():
-        fail(tr('offline tarball missing: {tarball}', tarball=tarball))
-        return
+def _adopt_legacy_bases():
+    from owned_assets import adopt_legacy_icons
+    history = json.loads((OFFLINE_DIR / "legacy-base-hashes.json").read_text())
+    for name in _THEME_NAMES:
+        adopt_legacy_icons(DEST_DIR / name, {release[name] for release in history.values()})
 
+
+def _install_payload() -> None:
+    """Stage the complete ZIP before replacing live themes."""
+    DEST_DIR.mkdir(parents=True, exist_ok=True)
+    from installer_choices import selected
+    from zipfile import BadZipFile
+    options = selected()
     n = 0
-    names = list(_THEME_NAMES)
     with tempfile.TemporaryDirectory(prefix=".mttkde-icons-", dir=DEST_DIR.parent) as work:
         staging = Path(work)
-        # Extract away from the live icon path. Removing an active theme before
-        # this completes makes every running KDE process report
-        # "Icon theme ... not found" and briefly fall back to Breeze.
-        # tar --zstd is used over Python tarfile because the zstandard module
-        # isn't in every distro's default Python.
-        res = subprocess.run(
-            ["tar", "--zstd", "-xf", str(tarball), "-C", str(staging)],
-            check=False, capture_output=True, text=True,
-        )
-        if res.returncode != 0:
-            fail(tr('tar --zstd failed ({value1}): {value2}', value1=res.returncode, value2=res.stderr.strip()))
+        try:
+            extract(OFFLINE_DIR / "prebuilt", staging)
+        except (OSError, ValueError, BadZipFile) as exc:
+            fail(str(exc))
             return
-
-        from interface_icons import apply_interface_icons
-        apply_interface_icons(staging)
-
-        from installer_choices import selected
-        options = selected()
-        if options:
-            from icon_toolset import installer_library
-            variants = [(style, COLORS[color], label) for style, color, label in icon_variants()]
-            generated = staging / "generated"
-            overlays = installer_library(
-                staging, generated, variants, shared_tint=True, workers=min(12, len(os.sched_getaffinity(0))),
-                progress=lambda completed, total: status(tr(
-                    'Generating icons: {completed}/{total}', completed=completed, total=total)))
-            from icon_palette import install_aliases
-            overlays.extend(install_aliases(generated))
-            for name in overlays:
-                (generated / name).rename(staging / name)
-            names.extend(overlays)
-        for name in names:
+        _adopt_legacy_bases()
+        for name in THEMES:
             source = staging / name
-            if not (source / "index.theme").is_file():
-                fail(tr('{name} (index.theme missing from offline archive)', name=name))
-                continue
             def copy(src, dst):
                 if not install_tree(src, dst, name, consume_staged=True):
                     return False
@@ -152,8 +102,8 @@ def _install_payload() -> None:
             if install_owned("icons", source, DEST_DIR / name, copy):
                 n += 1
 
-        if options and n == len(names):
-            from icon_palette import select
+        if options and n == len(THEMES):
+            from icon_selection import select
             select(DEST_DIR, options["color"])
 
     label = "icon theme" if n == 1 else "icon themes"
@@ -167,7 +117,14 @@ def uninstall() -> None:
         Receipt("icons", "").invalidate()
     except OSError as exc:
         warn(f"Could not remove icon installation fingerprint: {exc}")
+    _adopt_legacy_bases()
     n = remove_owned("icons", DEST_DIR)
+    # Old ownership records can restore an even older project base as a backup.
+    _adopt_legacy_bases()
+    n += remove_owned("icons", DEST_DIR)
+    from owned_assets import archive_legacy_icons
+    for name in sorted(_OVERLAY_NAMES):
+        archive_legacy_icons(DEST_DIR / name)
     info(tr('{n} icon themes removed', n=n))
 
 

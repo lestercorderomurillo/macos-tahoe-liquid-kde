@@ -47,8 +47,8 @@ ICON_NOTICES = ("NOTICE", "LICENSING.md", "THIRD_PARTY_NOTICES.md")
 
 
 def icon_recipe_inputs(root):
-    # The installer passes the resolved style and tint to the generator.
-    # Other wizard choices, including the scheduler, do not affect its output.
+    # Installer receipts track the extraction and activation code. The ZIP
+    # already contains the renderer output and its notices.
     scripts = root / "src/scripts"
     recipe = dependencies(scripts / "steps/icons.py", scripts,
                           resolved_inputs=(scripts / "installer_choices.py",))
