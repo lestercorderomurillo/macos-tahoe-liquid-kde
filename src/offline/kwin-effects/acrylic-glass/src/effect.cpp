@@ -2653,7 +2653,15 @@ void BlurEffect::blur(
     const bool panel = plasma && w->isDock() && panelMaterial != m_componentMaterials.cend() && &panelMaterial.value() == &material;
     const bool spatialBackdrop = (plasma && namedPopup) || shellMenu || about || notification || panel;
     const QRect sampleRect = backgroundRect.intersected(w->frameGeometry().toAlignedRect());
-    if (BlurConfig::dynamicTinting() && spatialBackdrop && !sampleRect.isEmpty()) {
+    // During a slide only a sliver of the transformed window may overlap its
+    // resting frame. Keep the predicted grid until a live sample is in the
+    // same coordinate system as the client surfaces.
+    const bool predictedPopup = notification || (plasma && (caption == QStringLiteral("mttkde-control-center")
+        || caption == QStringLiteral("mttkde-wifi") || caption == QStringLiteral("mttkde-bluetooth")
+        || caption == QStringLiteral("mttkde-battery")));
+    const bool inPlace = qFuzzyIsNull(data.xTranslation()) && qFuzzyIsNull(data.yTranslation())
+        && qFuzzyCompare(data.xScale(), 1.0) && qFuzzyCompare(data.yScale(), 1.0);
+    if (BlurConfig::dynamicTinting() && spatialBackdrop && !sampleRect.isEmpty() && (!predictedPopup || inPlace)) {
         constexpr int movingAboutInterval = 250;
         constexpr int settledInterval = 500;
         const int sampleInterval = about && w->isUserMove() ? movingAboutInterval : settledInterval;
