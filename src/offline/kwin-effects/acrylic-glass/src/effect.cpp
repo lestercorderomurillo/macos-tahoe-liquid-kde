@@ -584,8 +584,8 @@ void BlurEffect::initBlurStrengthValues()
     int remainingSteps = numOfBlurSteps;
 
     // Per-level Kawase tuning — {minOffset, maxOffset, expandSize}.
-    // Tuned for the hexagonal disc kernel which covers more area per tap
-    // than axis-aligned Kawase — offsets kept low for precise, subtle blur.
+    // These offsets set the radius at each pyramid level. The reduction
+    // filter suppresses aliasing before the circular reconstruction pass.
     blurOffsets.append({0.5, 1.0, 10}); // Down sample size / 2
     blurOffsets.append({1.0, 1.5, 20}); // Down sample size / 4
     blurOffsets.append({1.0, 2.5, 50}); // Down sample size / 8

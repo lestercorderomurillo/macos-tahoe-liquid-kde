@@ -6,22 +6,18 @@ varying vec2 uv;
 
 void main(void)
 {
-    // Hexagonal disc upsample — two concentric rings for a circular, lens-like blur.
-    // Inner ring: 6 taps at r=1, 60° steps (weight 2).
-    // Outer ring: 6 taps at r=2, 30° offset (weight 1).
-    vec4 sum  = texture2D(texUnit, uv + vec2( 1.0,    0.0)   * halfpixel * offset) * 2.0;
-    sum += texture2D(texUnit, uv + vec2( 0.5,    0.866)  * halfpixel * offset) * 2.0;
-    sum += texture2D(texUnit, uv + vec2(-0.5,    0.866)  * halfpixel * offset) * 2.0;
-    sum += texture2D(texUnit, uv + vec2(-1.0,    0.0)   * halfpixel * offset) * 2.0;
-    sum += texture2D(texUnit, uv + vec2(-0.5,   -0.866)  * halfpixel * offset) * 2.0;
-    sum += texture2D(texUnit, uv + vec2( 0.5,   -0.866)  * halfpixel * offset) * 2.0;
-
-    sum += texture2D(texUnit, uv + vec2( 1.732,  1.0)   * halfpixel * offset);
-    sum += texture2D(texUnit, uv + vec2( 0.0,    2.0)   * halfpixel * offset);
-    sum += texture2D(texUnit, uv + vec2(-1.732,  1.0)   * halfpixel * offset);
-    sum += texture2D(texUnit, uv + vec2(-1.732, -1.0)   * halfpixel * offset);
-    sum += texture2D(texUnit, uv + vec2( 0.0,   -2.0)   * halfpixel * offset);
-    sum += texture2D(texUnit, uv + vec2( 1.732, -1.0)   * halfpixel * offset);
-
-    gl_FragColor = sum / 18.0;
+    // Eight equally spaced directions, rotated half a sector away from
+    // the texel axes. Keep the centre filled and overlap adjacent coarse
+    // texels even at small offsets, where a bilinear footprint looks square.
+    vec2 radius = 2.0 * halfpixel * sqrt(0.72 + 0.50 * offset * offset);
+    vec2 a = radius * vec2(0.9238795, 0.3826834);
+    vec2 b = radius * vec2(0.3826834, 0.9238795);
+    vec4 sum = 2.0 * texture2D(texUnit, uv);
+    sum += texture2D(texUnit, uv + a) + texture2D(texUnit, uv - a);
+    sum += texture2D(texUnit, uv + b) + texture2D(texUnit, uv - b);
+    a.y = -a.y;
+    b.y = -b.y;
+    sum += texture2D(texUnit, uv + a) + texture2D(texUnit, uv - a);
+    sum += texture2D(texUnit, uv + b) + texture2D(texUnit, uv - b);
+    gl_FragColor = sum * 0.1;
 }
