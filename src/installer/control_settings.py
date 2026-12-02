@@ -18,8 +18,8 @@ ACTIONS = {
     "notifications": ("Notifications", "bell", "Notification Settings…", ("systemsettings", "kcm_notifications")),
     "sharing": ("File Sharing", "airdrop-off", "KDE Connect", ("kdeconnect-app",)),
     "overview": ("Overview", "stage-manager", "Overview", (
-        "qdbus6", "org.kde.kglobalaccel", "/component/kwin",
-        "org.kde.kglobalaccel.Component.invokeShortcut", "Overview")),
+        "dbus-send", "--session", "--type=method_call", "--dest=org.kde.kglobalaccel", "/component/kwin",
+        "org.kde.kglobalaccel.Component.invokeShortcut", "string:Overview")),
     "mirroring": ("Screen Mirroring", "mirroring", "Display Settings…", ("systemsettings", "kcm_kscreen")),
     "screenshot": ("Screenshot", "screenshot", "Screenshot", ("spectacle", "-r", "-d", "300")),
 }

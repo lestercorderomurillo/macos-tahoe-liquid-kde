@@ -1,22 +1,17 @@
 {
-  "version": "0.90.0",
+  "version": "0.90.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Panel popup switching and light/dark glass contrast in global menus and submenus.",
+  "scope": "Restore the native Overview shortcut in Liquid KDE Settings and Control Center across distributions.",
   "checks": [
     {
-      "command": "Opened Dolphin File > Create New in Golden Gate light and dark in a disposable KDE neon Wayland session, reviewed the final captures and obtained maintainer release approval.",
+      "command": "Clicked the Settings Overview button and ran ControlCommands.qml overview on an isolated session bus with only dbus-send on PATH. A receiver registered as org.kde.kglobalaccel at /component/kwin received invokeShortcut(string Overview) once from each control.",
       "result": "passed"
     },
     {
-      "command": "Switched directly between Control Center, Battery, Wi-Fi, Bluetooth and Notification Center and checked the sole visible popup with KWin.",
+      "command": "python3 -m pytest -q tests/test_distro_packages.py (417 passed). Verified /usr/bin/dbus-send in prepared Fedora 44, openSUSE Tumbleweed, KDE neon and Arch root filesystems and in the Fedora 45 dbus-tools package file list.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Local desktop captures used KDE neon Wayland. Remote CI runs separately.",
-  "approved_previews": {
-    "claro.png": "67c74e0a5e8c6a5b2b99f27c13c73d1bc6c72bb5c90043aa15c73e1c241fd18c",
-    "oscuro.png": "b9f0c8e3d11bc782bafcece9e56df281e186c5762026936227173da2d3fd26b3",
-    "switching.mp4": "d84f88110ea7d8f55ec7d19c9130e40f4f3bc39423da3311a004e4d98c037569"
-  },
-  "source_sha256": "d716a218f4b990802df0820f41484e1301a5b4a6b0f8c1c4d2e466f9f5b67e66"
+  "coverage_limits": "The private bus verified dispatch to the native shortcut interface. The Fedora 45 desktop animation was not exercised.",
+  "source_sha256": "4bbde000eefa19f503e7d453df7b2e748d91ce18cfb354c5c4b47dcec140ff72"
 }

@@ -8,7 +8,7 @@ Support.DataSource {
         const themeSwitch = "sh -c 'PATH=\"$PATH:$HOME/.local/bin\" exec mac-tahoe-theme-switch \"$1\"' sh ";
         const commands = {
             sharing: "kdeconnect-app",
-            overview: "qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut Overview",
+            overview: "dbus-send --session --type=method_call --dest=org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut string:Overview",
             display: "systemsettings kcm_kscreen",
             auto: themeSwitch + "auto",
             dark: themeSwitch + "dark",
