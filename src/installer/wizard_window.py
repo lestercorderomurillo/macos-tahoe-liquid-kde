@@ -332,7 +332,7 @@ class ColorSwatch(QPushButton):
         painter.drawEllipse(circle)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         if self.isChecked():
-            painter.setPen(QPen(QColor("#007aff"), 2))
+            painter.setPen(QPen(QColor(self.window().accent), 2))
             painter.drawEllipse(circle.adjusted(-3, -3, 3, 3))
         elif self.hasFocus():
             painter.setPen(QPen(self.palette().text().color(), 1, Qt.PenStyle.DotLine))
@@ -831,7 +831,7 @@ class CheckOption(QCheckBox):
         painter.setBrush(accent if self.isChecked() else self.palette().base())
         painter.drawRoundedRect(box, 4, 4)
         if self.isChecked():
-            painter.setPen(QPen(Qt.GlobalColor.white, 1.5, Qt.PenStyle.SolidLine,
+            painter.setPen(QPen(self.palette().highlightedText().color(), 1.5, Qt.PenStyle.SolidLine,
                                 Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
             path = QPainterPath(QPointF(5, y+8)); path.lineTo(8, y+11); path.lineTo(13, y+5)
             painter.drawPath(path)
@@ -877,7 +877,7 @@ class SettingsSwitch(QCheckBox):
         track = QRectF(self.width() - 39, (self.height() - 20) / 2, 36, 20)
         painter.setPen(Qt.PenStyle.NoPen)
         dark = self.palette().text().color().lightnessF() > .5
-        painter.setBrush(QColor("#34c759" if self.isChecked() else "#68686d" if dark else "#a5a5aa"))
+        painter.setBrush(QColor(self.window().accent) if self.isChecked() else QColor("#68686d" if dark else "#a5a5aa"))
         painter.drawRoundedRect(track, 10, 10)
         position = (self.motion.currentValue() if self.motion.state() == QAbstractAnimation.State.Running
                     else float(self.isChecked()))
@@ -1096,7 +1096,7 @@ class ChoiceCard(QPushButton):
         else:
             painter.drawEllipse(indicator)
         if self.isChecked():
-            painter.setPen(QPen(Qt.GlobalColor.white, 1.6, Qt.PenStyle.SolidLine,
+            painter.setPen(QPen(self.palette().highlightedText().color(), 1.6, Qt.PenStyle.SolidLine,
                                 Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
             path = QPainterPath(QPointF(indicator.x()+5, indicator.y()+9))
             path.lineTo(indicator.x()+8, indicator.y()+12)
@@ -1405,6 +1405,9 @@ class InstallerWindow(OpaqueSurface):
         super().__init__()
         self.setPalette(installer_palette(dark))
         self.bridge = bridge
+        self.accent_motion = QVariantAnimation(self)
+        self.accent_motion.setEasingCurve(QEasingCurve.Type.InOutCubic)
+        self.accent_motion.valueChanged.connect(self.paint_accent)
         self._qt_language = None
         self._qt_translator = QTranslator(self)
         self._display_family = display_family
@@ -2321,6 +2324,48 @@ class InstallerWindow(OpaqueSurface):
     def bind_choice(self, key, value, button):
         self.choice_widgets.setdefault(key, []).append((value, button))
 
+    def refresh_accent(self, *, animate=False):
+        target = QColor(COLORS[self.choices["color"]])
+        start = QColor(getattr(self, "accent", target))
+        self.accent_motion.stop()
+        if animate and start != target:
+            settings = QSettings(str(self.desktop_config), QSettings.Format.IniFormat)
+            try:
+                factor = float(settings.value("KDE/AnimationDurationFactor", 1))
+            except (ValueError, TypeError):
+                factor = 1
+            if math.isfinite(factor) and factor > 0:
+                self.accent_motion.setDuration(round(300 * min(factor, 10)))
+                self.accent_motion.setStartValue(start)
+                self.accent_motion.setEndValue(target)
+                self.accent_motion.start()
+                return
+        self.paint_accent(target)
+
+    def paint_accent(self, color):
+        self.accent = color.name()
+        palette = self.palette()
+        for role in (QPalette.ColorRole.Highlight, QPalette.ColorRole.Link, QPalette.ColorRole.Accent):
+            palette.setColor(role, color)
+        palette.setColor(QPalette.ColorRole.HighlightedText,
+                         QColor("black" if self.choices["color"] == "gray" else "white"))
+        if self.palette() != palette:
+            self.setPalette(palette)
+        if getattr(self, "content", None) and self.content.palette() != palette:
+            self.content.setPalette(palette)
+        if QApplication.palette() != palette:
+            QApplication.setPalette(palette)
+        # Qt caches resolved palette() colors in stylesheet rules. Reapply
+        # those rules when the accent changes, preserving the live controls.
+        if hasattr(self, "accent_stylesheet"):
+            self.apply_accent_stylesheet()
+
+    def apply_accent_stylesheet(self):
+        stylesheet = self.accent_stylesheet.replace("palette(highlight)", self.accent)
+        stylesheet = stylesheet.replace("palette(highlighted-text)", self.palette().highlightedText().color().name())
+        if stylesheet != self.styleSheet():
+            self.setStyleSheet(stylesheet)
+
     def select(self, key, value):
         if self.settings_mode and key == "appearance":
             if self.appearance_process is not None or value != self.choices["appearance"]:
@@ -2336,6 +2381,8 @@ class InstallerWindow(OpaqueSurface):
                 editor.refresh()
                 return
         self.update_choice(key, value)
+        if key == "color":
+            self.refresh_accent(animate=self.settings_mode)
         if key == "appearance":
             self.choices["appearance_explicit"] = True
         if key == "wallpaper":
@@ -2512,11 +2559,9 @@ class InstallerWindow(OpaqueSurface):
                 panel.setParent(self)
         # Qt stylesheets can resolve child palettes from the application rather
         # than their parent. Keep that application-local palette consistent too.
-        QApplication.setPalette(self.palette())
+        self.refresh_accent()
         focused = QApplication.focusWidget()
         focus_name = focused.objectName() if focused else ""
-        # The live desktop selects the window palette. Wizard choices affect previews only.
-        self.accent = "#007aff"
         light = self.window().palette().window().color().lightnessF() > .5
         surface, footer = ("#f6f6f6", "#eeeeee") if light else ("#292929", "#242424")
         if self.settings_mode:
@@ -2622,7 +2667,7 @@ class InstallerWindow(OpaqueSurface):
             }}
             QPushButton#settingsBack:enabled:hover, QPushButton#settingsForward:enabled:hover {{ background: {hover}; }}
             QPushButton#settingsBack:pressed, QPushButton#settingsForward:pressed {{ background: {field_surface}; }}
-            QPushButton#settingsBack:focus, QPushButton#settingsForward:focus {{ border-color: {self.accent}; }}
+            QPushButton#settingsBack:focus, QPushButton#settingsForward:focus {{ border-color: palette(highlight); }}
             QToolButton[iconStyleChoice="true"] {{
                 color: {foreground}; background: transparent;
                 border: 1px solid transparent; border-radius: 8px; padding: 5px 7px;
@@ -2630,7 +2675,7 @@ class InstallerWindow(OpaqueSurface):
             }}
             QToolButton[iconStyleChoice="true"]:hover {{ background: {hover}; }}
             QToolButton[iconStyleChoice="true"]:checked {{
-                background: {field_surface}; border-color: {self.accent};
+                background: {field_surface}; border-color: palette(highlight);
             }}
             QToolButton[iconStyleChoice="true"]:focus:!checked {{ border-color: {muted}; }}
             QLineEdit#settingsSearch {{
@@ -2641,36 +2686,36 @@ class InstallerWindow(OpaqueSurface):
                 background: {field_surface}; color: {foreground};
                 border: 1px solid {separator}; border-radius: 8px; padding: 3px 6px;
             }}
-            QLineEdit#widgetSettingField:focus {{ border-color: {self.accent}; }}
+            QLineEdit#widgetSettingField:focus {{ border-color: palette(highlight); }}
             QKeySequenceEdit QLineEdit {{
                 background: {field_surface}; color: {foreground};
                 border: 1px solid {separator}; border-radius: 8px; padding: 3px 6px;
             }}
-            QKeySequenceEdit QLineEdit:focus {{ border-color: {self.accent}; }}
+            QKeySequenceEdit QLineEdit:focus {{ border-color: palette(highlight); }}
             QPushButton[navigation="section"] {{
                 color: {foreground}; text-align: left; border: 1px solid transparent;
                 background: transparent; border-radius: 8px; padding: 0 8px;
             }}
             QPushButton[navigation="section"]:hover {{ background: {row_hover}; }}
             QPushButton[navigation="section"]:checked {{
-                background: {self.accent};
-                color: white;
+                background: palette(highlight);
+                color: palette(highlighted-text);
             }}
-            QPushButton[navigation="section"]:focus {{ border-color: {self.accent}; }}
+            QPushButton[navigation="section"]:focus {{ border-color: palette(highlight); }}
             QLabel {{ background: transparent; color: {foreground}; }}
             QLabel#detail, QLabel#versionLabel {{ color: {muted}; }}
             QRadioButton, QCheckBox {{ spacing: 9px; padding: 7px 0; background: transparent; }}
             QRadioButton::indicator, QCheckBox::indicator {{ width: 15px; height: 15px; }}
             QRadioButton::indicator {{ border: 1px solid {self.line}; border-radius: 8px; background: palette(base); }}
-            QRadioButton::indicator:checked {{ border: 3px solid {self.accent}; width: 11px; height: 11px; }}
+            QRadioButton::indicator:checked {{ border: 3px solid palette(highlight); width: 11px; height: 11px; }}
             QComboBox#languageSelector {{ border: 0; background: transparent; }}
-            QPushButton#textLink {{ border: 0; background: transparent; color: {self.accent}; padding: 4px 0; }}
+            QPushButton#textLink {{ border: 0; background: transparent; color: palette(highlight); padding: 4px 0; }}
             QPushButton#textLink:disabled {{ color: {muted}; }}
             QProgressBar {{ border: 0; border-radius: 4px; background: {self.line}; min-height: 8px; max-height: 8px; }}
-            QProgressBar::chunk {{ border-radius: 4px; background: {self.accent}; }}
+            QProgressBar::chunk {{ border-radius: 4px; background: palette(highlight); }}
         """
-        if self.styleSheet() != stylesheet:
-            self.setStyleSheet(stylesheet)
+        self.accent_stylesheet = stylesheet
+        self.apply_accent_stylesheet()
         self.groups = []
         self.choice_widgets = {}
         self.panel_frames = {}
@@ -4352,7 +4397,7 @@ class InstallerWindow(OpaqueSurface):
                 border: 1px solid #343740; border-radius: 10px; padding: 12px;
                 font-family: "{family}"; font-size: {font_size};
                 font-weight: normal; font-style: normal;
-                selection-background-color: #36577c; selection-color: #ffffff; }}
+                selection-background-color: palette(highlight); selection-color: palette(highlighted-text); }}
         ''')
         self.log.setFixedHeight(260)
         self.body.addWidget(self.log)

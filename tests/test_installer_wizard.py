@@ -961,6 +961,20 @@ for _ in range(100):
     QTest.qWait(10)
 assert window.choices['appearance'] == 'dark' and not window.appearance_error
 assert window.settings_mode and window.page == 'theme'
+# Inspect the painted sidebar: Qt can cache stale stylesheet colors even
+# when the application's highlight palette already contains the new accent.
+original_color = window.choices['color']
+nav = window.section_buttons['theme']
+for color in ('red', 'green', original_color):
+    window.select('color', color)
+    window.personalization_timer.stop()
+    QTest.qWait(400)
+    from installer_choices import COLORS
+    image = nav.grab().toImage()
+    assert image.pixelColor(image.width()-15, image.height()//2).name() == COLORS[color]
+    assert window.color_buttons[color].isChecked()
+window.personalization_queue.clear()
+
 assert window.settings_review.text() == window.t('Review changes')
 assert window.choices['fonts'] != window.settings_baseline['fonts']
 window.update_choice('fonts', window.settings_baseline['fonts'])
