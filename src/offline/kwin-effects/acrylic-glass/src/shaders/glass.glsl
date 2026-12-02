@@ -108,13 +108,13 @@ void main(void)
     vec2 backgroundUV = vec2(vertex.x / safeBackgroundSize.x, 1.0 - vertex.y / safeBackgroundSize.y);
     vec2 lensCenter = vec2(box.x / safeBackgroundSize.x, 1.0 - box.y / safeBackgroundSize.y);
     vec2 lensUV = backgroundUV;
-    if (edgeLensDepth > 0.0 && !dockSurface) {
+    if (edgeLensDepth > 0.0 && !dockSurface && edgeQ > 0.0) {
         // macOS Tahoe glass: see glass_core.glsl.
         float x = clamp(inside / refrBand, 0.0, 1.0);
         float cap = 1.0 - sqrt(max(1.0 - (1.0 - x) * (1.0 - x), 0.0));
         vec2 textureNormal = vec2(outNorm.x, -outNorm.y);
         lensUV = clamp(backgroundUV - textureNormal * edgeLensDepth * cap / safeBackgroundSize, 0.0, 1.0);
-    } else if (magnifyGlassStrength > 0.0) {
+    } else if (magnifyGlassStrength > 0.0 && edgeQ > 0.0) {
         lensUV = dockSurface
             ? lgDockLensUV(backgroundUV, outNorm, localPos, blurSize, safeBackgroundSize, magnifyGlassStrength, edgeQ)
             : lgLensUV(backgroundUV, lensCenter, magnifyGlassStrength, edgeQ);
