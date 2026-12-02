@@ -184,6 +184,25 @@ int main() {
         [](const auto &shape) { return !shape.rasterClip.isEmpty(); });
     assert(clipped != history.end());
     assert(clipped->rasterClip == irregular.intersected(QRect(0,0,128,96)));
+    // Hover adds a second lens while keeping the existing notification glass.
+    QPainterPath cardPath, discPath;
+    cardPath.addRoundedRect(QRectF(10, 10, 344, 72), 20, 20);
+    discPath.addRoundedRect(QRectF(4, 6, 20, 20), 10, 10);
+    QRegion stack(cardPath.toFillPolygon().toPolygon());
+    const QRegion disc(discPath.toFillPolygon().toPolygon());
+    for (int depth = 0; depth <= 2; ++depth) {
+        const auto hovered = clientBlurShapes(stack | disc, true, true);
+        assert(hovered.size() == 2);
+        assert(hovered.front().bounds == stack.boundingRect());
+        assert(hovered.back().bounds == disc.boundingRect() && hovered.back().radius == 10);
+        if (depth == 0)
+            assert(hovered.front().radius == clientBlurShape(stack)->radius);
+        assert(notificationHoverShapes((stack | disc) - QRect(120, 30, 8, 8)).isEmpty());
+        const int inset = 4 * (depth + 1);
+        QPainterPath lip;
+        lip.addRoundedRect(QRectF(10 + inset, 10 + inset, 344 - 2 * inset, 72), 20, 20);
+        stack += QRegion(lip.toFillPolygon().toPolygon());
+    }
     // Kvantum's native integer ellipse mask has asymmetric top/bottom rows.
     // The real 249x274 menu with radius 9 must not fall back to hard steps.
     for (int radius : {6, 9, 16, 22, 52}) {
