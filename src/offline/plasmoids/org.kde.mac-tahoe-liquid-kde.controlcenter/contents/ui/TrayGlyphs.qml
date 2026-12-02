@@ -8,6 +8,7 @@ Instantiator {
     required property Item container
     required property bool notifier
     function glyphs(item: Item): list<Item> {
+        if (!item) return [];
         if (item instanceof Kirigami.Icon) return [item];
         const matches = [];
         for (const child of item.children) matches.push(...glyphs(child));
