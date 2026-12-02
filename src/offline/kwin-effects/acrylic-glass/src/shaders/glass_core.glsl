@@ -78,7 +78,7 @@ void main()
         if (backdropBlurMix) {
             vec2 size = max(backgroundSize, vec2(1.0));
             vec2 coord = vec2(vertex.x / size.x, 1.0 - vertex.y / size.y);
-            vec3 sampleColor = offset > 0.0 ? lgGaussianBlur(texUnit, halfpixel * 2.0, coord)
+            vec3 sampleColor = offset > 0.0 ? lgReconstructBlur(texUnit, halfpixel * 2.0, coord)
                                             : LG_SAMPLE(texUnit, coord).rgb;
             vec3 blurred = (vec4(sampleColor, 1.0) * colorMatrix).rgb;
             LG_OUT = vec4(blurred * cover * (1.0 - shadow), cover + shadow * (1.0 - cover)) * opacity;
@@ -125,12 +125,15 @@ void main()
     vec2 texel = halfpixel * 2.0;
     vec3 col;
     if (offset > 0.0) {
-        col = lgGaussianBlur(texUnit, texel, lensUV);
+        col = lgReconstructBlur(texUnit, texel, lensUV);
     } else {
-        // Pixel-exact passthrough: snap to texel center so GL_LINEAR returns
-        // the underlying texel exactly instead of a sub-pixel bilinear blend.
-        vec2 snapped = (floor(lensUV / texel) + 0.5) * texel;
-        col = LG_SAMPLE(texUnit, clamp(snapped, 0.0, 1.0)).rgb;
+        // Keep flat glass pixel-exact. A refracted rim needs fractional UVs
+        // so its backdrop moves continuously across source texel boundaries.
+        vec2 coord = lensUV;
+        if (all(equal(lensUV, backgroundUV))) {
+            coord = (floor(backgroundUV / texel) + 0.5) * texel;
+        }
+        col = LG_SAMPLE(texUnit, clamp(coord, 0.0, 1.0)).rgb;
     }
     // The RGB split contributes only within the refractive rim.
     if (rgbDriftStrength > 0.0 && edgeQ > 0.0) {
