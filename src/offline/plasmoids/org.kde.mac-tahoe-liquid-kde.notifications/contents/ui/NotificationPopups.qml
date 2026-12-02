@@ -99,7 +99,8 @@ QtObject {
             if (!popup.displayable) { popup.present(false); continue; }
             popup.x = geometry.x + available.x + available.width - popup.width - 6;
             popup.y = y - 10;
-            popup.present(!!host && !historyVisible && available.width > 0 && y + popup.height < geometry.y + available.y + available.height);
+            const present = !!host && !historyVisible && available.width > 0 && y + popup.height < geometry.y + available.y + available.height;
+            popup.present(present);
             if (popup.visible && popup.model.type === Notifications.Notifications.NotificationType) {
                 const key = popup.notificationId + ":" + Number(popup.model.updated);
                 if (popup.interacting) {
@@ -118,7 +119,7 @@ QtObject {
             }
             // Group formation, expansion and model resets can recreate delegates.
             // Sound each arriving notification once, including updates to a stack.
-            if (popup.visible && !soundedIds.includes(popup.notificationId)) {
+            if (present && popup.notificationId && !soundedIds.includes(popup.notificationId)) {
                 soundedIds = soundedIds.slice(-255).concat([popup.notificationId]);
                 popups.playSoundHint(popups.index(popup.index, 0));
             }

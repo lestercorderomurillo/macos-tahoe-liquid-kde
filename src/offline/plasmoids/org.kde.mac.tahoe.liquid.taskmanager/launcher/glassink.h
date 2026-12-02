@@ -122,10 +122,15 @@ public:
         m_samples.append({surface, weight});
     }
 
-    QColor maximumContrast(QColor fallback) const
+    QColor maximumContrast(QColor fallback, QColor previous = {}) const
     {
-        if (!m_weight) return fallback;
-        QColor ink = isLightInk(m_luminance / m_weight) ? Qt::black : Qt::white;
+        if (!m_weight) return previous.isValid() ? previous : fallback;
+        const double luminance = m_luminance / m_weight;
+        // Retain the selected endpoint near the equal-contrast crossover.
+        const double crossover = std::sqrt(.05 * 1.05) - .05;
+        if (previous.isValid() && std::abs(luminance - crossover) < .012)
+            return previous;
+        QColor ink = isLightInk(luminance) ? Qt::black : Qt::white;
         ink.setAlphaF(fallback.alphaF());
         return ink;
     }

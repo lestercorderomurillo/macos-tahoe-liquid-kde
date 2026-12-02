@@ -147,17 +147,23 @@ public:
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.KWin"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
         QStringLiteral("inkPixels"), this, SLOT(pixelReply(int,QRect,QString,QByteArray)));
-        connect(&m_frame, &MaterialSample::changed, this, [this] { ++m_revision; Q_EMIT changed(); });
-        // KWin may not know this layer surface when QML first asks for ink.
-        // Renew the subscription even on a still panel after a compositor restart.
+        connect(&m_frame, &MaterialSample::changed, this, &PanelInk::samplesChanged);
+        m_rowUpdate.setSingleShot(true);
+        m_rowUpdate.setTimerType(Qt::PreciseTimer);
+        connect(&m_rowUpdate, &QTimer::timeout, this, [this] {
+            updateRowTarget();
+            ++m_revision;
+            Q_EMIT changed();
+        });
+        // Renew compositor subscriptions without invalidating a settled foreground.
         m_rowSubscription.setInterval(3100);
         connect(&m_rowSubscription, &QTimer::timeout, this, [this] {
             if (!m_window->isVisible() || !m_settings.dynamicTinting()) {
                 m_rowSubscription.stop();
                 return;
             }
-            ++m_revision;
-            Q_EMIT changed();
+            const QRectF band(0, m_window->height() * .5, m_window->width(), 1);
+            GlassInk::zonePoints(band, 15, [this](QPointF p) { m_pixels.at(p); });
         });
         m_refresh.setSingleShot(true);
         connect(&m_refresh, &QTimer::timeout, this, &PanelInk::refresh);
@@ -184,14 +190,19 @@ public:
     QColor rowForeground()
     {
         if (!m_rowSubscription.isActive()) m_rowSubscription.start();
-        if (m_rowRevision == m_revision && m_rowColor.isValid()) return m_rowColor;
+        if (!m_rowTarget.isValid()) updateRowTarget();
+        return m_ink.color(this, baseForeground(), m_rowTarget, true);
+    }
+    void updateRowTarget()
+    {
         const auto base = baseForeground();
-        // One evenly spaced row of live samples and one animation for this panel window.
         static const QJsonObject profile{{u"sampleCount"_s, 15}, {u"correction"_s, u"flip"_s}};
         const QRectF band(0, m_window->height() * .5, m_window->width(), 1);
-        m_rowColor = foregroundFor(band, base, Qt::transparent, profile, nullptr, base, this);
-        m_rowRevision = m_revision;
-        return m_rowColor;
+        const auto target = foregroundFor(band, base, Qt::transparent, profile, nullptr, base, this);
+        if (target != m_rowTarget) {
+            m_rowTarget = target;
+            m_lastRowFlip.start();
+        }
     }
     Q_INVOKABLE QColor foregroundFor(QRectF bounds, QColor base, QColor fill, const QJsonObject &profile,
                                      MaterialSample *material, QColor reference, QObject *owner = nullptr, int run = -1)
@@ -233,7 +244,7 @@ public:
         });
         const auto settings = ContrastPreset::settings(profile);
         if (owner == this)
-            return m_ink.color(owner, base, samples.maximumContrast(base), true, run);
+            return samples.maximumContrast(base, m_rowTarget);
         const auto corrected = m_history.tone(samples, reference, settings, owner, run);
         const QColor target = GlassInk::applyRoleCorrection(base, reference, corrected);
         return ContrastPreset::settings(profile).mode == GlassInk::Correction::Flip
@@ -247,7 +258,7 @@ Q_SIGNALS:
 private Q_SLOTS:
     void pixelReply(int pid, const QRect &frame, const QString &role, const QByteArray &data)
     {
-        if (m_pixels.receive(pid, frame, role, data)) { ++m_revision; Q_EMIT changed(); }
+        if (m_pixels.receive(pid, frame, role, data)) samplesChanged();
     }
     void schedule() { m_refresh.start(0); }
     void panelBackdrop(int pid, const QRect &frame, const QRect &bounds, const QByteArray &rgb, const QString &role)
@@ -260,6 +271,16 @@ private Q_SLOTS:
         m_liveColors = rgb;
         m_liveBounds = bounds;
         m_liveFrame = frame;
+        samplesChanged();
+    }
+    void samplesChanged()
+    {
+        // Do not move the deadline when another damage event arrives. Leave room
+        // for the 500 ms foreground transition inside the two-second response.
+        if (m_rowTarget.isValid() && !m_rowUpdate.isActive()) {
+            const int remaining = m_lastRowFlip.isValid() ? 1400 - int(std::min<qint64>(1400, m_lastRowFlip.elapsed())) : 0;
+            m_rowUpdate.start(std::max(80, remaining));
+        }
         ++m_revision;
         Q_EMIT changed();
     }
@@ -277,6 +298,8 @@ private:
     void clearSamples()
     {
         ++m_generation;
+        m_rowUpdate.stop();
+        m_rowTarget = {};
         m_requested.reset();
         m_wallpaperPixels.reset();
         m_pixels.locate({}, {});
@@ -349,8 +372,7 @@ private:
             job->deleteLater();
             if (generation != m_generation) return;
             m_wallpaperPixels = job->result();
-            ++m_revision;
-            Q_EMIT changed();
+            samplesChanged();
         });
         job->setFuture(QtConcurrent::run(panelWallpaper, spec));
     }
@@ -370,8 +392,9 @@ private:
     QRect m_liveBounds, m_liveFrame;
     std::optional<Wallpaper> m_wallpaperPixels;
     QTimer m_rowSubscription;
-    QColor m_rowColor;
-    quint64 m_rowRevision = 0;
+    QColor m_rowTarget;
+    QTimer m_rowUpdate;
+    QElapsedTimer m_lastRowFlip;
     quint64 m_revision = 0;
 };
 }
