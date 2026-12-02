@@ -2340,6 +2340,7 @@ void BlurEffect::blur(
         constexpr int maxShapes = 24;
         std::array<float, maxShapes * 4> boxes{};
         std::array<float, maxShapes> radii{};
+        float topFade = optics.backdropTopFade * viewport.scale();
         int count = 0;
         for (const auto &shape : blurInfo.clientShapes) {
             if (count >= maxShapes) break;
@@ -2353,6 +2354,10 @@ void BlurEffect::blur(
     #else
                 .translated(-scaledBackgroundRect.topLeft());
     #endif
+            // Feather through the floating history header. Its flat sample region
+            // ends above the first card, or below the empty-state label.
+            if (history && shape.radius == 0.0f && topFade > 0.0f)
+                topFade = std::max(topFade, float(box.bottom()));
             boxes[count * 4 + 0] = box.center().x();
             boxes[count * 4 + 1] = box.center().y();
             boxes[count * 4 + 2] = box.width() * 0.5;
@@ -2382,7 +2387,7 @@ void BlurEffect::blur(
         glUniform1f(shader->uniformLocation("backdropFeather"), optics.backdropFeather * viewport.scale());
         glUniform1f(shader->uniformLocation("backdropShadow"), optics.backdropShadow);
         glUniform1f(shader->uniformLocation("backdropCurve"), optics.backdropCurve);
-        glUniform1f(shader->uniformLocation("backdropTopFade"), optics.backdropTopFade * viewport.scale());
+        glUniform1f(shader->uniformLocation("backdropTopFade"), topFade);
         glEnable(GL_BLEND);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         vbo->draw(GL_TRIANGLES, 0, 6);

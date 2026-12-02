@@ -35,7 +35,8 @@ PlasmoidItem {
         visible: false
         takeFocus: true
         readonly property int shadowMargin: 170
-        width: 364 + shadowMargin; height: history.implicitHeight + 20 + shadowMargin
+        readonly property int historyTopInset: 16
+        width: 364 + shadowMargin; height: historyTopInset + history.implicitHeight + 10 + shadowMargin
         property bool hadFocus: false
         onActiveChanged: {
             if (active) hadFocus = true;
@@ -59,7 +60,7 @@ PlasmoidItem {
             Kirigami.Theme.disabledTextColor: root.notificationDisabledColor
             Controls.NotificationsView {
                 id: history
-                x: 10 + popup.shadowMargin; y: 10; width: 344; height: implicitHeight
+                x: 10 + popup.shadowMargin; y: popup.historyTopInset; width: 344; height: implicitHeight
                 standalone: true
                 backdropColor: popup.backdropColor
                 focus: true
@@ -72,7 +73,7 @@ PlasmoidItem {
             const screen = root.plasmoid.containment.screenGeometry;
             const available = root.plasmoid.containment.availableScreenRect;
             popup.x = screen.x + available.x + available.width - popup.width - 6;
-            popup.y = screen.y + available.y + 6;
+            popup.y = screen.y + available.y;
         }
     }
     Native.ControlGlass {
