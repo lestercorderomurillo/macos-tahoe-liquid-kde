@@ -9,6 +9,8 @@
 #include "highlight.glsl"
 
 uniform sampler2D texUnit;
+uniform sampler2D sharpBackdrop;
+uniform float glassReveal;
 uniform mat4 colorMatrix;
 uniform float offset;
 uniform vec2 halfpixel;
@@ -54,9 +56,16 @@ void main(void)
             vec2 q = abs(vertex - backdropShapes[i].xy) - backdropShapes[i].zw + r;
             // Interior depth is irrelevant below the nonnegative shadow gap.
             dUnion = min(dUnion, length(max(q, 0.0)) - r);
-            if (dUnion <= backdropGap) break;
+            if (dUnion <= 0.0) break;
         }
-        float cover = pow(1.0 - smoothstep(backdropGap, backdropGap + max(backdropFeather, 1.0), dUnion), backdropCurve);
+        // Fit the outer feather into the transparent margin when the window
+        // clips the requested reach. Keep the falloff anchored to the tiles.
+        float reach = backdropGap + max(backdropFeather, 1.0);
+        float room = max(0.0, min(vertex.x, min(backgroundSize.x - vertex.x,
+                                               backgroundSize.y - vertex.y)) - 0.5);
+        float outside = max(dUnion, 0.0);
+        float distance = max(outside, reach * outside / max(outside + room, 0.001));
+        float cover = pow(1.0 - smoothstep(backdropGap, reach, distance), backdropCurve);
         if (backdropTopFade > 0.0) {
             cover *= smoothstep(0.0, backdropTopFade, vertex.y);
         }
@@ -148,5 +157,10 @@ void main(void)
     // Only the Dock reveals sharp backdrop through its centre. Applet popups
     // need full blur coverage behind their thin client fills.
     float coverage = mix(centerOpacity, 1.0, edgeQ);
+    // Both passes share the settle curve. Blending a translucent tile over
+    // an already revealing backdrop would apply that curve twice inside it.
+    if (glassReveal < 1.0) {
+        surface = mix(LG_SAMPLE(sharpBackdrop, backgroundUV), surface, glassReveal);
+    }
     LG_OUT = surface * (mask * opacity * coverage);
 }

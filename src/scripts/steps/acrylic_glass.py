@@ -22,7 +22,7 @@ from theme_switch import CONTROL_CENTER_TRANSITION, default_wallpaper, scripted_
 from installer_choices import GLASS_PRESETS, selected
 
 SRC = offline("kwin-effects/acrylic-glass")
-# Scripted KWin effect for the Control Center zoom/fade; Liquid Glass follows it.
+# The compositor animates Control Center using the installed edition.
 TRANSITION_ID = CONTROL_CENTER_TRANSITION
 TRANSITION_SRC = offline("kwin-effects/controlcenter-transition")
 TRANSITION_DEST = DATA_HOME / "kwin/effects" / TRANSITION_ID
@@ -30,6 +30,11 @@ TRANSITION_DEST = DATA_HOME / "kwin/effects" / TRANSITION_ID
 
 def _install_transition() -> None:
     if not install_tree(TRANSITION_SRC, TRANSITION_DEST, "Control Center transition"):
+        return
+    golden_gate = default_wallpaper() == "MacGoldenGate"
+    if not kw_write("--file", "kwinrc", "--group", "Effect-" + TRANSITION_ID,
+                    "--key", "GoldenGateMotion", str(golden_gate).lower()):
+        warn(tr('Control Center transition could not be enabled in kwinrc'))
         return
     if not kw_write("--file", "kwinrc", "--group", "Plugins",
                     "--key", f"{TRANSITION_ID}Enabled", "true"):
@@ -43,6 +48,7 @@ def _install_transition() -> None:
 
 
 def _uninstall_transition() -> None:
+    kw_write("--file", "kwinrc", "--group", "Effect-" + TRANSITION_ID, "--key", "GoldenGateMotion", "--delete")
     kw_write("--file", "kwinrc", "--group", "Plugins", "--key", f"{TRANSITION_ID}Enabled", "false")
     qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.unloadEffect", TRANSITION_ID)
     remove_tree(TRANSITION_DEST, "Control Center transition")

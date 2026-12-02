@@ -86,13 +86,21 @@ QtObject {
     function resolve(sampler, item, base, fill, profileId, bubble, component, reference, centerX, textWidth, overlay = "transparent", runBounds = null, run = -1, scrollingContent = null) {
         if (!item || !sampler.window || !sampler.window.visible || !settings.dynamicTinting) return base;
         const profile = settings.contrastProfiles[profileId];
-        if (!profile) return base;
+        if (!profile || profile.tintTarget === "surface") return base;
         if (!scrollingContent) sampler.backdropRevision;
         const surface = profile.scope === "component" ? component : profile.scope === "bubble" ? bubble : null;
         const r = runBounds ?? (surface ? surfaceBounds(surface, scrollingContent) : bounds(item, centerX, textWidth, scrollingContent));
         const material = bubble?.contrastMaterial ?? null;
         if (material) material.revision;
         return sampler.surfaceForeground(item, r, surface ? reference : base, base, fill, profile, material, overlay, run);
+    }
+
+    function surfaceTint(sampler, item, foreground, fill, profileId) {
+        if (!item || !sampler?.window?.visible || !settings.dynamicTinting) return "transparent";
+        const profile = settings.contrastProfiles[profileId];
+        if (profile?.tintTarget !== "surface") return "transparent";
+        sampler.backdropRevision;
+        return sampler.surfaceTint(surfaceBounds(item), foreground, fill, profile);
     }
 
     function foreground(sampler, item, base, fill, centerX, textWidth) {

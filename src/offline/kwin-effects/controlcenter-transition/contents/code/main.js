@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// macOS Tahoe Control Center transitions, run entirely by the compositor so
-// they stay at display rate whatever the panel's own frame cost.
-// Open: zoom 1.015 -> 1 and fade in over 150 ms, decelerating.
-// Close: the closed window zooms 1 -> 1.015 and fades out over 120 ms, accelerating.
-// Liquid Glass is forced on the panel so its lenses and backdrop follow the zoom.
+// Run the glass and its contents through the same compositor transform.
 "use strict";
 
 // Values chosen on the tuning bench.
 const OPEN_MS = 150;
 const CLOSE_MS = 120;
 const ZOOM = 1.015;
+// Match the 220 ms opening zoom in Control Center, including the system motion factor.
+const GLASS_REVEAL_ROLE = 0x4d54475a;
 const PANEL = "mttkde-control-center";
 const SEARCH = "mttkde-search";
 
@@ -55,16 +53,30 @@ function fadeSearch(w, opening) {
 
 function isPanel(w) { return w && w.caption === PANEL; }
 
+function isStatusPopup(w) {
+    return w && ["mttkde-bluetooth", "mttkde-wifi", "mttkde-battery"].includes(w.caption);
+}
+
 function opened(w) {
+    if (isStatusPopup(w)) {
+        effect.grab(w, Effect.WindowAddedGrabRole, true);
+        effect.grab(w, Effect.WindowClosedGrabRole, true);
+        return;
+    }
     if (w && w.caption === SEARCH) {
         fadeSearch(w, true);
         return;
     }
     if (!isPanel(w)) return;
-    // Claim the window so Plasma's sliding popup does not also animate it.
+    w.goldenGateMotion = effect.readConfig("GoldenGateMotion", false);
+    if (w.goldenGateMotion) {
+        effect.grab(w, Effect.WindowAddedGrabRole, true);
+        effect.grab(w, Effect.WindowClosedGrabRole, true);
+        w.setData(GLASS_REVEAL_ROLE, animationTime(220));
+        return;
+    }
     w.setData(Effect.WindowAddedGrabRole, effect);
     w.setData(Effect.WindowClosedGrabRole, effect);
-    // Liquid Glass skips scaled windows unless forced.
     w.setData(Effect.WindowForceBlurRole, true);
     animate({
         window: w,
@@ -78,11 +90,30 @@ function opened(w) {
 }
 
 function closed(w) {
+    if (isStatusPopup(w)) {
+        effect.grab(w, Effect.WindowClosedGrabRole, true);
+        if (!effects.hasActiveFullScreenEffect && !w.skipsCloseAnimation) {
+            animate({
+                window: w,
+                duration: animationTime(CLOSE_MS),
+                curve: QEasingCurve.InCubic,
+                type: Effect.Opacity,
+                from: 1.0,
+                to: 0.0,
+                keepAlive: true
+            });
+        }
+        return;
+    }
     if (w && w.caption === SEARCH) {
         fadeSearch(w, false);
         return;
     }
     if (!isPanel(w)) return;
+    if (w.goldenGateMotion ?? effect.readConfig("GoldenGateMotion", false)) {
+        effect.grab(w, Effect.WindowClosedGrabRole, true);
+        return;
+    }
     w.setData(Effect.WindowClosedGrabRole, effect);
     // A finite animation releases the closed window once it ends.
     animate({

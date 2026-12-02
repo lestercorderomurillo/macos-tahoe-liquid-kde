@@ -88,6 +88,8 @@ struct BlurEffectData
 
     /** Client surface geometry, excluding transparent shadow margins. */
     QList<ClientBlurShape> clientShapes;
+    QElapsedTimer glassRevealTimer;
+    float glassReveal = 1.0f;
     QElapsedTimer contrastTimer;
     bool contrastScheduled = false;
     QColor contrastColor;

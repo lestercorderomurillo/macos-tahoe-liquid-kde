@@ -143,6 +143,19 @@ QColor PopupBackdrop::blendAdjacentLines(QQuickItem *item, int run, const Materi
     return ink;
 }
 
+QColor PopupBackdrop::surfaceTint(QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile) const
+{
+    if (m_backdropGrid.isEmpty() || profile.value(QStringLiteral("tintTarget")).toString() != QStringLiteral("surface")
+        || profile.value(QStringLiteral("correction")).toString() != QStringLiteral("shift"))
+        return Qt::transparent;
+    const auto settings = ContrastPreset::settings(profile);
+    GlassInk::Samples samples;
+    GlassInk::zonePoints(bounds.intersected(QRectF(m_sampleBounds)), profile.value(QStringLiteral("sampleCount")).toInt(4), [&](QPointF point) {
+        samples.add(GlassInk::composite(backdropAt(point), fill));
+    });
+    return samples.surfaceTint(foreground, settings.target, settings.maximumShift / 255.);
+}
+
 QColor PopupBackdrop::surfaceForeground(QObject *item, QRectF bounds, QColor reference, QColor base, QColor fill, const QJsonObject &profile, MaterialSample *material, QColor overlay, int run)
 {
     if (!m_window || bounds.isEmpty()) return base;

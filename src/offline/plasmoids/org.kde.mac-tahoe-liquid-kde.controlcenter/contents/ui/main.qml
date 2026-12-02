@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "MenuBarSync.js" as MenuBarSync
@@ -42,19 +43,67 @@ PlasmoidItem {
     }
     ControlDialog {
         id: popup
-        // The 200 ms macOS Tahoe zoom and fade are run by the
-        // mttkde_controlcenter_transition KWin effect, at display rate.
-        function toggle() { visible = !visible; }
-        function dismiss() { visible = false; }
+        fixedForeground: "white"
+        property bool closing: false
+        readonly property int openingDuration: Math.round(Kirigami.Units.longDuration * 1.1)
+        property real rimProgress: 0
+        property real tileScale: 1
+        hideOnWindowDeactivate: !controls.goldenGate
+        onActiveChanged: if (!active && visible && controls.goldenGate) dismiss()
+        function toggle() {
+            if (visible && !closing) { dismiss(); return; }
+            closeZoom.stop();
+            closing = false;
+            if (controls.goldenGate) {
+                if (!visible) {
+                    rimProgress = 0;
+                    tileScale = 1.08;
+                }
+            }
+            visible = true;
+            requestActivate();
+            if (controls.goldenGate) opening.restart();
+        }
+        function dismiss() {
+            if (!visible || closing) return;
+            if (!controls.goldenGate) { visible = false; return; }
+            opening.stop();
+            closing = true;
+            closeZoom.restart();
+        }
+        property ParallelAnimation openingAnimation: ParallelAnimation {
+            id: opening
+            NumberAnimation {
+                target: popup; property: "tileScale"; to: 1
+                duration: popup.openingDuration
+                easing.type: Easing.OutCubic
+            }
+            NumberAnimation {
+                target: popup; property: "rimProgress"; to: 1
+                duration: popup.openingDuration
+                easing.type: Easing.InOutExpo
+            }
+        }
+        property NumberAnimation closeZoomAnimation: NumberAnimation {
+            id: closeZoom
+            target: popup; property: "tileScale"; to: 1.08
+            duration: Math.round(Kirigami.Units.longDuration * 0.75)
+            easing.type: Easing.InCubic
+            onFinished: popup.visible = false
+        }
         title: "mttkde-control-center"
         // The transparent shadow margin must not let the pointer reach windows below.
         inputOnGlassOnly: false
         visible: false
         visualParent: root
-        location: Plasmoid.location
+        // An edge location also asks KWin to slide the entire window.
+        location: controls.goldenGate ? PlasmaCore.Types.Floating : Plasmoid.location
         surfaces: controls.surfaces
         mainItem: ControlView {
             id: controls
+            backdrop: popup.glass
+            rimProgress: goldenGate ? popup.rimProgress : 1
+            tileScale: popup.tileScale
             shadowMargin: 170
             preferences: Plasmoid.configuration
             openControlSettings: settingsEntry.available ? () => settingsEntry.trigger() : null
@@ -62,6 +111,16 @@ PlasmoidItem {
             height: implicitHeight
             onCloseRequested: popup.dismiss()
         }
-        onVisibleChanged: { if (visible) { requestActivate(); controls.forceActiveFocus(); } else controls.section = ""; }
+        onVisibleChanged: {
+            if (visible) {
+                requestActivate();
+                controls.forceActiveFocus();
+            } else {
+                opening.stop();
+                closeZoom.stop();
+                closing = false;
+                controls.section = "";
+            }
+        }
     }
 }

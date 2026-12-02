@@ -5,7 +5,17 @@ import QtQuick
 Canvas {
     id: rim
     property real cornerRadius: 24
+    property real reveal: 1
+    onRevealChanged: requestPaint()
     property real lineWidth: 1.25
+    property color highlightColor: "white"
+    property real glowStrength: 1
+    onHighlightColorChanged: requestPaint()
+    onGlowStrengthChanged: requestPaint()
+    property bool fadeSides: false
+    onFadeSidesChanged: requestPaint()
+    property bool brightRim: false
+    onBrightRimChanged: requestPaint()
     property bool lightMode: true
     property bool panelHighlight: true
     onPanelHighlightChanged: requestPaint()
@@ -18,7 +28,21 @@ Canvas {
     onPaint: {
         const ctx = getContext("2d"); ctx.reset();
         const inset = rim.lineWidth / 2, w = width - 2 * inset, h = height - 2 * inset;
-        if (w <= 0 || h <= 0) return;
+        if (w <= 0 || h <= 0 || reveal <= 0) return;
+        if (reveal < 1) {
+            // Sweep clockwise from each side to the opposite side.
+            const phase = Math.PI * reveal;
+            const angle = Math.atan2(h * Math.sin(phase), w * Math.cos(phase));
+            const cx = width / 2, cy = height / 2;
+            const radius = Math.max(width, height);
+            ctx.beginPath();
+            for (const side of [0, Math.PI]) {
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, side, side + angle, false);
+                ctx.closePath();
+            }
+            ctx.clip();
+        }
         const r = Math.max(0, Math.min(cornerRadius - inset, w / 2, h / 2));
         const x = inset, y = inset;
         ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
@@ -42,10 +66,10 @@ Canvas {
         const reach = Math.max(1, Math.min(h / 2, r * 0.72));
         const stop = Math.min(0.5, reach / height);
         const ends = ctx.createLinearGradient(0, 0, 0, height);
-        ends.addColorStop(0, "white");
+        ends.addColorStop(0, rim.highlightColor.toString());
         ends.addColorStop(stop, "transparent");
         ends.addColorStop(1 - stop, "transparent");
-        ends.addColorStop(1, "white");
+        ends.addColorStop(1, rim.highlightColor.toString());
         ctx.save();
         ctx.globalCompositeOperation = "destination-out";
         ctx.fillStyle = ends;
@@ -56,12 +80,39 @@ Canvas {
         ctx.stroke();
         // Clip the faint, wider strokes to the inside of the glass.
         ctx.clip();
-        ctx.globalAlpha = 0.09;
+        ctx.globalAlpha = 0.09 * rim.glowStrength;
         ctx.lineWidth = rim.lineWidth + 4;
         ctx.stroke();
-        ctx.globalAlpha = 0.15;
+        ctx.globalAlpha = 0.15 * rim.glowStrength;
         ctx.lineWidth = rim.lineWidth + 1.8;
         ctx.stroke();
         ctx.restore();
+
+        if (brightRim) {
+            // A narrow specular reflection follows the outline inside its existing width.
+            const glint = ctx.createLinearGradient(0, 0, width * 0.36, height);
+            glint.addColorStop(0, rim.highlightColor.toString());
+            glint.addColorStop(0.24, "rgba(234,246,255,0.97)");
+            glint.addColorStop(0.52, "rgba(255,255,255,0.46)");
+            glint.addColorStop(0.78, "rgba(246,236,255,0.76)");
+            glint.addColorStop(1, "white");
+            ctx.lineWidth = rim.lineWidth;
+            ctx.strokeStyle = glint;
+            ctx.stroke();
+        }
+
+        if (fadeSides) {
+            // Attenuate the entire painted rim, including the keyline and glint.
+            // A radius-relative ramp keeps long vertical sides quiet on tall tiles.
+            const fade = ctx.createLinearGradient(0, y, 0, y + h);
+            const shoulder = Math.min(0.5, r / h);
+            fade.addColorStop(0, "white");
+            fade.addColorStop(shoulder, "rgba(255,255,255,0.08)");
+            fade.addColorStop(1 - shoulder, "rgba(255,255,255,0.08)");
+            fade.addColorStop(1, "white");
+            ctx.globalCompositeOperation = "destination-in";
+            ctx.fillStyle = fade;
+            ctx.fillRect(0, 0, width, height);
+        }
     }
 }

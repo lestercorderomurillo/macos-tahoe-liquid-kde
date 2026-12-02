@@ -10,7 +10,7 @@ using namespace Qt::StringLiterals;
 inline QJsonObject defaults()
 {
     const auto entry = [](QString scope, int samples, QString correction = u"shift"_s) {
-        return QJsonObject{{u"scope"_s, scope}, {u"correction"_s, correction}, {u"sampleCount"_s, samples},
+        return QJsonObject{{u"tintTarget"_s, u"text"_s}, {u"scope"_s, scope}, {u"correction"_s, correction}, {u"sampleCount"_s, samples},
                            {u"maxChannelShift255"_s, 112}, {u"targetSeparationLstar"_s, 33}};
     };
     const auto letterFlip = entry(u"letter"_s, 1, u"flip"_s);
@@ -19,7 +19,11 @@ inline QJsonObject defaults()
     auto statusLine = lineFlip;
     statusLine.insert(u"range"_s, 0.25);
     const auto tileFlip = entry(u"bubble"_s, 15, u"flip"_s);
+    auto glass = entry(u"component"_s, 4);
+    glass.insert(u"tintTarget"_s, u"surface"_s);
+    glass.insert(u"maxChannelShift255"_s, 46); // 18% at full correction
     QJsonObject profiles{
+        {u"controlcenter.glass"_s, glass},
         {u"panel.clock"_s, letterFlip}, {u"panel.menu"_s, lineFlip},
         {u"panel.symbol"_s, entry(u"component"_s, 5, u"flip"_s)},
         {u"controlcenter.tile"_s, tileFlip}, {u"status.menu"_s, statusLine}, {u"notifications.card"_s, statusLine},
@@ -59,6 +63,7 @@ inline QString resolve(const QJsonObject &document, QJsonObject &resolved)
             const auto value = field.value();
             const int integer = value.toInt(-1);
             bool valid = false;
+            if (key == u"tintTarget") valid = value == profile.value(key);
             if (key == u"scope") valid = QStringList{u"letter"_s,u"line"_s,u"bubble"_s,u"component"_s}.contains(value.toString());
             if (key == u"correction") valid = value.toString() == u"shift" || value.toString() == u"flip";
             if (key == u"range") valid = profile.contains(key) && value.isDouble() && value.toDouble() >= 0 && value.toDouble() <= 8;
@@ -67,6 +72,10 @@ inline QString resolve(const QJsonObject &document, QJsonObject &resolved)
             if (key == u"maxChannelShift255") valid = integer >= 0 && integer <= 255;
             if (!valid) return it.key() + u'.' + key;
             profile.insert(key, value);
+        }
+        if (profile.value(u"tintTarget"_s).toString() == u"surface") {
+            if (profile.value(u"correction"_s).toString() != u"shift") return it.key() + u".correction"_s;
+            if (profile.value(u"scope"_s).toString() != u"component") return it.key() + u".scope"_s;
         }
         if (profile.value(u"scope"_s).toString() == u"letter") {
             if (overrides.contains(u"sampleCount"_s) && overrides.value(u"sampleCount"_s).toInt() != 1)

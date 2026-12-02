@@ -1749,6 +1749,27 @@ void BlurEffect::blur(
         return;
     }
 
+    if (w->caption() == QStringLiteral("mttkde-control-center")) {
+        // The first scaled tile regions arrive with the opening frame.
+        constexpr int glassRevealRole = 0x4d54475a;
+        const int duration = w->data(glassRevealRole).toInt();
+        if (duration == 0) {
+            blurInfo.glassReveal = 1.0f;
+        } else if (blurInfo.clientShapes.isEmpty()) {
+            return;
+        } else if (!w->isDeleted()) {
+            if (!blurInfo.glassRevealTimer.isValid()) blurInfo.glassRevealTimer.start();
+            const float t = std::min(1.0f, float(blurInfo.glassRevealTimer.elapsed()) / duration);
+            const float remaining = 1.0f - t;
+            // Give the first enlarged frame visible glass, then resolve the
+            // remaining strength along the same out-cubic curve as the zoom.
+            constexpr float initialReveal = 0.35f;
+            blurInfo.glassReveal = 1.0f - (1.0f - initialReveal) * remaining * remaining * remaining;
+            if (t < 1.0f) effects->addRepaint(w->frameGeometry().toAlignedRect());
+        }
+        if (blurInfo.glassReveal == 0.0f) return;
+    }
+
     // Decoration blur may synthesize a frame even for a fullscreen game.
     // Skip its capture and shaders only when the client covers the entire
     // frame. Recheck at draw time for opacity animations and buffer changes.
@@ -2233,7 +2254,7 @@ void BlurEffect::blur(
     const auto &gradientTop = gradientColorForPalette(material.top, material.topDark, windowPalette);
     const auto &gradientCenter = gradientColorForPalette(material.center, material.centerDark, windowPalette);
     const auto &gradientBottom = gradientColorForPalette(material.bottom, material.bottomDark, windowPalette);
-    const float modulation = opacity * opacity;
+    const float modulation = opacity * opacity * blurInfo.glassReveal;
 
     // 7. Resolve per-window corner radius
     // KDecoration provides the client-declared corner radius; we override
@@ -2364,14 +2385,13 @@ void BlurEffect::blur(
         ShaderManager::instance()->pushShader(shader);
         shader->setUniform(m_roundedOnscreenPass.mvpMatrixLocation, projectionMatrix);
         shader->setUniform(m_roundedOnscreenPass.opacityLocation, modulation);
+        shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation, QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
         const bool blurBackdrop = BlurConfig::backdropBlurMix();
         glUniform1i(shader->uniformLocation("backdropBlurMix"), blurBackdrop);
         if (blurBackdrop) {
             shader->setUniform(m_roundedOnscreenPass.colorMatrixLocation, colorMatrix);
             shader->setUniform(m_roundedOnscreenPass.halfpixelLocation, halfpixel);
             shader->setUniform(m_roundedOnscreenPass.offsetLocation, float(blurOffset * viewport.scale()));
-            shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation,
-                QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
             read->colorAttachment()->bind();
         }
         glUniform1i(shader->uniformLocation("backdropMode"), 1);
@@ -2391,6 +2411,12 @@ void BlurEffect::blur(
         ShaderManager::instance()->popShader();
     }
 
+    // Level zero retains the sharp capture throughout the Kawase passes.
+    if (blurInfo.glassReveal < 1.0f) {
+        glActiveTexture(GL_TEXTURE1);
+        renderInfo.textures.front()->bind();
+        glActiveTexture(GL_TEXTURE0);
+    }
     const qsizetype surfaceCount = wobblySurface ? 1 : std::max(qsizetype(1), blurInfo.clientShapes.size());
     for (qsizetype surfaceIndex = 0; surfaceIndex < surfaceCount; ++surfaceIndex) {
         if (!wobblySurface && !blurInfo.clientShapes.isEmpty()) {
@@ -2433,7 +2459,9 @@ void BlurEffect::blur(
 
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cornerSquircleLocation, cornerSquircle);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cornerRadiusLocation, nativeCornerRadius.toVector());
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.opacityLocation, modulation);
+        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.opacityLocation, float(opacity * opacity));
+        glUniform1f(m_roundedOnscreenPass.shader->uniformLocation("glassReveal"), blurInfo.glassReveal);
+        glUniform1i(m_roundedOnscreenPass.shader->uniformLocation("sharpBackdrop"), 1);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.blurSizeLocation, QVector2D(nativeBox.width(), nativeBox.height()));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.rgbDriftStrengthLocation,
             float(optics.rgbDrift * viewport.scale()));

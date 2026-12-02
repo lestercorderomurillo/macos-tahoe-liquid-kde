@@ -14,10 +14,12 @@ PlasmaCore.Dialog {
 
     // The theme supplies the base colour in both modes.
     property Native.GlassSettings inkSettings: Native.GlassSettings { window: popup }
-    readonly property bool adaptiveForeground: inkSettings.dynamicTinting
+    property color fixedForeground: "transparent"
+    readonly property bool adaptiveForeground: !fixedForeground.a && inkSettings.dynamicTinting
     // When false, the whole window takes pointer input (not only the glass islands).
     property bool inputOnGlassOnly: true
     function foregroundFor(item, base, runBounds = null, run = -1) {
+        if (fixedForeground.a) return fixedForeground;
         if (!adaptiveForeground) return base;
         let tile = item;
         while (tile && tile.fillColor === undefined) tile = tile.parent;

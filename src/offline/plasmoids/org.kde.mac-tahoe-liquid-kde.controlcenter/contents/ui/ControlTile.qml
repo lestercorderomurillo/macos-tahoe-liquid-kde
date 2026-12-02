@@ -14,6 +14,12 @@ QQC.Pane {
     property real lightFallback: goldenGate ? 0.60 : 0.55
     property real darkFallback: goldenGate ? 0.01 : 0.48
     property bool panelHighlight: true
+    property color surfaceTint: "transparent"
+    property bool brightRim: false
+    property alias rimHighlight: rim.highlightColor
+    property alias rimReveal: rim.reveal
+    property alias fadeRimSides: rim.fadeSides
+    property alias rimGlow: rim.glowStrength
     property real rimWidth: 0.75
     property color darkTint: goldenGate ? "white" : "black"
     property real cornerRadius: Math.min(width, height) / 2
@@ -37,6 +43,7 @@ QQC.Pane {
             color: tile.lightMode ? Qt.rgba(1, 1, 1, glassSettings.lightOpacity >= 0 ? glassSettings.lightOpacity : tile.lightFallback)
                                  : Qt.rgba(tile.darkTint.r, tile.darkTint.g, tile.darkTint.b, glassSettings.darkOpacity >= 0 ? glassSettings.darkOpacity : tile.darkFallback)
         }
-        GlassRim { anchors.fill: parent; cornerRadius: tile.cornerRadius; lineWidth: tile.rimWidth; panelHighlight: tile.panelHighlight; lightMode: tile.lightMode }
+        Rectangle { anchors.fill: parent; radius: tile.cornerRadius; color: tile.surfaceTint; visible: color.a > 0 }
+        GlassRim { id: rim; brightRim: tile.brightRim; anchors.fill: parent; cornerRadius: tile.cornerRadius; lineWidth: tile.rimWidth; panelHighlight: tile.panelHighlight; lightMode: tile.lightMode }
     }
 }

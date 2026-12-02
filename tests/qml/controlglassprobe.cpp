@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "controlglass.h"
+#include "contrastpreset.h"
 #include "glassink.h"
 #include <QGuiApplication>
 #include <QQmlComponent>
@@ -254,6 +255,22 @@ int main(int argc, char **argv)
     QMetaObject::invokeMethod(&glass, "updateBackdrop", Qt::DirectConnection,
         Q_ARG(int, int(app.applicationPid())), Q_ARG(QRect, frame), Q_ARG(QRect, frame),
         Q_ARG(QByteArray, split), Q_ARG(QString, window.title()));
+    // Four quadrant samples drive one glass tint, even across a split backdrop.
+    const auto key = QStringLiteral("controlcenter.glass");
+    auto tintProfile = ContrastPreset::defaults().value(key).toObject();
+    const auto tintAt = [&](QRectF bounds) { return glass.surfaceTint(bounds, Qt::white, Qt::transparent, tintProfile); };
+    const auto darkTint = tintAt(QRectF(0,0,200,200));
+    const auto brightTint = tintAt(QRectF(330,0,80,200));
+    const auto mixedTint = tintAt(QRectF(250,0,150,150));
+    if (darkTint.alpha() || brightTint != QColor(0,0,0,46)
+        || mixedTint.alpha() <= 0 || mixedTint.alpha() >= brightTint.alpha()) return 41;
+    auto document = ContrastPreset::empty();
+    document.insert("components", ContrastPreset::defaults());
+    QJsonObject resolved;
+    if (!ContrastPreset::resolve(document, resolved).isEmpty()) return 42;
+    tintProfile.insert("correction", QStringLiteral("flip"));
+    document.insert("components", QJsonObject{{key,tintProfile}});
+    if (ContrastPreset::resolve(document, resolved).isEmpty() || tintAt(QRectF(330,0,80,200)).alpha()) return 43;
     const QColor lightOnDark = glass.animatedLabelForeground(&label, {30, 75}, {}, theme, Qt::transparent);
     const QColor darkOnLight = glass.animatedLabelForeground(&label, {390, 75}, {}, Qt::black, Qt::transparent);
     if (lightOnDark != theme || darkOnLight != QColor(Qt::black)
