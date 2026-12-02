@@ -4226,10 +4226,10 @@
     "source_commit": "df3fc87299e6c4913170db24fcb285a961c93ffe"
   },
   "dock_settings_animation": {
-    "path": "previews/tahoe-dock-settings-95b9540ee5e1.gif",
-    "sha256": "95b9540ee5e161cdfe04409306d0c2031eaf10200d0d8128e0466712529e57a2",
+    "path": "previews/tahoe-dock-settings-2bb9fe808964.gif",
+    "sha256": "2bb9fe808964f67d3916ee8006ac3cb324c1b6e76d159e4c8a03d18e1a25e37f",
     "edition": "tahoe",
-    "source_commit": "8e50f710c372421a9f05c19c2e7b3bfd7ea27f8b",
+    "source_commit": "94f8dd77c07130184cfd665d593116185d6e5c04",
     "capture_environment": "Full suite installed in KDE neon 24.04, Plasma 6.8.1 / Qt 6.11.1 Wayland, virtio-gpu GL, 3840x2160 at 2x; lossless RGB scanout",
     "wallpaper": [
       {
@@ -4247,37 +4247,37 @@
       1660,
       1412
     ],
-    "source_frames": 92,
+    "source_frames": 82,
     "settings_events": [
       [
         "color",
         "red",
-        0.9106358900025953,
-        5.469682743001613
+        1.7169853580053314,
+        4.62713928300218
       ],
       [
         "icons",
         "clear",
-        6.319822444002057,
-        7.292974308002158
+        8.204099473005044,
+        9.219045180005196
       ],
       [
         "icons",
         "glass",
-        8.143101836001733,
-        8.741276705000928
+        13.145232775001205,
+        14.206155435000255
       ],
       [
         "color",
         "green",
-        9.59136457600107,
-        14.60479655400195
+        18.116902904002927,
+        21.121134135006287
       ],
       [
         "color",
         "blue",
-        15.454892679001205,
-        20.166894022000633
+        24.894501139002386,
+        27.79066565800167
       ]
     ],
     "animation_duration_factor": 1,
@@ -4352,6 +4352,33 @@
       "effect": "liquidglass",
       "mean_sidebar_rgb_difference": 7.39,
       "mean_content_rgb_difference": 0.0
-    }
+    },
+    "settled_states": [
+      {
+        "choice": "red",
+        "last_change": 4.898328536000918,
+        "hold": 3.2666838630029815
+      },
+      {
+        "choice": "clear",
+        "last_change": 9.794874495004478,
+        "hold": 3.2949198959977366
+      },
+      {
+        "choice": "glass",
+        "last_change": 14.803356292002718,
+        "hold": 3.259277935998398
+      },
+      {
+        "choice": "green",
+        "last_change": 21.563483294004982,
+        "hold": 3.270200727994961
+      },
+      {
+        "choice": "blue",
+        "last_change": 28.294589611003175,
+        "hold": 3.274279826997372
+      }
+    ]
   }
 }
