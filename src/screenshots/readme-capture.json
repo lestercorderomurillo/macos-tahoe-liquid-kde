@@ -3817,5 +3817,412 @@
   "previous_approval": {
     "instruction": "si",
     "date": "2026-11-17"
+  },
+  "dock_animation": {
+    "frames": [
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Dark",
+        "style": "blue",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "d3e1496dd5af6c8bf5610daf1601922ccd5aa3333923beca51bb37d0c0f28dea",
+        "path": "previews/dock-tahoe-dark-blue-d3e1496dd5af.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Clear-Dark",
+        "style": "clear",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "ee64dfdadcacc33c846a3dcb9d720ad289c6680d78f5557b089d9a1746744957",
+        "path": "previews/dock-tahoe-dark-clear-ee64dfdadcac.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Gray-Dark",
+        "style": "gray",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "a3fe99dd60f0d574d29ac81500251fe37fb3ac4407e7bd915e333a6e78ff1f95",
+        "path": "previews/dock-tahoe-dark-gray-a3fe99dd60f0.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Green-Dark",
+        "style": "green",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "e7cd96a6e37f9617fb11f2a5837e66c44854b8dd1b19ad62c55568439bbbd2e3",
+        "path": "previews/dock-tahoe-dark-green-e7cd96a6e37f.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Orange-Dark",
+        "style": "orange",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "8c3b9fa5bb52681c1b7beef7c60e820e18d4ae6956121f02339f8c1f1d135b9b",
+        "path": "previews/dock-tahoe-dark-orange-8c3b9fa5bb52.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Pink-Dark",
+        "style": "pink",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "bda272d888ae510a9911679a9453e9d1a25809fca3ebcd598fb99c171a0550a5",
+        "path": "previews/dock-tahoe-dark-pink-bda272d888ae.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Purple-Dark",
+        "style": "purple",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "0a90c4a86dda43a98c29d8da847f29ec2cc200e74e12148c6708a3cd8f72471a",
+        "path": "previews/dock-tahoe-dark-purple-0a90c4a86dda.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Red-Dark",
+        "style": "red",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "f593219a1abf45b741c60e590808e17f0b443d40e1ed02939b75051cd083c42e",
+        "path": "previews/dock-tahoe-dark-red-f593219a1abf.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Regular-Dark",
+        "style": "regular",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "9402b1ac3d818072956bd5342ecc41120fca1cff889687d3d62ee955070d788f",
+        "path": "previews/dock-tahoe-dark-regular-9402b1ac3d81.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Yellow-Dark",
+        "style": "yellow",
+        "mode": "dark",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "c0d7242297e38404899e17f4170bd9e39807ee05085861ca3550f9e11bdd0807",
+        "path": "previews/dock-tahoe-dark-yellow-c0d7242297e3.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Light",
+        "style": "blue",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "2cc6ac4a4f97b6bcde3fd3472f395775a10d9b4969032f83465f841199cdbd20",
+        "path": "previews/dock-tahoe-light-blue-2cc6ac4a4f97.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Clear-Light",
+        "style": "clear",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "ac1fb80b51eaffe5dcbb38343f52902340987da772e8994eb5e8f28675dd2ff2",
+        "path": "previews/dock-tahoe-light-clear-ac1fb80b51ea.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Gray-Light",
+        "style": "gray",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "1b43e5131b7014c2083987ea92256690d8de0b1b3855949c68d75a23734c13ce",
+        "path": "previews/dock-tahoe-light-gray-1b43e5131b70.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Green-Light",
+        "style": "green",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "a7f2abdd0f4e50a80a23c5c8eb80e55857f8ee2f645f62b7751636796a0a4ffc",
+        "path": "previews/dock-tahoe-light-green-a7f2abdd0f4e.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Orange-Light",
+        "style": "orange",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "978291307a9f603ba00e4b2dd04db0465954546e2d4bc198bf4d4aaffef148e7",
+        "path": "previews/dock-tahoe-light-orange-978291307a9f.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Pink-Light",
+        "style": "pink",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "d263ef05f18eb6d7863fa798286be01bd039d877f9f802352e455acfbed814e5",
+        "path": "previews/dock-tahoe-light-pink-d263ef05f18e.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Purple-Light",
+        "style": "purple",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "d07741c9e04caf8c67df96f082eb09fa52d8ee22f06f69dbf0b850a7a0e010ec",
+        "path": "previews/dock-tahoe-light-purple-d07741c9e04c.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Red-Light",
+        "style": "red",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "b879b4085568877ad0aa8965519ced78149dfeee973a0aae5e5e09ad19e7e891",
+        "path": "previews/dock-tahoe-light-red-b879b4085568.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Regular-Light",
+        "style": "regular",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "eb4ae7e852ac920ff79d4fc4d99569bcfce71a2579cdf50874c29d5a5e30d76e",
+        "path": "previews/dock-tahoe-light-regular-eb4ae7e852ac.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      },
+      {
+        "macOSDockIcons": false,
+        "icon_theme": "MacTahoeLiquidKde-Icons-Glass-Yellow-Light",
+        "style": "yellow",
+        "mode": "light",
+        "wallpaper_uri": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+        "size": [
+          1956,
+          180
+        ],
+        "edition": "tahoe",
+        "sha256": "2e2a915d2d6f3ffa0ee990add41ebfdda39658f1ac7adcf224d0af9af4857d4b",
+        "path": "previews/dock-tahoe-light-yellow-2e2a915d2d6f.webp",
+        "dock_geometry": {
+          "x": 477,
+          "y": 996,
+          "width": 966,
+          "height": 84
+        }
+      }
+    ],
+    "capture_environment": "KDE neon 24.04, Plasma 6.8.1, Qt 6.11.1, Wayland, 3840x2160 at 2x",
+    "icon_recipe_sha256": "b8ac9c8d5434c5957a2e0a06b9047569522d867a4ef50bb17e255562ac09238c",
+    "source_commit": "df3fc87299e6c4913170db24fcb285a961c93ffe"
   }
 }
