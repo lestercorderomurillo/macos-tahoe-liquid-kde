@@ -176,7 +176,14 @@ int main() {
         assert(std::abs(tile.radius - 22) <= 3);
         assert(!tile.bounds.contains(QPoint(134,40)));
     }
-    assert(clientBlurShapes(tiles - QRect(30,30,8,8)).isEmpty());
+    const QRegion irregular = tiles - QRect(30,30,8,8);
+    assert(clientBlurShapes(irregular).isEmpty());
+    const auto history = clientBlurShapes(irregular | QRect(0,-26,268,24), true);
+    assert(history.size() == 4);
+    const auto clipped = std::find_if(history.begin(), history.end(),
+        [](const auto &shape) { return !shape.rasterClip.isEmpty(); });
+    assert(clipped != history.end());
+    assert(clipped->rasterClip == irregular.intersected(QRect(0,0,128,96)));
     // Kvantum's native integer ellipse mask has asymmetric top/bottom rows.
     // The real 249x274 menu with radius 9 must not fall back to hard steps.
     for (int radius : {6, 9, 16, 22, 52}) {

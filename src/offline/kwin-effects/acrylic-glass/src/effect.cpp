@@ -1029,7 +1029,9 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
             for (const Rect &rect : content->rects()) {
                 clientRegion += QRect(rect);
             }
-            data.clientShapes = clientBlurShapes(clientRegion & w->contentsRect().toRect());
+            const bool history = w->caption() == QStringLiteral("mttkde-notification-center")
+                && isProjectNotification(w->window()->resourceClass(), w->caption());
+            data.clientShapes = clientBlurShapes(clientRegion & w->contentsRect().toRect(), history);
         }
         data.colorMatrix = colorTransformMatrix(saturation.value_or(1.0), contrast.value_or(1.0), 1.0);
         data.windowEffect = ItemEffect(w->windowItem());
@@ -1789,6 +1791,13 @@ void BlurEffect::blur(
 
     const bool history = w->caption() == QStringLiteral("mttkde-notification-center")
         && isProjectNotification(w->window()->resourceClass(), w->caption());
+    // A thin slice at the bottom of the list can also rasterize as a rectangle.
+    const ClientBlurShape *header = nullptr;
+    if (history && !blurInfo.clientShapes.isEmpty()) {
+        const auto &first = *std::min_element(blurInfo.clientShapes.cbegin(), blurInfo.clientShapes.cend(),
+            [](const auto &a, const auto &b) { return a.bounds.top() < b.bounds.top(); });
+        if (first.radius == 0.0f && first.rasterClip.isEmpty()) header = &first;
+    }
     const bool seamlessBackdrop = optics.backdropFeather > 0 && !blurInfo.clientShapes.isEmpty()
         && (history || (blurInfo.clientShapes.size() >= 2 && w->caption() == QStringLiteral("mttkde-control-center")));
     Region blurShape = blurRegion(w).translated(w->pos().toPoint());
@@ -1796,8 +1805,13 @@ void BlurEffect::blur(
         // Integer scanline clipping cuts off the shader's fractional coverage.
         // Rasterize complete tile bounds; the SDF supplies the curved edge.
         blurShape = Region();
-        for (const auto &shape : blurInfo.clientShapes)
-            blurShape += shape.bounds.translated(w->pos().toPoint());
+        for (const auto &shape : blurInfo.clientShapes) {
+            if (shape.rasterClip.isEmpty())
+                blurShape += shape.bounds.translated(w->pos().toPoint());
+            else
+                for (const auto &rect : shape.rasterClip)
+                    blurShape += rect.translated(w->pos().toPoint());
+        }
     }
     if (!wobblySurface) {
         if (data.xScale() != 1 || data.yScale() != 1) {
@@ -2356,7 +2370,7 @@ void BlurEffect::blur(
     #endif
             // Feather through the floating history header. Its flat sample region
             // ends above the first card, or below the empty-state label.
-            if (history && shape.radius == 0.0f && topFade > 0.0f)
+            if (&shape == header && topFade > 0.0f)
                 topFade = std::max(topFade, float(box.bottom()));
             boxes[count * 4 + 0] = box.center().x();
             boxes[count * 4 + 1] = box.center().y();
@@ -2402,7 +2416,7 @@ void BlurEffect::blur(
             const auto &shape = blurInfo.clientShapes[surfaceIndex];
             // The flat header defines background coverage only. Its text floats
             // directly over the feathered backdrop, without a lens or rim.
-            if (history && shape.radius == 0.0f) continue;
+            if (&shape == header) continue;
             surfaceRect = shape.surfaceRect().translated(w->pos());
             const float radius = shape.cornerRadius();
             cornerRadius = BorderRadius(radius, radius, radius, radius);
