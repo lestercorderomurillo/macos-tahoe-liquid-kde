@@ -1544,7 +1544,7 @@ class InstallerWindow(OpaqueSurface):
         self.sidebar_layout.setSpacing(0)
         navigation = QWidget()
         sidebar = QVBoxLayout(navigation)
-        sidebar.setContentsMargins(8, 1, 8, 12)
+        sidebar.setContentsMargins(8, 1, 0, 12)
         sidebar.setSpacing(1)
         self.sidebar_layout.addWidget(navigation, 1)
         self.search = SettingsSearch()
@@ -1552,7 +1552,10 @@ class InstallerWindow(OpaqueSurface):
         self.search.textChanged.connect(self.filter_settings)
         self.search.returnPressed.connect(self.open_search_result)
         sidebar.addSpacing(4)
-        sidebar.addWidget(self.search)
+        search_row = QHBoxLayout()
+        search_row.setContentsMargins(0, 0, 8, 0)
+        search_row.addWidget(self.search)
+        sidebar.addLayout(search_row)
         sidebar.addSpacing(12)
         self.section_list = QVBoxLayout()
         self.section_list.setSpacing(2)
@@ -1564,7 +1567,7 @@ class InstallerWindow(OpaqueSurface):
         section_scroll.verticalScrollBar().setStyleSheet("""
             QScrollBar:vertical { background: transparent; width: 10px; margin: 2px 0; border: none; }
             QScrollBar::handle:vertical {
-                background: rgba(128, 128, 128, 100); margin: 0 3px 0 4px;
+                background: rgba(128, 128, 128, 100); margin: 0 0 0 7px;
                 min-height: 28px; border-radius: 1px;
             }
             QScrollBar::handle:vertical:hover, QScrollBar::handle:vertical:pressed {
@@ -1575,7 +1578,7 @@ class InstallerWindow(OpaqueSurface):
         """)
         links = QWidget()
         links.setLayout(self.section_list)
-        self.section_list.setContentsMargins(0, 0, 0, 0)
+        self.section_list.setContentsMargins(0, 0, 8, 0)
         self.section_list.setAlignment(Qt.AlignmentFlag.AlignTop)
         section_scroll.setWidget(links)
         links.setAutoFillBackground(False)
@@ -1597,13 +1600,17 @@ class InstallerWindow(OpaqueSurface):
         self.no_results.setObjectName("detail")
         self.no_results.setWordWrap(True)
         self.no_results.setContentsMargins(6, 4, 6, 4)
-        sidebar.addWidget(self.no_results)
-        sidebar.addSpacing(6)
+        sidebar_footer = QVBoxLayout()
+        sidebar_footer.setContentsMargins(0, 0, 8, 0)
+        sidebar_footer.setSpacing(1)
+        sidebar.addLayout(sidebar_footer)
+        sidebar_footer.addWidget(self.no_results)
+        sidebar_footer.addSpacing(6)
         self.system_settings = GlassButton()
         self.system_settings.setObjectName("openSystemSettings")
         self.system_settings.setFont(relative_font(self, .86, QFont.Weight.Medium))
         self.system_settings.clicked.connect(self.open_system_settings)
-        sidebar.addWidget(self.system_settings)
+        sidebar_footer.addWidget(self.system_settings)
         self.main_row.addWidget(self.sidebar)
         self.find_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Find), self)
         self.find_shortcut.activated.connect(self.focus_search)
