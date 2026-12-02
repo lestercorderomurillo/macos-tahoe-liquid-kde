@@ -18,9 +18,9 @@ PlasmoidItem {
         symbol: !power.hasInternalBatteries ? "battery-missing" : "battery-" + Math.max(0, Math.min(100, Math.round(power.percent / 10) * 10)) + (power.pluggedIn ? "-charging" : "")
         label: power.hasInternalBatteries ? i18n("Battery — %1%", power.percent) : i18n("Battery")
         selected: popup.visible
-        onClicked: popup.visible = !popup.visible
+        onClicked: popup.togglePrepared()
     }
-    Connections { target: Plasmoid; function onActivated() { popup.visible = !popup.visible; } }
+    Connections { target: Plasmoid; function onActivated() { popup.togglePrepared(); } }
     Controls.ControlDialog {
         fixedForeground: "white"
         id: popup

@@ -3,6 +3,9 @@
 #include "contrastpreset.h"
 #include "backdropgeometry.h"
 #include <KWindowEffects>
+#include <PlasmaQuick/Dialog>
+#include <QUuid>
+#include <QDBusMessage>
 #include <QEvent>
 #include <QDBusConnection>
 #include <QCoreApplication>
@@ -15,6 +18,15 @@
 
 PopupBackdrop::PopupBackdrop(QObject *parent) : QObject(parent)
 {
+    m_openingTimeout.setSingleShot(true);
+    m_openingTimeout.setInterval(120);
+    connect(&m_openingTimeout, &QTimer::timeout, this, [this] {
+        cancelOpening();
+        Q_EMIT openingPrepared(); // Also open normally without the KWin effect.
+    });
+    QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.KWin"),
+        QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
+        QStringLiteral("openingBackdrop"), this, SLOT(openingBackdrop(QString,QRect,QByteArray)));
     connect(&m_frame, &MaterialSample::changed, this, &PopupBackdrop::notifyBackdropChanged);
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.KWin"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
@@ -25,6 +37,71 @@ PopupBackdrop::PopupBackdrop(QObject *parent) : QObject(parent)
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.KWin"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
         QStringLiteral("movingControlSample"), this, SLOT(movingControlSample(int,QRect,QString)));
+}
+
+void PopupBackdrop::prepareOpening()
+{
+    if (!m_window) return;
+    QRect frame = m_window->geometry();
+    if (auto *dialog = qobject_cast<PlasmaQuick::Dialog *>(m_window.data()); dialog && dialog->mainItem()) {
+        const QSize size = dialog->mainItem()->size().toSize();
+        auto *anchor = dialog->visualParent();
+        frame = QRect(dialog->popupPosition(anchor, size), size);
+        // popupPosition uses the applet's edge. The compositor also reserves
+        // the containing panel's padding when placing the actual window.
+        if (anchor && anchor->window() && anchor->window()->screen()) {
+            const QRect panel = anchor->window()->geometry();
+            const QRect screen = anchor->window()->screen()->geometry();
+            if (frame.intersects(panel) && !panel.contains(frame.center())) {
+                if (panel.width() >= panel.height()) {
+                    if (panel.center().y() < screen.center().y()) frame.moveTop(panel.bottom() + 1);
+                    else frame.moveBottom(panel.top() - 1);
+                } else {
+                    if (panel.center().x() < screen.center().x()) frame.moveLeft(panel.right() + 1);
+                    else frame.moveRight(panel.left() - 1);
+                }
+            }
+        }
+    }
+    if (frame.isEmpty()) { Q_EMIT openingPrepared(); return; }
+    if (!m_openingId.isEmpty() && frame == m_openingFrame) return;
+    m_openingFrame = frame;
+    m_openingId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    auto request = QDBusMessage::createTargetedSignal(QStringLiteral("org.kde.KWin"),
+        QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
+        QStringLiteral("prepareOpening"));
+    request << m_openingId << frame;
+    m_openingTimeout.start();
+    QDBusConnection::sessionBus().send(request);
+}
+
+bool PopupBackdrop::cancelOpening()
+{
+    const bool pending = !m_openingId.isEmpty();
+    m_openingTimeout.stop();
+    m_openingId.clear();
+    return pending;
+}
+
+void PopupBackdrop::openingBackdrop(const QString &id, const QRect &bounds, const QByteArray &colors)
+{
+    if (m_openingId.isEmpty() || id != m_openingId) return;
+    cancelOpening();
+    if (!bounds.isEmpty() && colors.size() == 8 * 8 * 3) {
+        m_gridSide = 8;
+        m_sampleBounds = bounds.translated(-m_openingFrame.topLeft());
+        m_backdropGrid = colors;
+        notifyBackdropChanged();
+    }
+    Q_EMIT openingPrepared();
+}
+
+QColor PopupBackdrop::animatedSurfaceTint(QObject *item, QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile)
+{
+    if (m_backdropGrid.isEmpty()) return Qt::transparent;
+    const auto target = surfaceTint(bounds, foreground, fill, profile);
+    // Seed a fresh track at its sampled endpoint. Only later changes interpolate.
+    return m_ink.color(item, target, target, true);
 }
 
 void PopupBackdrop::pixelReply(int pid, const QRect &frame, const QString &role, const QByteArray &data)
@@ -277,6 +354,7 @@ void PopupBackdrop::setWindow(QWindow *window)
     m_window = window;
     m_ink.observe(window);
     const auto clear = [this] {
+        cancelOpening();
         m_pixels.locate({}, {});
         m_lastFrame = {};
         m_movingFrame = {};

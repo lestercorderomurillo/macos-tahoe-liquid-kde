@@ -10,6 +10,7 @@
 #include <QJsonObject>
 #include <QVariantList>
 #include <QWindow>
+#include <QTimer>
 #include <qqmlregistration.h>
 
 class PopupBackdrop : public QObject
@@ -28,6 +29,9 @@ public:
     // A pooled launcher delegate now represents another application.
     Q_INVOKABLE void forgetForeground(QObject *item) { m_history.forget(item); m_ink.forget(item); }
     Q_INVOKABLE QColor frameFillAt(QPointF point, QColor fallback) const;
+    Q_INVOKABLE void prepareOpening();
+    Q_INVOKABLE bool cancelOpening();
+    Q_INVOKABLE QColor animatedSurfaceTint(QObject *item, QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile);
     Q_INVOKABLE QColor surfaceTint(QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile) const;
     Q_INVOKABLE QColor surfaceForeground(QObject *item, QRectF bounds, QColor reference, QColor base, QColor fill, const QJsonObject &profile, MaterialSample *material, QColor overlay, int run = -1);
     Q_INVOKABLE QColor animatedLabelForeground(QObject *item, QPointF point, QSizeF radius, QColor base, QColor fill);
@@ -38,6 +42,7 @@ public:
 Q_SIGNALS:
     void backdropChanged();
     void windowChanged();
+    void openingPrepared();
 protected:
     QPointer<QWindow> m_window;
     void notifyBackdropChanged();
@@ -54,6 +59,10 @@ private:
     QColor blendAdjacentLines(QQuickItem *item, int run, const MaterialSample *material, QRectF bounds,
                               QColor ink, const GlassInk::Samples &local, double target);
     InkPixels m_pixels;
+    QString m_openingId;
+    QRect m_openingFrame;
+    QTimer m_openingTimeout;
+    Q_SLOT void openingBackdrop(const QString &id, const QRect &bounds, const QByteArray &colors);
     Q_SLOT void pixelReply(int pid, const QRect &frame, const QString &role, const QByteArray &data);
     Q_SLOT void movingControlSample(int pid, const QRect &frame, const QString &title);
     Q_SLOT void updateBackdrop(int pid, const QRect &frame, const QRect &bounds, const QByteArray &colors, const QString &title);

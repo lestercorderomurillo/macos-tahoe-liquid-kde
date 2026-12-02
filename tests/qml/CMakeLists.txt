@@ -47,4 +47,4 @@ add_executable(controlglassprobe controlglassprobe.cpp
     "${LAUNCHER_NATIVE_SOURCE}/launcher/controlglass.h")
 set_target_properties(controlglassprobe PROPERTIES AUTOMOC ON)
 target_include_directories(controlglassprobe PRIVATE "${LAUNCHER_NATIVE_SOURCE}/launcher")
-target_link_libraries(controlglassprobe PRIVATE Qt6::Quick Qt6::DBus KF6::WindowSystem)
+target_link_libraries(controlglassprobe PRIVATE Plasma::PlasmaQuick Qt6::Quick Qt6::DBus KF6::WindowSystem)

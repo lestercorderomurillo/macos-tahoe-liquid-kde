@@ -209,6 +209,7 @@ public:
     bool blocksDirectScanout() const override;
 
 public Q_SLOTS:
+    void prepareOpening(const QString &id, const QRect &frame);
     void slotInkPixels(int pid, const QRect &frame, const QString &role, const QByteArray &points);
     void slotGlassWindows(const QString &json);
 #if defined(GLASS_WAYLAND)
@@ -341,6 +342,8 @@ private:
     } m_roundedOnscreenPass;
 
     // A tiny readback target for notification foreground contrast only.
+    std::unique_ptr<GLTexture> m_openingTexture;
+    std::unique_ptr<GLFramebuffer> m_openingFramebuffer;
     std::unique_ptr<GLTexture> m_contrastTexture;
     std::unique_ptr<GLFramebuffer> m_contrastFramebuffer;
 
@@ -494,6 +497,9 @@ private:
         bool scheduled = false;
     };
     bool deferInkRepaint(EffectWindow *w, InkRequest &request);
+    QMap<QString, QRect> m_openingFrames;
+    QByteArray readBackdropGrid(const RenderTarget &target, const RenderViewport &viewport, const QRect &area, int side);
+    void readOpeningBackdrops(const RenderTarget &target, const RenderViewport &viewport, EffectWindow *w);
     void readInkPixels(const RenderTarget &target, const RenderViewport &viewport, EffectWindow *w, const Region &damage);
     std::unordered_map<EffectWindow *, InkRequest> m_inkRequests;
     std::unordered_map<EffectWindow*, BlurEffectData> m_windows;

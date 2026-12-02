@@ -96,10 +96,10 @@ QtObject {
         for (let i = 0; i < windows.count; ++i) {
             const popup = windows.objectAt(i);
             if (!popup) continue;
-            if (!popup.displayable) { popup.visible = false; continue; }
+            if (!popup.displayable) { popup.present(false); continue; }
             popup.x = geometry.x + available.x + available.width - popup.width - 6;
             popup.y = y - 10;
-            popup.visible = !!host && !historyVisible && available.width > 0 && y + popup.height < geometry.y + available.y + available.height;
+            popup.present(!!host && !historyVisible && available.width > 0 && y + popup.height < geometry.y + available.y + available.height);
             if (popup.visible && popup.model.type === Notifications.Notifications.NotificationType) {
                 const key = popup.notificationId + ":" + Number(popup.model.updated);
                 if (popup.interacting) {

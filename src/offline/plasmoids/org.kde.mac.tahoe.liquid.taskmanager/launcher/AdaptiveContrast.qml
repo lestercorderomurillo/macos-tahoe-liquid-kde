@@ -100,7 +100,7 @@ QtObject {
         const profile = settings.contrastProfiles[profileId];
         if (profile?.tintTarget !== "surface") return "transparent";
         sampler.backdropRevision;
-        return sampler.surfaceTint(surfaceBounds(item), foreground, fill, profile);
+        return sampler.animatedSurfaceTint(item, surfaceBounds(item), foreground, fill, profile);
     }
 
     function foreground(sampler, item, base, fill, centerX, textWidth) {

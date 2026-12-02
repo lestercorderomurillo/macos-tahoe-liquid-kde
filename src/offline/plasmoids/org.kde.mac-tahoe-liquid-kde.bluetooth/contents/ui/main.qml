@@ -16,9 +16,9 @@ PlasmoidItem {
         symbol: "preferences-system-bluetooth"
         label: i18n("Bluetooth")
         selected: popup.visible
-        onClicked: popup.visible = !popup.visible
+        onClicked: popup.togglePrepared()
     }
-    Connections { target: Plasmoid; function onActivated() { popup.visible = !popup.visible; } }
+    Connections { target: Plasmoid; function onActivated() { popup.togglePrepared(); } }
     Controls.ControlDialog {
         fixedForeground: "white"
         id: popup

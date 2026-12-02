@@ -25,9 +25,9 @@ PlasmoidItem {
         symbol: "notifications"
         label: i18n("Notifications")
         selected: popup.visible
-        onClicked: popup.visible = !popup.visible
+        onClicked: popup.toggleHistory()
     }
-    Connections { target: Plasmoid; function onActivated() { popup.visible = !popup.visible; } }
+    Connections { target: Plasmoid; function onActivated() { popup.toggleHistory(); } }
     Native.NotificationBanner {
         id: popup
         // Notification history and banners share the popup material.
@@ -41,6 +41,16 @@ PlasmoidItem {
         onActiveChanged: {
             if (active) hadFocus = true;
             else if (hadFocus) visible = false;
+        }
+        function toggleHistory() {
+            if (visible) { visible = false; return; }
+            if (historyGlass.cancelOpening()) return;
+            const screen = root.plasmoid.containment.screenGeometry;
+            const available = root.plasmoid.containment.availableScreenRect;
+            popup.x = screen.x + available.x + available.width - popup.width - 6;
+            popup.y = screen.y + available.y;
+            if (Native.AdaptiveContrast.settings.dynamicTinting) historyGlass.prepareOpening();
+            else visible = true;
         }
         function foregroundFor(item, base) { return "white"; }
         mainItem: Item {
@@ -63,14 +73,12 @@ PlasmoidItem {
         onVisibleChanged: if (visible) {
             hadFocus = false;
             NotificationPopups.markSeen(); requestActivate(); history.forceActiveFocus();
-            const screen = root.plasmoid.containment.screenGeometry;
-            const available = root.plasmoid.containment.availableScreenRect;
-            popup.x = screen.x + available.x + available.width - popup.width - 6;
-            popup.y = screen.y + available.y;
+
         }
     }
     Native.ControlGlass {
         id: historyGlass
+        onOpeningPrepared: popup.visible = true
         window: popup
         maskWindow: true
         surfaces: history.surfaces.map(area => ({x:area.x+history.x,y:area.y+history.y,width:area.width,height:area.height,radius:area.radius,glass:area.glass !== false}))

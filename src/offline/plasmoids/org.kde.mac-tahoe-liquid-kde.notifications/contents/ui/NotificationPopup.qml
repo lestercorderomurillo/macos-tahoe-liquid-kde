@@ -29,6 +29,12 @@ Native.NotificationBanner {
     height: tile.implicitHeight + 20
     takeFocus: card.interacting
     isCritical: model.urgency === Notifications.Notifications.CriticalUrgency
+    function present(wanted) {
+        if (!wanted) { glass.cancelOpening(); visible = false; return; }
+        if (visible) return;
+        if (Native.AdaptiveContrast.settings.dynamicTinting) glass.prepareOpening();
+        else visible = true;
+    }
     function foregroundFor(item, base) { return "white"; }
     mainItem: Item {
         width: banner.width; height: banner.height
@@ -60,6 +66,7 @@ Native.NotificationBanner {
         }
     }
     property Native.ControlGlass glass: Native.ControlGlass {
+        onOpeningPrepared: { banner.visible = true; banner.repositionRequested(); }
         window: banner
         surfaces: tile.surfaces.map(area => ({x:area.x+10, y:area.y+10,
             width:area.width, height:area.height, radius:area.radius})).concat(

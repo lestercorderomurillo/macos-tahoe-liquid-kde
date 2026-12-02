@@ -20,9 +20,9 @@ PlasmoidItem {
         symbol: network.wirelessEnabled ? (connection.connectionIcon.indexOf("wireless") >= 0 ? connection.connectionIcon : "network-wireless") : "network-wireless-offline"
         label: i18n("Wi-Fi")
         selected: popup.visible
-        onClicked: popup.visible = !popup.visible
+        onClicked: popup.togglePrepared()
     }
-    Connections { target: Plasmoid; function onActivated() { popup.visible = !popup.visible; } }
+    Connections { target: Plasmoid; function onActivated() { popup.togglePrepared(); } }
     Controls.ControlDialog {
         fixedForeground: "white"
         id: popup

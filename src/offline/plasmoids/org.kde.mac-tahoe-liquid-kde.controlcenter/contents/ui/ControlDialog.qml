@@ -27,8 +27,16 @@ PlasmaCore.Dialog {
                 mainItem.contrastProfile ?? "controlcenter.tile", tile, glass.window?.contentItem, item.Kirigami.Theme.textColor,
                 undefined, undefined, "transparent", runBounds, run);
     }
+    function openPrepared() { visible = true; }
+    function togglePrepared() {
+        if (visible) { visible = false; return; }
+        if (glass.cancelOpening()) return;
+        if (inkSettings.dynamicTinting) glass.prepareOpening();
+        else openPrepared();
+    }
     property Native.ControlGlass glass: Native.ControlGlass {
         window: popup
+        onOpeningPrepared: popup.openPrepared()
         surfaces: popup.surfaces
         maskWindow: popup.inputOnGlassOnly
     }

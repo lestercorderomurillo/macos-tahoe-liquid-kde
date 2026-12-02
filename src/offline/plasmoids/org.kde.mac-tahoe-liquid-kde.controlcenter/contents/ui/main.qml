@@ -52,6 +52,10 @@ PlasmoidItem {
         onActiveChanged: if (!active && visible && controls.goldenGate) dismiss()
         function toggle() {
             if (visible && !closing) { dismiss(); return; }
+            if (!visible) { togglePrepared(); return; }
+            openPrepared();
+        }
+        function openPrepared() {
             closeZoom.stop();
             closing = false;
             if (controls.goldenGate) {

@@ -495,6 +495,9 @@ BlurEffect::BlurEffect()
 
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
+        QStringLiteral("prepareOpening"), this, SLOT(prepareOpening(QString,QRect)));
+    QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
+        QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
         QStringLiteral("requestInkPixels"), this, SLOT(slotInkPixels(int,QRect,QString,QByteArray)));
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
@@ -1667,9 +1670,84 @@ void BlurEffect::readInkPixels(const RenderTarget &renderTarget, const RenderVie
     }
 }
 
+QByteArray BlurEffect::readBackdropGrid(const RenderTarget &renderTarget, const RenderViewport &viewport,
+                                       const QRect &area, int side)
+{
+    auto &texture = side == 8 ? m_openingTexture : m_contrastTexture;
+    auto &framebuffer = side == 8 ? m_openingFramebuffer : m_contrastFramebuffer;
+    if (!texture) {
+        texture = GLTexture::allocate(GL_RGBA8, QSize(side, side));
+        if (texture) {
+            texture->setFilter(GL_LINEAR);
+            texture->setWrapMode(GL_CLAMP_TO_EDGE);
+            framebuffer = std::make_unique<GLFramebuffer>(texture.get());
+        }
+    }
+    if (!framebuffer || !framebuffer->valid()) return {};
+    framebuffer->blitFromRenderTarget(renderTarget, viewport, area, QRect(0, 0, side, side));
+    GLFramebuffer::pushFramebuffer(framebuffer.get());
+    QByteArray pixels(side * side * 4, Qt::Uninitialized);
+    GLint packBuffer = 0;
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    const std::array<GLenum, 3> packNames{GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS};
+    std::array<GLint, 3> packValues{};
+    for (size_t i = 0; i < packNames.size(); ++i) {
+        glGetIntegerv(packNames[i], &packValues[i]);
+        glPixelStorei(packNames[i], 0);
+    }
+    glReadPixels(0, 0, side, side, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    for (size_t i = 0; i < packNames.size(); ++i) glPixelStorei(packNames[i], packValues[i]);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, packBuffer);
+    GLFramebuffer::popFramebuffer();
+    return pixels;
+}
+
+void BlurEffect::prepareOpening(const QString &id, const QRect &frame)
+{
+    if (effects->isScreenLocked() || id.isEmpty() || id.size() > 40 || frame.isEmpty()) return;
+    if (m_openingFrames.size() >= 32) m_openingFrames.clear();
+    m_openingFrames.insert(id, frame);
+    // Reconstruct the destination behind the panel before Plasma maps the popup.
+    effects->addRepaint(Rect(frame));
+    for (auto *panel : effects->stackingOrder()) {
+        if (!panel->isDock()) continue;
+        const auto name = panel->window()->resourceClass();
+        if (name != QStringLiteral("plasmashell") && name != QStringLiteral("org.kde.plasmashell")) continue;
+        effects->addRepaint(panel->frameGeometry().toAlignedRect());
+    }
+}
+
+void BlurEffect::readOpeningBackdrops(const RenderTarget &target, const RenderViewport &viewport, EffectWindow *w)
+{
+    if (m_openingFrames.isEmpty() || !w->isDock()) return;
+    const auto name = w->window()->resourceClass();
+    if (name != QStringLiteral("plasmashell") && name != QStringLiteral("org.kde.plasmashell")) return;
+    for (auto it = m_openingFrames.begin(); it != m_openingFrames.end();) {
+        const auto area = it.value().intersected(QRectF(viewport.renderRect()).toAlignedRect());
+        if (!viewport.renderRect().contains(QPointF(it.value().center())) || area.isEmpty()) { ++it; continue; }
+        constexpr int side = 8;
+        const auto pixels = readBackdropGrid(target, viewport, area, side);
+        QByteArray rgb;
+        if (!pixels.isEmpty()) {
+            rgb.reserve(side * side * 3);
+            for (int y = side - 1; y >= 0; --y)
+                for (int x = 0; x < side; ++x)
+                    rgb.append(pixels.constData() + 4 * (y * side + x), 3);
+        }
+        auto reply = QDBusMessage::createTargetedSignal(QStringLiteral("org.kde.plasmashell"),
+            QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
+            QStringLiteral("openingBackdrop"));
+        reply << it.key() << area << rgb;
+        QDBusConnection::sessionBus().send(reply);
+        it = m_openingFrames.erase(it);
+    }
+}
+
 AcrylicGlassDrawWindowResult BlurEffect::drawWindow(
     const RenderTarget& renderTarget, const RenderViewport& viewport, EffectWindow* w, int mask, const Region& deviceRegion, WindowPaintData& data)
 {
+    readOpeningBackdrops(renderTarget, viewport, w);
     blur(renderTarget, viewport, w, mask, deviceRegion, data);
     readInkPixels(renderTarget, viewport, w, deviceRegion);
 
@@ -2583,36 +2661,8 @@ void BlurEffect::blur(
             blurInfo.contrastTimer.start();
             // Keep the spatial resolution independent of the sampling interval.
             constexpr int side = 64;
-            auto &texture = m_contrastTexture;
-            auto &framebuffer = m_contrastFramebuffer;
-            if (!texture) {
-                texture = GLTexture::allocate(GL_RGBA8, QSize(side, side));
-                if (texture) {
-                    texture->setFilter(GL_LINEAR);
-                    texture->setWrapMode(GL_CLAMP_TO_EDGE);
-                    framebuffer = std::make_unique<GLFramebuffer>(texture.get());
-                }
-            }
-            if (framebuffer && framebuffer->valid()) {
-                // Capture after the final glass and grain passes and before KWin
-                // draws the window contents. Keep pixels from undamaged cells
-                // in the previous verified grid during partial repaints.
-                framebuffer->blitFromRenderTarget(renderTarget, viewport, sampleRect, QRect(0, 0, side, side));
-                GLFramebuffer::pushFramebuffer(framebuffer.get());
-                std::array<unsigned char, 64 * 64 * 4> pixels{};
-                GLint packBuffer = 0;
-                glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
-                glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-                const std::array<GLenum, 3> packNames{GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS};
-                std::array<GLint, 3> packValues{};
-                for (size_t i = 0; i < packNames.size(); ++i) {
-                    glGetIntegerv(packNames[i], &packValues[i]);
-                    glPixelStorei(packNames[i], 0);
-                }
-                glReadPixels(0, 0, side, side, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
-                for (size_t i = 0; i < packNames.size(); ++i) glPixelStorei(packNames[i], packValues[i]);
-                glBindBuffer(GL_PIXEL_PACK_BUFFER, packBuffer);
-                GLFramebuffer::popFramebuffer();
+            const auto pixels = readBackdropGrid(renderTarget, viewport, sampleRect, side);
+            if (!pixels.isEmpty()) {
                 const bool sameGrid = blurInfo.contrastGrid.size() == side * side * 3
                     && blurInfo.sampleBounds == sampleRect
                     && blurInfo.contrastBounds == w->frameGeometry().toAlignedRect();
@@ -2630,7 +2680,7 @@ void BlurEffect::blur(
 #endif
                         const int index = (row * side + col) * 3;
                         if (painted) {
-                            const auto *rgb = pixels.data() + ((side - 1 - row) * side + col) * 4;
+                            const auto *rgb = reinterpret_cast<const uchar *>(pixels.constData()) + ((side - 1 - row) * side + col) * 4;
                             for (int c = 0; c < 3; ++c) colors[index + c] = char(rgb[c]);
                         } else if (!sameGrid) {
                             complete = false;

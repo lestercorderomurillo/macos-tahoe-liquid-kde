@@ -264,6 +264,19 @@ int main(int argc, char **argv)
     const auto mixedTint = tintAt(QRectF(250,0,150,150));
     if (darkTint.alpha() || brightTint != QColor(0,0,0,145)
         || mixedTint.alpha() <= 0 || mixedTint.alpha() >= brightTint.alpha()) return 41;
+    QObject tintOwner;
+    const auto animated = [&](int x) {
+        return glass.animatedSurfaceTint(&tintOwner, QRectF(x,0,60,150), Qt::white, Qt::transparent, tintProfile);
+    };
+    if (animated(330) != brightTint || animated(0) != brightTint) return 44;
+    QEventLoop transition;
+    QTimer::singleShot(225, Qt::PreciseTimer, &transition, &QEventLoop::quit);
+    transition.exec();
+    const int intermediate = animated(0).alpha();
+    if (intermediate <= 0 || intermediate >= brightTint.alpha()) return 45;
+    QTimer::singleShot(310, Qt::PreciseTimer, &transition, &QEventLoop::quit);
+    transition.exec();
+    if (animated(0).alpha() != 0) return 46;
     auto document = ContrastPreset::empty();
     document.insert("components", ContrastPreset::defaults());
     QJsonObject resolved;
