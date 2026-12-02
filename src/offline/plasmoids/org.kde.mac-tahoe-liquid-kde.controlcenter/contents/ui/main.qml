@@ -61,28 +61,30 @@ PlasmoidItem {
             }
             visible = true;
             requestActivate();
-            if (controls.goldenGate) openZoom.restart();
+            if (controls.goldenGate) opening.restart();
         }
         function dismiss() {
             if (!visible || closing) return;
             if (!controls.goldenGate) { visible = false; return; }
-            openZoom.stop();
-            revealRim.stop();
+            opening.stop();
             closing = true;
             closeZoom.restart();
         }
-        property NumberAnimation openZoomAnimation: NumberAnimation {
-            id: openZoom
-            target: popup; property: "tileScale"; to: 1
-            duration: Math.round(Kirigami.Units.longDuration * 1.1)
-            easing.type: Easing.OutCubic
-            onFinished: revealRim.restart()
-        }
-        property NumberAnimation rimAnimation: NumberAnimation {
-            id: revealRim
-            target: popup; property: "rimProgress"; to: 1
-            duration: Kirigami.Units.longDuration
-            easing.type: Easing.InOutSine
+        property ParallelAnimation openingAnimation: ParallelAnimation {
+            id: opening
+            NumberAnimation {
+                target: popup; property: "tileScale"; to: 1
+                duration: Math.round(Kirigami.Units.longDuration * 1.1)
+                easing.type: Easing.OutCubic
+            }
+            SequentialAnimation {
+                PauseAnimation { duration: Math.round(Kirigami.Units.longDuration * 0.45) }
+                NumberAnimation {
+                    target: popup; property: "rimProgress"; to: 1
+                    duration: Math.round(Kirigami.Units.longDuration * 1.35)
+                    easing.type: Easing.InOutExpo
+                }
+            }
         }
         property NumberAnimation closeZoomAnimation: NumberAnimation {
             id: closeZoom
@@ -116,8 +118,7 @@ PlasmoidItem {
                 requestActivate();
                 controls.forceActiveFocus();
             } else {
-                revealRim.stop();
-                openZoom.stop();
+                opening.stop();
                 closeZoom.stop();
                 closing = false;
                 controls.section = "";

@@ -30,15 +30,15 @@ Canvas {
         const inset = rim.lineWidth / 2, w = width - 2 * inset, h = height - 2 * inset;
         if (w <= 0 || h <= 0 || reveal <= 0) return;
         if (reveal < 1) {
-            // Expand from three and nine o'clock toward the top and bottom midpoints.
-            const phase = (Math.PI / 2) * reveal;
+            // Sweep clockwise from each side to the opposite side.
+            const phase = Math.PI * reveal;
             const angle = Math.atan2(h * Math.sin(phase), w * Math.cos(phase));
             const cx = width / 2, cy = height / 2;
             const radius = Math.max(width, height);
             ctx.beginPath();
             for (const side of [0, Math.PI]) {
                 ctx.moveTo(cx, cy);
-                ctx.arc(cx, cy, radius, side - angle, side + angle, false);
+                ctx.arc(cx, cy, radius, side, side + angle, false);
                 ctx.closePath();
             }
             ctx.clip();
