@@ -142,9 +142,40 @@ inline std::optional<ClientBlurShape> clientBlurShape(const QRegion &region)
     return std::nullopt;
 }
 
+// Wayland supplies a union of blur regions. Recover the overlapping dismiss
+// disc only when the entire island matches the notification QML geometry.
+inline QList<ClientBlurShape> notificationHoverShapes(const QRegion &island)
+{
+    const QRect bounds = island.boundingRect();
+    const QRect disc(bounds.topLeft(), QSize(20, 20));
+    const auto rounded = [](const QRect &rect, int radius) {
+        QPainterPath path;
+        path.addRoundedRect(QRectF(rect), radius, radius);
+        return QRegion(path.toFillPolygon().toPolygon());
+    };
+    if (bounds.width() < 64 || bounds.height() < 40 || !island.contains(disc.center()))
+        return {};
+    const QRegion discRegion = rounded(disc, 10);
+    for (int depth = 0; depth <= 2; ++depth) {
+        const QRect card = bounds.adjusted(6, 4, 0, -4 * depth);
+        QRegion stack;
+        for (int layer = 0; layer <= depth; ++layer) {
+            const int inset = 4 * layer;
+            stack += rounded(card.adjusted(inset, inset, -inset, inset), 20);
+        }
+        if ((stack | discRegion) == island) {
+            const auto surface = clientBlurShape(stack);
+            return {surface.value_or(ClientBlurShape{stack.boundingRect(), 0.0f, false, stack}),
+                    ClientBlurShape{disc, 10.0f}};
+        }
+    }
+    return {};
+}
+
 // Recover each disconnected popup tile independently. Never replace a custom
 // cutout or overlapping bounds with rectangles: that would blur transparent gaps.
-inline QList<ClientBlurShape> clientBlurShapes(const QRegion &region, bool retainIrregularIslands = false)
+inline QList<ClientBlurShape> clientBlurShapes(const QRegion &region, bool retainIrregularIslands = false,
+                                               bool notificationControls = false)
 {
     QList<QRegion> islands;
     for (const QRect &rect : region) {
@@ -162,6 +193,13 @@ inline QList<ClientBlurShape> clientBlurShapes(const QRegion &region, bool retai
     QList<ClientBlurShape> shapes;
     for (const QRegion &island : islands) {
         auto shape = clientBlurShape(island);
+        if (!shape && notificationControls) {
+            const auto hovered = notificationHoverShapes(island);
+            if (!hovered.isEmpty()) {
+                shapes.append(hovered);
+                continue;
+            }
+        }
         if (!shape) {
             // Accept the half-pixel radius of an odd-sized QML capsule only
             // when its complete raster mask matches, including any cutouts.

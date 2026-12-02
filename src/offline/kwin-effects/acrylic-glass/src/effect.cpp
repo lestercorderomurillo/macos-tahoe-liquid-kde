@@ -1062,7 +1062,9 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
             }
             const bool history = w->caption() == QStringLiteral("mttkde-notification-center")
                 && isProjectNotification(w->window()->resourceClass(), w->caption());
-            data.clientShapes = clientBlurShapes(clientRegion & w->contentsRect().toRect(), history);
+            const bool notificationControls = isProjectNotification(w->window()->resourceClass(), w->caption())
+                || w->caption() == QStringLiteral("mttkde-control-center");
+            data.clientShapes = clientBlurShapes(clientRegion & w->contentsRect().toRect(), history, notificationControls);
         }
         data.colorMatrix = colorTransformMatrix(saturation.value_or(1.0), contrast.value_or(1.0), 1.0);
         data.windowEffect = ItemEffect(w->windowItem());
