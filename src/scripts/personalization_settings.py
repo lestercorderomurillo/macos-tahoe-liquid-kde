@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
+import time
 import tempfile
 
 from glass_surface_settings import atomic_write
@@ -112,15 +114,36 @@ def apply_icons(options, mode, *, legacy=False):
     name = names[(mode if variant == "auto" else variant) == "dark"]
     if not (icons.DEST_DIR / name / "index.theme").is_file():
         raise RuntimeError("Save failed")
+    blending = False
     if name != switch._kread("kdeglobals", "Icons", "Theme"):
         # Snapshot the outgoing artwork immediately before notifying live clients.
         # KWin controls the fade duration and honors the desktop animation setting.
-        switch._qdbus("org.kde.KWin", "/org/kde/KWin/BlendChanges",
-                      "org.kde.KWin.BlendChanges.start", "300")
+        blending = switch._qdbus("org.kde.KWin", "/org/kde/KWin/BlendChanges",
+                                 "org.kde.KWin.BlendChanges.start", "300")
     if not switch._kwrite(
             "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", name):
         raise RuntimeError("Save failed")
     switch.refresh_icons_live()
+    if blending:
+        wait_for_icon_fade()
+
+
+def wait_for_icon_fade():
+    """Keep the pending choice visible until KWin releases the outgoing frame."""
+    from utils import qdbus_cmd
+    client = qdbus_cmd()
+    if not client:
+        return
+    until = time.monotonic() + 10
+    while time.monotonic() < until:
+        try:
+            reply = switch._run_user([client, "org.kde.KWin", "/Effects",
+                                      "org.kde.kwin.Effects.activeEffects"], timeout=1, capture=True)
+        except (OSError, subprocess.TimeoutExpired):
+            return
+        if reply.returncode or "blendchanges" not in reply.stdout.splitlines():
+            return
+        time.sleep(.05)
 
 
 def apply_button_position(options):

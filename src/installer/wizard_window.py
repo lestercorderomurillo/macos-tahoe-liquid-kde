@@ -27,7 +27,7 @@ from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_
 from installer_choices import COLORS, GLASS_PRESETS, defaults, validate
 from localization import effective_language
 from window_controls import button_svg
-from personalization_settings import GROUPS, LIVE_KEYS, WALLPAPER
+from personalization_settings import GROUPS, ICONS, LIVE_KEYS, WALLPAPER
 from progress_model import ProgressModel, elapsed_text
 
 ASSETS = Path(__file__).with_name("assets")
@@ -319,6 +319,9 @@ class ColorSwatch(QPushButton):
     def __init__(self, color, parent=None):
         super().__init__(parent)
         self.color = QColor(color)
+        self.pending_spinner = ProgressSpinner(self, compact=True)
+        self.pending_spinner.move(3, 4)
+        self.pending_spinner.hide()
         self.setFixedSize(25, 27)
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -326,6 +329,8 @@ class ColorSwatch(QPushButton):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if not self.pending_spinner.isHidden() and not self.isChecked():
+            return
         circle = QRectF(5, 5.5, 16, 16)
         painter.setPen(QPen(QColor(0, 0, 0, 25), .7))
         painter.setBrush(self.color)
@@ -390,9 +395,12 @@ class DetailsButton(GlassButton):
 
 class ProgressSpinner(QWidget):
     """A smooth circular progress arc, animated only while visible."""
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, compact=False):
         super().__init__(parent)
-        self.setFixedSize(24, 24)
+        self.compact = compact
+        size = 19 if compact else 24
+        self.setFixedSize(size, size)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.frame = 0
         self.timer = QTimer(self)
         self.timer.setInterval(16)
@@ -413,8 +421,8 @@ class ProgressSpinner(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        ring = QRectF(3, 3, 18, 18)
-        color = QColor(self.palette().text().color())
+        ring = QRectF(self.rect()).adjusted(3, 3, -3, -3)
+        color = self.palette().placeholderText().color() if self.compact else self.palette().text().color()
         color.setAlphaF(.12)
         painter.setPen(QPen(color, 2.2))
         painter.drawEllipse(ring)
@@ -1485,6 +1493,7 @@ class InstallerWindow(OpaqueSurface):
         self.settings_baseline = None
         self.personalization_process = None
         self.personalization_queue = {}
+        self.applying_preferences = {}
         self.personalization_timer = QTimer(self)
         self.personalization_timer.setSingleShot(True)
         self.personalization_timer.timeout.connect(self.apply_personalization)
@@ -1947,6 +1956,7 @@ class InstallerWindow(OpaqueSurface):
         # Commit the wallpaper independently of a concurrent icon/color edit.
         group = next(group for group in GROUPS if any(key in changes for key in group))
         request = {key: changes.pop(key) for key in group if key in changes}
+        self.applying_preferences = request
         process = QProcess(self)
         self.personalization_process = process
 
@@ -1954,6 +1964,7 @@ class InstallerWindow(OpaqueSurface):
             if process is not self.personalization_process:
                 return
             self.personalization_process = None
+            self.applying_preferences = {}
             if code == 0:
                 if "wallpaper" in request:
                     # The one-shot reset has already happened. A subsequent
@@ -1961,6 +1972,16 @@ class InstallerWindow(OpaqueSurface):
                     request["wallpaper_explicit"] = False
                     if "wallpaper" not in self.personalization_queue:
                         self.choices["wallpaper_explicit"] = False
+                applied_icons = {k: v for k, v in request.items() if k in ICONS}
+                if applied_icons:
+                    self.choices.update(applied_icons)
+                    if "color" in applied_icons:
+                        self.refresh_accent(animate=True)
+                    if self.choices["icons"] != "keep":
+                        self.theme_icon_style = self.choices["icons"]
+                    if self.choice_widgets.get("icons"):
+                        self.glass_preview.setIcon(self.icon_sample("glass"))
+                        self.refresh_icon_controls()
                 self.personalization_baseline.update(request)
                 if self.settings_baseline is not None:
                     self.settings_baseline.update(request)
@@ -2366,7 +2387,30 @@ class InstallerWindow(OpaqueSurface):
         if stylesheet != self.styleSheet():
             self.setStyleSheet(stylesheet)
 
+    def check_choice(self, key, value):
+        controls = self.choice_widgets.get(key, [])
+        groups = {button.group() for _, button in controls if button.group()}
+        for group in groups:
+            group.setExclusive(False)
+        try:
+            for selected, button in controls:
+                button.setChecked(selected == value)
+        finally:
+            for group in groups:
+                group.setExclusive(True)
+
     def select(self, key, value):
+        if self.settings_mode and key in ICONS:
+            # Qt toggles the clicked control first. Keep the selection on the
+            # applied value while the queued worker changes the desktop.
+            if value == self.applying_preferences.get(key, self.choices[key]):
+                self.personalization_queue.pop(key, None)
+            else:
+                self.personalization_queue[key] = value
+                self.personalization_timer.start(90)
+            self.refresh_icon_controls()
+            self.update_settings_review()
+            return
         if self.settings_mode and key == "appearance":
             if self.appearance_process is not None or value != self.choices["appearance"]:
                 self.apply_appearance_choice(value)
@@ -2393,15 +2437,7 @@ class InstallerWindow(OpaqueSurface):
                 card.photo.pixmap = self.button_position_sample(position)
                 card.photo.update()
         controls = self.choice_widgets.get(key, [])
-        groups = {button.group() for _, button in controls if button.group()}
-        for group in groups:
-            group.setExclusive(False)
-        try:
-            for selected, button in controls:
-                button.setChecked(selected == value)
-        finally:
-            for group in groups:
-                group.setExclusive(True)
+        self.check_choice(key, value)
         if key == "icons" and controls:
             if value != "keep":
                 self.theme_icon_style = value
@@ -3601,7 +3637,19 @@ class InstallerWindow(OpaqueSurface):
         for label in (icons_label, appearance_label, color_label):
             label.setFont(relative_font(self, .78, QFont.Weight.Medium))
         icons_alignment = Qt.AlignmentFlag.AlignTop if self.settings_mode else Qt.AlignmentFlag(0)
-        rows.addWidget(icons_label, 0, 0, alignment=icons_alignment)
+        if self.settings_mode:
+            self.icon_swap_spinners = {}
+            for key, label, row in (("icons", icons_label, 0), ("icon_appearance", appearance_label, 2)):
+                heading = QHBoxLayout()
+                heading.addWidget(label)
+                spinner = ProgressSpinner(compact=True)
+                spinner.hide()
+                self.icon_swap_spinners[key] = spinner
+                heading.addWidget(spinner)
+                heading.addStretch()
+                rows.addLayout(heading, row, 0)
+        else:
+            rows.addWidget(icons_label, 0, 0, alignment=icons_alignment)
         rows.addWidget(color_label, 3, 0)
 
         group = QButtonGroup(self.content)
@@ -3656,7 +3704,8 @@ class InstallerWindow(OpaqueSurface):
                    font_scale=.76, option_layout=appearance)
         appearance_label.setMinimumHeight(appearance.itemAt(0).widget().sizeHint().height())
         label_alignment = Qt.AlignmentFlag.AlignVCenter if self.settings_mode else Qt.AlignmentFlag.AlignTop
-        rows.addWidget(appearance_label, 2, 0, alignment=label_alignment)
+        if not self.settings_mode:
+            rows.addWidget(appearance_label, 2, 0, alignment=label_alignment)
         rows.addWidget(self.icon_appearance_options, 2, 2, right)
 
         colors = QHBoxLayout()
@@ -3681,6 +3730,14 @@ class InstallerWindow(OpaqueSurface):
     def refresh_icon_controls(self):
         using_theme = self.choices["icons"] != "keep"
         if self.settings_mode:
+            for key in ICONS:
+                self.check_choice(key, self.choices[key])
+            pending = self.applying_preferences | self.personalization_queue
+            for key, spinner in self.icon_swap_spinners.items():
+                spinner.setVisible(key in pending)
+            for color, button in self.color_buttons.items():
+                button.pending_spinner.setVisible(color == pending.get("color") and color != self.choices["color"])
+                button.update()
             self.keep_icons.setChecked(not using_theme)
         else:
             mode = self.use_theme_icons if using_theme else self.keep_icons

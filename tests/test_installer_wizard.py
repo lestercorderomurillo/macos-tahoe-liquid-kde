@@ -965,16 +965,45 @@ assert window.settings_mode and window.page == 'theme'
 # when the application's highlight palette already contains the new accent.
 original_color = window.choices['color']
 nav = window.section_buttons['theme']
-for color in ('red', 'green', original_color):
-    window.select('color', color)
-    window.personalization_timer.stop()
+import personalization_settings
+from PyQt6.QtWidgets import QMessageBox
+from installer_choices import COLORS
+original_worker = personalization_settings.__file__
+worker = Path.home() / 'test-icon-worker.py'
+worker.write_text("import json,sys,time; time.sleep(.18); sys.exit(int(json.loads(sys.argv[1]).get('color') == 'orange'))")
+personalization_settings.__file__ = str(worker)
+def settle():
+    for _ in range(250):
+        QTest.qWait(20)
+        if window.personalization_process is None and not window.personalization_queue:
+            break
+    assert window.personalization_process is None and not window.personalization_queue
     QTest.qWait(400)
-    from installer_choices import COLORS
+for color in ('red', 'green', original_color):
+    previous = window.choices['color']
+    window.color_buttons[color].click()
+    assert window.color_buttons[previous].isChecked() and window.choices['color'] == previous
+    if color != previous:
+        assert not window.color_buttons[color].pending_spinner.isHidden()
+    settle()
     image = nav.grab().toImage()
     assert image.pixelColor(image.width()-15, image.height()//2).name() == COLORS[color]
-    assert window.color_buttons[color].isChecked()
-window.personalization_queue.clear()
-
+    assert window.color_buttons[color].isChecked() and window.color_buttons[color].pending_spinner.isHidden()
+window.color_buttons['red'].click()
+window.apply_personalization()
+window.color_buttons['purple'].click()
+window.color_buttons['green'].click()
+settle()
+assert window.choices['color'] == 'green'
+warning = QMessageBox.warning
+QMessageBox.warning = lambda *args: None
+window.color_buttons['orange'].click()
+settle()
+assert window.color_buttons['green'].isChecked() and window.color_buttons['orange'].pending_spinner.isHidden()
+QMessageBox.warning = warning
+window.color_buttons[original_color].click()
+settle()
+personalization_settings.__file__ = original_worker
 assert window.settings_review.text() == window.t('Review changes')
 assert window.choices['fonts'] != window.settings_baseline['fonts']
 window.update_choice('fonts', window.settings_baseline['fonts'])
