@@ -90,6 +90,7 @@ int main(int argc, char **argv)
         shader.setUniformValue("modelViewProjectionMatrix", projection);
         shader.setUniformValue("colorMatrix", QMatrix4x4());
         shader.setUniformValue("texUnit", 0);
+        shader.setUniformValue("glassReveal", 1.0f); // Settled surface, as supplied by KWin.
         shader.setUniformValue("halfpixel", QVector2D(0.5 / width, 0.5 / height));
         shader.setUniformValue("blurSize", QVector2D(width, height));
         shader.setUniformValue("box", QVector4D(width / 2, height / 2, width / 2, height / 2));
