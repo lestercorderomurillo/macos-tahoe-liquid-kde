@@ -67,7 +67,6 @@ Item {
     property var backdrop: null
     property real rimProgress: 1
     property real tileScale: 1
-    readonly property bool goldenGate: wifi.goldenGate
     component PopupTile: ControlTile {
         id: popupTile
         surfaceTint: Native.AdaptiveContrast.surfaceTint(view.backdrop, popupTile, "white", fillColor,

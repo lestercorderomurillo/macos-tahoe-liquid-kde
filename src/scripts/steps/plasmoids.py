@@ -276,6 +276,10 @@ def install() -> None:
             if widget.name == LAUNCHER_ID:
                 launcher_preference().unlink(missing_ok=True)
             n += 1
+    # A widget-only reinstall can inherit the previous whole-window animation.
+    if not feat_enabled("ACRYLIC_GLASS"):
+        from steps.acrylic_glass import _install_transition
+        _install_transition(existing_only=True)
     spacing_script = offline("layouts/dock-spacing.js")
     if not preserve_layout and spacing_script.is_file():
         qdbus_call("org.kde.plasmashell", "/PlasmaShell",

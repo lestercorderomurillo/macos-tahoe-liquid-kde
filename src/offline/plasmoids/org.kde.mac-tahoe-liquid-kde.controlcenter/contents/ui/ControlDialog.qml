@@ -27,7 +27,7 @@ PlasmaCore.Dialog {
                 mainItem.contrastProfile ?? "controlcenter.tile", tile, glass.window?.contentItem, item.Kirigami.Theme.textColor,
                 undefined, undefined, "transparent", runBounds, run);
     }
-    function openPrepared() { visible = true; }
+    property var openPrepared: () => { visible = true; }
     function togglePrepared() {
         if (visible) { visible = false; return; }
         if (glass.cancelOpening()) return;

@@ -28,16 +28,16 @@ TRANSITION_SRC = offline("kwin-effects/controlcenter-transition")
 TRANSITION_DEST = DATA_HOME / "kwin/effects" / TRANSITION_ID
 
 
-def _install_transition() -> None:
+def _install_transition(*, existing_only: bool = False) -> None:
+    if existing_only and not TRANSITION_DEST.is_dir():
+        return
     if not install_tree(TRANSITION_SRC, TRANSITION_DEST, "Control Center transition"):
         return
-    golden_gate = default_wallpaper() == "MacGoldenGate"
-    if not kw_write("--file", "kwinrc", "--group", "Effect-" + TRANSITION_ID,
-                    "--key", "GoldenGateMotion", str(golden_gate).lower()):
-        warn(tr('Control Center transition could not be enabled in kwinrc'))
-        return
-    if not kw_write("--file", "kwinrc", "--group", "Plugins",
-                    "--key", f"{TRANSITION_ID}Enabled", "true"):
+    if existing_only:
+        if TRANSITION_ID not in (_loaded_effects() or ()):
+            return
+    elif not kw_write("--file", "kwinrc", "--group", "Plugins",
+                      "--key", f"{TRANSITION_ID}Enabled", "true"):
         warn(tr('Control Center transition could not be enabled in kwinrc'))
         return
     if scripted_transition_unavailable(TRANSITION_ID):

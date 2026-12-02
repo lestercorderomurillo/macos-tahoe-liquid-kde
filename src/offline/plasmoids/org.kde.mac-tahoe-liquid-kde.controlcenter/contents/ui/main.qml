@@ -48,29 +48,26 @@ PlasmoidItem {
         readonly property int openingDuration: Math.round(Kirigami.Units.longDuration * 1.1)
         property real rimProgress: 0
         property real tileScale: 1
-        hideOnWindowDeactivate: !controls.goldenGate
-        onActiveChanged: if (!active && visible && controls.goldenGate) dismiss()
+        hideOnWindowDeactivate: false
+        onActiveChanged: if (!active && visible) dismiss()
         function toggle() {
             if (visible && !closing) { dismiss(); return; }
             if (!visible) { togglePrepared(); return; }
             openPrepared();
         }
-        function openPrepared() {
+        openPrepared: () => {
             closeZoom.stop();
             closing = false;
-            if (controls.goldenGate) {
-                if (!visible) {
-                    rimProgress = 0;
-                    tileScale = 1.08;
-                }
+            if (!visible) {
+                rimProgress = 0;
+                tileScale = 1.08;
             }
             visible = true;
             requestActivate();
-            if (controls.goldenGate) opening.restart();
+            opening.restart();
         }
         function dismiss() {
             if (!visible || closing) return;
-            if (!controls.goldenGate) { visible = false; return; }
             opening.stop();
             closing = true;
             closeZoom.restart();
@@ -101,12 +98,12 @@ PlasmoidItem {
         visible: false
         visualParent: root
         // An edge location also asks KWin to slide the entire window.
-        location: controls.goldenGate ? PlasmaCore.Types.Floating : Plasmoid.location
+        location: PlasmaCore.Types.Floating
         surfaces: controls.surfaces
         mainItem: ControlView {
             id: controls
             backdrop: popup.glass
-            rimProgress: goldenGate ? popup.rimProgress : 1
+            rimProgress: popup.rimProgress
             tileScale: popup.tileScale
             shadowMargin: 170
             preferences: Plasmoid.configuration
