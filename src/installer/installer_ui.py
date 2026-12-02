@@ -47,6 +47,44 @@ _ACTION_COMMANDS = {
 _SUPERVISOR_POLL_SECONDS = 0.05
 
 
+def _plasma_service_cgroup(cgroup_file: Path | str = "/proc/self/cgroup") -> bool:
+    """Whether this process belongs to Plasma's systemd service cgroup.
+
+    A GUI opened from a panel applet inherits ``plasma-plasmashell.service``.
+    systemd kills that whole cgroup when the installer restarts the shell, so
+    the installer supervisor must leave it before starting the install.
+    """
+    try:
+        return "plasma-plasmashell.service" in Path(cgroup_file).read_text(
+            encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+
+
+def _user_scope_available() -> bool:
+    """A transient user scope needs systemd-run and the user manager socket."""
+    if not shutil.which("systemd-run") or not Path("/run/systemd/system").is_dir():
+        return False
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    return bool(runtime and (Path(runtime) / "systemd/private").exists())
+
+
+def _supervisor_command(program: str, args: list[str]) -> tuple[str, list[str]]:
+    """Move the supervisor out of the Plasma cgroup when necessary.
+
+    The supervisor owns the privileged installer and its progress channel.
+    A transient user scope keeps both alive while ``restart_plasma`` stops
+    ``plasma-plasmashell.service``; otherwise the installer is killed before
+    its post-restart steps, including ``start_schedule``, can run.
+    """
+    if _plasma_service_cgroup() and _user_scope_available():
+        return "systemd-run", [
+            "--user", "--scope", "--collect", "--quiet",
+            program, *args,
+        ]
+    return program, args
+
+
 def _create_private_run_file(prefix: str) -> str:
     """Create one private control channel before privilege escalation."""
     fd, path = tempfile.mkstemp(prefix=prefix, dir="/tmp")
@@ -651,7 +689,7 @@ def _make_installer_bridge():
             # writer of the state rather than being overwritten below.
             self._running = True
             self.runningChanged.emit()
-            self._proc.start(
+            program, args = _supervisor_command(
                 sys.executable,
                 [
                     str(Path(__file__).resolve()),
@@ -662,6 +700,7 @@ def _make_installer_bridge():
                       if self._choices is not None else []),
                 ],
             )
+            self._proc.start(program, args)
 
         @pyqtSlot()
         def cancel(self) -> None:
