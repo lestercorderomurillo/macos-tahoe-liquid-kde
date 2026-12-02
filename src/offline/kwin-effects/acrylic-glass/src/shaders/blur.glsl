@@ -2,26 +2,22 @@
 #ifndef LIQUIDGLASS_BLUR_GLSL
 #define LIQUIDGLASS_BLUR_GLSL
 
-// Reconstruct the half-resolution blur pyramid with a cubic B-spline.
-// Group its four weights per axis into pairs for hardware linear filtering.
+// A separable quadratic B-spline reconstructs the half-resolution pyramid.
+// On each axis the outer texels have weights (1-t)^2/2 and t^2/2.
+// Two linear samples split the centre weight between them, so the four
+// 2D samples have equal weights at every subpixel phase.
 vec3 lgReconstructBlur(sampler2D texUnit, vec2 texel, vec2 uv)
 {
-    vec2 position = uv / texel - 0.5;
+    vec2 position = uv / texel;
     vec2 phase = fract(position);
     vec2 inv = 1.0 - phase;
-    vec2 first = inv * inv * inv / 6.0;
-    vec2 last = phase * phase * phase / 6.0;
-    vec2 left = first + (4.0 - 6.0 * phase * phase + 3.0 * phase * phase * phase) / 6.0;
-    vec2 right = 1.0 - left;
-
     vec2 center = floor(position) + 0.5;
-    vec2 lo = (center - first / left) * texel;
-    vec2 hi = (center + 1.0 + last / right) * texel;
-    vec3 lower = mix(LG_SAMPLE(texUnit, lo).rgb,
-                     LG_SAMPLE(texUnit, vec2(hi.x, lo.y)).rgb, right.x);
-    vec3 upper = mix(LG_SAMPLE(texUnit, vec2(lo.x, hi.y)).rgb,
-                     LG_SAMPLE(texUnit, hi).rgb, right.x);
-    return mix(lower, upper, right.y);
+    vec2 lo = (center - inv * inv) * texel;
+    vec2 hi = (center + phase * phase) * texel;
+
+    return 0.25 * (LG_SAMPLE(texUnit, lo).rgb + LG_SAMPLE(texUnit, hi).rgb
+                 + LG_SAMPLE(texUnit, vec2(lo.x, hi.y)).rgb
+                 + LG_SAMPLE(texUnit, vec2(hi.x, lo.y)).rgb);
 }
 
 // The window backlight never calls this function. Evaluate the blurred card

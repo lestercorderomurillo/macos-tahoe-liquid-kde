@@ -108,13 +108,13 @@ void main(void)
     vec2 backgroundUV = vec2(vertex.x / safeBackgroundSize.x, 1.0 - vertex.y / safeBackgroundSize.y);
     vec2 lensCenter = vec2(box.x / safeBackgroundSize.x, 1.0 - box.y / safeBackgroundSize.y);
     vec2 lensUV = backgroundUV;
-    if (edgeLensDepth > 0.0 && !dockSurface && edgeQ > 0.0) {
+    if (edgeLensDepth > 0.0 && !dockSurface) {
         // macOS Tahoe glass: see glass_core.glsl.
         float x = clamp(inside / refrBand, 0.0, 1.0);
         float cap = 1.0 - sqrt(max(1.0 - (1.0 - x) * (1.0 - x), 0.0));
         vec2 textureNormal = vec2(outNorm.x, -outNorm.y);
         lensUV = clamp(backgroundUV - textureNormal * edgeLensDepth * cap / safeBackgroundSize, 0.0, 1.0);
-    } else if (magnifyGlassStrength > 0.0 && edgeQ > 0.0) {
+    } else if (magnifyGlassStrength > 0.0) {
         lensUV = dockSurface
             ? lgDockLensUV(backgroundUV, outNorm, localPos, blurSize, safeBackgroundSize, magnifyGlassStrength, edgeQ)
             : lgLensUV(backgroundUV, lensCenter, magnifyGlassStrength, edgeQ);
@@ -127,7 +127,7 @@ void main(void)
         // Keep flat glass pixel-exact. A refracted rim needs fractional UVs
         // so its backdrop moves continuously across source texel boundaries.
         vec2 coord = lensUV;
-        if (all(equal(lensUV, backgroundUV))) {
+        if (edgeQ == 0.0 || all(equal(lensUV, backgroundUV))) {
             coord = (floor(backgroundUV / texel) + 0.5) * texel;
         }
         col = LG_SAMPLE(texUnit, clamp(coord, 0.0, 1.0)).rgb;
