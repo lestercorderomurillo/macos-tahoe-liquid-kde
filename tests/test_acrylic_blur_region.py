@@ -194,7 +194,7 @@ int main() {
         const auto hovered = clientBlurShapes(stack | disc, true, true);
         assert(hovered.size() == 2);
         assert(hovered.front().bounds == stack.boundingRect());
-        assert(hovered.back().bounds == disc.boundingRect() && hovered.back().radius == 10);
+        assert(hovered.back().bounds == QRect(4, 6, 20, 20) && hovered.back().radius == 10);
         if (depth == 0)
             assert(hovered.front().radius == clientBlurShape(stack)->radius);
         assert(notificationHoverShapes((stack | disc) - QRect(120, 30, 8, 8)).isEmpty());

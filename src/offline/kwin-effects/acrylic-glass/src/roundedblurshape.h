@@ -147,17 +147,20 @@ inline std::optional<ClientBlurShape> clientBlurShape(const QRegion &region)
 inline QList<ClientBlurShape> notificationHoverShapes(const QRegion &island)
 {
     const QRect bounds = island.boundingRect();
-    const QRect disc(bounds.topLeft(), QSize(20, 20));
     const auto rounded = [](const QRect &rect, int radius) {
         QPainterPath path;
         path.addRoundedRect(QRectF(rect), radius, radius);
         return QRegion(path.toFillPolygon().toPolygon());
     };
+    // QPainterPath can omit the top scanline when rasterizing a small circle.
+    const QRect localDisc(0, 0, 20, 20);
+    const QPoint origin = bounds.topLeft() - rounded(localDisc, 10).boundingRect().topLeft();
+    const QRect disc = localDisc.translated(origin);
     if (bounds.width() < 64 || bounds.height() < 40 || !island.contains(disc.center()))
         return {};
     const QRegion discRegion = rounded(disc, 10);
     for (int depth = 0; depth <= 2; ++depth) {
-        const QRect card = bounds.adjusted(6, 4, 0, -4 * depth);
+        const QRect card(origin + QPoint(6, 4), bounds.bottomRight() - QPoint(0, 4 * depth));
         QRegion stack;
         for (int layer = 0; layer <= depth; ++layer) {
             const int inset = 4 * layer;
