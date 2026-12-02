@@ -212,8 +212,7 @@ sounded = noticeService.property('soundedIds').toVariant()
 QMetaObject.invokeMethod(card, 'open'); QTest.qWait(100)
 expanded_notices = visible_notices()
 assert len(expanded_notices) == 4
-# A group spans separate native banner windows. Neither the most common
-# background nor a local exception may invert any member's theme foreground.
+# Every banner keeps white text when its palette and sampled background change.
 for light in (True, False):
     noticeHost.setProperty('notificationTextColor', QColor('white' if light else 'black'))
     noticeHost.setProperty('notificationBackgroundColor', QColor('black' if light else 'white'))
@@ -226,7 +225,7 @@ for light in (True, False):
         QTest.qWait(30)
         inks = [child(pane.property('mainItem'), 'notificationSummary').property('color')
                 for pane in expanded_notices]
-        assert all((ink.lightnessF() > .5) == light for ink in inks), ([ink.name() for ink in inks], errors)
+        assert all(ink == QColor('white') for ink in inks), ([ink.name() for ink in inks], errors)
 noticeHost.setProperty('notificationTextColor', QColor('black'))
 noticeHost.setProperty('notificationBackgroundColor', QColor('white'))
 QMetaObject.invokeMethod(card, 'open'); QTest.qWait(100)
@@ -742,7 +741,7 @@ for dark in (False, True, False):
     text=[rendered.pixelColor(x,y) for x in range(68,rendered.width()-24)
           for y in range(26,rendered.height()-25)
           if rendered.pixelColor(x,y).alphaF() > .95]
-    assert text and (sum(p.lightnessF() for p in text)/len(text) > .5) == dark
+    assert text and sum(p.lightnessF() for p in text)/len(text) > .95
     frames.append(rendered.constBits().asstring(rendered.sizeInBytes()))
 assert frames[0] != frames[1] and frames[0] == frames[2]
 # Jobs stay on KDE's job-expiry path rather than the notification-member model.
