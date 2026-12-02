@@ -59,6 +59,58 @@ def test_command_for_action(installer_ui_module, action, expected):
     assert installer_ui_module.command_for_action(action) == expected
 
 
+def test_plasma_service_cgroup_detection(installer_ui_module, tmp_path):
+    cgroup = tmp_path / "cgroup"
+    cgroup.write_text(
+        "0::/user.slice/user-1000.slice/user@1000.service/session.slice/"
+        "plasma-plasmashell.service\n")
+    assert installer_ui_module._plasma_service_cgroup(cgroup) is True
+
+    cgroup.write_text(
+        "0::/user.slice/user-1000.slice/user@1000.service/app.slice/"
+        "app-org.kde.konsole.scope\n")
+    assert installer_ui_module._plasma_service_cgroup(cgroup) is False
+    assert installer_ui_module._plasma_service_cgroup(tmp_path / "missing") is False
+
+
+def test_supervisor_moves_out_of_plasma_cgroup(installer_ui_module, monkeypatch):
+    monkeypatch.setattr(installer_ui_module, "_plasma_service_cgroup", lambda: True)
+    monkeypatch.setattr(installer_ui_module, "_user_scope_available", lambda: True)
+
+    program, args = installer_ui_module._supervisor_command(
+        "/usr/bin/python3",
+        ["/opt/installer_ui.py", "--supervise", "install"])
+
+    assert program == "systemd-run"
+    assert args[:4] == ["--user", "--scope", "--collect", "--quiet"]
+    assert args[4:] == [
+        "/usr/bin/python3", "/opt/installer_ui.py", "--supervise", "install"]
+
+
+def test_supervisor_stays_direct_outside_plasma_cgroup(installer_ui_module, monkeypatch):
+    monkeypatch.setattr(installer_ui_module, "_plasma_service_cgroup", lambda: False)
+    monkeypatch.setattr(installer_ui_module, "_user_scope_available", lambda: True)
+
+    program, args = installer_ui_module._supervisor_command(
+        "/usr/bin/python3",
+        ["/opt/installer_ui.py", "--supervise", "install"])
+
+    assert program == "/usr/bin/python3"
+    assert args == ["/opt/installer_ui.py", "--supervise", "install"]
+
+
+def test_supervisor_stays_direct_without_user_scope(installer_ui_module, monkeypatch):
+    monkeypatch.setattr(installer_ui_module, "_plasma_service_cgroup", lambda: True)
+    monkeypatch.setattr(installer_ui_module, "_user_scope_available", lambda: False)
+
+    program, args = installer_ui_module._supervisor_command(
+        "/usr/bin/python3",
+        ["/opt/installer_ui.py", "--supervise", "install"])
+
+    assert program == "/usr/bin/python3"
+    assert args == ["/opt/installer_ui.py", "--supervise", "install"]
+
+
 @pytest.mark.parametrize("action", ["install", "uninstall", "preflight"])
 def test_headless_command_skips_confirm_and_pins_progress_file(
         installer_ui_module, action):
