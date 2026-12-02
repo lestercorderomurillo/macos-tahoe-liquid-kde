@@ -979,6 +979,20 @@ def settle():
             break
     assert window.personalization_process is None and not window.personalization_queue
     QTest.qWait(400)
+current_style = window.choices['icons']
+target_style = 'clear' if current_style != 'clear' else 'glass'
+style_button = dict(window.choice_widgets['icons'])[target_style]
+style_changes = []
+style_button.toggled.connect(style_changes.append)
+if current_style == 'keep':
+    window.select('icons', 'glass')
+    settle()
+style_button.click()
+assert not style_changes and window.icon_swap_spinners['icons'].isVisible()
+settle()
+assert style_changes == [True] and style_button.isChecked()
+window.select('icons', current_style)
+settle()
 for color in ('red', 'green', original_color):
     previous = window.choices['color']
     window.color_buttons[color].click()

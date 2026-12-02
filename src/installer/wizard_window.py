@@ -313,7 +313,20 @@ def section_heading(parent, text):
     return label
 
 
-class ColorSwatch(QPushButton):
+class AppliedChoice:
+    """Let the worker commit Dock selections for both mouse and keyboard clicks."""
+    defer_check = False
+
+    def nextCheckState(self):
+        if not self.defer_check:
+            super().nextCheckState()
+
+
+class IconStyleButton(AppliedChoice, QToolButton):
+    pass
+
+
+class ColorSwatch(AppliedChoice, QPushButton):
     """Native color choice with the separated selection ring used by Appearance."""
 
     def __init__(self, color, parent=None):
@@ -933,7 +946,7 @@ class SettingsChoices(QWidget):
         self.row.setDirection(QHBoxLayout.Direction.LeftToRight if fits else QHBoxLayout.Direction.TopToBottom)
 
 
-class RadioOption(QRadioButton):
+class RadioOption(AppliedChoice, QRadioButton):
     content_margin = 0
     sizeHint = CheckOption.sizeHint
     hitButton = CheckOption.hitButton
@@ -2343,6 +2356,8 @@ class InstallerWindow(OpaqueSurface):
         return sorted(values, key=lambda value: value != self.defaults[key])
 
     def bind_choice(self, key, value, button):
+        if isinstance(button, AppliedChoice):
+            button.defer_check = self.settings_mode and key in ICONS
         self.choice_widgets.setdefault(key, []).append((value, button))
 
     def refresh_accent(self, *, animate=False):
@@ -3657,7 +3672,7 @@ class InstallerWindow(OpaqueSurface):
         styles = QHBoxLayout()
         styles.setSpacing(6)
         for value, label in (("regular", "Default"), ("dark", "Dark"), ("clear", "Clear"), ("glass", "Tinted")):
-            button = QToolButton()
+            button = IconStyleButton()
             button.setObjectName("choice-icons-" + value)
             button.setProperty("iconStyleChoice", True)
             button.setFont(relative_font(self, .72, QFont.Weight.Medium))
