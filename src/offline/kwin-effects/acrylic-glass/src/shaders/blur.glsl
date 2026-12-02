@@ -8,12 +8,10 @@
 // 2D samples have equal weights at every subpixel phase.
 vec3 lgReconstructBlur(sampler2D texUnit, vec2 texel, vec2 uv)
 {
-    vec2 position = uv / texel;
-    vec2 phase = fract(position);
-    vec2 inv = 1.0 - phase;
-    vec2 center = floor(position) + 0.5;
-    vec2 lo = (center - inv * inv) * texel;
-    vec2 hi = (center + phase * phase) * texel;
+    vec2 phase = fract(uv / texel);
+    vec2 delta = (0.5 - phase * (1.0 - phase)) * texel;
+    vec2 lo = uv - delta;
+    vec2 hi = uv + delta;
 
     return 0.25 * (LG_SAMPLE(texUnit, lo).rgb + LG_SAMPLE(texUnit, hi).rgb
                  + LG_SAMPLE(texUnit, vec2(lo.x, hi.y)).rgb
