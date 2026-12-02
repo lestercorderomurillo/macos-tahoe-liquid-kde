@@ -70,45 +70,37 @@ def test_plasma_service_cgroup_detection(installer_ui_module, tmp_path):
         "0::/user.slice/user-1000.slice/user@1000.service/app.slice/"
         "app-org.kde.konsole.scope\n")
     assert installer_ui_module._plasma_service_cgroup(cgroup) is False
+    cgroup.write_text("0::/app.slice/old-plasma-plasmashell.service-helper.scope\n")
+    assert installer_ui_module._plasma_service_cgroup(cgroup) is False
     assert installer_ui_module._plasma_service_cgroup(tmp_path / "missing") is False
 
 
-def test_supervisor_moves_out_of_plasma_cgroup(installer_ui_module, monkeypatch):
-    monkeypatch.setattr(installer_ui_module, "_plasma_service_cgroup", lambda: True)
-    monkeypatch.setattr(installer_ui_module, "_user_scope_available", lambda: True)
+def test_panel_settings_enters_scope_before_creating_window(installer_ui_module, monkeypatch):
+    ui = installer_ui_module
+    monkeypatch.setattr(ui, "drop_root_to_invoking_user", lambda: 0)
+    monkeypatch.setattr(ui, "_plasma_service_cgroup", lambda: True)
+    monkeypatch.setattr(ui, "_user_scope_available", lambda: True)
+    argv = ["--mode=settings", "--section", "general"]
 
-    program, args = installer_ui_module._supervisor_command(
-        "/usr/bin/python3",
-        ["/opt/installer_ui.py", "--supervise", "install"])
+    def scoped_exec(program, args):
+        assert program == "systemd-run"
+        assert args == [program, "--user", "--scope", "--collect", "--quiet",
+                        ui.sys.executable, str(ui.Path(ui.__file__).resolve()), *argv]
+        raise SystemExit(0)
 
-    assert program == "systemd-run"
-    assert args[:4] == ["--user", "--scope", "--collect", "--quiet"]
-    assert args[4:] == [
-        "/usr/bin/python3", "/opt/installer_ui.py", "--supervise", "install"]
-
-
-def test_supervisor_stays_direct_outside_plasma_cgroup(installer_ui_module, monkeypatch):
-    monkeypatch.setattr(installer_ui_module, "_plasma_service_cgroup", lambda: False)
-    monkeypatch.setattr(installer_ui_module, "_user_scope_available", lambda: True)
-
-    program, args = installer_ui_module._supervisor_command(
-        "/usr/bin/python3",
-        ["/opt/installer_ui.py", "--supervise", "install"])
-
-    assert program == "/usr/bin/python3"
-    assert args == ["/opt/installer_ui.py", "--supervise", "install"]
+    monkeypatch.setattr(ui.os, "execvp", scoped_exec)
+    with pytest.raises(SystemExit) as scoped:
+        ui.main(argv)
+    assert scoped.value.code == 0
 
 
-def test_supervisor_stays_direct_without_user_scope(installer_ui_module, monkeypatch):
-    monkeypatch.setattr(installer_ui_module, "_plasma_service_cgroup", lambda: True)
-    monkeypatch.setattr(installer_ui_module, "_user_scope_available", lambda: False)
-
-    program, args = installer_ui_module._supervisor_command(
-        "/usr/bin/python3",
-        ["/opt/installer_ui.py", "--supervise", "install"])
-
-    assert program == "/usr/bin/python3"
-    assert args == ["/opt/installer_ui.py", "--supervise", "install"]
+@pytest.mark.parametrize(("in_panel", "has_scope"), [(False, True), (True, False)])
+def test_settings_direct_launch(installer_ui_module, monkeypatch, in_panel, has_scope):
+    ui = installer_ui_module
+    monkeypatch.setattr(ui, "_plasma_service_cgroup", lambda: in_panel)
+    monkeypatch.setattr(ui, "_user_scope_available", lambda: has_scope)
+    args = ["/opt/installer_ui.py", "--mode=settings"]
+    assert ui._plasma_scope_command("/usr/bin/python3", args) == ("/usr/bin/python3", args)
 
 
 @pytest.mark.parametrize("action", ["install", "uninstall", "preflight"])

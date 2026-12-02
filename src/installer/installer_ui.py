@@ -55,8 +55,9 @@ def _plasma_service_cgroup(cgroup_file: Path | str = "/proc/self/cgroup") -> boo
     the installer supervisor must leave it before starting the install.
     """
     try:
-        return "plasma-plasmashell.service" in Path(cgroup_file).read_text(
-            encoding="utf-8", errors="replace")
+        lines = Path(cgroup_file).read_text(encoding="utf-8", errors="replace").splitlines()
+        return any("plasma-plasmashell.service" in line.split(":", 2)[-1].split("/")
+                   for line in lines)
     except OSError:
         return False
 
@@ -69,14 +70,8 @@ def _user_scope_available() -> bool:
     return bool(runtime and (Path(runtime) / "systemd/private").exists())
 
 
-def _supervisor_command(program: str, args: list[str]) -> tuple[str, list[str]]:
-    """Move the supervisor out of the Plasma cgroup when necessary.
-
-    The supervisor owns the privileged installer and its progress channel.
-    A transient user scope keeps both alive while ``restart_plasma`` stops
-    ``plasma-plasmashell.service``; otherwise the installer is killed before
-    its post-restart steps, including ``start_schedule``, can run.
-    """
+def _plasma_scope_command(program: str, args: list[str]) -> tuple[str, list[str]]:
+    """Keep the GUI, its progress pipes and privileged children alive across shell restarts."""
     if _plasma_service_cgroup() and _user_scope_available():
         return "systemd-run", [
             "--user", "--scope", "--collect", "--quiet",
@@ -686,7 +681,7 @@ def _make_installer_bridge():
             # writer of the state rather than being overwritten below.
             self._running = True
             self.runningChanged.emit()
-            program, args = _supervisor_command(
+            self._proc.start(
                 sys.executable,
                 [
                     str(Path(__file__).resolve()),
@@ -697,7 +692,6 @@ def _make_installer_bridge():
                       if self._choices is not None else []),
                 ],
             )
-            self._proc.start(program, args)
 
         @pyqtSlot()
         def cancel(self) -> None:
@@ -1084,6 +1078,10 @@ def main(argv: list[str]) -> int:
     if args.check_update:
         print(json.dumps(update_status(), ensure_ascii=False))
         return 0
+
+    program, command_args = _plasma_scope_command(sys.executable, [str(Path(__file__).resolve()), *argv])
+    if program != sys.executable:
+        os.execvp(program, [program, *command_args])
 
     if args.mode == "settings":
         return launch_preview(mode=args.mode, section=args.section, widget=args.widget)
