@@ -116,15 +116,17 @@ Page {
     Item {
         id: scroll
         Layout.leftMargin: -8; Layout.rightMargin: -8
-        Layout.topMargin: -8; Layout.bottomMargin: -8
+        // Keep scrolling cards below the floating header so their blur masks stay separate.
+        readonly property int topPadding: view.standalone ? 4 : 8
+        Layout.topMargin: -topPadding; Layout.bottomMargin: -8
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(560, list.contentHeight) + 16
+        Layout.preferredHeight: Math.min(560, list.contentHeight) + topPadding + 8
         visible: view.history.count > 0
         clip: true
         ListView {
             id: list
-            x: 8; y: 8
-            width: parent.width - 16; height: parent.height - 16
+            x: 8; y: scroll.topPadding
+            width: parent.width - 16; height: parent.height - scroll.topPadding - 8
             boundsBehavior: Flickable.StopAtBounds
             QQC.ScrollBar.vertical: QQC.ScrollBar {}
             spacing: 0

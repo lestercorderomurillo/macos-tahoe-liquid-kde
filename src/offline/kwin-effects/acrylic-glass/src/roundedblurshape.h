@@ -112,6 +112,7 @@ struct ClientBlurShape
     QRect bounds;
     float radius;
     bool integerEllipse = false;
+    QRegion rasterClip = {};
 
     // Integer ellipse masks clip partial coverage asymmetrically. Keep the
     // antialiasing ramp inside their region, beneath the client's SVG edge.
@@ -143,7 +144,7 @@ inline std::optional<ClientBlurShape> clientBlurShape(const QRegion &region)
 
 // Recover each disconnected popup tile independently. Never replace a custom
 // cutout or overlapping bounds with rectangles: that would blur transparent gaps.
-inline QList<ClientBlurShape> clientBlurShapes(const QRegion &region)
+inline QList<ClientBlurShape> clientBlurShapes(const QRegion &region, bool retainIrregularIslands = false)
 {
     QList<QRegion> islands;
     for (const QRect &rect : region) {
@@ -168,8 +169,12 @@ inline QList<ClientBlurShape> clientBlurShapes(const QRegion &region)
             const qreal radius = std::min(bounds.width(), bounds.height()) / 2.0;
             QPainterPath capsule;
             capsule.addRoundedRect(QRectF(bounds), radius, radius);
-            if (QRegion(capsule.toFillPolygon().toPolygon()) != island) return {};
-            shape = ClientBlurShape{bounds, float(radius)};
+            if (QRegion(capsule.toFillPolygon().toPolygon()) == island)
+                shape = ClientBlurShape{bounds, float(radius)};
+            else if (retainIrregularIslands)
+                shape = ClientBlurShape{bounds, 0.0f, false, island};
+            else
+                return {};
         }
         for (const auto &other : shapes)
             if (shape->bounds.intersects(other.bounds)) return {};
