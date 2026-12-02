@@ -45,6 +45,7 @@ PlasmoidItem {
         id: popup
         fixedForeground: "white"
         property bool closing: false
+        readonly property int openingDuration: Math.round(Kirigami.Units.longDuration * 1.1)
         property real rimProgress: 0
         property real tileScale: 1
         hideOnWindowDeactivate: !controls.goldenGate
@@ -74,16 +75,13 @@ PlasmoidItem {
             id: opening
             NumberAnimation {
                 target: popup; property: "tileScale"; to: 1
-                duration: Math.round(Kirigami.Units.longDuration * 1.1)
+                duration: popup.openingDuration
                 easing.type: Easing.OutCubic
             }
-            SequentialAnimation {
-                PauseAnimation { duration: Math.round(Kirigami.Units.longDuration * 0.45) }
-                NumberAnimation {
-                    target: popup; property: "rimProgress"; to: 1
-                    duration: Math.round(Kirigami.Units.longDuration * 1.35)
-                    easing.type: Easing.InOutExpo
-                }
+            NumberAnimation {
+                target: popup; property: "rimProgress"; to: 1
+                duration: popup.openingDuration
+                easing.type: Easing.InOutExpo
             }
         }
         property NumberAnimation closeZoomAnimation: NumberAnimation {

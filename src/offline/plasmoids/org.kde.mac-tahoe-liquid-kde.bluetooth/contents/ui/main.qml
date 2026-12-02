@@ -24,7 +24,7 @@ PlasmoidItem {
         title: "mttkde-bluetooth"
         visible: false
         visualParent: root
-        location: Plasmoid.location
+        location: PlasmaCore.Types.Floating
         surfaces: menu.surfaces
         mainItem: Controls.StatusMenuPopup {
             id: menu

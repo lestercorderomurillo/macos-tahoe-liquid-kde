@@ -53,7 +53,16 @@ function fadeSearch(w, opening) {
 
 function isPanel(w) { return w && w.caption === PANEL; }
 
+function isStatusPopup(w) {
+    return w && ["mttkde-bluetooth", "mttkde-wifi", "mttkde-battery"].includes(w.caption);
+}
+
 function opened(w) {
+    if (isStatusPopup(w)) {
+        effect.grab(w, Effect.WindowAddedGrabRole, true);
+        effect.grab(w, Effect.WindowClosedGrabRole, true);
+        return;
+    }
     if (w && w.caption === SEARCH) {
         fadeSearch(w, true);
         return;
@@ -81,6 +90,21 @@ function opened(w) {
 }
 
 function closed(w) {
+    if (isStatusPopup(w)) {
+        effect.grab(w, Effect.WindowClosedGrabRole, true);
+        if (!effects.hasActiveFullScreenEffect && !w.skipsCloseAnimation) {
+            animate({
+                window: w,
+                duration: animationTime(CLOSE_MS),
+                curve: QEasingCurve.InCubic,
+                type: Effect.Opacity,
+                from: 1.0,
+                to: 0.0,
+                keepAlive: true
+            });
+        }
+        return;
+    }
     if (w && w.caption === SEARCH) {
         fadeSearch(w, false);
         return;
