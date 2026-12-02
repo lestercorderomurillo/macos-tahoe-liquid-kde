@@ -773,11 +773,20 @@ the runtime matrix. Use command results as delivery evidence instead of repeated
 publication or branch lookups. Golden Gate validates the immutable Tahoe tag and
 archive once, without waiting for or querying the GitHub release page.
 
-## LTS releases
+## Recommended releases
 
-List each long-term support series on its own line in `.github/lts-series`
-(for example, `v0.86`). The release workflow marks stable patch releases in
-that series with the title `vX.Y.Z (LTS)`. To designate an existing stable
-release individually, use that same title on its GitHub release in each edition.
-Run `./installer --update` to update the checkout, then open `./installer` to
-apply it. The default LTS channel selects the highest marked stable version. The rolling channel follows every published stable release.
+Add an exact tag such as `v0.88.21` to `.github/recommended-releases` in both
+editions before tagging it. The workflow publishes it as `v0.88.21 (Recommended)`.
+Other version tags are published as GitHub prereleases. Settings → General →
+**Enable experimental update channel** includes intermediate numbered releases.
+The switch is off by default. Drafts and release-candidate tags are excluded.
+
+To recommend an already published numbered release, add its tag to the list for
+future reference and edit the release in each edition. Set the title to
+`vX.Y.Z (Recommended)` and clear the GitHub prerelease checkbox. The updater
+reads the published metadata. It selects the highest eligible version and never
+downgrades an installation when experimental updates are turned off.
+
+For a one-time upgrade from the previous installer, select **Rolling release**
+in its Software Update settings and update to the recommended release. Turn off
+experimental updates afterward to receive only recommended versions.

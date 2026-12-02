@@ -1805,7 +1805,7 @@
   "Launchpad Search": "Launchpad 検索",
   "Release channel": "更新チャンネル",
   "Software Update": "ソフトウェアアップデート",
-  "Long-term support (LTS)": "長期サポート (LTS)",
+  "Enable experimental update channel": "実験的なアップデートチャンネルを有効にする",
   "Rolling release": "ローリングリリース",
   "Update now": "今すぐ更新",
   "Check for updates": "アップデートを確認",

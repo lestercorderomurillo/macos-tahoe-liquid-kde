@@ -868,12 +868,8 @@ from PyQt6.QtCore import QTimer
 def checked():
     QTimer.singleShot(0, lambda: bridge.updateChecked.emit({'reachable': True, 'available': False}))
 bridge.checkForUpdates = checked
-for value in ('rolling', 'lts') * 8:
-    combo = next(w for w in window.content.findChildren(QComboBox) if w.findData('rolling') >= 0)
-    combo.showPopup()
-    view = combo.view()
-    row = combo.model().index(combo.findData(value), 0)
-    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=view.visualRect(row).center())
+for value in ("experimental", "recommended") * 8:
+    QTest.mouseClick(window.channel_selector, Qt.MouseButton.LeftButton)
     QTest.qWait(20)
     assert release_updates.channel() == value and not window.checking_updates
 # The offscreen platform has no window manager to restore popup focus.

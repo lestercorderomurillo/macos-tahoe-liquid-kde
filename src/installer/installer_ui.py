@@ -987,7 +987,7 @@ def main(argv: list[str]) -> int:
         prog=Path(sys.argv[0]).name or "installer",
         description=__doc__,
     )
-    parser.add_argument("--update", action="store_true", help="Update this checkout to a newer LTS release and exit.")
+    parser.add_argument("--update", action="store_true", help="Update this checkout to a newer release allowed by your update settings and exit.")
     parser.add_argument(
         "--check-update",
         action="store_true",

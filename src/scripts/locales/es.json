@@ -1805,7 +1805,7 @@
   "Launchpad Search": "Búsqueda de Launchpad",
   "Release channel": "Canal de actualizaciones",
   "Software Update": "Actualización de software",
-  "Long-term support (LTS)": "Soporte a largo plazo (LTS)",
+  "Enable experimental update channel": "Activar el canal de actualizaciones experimentales",
   "Rolling release": "Actualización continua",
   "Update now": "Actualizar ahora",
   "Check for updates": "Buscar actualizaciones",

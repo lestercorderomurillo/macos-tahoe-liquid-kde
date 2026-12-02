@@ -16,13 +16,14 @@ def channel_file():
 
 def channel():
     try:
-        return "rolling" if channel_file().read_text().strip() == "rolling" else "lts"
+        value = channel_file().read_text().strip()
+        return "experimental" if value in {"rolling", "experimental"} else "recommended"
     except OSError:
-        return "lts"
+        return "recommended"
 
 
 def set_channel(value):
-    if value not in {"lts", "rolling"}:
+    if value not in {"recommended", "experimental"}:
         raise ValueError("Unknown release channel")
     atomic_write(channel_file(), (value + "\n").encode())
 

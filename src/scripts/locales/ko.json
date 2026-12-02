@@ -1805,7 +1805,7 @@
   "Launchpad Search": "Launchpad 검색",
   "Release channel": "업데이트 채널",
   "Software Update": "소프트웨어 업데이트",
-  "Long-term support (LTS)": "장기 지원 (LTS)",
+  "Enable experimental update channel": "실험적 업데이트 채널 사용",
   "Rolling release": "롤링 릴리스",
   "Update now": "지금 업데이트",
   "Check for updates": "업데이트 확인",

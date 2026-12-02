@@ -1805,7 +1805,7 @@
   "Launchpad Search": "Поиск в Launchpad",
   "Release channel": "Канал обновлений",
   "Software Update": "Обновление ПО",
-  "Long-term support (LTS)": "Долгосрочная поддержка (LTS)",
+  "Enable experimental update channel": "Включить канал экспериментальных обновлений",
   "Rolling release": "Непрерывные выпуски",
   "Update now": "Обновить сейчас",
   "Check for updates": "Проверить обновления",

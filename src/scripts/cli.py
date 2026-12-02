@@ -382,13 +382,13 @@ def parse_semver(version: str) -> tuple[int, int, int, int, int]:
 
 
 def fetch_latest_release(timeout: float = 2.5) -> str | None:
-    """Highest published stable LTS version, empty if none, or None if offline."""
+    """Highest eligible published version, empty if none, or None on lookup failure."""
     if (os.environ.get("MAC_TAHOE_NO_UPDATE_CHECK", "").lower() == "true"
             or os.environ.get("GOLDEN_GATE_TAHOE_SOURCE")):
         return None
     import urllib.request
     from release_updates import channel
-    rolling = channel() == "rolling"
+    experimental = channel() == "experimental"
     best = ""
     page = 1
     while True:
@@ -409,8 +409,9 @@ def fetch_latest_release(timeout: float = 2.5) -> str | None:
                 return None
             tag = release.get("tag_name")
             if (isinstance(tag, str) and re.fullmatch(r"v\d+\.\d+\.\d+", tag)
-                    and release.get("draft") is False and release.get("prerelease") is False
-                    and (rolling or release.get("name") == f"{tag} (LTS)")
+                    and release.get("draft") is False and isinstance(release.get("prerelease"), bool)
+                    and (experimental or (release["prerelease"] is False
+                        and release.get("name") in {f"{tag} (Recommended)", f"{tag} (LTS)"}))
                     and parse_semver(tag) > parse_semver(best)):
                 best = tag[1:]
         if len(releases) < 100:

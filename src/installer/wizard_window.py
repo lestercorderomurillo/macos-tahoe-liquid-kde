@@ -1809,7 +1809,7 @@ class InstallerWindow(OpaqueSurface):
             terms = (title, *(PANEL_LABELS[panel] for panel in panels))
             terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
             if page == "general":
-                terms += ("Language", "Restoration", "Reinstall", "Uninstall", "Software Update", "Release channel", "LTS", "Rolling")
+                terms += ("Language", "Restoration", "Reinstall", "Uninstall", "Software Update", "Enable experimental update channel")
             elif page == "support":
                 terms += ("Report a bug", "Advanced options", "System Settings", "GitHub", "KDE")
             elif page == "theme":
@@ -3442,29 +3442,25 @@ class InstallerWindow(OpaqueSurface):
         grid = QGridLayout(updates)
         grid.setContentsMargins(12, 9, 12, 9)
         grid.setColumnStretch(0, 1)
-        for index, title in enumerate(("Release channel", "Software Update")):
-            label = self.label(title)
-            label.setFont(label_font)
-            grid.addWidget(label, index, 0)
-        channels = GlassComboBox()
-        channels.setFont(control_font)
-        channels.setAccessibleName(self.t("Release channel"))
-        channels.addItem(self.t("Long-term support (LTS)"), "lts")
-        channels.addItem(self.t("Rolling release"), "rolling")
-        channels.setCurrentIndex(channels.findData(channel()))
+        label = self.label("Software Update")
+        label.setFont(label_font)
+        grid.addWidget(label, 1, 0)
+        channels = SettingsSwitch(self.t("Enable experimental update channel"))
+        channels.setFont(label_font)
+        channels.setChecked(channel() == "experimental")
         def select_channel():
             try:
-                set_channel(channels.currentData())
+                set_channel("experimental" if channels.isChecked() else "recommended")
             except (OSError, ValueError) as exc:
                 channels.blockSignals(True)
-                channels.setCurrentIndex(channels.findData(channel()))
+                channels.setChecked(channel() == "experimental")
                 channels.blockSignals(False)
                 self.update_message = str(exc)
                 self.refresh_update_controls()
                 return
             self.check_settings_updates()
-        channels.currentIndexChanged.connect(select_channel)
-        grid.addWidget(channels, 0, 1, Qt.AlignmentFlag.AlignRight)
+        channels.toggled.connect(select_channel)
+        grid.addWidget(channels, 0, 0, 1, 2)
         action = GlassButton()
         action.setFont(control_font)
         action.clicked.connect(lambda: self.update_installer() if self.update_available else self.check_settings_updates())

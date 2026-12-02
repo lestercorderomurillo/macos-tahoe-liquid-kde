@@ -73,7 +73,7 @@ def test_update_happens_before_options_and_never_on_uninstall(monkeypatch, unins
     assert events == (["wizard"] if uninstall else ["update", "wizard"])
 
 
-def test_explicit_update_uses_highest_published_lts(monkeypatch, capsys, tmp_path):
+def test_explicit_update_uses_highest_recommended_release(monkeypatch, capsys, tmp_path):
     import cli
     import installer_ui
     import io
@@ -81,11 +81,11 @@ def test_explicit_update_uses_highest_published_lts(monkeypatch, capsys, tmp_pat
     import urllib.request
 
     def release(tag, **overrides):
-        return dict({"tag_name": tag, "name": f"{tag} (LTS)", "prerelease": False, "draft": False}, **overrides)
+        return dict({"tag_name": tag, "name": f"{tag} (Recommended)", "prerelease": False, "draft": False}, **overrides)
 
     pages = [
-        [release("v0.87.0", name="v0.87.0")] * 99 + [release("v0.86.9")],
-        [release("v0.86.10"), release("v0.88.0", draft=True), release("v0.89.0", prerelease=True)],
+        [release("v0.87.0", name="v0.87.0")] * 99 + [release("v0.86.9", name="v0.86.9 (LTS)")],
+        [release("v0.86.10"), release("v0.88.0", draft=True), release("v0.90.0rc1", prerelease=True), release("v0.89.0", prerelease=True, name="v0.89.0")],
     ]
     def fetch(request, timeout):
         page = int(request.full_url.rsplit("=", 1)[1])
@@ -97,9 +97,9 @@ def test_explicit_update_uses_highest_published_lts(monkeypatch, capsys, tmp_pat
     from release_updates import set_channel
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     assert cli.fetch_latest_release() == "0.86.10"
-    set_channel("rolling")
-    assert cli.fetch_latest_release() == "0.87.0"
-    set_channel("lts")
+    set_channel("experimental")
+    assert cli.fetch_latest_release() == "0.89.0"
+    set_channel("recommended")
     monkeypatch.setattr(installer_ui, "drop_root_to_invoking_user", lambda: 0)
     monkeypatch.setattr(cli, "read_version", lambda: "0.87.0")
     assert installer_ui.main(["--update"]) == 0

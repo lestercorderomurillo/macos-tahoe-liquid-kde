@@ -1805,7 +1805,7 @@
   "Launchpad Search": "Launchpad araması",
   "Release channel": "Güncelleme kanalı",
   "Software Update": "Yazılım Güncellemesi",
-  "Long-term support (LTS)": "Uzun süreli destek (LTS)",
+  "Enable experimental update channel": "Deneysel güncelleme kanalını etkinleştir",
   "Rolling release": "Sürekli sürüm",
   "Update now": "Şimdi güncelle",
   "Check for updates": "Güncellemeleri denetle",

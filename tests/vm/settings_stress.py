@@ -68,12 +68,8 @@ def main():
         QTest.qWait(30)
         count("pages")
         if page == "general":
-            for value in ("rolling", "lts") * 16:
-                combo = next(w for w in window.content.findChildren(QComboBox) if w.findData(value) >= 0)
-                combo.showPopup()
-                view = combo.view()
-                index = combo.model().index(combo.findData(value), 0)
-                QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=view.visualRect(index).center())
+            for value in ("experimental", "recommended") * 16:
+                QTest.mouseClick(window.channel_selector, Qt.MouseButton.LeftButton)
                 QTest.qWait(10)
                 settle(lambda: release_updates.channel() == value and not window.checking_updates)
                 count("release_channel")
