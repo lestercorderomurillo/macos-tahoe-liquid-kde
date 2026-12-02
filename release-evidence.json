@@ -1,34 +1,25 @@
 {
-  "version": "0.89.0",
+  "version": "0.89.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Recommended release of the approved glass, notification and Control Center motion and card-only adaptive contrast.",
+  "scope": "Stabilize panel text on stationary backgrounds and bound tint response. Handle sounds when grouped notifications arrive during opening.",
   "checks": [
     {
-      "command": "Installed KDE neon Wayland recordings of Wi-Fi, Bluetooth, Battery, notification banners, Notification Center and Control Center. Both edition previews approved for release.",
+      "command": "Record Firefox on both edition wallpapers, then change the backdrop and measure the panel region across 180 frames per edition. The first 60 frames matched in each recording and changes settled within 0.92 seconds.",
       "result": "passed"
     },
     {
-      "command": "Notification Center photo comparison with adaptive contrast off and on. Sampled heading and backlight pixels matched in both scenes. The forest card stayed unchanged and the near-white card darkened.",
+      "command": "Check rapid successive backdrop changes and the final panel foreground.",
       "result": "passed"
     },
     {
-      "command": "ControlGlass native probe and both glass shader pixel profiles in the capture guest.",
-      "result": "passed"
-    },
-    {
-      "command": "Build the shared effect against KWin 6.6.5 X11 and 6.7.5 Wayland SDKs. Render notification glass with the candidate plugin in an isolated X11 compositor.",
-      "result": "passed"
-    },
-    {
-      "command": "Run the native desktop controls behavior probe and acrylic blur region tests against the candidate.",
+      "command": "Run the native desktop controls probe with a burst of grouped notifications and verify expansion preserves the sound history.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Edition videos captured on KDE neon KWin 6.8.1 Wayland. The additional X11 render used KWin 6.6.5. KWin 6.7.5 coverage is a native SDK build.",
+  "coverage_limits": "Visual checks used KDE neon with KWin 6.8.1 on Wayland.",
   "approved_previews": {
-    "card-backlight.png": "3dd72e0524daa1d6771b787278e84ed05612ddf5a77591407a36b8d6107cd62d",
-    "tahoe.mp4": "b33e86b377152dda6e3441140218215fd70c6a19ba0c2a7f2399112de0e9f204",
-    "golden-gate.mp4": "c52657dba29adb28e76cbe862be3d1d1b9722e2430da2caa7717719851b1cf29"
+    "firefox-golden-gate.mp4": "ff3125dff434cac7d819f57df226107adfa5b3a9f5f9d87e43b3bf9a778c94fd",
+    "firefox-tahoe.mp4": "9bd068b5e3a95c50103fc59e2e672bf0c50320a17d4433bf63ab5887b68f2bb6"
   },
-  "source_sha256": "36f764374e5127c9f937947ef1d0f1c1e0098b04d890ae5a08644d4140714e8a"
+  "source_sha256": "06757c6cb02558661f6f2eb3f6d9069bbf7d32a3fb3133ac63fa53ecf6acae9e"
 }
