@@ -36,6 +36,31 @@ QPainterPath contour(const QRectF &rect)
     return path;
 }
 
+// The pale material can be bright even over a dark desktop. Reserve the
+// stronger correction for light coming through the glass from behind it.
+QColor menuSurfaceTint(QColor backdrop, QColor fill, double target, double maximum)
+{
+    const QColor surface = GlassInk::composite(backdrop, fill);
+    const double baseLimit = 1. - target;
+    // White ink has 4.5:1 contrast at this background luminance.
+    const double readingLimit = GlassInk::lightnessFromLuminance(1.05 / 4.5 - .05);
+    const double bright = std::clamp((GlassInk::lightness(backdrop) - baseLimit) / target, 0., 1.);
+    const double blend = bright * bright * (3. - 2. * bright);
+    const double limit = baseLimit - blend * std::max(0., baseLimit - readingLimit);
+    if (GlassInk::lightness(surface) <= limit) return Qt::transparent;
+
+    // Use only enough black alpha to reach the local limit, within the preset.
+    int low = 0, high = qRound(maximum * 255.);
+    while (low < high) {
+        const int alpha = (low + high) / 2;
+        if (GlassInk::lightness(GlassInk::composite(surface, QColor(0, 0, 0, alpha))) > limit)
+            low = alpha + 1;
+        else
+            high = alpha;
+    }
+    return QColor(0, 0, 0, low);
+}
+
 class MenuStyle final : public QProxyStyle {
 public:
     explicit MenuStyle(QStyle *base) : QProxyStyle(base) {}
@@ -153,9 +178,7 @@ public:
                 m_tint = QImage(backdrop.size(), QImage::Format_ARGB32_Premultiplied);
                 for (int y = 0; y < backdrop.height(); ++y) {
                     for (int x = 0; x < backdrop.width(); ++x) {
-                        GlassInk::Samples sample;
-                        sample.add(GlassInk::composite(backdrop.pixelColor(x, y), fill));
-                        m_tint.setPixelColor(x, y, sample.surfaceTint(Qt::white, target, maximum));
+                        m_tint.setPixelColor(x, y, menuSurfaceTint(backdrop.pixelColor(x, y), fill, target, maximum));
                     }
                 }
                 m_backdropKey = backdrop.cacheKey();
