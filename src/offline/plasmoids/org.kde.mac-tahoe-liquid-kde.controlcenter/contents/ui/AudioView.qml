@@ -48,6 +48,6 @@ ColumnLayout {
             onClicked: view.detailsRequested()
         }
     }
-    ControlLabel { visible: view.detailed; Layout.fillWidth: true; Layout.leftMargin: 16; font.pixelSize: Style.caption; opacity: 0.7; text: view.sink ? view.sink.description : i18n("No audio output"); elide: Text.ElideRight }
+    ControlLabel { visible: view.detailed; Layout.fillWidth: true; Layout.leftMargin: 16; font.pixelSize: Style.caption; opacity: Window.window?.fixedForeground?.a ? 1 : 0.7; text: view.sink ? view.sink.description : i18n("No audio output"); elide: Text.ElideRight }
     Item { Layout.fillHeight: true }
 }

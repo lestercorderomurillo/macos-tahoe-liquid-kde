@@ -50,7 +50,7 @@ QQC.AbstractButton {
             elide: Text.ElideRight
             Layout.fillWidth: true; Layout.minimumWidth: 0
         }
-        ControlLabel { visible: row.detail.length > 0; text: row.detail; opacity: 0.65; font.pixelSize: 11 }
+        ControlLabel { visible: row.detail.length > 0; text: row.detail; opacity: Window.window?.fixedForeground?.a ? 1 : 0.65; font.pixelSize: 11 }
         Kirigami.Icon { visible: row.secured; source: Style.symbol("mac-menu-lock"); isMask: true; color: caption.color; implicitWidth: 12; implicitHeight: 14; opacity: 0.65 }
         Kirigami.Icon { visible: row.disclosure; source: Style.symbol("mac-menu-chevron"); rotation: row.opened ? 0 : -90; isMask: true; color: caption.color; implicitWidth: 12; implicitHeight: 12; opacity: 0.65 }
     }

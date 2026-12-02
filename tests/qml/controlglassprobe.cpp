@@ -262,7 +262,7 @@ int main(int argc, char **argv)
     const auto darkTint = tintAt(QRectF(0,0,200,200));
     const auto brightTint = tintAt(QRectF(330,0,80,200));
     const auto mixedTint = tintAt(QRectF(250,0,150,150));
-    if (darkTint.alpha() || brightTint != QColor(0,0,0,46)
+    if (darkTint.alpha() || brightTint != QColor(0,0,0,145)
         || mixedTint.alpha() <= 0 || mixedTint.alpha() >= brightTint.alpha()) return 41;
     auto document = ContrastPreset::empty();
     document.insert("components", ContrastPreset::defaults());

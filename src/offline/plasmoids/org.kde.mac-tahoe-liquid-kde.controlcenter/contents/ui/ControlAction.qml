@@ -69,7 +69,7 @@ QQC.AbstractButton {
             spacing: 0
             ControlLabel { text: action.text; font.pixelSize: Style.tileTitle; font.weight: Font.DemiBold; textFormat: Text.PlainText; wrapMode: Text.WordWrap; // Shrink a single long word (fr "Concentration") instead of breaking it.
                 fontSizeMode: action.text.indexOf(" ") < 0 ? Text.HorizontalFit : Text.FixedSize; minimumPixelSize: 10; maximumLineCount: 2; elide: Text.ElideRight; lineHeight: 15; lineHeightMode: Text.FixedHeight; Layout.fillWidth: true; Layout.minimumWidth: 0 }
-            ControlLabel { text: action.subtitle; visible: text.length > 0; font.pixelSize: Style.caption; opacity: 0.7; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; lineHeight: 14; lineHeightMode: Text.FixedHeight; Layout.fillWidth: true; Layout.minimumWidth: 0 }
+            ControlLabel { text: action.subtitle; visible: text.length > 0; font.pixelSize: Style.caption; opacity: Window.window?.fixedForeground?.a ? 1 : 0.7; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; lineHeight: 14; lineHeightMode: Text.FixedHeight; Layout.fillWidth: true; Layout.minimumWidth: 0 }
         }
     }
     Kirigami.Icon {

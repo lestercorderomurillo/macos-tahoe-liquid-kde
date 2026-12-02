@@ -29,7 +29,7 @@ ColumnLayout {
         Rectangle { id: artMask; anchors.fill: parent; radius: 9; visible: false; layer.enabled: true; layer.smooth: true }
     }
     ControlLabel { Layout.fillWidth: true; Layout.minimumWidth: 0; objectName: "trackTitle"; wrapMode: Text.Wrap; maximumLineCount: 2; font.pixelSize: Style.tileTitle; font.weight: Font.DemiBold; text: view.hasTrack ? view.player.track : i18n("Nothing playing"); elide: Text.ElideRight }
-    ControlLabel { Layout.fillWidth: true; visible: view.hasTrack && text.length > 0; font.pixelSize: Style.caption; opacity: 0.7; text: view.player ? view.player.artist : ""; elide: Text.ElideRight }
+    ControlLabel { Layout.fillWidth: true; visible: view.hasTrack && text.length > 0; font.pixelSize: Style.caption; opacity: Window.window?.fixedForeground?.a ? 1 : 0.7; text: view.player ? view.player.artist : ""; elide: Text.ElideRight }
     RowLayout {
         Layout.fillWidth: true
         spacing: 0

@@ -40,5 +40,5 @@ ColumnLayout {
         }
     }
     Item { Layout.fillHeight: true }
-    ControlLabel { visible: !view.control.isBrightnessAvailable && displays.count === 0; Layout.leftMargin: 16; font.pixelSize: Style.caption; opacity: 0.7; text: i18n("Brightness control unavailable") }
+    ControlLabel { visible: !view.control.isBrightnessAvailable && displays.count === 0; Layout.leftMargin: 16; font.pixelSize: Style.caption; opacity: Window.window?.fixedForeground?.a ? 1 : 0.7; text: i18n("Brightness control unavailable") }
 }

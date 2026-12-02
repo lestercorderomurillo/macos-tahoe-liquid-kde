@@ -21,7 +21,8 @@ inline QJsonObject defaults()
     const auto tileFlip = entry(u"bubble"_s, 15, u"flip"_s);
     auto glass = entry(u"component"_s, 4);
     glass.insert(u"tintTarget"_s, u"surface"_s);
-    glass.insert(u"maxChannelShift255"_s, 46); // 18% at full correction
+    glass.insert(u"targetSeparationLstar"_s, 55);
+    glass.insert(u"maxChannelShift255"_s, 145); // Preserve translucency even over white.
     QJsonObject profiles{
         {u"controlcenter.glass"_s, glass},
         {u"panel.clock"_s, letterFlip}, {u"panel.menu"_s, lineFlip},
