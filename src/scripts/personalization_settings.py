@@ -110,7 +110,14 @@ def apply_icons(options, mode, *, legacy=False):
         select(icons.DEST_DIR, color)
     variant = options["icon_appearance"]
     name = names[(mode if variant == "auto" else variant) == "dark"]
-    if not (icons.DEST_DIR / name / "index.theme").is_file() or not switch._kwrite(
+    if not (icons.DEST_DIR / name / "index.theme").is_file():
+        raise RuntimeError("Save failed")
+    if name != switch._kread("kdeglobals", "Icons", "Theme"):
+        # Snapshot the outgoing artwork immediately before notifying live clients.
+        # KWin controls the fade duration and honors the desktop animation setting.
+        switch._qdbus("org.kde.KWin", "/org/kde/KWin/BlendChanges",
+                      "org.kde.KWin.BlendChanges.start", "300")
+    if not switch._kwrite(
             "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", name):
         raise RuntimeError("Save failed")
     switch.refresh_icons_live()
