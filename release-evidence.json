@@ -1,26 +1,24 @@
 {
-  "version": "0.90.2",
+  "version": "0.90.3",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Glass hover dismiss button in notification banners and history.",
+  "scope": "Shared icon artwork and live installer and Settings tint selection.",
   "checks": [
     {
-      "command": "Clicked the hover close disc in the installed notification banner in both editions in light and dark mode on KDE neon Wayland, and reviewed Golden Gate notification history. User approved the three preview images on December 2, 2026.",
+      "command": "116 focused tests passed, including all 240 combinations of style, color, desktop mode and icon appearance.",
       "result": "passed"
     },
     {
-      "command": "python3 -m pytest -q tests/test_acrylic_blur_region.py (3 passed, including overlap recognition at all three notification stack depths).",
-      "result": "passed"
-    },
-    {
-      "command": "Built the updated compositor effect against KWin 6.6.4, 6.7.4 and 6.8.1 SDKs. Loaded the candidate X11 module under private KWin 6.7.4/Xvfb, verified its mapped path and compared rendered translucent-window pixels over stripes with the effect disabled and enabled.",
+      "command": "KDE neon Wayland native Settings theme page tested all eight tints. Installer reinstall selected red across 1,402 artworks in each mode and skipped generation. Verified final staged Golden Gate sources and its defaults.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "Notification hover and dismissal captures used KDE neon Wayland. X11 exercised compositor rendering. KWin 6.6.4 coverage was a build.",
-  "approved_previews": {
-    "history-dark.png": "9c221871f3527c057bba458327981995bcbdf2f34a64212af720645d017dfb49",
-    "hover-comparison.png": "c2acdb298df6dd6459e0391a6ebca8effe34e80429d3851ac3de706ae300b7ea",
-    "tahoe-hover.png": "aa017512d652bc304ff1fe65daa09309e021267307ab5a37736bf893381efe0c"
-  },
-  "source_sha256": "a53706889d418c306803679c419f39fc2ebd75ac0a6c7d65e29259b18cdaa35d"
+  "captures": [
+    {
+      "path": "src/screenshots/previews/tahoe-dock-e63ab008436d.gif",
+      "sha256": "e63ab008436d1ce2fc586859628ed09797d6d3c57c09db02a23ef2008e002849",
+      "reviewed": true
+    }
+  ],
+  "approval": "User approved the reviewed icon previews for release on December 2, 2026.",
+  "source_sha256": "15ee2280d0cf5f4026099a0697cead9c3ec00e0a606c2b968d3071e991d176b4"
 }
