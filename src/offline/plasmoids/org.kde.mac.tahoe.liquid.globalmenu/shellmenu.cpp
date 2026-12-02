@@ -24,9 +24,6 @@ static void setWhiteInk(QPalette &palette)
 ShellMenu::ShellMenu(QWidget *parent) : QMenu(parent)
 {
     setProperty("_mttkde_shell_menu", true);
-    auto ink = palette();
-    setWhiteInk(ink);
-    setPalette(ink);
     connect(this, &QMenu::aboutToShow, this, &ShellMenu::reloadTinting);
     connect(this, &QMenu::aboutToHide, this, [this] { m_cardFrame = {}; setProperty("_mttkde_menu_samples", QVariant()); });
     QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/org/kde/MacTahoe/Glass"),
@@ -34,6 +31,24 @@ ShellMenu::ShellMenu(QWidget *parent) : QMenu(parent)
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.KWin"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
         QStringLiteral("controlBackdrop"), this, SLOT(updateBackdrop(int,QRect,QRect,QByteArray,QString)));
+}
+
+void ShellMenu::changeEvent(QEvent *event)
+{
+    QMenu::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange) {
+        if (!m_cardFrame.isEmpty()) updateCardMaterial();
+        update();
+    }
+}
+
+void ShellMenu::updateCardMaterial()
+{
+    auto signal = QDBusMessage::createTargetedSignal(QStringLiteral("org.kde.KWin"),
+        QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
+        QStringLiteral("setMenuCardEnabled"));
+    signal << int(qApp->applicationPid()) << m_cardFrame << (palette().color(QPalette::Window).lightnessF() <= .5);
+    QDBusConnection::sessionBus().send(signal);
 }
 
 void ShellMenu::reloadTinting()
@@ -66,12 +81,8 @@ void ShellMenu::updateBackdrop(int pid, const QRect &frame, const QRect &bounds,
     const int tolerance = BackdropGeometry::edgeTolerance(*windowHandle());
     if (qAbs(frame.x() - origin.x()) > tolerance || qAbs(frame.y() - origin.y()) > tolerance) return;
     if (frame != m_cardFrame) {
-        auto signal = QDBusMessage::createTargetedSignal(QStringLiteral("org.kde.KWin"),
-            QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
-            QStringLiteral("enableMenuCard"));
-        signal << pid << frame;
-        QDBusConnection::sessionBus().send(signal);
         m_cardFrame = frame;
+        updateCardMaterial();
     }
     const int side = grid.size() == 64 * 64 * 3 ? 64 : 8;
     const QImage samples(reinterpret_cast<const uchar *>(grid.constData()), side, side, side * 3, QImage::Format_RGB888);
@@ -84,5 +95,5 @@ void ShellMenu::updateBackdrop(int pid, const QRect &frame, const QRect &bounds,
 void ShellMenu::initStyleOption(QStyleOptionMenuItem *option, const QAction *action) const
 {
     QMenu::initStyleOption(option, action);
-    setWhiteInk(option->palette);
+    if (option->palette.color(QPalette::Window).lightnessF() <= .5) setWhiteInk(option->palette);
 }

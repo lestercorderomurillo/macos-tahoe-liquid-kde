@@ -146,7 +146,7 @@ public:
         painter->fillPath(m_shape, fill);
         const auto backdrop = widget->property("_mttkde_menu_samples").value<QImage>();
         const double target = widget->property("_mttkde_menu_target").toDouble();
-        if (!backdrop.isNull() && target > 0
+        if (option->palette.color(QPalette::Window).lightnessF() <= .5 && !backdrop.isNull() && target > 0
             && widget->property("_mttkde_menu_frame").toRect() == QRect(widget->mapToGlobal(QPoint()), widget->size())) {
             const double maximum = widget->property("_mttkde_menu_maximum").toDouble();
             const QRect bounds = widget->property("_mttkde_menu_bounds").toRect();

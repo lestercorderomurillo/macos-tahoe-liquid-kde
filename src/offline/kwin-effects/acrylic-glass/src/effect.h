@@ -211,7 +211,7 @@ public:
 
 public Q_SLOTS:
     void prepareOpening(const QString &id, const QRect &frame);
-    void enableMenuCard(int pid, const QRect &frame);
+    void setMenuCardEnabled(int pid, const QRect &frame, bool enabled);
     void slotInkPixels(int pid, const QRect &frame, const QString &role, const QByteArray &points);
     void slotGlassWindows(const QString &json);
 #if defined(GLASS_WAYLAND)

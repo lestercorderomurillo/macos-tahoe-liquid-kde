@@ -9,6 +9,7 @@ public:
     explicit ShellMenu(QWidget *parent = nullptr);
 
 protected:
+    void changeEvent(QEvent *event) override;
     void initStyleOption(QStyleOptionMenuItem *option, const QAction *action) const override;
 
 private Q_SLOTS:
@@ -16,6 +17,7 @@ private Q_SLOTS:
     void updateBackdrop(int pid, const QRect &frame, const QRect &bounds, const QByteArray &grid, const QString &role);
 
 private:
+    void updateCardMaterial();
     QRect m_cardFrame;
     bool m_dynamicTinting = true;
 };

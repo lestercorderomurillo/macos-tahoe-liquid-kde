@@ -497,7 +497,7 @@ BlurEffect::BlurEffect()
 
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
-        QStringLiteral("enableMenuCard"), this, SLOT(enableMenuCard(int,QRect)));
+        QStringLiteral("setMenuCardEnabled"), this, SLOT(setMenuCardEnabled(int,QRect,bool)));
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
         QStringLiteral("prepareOpening"), this, SLOT(prepareOpening(QString,QRect)));
@@ -731,13 +731,13 @@ void BlurEffect::slotDisplayCorners(const QString &json)
 }
 #endif
 
-void BlurEffect::enableMenuCard(int pid, const QRect &frame)
+void BlurEffect::setMenuCardEnabled(int pid, const QRect &frame, bool enabled)
 {
     for (auto &[window, state] : m_windows) {
         if (window->window()->pid() != pid || state.contrastBounds != frame
             || window->frameGeometry().toAlignedRect() != frame) continue;
-        if (!state.panelMenuCard) {
-            state.panelMenuCard = true;
+        if (state.panelMenuCard != enabled) {
+            state.panelMenuCard = enabled;
             effects->addRepaint(window->frameGeometry().toAlignedRect());
         }
         return;
