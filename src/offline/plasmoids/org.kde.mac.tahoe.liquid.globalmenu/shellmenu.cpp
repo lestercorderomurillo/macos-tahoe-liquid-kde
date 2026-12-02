@@ -5,6 +5,7 @@
 #include <KSharedConfig>
 #include <QApplication>
 #include <QDBusConnection>
+#include <QDBusMessage>
 #include "../org.kde.mac.tahoe.liquid.taskmanager/launcher/contrastpreset.h"
 #include <QImage>
 #include <QStyleOptionMenuItem>
@@ -27,7 +28,7 @@ ShellMenu::ShellMenu(QWidget *parent) : QMenu(parent)
     setWhiteInk(ink);
     setPalette(ink);
     connect(this, &QMenu::aboutToShow, this, &ShellMenu::reloadTinting);
-    connect(this, &QMenu::aboutToHide, this, [this] { setProperty("_mttkde_menu_samples", QVariant()); });
+    connect(this, &QMenu::aboutToHide, this, [this] { m_cardFrame = {}; setProperty("_mttkde_menu_samples", QVariant()); });
     QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/org/kde/MacTahoe/Glass"),
         QStringLiteral("org.kde.MacTahoe.Glass"), QStringLiteral("changed"), this, SLOT(reloadTinting()));
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.KWin"),
@@ -51,6 +52,7 @@ void ShellMenu::reloadTinting()
     m_dynamicTinting &= profile.value(QStringLiteral("correction")).toString() == QLatin1String("shift")
         && profile.value(QStringLiteral("tintTarget")).toString() == QLatin1String("surface");
     setProperty("_mttkde_menu_target", m_dynamicTinting ? settings.target : 0.);
+    setProperty("_mttkde_menu_sample_count", profile.value(QStringLiteral("sampleCount")).toInt(4));
     setProperty("_mttkde_menu_maximum", settings.maximumShift / 255.);
     update();
 }
@@ -63,6 +65,14 @@ void ShellMenu::updateBackdrop(int pid, const QRect &frame, const QRect &bounds,
     const QPoint origin = mapToGlobal(QPoint());
     const int tolerance = BackdropGeometry::edgeTolerance(*windowHandle());
     if (qAbs(frame.x() - origin.x()) > tolerance || qAbs(frame.y() - origin.y()) > tolerance) return;
+    if (frame != m_cardFrame) {
+        auto signal = QDBusMessage::createTargetedSignal(QStringLiteral("org.kde.KWin"),
+            QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
+            QStringLiteral("enableMenuCard"));
+        signal << pid << frame;
+        QDBusConnection::sessionBus().send(signal);
+        m_cardFrame = frame;
+    }
     const int side = grid.size() == 64 * 64 * 3 ? 64 : 8;
     const QImage samples(reinterpret_cast<const uchar *>(grid.constData()), side, side, side * 3, QImage::Format_RGB888);
     setProperty("_mttkde_menu_samples", samples.copy());

@@ -497,6 +497,9 @@ BlurEffect::BlurEffect()
 
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
+        QStringLiteral("enableMenuCard"), this, SLOT(enableMenuCard(int,QRect)));
+    QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
+        QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
         QStringLiteral("prepareOpening"), this, SLOT(prepareOpening(QString,QRect)));
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
@@ -727,6 +730,19 @@ void BlurEffect::slotDisplayCorners(const QString &json)
     m_displayCornerInput->setCorners(json);
 }
 #endif
+
+void BlurEffect::enableMenuCard(int pid, const QRect &frame)
+{
+    for (auto &[window, state] : m_windows) {
+        if (window->window()->pid() != pid || state.contrastBounds != frame
+            || window->frameGeometry().toAlignedRect() != frame) continue;
+        if (!state.panelMenuCard) {
+            state.panelMenuCard = true;
+            effects->addRepaint(window->frameGeometry().toAlignedRect());
+        }
+        return;
+    }
+}
 
 void BlurEffect::slotInkPixels(int pid, const QRect &frame, const QString &role, const QByteArray &points)
 {
@@ -2471,13 +2487,14 @@ void BlurEffect::blur(
         && qFuzzyCompare(data.xScale(), 1.0) && qFuzzyCompare(data.yScale(), 1.0);
     const QRect sampleRect = backgroundRect.intersected(w->frameGeometry().toAlignedRect());
     constexpr int settledInterval = 500;
+    const bool cardMenu = blurInfo.panelMenuCard;
     // Feed the client the untinted resting backdrop. Reading our own adjusted
     // output here would toggle the correction on and off over a white page.
-    const bool cardDue = predictedPopup && BlurConfig::dynamicTinting() && inPlace && !sampleRect.isEmpty()
+    const bool cardDue = (predictedPopup || cardMenu) && BlurConfig::dynamicTinting() && inPlace && !sampleRect.isEmpty()
         && (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= settledInterval);
     const QByteArray naturalGrid = cardDue ? readBackdropGrid(renderTarget, viewport, sampleRect, 64) : QByteArray();
     QVector4D cardContrast;
-    if (predictedPopup && BlurConfig::dynamicTinting() && !wobblySurface && !blurInfo.clientShapes.isEmpty()) {
+    if ((cardMenu || (predictedPopup && !blurInfo.clientShapes.isEmpty())) && BlurConfig::dynamicTinting() && !wobblySurface) {
         const bool light = w->window()->palette().color(QPalette::WindowText).lightnessF() < 0.5;
         const float transmission = light ? m_cardTransmission.x() : m_cardTransmission.y();
         // Use the darker possible fill in dark mode. The client knows its
@@ -2610,7 +2627,7 @@ void BlurEffect::blur(
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.centerOpacityLocation, centerOpacity);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.dockSurfaceLocation, int(dockSurface));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cardContrastLocation,
-            cardContrast.y() > 0 && blurInfo.clientShapes[surfaceIndex].cornerRadius() > 0 ? cardContrast : QVector4D());
+            cardContrast.y() > 0 && (cardMenu || blurInfo.clientShapes[surfaceIndex].cornerRadius() > 0) ? cardContrast : QVector4D());
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation,
             QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.gradientTopLocation,
@@ -2691,11 +2708,11 @@ void BlurEffect::blur(
     if (BlurConfig::dynamicTinting() && spatialBackdrop && !sampleRect.isEmpty() && (!predictedPopup || inPlace)) {
         constexpr int movingAboutInterval = 250;
         const int sampleInterval = about && w->isUserMove() ? movingAboutInterval : settledInterval;
-        if (predictedPopup ? cardDue : (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= sampleInterval)) {
+        if ((predictedPopup || cardMenu) ? cardDue : (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= sampleInterval)) {
             blurInfo.contrastTimer.start();
             // Keep the spatial resolution independent of the sampling interval.
             constexpr int side = 64;
-            const auto pixels = predictedPopup ? naturalGrid : readBackdropGrid(renderTarget, viewport, sampleRect, side);
+            const auto pixels = (predictedPopup || cardMenu) ? naturalGrid : readBackdropGrid(renderTarget, viewport, sampleRect, side);
             if (!pixels.isEmpty()) {
                 const bool sameGrid = blurInfo.contrastGrid.size() == side * side * 3
                     && blurInfo.sampleBounds == sampleRect

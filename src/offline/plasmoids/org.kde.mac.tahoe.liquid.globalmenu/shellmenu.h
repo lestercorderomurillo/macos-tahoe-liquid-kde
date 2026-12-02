@@ -16,5 +16,6 @@ private Q_SLOTS:
     void updateBackdrop(int pid, const QRect &frame, const QRect &bounds, const QByteArray &grid, const QString &role);
 
 private:
+    QRect m_cardFrame;
     bool m_dynamicTinting = true;
 };

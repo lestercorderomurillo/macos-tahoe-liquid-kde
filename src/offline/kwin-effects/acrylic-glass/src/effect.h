@@ -96,6 +96,7 @@ struct BlurEffectData
     QByteArray contrastGrid;
     QRect sampleBounds;
     QRect contrastBounds;
+    bool panelMenuCard = false;
 
     /**
      * Render scratch space keyed by the view it belongs to. Different
@@ -210,6 +211,7 @@ public:
 
 public Q_SLOTS:
     void prepareOpening(const QString &id, const QRect &frame);
+    void enableMenuCard(int pid, const QRect &frame);
     void slotInkPixels(int pid, const QRect &frame, const QString &role, const QByteArray &points);
     void slotGlassWindows(const QString &json);
 #if defined(GLASS_WAYLAND)

@@ -101,7 +101,7 @@ QColor PopupBackdrop::animatedSurfaceTint(QObject *item, QRectF bounds, QColor f
     if (m_backdropGrid.isEmpty()) return Qt::transparent;
     auto target = surfaceTint(bounds, foreground, fill, profile);
     // The compositor supplies the immediate part on the live card pixels.
-    target.setAlphaF(target.alphaF() * 0.3);
+    target = GlassInk::clientCardTint(target);
     // Black source-over scales each channel of the existing glass equally.
     // A missing or readable sample leaves the card clear immediately.
     const auto animated = m_ink.color(item, target, target, true);

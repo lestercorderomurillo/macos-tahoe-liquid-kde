@@ -36,31 +36,6 @@ QPainterPath contour(const QRectF &rect)
     return path;
 }
 
-// The pale material can be bright even over a dark desktop. Reserve the
-// stronger correction for light coming through the glass from behind it.
-QColor menuSurfaceTint(QColor backdrop, QColor fill, double target, double maximum)
-{
-    const QColor surface = GlassInk::composite(backdrop, fill);
-    const double baseLimit = 1. - target;
-    // White ink has 4.5:1 contrast at this background luminance.
-    const double readingLimit = GlassInk::lightnessFromLuminance(1.05 / 4.5 - .05);
-    const double bright = std::clamp((GlassInk::lightness(backdrop) - baseLimit) / target, 0., 1.);
-    const double blend = bright * bright * (3. - 2. * bright);
-    const double limit = baseLimit - blend * std::max(0., baseLimit - readingLimit);
-    if (GlassInk::lightness(surface) <= limit) return Qt::transparent;
-
-    // Use only enough black alpha to reach the local limit, within the preset.
-    int low = 0, high = qRound(maximum * 255.);
-    while (low < high) {
-        const int alpha = (low + high) / 2;
-        if (GlassInk::lightness(GlassInk::composite(surface, QColor(0, 0, 0, alpha))) > limit)
-            low = alpha + 1;
-        else
-            high = alpha;
-    }
-    return QColor(0, 0, 0, low);
-}
-
 class MenuStyle final : public QProxyStyle {
 public:
     explicit MenuStyle(QStyle *base) : QProxyStyle(base) {}
@@ -174,23 +149,15 @@ public:
         if (!backdrop.isNull() && target > 0
             && widget->property("_mttkde_menu_frame").toRect() == QRect(widget->mapToGlobal(QPoint()), widget->size())) {
             const double maximum = widget->property("_mttkde_menu_maximum").toDouble();
-            if (backdrop.cacheKey() != m_backdropKey || target != m_target || maximum != m_maximum || fill != m_fill) {
-                m_tint = QImage(backdrop.size(), QImage::Format_ARGB32_Premultiplied);
-                for (int y = 0; y < backdrop.height(); ++y) {
-                    for (int x = 0; x < backdrop.width(); ++x) {
-                        m_tint.setPixelColor(x, y, menuSurfaceTint(backdrop.pixelColor(x, y), fill, target, maximum));
-                    }
-                }
-                m_backdropKey = backdrop.cacheKey();
-                m_target = target;
-                m_maximum = maximum;
-                m_fill = fill;
-            }
-            painter->save();
-            painter->setClipPath(m_shape, Qt::IntersectClip);
-            painter->setRenderHint(QPainter::SmoothPixmapTransform);
-            painter->drawImage(widget->property("_mttkde_menu_bounds").toRect(), m_tint);
-            painter->restore();
+            const QRect bounds = widget->property("_mttkde_menu_bounds").toRect();
+            GlassInk::Samples samples;
+            GlassInk::zonePoints(surface.intersected(bounds), widget->property("_mttkde_menu_sample_count").toInt(),
+                [&](QPointF point) {
+                    const int x = qBound(0, int((point.x() - bounds.x()) * backdrop.width() / bounds.width()), backdrop.width()-1);
+                    const int y = qBound(0, int((point.y() - bounds.y()) * backdrop.height() / bounds.height()), backdrop.height()-1);
+                    samples.add(GlassInk::composite(backdrop.pixelColor(x, y), fill));
+                });
+            painter->fillPath(m_shape, GlassInk::clientCardTint(samples.surfaceTint(Qt::white, target, maximum)));
         }
         QLinearGradient rim(surface.topLeft(), surface.bottomLeft());
         rim.setColorAt(0.0, QColor(150, 150, 150, 134));
@@ -202,10 +169,6 @@ public:
             KWindowEffects::enableBlurBehind(widget->windowHandle(), true, QRegion(m_shape.toFillPolygon().toPolygon()));
     }
 private:
-    mutable qint64 m_backdropKey = 0;
-    mutable double m_target = 0, m_maximum = 0;
-    mutable QColor m_fill;
-    mutable QImage m_tint;
     mutable QRectF m_surface;
     mutable qreal m_shadow = -1;
     mutable QPainterPath m_shape, m_rim;

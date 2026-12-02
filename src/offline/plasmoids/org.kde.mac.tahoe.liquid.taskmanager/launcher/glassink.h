@@ -38,6 +38,12 @@ inline QColor composite(const QColor &backdrop, const QColor &fill)
                             backdrop.blueF() * (1 - a) + fill.blueF() * a);
 }
 
+inline QColor clientCardTint(QColor tint)
+{
+    tint.setAlphaF(tint.alphaF() * 0.3); // KWin applies the other part to the blurred pixels.
+    return tint;
+}
+
 inline bool isLightInk(double luminance)
 {
     return luminance > std::sqrt(.05 * 1.05) - .05;
