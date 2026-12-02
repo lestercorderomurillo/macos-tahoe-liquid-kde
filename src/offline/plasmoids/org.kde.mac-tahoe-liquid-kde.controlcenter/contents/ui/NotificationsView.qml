@@ -65,11 +65,11 @@ Page {
     }
     Rectangle {
         id: headerTint
-        parent: header
+        parent: heading
         z: -1
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: -16
-        width: parent.width + 20
+        x: -10 - heading.x
+        y: -16 - heading.y
+        width: header.width + 20
         height: (emptyLabel.visible ? emptyLabel.y + emptyLabel.height - header.y : header.height) + 32
         radius: 16
         readonly property color tint: Native.AdaptiveContrast.surfaceTint(view.backdrop, header, "white", "transparent", "controlcenter.glass")
