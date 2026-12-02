@@ -1,21 +1,24 @@
 {
-  "version": "0.88.20",
+  "version": "0.88.21",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Keep the computer icon shadow drawable at fractional scales.",
+  "scope": "Recommended releases and opt-in experimental updates.",
   "checks": [
     {
-      "command": "Render the About This Computer row in Golden Gate Settings on KDE neon Wayland at 145% scale. The original emitted qt.svg.draw and the candidate completed navigation without that warning. The captured row matched pixel for pixel.",
+      "command": "Published-release selection tests, including default and experimental feeds, drafts and release candidates.",
       "result": "passed"
     },
     {
-      "command": "Stage the bundled computer.svg with apply_interface_icons and verify that only the approved filter bounds changed.",
+      "command": "Release workflow flag checks for recommended, intermediate, and release-candidate tags.",
+      "result": "passed"
+    },
+    {
+      "command": "Settings switch rendered and toggled in a KDE neon VM; translation and release update tests passed.",
       "result": "passed"
     }
   ],
-  "coverage_limits": "The visual comparison covered the computer icon in Settings and its enlarged rendering. The user approved paired publication.",
+  "coverage_limits": "Focused updater, release workflow and Settings validation. Full remote CI runs separately.",
   "approved_previews": {
-    "menu-candidate.png": "36473b6fa7960bdf8851803d23da7191ef10ad6938db9347b2920fe07e66c79f",
-    "comparison-256.png": "221234eaf44603ec8bcd9bb40bfeee8d2e23d76e46aabab671d2810fb2e0e1a4"
+    "experimental-updates-preview.png": "0b4972e7f4c802d1642b4cc7fdfa091279e87739d83bfe027244d73ad940947d"
   },
-  "source_sha256": "7e290b391adceb00b464d60d693668c146d95bf2b4613fc361fd30b687d94ce3"
+  "source_sha256": "5c889d86aac6d4717af54f0c543740fffe6b906ba4cef2233a8f72f9fced47d9"
 }
