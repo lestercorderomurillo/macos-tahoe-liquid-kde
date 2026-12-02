@@ -31,6 +31,7 @@ PlasmaCore.Dialog {
     function togglePrepared() {
         if (visible) { visible = false; return; }
         if (glass.cancelOpening()) return;
+        glass.claimPanelPopup();
         if (inkSettings.dynamicTinting) glass.prepareOpening();
         else openPrepared();
     }

@@ -120,6 +120,7 @@ Item {
         location: calendar.clock?.plasmoid.location ?? PlasmaCore.Types.TopEdge
         surfaces: [{x: card.x, y: card.y, width: card.width, height: card.height, radius: card.cornerRadius, fill: card.fillColor}]
         onVisibleChanged: if (visible) {
+            glass.claimPanelPopup()
             calendar.clockTip?.hideToolTip()
             card.refresh()
             card.offset = 0

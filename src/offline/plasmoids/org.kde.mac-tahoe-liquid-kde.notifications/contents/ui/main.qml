@@ -45,6 +45,7 @@ PlasmoidItem {
         function toggleHistory() {
             if (visible) { visible = false; return; }
             if (historyGlass.cancelOpening()) return;
+            historyGlass.claimPanelPopup();
             const screen = root.plasmoid.containment.screenGeometry;
             const available = root.plasmoid.containment.availableScreenRect;
             popup.x = screen.x + available.x + available.width - popup.width - 6;

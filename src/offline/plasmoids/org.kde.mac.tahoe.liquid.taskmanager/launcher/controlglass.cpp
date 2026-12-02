@@ -374,6 +374,19 @@ void PopupBackdrop::setWindow(QWindow *window)
     Q_EMIT windowChanged();
 }
 
+// Applets can have separate QML engines but their panel windows share plasmashell.
+void ControlGlass::claimPanelPopup()
+{
+    static QPointer<ControlGlass> current;
+    if (current == this) return;
+    auto previous = current;
+    current = this;
+    if (previous) {
+        previous->cancelOpening();
+        if (auto *window = previous->window()) window->hide();
+    }
+}
+
 void ControlGlass::setWindow(QWindow *window)
 {
     if (m_window == window) return;

@@ -85,6 +85,7 @@ class ControlGlass : public PopupBackdrop
     Q_PROPERTY(bool maskWindow READ maskWindow WRITE setMaskWindow NOTIFY maskWindowChanged)
 public:
     using PopupBackdrop::PopupBackdrop;
+    Q_INVOKABLE void claimPanelPopup();
     QVariantList surfaces() const { return m_surfaces; }
     bool maskWindow() const { return m_maskWindow; }
     void setMaskWindow(bool enabled);
