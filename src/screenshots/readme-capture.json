@@ -4224,5 +4224,61 @@
     "capture_environment": "KDE neon 24.04, Plasma 6.8.1, Qt 6.11.1, Wayland, 3840x2160 at 2x",
     "icon_recipe_sha256": "b8ac9c8d5434c5957a2e0a06b9047569522d867a4ef50bb17e255562ac09238c",
     "source_commit": "df3fc87299e6c4913170db24fcb285a961c93ffe"
+  },
+  "dock_settings_animation": {
+    "path": "previews/tahoe-dock-settings-512c1f76aad1.gif",
+    "sha256": "512c1f76aad1b02470e19b4c1f373410239048ebc543b87c6a1df0fafcd43495",
+    "edition": "tahoe",
+    "source_commit": "49cd0af0e261b8af31a69c199de9b93d70e5b00b",
+    "capture_environment": "KDE neon, Plasma 6.8.1 / Qt 6.11.1, Wayland, disposable overlay",
+    "wallpaper": [
+      {
+        "screen": 0,
+        "image": "file:///home/tester/.local/share/wallpapers/MacTahoe"
+      }
+    ],
+    "crop": [
+      868,
+      370,
+      2972,
+      2160
+    ],
+    "size": [
+      1052,
+      895
+    ],
+    "source_frames": 28,
+    "settings_events": [
+      [
+        "color",
+        "red",
+        1.571,
+        4.426
+      ],
+      [
+        "icons",
+        "clear",
+        6.194,
+        6.513
+      ],
+      [
+        "icons",
+        "glass",
+        8.276,
+        8.598
+      ],
+      [
+        "color",
+        "green",
+        10.363,
+        18.128
+      ],
+      [
+        "color",
+        "blue",
+        19.893,
+        22.045
+      ]
+    ]
   }
 }
