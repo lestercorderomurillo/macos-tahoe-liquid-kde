@@ -1,6 +1,6 @@
 """Appearance and behavior for bundled desktop widgets in shared Settings."""
 
-from PyQt6.QtCore import QStandardPaths, QTimeZone, Qt
+from PyQt6.QtCore import QStandardPaths, QTimeZone, Qt, pyqtSignal
 from PyQt6.QtDBus import QDBusConnection, QDBusInterface, QDBusVariant
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import (
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QSpinBox, QVBoxLayout, QWidget,
 )
 
+from control_settings import settings_tabs
 from desktop_widget_settings import (
     CALENDAR_SOURCES, CHOICES, NAMES, PAGES, PREFIX, RANGES, WEATHER_FIELDS,
     installed_package, installed_schema,
@@ -52,6 +53,34 @@ class CheckedChoices(QListWidget):
         checked = [item.data(Qt.ItemDataRole.UserRole) for index in range(self.count())
                    if (item := self.item(index)).checkState() == Qt.CheckState.Checked]
         return ",".join(checked) if self.csv else checked
+
+
+class CalendarSources(QWidget):
+    changed = pyqtSignal()
+
+    def __init__(self, translate, font):
+        super().__init__()
+        self.setFont(font)
+        self.labels = {key: translate(label) for key, label in CALENDAR_SOURCES.items()}
+        self.options = {}
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+
+    def set_value(self, sources):
+        from wizard_window import CheckOption
+
+        for key in dict.fromkeys([*self.labels, *sources]):
+            if key not in self.options:
+                option = CheckOption(self.labels.get(key, key))
+                self.layout().addWidget(option)
+                self.options[key] = option
+                option.toggled.connect(self.changed)
+        for key, option in self.options.items():
+            option.setChecked(key in sources)
+
+    def value(self):
+        return [key for key, option in self.options.items() if option.isChecked()]
 
 
 class WorldClocks(QWidget):
@@ -111,28 +140,25 @@ class DesktopWidgetEditor(QWidget):
     def __init__(self, widgets, requested, parent):
         super().__init__(parent)
         # Reuse the shared Settings controls after the wizard module has loaded.
-        from wizard_window import SETTINGS_ROW_INSET, GlassComboBox, relative_font
+        from wizard_window import GlassComboBox, relative_font
 
         self.row_font = relative_font(parent, .78, QFont.Weight.Medium)
         self.t = parent.t
         self.widgets = widgets
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        header = QHBoxLayout()
-        header.setContentsMargins(SETTINGS_ROW_INSET, 0, 0, 0)
-        heading = QLabel(self.t("Widget settings"))
-        heading.setFont(relative_font(parent, .85, QFont.Weight.DemiBold))
-        header.addWidget(heading, 1)
-        layout.addLayout(header)
         self.picker = GlassComboBox()
         self.picker.setAccessibleName(self.t("Widget instance"))
         for identifier, (plugin, _, _) in widgets.items():
             name = self.t(NAMES[plugin.removeprefix(PREFIX)])
             self.picker.addItem(f"{name} ({identifier})", identifier)
         self.picker.setCurrentIndex(max(0, self.picker.findData(requested)))
-        layout.addWidget(self.picker)
+        layout.addWidget(self.picker, alignment=Qt.AlignmentFlag.AlignRight)
+        self.tabs = settings_tabs(self, "desktopWidgetTabs", "Widget settings", ())
+        layout.addWidget(self.tabs)
         self.sections = QVBoxLayout()
         layout.addLayout(self.sections)
+        self.tabs.currentChanged.connect(self.select_section)
         self.status = QLabel()
         self.status.setObjectName("saveStatus")
         self.status.setWordWrap(True)
@@ -147,26 +173,36 @@ class DesktopWidgetEditor(QWidget):
         return label
 
     def add_section(self, title, page):
-        from wizard_window import SETTINGS_ROW_INSET, titled_settings_card
+        from wizard_window import SETTINGS_ROW_INSET
         card = QFrame()
         card.setObjectName("settingsOptionPanel")
         column = QVBoxLayout(card)
         column.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
         column.addWidget(page)
-        self.sections.addWidget(titled_settings_card(self, self.t(title), card))
+        self.sections.addWidget(card)
+        index = self.tabs.addTab(self.t(title))
+        card.setVisible(index == self.tabs.currentIndex())
+        return index
+
+    def select_section(self, index):
+        for number in range(self.sections.count()):
+            self.sections.itemAt(number).widget().setVisible(number == index)
 
     def build(self):
         from wizard_window import GlassButton, GlassComboBox, GlassSpinBox, SettingsSwitch
 
         self.plugin, self.defaults, values = self.widgets[self.picker.currentData()]
         while self.sections.count():
-            widget = self.sections.takeAt(0).widget()
+            last = self.sections.count() - 1
+            widget = self.sections.takeAt(last).widget()
+            self.tabs.removeTab(last)
             widget.hide()
             widget.deleteLater()
         self.fields = {}
         self.rows = {}
         self.weather = None
         self.calendar_providers = {}
+        self.provider_tabs = {}
         self.status.hide()
         if all(key in self.defaults for key in WEATHER_FIELDS):
             self.weather = WeatherForm(self.t, self)
@@ -195,7 +231,7 @@ class DesktopWidgetEditor(QWidget):
                     if key == "clocks":
                         field = WorldClocks(self.t, 4 if self.plugin.endswith(("city-1", "city-2")) else 1)
                     elif key == "enabledCalendarPlugins":
-                        field = CheckedChoices({name: self.t(message) for name, message in CALENDAR_SOURCES.items()})
+                        field = CalendarSources(self.t, self.row_font)
                     else:
                         field = CheckedChoices(media_players(), csv=True)
                     field.setAccessibleName(label)
@@ -260,8 +296,9 @@ class DesktopWidgetEditor(QWidget):
 
             self.calendar_providers = provider_settings(self.t, installed_package(self.plugin), self)
             for source, page in self.calendar_providers.items():
-                self.add_section(CALENDAR_SOURCES[source], page)
-            self.fields["enabledCalendarPlugins"].itemChanged.connect(self.update_dependencies)
+                self.provider_tabs[source] = self.add_section(CALENDAR_SOURCES[source], page)
+            self.fields["enabledCalendarPlugins"].changed.connect(self.update_dependencies)
+        self.tabs.setVisible(self.tabs.count() > 1)
         self.set_values({key: values[key] for key in self.fields})
         self.baseline = self.values()
 
@@ -272,7 +309,7 @@ class DesktopWidgetEditor(QWidget):
                 values[key] = field.isChecked()
             elif isinstance(field, QComboBox):
                 values[key] = field.currentData()
-            elif isinstance(field, (QSpinBox, CheckedChoices, WorldClocks)):
+            elif isinstance(field, (QSpinBox, CalendarSources, CheckedChoices, WorldClocks)):
                 values[key] = field.value()
             else:
                 values[key] = field.text()
@@ -288,7 +325,7 @@ class DesktopWidgetEditor(QWidget):
                 field.setCurrentIndex(field.findData(value))
             elif isinstance(field, QSpinBox):
                 field.setValue(value)
-            elif isinstance(field, (CheckedChoices, WorldClocks)):
+            elif isinstance(field, (CalendarSources, CheckedChoices, WorldClocks)):
                 field.set_value(value)
             else:
                 field.setText(value)
@@ -303,7 +340,9 @@ class DesktopWidgetEditor(QWidget):
         if "autoHideTimeout" in self.rows:
             self.rows["autoHideTimeout"].setEnabled(values["autoHideEnabled"])
         for source, page in self.calendar_providers.items():
-            page.setEnabled(source in values["enabledCalendarPlugins"])
+            enabled = source in values["enabledCalendarPlugins"]
+            self.tabs.setTabEnabled(self.provider_tabs[source], enabled)
+            page.setEnabled(enabled)
 
     def choose_folder(self):
         field = self.fields["folder"]

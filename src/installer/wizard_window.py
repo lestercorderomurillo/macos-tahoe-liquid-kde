@@ -3538,7 +3538,7 @@ class InstallerWindow(OpaqueSurface):
                 editor = DesktopWidgetEditor({identifier: widgets[identifier]}, identifier, self)
                 editor.picker.hide()
                 return editor, editor.has_changes, editor.save_settings
-            self.instance_form("desktop_widgets", names, build)
+            self.instance_form("desktop_widgets", names, build, title="Widget settings")
             self.requested_desktop_widget = False
 
     def unavailable_section(self, layout, error):

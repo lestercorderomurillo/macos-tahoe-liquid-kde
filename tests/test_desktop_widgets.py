@@ -77,14 +77,23 @@ def test_shared_widget_editors_preserve_values_and_save_only_the_selected_instan
 import sys
 from pathlib import Path
 sys.path[:0] = ['src/installer', 'src/scripts']
+from PyQt6.QtCore import Qt
+from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget
 from desktop_widget_settings import NAMES, PREFIX, read_schema
 import desktop_widget_editor as editor
+import calendar_provider_settings
 
 app = QApplication([])
 parent = QWidget()
 parent.t = lambda label: label
 editor.media_players = lambda: {'Firefox': 'Firefox'}
+class Provider(QWidget):
+    calendar_changed = False
+    def rootObject(self):
+        return self
+
+calendar_provider_settings.provider_settings = lambda *args: {'holidaysevents': Provider()}
 root = Path(sys.argv[1])
 records = {}
 for identifier, name in enumerate(NAMES, 1):
@@ -92,10 +101,12 @@ for identifier, name in enumerate(NAMES, 1):
     defaults = read_schema(root / plugin).DEFAULTS
     records[identifier] = (plugin, defaults, defaults.copy())
 widget = editor.DesktopWidgetEditor(records, None, parent)
+parent.show()
 for index in range(widget.picker.count()):
     widget.picker.setCurrentIndex(index)
     expected = records[widget.picker.currentData()][1]
     assert widget.values() == expected, widget.plugin
+    assert widget.tabs.isHidden() == (widget.tabs.count() < 2)
 
 def save(plugin, identifier, changes):
     saved.append((plugin, identifier, changes))
@@ -105,7 +116,19 @@ saved = []
 editor.apply = save
 identifier = next(key for key, record in records.items() if record[0] == PREFIX + 'calendar')
 widget.picker.setCurrentIndex(widget.picker.findData(identifier))
+assert [widget.tabs.tabText(i) for i in range(widget.tabs.count())] == ['Calendar', 'Holidays']
+widget.set_values({'enabledCalendarPlugins': ['third-party-calendar']})
+assert widget.fields['enabledCalendarPlugins'].value() == ['third-party-calendar']
+widget.fields['enabledCalendarPlugins'].options['holidaysevents'].click()
+assert widget.tabs.isTabEnabled(1)
+widget.set_values({'enabledCalendarPlugins': ['holidaysevents'], 'firstDayOfWeek': 1})
+QTest.keyClick(widget.tabs, Qt.Key.Key_Right)
+assert widget.tabs.currentIndex() == 1 and widget.calendar_providers['holidaysevents'].isVisible()
+assert not widget.fields['firstDayOfWeek'].isVisible()
+QTest.keyClick(widget.tabs, Qt.Key.Key_Left)
+assert widget.fields['firstDayOfWeek'].isVisible() and widget.fields['firstDayOfWeek'].currentData() == 1
 widget.set_values({'enabledCalendarPlugins': ['astronomicalevents'], 'firstDayOfWeek': 1})
+assert not widget.tabs.isTabEnabled(1)
 widget.save_settings()
 assert saved == [(PREFIX + 'calendar', identifier,
                   {'enabledCalendarPlugins': ['astronomicalevents'], 'firstDayOfWeek': 1})]

@@ -78,6 +78,9 @@ the result and switch methods. Continuing that approach requires explicit approv
 
 ## Delivery
 
+When the user specifies `dev`, the destination is the `dev` branch in both
+Tahoe and Golden Gate. Commit each edition's changes in its owning repository.
+
 | Change | Delivery |
 | --- | --- |
 | Documentation or policy only | Commit and push the reviewed edits to `dev` and `main` in both editions. Leave versions, release pins and tags unchanged. |
