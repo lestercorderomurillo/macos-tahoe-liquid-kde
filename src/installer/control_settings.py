@@ -30,33 +30,30 @@ PAGES = {key: (entry[0], entry[1], ()) for key, entry in CONTROLS.items() if key
 
 
 def add_page_controls(window, page):
-    from wizard_window import section_heading
+    from wizard_window import SETTINGS_GROUP_GAP
 
+    if page in ("volume", "notifications"):
+        window.body.setSpacing(SETTINGS_GROUP_GAP)
     if page in VIEWS or page in ACTIONS or page == "display":
-        if page == "volume":
-            window.body.addWidget(section_heading(window, window.t("Audio output")))
-        add_controls(window, page)
+        add_controls(window, page, "Audio output" if page == "volume" else None)
     for key, parent in MERGED.items():
         if parent != page or key == "mirroring":
             continue
-        if key in ("media", "focus", "microphone"):
-            window.body.addWidget(section_heading(window, window.t(CONTROLS[key][0])))
-        add_controls(window, key)
+        title = CONTROLS[key][0] if key in ("media", "focus", "microphone") else None
+        add_controls(window, key, title)
 
 
-def add_controls(window, page):
+def add_controls(window, page, title=None):
     from PyQt6.QtCore import QProcess, QUrl
     from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QVBoxLayout
-    from wizard_window import GlassButton
+    from wizard_window import GlassButton, titled_settings_card
 
+    panel = window.option_card() if page in ACTIONS else window.control_panels[page]
+    window.body.addWidget(titled_settings_card(window, window.t(title), panel) if title else panel)
     if page not in ACTIONS:
-        panel = window.control_panels[page]
-        window.body.addWidget(panel)
         panel.show()
         return
-    panel = window.option_card()
     column = QVBoxLayout(panel)
-    window.body.addWidget(panel)
     column.setContentsMargins(12, 8, 12, 8)
     def action(label, title, command, callback):
         row = QHBoxLayout()
