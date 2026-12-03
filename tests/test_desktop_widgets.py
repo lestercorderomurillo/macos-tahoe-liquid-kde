@@ -115,7 +115,12 @@ assert saved == [(PREFIX + 'calendar', identifier,
 import json
 from desktop_widget_settings import STYLE_KEYS
 short = next(short for short, key in STYLE_KEYS.items() if key == "cornerRadius")
-style = {short: 37, "s": widget.values()["styleMode"]}
+assert {"styleMode", "autoStyle", "opaqueBackground"}.isdisjoint(widget.fields)
+widget.copy_style()
+style = json.loads(app.clipboard().text())
+assert "a" in style and {"s", "as", "ob"}.isdisjoint(style)
+# Legacy payloads can still transfer optics, including a saved Solid style.
+style.update({short: 37, "s": 1, "as": False, "ob": False})
 app.clipboard().setText(json.dumps(style))
 widget.paste_style()
 assert saved[-1] == (PREFIX + "calendar", identifier, {"cornerRadius": 37})

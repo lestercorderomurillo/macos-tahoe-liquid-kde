@@ -25,7 +25,7 @@ OBSERVER = """
         repeat: true
         running: true
         onTriggered: {
-            // CHECK_DESKTOP_FILTER
+            // CHECK_FOCUS_STYLE
             const view = root.fullRepresentationItem
             if (view && view.visible && view.width > 0 && view.height > 0)
                 console.warn("WIDGET_READY", Plasmoid.pluginName, Qt.platform.pluginName)
@@ -55,21 +55,11 @@ def install_widgets():
             raise ValueError(f"Unexpected applet root in {main}")
         observer = OBSERVER
         if package.name != PLUGIN:
-            # Enable automatic styling after normal startup. The regression
-            # involved a lazily created TasksModel with different Plasma APIs.
-            observer = observer.replace("// CHECK_DESKTOP_FILTER", """
-            if (!colors.autoStyle) {
-                Plasmoid.configuration.autoStyle = true
-                return
-            }
-            const model = colors._windows.item
-            if (!model) return
-            if (model.hasOwnProperty("filterByCurrentVirtualDesktop")) {
-                if (!model.filterByCurrentVirtualDesktop) return
-            } else if (!model.filterByVirtualDesktop ||
-                       model.virtualDesktop !== model.desktops.currentDesktop) {
-                return
-            }""")
+            # plasmawindowed also runs on a bare X server in this probe.
+            # Wait for the installed style to settle against the session focus.
+            observer = observer.replace("// CHECK_FOCUS_STYLE", """
+            if (colors.isGlass !== colors.wantGlass) return
+            if (colors.isGlass !== colors.windows.activeTask.valid) return""")
         main.write_text(body + observer + end + tail)
 
 

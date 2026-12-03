@@ -73,7 +73,7 @@ PlasmoidItem {
                                 }"""))
 
 
-def exercise(log):
+def exercise(log, open_window):
     wait(lambda: "org.kde.plasmashell" in dbus([]).split(), "Plasma did not start")
     def ready():
         return dbus(PLASMA, 'print(screenCount === 2 && desktops().length >= 2)')
@@ -136,10 +136,12 @@ def exercise(log):
 
 
     setup("#000000", True)
+    open_window()
     original = settle(lambda c: c["ICON", 0] == c["ICON", 1] and c["WIDGET", 0] > c["WIDGET", 1],
                       "Theme-colored tray and per-output widget contrast")
     switch(b)
     setup("#ffffff", False)
+    open_window()
     settle(lambda c: all(c[k, 0] == original[k, 1] and c[k, 1] == original[k, 0]
                          for k in ("ICON", "WIDGET")), "Reversed wallpapers")
     switch(a)
@@ -169,7 +171,17 @@ def main():
         wait(lambda: (runtime / "test-contrast").exists(), "Virtual compositor socket")
         dbus(ACTIVITY, "CurrentActivity")
         launch(["plasmashell", "--no-respawn"], log, env)
-        exercise(log)
+        def open_window():
+            # Each Activity needs a focused app to exercise the glass widget ink.
+            launch([sys.executable, "-c", """
+from PyQt6.QtWidgets import QApplication, QLabel
+app = QApplication([])
+window = QLabel("Widget contrast")
+window.show()
+window.activateWindow()
+app.exec()
+"""], runtime / "app.log", env)
+        exercise(log, open_window)
 
 
 if __name__ == "__main__":

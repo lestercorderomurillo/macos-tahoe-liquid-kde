@@ -525,7 +525,7 @@ macOS のエンブレム、同梱の壁紙、システムサウンド、SF Pro �
 - **[taj-ny](https://github.com/taj-ny/kwin-effects-forceblur)** 及び **[4v3ngR](https://github.com/4v3ngR/kwin-effects-glass)**: Better Blur and its glass fork: アクリルガラスによって使用される上流コード (KWin blurの著者はソースヘッダーでクレジットされます).
 - **[luisbocanegra](https://github.com/luisbocanegra/plasma-panel-colorizer)**: `plasma-panel-colorizer` v7.3.0,オフラインでパッケージ化され,レイアウトステップで設置され,パネルを染める (GPL-3.0,ライセンス付属).
 - **[jaxparrow07](https://github.com/jaxparrow07/liquidglass-kde-widgets)**: `liquidglass-kde-widgets` 液体グラスのデスクトップウィジェットのバンドコレクション (GPL-3.0ライセンスを含む) を提供しています.
-- **[RoxasYTB](https://github.com/RoxasYTB)**: [写真ウィジェット](https://github.com/jaxparrow07/liquidglass-kde-widgets/pull/41) 画面に写真を表示します [自動固体/ガラス切り替え](https://github.com/jaxparrow07/liquidglass-kde-widgets/pull/40) 画面上の窓が開いているときに ウィジェットをグラスに切り替えます
+- **[RoxasYTB](https://github.com/RoxasYTB)**: [写真ウィジェット](https://github.com/jaxparrow07/liquidglass-kde-widgets/pull/41) 画面に写真を表示します [自動固体/ガラス切り替え](https://github.com/jaxparrow07/liquidglass-kde-widgets/pull/40)は、アプリにフォーカスがあるときは Glass、デスクトップにフォーカスがあるときは Solid を使用します。
 - **[マティン・ロットファリー / KDE-ラウンドコーナー](https://github.com/matinlotfali/KDE-Rounded-Corners)**: GPL-3.0 KWin 丸窓効果,ピニングされた v0.9.0 リリースから取得され,ホスト KWin SDK (隣にインストールされているライセンス) にオンラインで構築されています.
 - **[ful1e5](https://github.com/ful1e5)**: `apple_cursor`: カーソルの設計参照
 - **[sahibjotsaggu](https://github.com/sahibjotsaggu)**: `San-Francisco-Pro-Fonts`: SF Pro/ SF Mono バンドルのソース

@@ -178,7 +178,6 @@ class DesktopWidgetEditor(QWidget):
             widget.deleteLater()
         self.fields = {}
         self.rows = {}
-        self.glass_pages = []
         self.weather = None
         self.calendar_providers = {}
         self.status.hide()
@@ -290,7 +289,6 @@ class DesktopWidgetEditor(QWidget):
                     buttons.addWidget(button)
                 layout.addLayout(buttons)
             elif title in ("Glass", "Blur & performance"):
-                self.glass_pages.append(page)
                 label = "Reset glass settings" if title == "Glass" else "Reset blur settings"
                 reset = GlassButton(self.t(label))
                 reset.clicked.connect(lambda _, keys=tuple(present): self.set_values(
@@ -344,19 +342,8 @@ class DesktopWidgetEditor(QWidget):
 
     def update_dependencies(self, *_):
         values = self.values()
-        automatic = values.get("autoStyle", False)
-        solid = values.get("styleMode") == 1
-        glass = automatic or not solid or values.get("opaqueBackground") is False
-        if "styleMode" in self.fields:
-            self.fields["styleMode"].setEnabled(not automatic)
-        if "opaqueBackground" in self.rows:
-            self.rows["opaqueBackground"].setVisible(automatic or solid)
-        if "tintAlphaPct" in self.rows:
-            self.rows["tintAlphaPct"].setVisible(glass)
         if "textColor" in self.fields:
             self.fields["textColor"].setEnabled(values["textTintPct"] > 0)
-        for page in self.glass_pages:
-            page.setEnabled(glass)
         for key in ("gridFontSize", "eventFontSize"):
             if key in self.rows:
                 self.rows[key].setEnabled(not values["autoFontSize"])
@@ -390,7 +377,7 @@ class DesktopWidgetEditor(QWidget):
     def paste_style(self):
         try:
             style = json.loads(QApplication.clipboard().text())
-            if not isinstance(style, dict) or "s" not in style:
+            if not isinstance(style, dict) or not ("a" in style or "s" in style):
                 raise ValueError
             if "ba" not in style and "blurAlgorithm" in style:
                 style["ba"] = style["blurAlgorithm"]

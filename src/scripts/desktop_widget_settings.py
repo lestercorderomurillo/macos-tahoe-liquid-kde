@@ -40,11 +40,11 @@ CALENDAR_SOURCES = {
     "astronomicalevents": "Astronomical Events",
 }
 STYLE_KEYS = {
-    "s": "styleMode", "as": "autoStyle", "a": "appearance", "cr": "cornerRadius",
+    "a": "appearance", "cr": "cornerRadius",
     "rn": "roundnessX10", "ta": "tintAlphaPct", "rt": "refractThickness",
     "ri": "refractIORx100", "rs": "refractScale", "ca": "chromaStrengthPct",
     "ss": "specStrengthPct", "ba": "blurAlgorithm", "br": "blurRadiusPx",
-    "rr": "realtimeRefraction", "ob": "opaqueBackground", "gf": "glyphFont",
+    "rr": "realtimeRefraction", "gf": "glyphFont",
     "tt": "textTintPct", "tc": "textColor",
 }
 PAGES = {
@@ -61,9 +61,9 @@ PAGES = {
                "lyricsActiveOpacity": "Current line opacity", "lyricsInactiveOpacity": "Other line opacity",
                "lyricsFontSizeWide": "Wide layout text size", "lyricsFontSizeTall": "Tall layout text size"},
     "Photos": {"folder": "Folder", "intervalMinutes": "Change photo every", "shuffle": "Shuffle"},
-    "Style": {"styleMode": "Style", "autoStyle": "Switch automatically", "appearance": "Appearance",
+    "Style": {"appearance": "Appearance",
               "tintAlphaPct": "Glass tint", "cornerRadius": "Corner radius", "roundnessX10": "Corner smoothness",
-              "opaqueBackground": "Fully opaque background", "glyphFont": "Digit font",
+              "glyphFont": "Digit font",
               "textTintPct": "Text tint", "textColor": "Text color"},
     "Glass": {"refractThickness": "Edge thickness", "refractScale": "Refraction strength",
               "refractIORx100": "Refraction index", "chromaStrengthPct": "Color fringing",
@@ -72,7 +72,6 @@ PAGES = {
                            "realtimeRefraction": "Update the glass every frame"},
 }
 CHOICES = {
-    "styleMode": ("Glass", "Solid"),
     "appearance": ("Dark", "Light", "Follow system"),
     "glyphFont": ("SF Pro Soft", "SF Pro Rounded", "SF Pro Rails", "New York", "SF Pro Stencil"),
     "blurAlgorithm": ("Performance (Dual Kawase)", "Quality (Gaussian)"),

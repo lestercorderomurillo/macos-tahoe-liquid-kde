@@ -525,7 +525,7 @@ macOS 엠블럼과 함께 제공되는 배경 화면, 시스템 사운드, SF Pr
 - **[taj-ny](https://github.com/taj-ny/kwin-effects-forceblur)** 그리고 **[4v3ngR](https://github.com/4v3ngR/kwin-effects-glass)**: 더 나은 블러와 그 유리 포크: 아크릴 글래스에서 사용되는 상류 코드 (KWin blur의 저자는 소스 헤더에 적혀 있습니다).
 - **[luisbocanegra](https://github.com/luisbocanegra/plasma-panel-colorizer)**: `plasma-panel-colorizer` v7.3.0, 오프라인에서 묶여서 레이아웃 단계로 설치하여 패널을 색칠합니다 (GPL-3.0, 라이선스와 함께 배송됩니다).
 - **[jaxparrow07](https://github.com/jaxparrow07/liquidglass-kde-widgets)**: `liquidglass-kde-widgets` 액체 글래스 데스크톱 위젯의 뭉친 컬렉션을 제공합니다 (GPL-3.0 라이선스를 포함합니다).
-- **[RoxasYTB](https://github.com/RoxasYTB)**: [사진 위젯](https://github.com/jaxparrow07/liquidglass-kde-widgets/pull/41) 데스크톱에 사진을 표시합니다. [자동 고체/ 유리 스위치](https://github.com/jaxparrow07/liquidglass-kde-widgets/pull/40) 화면에 창이 열려 있을 때 위젯을 유리로 전환합니다.
+- **[RoxasYTB](https://github.com/RoxasYTB)**: [사진 위젯](https://github.com/jaxparrow07/liquidglass-kde-widgets/pull/41) 데스크톱에 사진을 표시합니다. [자동 고체/ 유리 스위치](https://github.com/jaxparrow07/liquidglass-kde-widgets/pull/40) 기능은 앱에 포커스가 있으면 Glass 스타일을, 데스크톱에 포커스가 있으면 Solid 스타일을 사용합니다.
 - **[마틴 로트파일리 / KDE- 라운드드 코너](https://github.com/matinlotfali/KDE-Rounded-Corners)**: GPL-3.0 KWin 주둥이 창 효과,  ⁇  v0.9.0 버전에서 가져와 호스트 KWin SDK (사면에 설치된 라이센스) 에 대한 온라인 구축.
 - **[ful1e5](https://github.com/ful1e5)**: `apple_cursor`: 대체 커서 설계 참조
 - **[sahibjotsaggu](https://github.com/sahibjotsaggu)**: `San-Francisco-Pro-Fonts`: SF Pro/ SF Mono 팩의 출처
