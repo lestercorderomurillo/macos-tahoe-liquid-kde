@@ -57,3 +57,25 @@ def test_all_preinstalled_accents_match_selected_render_and_reopen(tmp_path, mon
     for color, rgb in COLORS.items():
         assert (library() / "gtk" / color / css.name).read_text() == recolor(source, rgb)
     assert css.read_text() == recolor(source, COLORS["red"])
+
+
+def test_accent_failure_rolls_back_early_dock_change(sandbox, monkeypatch):
+    previous = installer_choices.defaults() | {"icons": "glass", "color": "blue"}
+    monkeypatch.setattr(settings, "installed_choices", lambda: previous)
+    monkeypatch.setattr(theme_switch, "detect_mode_by_system", lambda: "light")
+    calls = []
+
+    def icons(options, mode, **kwargs):
+        calls.append(("icons", options["color"]))
+        return True
+
+    def palette(color, mode, old, **kwargs):
+        calls.append(("palette", color))
+        raise RuntimeError("palette unavailable")
+
+    monkeypatch.setattr(settings, "apply_icons", icons)
+    monkeypatch.setattr(settings, "apply_color", palette)
+    with pytest.raises(RuntimeError, match="palette unavailable"):
+        settings.apply({"color": "red"})
+    assert calls == [("icons", "red"), ("palette", "red"), ("palette", "blue"), ("icons", "blue")]
+    assert "color" not in theme_switch.personalization()

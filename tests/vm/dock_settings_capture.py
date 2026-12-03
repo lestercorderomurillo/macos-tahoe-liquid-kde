@@ -23,9 +23,9 @@ from release_capture import Guest, PROFILE
 CROP = (868, 370, 2104, 1790)
 DOCK = (190, 1620, 1914, 1790)
 SIDEBAR_FILL = (452, 358)
-STYLE_X = {"regular": 574, "dark": 614, "clear": 653, "glass": 692}
-COLOR_X = dict(zip(COLORS, (607, 621, 635, 649, 663, 677, 691, 705), strict=True))
-MODE_X = {"auto": 566, "light": 628, "dark": 684}
+STYLE_X = {"regular": 574, "dark": 614, "clear": 653, "glass": 693}
+COLOR_X = dict(zip(COLORS, (573, 592, 610, 629, 647, 666, 684, 703), strict=True))
+MODE_X = {"light": 579, "dark": 633, "auto": 686}
 HOLD = 3.25
 
 
@@ -74,13 +74,13 @@ class Screen:
 
 def choices():
     for mode in ("light", "dark"):
-        yield "appearance", mode, MODE_X[mode], 180
+        yield "appearance", mode, MODE_X[mode], 162
         for color, x in COLOR_X.items():
-            yield "color", color, x, 307
+            yield "color", color, x, 327
         for style, x in STYLE_X.items():
-            yield "icons", style, x, 244
-    yield "color", "blue", COLOR_X["blue"], 307
-    yield "appearance", "auto", MODE_X["auto"], 180
+            yield "icons", style, x, 359
+    yield "color", "blue", COLOR_X["blue"], 327
+    yield "appearance", "auto", MODE_X["auto"], 162
 
 
 def baseline_row(image):
@@ -206,13 +206,20 @@ def verify_source_frames(frames, events):
             caption_base = image.getpixel((550*4-CROP[0], 190*4-CROP[1]))
             for sample in (toolbar, caption_base):
                 assert (min(sample) > 180 if event["mode"] == "light" else max(sample) < 100), (event, sample)
+            # Look up the actual swatch row in each appearance. Native
+            # styles can place the groove and labels a few pixels apart.
+            blue_x = COLOR_X["blue"]*4-CROP[0]
+            matches = [y for y in range(327*4-CROP[1]-50, 327*4-CROP[1]+50)
+                       if image.getpixel((blue_x, y)) == (0, 122, 255)]
+            assert matches, ("missing blue swatch", event)
+            swatch_y = matches[len(matches)//2]
         if event["key"] != "icons":
             continue
         for file, moment in frames:
             if not click < moment < settled:
                 continue
             with Image.open(file) as image:
-                centers = [image.getpixel((x*4-CROP[0], 307*4-CROP[1])) for x in COLOR_X.values()]
+                centers = [image.getpixel((x*4-CROP[0], swatch_y)) for x in COLOR_X.values()]
             if all(max(rgb)-min(rgb) < 12 for rgb in centers):
                 break
         else:

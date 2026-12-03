@@ -1,5 +1,6 @@
 """Apply installed personalization assets in the current Plasma session."""
 import ast
+from concurrent.futures import ThreadPoolExecutor
 import gzip
 import json
 import os
@@ -40,7 +41,7 @@ def apply_wallpaper(options, mode):
         raise RuntimeError("Save failed")
 
 
-def apply_color(color, mode, previous):
+def apply_color(color, mode, previous, *, dock_blending=False):
     from steps import color_schemes, gtk, kvantum, plasma_theme
     from theme_accent import library
     from log import errors
@@ -56,22 +57,33 @@ def apply_color(color, mode, previous):
         plasma_theme.install()
         if errors:
             raise RuntimeError(errors[-1])
+    def install_file(job):
+        source, palette, destination = job
+        relative = source.relative_to(palette)
+        target = destination / relative
+        if not target.resolve().is_relative_to(destination.resolve()):
+            raise ValueError(str(target))
+        prior = palette.parent / previous / relative
+        if prior.is_file() and target.is_file():
+            existing, expected = target.read_bytes(), prior.read_bytes()
+            if source.suffix == ".svgz":
+                existing, expected = gzip.decompress(existing), gzip.decompress(expected)
+            if existing != expected:
+                return  # Preserve user edits.
+        atomic_write(target, source.read_bytes())
+        return target
+
+    jobs = []
     for component, destination in locations.items():
         palette = library() / component / color
-        for source in palette.rglob("*"):
-            if source.is_file():
-                target = destination / source.relative_to(palette)
-                if not target.resolve().is_relative_to(destination.resolve()):
-                    raise ValueError(str(target))
-                prior = palette.parent / previous / source.relative_to(palette)
-                if prior.is_file() and target.is_file():
-                    existing, expected = target.read_bytes(), prior.read_bytes()
-                    if source.suffix == ".svgz":
-                        existing, expected = gzip.decompress(existing), gzip.decompress(expected)
-                    if existing != expected:
-                        # Keep user-edited material/GTK resources.
-                        continue
-                atomic_write(target, source.read_bytes())
+        jobs.extend((source, palette, destination) for source in palette.rglob("*") if source.is_file())
+    # Independent destinations can share disk flushes. Join all writers
+    # before notifying clients or rolling back a partially applied palette.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        gtk_assets = tuple(path for path in pool.map(install_file, jobs)
+                           if path is not None and path.is_relative_to(gtk.DEST_DIR))
+    if dock_blending:
+        wait_for_icon_fade()
     scheme = "MacTahoeLiquidKde" + mode.title()
     if switch._have("plasma-apply-colorscheme") and switch._kread("kdeglobals", "General", "ColorScheme") == scheme:
         # KDE skips its current scheme by name, even when its colors changed.
@@ -88,11 +100,11 @@ def apply_color(color, mode, previous):
             switch._run_user(["plasma-apply-colorscheme", alias], env=env, timeout=15).check_returncode()
     if not switch.apply_color_scheme(scheme):
         raise RuntimeError("Save failed")
-    switch._apply_local_extras(mode)
+    switch._apply_local_extras(mode, accent_assets=gtk_assets)
     switch._broadcast_widget_style_change(switch._widget_style(mode))
 
 
-def apply_icons(options, mode, *, legacy=False):
+def apply_icons(options, mode, *, legacy=False, wait=True):
     from steps import icons
 
     if options["icons"] == "keep":
@@ -104,7 +116,8 @@ def apply_icons(options, mode, *, legacy=False):
     if not legacy and style == "glass" and color != "blue":
         label += "-" + color.title()
     names = [f"MacTahoeLiquidKde-Icons-{label}-{variant}" for variant in ("Light", "Dark")]
-    if not shared(icons.DEST_DIR) or not all((icons.DEST_DIR / name / "index.theme").is_file() for name in names):
+    missing = not shared(icons.DEST_DIR) or not all((icons.DEST_DIR / name / "index.theme").is_file() for name in names)
+    if missing:
         # Bring pre-library installs onto the same palette-aware installer path.
         # Settings sets the wizard options before invoking this function.
         icons.install()
@@ -115,7 +128,10 @@ def apply_icons(options, mode, *, legacy=False):
     if not (icons.DEST_DIR / name / "index.theme").is_file():
         raise RuntimeError("Save failed")
     blending = False
-    if name != switch._kread("kdeglobals", "Icons", "Theme"):
+    current = switch._kread("kdeglobals", "Icons", "Theme")
+    if current == name and style != "glass" and not missing:
+        return False
+    if name != current:
         # Snapshot the outgoing artwork immediately before notifying live clients.
         # KWin controls the fade duration and honors the desktop animation setting.
         blending = switch._qdbus("org.kde.KWin", "/org/kde/KWin/BlendChanges",
@@ -124,8 +140,9 @@ def apply_icons(options, mode, *, legacy=False):
             "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", name):
         raise RuntimeError("Save failed")
     switch.refresh_icons_live()
-    if blending:
+    if blending and wait:
         wait_for_icon_fade()
+    return blending
 
 
 def wait_for_icon_fade():
@@ -193,14 +210,20 @@ def apply(changes):
             binary = Path.home() / ".local/bin/mac-tahoe-theme-switch"
             legacy = binary.is_file() and "def personalization_file(" not in binary.read_text()
             try:
+                # Notify the Dock before applying the desktop palette. The compositor
+                # can complete its blend while GTK and Plasma reload their colors.
+                blending = apply_icons(options, mode, legacy=legacy, wait=False)
                 if changed_color:
-                    apply_color(options["color"], mode, previous["color"])
-                apply_icons(options, mode, legacy=legacy)
+                    apply_color(options["color"], mode, previous["color"], dock_blending=blending)
+                elif blending:
+                    wait_for_icon_fade()
             except Exception:
                 if changed_color:
                     os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(previous)
-                    apply_color(previous["color"], mode, options["color"])
-                    apply_icons(previous, mode, legacy=legacy)
+                    try:
+                        apply_color(previous["color"], mode, options["color"])
+                    finally:
+                        apply_icons(previous, mode, legacy=legacy)
                 raise
         if "button_position" in changes:
             apply_button_position(options)

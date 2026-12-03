@@ -1469,7 +1469,7 @@ def _gtk4_css_is_replaceable(path: Path, themes_root: Path) -> bool:
     return False
 
 
-def _apply_local_extras(mode: str) -> None:
+def _apply_local_extras(mode: str, *, accent_assets: tuple[Path, ...] | None = None) -> None:
     home = Path.home()
     gtk_dest = home / ".themes"
     gtk_theme = "MacTahoeLiquidKde-Dark" if mode == "dark" else "MacTahoeLiquidKde-Light"
@@ -1482,7 +1482,7 @@ def _apply_local_extras(mode: str) -> None:
     if (gtk_dest / gtk_theme).is_dir():
         _qdbus("org.kde.GtkConfig", "/GtkConfig",
                "org.kde.GtkConfig.setGtkTheme", gtk_theme)
-        if _have("gsettings"):
+        if accent_assets is None and _have("gsettings"):
             gtk_layout = gtk_button_layout()
             for args in (
                 ["set", "org.gnome.desktop.interface", "gtk-theme", gtk_theme],
@@ -1505,7 +1505,17 @@ def _apply_local_extras(mode: str) -> None:
         gtk4_dest = home / ".config/gtk-4.0"
         if gtk4_src.is_dir():
             gtk4_dest.mkdir(parents=True, exist_ok=True)
-            for sub in ("assets", "windows-assets"):
+            # Accent switches only replace staged recolored assets. A full
+            # appearance switch still installs every GTK compatibility asset.
+            if accent_assets is not None:
+                for path in accent_assets:
+                    if path.is_relative_to(gtk4_src):
+                        relative = path.relative_to(gtk4_src)
+                        if relative.parts[0] in ("assets", "windows-assets"):
+                            dest = gtk4_dest / relative
+                            dest.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(path, dest)
+            for sub in (("assets", "windows-assets") if accent_assets is None else ()):
                 src = gtk4_src / sub
                 if not src.is_dir():
                     continue

@@ -14,7 +14,7 @@ import sys
 import time
 
 from PyQt6 import sip
-from PyQt6.QtCore import QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
+from PyQt6.QtCore import QSignalBlocker, QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
 from PyQt6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
@@ -326,6 +326,126 @@ class IconStyleButton(AppliedChoice, QToolButton):
     pass
 
 
+def appearance_art(edition, mode):
+    canvas = QPixmap(176, 108)
+    painter = QPainter(canvas)
+    painter.scale(2, 2)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    for variant in (("light", "dark") if mode == "auto" else (mode,)):
+        painter.save()
+        if mode == "auto":
+            painter.setClipRect(QRectF(0 if variant == "light" else 44, 0, 44, 54))
+        painter.drawPixmap(0, 0, picture("desktop-"+edition+"-"+variant+".jpg", 88, 54, cover=True))
+        dark = variant == "dark"
+        painter.setPen(QPen(QColor(0, 0, 0, 44), .7))
+        painter.setBrush(QColor("#42434b" if dark else "#e9edf2"))
+        painter.drawRoundedRect(QRectF(-4, 7, 58, 19), 4, 4)
+        painter.fillRect(QRectF(3, 12, 45, 5), QColor("#007aff"))
+        painter.setBrush(QColor("#26272c" if dark else "#fafafa"))
+        painter.drawRoundedRect(QRectF(24, 31, 71, 30), 5, 5)
+        painter.setPen(Qt.PenStyle.NoPen)
+        for i, color in enumerate(("#ff6058", "#ffbd2e", "#28c941")):
+            painter.setBrush(QColor(color))
+            painter.drawEllipse(QPointF(33+i*10, 42), 3, 3)
+        painter.restore()
+    painter.end()
+    canvas.setDevicePixelRatio(2)
+    return QIcon(canvas)
+
+
+class AppearanceSample(IconStyleButton):
+    """Keep the accent outline on the sample artwork, above its caption."""
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        w, h = self.iconSize().width(), self.iconSize().height()
+        box = QRectF((self.width()-w)/2, 4, w, h)
+        path = QPainterPath()
+        path.addRoundedRect(box, 6, 6)
+        p.save()
+        p.setClipPath(path)
+        pix = self.icon().pixmap(self.iconSize(), self.devicePixelRatioF(),
+                                 QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled)
+        p.drawPixmap(box, pix, QRectF(pix.rect()))
+        p.restore()
+        if self.isChecked() or self.hasFocus():
+            color = QColor(self.window().accent if self.isEnabled() else self.window().line)
+            p.setPen(QPen(color, 2, Qt.PenStyle.SolidLine if self.isChecked() else Qt.PenStyle.DotLine))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(box.adjusted(-2, -2, 2, 2), 8, 8)
+        palette = control_palette(self)
+        p.setPen(palette.text().color() if self.isEnabled() else palette.mid().color())
+        font = self.font()
+        font.setBold(self.isChecked())
+        p.setFont(font)
+        p.drawText(self.rect().adjusted(0, h + 8, 0, 0), Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, self.text())
+
+
+class GlassSample(QWidget):
+    """Show the editable blur on a toolbar over the edition's landscape."""
+    def __init__(self, host):
+        super().__init__(host)
+        self.setFixedSize(280, 154)
+        self.scene = picture("landscape.jpg", 280, 154, cover=True)
+        self.strength = 0
+        self.search = host.t("Search")
+
+    def bind_strength(self, editor, slider):
+        field = editor.module.findChild(QDoubleSpinBox, "kcfg_BlurStrength")
+        if field is None:
+            return
+        self.field, self.slider = field, slider
+        self.scale = 10 ** field.decimals()
+        slider.setRange(round(field.minimum()*self.scale), round(field.maximum()*self.scale))
+        slider.setSingleStep(round(field.singleStep()*self.scale))
+        slider.setToolTip(field.toolTip())
+        slider.setAccessibleName(editor.module.findChild(QLabel, "labelBlurStrength").text())
+        self.refresh_strength()
+        slider.valueChanged.connect(self.change_strength)
+        field.valueChanged.connect(self.refresh_strength)
+        editor.applied.connect(self.refresh_strength)
+        slider.setEnabled(field.isEnabled())
+
+    def refresh_strength(self):
+        self.strength = self.field.value()
+        with QSignalBlocker(self.slider):
+            self.slider.setValue(round(self.strength*self.scale))
+        self.update()
+
+    def change_strength(self, value):
+        self.field.setValue(value/self.scale)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        frame = QPainterPath()
+        frame.addRoundedRect(QRectF(self.rect()), 9, 9)
+        p.setClipPath(frame)
+        p.drawPixmap(0, 0, self.scene)
+        for x, w, text in ((9, 60, "‹   ›"), (76, 38, "···"), (121, 150, self.search)):
+            box = QRectF(x, 10, w, 27)
+            clip = QPainterPath()
+            clip.addRoundedRect(box, 13, 13)
+            p.save()
+            p.setClipPath(clip)
+            tile = self.scene.copy(x*2, 20, w*2, 54)
+            scale = 1 + self.strength
+            soft = tile.scaled(max(1, round(w*2/scale)), max(1, round(54/scale)),
+                               Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
+            p.drawPixmap(box, soft, QRectF(soft.rect()))
+            dark = control_palette(self).window().color().lightness() < 128
+            p.fillRect(box, QColor(25, 25, 25, 130) if dark else QColor(255, 255, 255, 156))
+            p.restore()
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QColor(255, 255, 255, 130))
+            p.drawPath(clip)
+            p.setPen(Qt.GlobalColor.white if dark else Qt.GlobalColor.black)
+            p.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+
+
 class ColorSwatch(AppliedChoice, QPushButton):
     """Native color choice with the separated selection ring used by Appearance."""
 
@@ -346,7 +466,8 @@ class ColorSwatch(AppliedChoice, QPushButton):
             return
         if not self.isEnabled():
             painter.setOpacity(.45)
-        circle = QRectF(5, 5.5, 16, 16)
+        size = min(self.width()-9, self.height()-11)
+        circle = QRectF((self.width()-size)/2, (self.height()-size)/2, size, size)
         painter.setPen(QPen(QColor(0, 0, 0, 25), .7))
         painter.setBrush(self.color if self.isEnabled() else self.palette().mid())
         painter.drawEllipse(circle)
@@ -2443,7 +2564,7 @@ class InstallerWindow(OpaqueSurface):
                 self.personalization_queue.pop(key, None)
             else:
                 self.personalization_queue[key] = value
-                self.personalization_timer.start(90)
+                self.personalization_timer.start(0)
             self.refresh_icon_controls()
             self.update_settings_review()
             return
@@ -2715,6 +2836,17 @@ class InstallerWindow(OpaqueSurface):
             QFrame#settingsOptionPanel {{
                 background: {panel_surface}; border: none; border-radius: 8px;
             }}
+            QSlider#materialBlurPreview {{ min-height: 20px; }}
+            QSlider#materialBlurPreview::groove:horizontal {{
+                height: 5px; border-radius: 2px; background: {separator};
+            }}
+            QSlider#materialBlurPreview::sub-page:horizontal {{
+                border-radius: 2px; background: palette(highlight);
+            }}
+            QSlider#materialBlurPreview::handle:horizontal {{
+                width: 18px; margin: -6px 0; border-radius: 8px; background: white;
+                border: 1px solid rgba(0,0,0,40);
+            }}
             QWidget#acrylicGlassEditor QComboBox, QWidget#acrylicGlassEditor QAbstractSpinBox,
             QWidget#acrylicGlassEditor QPlainTextEdit, QWidget#acrylicGlassEditor QPushButton {{
                 background: {field_surface}; color: {foreground};
@@ -2922,8 +3054,9 @@ class InstallerWindow(OpaqueSurface):
             layout = QVBoxLayout(section)
             layout.setContentsMargins(0, 0, 0, 4 if self.settings_mode else 0)
             layout.setSpacing(6)
-            if panel not in ("icons", "fonts") and (self.settings_mode or len(panels) > 1):
-                title = self.label("Screen Configuration" if self.settings_mode and panel == "oled" else PANEL_LABELS[panel])
+            untitled = ("appearance", "fonts") if self.settings_mode else ("icons", "fonts")
+            if panel not in untitled and (self.settings_mode or len(panels) > 1):
+                title = self.label("Screen Configuration" if self.settings_mode and panel == "oled" else "Theme" if panel == "icons" else PANEL_LABELS[panel])
                 desktop_title = not self.settings_mode and panel in ("wallpaper", "desktop_widgets")
                 title.setFont(relative_font(self, .72 if desktop_title else .88,
                                             QFont.Weight.Medium if desktop_title else QFont.Weight.DemiBold))
@@ -3102,6 +3235,7 @@ class InstallerWindow(OpaqueSurface):
             self.acrylic_glass_editor.setFont(relative_font(self, .76))
             layout.addWidget(self.acrylic_glass_editor)
             self.acrylic_glass_editor.show()
+            self.material_sample.bind_strength(self.acrylic_glass_editor, self.material_slider)
             self.sync_glass_preset()
 
     def sync_glass_preset(self):
@@ -3641,21 +3775,53 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode:
             layout = QHBoxLayout()
             layout.addWidget(self.label("Appearance"), 1, Qt.AlignmentFlag.AlignTop)
+            group = QButtonGroup(self.content)
+            self.groups.append(group)
+            for mode, caption in (("light", "Light"), ("dark", "Dark"), ("auto", "Auto")):
+                button = AppearanceSample()
+                button.setObjectName("choice-appearance-" + mode)
+                button.setText(self.t(caption))
+                button.setAccessibleName(button.text())
+                button.setFont(relative_font(self, .76))
+                button.setIcon(appearance_art(self.asset_edition, mode))
+                button.setIconSize(QSize(88, 54))
+                button.setFixedSize(98, 66 + button.fontMetrics().height())
+                button.setCheckable(True)
+                group.addButton(button)
+                self.bind_choice("appearance", mode, button)
+                button.setChecked(mode == (self.queued_appearance or self.pending_appearance or self.choices["appearance"]))
+                button.clicked.connect(lambda _, choice=mode: self.select("appearance", choice))
+                layout.addWidget(button)
             self.body.addLayout(layout)
+            divider = QFrame()
+            divider.setFrameShape(QFrame.Shape.HLine)
+            divider.setFixedHeight(1)
+            divider.setStyleSheet("background:rgba(128, 128, 128, 38)")
+            self.body.addWidget(divider)
+            row = QHBoxLayout()
+            row.addWidget(self.label("Liquid Glass"), 1, Qt.AlignmentFlag.AlignTop)
+            column = QVBoxLayout()
+            column.setSpacing(6)
+            self.material_sample = GlassSample(self)
+            column.addWidget(self.material_sample)
+            from acrylic_glass_editor import MaterialSlider
+            self.material_slider = MaterialSlider(Qt.Orientation.Horizontal)
+            self.material_slider.setObjectName("materialBlurPreview")
+            self.material_slider.setFixedHeight(22)
+            self.material_slider.setEnabled(False)
+            column.addWidget(self.material_slider)
+            row.addLayout(column)
+            self.body.addLayout(row)
+            if self.appearance_process:
+                self.body.addWidget(self.label("Applying appearance…"))
+            if self.appearance_error:
+                self.body.addWidget(self.label(self.appearance_error))
+            return
         self.cards("appearance", [
             ("auto", "Auto", "", picture(stem+"light.jpg", 232, 131, stem+"dark.jpg")),
             ("light", "Light", "", picture(stem+"light.jpg", 232, 131)),
             ("dark", "Dark", "", picture(stem+"dark.jpg", 232, 131)),
         ], columns=3, compact=True, default_first=False, layout=layout)
-        if self.settings_mode:
-            layout.setStretch(1, 1)
-            for value, button in self.choice_widgets["appearance"]:
-                button.setChecked(value == (self.queued_appearance or self.pending_appearance or self.choices["appearance"]))
-                button.setMaximumWidth(154)
-            if self.appearance_process:
-                self.body.addWidget(self.label("Applying appearance…"))
-            if self.appearance_error:
-                self.body.addWidget(self.label(self.appearance_error))
 
     def icon_sample(self, style):
         mode = "dark" if style == "dark" else self.mode
@@ -3676,14 +3842,15 @@ class InstallerWindow(OpaqueSurface):
             label.setFont(relative_font(self, .78, QFont.Weight.Medium))
         icons_alignment = Qt.AlignmentFlag.AlignTop if self.settings_mode else Qt.AlignmentFlag(0)
         rows.addWidget(icons_label, 0, 0, alignment=icons_alignment)
-        rows.addWidget(color_label, 3, 0)
+        if not self.settings_mode:
+            rows.addWidget(color_label, 3, 0)
 
         group = QButtonGroup(self.content)
         self.groups.append(group)
         styles = QHBoxLayout()
         styles.setSpacing(6)
         for value, label in (("regular", "Default"), ("dark", "Dark"), ("clear", "Clear"), ("glass", "Tinted")):
-            button = IconStyleButton()
+            button = AppearanceSample() if self.settings_mode else IconStyleButton()
             button.setObjectName("choice-icons-" + value)
             button.setProperty("iconStyleChoice", True)
             button.setFont(relative_font(self, .72, QFont.Weight.Medium))
@@ -3691,6 +3858,9 @@ class InstallerWindow(OpaqueSurface):
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
             button.setIcon(self.icon_sample(value))
             button.setIconSize(QSize(32, 32))
+            if self.settings_mode:
+                button.setFixedSize(max(74, button.fontMetrics().horizontalAdvance(button.text())+12),
+                                    44 + button.fontMetrics().height())
             button.setCheckable(True)
             group.addButton(button)
             button.setChecked(self.choices["icons"] == value)
@@ -3740,6 +3910,9 @@ class InstallerWindow(OpaqueSurface):
             if self.color_buttons and not self.settings_mode:
                 colors.addStretch()
             button = ColorSwatch(color)
+            if self.settings_mode:
+                button.setFixedSize(34, 35)
+                button.pending_spinner.move(7, 8)
             button.setObjectName("color-"+name)
             button.setAccessibleName(self.t(name.capitalize()))
             button.setToolTip(self.t(name.capitalize()))
@@ -3748,8 +3921,19 @@ class InstallerWindow(OpaqueSurface):
             self.color_buttons[name] = button
             button.clicked.connect(lambda _, value=name: self.select("color", value))
             colors.addWidget(button)
-        rows.addLayout(colors, 3, 1, 1, 2, right)
-        self.body.addLayout(rows)
+        if self.settings_mode:
+            color_row = QHBoxLayout()
+            color_row.addWidget(color_label, 1)
+            color_row.addLayout(colors)
+            self.body.addLayout(color_row)
+            style_frame = self.option_card()
+            self.panel_frames["icons"].layout().addWidget(style_frame)
+            style_box = QVBoxLayout(style_frame)
+            style_box.setContentsMargins(12, 10, 12, 10)
+            style_box.addLayout(rows)
+        else:
+            rows.addLayout(colors, 3, 1, 1, 2, right)
+            self.body.addLayout(rows)
         self.refresh_icon_controls()
 
     def refresh_icon_controls(self):
