@@ -2,21 +2,20 @@
 #ifndef LIQUIDGLASS_BLUR_GLSL
 #define LIQUIDGLASS_BLUR_GLSL
 
-// Dense 5x5 binomial Gaussian, reconstructed with nine bilinear samples.
-// Pair weights 4 + 1 at +/-1.2 texels; the centre has weight 6.
-// Increasing tap spacing creates displaced copies of edges, not a wider
-// Gaussian. The Kawase pyramid owns the radius; this pass only smooths it.
-vec3 lgGaussianBlur(sampler2D texUnit, vec2 texel, vec2 uvCenter)
+// A separable quadratic B-spline reconstructs the half-resolution pyramid.
+// On each axis the outer texels have weights (1-t)^2/2 and t^2/2.
+// Two linear samples split the centre weight between them, so the four
+// 2D samples have equal weights at every subpixel phase.
+vec3 lgReconstructBlur(sampler2D texUnit, vec2 texel, vec2 uv)
 {
-    vec3 total = vec3(0.0);
-    for (int y = -1; y <= 1; ++y) {
-        for (int x = -1; x <= 1; ++x) {
-            float weight = (x == 0 ? 6.0 : 5.0) * (y == 0 ? 6.0 : 5.0);
-            vec2 coord = uvCenter + vec2(float(x), float(y)) * texel * 1.2;
-            total += LG_SAMPLE(texUnit, clamp(coord, 0.0, 1.0)).rgb * weight;
-        }
-    }
-    return total / 256.0;
+    vec2 phase = fract(uv / texel);
+    vec2 delta = (0.5 - phase * (1.0 - phase)) * texel;
+    vec2 lo = uv - delta;
+    vec2 hi = uv + delta;
+
+    return 0.25 * (LG_SAMPLE(texUnit, lo).rgb + LG_SAMPLE(texUnit, hi).rgb
+                 + LG_SAMPLE(texUnit, vec2(lo.x, hi.y)).rgb
+                 + LG_SAMPLE(texUnit, vec2(hi.x, lo.y)).rgb);
 }
 
 // The window backlight never calls this function. Evaluate the blurred card

@@ -587,8 +587,8 @@ void BlurEffect::initBlurStrengthValues()
     int remainingSteps = numOfBlurSteps;
 
     // Per-level Kawase tuning — {minOffset, maxOffset, expandSize}.
-    // Tuned for the hexagonal disc kernel which covers more area per tap
-    // than axis-aligned Kawase — offsets kept low for precise, subtle blur.
+    // These offsets set the radius at each pyramid level. The reduction
+    // filter suppresses aliasing before the circular reconstruction pass.
     blurOffsets.append({0.5, 1.0, 10}); // Down sample size / 2
     blurOffsets.append({1.0, 1.5, 20}); // Down sample size / 4
     blurOffsets.append({1.0, 2.5, 50}); // Down sample size / 8
@@ -2152,7 +2152,18 @@ void BlurEffect::blur(
     //
     // The downstream pipeline (offscreen geometry, projection matrices,
     // blit destination) all switches to scaledBackgroundRect to match.
+    // Keep more samples at the coarsest level for narrow kernels. A small
+    // highlight otherwise collapses into one square texel before expansion.
+    QSize coarsestSize = scaledBackgroundRect.size();
+    if (iterationCount > 1) {
+        const qreal reduction = std::clamp(0.75 + 0.4 * blurOffset * viewport.scale(), 1.0, 2.0);
+        coarsestSize /= (1 << (iterationCount - 1)) * reduction;
+    } else if (iterationCount == 1) {
+        coarsestSize /= 2;
+    }
+    coarsestSize = coarsestSize.expandedTo(QSize(1, 1));
     if (renderInfo.framebuffers.size() != (iterationCount + 1) || renderInfo.textures[0]->size() != scaledBackgroundRect.size()
+        || renderInfo.textures.back()->size() != coarsestSize
         || renderInfo.textures[0]->internalFormat() != textureFormat) {
         renderInfo.framebuffers.clear();
         renderInfo.textures.clear();
@@ -2161,7 +2172,7 @@ void BlurEffect::blur(
         for (size_t i = 0; i <= iterationCount; ++i) {
             // Ensure the texture is at least 1×1 — at high iteration counts (level 5 = /32)
             // a small window could produce a zero-size texture and crash the driver.
-            QSize texSize = scaledBackgroundRect.size() / (1 << i);
+            QSize texSize = i == iterationCount ? coarsestSize : scaledBackgroundRect.size() / (1 << i);
             texSize.setWidth(qMax(texSize.width(), 1));
             texSize.setHeight(qMax(texSize.height(), 1));
             auto texture = GLTexture::allocate(textureFormat, texSize);
