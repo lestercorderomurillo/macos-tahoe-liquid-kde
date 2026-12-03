@@ -18,7 +18,7 @@ from release_screenshots import (ROOT, PROFILE, EDITIONS, MODES, INSTALLER_PAGES
 
 
 class Guest:
-    def __init__(self, root, profile, image, source, edition, *, resume=False):
+    def __init__(self, root, profile, image, source, edition, *, resume=False, vnc=False):
         self.root, self.profile, self.source, self.edition = root, profile, source, edition
         self.name = 'mttkde-capture-' + uuid.uuid4().hex[:12]
         self.stream = None
@@ -26,6 +26,7 @@ class Guest:
         self.log = None
         self.image = image
         self.resume = resume
+        self.vnc = vnc
         with socket.socket() as probe:
             probe.bind(('127.0.0.1', 0))
             self.port = probe.getsockname()[1]
@@ -51,6 +52,7 @@ class Guest:
                 '-smbios', 'type=1,product=MTTKDE release capture',
                 '-drive', f'file={disk},if=virtio,format=qcow2',
                 '-device', 'virtio-vga-gl,xres=3840,yres=2160', '-display', 'egl-headless',
+                *(['-vnc', f'unix:{self.root / "screen.vnc"}'] if self.vnc else []),
                 '-device', 'usb-ehci', '-device', 'usb-tablet',
                 '-netdev', f'user,id=net0,hostfwd=tcp:127.0.0.1:{self.port}-:22',
                 '-device', 'virtio-net-pci,netdev=net0', '-rtc', 'base=2026-01-01T10:00:00,clock=vm',

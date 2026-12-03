@@ -34,6 +34,22 @@ exists so the harness is the only process copying the installer. Shut down
 and run `./vm seal neon`. Release qualification uses the environments needed
 for the affected behavior.
 
+## Dock Settings visual baseline
+
+Run this from Tahoe on a committed candidate with the prepared KDE neon image. The capture installs the suite in a disposable overlay, opens the installed Settings launcher and clicks the controls on the guest display. It needs QEMU/KVM, SSH, sshpass, Pillow and FFmpeg. Give each run a new directory under the starting checkout’s ignored build directory.
+
+```sh
+edition=tahoe
+edition_repo=$PWD
+image=/path/to/prepared-neon.qcow2
+python3 -B tests/vm/dock_settings_capture.py --edition "$edition" --image "$image" \
+    --baseline "$edition_repo" --output "$edition_repo/build/dock-review"
+```
+
+For Golden Gate, set `edition=golden-gate` and `edition_repo` to its checkout. The fixed daytime guest clock makes Auto return to Light. The recording visits each color from blue through gray, then Default, Dark, Clear and Tinted icons, in both desktop appearances. It restores blue and Auto to close the loop. Each step waits for the saved choice and holds the settled display for at least 3.25 seconds.
+
+The output includes the GIF, the rendered Dock and accent samples in `baseline.png`, and the event timings in `capture.json`. Baseline rows follow the recorded sequence, starting with the opening Auto frame. The check reports the state and horizontal position of a changed icon. For an intentional visual update, capture into a fresh directory without `--baseline`, review the new recording alongside the previous baseline, and update the edition’s gallery assets and capture record after approval.
+
 ## Start a guest
 
 Install QEMU with KVM, `qemu-img`, `genisoimage`, `curl`, Python 3 and OVMF on

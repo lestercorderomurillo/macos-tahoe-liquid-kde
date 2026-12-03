@@ -4226,10 +4226,10 @@
     "source_commit": "df3fc87299e6c4913170db24fcb285a961c93ffe"
   },
   "dock_settings_animation": {
-    "path": "previews/tahoe-dock-settings-a96562a8e7cb.gif",
-    "sha256": "a96562a8e7cb07080279ad5317eaa2c0aede9815d4a2038f35aaa6ca11b3191c",
+    "path": "previews/tahoe-dock-settings-85d96e4564b6.gif",
+    "sha256": "85d96e4564b65b0178eeac835121cc3ab8401191d266228b9b3f9863a560b890",
     "edition": "tahoe",
-    "source_commit": "aea57ce6f4f04d6d253ebb2f5b0fe38bdddcdcd5",
+    "source_commit": "36c8d363382a55a8e55f4ba5dee970129c93b509",
     "capture_environment": "Full suite installed in KDE neon 24.04, Plasma 6.8.1 / Qt 6.11.1 Wayland, virtio-gpu GL, 3840x2160 at 2x; lossless RGB scanout",
     "wallpaper": [
       {
@@ -4247,37 +4247,175 @@
       1660,
       1412
     ],
-    "source_frames": 170,
+    "source_frames": 650,
     "settings_events": [
       [
-        "color",
-        "red",
-        1.53905522399873,
-        5.875735134999559
-      ],
-      [
-        "icons",
-        "clear",
-        9.240754629994626,
-        11.082949880001252
-      ],
-      [
-        "icons",
-        "glass",
-        14.6394136089948,
-        16.52835589100141
-      ],
-      [
-        "color",
-        "green",
-        20.16174232999765,
-        24.49201677599922
+        "appearance",
+        "light",
+        1.351068342999497,
+        6.339288146002218
       ],
       [
         "color",
         "blue",
-        28.125893687996722,
-        32.46635142699961
+        10.31269283599977,
+        11.152927160997933
+      ],
+      [
+        "color",
+        "purple",
+        14.504138687996601,
+        17.913194888998987
+      ],
+      [
+        "color",
+        "pink",
+        21.828777351998724,
+        25.19958003299689
+      ],
+      [
+        "color",
+        "red",
+        29.114797114001703,
+        32.46561013899918
+      ],
+      [
+        "color",
+        "orange",
+        36.30823505399894,
+        39.65689261700027
+      ],
+      [
+        "color",
+        "yellow",
+        43.55200314400281,
+        46.9584959720014
+      ],
+      [
+        "color",
+        "green",
+        50.693574609998905,
+        54.03171164399828
+      ],
+      [
+        "color",
+        "gray",
+        57.72590624399891,
+        61.05204598199634
+      ],
+      [
+        "icons",
+        "regular",
+        65.10214548999647,
+        66.80586110799777
+      ],
+      [
+        "icons",
+        "dark",
+        70.39540464700258,
+        72.07069206499727
+      ],
+      [
+        "icons",
+        "clear",
+        75.66156386699731,
+        77.32147021900164
+      ],
+      [
+        "icons",
+        "glass",
+        80.97689749299752,
+        82.64141022800322
+      ],
+      [
+        "appearance",
+        "dark",
+        86.35461445299734,
+        91.3838474649965
+      ],
+      [
+        "color",
+        "blue",
+        95.69211359300243,
+        99.07440663099987
+      ],
+      [
+        "color",
+        "purple",
+        103.15575091900246,
+        106.55162366500008
+      ],
+      [
+        "color",
+        "pink",
+        110.35102017500321,
+        115.4083603370018
+      ],
+      [
+        "color",
+        "red",
+        119.02383183700294,
+        123.3119189709978
+      ],
+      [
+        "color",
+        "orange",
+        126.97844509199786,
+        130.4213397400017
+      ],
+      [
+        "color",
+        "yellow",
+        134.51146343800065,
+        137.92460982000193
+      ],
+      [
+        "color",
+        "green",
+        141.95114171099704,
+        145.2447616720019
+      ],
+      [
+        "color",
+        "gray",
+        149.16466175499954,
+        152.549622945
+      ],
+      [
+        "icons",
+        "regular",
+        156.6030920560006,
+        158.30511525600014
+      ],
+      [
+        "icons",
+        "dark",
+        161.90009070900123,
+        163.532428601
+      ],
+      [
+        "icons",
+        "clear",
+        167.22024429099838,
+        168.92014325100172
+      ],
+      [
+        "icons",
+        "glass",
+        172.5627088359979,
+        174.240038128999
+      ],
+      [
+        "color",
+        "blue",
+        177.92889647300035,
+        181.356882676002
+      ],
+      [
+        "appearance",
+        "auto",
+        185.2696185320019,
+        190.2330684059998
       ]
     ],
     "animation_duration_factor": 1,
@@ -4355,57 +4493,182 @@
     },
     "settled_states": [
       {
-        "choice": "red",
-        "last_change": 5.875735134999559,
-        "hold": 3.2953769989981083
+        "mode": "light",
+        "choice": "light",
+        "last_change": 6.942519871001423,
+        "hold": 3.2696691879973514
       },
       {
-        "choice": "clear",
-        "last_change": 11.339473278996593,
-        "hold": 3.2552573310022126
-      },
-      {
-        "choice": "glass",
-        "last_change": 16.799435733999417,
-        "hold": 3.28145031099848
-      },
-      {
-        "choice": "green",
-        "last_change": 24.753516855998896,
-        "hold": 3.305540009998367
-      },
-      {
+        "mode": "light",
         "choice": "blue",
-        "last_change": 32.708921207995445,
-        "hold": 3.287345896998886
+        "last_change": 10.31269283599977,
+        "hold": 4.1366689299975405
+      },
+      {
+        "mode": "light",
+        "choice": "purple",
+        "last_change": 18.509959026996512,
+        "hold": 3.27645817600569
+      },
+      {
+        "mode": "light",
+        "choice": "pink",
+        "last_change": 25.701849760996993,
+        "hold": 3.3122023190007894
+      },
+      {
+        "mode": "light",
+        "choice": "red",
+        "last_change": 32.937268854999274,
+        "hold": 3.3243322540001827
+      },
+      {
+        "mode": "light",
+        "choice": "orange",
+        "last_change": 40.176290114999574,
+        "hold": 3.3150900109976646
+      },
+      {
+        "mode": "light",
+        "choice": "yellow",
+        "last_change": 47.32124423800269,
+        "hold": 3.3037705959941377
+      },
+      {
+        "mode": "light",
+        "choice": "green",
+        "last_change": 54.3664646899997,
+        "hold": 3.302904835996742
+      },
+      {
+        "mode": "light",
+        "choice": "gray",
+        "last_change": 61.728520288001164,
+        "hold": 3.3125201689981623
+      },
+      {
+        "mode": "light",
+        "choice": "regular",
+        "last_change": 67.08546434000164,
+        "hold": 3.2523889520016382
+      },
+      {
+        "mode": "light",
+        "choice": "dark",
+        "last_change": 72.33488103499985,
+        "hold": 3.2701718890020857
+      },
+      {
+        "mode": "light",
+        "choice": "clear",
+        "last_change": 77.63739191999775,
+        "hold": 3.280210037002689
+      },
+      {
+        "mode": "light",
+        "choice": "glass",
+        "last_change": 82.96527331000107,
+        "hold": 3.3215547739964677
+      },
+      {
+        "mode": "dark",
+        "choice": "dark",
+        "last_change": 92.36770499999693,
+        "hold": 3.2778465830051573
+      },
+      {
+        "mode": "dark",
+        "choice": "blue",
+        "last_change": 99.78900025499752,
+        "hold": 3.311999925004784
+      },
+      {
+        "mode": "dark",
+        "choice": "purple",
+        "last_change": 107.05000744500285,
+        "hold": 3.2525223560005543
+      },
+      {
+        "mode": "dark",
+        "choice": "pink",
+        "last_change": 115.71871533500234,
+        "hold": 3.250585149995459
+      },
+      {
+        "mode": "dark",
+        "choice": "red",
+        "last_change": 123.64009025300038,
+        "hold": 3.2675220590026584
+      },
+      {
+        "mode": "dark",
+        "choice": "orange",
+        "last_change": 131.19844971199927,
+        "hold": 3.2593242049988476
+      },
+      {
+        "mode": "dark",
+        "choice": "yellow",
+        "last_change": 138.61911029399926,
+        "hold": 3.259828303998802
+      },
+      {
+        "mode": "dark",
+        "choice": "green",
+        "last_change": 145.7692019410024,
+        "hold": 3.314345188999141
+      },
+      {
+        "mode": "dark",
+        "choice": "gray",
+        "last_change": 153.2161208969992,
+        "hold": 3.3246046819986077
+      },
+      {
+        "mode": "dark",
+        "choice": "regular",
+        "last_change": 158.60207698700106,
+        "hold": 3.2621769229954225
+      },
+      {
+        "mode": "dark",
+        "choice": "dark",
+        "last_change": 163.85385272200074,
+        "hold": 3.2858514440013096
+      },
+      {
+        "mode": "dark",
+        "choice": "clear",
+        "last_change": 169.20312100199953,
+        "hold": 3.2967128949967446
+      },
+      {
+        "mode": "dark",
+        "choice": "glass",
+        "last_change": 174.5459379840031,
+        "hold": 3.318121151998639
+      },
+      {
+        "mode": "dark",
+        "choice": "blue",
+        "last_change": 181.97858223399817,
+        "hold": 3.250629027003015
+      },
+      {
+        "mode": "light",
+        "choice": "auto",
+        "last_change": 191.59851371699915,
+        "hold": 3.2634157400025288
       }
     ],
-    "pending_selection_timing": {
-      "red": {
-        "first_visible_dock_change": 4.57,
-        "selected_frame": 5.812,
-        "dock_fraction_at_selection": 1.0
-      },
-      "clear": {
-        "first_visible_dock_change": 10.473,
-        "selected_frame": 11.339,
-        "dock_fraction_at_selection": 1.0
-      },
-      "glass": {
-        "first_visible_dock_change": 15.541,
-        "selected_frame": 16.799,
-        "dock_fraction_at_selection": 1.0
-      },
-      "green": {
-        "first_visible_dock_change": 23.316,
-        "selected_frame": 24.754,
-        "dock_fraction_at_selection": 1.0
-      },
-      "blue": {
-        "first_visible_dock_change": 31.245,
-        "selected_frame": 32.709,
-        "dock_fraction_at_selection": 1.0
-      }
-    }
+    "baseline": {
+      "path": "previews/tahoe-dock-baseline-f7405302035a.png",
+      "sha256": "f7405302035a59550515ff3c2e8e1005a9d3268519b4564c779bfa2c04c15313",
+      "size": [
+        448,
+        1218
+      ]
+    },
+    "duration_seconds": 194.93280738299654
   }
 }
