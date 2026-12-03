@@ -1307,6 +1307,8 @@ def gtk4_legacy_adaptive_css(source: str, mode: str = "light") -> str:
     # This sheet starts from the light chrome. Retain its chosen shadow
     # depth, but use the bundled dark hairline at the window perimeter.
     if mode == "dark":
+        source = source.replace("@define-color finder_window_outline transparent;",
+                                "@define-color finder_window_outline rgba(255, 255, 255, 0.9);")
         source = re.sub(r"(?m)^window\.csd(?::backdrop)?\s*\{[^}]*\}",
                         lambda rule: rule[0].replace("0 0 0 0.5px rgba(0, 0, 0, 0.22)",
                                                      "0 0 0 0.5px rgba(224, 224, 224, 0.42)"),

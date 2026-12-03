@@ -8606,9 +8606,16 @@ toolbarview.undershoot-bottom scrolledwindow > undershoot.bottom {
   border: none;
 }
 
+@define-color finder_window_outline rgba(255, 255, 255, 0.9);
+
+window.nautilus-window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-left):not(.tiled-right):not(.tiled-top):not(.tiled-bottom) {
+  outline: 1px solid @finder_window_outline;
+  outline-offset: -1px;
+}
+
 .nautilus-window .sidebar-pane:not(.end) {
-  outline: 1px solid rgba(0, 0, 0, 0.24);
-  outline-offset: -2px;
+  outline: 0.5px solid rgba(0, 0, 0, 0.24);
+  outline-offset: -1.5px;
 }
 
 .sidebar-pane .sidebar-pane {
