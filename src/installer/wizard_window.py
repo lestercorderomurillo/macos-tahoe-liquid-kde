@@ -853,24 +853,29 @@ class WindowLight(QPushButton):
                  "-backdrop-hover" if hover else "-backdrop")
         mode = "Dark" if dark else "Light"
         action = "restore" if self.action == "maximize" and self.window().isMaximized() else self.action
-        if self.window().choices["window_controls"] == "glassy":
-            svg_state = ("deactivated" if not self.isEnabled() else
-                         {"": "active", "-active": "pressed", "-hover": "hover",
-                          "-backdrop-hover": "hover-inactive", "-backdrop": "inactive"}[state])
-            key = ("glassy", mode, action, svg_state)
-            if key not in self._pixmaps:
-                pixmap = QPixmap()
-                pixmap.loadFromData(button_svg(action, mode, svg_state).encode(), "SVG")
-                self._pixmaps[key] = pixmap
-            painter.drawPixmap(self.rect(), self._pixmaps[key])
-            return
-        filename = f"titlebutton-{action}{state}{'-dark' if dark else ''}@2.png"
-        key = (mode, filename)
+        glassy = self.window().choices["window_controls"] == "glassy"
+        style = "glassy" if glassy else "flat"
+        dpr = self.devicePixelRatioF()
+        key = (style, mode, action, state, self.isEnabled(), dpr)
         if key not in self._pixmaps:
-            asset = (Path(__file__).resolve().parents[1] / "offline/gtk" /
-                     f"MacTahoeLiquidKde-{mode}" / "gtk-4.0/windows-assets" / filename)
-            self._pixmaps[key] = QPixmap(str(asset))
-        painter.drawPixmap(self.rect(), self._pixmaps[key])
+            if glassy:
+                svg_state = ("deactivated" if not self.isEnabled() else
+                             {"": "active", "-active": "pressed", "-hover": "hover",
+                              "-backdrop-hover": "hover-inactive", "-backdrop": "inactive"}[state])
+                source = QPixmap()
+                source.loadFromData(button_svg(action, mode, svg_state).encode(), "SVG")
+            else:
+                filename = f"titlebutton-{action}{state}{'-dark' if dark else ''}@2.png"
+                asset = (Path(__file__).resolve().parents[1] / "offline/gtk" /
+                         f"MacTahoeLiquidKde-{mode}" / "gtk-4.0/windows-assets" / filename)
+                source = QPixmap(str(asset))
+            # Filter the whole source footprint before painting at native pixel size.
+            image = source.toImage().scaled(self.size() * dpr, Qt.AspectRatioMode.IgnoreAspectRatio,
+                                            Qt.TransformationMode.SmoothTransformation)
+            tile = QPixmap.fromImage(image)
+            tile.setDevicePixelRatio(dpr)
+            self._pixmaps[key] = tile
+        painter.drawPixmap(0, 0, self._pixmaps[key])
 
     def enterEvent(self, event):
         super().enterEvent(event)
