@@ -5,7 +5,7 @@ import math
 
 from PyQt6.QtCore import QTimer, Qt, QUrl, QUrlQuery
 from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
-from PyQt6.QtWidgets import QComboBox, QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout, QWidget
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 
@@ -43,7 +43,8 @@ class WeatherForm(QWidget):
         self.status.hide()
         layout.addWidget(self.status)
         unit_label = QLabel(translate("Temperature unit"))
-        self.unit = QComboBox()
+        from wizard_window import GlassComboBox
+        self.unit = GlassComboBox()
         self.unit.setAccessibleName(unit_label.text())
         self.unit.addItem(translate("Celsius (°C)"), 0)
         self.unit.addItem(translate("Fahrenheit (°F)"), 1)

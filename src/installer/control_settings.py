@@ -257,6 +257,22 @@ def configure_view(window, page, panel, view, root):
         settings.setEnabled(shutil.which("systemsettings") is not None)
         settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [module]))
         column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignRight)
+    if page == "battery":
+        from wizard_window import SettingsChoiceMenu
+        root.setProperty("settingsPage", True)
+
+        def profile_menu(anchor, choices, current):
+            menu = SettingsChoiceMenu(view)
+            menu.aboutToHide.connect(menu.deleteLater)
+            for profile in choices.toVariant() if hasattr(choices, "toVariant") else choices:
+                action = menu.addAction(root.profileLabel(profile))
+                action.setCheckable(True)
+                action.setChecked(profile == current)
+                action.setData(profile)
+            menu.triggered.connect(lambda action: root.chooseProfile(action.data()))
+            menu.popup(anchor.toPoint())
+
+        root.profileMenuRequested.connect(profile_menu)
     if page in ("volume", "microphone"):
         from wizard_window import SettingsSwitch
         root.setProperty("microphone", page == "microphone")

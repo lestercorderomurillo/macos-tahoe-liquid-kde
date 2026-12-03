@@ -14,10 +14,10 @@ import sys
 import time
 
 from PyQt6 import sip
-from PyQt6.QtCore import QSignalBlocker, QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
+from PyQt6.QtCore import QObject, QPersistentModelIndex, QSignalBlocker, QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
 from PyQt6.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
+    QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
     QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
     QMessageBox, QAbstractButton, QDoubleSpinBox, QListWidget, QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QStyle, QStyleOptionSpinBox, QToolButton,
     QVBoxLayout, QWidget,
@@ -583,7 +583,135 @@ class ProgressSpinner(QWidget):
         painter.drawArc(ring, (90 - self.frame) * 16, -260 * 16)
 
 
+class SettingsMenus(QObject):
+    """Give popup windows their menu style while the surrounding form uses Fusion."""
+
+    def __init__(self, host):
+        super().__init__(host)
+        self.host = host
+        self.native = None
+        QApplication.instance().installEventFilter(self)
+
+    def belongs(self, widget):
+        while widget and widget is not self.host:
+            widget = widget.parentWidget()
+        return widget is self.host and self.host.settings_mode
+
+    def prepare(self, popup):
+        if isinstance(popup, QMenu):
+            config = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.ConfigLocation)
+            theme = QSettings(config + "/Kvantum/kvantum.kvconfig", QSettings.Format.IniFormat).value("theme", "")
+            if theme.startswith("mac-tahoe-liquid-kde") and self.native is None:
+                self.native = QStyleFactory.create("MacTahoe")
+                if self.native:
+                    self.native.setParent(self)
+            if theme.startswith("mac-tahoe-liquid-kde") and self.native:
+                popup.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+                popup.setStyle(self.native)
+                return
+        # Settings can also run before the theme's Qt plugin is installed.
+        # Match the native menu's outer contour, content inset and row radius.
+        dark = self.host.palette().window().color().lightnessF() <= .5
+        surface = "#353535" if dark else "#f7f7f7"
+        border = "#666666" if dark else "#b9b9b9"
+        surface_rule = f"background: {surface}; border: 1px solid {border}; border-radius: 16px; padding: 5px;"
+        rows = "QMenu" if isinstance(popup, QMenu) else "QAbstractItemView"
+        popup.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        popup.setStyleSheet(f"""
+            {rows} {{ {surface_rule} color: palette(text); outline: 0; }}
+            {rows}::item {{ min-height: 24px; padding: 2px 12px; border-radius: 8px; }}
+            {rows}::item:selected {{ background: palette(highlight); color: palette(highlighted-text); }}
+            {rows}::item:disabled {{ color: palette(disabled, text); }}
+            QMenu {{ menu-scrollable: 1; }}
+            QMenu::separator {{ height: 1px; margin: 4px 8px; background: {border}; }}
+        """)
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.Polish and isinstance(watched, QMenu) and self.belongs(watched):
+            self.prepare(watched)
+        elif event.type() == QEvent.Type.Show and isinstance(watched, QAbstractItemView) and watched.isWindow():
+            # QCompleter owns a separate, parentless popup for editable fields.
+            focus = QApplication.focusWidget()
+            if focus and self.belongs(focus):
+                self.prepare(watched)
+        return False
+
+
+class SettingsChoiceMenu(QMenu):
+    """Keep native menu rows and use the macOS checkmark in the leading gutter."""
+
+    def initStyleOption(self, option, action):
+        super().initStyleOption(option, action)
+        option.checkType = QStyleOptionMenuItem.CheckType.NotCheckable
+        option.menuHasCheckableItems = True
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        painter = QPainter(self)
+        for action in self.actions():
+            if not action.isChecked():
+                continue
+            row = self.actionGeometry(action)
+            if not event.rect().intersects(row):
+                continue
+            gutter = QRectF(row.left() + 6, row.top(), 16, row.height())
+            if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+                gutter.moveRight(row.right() - 6)
+            palette = self.palette()
+            painter.setPen(palette.highlightedText().color() if self.activeAction() == action else palette.text().color())
+            painter.drawText(gutter, Qt.AlignmentFlag.AlignCenter, "✓")
+
+
 class GlassComboBox(QComboBox):
+    def showPopup(self):
+        host = self.window()
+        while host and not isinstance(host, InstallerWindow):
+            host = host.parentWidget()
+        if not host or not host.settings_mode:
+            super().showPopup()
+            return
+        if getattr(self, "_settings_menu", None):
+            return
+        menu = self._settings_menu = SettingsChoiceMenu(self)
+        def dismissed():
+            self._settings_menu = None
+            super(GlassComboBox, self).hidePopup()
+            menu.deleteLater()
+        menu.aboutToHide.connect(dismissed)
+        menu.setMinimumWidth(self.width())
+        for index in range(self.count()):
+            action = menu.addAction(self.itemIcon(index), self.itemText(index).replace("&", "&&"))
+            action.setFont(self.item_font(index))
+            model_index = self.model().index(index, self.modelColumn(), self.rootModelIndex())
+            flags = model_index.flags()
+            action.setEnabled(bool(flags & Qt.ItemFlag.ItemIsEnabled and flags & Qt.ItemFlag.ItemIsSelectable))
+            action.setCheckable(True)
+            action.setChecked(index == self.currentIndex())
+            action.setData(QPersistentModelIndex(model_index))
+        def select(action):
+            item = action.data()
+            if not item.isValid() or item.model() != self.model():
+                return
+            index = item.row()
+            text = self.itemText(index)
+            self.setCurrentIndex(index)
+            if not sip.isdeleted(self):
+                self.activated.emit(index)
+            if not sip.isdeleted(self):
+                self.textActivated.emit(text)
+        menu.triggered.connect(select)
+        menu.ensurePolished()
+        menu.popup(self.mapToGlobal(QPoint(0, self.height())))
+        if self.currentIndex() >= 0:
+            menu.setActiveAction(menu.actions()[self.currentIndex()])
+
+    def hidePopup(self):
+        menu = getattr(self, "_settings_menu", None)
+        if menu:
+            menu.hide()
+        else:
+            super().hidePopup()
+
     def focusInEvent(self, event):
         self.keyboard_focus = event.reason() in (
             Qt.FocusReason.TabFocusReason, Qt.FocusReason.BacktabFocusReason,
@@ -1639,6 +1767,7 @@ class InstallerWindow(OpaqueSurface):
         self.edition = "Golden Gate" if bridge.editionName == "MacGoldenGate" else "Tahoe"
         self.asset_edition = "golden-gate" if self.edition == "Golden Gate" else "tahoe"
         self.settings_mode = mode == "settings"
+        self.settings_menus = SettingsMenus(self)
         self.requested_widget = widget
         self.requested_weather_panel = self.settings_mode and section == "weather_panel"
         self.requested_desktop_widget = self.settings_mode and section == "desktop_widget"
@@ -2607,9 +2736,10 @@ class InstallerWindow(OpaqueSurface):
             self.choices["wallpaper_explicit"] = True
         if key == "window_controls":
             self.refresh_window_controls()
-            for position, card in self.choice_widgets.get("button_position", ()):
-                card.photo.pixmap = self.button_position_sample(position)
-                card.photo.update()
+            if not self.settings_mode:
+                for position, card in self.choice_widgets.get("button_position", ()):
+                    card.photo.pixmap = self.button_position_sample(position)
+                    card.photo.update()
         controls = self.choice_widgets.get(key, [])
         self.check_choice(key, value)
         if key == "icons" and controls:
@@ -2656,12 +2786,17 @@ class InstallerWindow(OpaqueSurface):
             if default_first:
                 items = sorted(items, key=lambda item: item[0] != self.defaults[key])
         compact_settings = self.settings_mode and layout is None and key != "appearance"
+        window_samples = compact_settings and key in ("window_controls", "button_position", "shadows")
         if compact_settings:
             layout = QHBoxLayout()
             titles = {"glass_style": "Preset", "window_controls": "Style", "button_position": "Layout",
                       "shadows": "Style", "launcher": "Launcher layout",
                       "": "Layout"}
-            layout.addWidget(self.label(titles[key]), 1)
+            if window_samples:
+                layout.addWidget(self.label(titles[key]), 1, Qt.AlignmentFlag.AlignTop)
+                grid.setHorizontalSpacing(8)
+            else:
+                layout.addWidget(self.label(titles[key]), 1)
             self.body.addLayout(layout)
         row_cards = []
         for i, (value, title, detail, pixmap) in enumerate(items):
@@ -2669,7 +2804,7 @@ class InstallerWindow(OpaqueSurface):
             checked = self.choices[choice_key] if independent else self.choices[key] == value
             card = ChoiceCard(self.t(title), self.t(detail), pixmap, checked, self.content,
                               independent=independent, compact=compact or compact_settings,
-                              image_only=key == "wallpaper", preview_height_limit=preview_height_limit)
+                              image_only=key == "wallpaper" or window_samples, preview_height_limit=preview_height_limit)
             if key == "wallpaper" and card.photo is not None:
                 card.photo.cover = True
                 card.photo.dim_when_disabled = True
@@ -2684,12 +2819,14 @@ class InstallerWindow(OpaqueSurface):
                 row_cards = []
             row_cards.append(card)
             card.row_cards = row_cards
-            if compact_settings:
+            if window_samples:
+                card.setFixedWidth(104)
+            elif compact_settings:
                 card.setMaximumWidth(154)
             if fixed_width is not None:
                 card.setFixedWidth(fixed_width)
         (self.body if layout is None else layout).addLayout(grid)
-        if compact_settings:
+        if compact_settings and not window_samples:
             layout.setStretch(1, columns * 2)
         return group
 
@@ -4337,6 +4474,12 @@ class InstallerWindow(OpaqueSurface):
         toggle.clicked.connect(choose)
 
     def page_window_controls(self):
+        if self.settings_mode:
+            self.cards("window_controls", [
+                (style, label, "", self.button_position_sample("left", style=style))
+                for style, label in (("flat", "Flat"), ("glassy", "Glassy"))
+            ])
+            return
         height = 94
         crop = (0, 17, 760, 197)
         self.cards("window_controls", [
@@ -4346,13 +4489,14 @@ class InstallerWindow(OpaqueSurface):
              picture(f"window-controls-glassy-{self.mode}.png", 362, height, crop=crop)),
         ], compact=True, preview_height_limit=92)
 
-    def button_position_sample(self, position):
-        dark = self.mode == "dark"
+    def button_position_sample(self, position, *, style=None):
+        dark = self.surface_color.lightnessF() <= .5 if self.settings_mode else self.mode == "dark"
         mode = "Dark" if dark else "Light"
-        style = self.choices["window_controls"]
+        style_preview = style is not None
+        style = style or self.choices["window_controls"]
         compact = not self.settings_mode
         width = 232
-        height, size = (37, 11) if compact else (96, 14)
+        height, size = (37, 11) if compact else (128, 14)
         top, bottom = (4, 4) if compact else (18, 12)
         button_y = top + (8 if compact else 12)
         canvas = QPixmap(width*2, height*2)
@@ -4371,8 +4515,9 @@ class InstallerWindow(OpaqueSurface):
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(255, 255, 255, 18) if dark else QColor(0, 0, 0, 22))
         title_height = 3 if compact else 6
-        painter.drawRoundedRect(QRectF(width/2-18, button_y-title_height/2, 36, title_height),
-                                title_height/2, title_height/2)
+        if not style_preview:
+            painter.drawRoundedRect(QRectF(width/2-18, button_y-title_height/2, 36, title_height),
+                                    title_height/2, title_height/2)
         line_height = 3 if compact else 5
         radius = line_height / 2
         line_offsets = (10, 15) if compact else (20, 31, 42)
@@ -4388,15 +4533,23 @@ class InstallerWindow(OpaqueSurface):
                 for x in (left, right):
                     painter.drawEllipse(QRectF(x, button_y - size/2, size, size).adjusted(1, 1, -1, -1))
                 continue
+            if self.settings_mode and not style_preview:
+                painter.setBrush(QColor("#acacac" if dark else "#707070"))
+                painter.drawEllipse(target.adjusted(1, 1, -1, -1))
+                continue
             pixmap = QPixmap()
             if style == "glassy":
-                pixmap.loadFromData(button_svg(action, mode, "active").encode(), "SVG")
+                state = "inactive" if style_preview else "active"
+                pixmap.loadFromData(button_svg(action, mode, state).encode(), "SVG")
             else:
+                variant = "-backdrop" if style_preview else ""
                 asset = (Path(__file__).resolve().parents[1] / "offline/gtk" / f"MacTahoeLiquidKde-{mode}" /
-                         "gtk-4.0/windows-assets" / f"titlebutton-{action}{'-dark' if dark else ''}@2.png")
+                         "gtk-4.0/windows-assets" / f"titlebutton-{action}{variant}{'-dark' if dark else ''}@2.png")
                 pixmap.load(str(asset))
             painter.drawPixmap(target, pixmap, QRectF(pixmap.rect()))
         painter.end()
+        if style_preview:
+            canvas = canvas.copy(20, 18, 196, 108)
         canvas.setDevicePixelRatio(2)
         return canvas
 
@@ -4405,7 +4558,7 @@ class InstallerWindow(OpaqueSurface):
             ("left", "Left", "Close, minimize, maximize.", self.button_position_sample("left")),
             ("right", "Right", "Minimize, maximize, close.", self.button_position_sample("right")),
             ("keep", "Keep my layout", "", self.button_position_sample("keep")),
-        ], columns=3, compact=True, preview_height_limit=48 if self.settings_mode else 37)
+        ], columns=3, compact=True, preview_height_limit=None if self.settings_mode else 37)
 
     def page_glass_style(self):
         mode = self.mode
@@ -4425,11 +4578,16 @@ class InstallerWindow(OpaqueSurface):
         compact = self.settings_mode or self.page == "window_details"
         height = 92 if compact else 116
         crop = (0, 0, 1140, 290) if compact else None
+        mode = self.mode
+        if self.settings_mode:
+            mode = "dark" if self.surface_color.lightnessF() <= .5 else "light"
+            height = 200
+            crop = (600, 0, 540, 298)
         self.cards("shadows", [
-            (level, label, "", picture(f"window-shadows-{level}-{self.mode}.png", 362, height, crop=crop))
+            (level, label, "", picture(f"window-shadows-{level}-{mode}.png", 362, height, crop=crop))
             for level, label in (("none", "None"), ("soft", "Soft"),
                                  ("medium", "Medium"), ("hard", "Hard"))
-        ], columns=4 if self.settings_mode or compact else 2, compact=True, preview_height_limit=46 if compact else None)
+        ], columns=4 if self.settings_mode or compact else 2, compact=True, preview_height_limit=46 if compact and not self.settings_mode else None)
 
     def page_fonts(self):
         row = QHBoxLayout()

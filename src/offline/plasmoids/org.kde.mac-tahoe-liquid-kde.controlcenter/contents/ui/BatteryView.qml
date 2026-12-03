@@ -14,6 +14,9 @@ Page {
     Layout.preferredWidth: 280
     readonly property bool adaptiveInk: !!view.Window.window?.fixedForeground?.a || !!view.Window.window?.adaptiveForeground
     property var battery: nativeBattery
+    property bool settingsPage: false
+    signal profileMenuRequested(point anchor, var choices, string current)
+    function chooseProfile(value) { profiles.setProfile(value) }
     property var profiles: nativeProfiles
     readonly property bool hasProfiles: profiles.isPowerProfileDaemonInstalled && profiles.profiles.length > 0
     Power.BatteryControlModel { id: nativeBattery }
@@ -54,6 +57,19 @@ Page {
         Layout.fillWidth: true
         implicitHeight: 36
         visible: view.hasProfiles
+        focusPolicy: view.settingsPage ? Qt.NoFocus : Qt.StrongFocus
+        Accessible.ignored: view.settingsPage
+        QQC.Button {
+            anchors.fill: parent
+            visible: view.settingsPage
+            Accessible.name: i18n("Energy mode") + ": " + profile.displayText
+            Accessible.role: Accessible.ComboBox
+            contentItem: Item {}
+            background: Item {}
+            onClicked: view.profileMenuRequested(mapToGlobal(0, height), view.profiles.profiles, view.profiles.activeProfile)
+            Keys.onDownPressed: clicked()
+            Keys.onReturnPressed: clicked()
+        }
         model: view.profiles.profiles
         currentIndex: view.profiles.profiles.indexOf(view.profiles.activeProfile)
         displayText: currentIndex >= 0 ? view.profileLabel(currentText) : i18n("Energy mode")
