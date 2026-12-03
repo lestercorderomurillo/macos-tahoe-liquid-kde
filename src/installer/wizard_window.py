@@ -307,12 +307,15 @@ def add_surface_shadow(widget, *, radius, offset, opacity):
     widget.setGraphicsEffect(shadow)
 
 
-def section_heading(parent, text):
+SETTINGS_ROW_INSET = 12
+
+
+def section_heading(parent, text, *, inset=0, top=8):
     label = QLabel(text, parent)
     label.setWordWrap(True)
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setFont(relative_font(parent, .88, QFont.Weight.DemiBold))
-    label.setContentsMargins(4, 8, 0, 0)
+    label.setContentsMargins(inset, top, 0, 0)
     return label
 
 
@@ -325,8 +328,7 @@ def titled_settings_card(host, text, card):
     column = QVBoxLayout(group)
     column.setContentsMargins(0, 0, 0, 0)
     column.setSpacing(9)
-    title = section_heading(host, text)
-    title.setContentsMargins(12, 0, 0, 0)
+    title = section_heading(host, text, inset=SETTINGS_ROW_INSET, top=0)
     column.addWidget(title)
     column.addWidget(card)
     return group
@@ -2344,9 +2346,8 @@ class InstallerWindow(OpaqueSurface):
             layout.addWidget(picker, alignment=Qt.AlignmentFlag.AlignRight)
         else:
             header = QHBoxLayout()
-            header.setContentsMargins(12, 0, 0, 0)
-            heading = section_heading(self, self.t(title))
-            heading.setContentsMargins(0, 0, 0, 0)
+            header.setContentsMargins(0, 0, 0, 0)
+            heading = section_heading(self, self.t(title), inset=SETTINGS_ROW_INSET, top=0)
             header.addWidget(heading, 1)
             header.addWidget(picker)
             layout.setSpacing(9)
@@ -3177,7 +3178,7 @@ class InstallerWindow(OpaqueSurface):
                              if self.settings_mode and panel not in untitled else frame)
             self.panel_frames[panel] = section
             self.body = QVBoxLayout(frame)
-            side = 12 if self.settings_mode else 14
+            side = SETTINGS_ROW_INSET if self.settings_mode else 14
             vertical = 9 if compact else 10 if self.settings_mode else 13
             self.body.setContentsMargins(side, vertical, side, vertical)
             self.body.setSpacing(6 if compact else 9)
@@ -3266,7 +3267,7 @@ class InstallerWindow(OpaqueSurface):
 
         panel = self.option_card()
         column = QVBoxLayout(panel)
-        column.setContentsMargins(12, 10, 12, 10)
+        column.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
         header = QHBoxLayout()
         heading = self.label("Weather (Panel)")
         heading.setFont(relative_font(self, .78, QFont.Weight.Medium))
@@ -3349,6 +3350,7 @@ class InstallerWindow(OpaqueSurface):
             if not widgets:
                 panel = self.option_card()
                 column = QVBoxLayout(panel)
+                column.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
                 column.addWidget(self.label(title))
                 column.addWidget(self.label("No matching widgets in this Plasma session."))
                 self.body.addWidget(panel)
@@ -3378,22 +3380,13 @@ class InstallerWindow(OpaqueSurface):
         def card():
             surface = self.option_card()
             layout = QVBoxLayout(surface)
-            layout.setContentsMargins(12, 8, 12, 8)
+            layout.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
             layout.setSpacing(4)
             return surface, layout
 
         def add_group(label):
             section, form = card()
-            if launcher:
-                column.addWidget(titled_settings_card(self, self.t(label), section))
-            else:
-                heading = section_heading(self, self.t(label))
-                heading.setContentsMargins(12, 0, 0, 0)
-                group = QVBoxLayout()
-                group.setSpacing(9)
-                group.addWidget(heading)
-                group.addWidget(section)
-                column.addLayout(group)
+            column.addWidget(titled_settings_card(self, self.t(label), section))
             return form
 
         controls = {}
@@ -3733,7 +3726,9 @@ class InstallerWindow(OpaqueSurface):
             QMessageBox.warning(self, self.t("System Settings"), self.t("Unavailable"))
 
     def page_support(self):
-        self.body.addWidget(self.label("Advanced options", heading=True))
+        heading = self.label("Advanced options", heading=True)
+        heading.setContentsMargins(SETTINGS_ROW_INSET, 0, 0, 0)
+        self.body.addWidget(heading)
         settings = GlassButton("KDE · " + self.t("System Settings") + " ↗")
         settings.setObjectName("supportSystemSettings")
         settings.setFont(relative_font(self, .94, QFont.Weight.Medium))
@@ -3744,7 +3739,7 @@ class InstallerWindow(OpaqueSurface):
         issue_url = QUrl(f"https://github.com/lestercorderomurillo/macos-{self.asset_edition}-liquid-kde/issues/new")
         panel = self.option_card()
         row = QHBoxLayout(panel)
-        row.setContentsMargins(12, 8, 12, 8)
+        row.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
         self.body.addWidget(panel)
 
         def report():
@@ -3763,7 +3758,7 @@ class InstallerWindow(OpaqueSurface):
         panel = QFrame()
         panel.setObjectName("settingsPanel")
         row = QHBoxLayout(panel)
-        row.setContentsMargins(12, 9, 12, 9)
+        row.setContentsMargins(SETTINGS_ROW_INSET, 9, SETTINGS_ROW_INSET, 9)
         label = self.label("Language")
         label.setFont(label_font)
         selector = self.language_selector()
@@ -3778,7 +3773,7 @@ class InstallerWindow(OpaqueSurface):
         updates = QFrame()
         updates.setObjectName("settingsPanel")
         grid = QGridLayout(updates)
-        grid.setContentsMargins(12, 9, 12, 9)
+        grid.setContentsMargins(SETTINGS_ROW_INSET, 9, SETTINGS_ROW_INSET, 9)
         grid.setColumnStretch(0, 1)
         label = self.label("Software Update")
         label.setFont(label_font)
@@ -3814,7 +3809,7 @@ class InstallerWindow(OpaqueSurface):
         restoration = QFrame()
         restoration.setObjectName("settingsPanel")
         actions = QHBoxLayout(restoration)
-        actions.setContentsMargins(12, 9, 12, 9)
+        actions.setContentsMargins(SETTINGS_ROW_INSET, 9, SETTINGS_ROW_INSET, 9)
         restoration_label = self.label("Restoration")
         restoration_label.setFont(label_font)
         actions.addWidget(restoration_label, 1)
@@ -3990,7 +3985,7 @@ class InstallerWindow(OpaqueSurface):
             style_frame = self.option_card()
             self.panel_frames["icons"].layout().addWidget(style_frame)
             style_box = QVBoxLayout(style_frame)
-            style_box.setContentsMargins(12, 10, 12, 10)
+            style_box.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
             style_box.addLayout(rows)
         else:
             rows.addLayout(colors, 3, 1, 1, 2, right)
@@ -4202,7 +4197,7 @@ class InstallerWindow(OpaqueSurface):
         switch.toggled.connect(lambda checked: self.select("desktop_widgets", checked))
         self.body.addWidget(switch)
         self.separator()
-        self.body.addWidget(section_heading(self, self.t("Widgets to install")))
+        self.body.addWidget(section_heading(self, self.t("Widgets to install"), inset=0 if self.settings_mode else 4))
         grid = QGridLayout()
         grid.setHorizontalSpacing(28)
         defaults = self.defaults["desktop_widget_selection"]

@@ -84,7 +84,7 @@ def add_audio_tabs(window):
 def add_controls(window, page, title=None):
     from PyQt6.QtCore import QProcess, QUrl
     from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QVBoxLayout
-    from wizard_window import GlassButton, titled_settings_card
+    from wizard_window import SETTINGS_ROW_INSET, GlassButton, titled_settings_card
 
     panel = window.option_card() if page in ACTIONS else window.control_panels[page]
     window.body.addWidget(titled_settings_card(window, window.t(title), panel) if title else panel)
@@ -92,7 +92,7 @@ def add_controls(window, page, title=None):
         panel.show()
         return
     column = QVBoxLayout(panel)
-    column.setContentsMargins(12, 8, 12, 8)
+    column.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
     def action(label, title, command, callback):
         row = QHBoxLayout()
         row.addWidget(window.label(label), 1)
@@ -118,7 +118,7 @@ def prepare_control_views(window):
     """Attach Quick surfaces before the native window is shown. Compile each view independently."""
     from PyQt6.QtCore import QTimer, QUrl, Qt
     from PyQt6.QtWidgets import QFrame, QVBoxLayout
-    from wizard_window import CONTROL_SYMBOLS, GlassButton
+    from wizard_window import SETTINGS_ROW_INSET, CONTROL_SYMBOLS, GlassButton
 
     def prepare(page, source, *, retrying=False):
         panel = QFrame(window)
@@ -128,7 +128,7 @@ def prepare_control_views(window):
             panel.setFixedWidth(158)
         window.control_panels[page] = panel
         column = QVBoxLayout(panel)
-        column.setContentsMargins(12, 8, 12, 8)
+        column.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
         status = window.label("…")
         column.addWidget(status)
         retry = GlassButton(window.t("Retry"))
@@ -238,6 +238,10 @@ def configure_view(window, page, panel, view, root):
     from PyQt6.QtCore import QProcess, QTimer, Qt
     from wizard_window import GlassButton
     column = panel.layout()
+    if page in ("bluetooth", "wifi", "battery"):
+        # The native status views already inset their labels six logical pixels.
+        from wizard_window import SETTINGS_ROW_INSET
+        column.setContentsMargins(SETTINGS_ROW_INSET - 6, 8, SETTINGS_ROW_INSET, 8)
     if page in ("bluetooth", "wifi"):
         from PyQt6.QtDBus import QDBusConnection, QDBusServiceWatcher
         root.setProperty("settingsPage", True)

@@ -18,6 +18,7 @@ ColumnLayout {
         if (/headset|headphone|audio-head/.test(icon)) return "audio-headphones-symbolic";
         if (/phone/.test(icon)) return "phone-symbolic";
         if (/mouse/.test(icon)) return "input-mouse-symbolic";
+        if (icon === "input-tablet" || icon === "printer") return icon + "-symbolic";
         if (/keyboard/.test(icon)) return "input-keyboard-symbolic";
         if (/speaker|audio-card|multimedia/.test(icon)) return "audio-speakers-symbolic";
         return icon || "preferences-system-bluetooth";
@@ -53,7 +54,7 @@ ColumnLayout {
         id: pairedRows
         Layout.fillWidth: true
         spacing: view.spacing
-        visible: implicitHeight > 0
+        visible: view.powered && children.some(row => row.device?.paired === true)
         Repeater {
             model: Bluetooth.DevicesModel { id: devices }
             delegate: StatusMenuRow {
@@ -72,7 +73,7 @@ ColumnLayout {
         }
     }
     WrappedStatusLabel {
-        visible: view.settingsPage && view.serviceAvailable && view.powered && pairedRows.implicitHeight === 0
+        visible: view.settingsPage && view.serviceAvailable && view.powered && !pairedRows.visible
         Layout.fillWidth: true
         Layout.leftMargin: 6
         opacity: view.Window.window?.fixedForeground?.a ? 1 : 0.65

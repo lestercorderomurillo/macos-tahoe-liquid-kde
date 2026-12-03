@@ -115,7 +115,7 @@ class DesktopWidgetEditor(QWidget):
     def __init__(self, widgets, requested, parent):
         super().__init__(parent)
         # Reuse the shared Settings controls after the wizard module has loaded.
-        from wizard_window import GlassComboBox, relative_font
+        from wizard_window import SETTINGS_ROW_INSET, GlassComboBox, relative_font
 
         self.row_font = relative_font(parent, .78, QFont.Weight.Medium)
         self.t = parent.t
@@ -123,6 +123,7 @@ class DesktopWidgetEditor(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         header = QHBoxLayout()
+        header.setContentsMargins(SETTINGS_ROW_INSET, 0, 0, 0)
         heading = QLabel(self.t("Widget settings"))
         heading.setFont(relative_font(parent, .85, QFont.Weight.DemiBold))
         header.addWidget(heading, 1)
@@ -135,6 +136,7 @@ class DesktopWidgetEditor(QWidget):
         self.picker.setCurrentIndex(max(0, self.picker.findData(requested)))
         layout.addWidget(self.picker)
         shortcut = QHBoxLayout()
+        shortcut.setContentsMargins(SETTINGS_ROW_INSET, 0, SETTINGS_ROW_INSET, 0)
         shortcut.addWidget(self.row_label(self.t("Activation shortcut")), 1)
         self.shortcut = QKeySequenceEdit()
         self.shortcut.setAccessibleName(self.t("Activation shortcut"))
@@ -157,14 +159,13 @@ class DesktopWidgetEditor(QWidget):
         return label
 
     def add_section(self, title, page):
-        from wizard_window import section_heading
-        self.sections.addWidget(section_heading(self, self.t(title)))
+        from wizard_window import SETTINGS_ROW_INSET, titled_settings_card
         card = QFrame()
         card.setObjectName("settingsOptionPanel")
         column = QVBoxLayout(card)
-        column.setContentsMargins(12, 8, 12, 8)
+        column.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
         column.addWidget(page)
-        self.sections.addWidget(card)
+        self.sections.addWidget(titled_settings_card(self, self.t(title), card))
 
     def build(self):
         from wizard_window import GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSpinBox, SettingsSwitch

@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (
 )
 
 from accent_colors import COLORS
-from wizard_window import ColorSwatch, GlassButton, GlassComboBox, SettingsSwitch, relative_font, titled_settings_card, SETTINGS_GROUP_GAP
+from wizard_window import SETTINGS_ROW_INSET, ColorSwatch, GlassButton, GlassComboBox, SettingsSwitch, relative_font, titled_settings_card, SETTINGS_GROUP_GAP
 
 
 @cache
@@ -324,7 +324,7 @@ class EmbeddedEditor(QWidget):
         frame = self.host.option_card()
         column.addWidget(titled_settings_card(self.host, title, frame) if title else frame)
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
         layout.setSpacing(4)
         return layout
 

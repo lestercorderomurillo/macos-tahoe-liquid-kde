@@ -24,6 +24,7 @@ class WeatherForm(QWidget):
         self.debounce.timeout.connect(self.search)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         self.location = QLineEdit()
         self.location.setObjectName("widgetSettingField")
         self.location.setAccessibleName(translate("Location"))
@@ -140,6 +141,7 @@ class WeatherForm(QWidget):
 def weather_about(translate, parent):
     page = QWidget(parent)
     layout = QVBoxLayout(page)
+    layout.setContentsMargins(0, 0, 0, 0)
     layout.addWidget(QLabel(translate("Liquid Glass Widgets")))
     description = QLabel(translate("Calendar, Clock, World Clock, Timer, Weather and Music widgets for KDE Plasma."))
     description.setWordWrap(True)
