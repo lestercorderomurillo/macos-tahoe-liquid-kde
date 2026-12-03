@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.91.8** passed the focused glass preset, translation and installer preference checks. [Release evidence](release-evidence.json).
+**v0.91.9** passed the nine desktop widget tests. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
