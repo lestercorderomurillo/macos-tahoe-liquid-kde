@@ -4672,7 +4672,7 @@ class InstallerWindow(OpaqueSurface):
         if section_layout is None:
             section_layout = self.body
         section_layout.setSpacing(SETTINGS_GROUP_GAP)
-        section_layout.addWidget(titled_settings_card(self, self.t("Widgets to install"), selection))
+        section_layout.addWidget(titled_settings_card(self, self.t("Widgets"), selection))
         grid = QGridLayout(selection)
         grid.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
         grid.setHorizontalSpacing(24)
