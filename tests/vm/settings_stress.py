@@ -67,12 +67,13 @@ def main():
         window.navigate_settings(page)
         QTest.qWait(30)
         count("pages")
-        if page == "general":
+        if page == "updates":
             for value in ("experimental", "recommended") * 16:
                 QTest.mouseClick(window.channel_selector, Qt.MouseButton.LeftButton)
                 QTest.qWait(10)
                 settle(lambda: release_updates.channel() == value and not window.checking_updates)
                 count("release_channel")
+        if page == "language":
             original = bridge.language
             for code in [item["code"] for item in bridge.languages] + [original]:
                 selector = window.findChild(QComboBox, "languageSelector")
@@ -184,7 +185,7 @@ def main():
                 if sip.isdeleted(widget) or not widget.isVisibleTo(window) or not widget.isEnabled():
                     continue
                 if isinstance(widget, QComboBox):
-                    if page == "general":
+                    if page == "language":
                         continue
                     index = widget.currentIndex()
                     for i in range(widget.count()):

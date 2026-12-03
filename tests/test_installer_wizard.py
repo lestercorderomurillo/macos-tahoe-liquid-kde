@@ -853,13 +853,22 @@ assert window.section_buttons['dock_bar'].text() == 'Dock'
 window.search.setText('Launcher position')
 assert window.filter_settings() == ['preferences']
 window.search.setText('idioma')
-assert window.filter_settings() == ['general']
+assert window.filter_settings() == ['language']
 window.open_search_result()
-assert window.page == 'general' and window.settings_back.isEnabled()
+assert window.page == 'language' and window.settings_back.isEnabled()
 window.settings_back.click()
 assert window.page == 'theme' and window.settings_forward.isEnabled()
 window.settings_forward.click()
+assert window.page == 'language'
+window.search.clear()
+assert window.section_buttons['general'].isChecked()
+window.section_buttons['general'].click()
+window.content.findChild(QPushButton, 'general-updates').click()
+assert window.page == 'updates'
+window.settings_back.click()
 assert window.page == 'general'
+window.settings_forward.click()
+assert window.page == 'updates'
 import release_updates
 from PyQt6.QtCore import QTimer
 def checked():
@@ -1047,7 +1056,7 @@ QTest.keyClick(window.search, Qt.Key.Key_Return)
 assert window.page == 'display' and set(window.panel_frames) == {'oled'}
 window.search.setFocus()
 QTest.keyClick(window.search, Qt.Key.Key_Escape)
-assert not window.search.text() and all(not button.isHidden() for button in window.section_buttons.values())
+assert not window.search.text() and window.section_buttons['wifi'].isVisible() and window.section_buttons['startup'].isHidden()
 assert not window.search.clear_action.isVisible()
 assert window.section_list.itemAt(0).widget() is window.section_buttons['wifi']
 window.select('oled_care', not window.choices['oled_care'])
@@ -1060,24 +1069,25 @@ assert window.page == 'display' and window.settings_mode and window.settings_rev
 window.select('oled_care', window.settings_baseline['oled_care'])
 window.navigate_settings('general')
 assert not window.settings_review.isVisible()
+window.content.findChild(QPushButton, 'general-restoration').click()
 original_calls = len(calls)
 window.content.findChild(QPushButton, 'settingsReinstall').click()
 assert window.page == 'summary' and window.next.text() == window.t('Reinstall')
 assert len(calls) == original_calls and not window.choices['reset_layout']
 window.back.click()
-assert window.page == 'general' and window.settings_mode
+assert window.page == 'restoration' and window.settings_mode
 window.content.findChild(QPushButton, 'settingsReinstall').click()
 window.next.click()
 assert window.page == 'progress' and calls[-1][0] == 'install'
 assert not calls[-1][1]['reset_layout']
 bridge._running = False; bridge.finished.emit(0)
 window = reopen_from_completion(window)
-assert window.page == 'general' and window.settings_mode
+assert window.page == 'restoration' and window.settings_mode
 window.content.findChild(QPushButton, 'settingsUninstall').click()
 assert window.page == 'uninstall' and window.next.text() == window.t('Uninstall')
 assert len(calls) == original_calls + 1
 window.back.click()
-assert window.page == 'general' and window.settings_mode
+assert window.page == 'restoration' and window.settings_mode
 window.content.findChild(QPushButton, 'settingsUninstall').click()
 window.next.click()
 assert window.page == 'progress' and calls[-1][0] == 'uninstall'

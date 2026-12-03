@@ -934,7 +934,7 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance
     window.show()
     if mode == "install":
         bridge.checkForUpdates()
-    elif section == "general":
+    elif section in ("general", "updates"):
         window.check_settings_updates()
     review_version = os.environ.pop("MAC_TAHOE_REVIEW_UPDATE", None)
     if mode == "settings" and review_version:
@@ -1035,7 +1035,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--mode", choices=("install", "settings"), default="install",
                         help="Open guided installation or installed settings.")
     from control_settings import CONTROLS as control_pages
-    parser.add_argument("--section", choices=("appearance", "general", "theme", "desktop", "widgets", "preferences", "dock_bar", "windows",
+    parser.add_argument("--section", choices=("appearance", "general", "updates", "language", "restoration", "theme", "desktop", "widgets", "preferences", "dock_bar", "windows",
                                              "acrylic_glass", "weather_panel", "desktop_widget", "applications", "startup",
                                              "display", "support", *control_pages),
                         default="appearance",

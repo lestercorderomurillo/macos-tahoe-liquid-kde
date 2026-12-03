@@ -115,6 +115,9 @@ SECTIONS = {
 }
 SETTINGS_PAGES = {
     "general": ("General", "settings", ()),
+    "language": ("Language", "language", ()),
+    "updates": ("Software Update", "settings", ()),
+    "restoration": ("Restoration", "power", ()),
     **SECTIONS,
     **CONTROL_PAGES,
     "support": ("Help", "help", ()),
@@ -123,9 +126,12 @@ SETTINGS_PAGES = {
 SIDEBAR_ORDER = (
     "wifi", "bluetooth", "sharing", "battery",
     "general", "theme", "dock_bar", "display", "desktop", "widgets", "windows",
-    "notifications", "volume", "applications", "startup", "preferences", "support",
+    "notifications", "volume",
 )
+GENERAL_GROUPS = (("updates", "language"), ("applications", "startup", "preferences"), ("restoration", "support"))
+GENERAL_PAGES = tuple(page for group in GENERAL_GROUPS for page in group)
 SIDEBAR_COLORS = {
+    "updates": "#168cf4", "language": "#168cf4", "restoration": "#168cf4",
     "wifi": "#168cf4", "bluetooth": "#168cf4", "sharing": "#168cf4", "battery": "#37bd57",
     "general": "#818187", "theme": "#44444a", "dock_bar": "#424248", "display": "#158cf3",
     "desktop": "#29abdc", "widgets": "#8162ce", "windows": "#477cb5",
@@ -137,6 +143,8 @@ PANEL_SECTIONS = {panel: section for section, (_, _, panels) in SUMMARY_SECTIONS
 PANEL_STEPS = {panel: step for step, (_, panels) in INSTALL_SECTIONS.items() for panel in panels}
 
 SETTINGS_GLYPHS = {
+    "language": '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/>'
+                '<path d="M3 12h18"/>',
     "help": '<circle cx="12" cy="12" r="9.4"/><path d="M9.4 9a2.7 2.7 0 0 1 5.4 0c0 2-2.8 2.2-2.8 4.5"/>'
             '<circle cx="12" cy="16.6" r="1" stroke="none" fill="white"/>',
     "wallpaper": '<rect x="2" y="3.5" width="20" height="17" rx="3"/>'
@@ -154,7 +162,7 @@ SETTINGS_GLYPHS = {
 }
 
 
-def settings_icon(page):
+def settings_icon(page, size=22, *, color=None):
     """Set the original white section glyph into a fixed-color squircle."""
     symbol = SETTINGS_PAGES[page][1]
     if symbol in SETTINGS_GLYPHS:
@@ -168,11 +176,11 @@ def settings_icon(page):
            '<defs><linearGradient id="tileLight" x2="0" y2="1" gradientUnits="objectBoundingBox">'
            '<stop stop-color="white" stop-opacity=".17"/><stop offset="1" stop-color="black" '
            'stop-opacity=".08"/></linearGradient></defs>'
-           f'<path fill="{SIDEBAR_COLORS[page]}" d="{contour}"/><path fill="url(#tileLight)" d="{contour}"/>'
+           f'<path fill="{color or SIDEBAR_COLORS[page]}" d="{contour}"/><path fill="url(#tileLight)" d="{contour}"/>'
            f'<g transform="translate(4 4) scale(.666667)">{glyph}</g></svg>')
     tile = QPixmap()
     tile.loadFromData(svg.encode(), "SVG")
-    tile.setDevicePixelRatio(4)
+    tile.setDevicePixelRatio(tile.width() / size)
     icon = QIcon(tile)
     for mode in (QIcon.Mode.Normal, QIcon.Mode.Active, QIcon.Mode.Selected):
         for state in (QIcon.State.Off, QIcon.State.On):
@@ -1931,8 +1939,8 @@ class InstallerWindow(OpaqueSurface):
         sidebar.addWidget(section_scroll, 1)
         self.section_buttons = {}
         self.section_breaks = {}
-        for page in SIDEBAR_ORDER:
-            if page in ("general", "notifications", "applications"):
+        for page in (*SIDEBAR_ORDER, *GENERAL_PAGES):
+            if page in ("general", "notifications"):
                 gap = QWidget()
                 gap.setFixedHeight(9)
                 self.section_breaks[page] = gap
@@ -1977,8 +1985,9 @@ class InstallerWindow(OpaqueSurface):
             shortcut.setKeys(keys)
             shortcut.activated.connect(lambda offset=direction: self.move_settings_history(offset))
             self.history_shortcuts.append(shortcut)
-        self.settings_history = [(section, 0)]
-        self.settings_index = 0
+        self.settings_history = [("general", 0)] if section in GENERAL_PAGES else []
+        self.settings_history.append((section, 0))
+        self.settings_index = len(self.settings_history) - 1
         self.rendered_settings_index = None
         content_column = QVBoxLayout()
         content_column.setSpacing(0)
@@ -2132,7 +2141,7 @@ class InstallerWindow(OpaqueSurface):
         if not self.settings_mode or page not in SETTINGS_PAGES:
             return
         if page == self.page:
-            self.section_buttons[page].setChecked(True)
+            self.filter_settings()
             return
         del self.settings_history[self.settings_index + 1:]
         self.settings_history.append((page, 0))
@@ -2145,7 +2154,7 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode and 0 <= index < len(self.settings_history):
             self.settings_index = index
             self.page, _ = self.settings_history[index]
-            if self.section_buttons[self.page].isHidden():
+            if self.search.text() and self.section_buttons[self.page].isHidden():
                 self.search.clear()
             self.render()
 
@@ -2156,8 +2165,10 @@ class InstallerWindow(OpaqueSurface):
             title, _, panels = SETTINGS_PAGES[page]
             terms = (title, *(PANEL_LABELS[panel] for panel in panels))
             terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
-            if page == "general":
-                terms += ("Language", "Restoration", "Reinstall", "Uninstall", "Software Update", "Enable experimental update channel")
+            if page == "restoration":
+                terms += ("Reinstall", "Uninstall")
+            elif page == "updates":
+                terms += ("Enable experimental update channel",)
             elif page == "support":
                 terms += ("Report a bug", "Advanced options", "System Settings", "GitHub", "KDE")
             elif page == "theme":
@@ -2179,7 +2190,9 @@ class InstallerWindow(OpaqueSurface):
                           "Activation shortcut", "Hover magnification", "Control Center", "Widget shortcuts",
                           "Wi-Fi", "Bluetooth", "Battery", "Downloads", "Notifications")
             keywords = search_text(" ".join((*terms, *(self.t(term) for term in terms))))
-            match = all(term in keywords for term in query)
+            match = all(term in keywords for term in query) if query else page in SIDEBAR_ORDER
+            selected = "general" if not query and self.page in GENERAL_PAGES else self.page
+            button.setChecked(page == selected)
             button.setVisible(match)
             if match:
                 exact_title = " ".join(query) in (search_text(title), search_text(self.t(title)))
@@ -2572,7 +2585,7 @@ class InstallerWindow(OpaqueSurface):
         self.checking_updates = False
         self.update_message = ("Could not check for updates." if not status.get("reachable")
                                else "Up to date" if not self.update_available else "")
-        if self.page == "general":
+        if self.page == "updates":
             self.refresh_update_controls()
         elif self.page == "welcome":
             self.render()
@@ -2580,7 +2593,7 @@ class InstallerWindow(OpaqueSurface):
     def check_settings_updates(self):
         self.checking_updates = True
         self.update_available = ""
-        if self.page == "general":
+        if self.page == "updates":
             self.refresh_update_controls()
         self.bridge.checkForUpdates()
 
@@ -2591,7 +2604,7 @@ class InstallerWindow(OpaqueSurface):
             env = update_env()
             env["MAC_TAHOE_REVIEW_UPDATE"] = self.update_available
             try:
-                os.execve(sys.executable, [sys.executable, str(update_launcher()), "--mode=settings", "--section=general"], env)
+                os.execve(sys.executable, [sys.executable, str(update_launcher()), "--mode=settings", "--section=updates"], env)
             except OSError as exc:
                 error = str(exc)
         self.updating = False
@@ -2961,7 +2974,7 @@ class InstallerWindow(OpaqueSurface):
             self.system_settings.setAccessibleName(self.t("System Settings"))
             self.system_settings.setToolTip(self.t("System Settings") + " · KDE (" +
                                             shortcut.toString(QKeySequence.SequenceFormat.NativeText) + ")")
-            self.settings_title.setText(self.t(SETTINGS_PAGES[self.page][0]))
+            self.settings_title.setText("" if self.page == "general" else self.t(SETTINGS_PAGES[self.page][0]))
             self.settings_back.setAccessibleName(self.t("Back"))
             self.settings_forward.setAccessibleName(self.t("Forward"))
             self.settings_back.setToolTip(self.settings_back.accessibleName())
@@ -2975,7 +2988,6 @@ class InstallerWindow(OpaqueSurface):
         self.no_results.setText(self.t("No matching settings"))
         for page, button in self.section_buttons.items():
             button.setText(self.t(SETTINGS_PAGES[page][0]).replace("&", "&&"))
-            button.setChecked(page == self.page)
         self.filter_settings()
         self.refresh_sidebar_material()
         field_surface = "rgba(255, 255, 255, 163)" if light else "rgba(255, 255, 255, 22)"
@@ -3020,6 +3032,10 @@ class InstallerWindow(OpaqueSurface):
             QFrame#settingsOptionPanel {{
                 background: {panel_surface}; border: none; border-radius: 8px;
             }}
+            QPushButton[generalRow="true"] {{ background: transparent; border: none; border-radius: 5px; }}
+            QPushButton[generalRow="true"]:hover {{ background: {hover}; }}
+            QPushButton[generalRow="true"]:focus {{ border: 1px solid palette(highlight); }}
+            QFrame#generalDivider {{ background: {separator}; }}
             QSlider#materialBlend {{ border: none; background: transparent; }}
             QSlider#materialBlend::groove:horizontal {{
                 height: 6px; border-radius: 3px; background: {separator};
@@ -3825,6 +3841,51 @@ class InstallerWindow(OpaqueSurface):
         row.addWidget(button)
 
     def page_general(self):
+        header = self.option_card()
+        column = QVBoxLayout(header)
+        column.setContentsMargins(12, 18, 12, 16)
+        column.setSpacing(6)
+        icon = QLabel()
+        icon.setPixmap(settings_icon("general", 44, color="#168cf4").pixmap(44, 44))
+        column.addWidget(icon, alignment=Qt.AlignmentFlag.AlignHCenter)
+        title = self.label("General", heading=True)
+        title.setFont(relative_font(self, 1.4, QFont.Weight.Bold))
+        column.addWidget(title, alignment=Qt.AlignmentFlag.AlignHCenter)
+        self.body.addWidget(header)
+        for group in GENERAL_GROUPS:
+            card = self.option_card()
+            rows = QVBoxLayout(card)
+            rows.setContentsMargins(6, 2, 6, 2)
+            rows.setSpacing(0)
+            self.body.addWidget(card)
+            for index, page in enumerate(group):
+                if index:
+                    line = QFrame()
+                    line.setObjectName("generalDivider")
+                    line.setFixedHeight(1)
+                    rows.addWidget(line)
+                title = self.t(SETTINGS_PAGES[page][0])
+                button = QPushButton()
+                button.setObjectName("general-" + page)
+                button.setProperty("generalRow", True)
+                button.setAccessibleName(title)
+                button.setMinimumHeight(43)
+                row = QHBoxLayout(button)
+                row.setContentsMargins(8, 4, 9, 4)
+                badge = QLabel()
+                badge.setPixmap(settings_icon(page, color="#168cf4").pixmap(22, 22))
+                row.addWidget(badge)
+                caption = QLabel(title)
+                caption.setFont(relative_font(self, .94))
+                row.addWidget(caption, 1)
+                arrow = QLabel("›")
+                arrow.setObjectName("detail")
+                arrow.setFont(relative_font(self, 1.16))
+                row.addWidget(arrow)
+                button.clicked.connect(lambda _, target=page: self.navigate_settings(target))
+                rows.addWidget(button)
+
+    def page_language(self):
         label_font = relative_font(self, .78, QFont.Weight.Medium)
         control_font = relative_font(self, .76)
         panel = QFrame()
@@ -3841,6 +3902,9 @@ class InstallerWindow(OpaqueSurface):
         row.addWidget(selector)
         self.body.addWidget(panel)
 
+    def page_updates(self):
+        label_font = relative_font(self, .78, QFont.Weight.Medium)
+        control_font = relative_font(self, .76)
         from release_updates import channel, set_channel
         updates = QFrame()
         updates.setObjectName("settingsPanel")
@@ -3878,6 +3942,9 @@ class InstallerWindow(OpaqueSurface):
         self.refresh_update_controls()
         self.body.addWidget(updates)
 
+    def page_restoration(self):
+        label_font = relative_font(self, .78, QFont.Weight.Medium)
+        control_font = relative_font(self, .76)
         restoration = QFrame()
         restoration.setObjectName("settingsPanel")
         actions = QHBoxLayout(restoration)
