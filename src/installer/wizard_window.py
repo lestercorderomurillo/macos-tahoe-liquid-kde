@@ -153,6 +153,8 @@ PANEL_SECTIONS = {panel: section for section, (_, _, panels) in SUMMARY_SECTIONS
 PANEL_STEPS = {panel: step for step, (_, panels) in INSTALL_SECTIONS.items() for panel in panels}
 
 SETTINGS_GLYPHS = {
+    "clock-face": '<circle cx="12" cy="12" r="9"/><path d="M12 5.5V12l4.2 2.6"/>',
+    "stopwatch": '<circle cx="12" cy="14" r="7.8"/><path d="M12 2v3.5M9 2h6m3.2 5 2-2M12 14l3-4"/>',
     "spotlight": '<circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/>',
     "siri": '<circle cx="12" cy="12" r="10"/><path d="M3 12q4-6 9 0t9 0M3 12q4 6 9 0t9 0"/>',
     "language": '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/>'
@@ -176,7 +178,10 @@ SETTINGS_GLYPHS = {
 
 def settings_icon(page, size=22, *, color=None):
     """Set the original white section glyph into a fixed-color squircle."""
-    symbol = SETTINGS_PAGES[page][1]
+    return settings_symbol_icon(SETTINGS_PAGES[page][1], size, color or SIDEBAR_COLORS[page])
+
+
+def settings_symbol_icon(symbol, size, color):
     if symbol in SETTINGS_GLYPHS:
         glyph = (f'<g fill="none" stroke="white" stroke-width="2" stroke-linecap="round" '
                  f'stroke-linejoin="round">{SETTINGS_GLYPHS[symbol]}</g>')
@@ -188,7 +193,7 @@ def settings_icon(page, size=22, *, color=None):
            '<defs><linearGradient id="tileLight" x2="0" y2="1" gradientUnits="objectBoundingBox">'
            '<stop stop-color="white" stop-opacity=".17"/><stop offset="1" stop-color="black" '
            'stop-opacity=".08"/></linearGradient></defs>'
-           f'<path fill="{color or SIDEBAR_COLORS[page]}" d="{contour}"/><path fill="url(#tileLight)" d="{contour}"/>'
+           f'<path fill="{color}" d="{contour}"/><path fill="url(#tileLight)" d="{contour}"/>'
            f'<g transform="translate(4 4) scale(.666667)">{glyph}</g></svg>')
     tile = QPixmap()
     tile.loadFromData(svg.encode(), "SVG")
@@ -1221,7 +1226,7 @@ class CheckOption(QCheckBox):
     """Keep native checkbox behavior with the same mark as selection cards."""
     content_margin = 0
     def sizeHint(self):
-        return QSize(self.fontMetrics().horizontalAdvance(self.text())+26+2*self.content_margin,
+        return QSize(self.fontMetrics().horizontalAdvance(self.text())+26+2*self.content_margin + (30 if not self.icon().isNull() else 0),
                      max(32, self.fontMetrics().height()+14))
 
     def hitButton(self, point):
@@ -1249,7 +1254,13 @@ class CheckOption(QCheckBox):
             painter.drawPath(path)
         painter.restore()
         painter.setPen(palette.text().color())
-        painter.drawText(QRectF(0 if trailing else 26, 0, self.width()-26-2*self.content_margin, self.height()),
+        text_rect = QRectF(0 if trailing else 26, 0, self.width()-26-2*self.content_margin, self.height())
+        if not self.icon().isNull():
+            mode = QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled
+            self.icon().paint(painter, int(text_rect.left()), (self.height()-22)//2, 22, 22,
+                              Qt.AlignmentFlag.AlignCenter, mode)
+            text_rect.adjust(30, 0, 0, 0)
+        painter.drawText(text_rect,
                          Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.text())
 
 
@@ -1894,7 +1905,6 @@ class InstallerWindow(OpaqueSurface):
         self.requested_weather_panel = self.settings_mode and section == "weather_panel"
         self.requested_desktop_widget = self.settings_mode and section == "desktop_widget"
         self.requested_glass_editor = self.settings_mode and section == "acrylic_glass"
-        self.expanded_desktop_widgets = set()
         self.dock_tab = 0
         self.audio_tab = int(section == "microphone")
         section = SECTION_ALIASES.get(section, section)
@@ -3447,13 +3457,16 @@ class InstallerWindow(OpaqueSurface):
             self.body.setContentsMargins(side, vertical, side, vertical)
             self.body.setSpacing(6 if compact else 9)
             try:
-                getattr(self, "page_" + panel)()
+                if panel == "desktop_widgets":
+                    self.page_desktop_widgets(layout)
+                else:
+                    getattr(self, "page_" + panel)()
             except (ImportError, OSError, RuntimeError) as error:
                 if not self.settings_mode:
                     raise
                 self.unavailable_section(self.body, error)
             if self.settings_mode and self.settings_baseline is None and panel not in ("appearance", "glass_style", "launcher"):
-                frame.setEnabled(False)
+                section.setEnabled(False)
             self.body = original
             original.addWidget(section)
         if "glass_style" in self.panel_frames:
@@ -3535,11 +3548,6 @@ class InstallerWindow(OpaqueSurface):
         widgets = installed_instances()
         if not widgets:
             return
-        group = QWidget()
-        rows = QVBoxLayout(group)
-        rows.setContentsMargins(0, 0, 0, 0)
-        rows.setSpacing(4)
-        self.body.addWidget(titled_settings_card(self, self.t("Widget settings"), group))
         by_name = {}
         for identifier, (plugin, _, _) in widgets.items():
             name = self.t(NAMES[plugin.removeprefix(PREFIX)])
@@ -3548,56 +3556,22 @@ class InstallerWindow(OpaqueSurface):
             for number, identifier in enumerate(sorted(copies), start=1):
                 caption = name if len(copies) == 1 else f"{name} {number}"
                 card = self.desktop_widget_row(identifier, caption, widgets[identifier])
-                rows.addWidget(card)
+                self.body.addWidget(card)
         self.requested_desktop_widget = False
 
     def desktop_widget_row(self, identifier, name, record):
         from desktop_widget_editor import DesktopWidgetEditor
 
-        card = self.option_card()
-        column = QVBoxLayout(card)
-        column.setContentsMargins(6, 2, 6, 4)
-        column.setSpacing(4)
-        button = QPushButton()
-        button.setProperty("generalRow", True)
-        button.setCheckable(True)
-        button.setAccessibleName(name)
-        button.setMinimumHeight(36)
-        row = QHBoxLayout(button)
-        row.setContentsMargins(SETTINGS_ROW_INSET - 6, 0, 8, 0)
-        caption = QLabel(name)
-        caption.setFont(relative_font(self, .88, QFont.Weight.DemiBold))
-        row.addWidget(caption, 1)
-        arrow = QLabel()
-        arrow.setObjectName("detail")
-        row.addWidget(arrow)
-        column.addWidget(button)
-
         key = ("desktop_widgets", identifier)
-        def expand(opened):
-            arrow.setText("⌄" if opened else "‹" if self.isRightToLeft() else "›")
-            if opened:
-                self.expanded_desktop_widgets.add(identifier)
-                if key not in self.immediate_forms:
-                    editor = DesktopWidgetEditor(identifier, record, self)
-                    self.watch_settings_form(editor, editor.has_changes, editor.save_settings, key)
-                editor = self.immediate_forms[key][0]
-                column.addWidget(editor)
-                editor.show()
-            else:
-                self.expanded_desktop_widgets.discard(identifier)
-                if key in self.immediate_forms:
-                    self.immediate_forms[key][0].hide()
-
-        requested = self.requested_desktop_widget and identifier == self.requested_widget
-        button.toggled.connect(expand)
-        if requested or identifier in self.expanded_desktop_widgets:
-            button.setChecked(True)
-        else:
-            expand(False)
-        if requested:
-            self.widget_settings_target = card
-        return card
+        if key not in self.immediate_forms:
+            editor = DesktopWidgetEditor(identifier, record, self)
+            self.watch_settings_form(editor, editor.has_changes, editor.save_settings, key)
+        editor = self.immediate_forms[key][0]
+        section = titled_settings_card(self, name, editor)
+        editor.show()
+        if self.requested_desktop_widget and identifier == self.requested_widget:
+            self.widget_settings_target = section
+        return section
 
     def unavailable_section(self, layout, error):
         row = QHBoxLayout()
@@ -3632,26 +3606,25 @@ class InstallerWindow(OpaqueSurface):
         from plasmoid_settings import apply
         from weather_panel_editor import WeatherForm, weather_about
 
-        panel = self.option_card()
+        panel = QWidget()
         column = QVBoxLayout(panel)
-        column.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
-        header = QHBoxLayout()
-        heading = self.label("Weather (Panel)")
-        heading.setFont(relative_font(self, .78, QFont.Weight.Medium))
-        header.addWidget(heading, 1)
-        column.addLayout(header)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(SETTINGS_GROUP_GAP)
+        shortcuts = self.option_card()
+        shortcut_layout = QVBoxLayout(shortcuts)
+        column.addWidget(titled_settings_card(self, self.t("Weather (Panel)"), shortcuts))
         shortcut_row = QHBoxLayout()
         shortcut_row.addWidget(self.label("Activation shortcut"), 1)
         shortcut = QKeySequenceEdit()
         shortcut.setAccessibleName(self.t("Activation shortcut"))
         shortcut.setClearButtonEnabled(True)
         shortcut_row.addWidget(shortcut)
-        column.addLayout(shortcut_row)
+        shortcut_layout.addLayout(shortcut_row)
         general = WeatherForm(self.t, panel)
-        column.addWidget(section_heading(self, self.t("Weather")))
-        column.addWidget(general)
-        column.addWidget(section_heading(self, self.t("About")))
-        column.addWidget(weather_about(self.t, panel))
+        for caption, content in (("Weather", general), ("About", weather_about(self.t, panel))):
+            surface = self.option_card()
+            QVBoxLayout(surface).addWidget(content)
+            column.addWidget(titled_settings_card(self, self.t(caption), surface))
         result = self.label("")
         result.setObjectName("detail")
         result.hide()
@@ -3718,9 +3691,8 @@ class InstallerWindow(OpaqueSurface):
                 panel = self.option_card()
                 column = QVBoxLayout(panel)
                 column.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
-                column.addWidget(self.label(title))
                 column.addWidget(self.label("No matching widgets in this Plasma session."))
-                self.body.addWidget(panel)
+                self.body.addWidget(titled_settings_card(self, self.t(title), panel))
                 continue
             names = {i: self.t("Widget {id}").format(id=i) for i in sorted(widgets)}
             if kind == "bar_shortcuts":
@@ -3751,21 +3723,14 @@ class InstallerWindow(OpaqueSurface):
             layout.setSpacing(4)
             return surface, layout
 
-        shared_form = None
         shortcut_form = None
 
         def add_group(label):
-            nonlocal shared_form, shortcut_form
-            if not launcher:
-                if shared_form is None or (kind == "dock" and label == "Group tasks"):
-                    surface, shared_form = card()
-                    column.addWidget(surface)
-                    if shortcut_form is None:
-                        shortcut_form = shared_form
-                shared_form.addWidget(section_heading(self, self.t(label)))
-                return shared_form
+            nonlocal shortcut_form
             section, form = card()
             column.addWidget(titled_settings_card(self, self.t(label), section))
+            if shortcut_form is None:
+                shortcut_form = form
             return form
 
         controls = {}
@@ -4667,7 +4632,7 @@ class InstallerWindow(OpaqueSurface):
             self.choices["wallpaper_path"] = path
             self.select("wallpaper", "custom")
 
-    def page_desktop_widgets(self):
+    def page_desktop_widgets(self, section_layout=None):
         from desktop_widget_settings import NAMES
 
         switch = SettingsSwitch(self.t("Desktop widgets"))
@@ -4703,10 +4668,19 @@ class InstallerWindow(OpaqueSurface):
         label.setBuddy(dim)
         row.addWidget(dim)
         self.body.addLayout(row)
-        self.separator()
-        self.body.addWidget(section_heading(self, self.t("Widgets to install"), inset=0 if self.settings_mode else 4))
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(28)
+        selection = self.option_card()
+        if section_layout is None:
+            section_layout = self.body
+        section_layout.setSpacing(SETTINGS_GROUP_GAP)
+        section_layout.addWidget(titled_settings_card(self, self.t("Widgets to install"), selection))
+        grid = QGridLayout(selection)
+        grid.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
+        grid.setHorizontalSpacing(24)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+        mode = "dark" if self.palette().window().color().lightnessF() < .5 else "light"
+        artwork = (ASSETS.parents[1] / "offline/plasmoids/org.kde.mac.tahoe.liquid.taskmanager"
+                   / "contents/icons" / mode)
         defaults = self.defaults["desktop_widget_selection"]
         names = list(dict.fromkeys([*defaults, *NAMES]))
         buttons = {}
@@ -4715,6 +4689,17 @@ class InstallerWindow(OpaqueSurface):
                                [name for name, button in buttons.items() if button.isChecked()])
         for index, name in enumerate(names):
             button = CheckOption(self.t(NAMES[name]))
+            if name in ("calendar", "music", "photos"):
+                icon = QIcon(str(artwork / (name + ".svg")))
+            elif name.startswith("city-"):
+                icon = settings_symbol_icon("language", 22, "#338bc2")
+            elif name == "weather":
+                icon = settings_symbol_icon("sun", 22, "#328dd3")
+            elif name == "timer":
+                icon = settings_symbol_icon("stopwatch", 22, "#da7924")
+            else:
+                icon = settings_symbol_icon("clock-face", 22, "#44444a")
+            button.setIcon(icon)
             buttons[name] = button
             button.setFont(relative_font(self, .85))
             button.setChecked(name in self.choices["desktop_widget_selection"])
@@ -4722,7 +4707,6 @@ class InstallerWindow(OpaqueSurface):
             switch.toggled.connect(button.setEnabled)
             button.toggled.connect(save_selection)
             grid.addWidget(button, index // 2, index % 2)
-        self.body.addLayout(grid)
 
     def launcher_notice(self):
         from steps.clipboard import HISTORY_DIR
