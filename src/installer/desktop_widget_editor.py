@@ -137,23 +137,17 @@ def installed_instances():
 
 
 class DesktopWidgetEditor(QWidget):
-    def __init__(self, widgets, requested, parent):
+    def __init__(self, identifier, record, parent):
         super().__init__(parent)
         # Reuse the shared Settings controls after the wizard module has loaded.
-        from wizard_window import GlassComboBox, relative_font
+        from wizard_window import relative_font
 
         self.row_font = relative_font(parent, .78, QFont.Weight.Medium)
         self.t = parent.t
-        self.widgets = widgets
+        self.identifier = identifier
+        self.plugin, self.defaults, values = record
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        self.picker = GlassComboBox()
-        self.picker.setAccessibleName(self.t("Widget instance"))
-        for identifier, (plugin, _, _) in widgets.items():
-            name = self.t(NAMES[plugin.removeprefix(PREFIX)])
-            self.picker.addItem(f"{name} ({identifier})", identifier)
-        self.picker.setCurrentIndex(max(0, self.picker.findData(requested)))
-        layout.addWidget(self.picker, alignment=Qt.AlignmentFlag.AlignRight)
         self.tabs = settings_tabs(self, "desktopWidgetTabs", "Widget settings", ())
         layout.addWidget(self.tabs)
         self.sections = QVBoxLayout()
@@ -164,8 +158,7 @@ class DesktopWidgetEditor(QWidget):
         self.status.setWordWrap(True)
         self.status.hide()
         layout.addWidget(self.status)
-        self.picker.currentIndexChanged.connect(self.build)
-        self.build()
+        self.build(values)
 
     def row_label(self, text):
         label = QLabel(text)
@@ -188,16 +181,9 @@ class DesktopWidgetEditor(QWidget):
         for number in range(self.sections.count()):
             self.sections.itemAt(number).widget().setVisible(number == index)
 
-    def build(self):
+    def build(self, values):
         from wizard_window import GlassButton, GlassComboBox, GlassSpinBox, SettingsSwitch
 
-        self.plugin, self.defaults, values = self.widgets[self.picker.currentData()]
-        while self.sections.count():
-            last = self.sections.count() - 1
-            widget = self.sections.takeAt(last).widget()
-            self.tabs.removeTab(last)
-            widget.hide()
-            widget.deleteLater()
         self.fields = {}
         self.rows = {}
         self.weather = None
@@ -366,10 +352,9 @@ class DesktopWidgetEditor(QWidget):
 
     def save_settings(self):
         changes = self.changes()
-        identifier = self.picker.currentData()
         try:
             if changes:
-                self.widgets[identifier] = (self.plugin, self.defaults, apply(self.plugin, identifier, changes))
+                apply(self.plugin, self.identifier, changes)
         except (RuntimeError, ValueError) as error:
             self.message(str(error))
             return

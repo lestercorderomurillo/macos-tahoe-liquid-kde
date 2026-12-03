@@ -1894,6 +1894,7 @@ class InstallerWindow(OpaqueSurface):
         self.requested_weather_panel = self.settings_mode and section == "weather_panel"
         self.requested_desktop_widget = self.settings_mode and section == "desktop_widget"
         self.requested_glass_editor = self.settings_mode and section == "acrylic_glass"
+        self.expanded_desktop_widgets = set()
         self.dock_tab = 0
         self.audio_tab = int(section == "microphone")
         section = SECTION_ALIASES.get(section, section)
@@ -3528,18 +3529,75 @@ class InstallerWindow(OpaqueSurface):
         select(tabs.currentIndex())
 
     def page_installed_widgets(self):
-        from desktop_widget_editor import DesktopWidgetEditor, installed_instances
+        from desktop_widget_editor import installed_instances
+        from desktop_widget_settings import NAMES, PREFIX
+
         widgets = installed_instances()
-        if widgets:
-            from desktop_widget_settings import NAMES, PREFIX
-            names = {i: f"{self.t(NAMES[plugin.removeprefix(PREFIX)])} ({i})"
-                     for i, (plugin, _, _) in widgets.items()}
-            def build(identifier):
-                editor = DesktopWidgetEditor({identifier: widgets[identifier]}, identifier, self)
-                editor.picker.hide()
-                return editor, editor.has_changes, editor.save_settings
-            self.instance_form("desktop_widgets", names, build, title="Widget settings")
-            self.requested_desktop_widget = False
+        if not widgets:
+            return
+        group = QWidget()
+        rows = QVBoxLayout(group)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(4)
+        self.body.addWidget(titled_settings_card(self, self.t("Widget settings"), group))
+        by_name = {}
+        for identifier, (plugin, _, _) in widgets.items():
+            name = self.t(NAMES[plugin.removeprefix(PREFIX)])
+            by_name.setdefault(name, []).append(identifier)
+        for name, copies in sorted(by_name.items()):
+            for number, identifier in enumerate(sorted(copies), start=1):
+                caption = name if len(copies) == 1 else f"{name} {number}"
+                card = self.desktop_widget_row(identifier, caption, widgets[identifier])
+                rows.addWidget(card)
+        self.requested_desktop_widget = False
+
+    def desktop_widget_row(self, identifier, name, record):
+        from desktop_widget_editor import DesktopWidgetEditor
+
+        card = self.option_card()
+        column = QVBoxLayout(card)
+        column.setContentsMargins(6, 2, 6, 4)
+        column.setSpacing(4)
+        button = QPushButton()
+        button.setProperty("generalRow", True)
+        button.setCheckable(True)
+        button.setAccessibleName(name)
+        button.setMinimumHeight(36)
+        row = QHBoxLayout(button)
+        row.setContentsMargins(SETTINGS_ROW_INSET - 6, 0, 8, 0)
+        caption = QLabel(name)
+        caption.setFont(relative_font(self, .88, QFont.Weight.DemiBold))
+        row.addWidget(caption, 1)
+        arrow = QLabel()
+        arrow.setObjectName("detail")
+        row.addWidget(arrow)
+        column.addWidget(button)
+
+        key = ("desktop_widgets", identifier)
+        def expand(opened):
+            arrow.setText("⌄" if opened else "‹" if self.isRightToLeft() else "›")
+            if opened:
+                self.expanded_desktop_widgets.add(identifier)
+                if key not in self.immediate_forms:
+                    editor = DesktopWidgetEditor(identifier, record, self)
+                    self.watch_settings_form(editor, editor.has_changes, editor.save_settings, key)
+                editor = self.immediate_forms[key][0]
+                column.addWidget(editor)
+                editor.show()
+            else:
+                self.expanded_desktop_widgets.discard(identifier)
+                if key in self.immediate_forms:
+                    self.immediate_forms[key][0].hide()
+
+        requested = self.requested_desktop_widget and identifier == self.requested_widget
+        button.toggled.connect(expand)
+        if requested or identifier in self.expanded_desktop_widgets:
+            button.setChecked(True)
+        else:
+            expand(False)
+        if requested:
+            self.widget_settings_target = card
+        return card
 
     def unavailable_section(self, layout, error):
         row = QHBoxLayout()

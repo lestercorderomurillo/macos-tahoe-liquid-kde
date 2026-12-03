@@ -100,11 +100,10 @@ for identifier, name in enumerate(NAMES, 1):
     plugin = PREFIX + name
     defaults = read_schema(root / plugin).DEFAULTS
     records[identifier] = (plugin, defaults, defaults.copy())
-widget = editor.DesktopWidgetEditor(records, None, parent)
 parent.show()
-for index in range(widget.picker.count()):
-    widget.picker.setCurrentIndex(index)
-    expected = records[widget.picker.currentData()][1]
+for identifier, record in records.items():
+    widget = editor.DesktopWidgetEditor(identifier, record, parent)
+    expected = record[1]
     assert widget.values() == expected, widget.plugin
     assert widget.tabs.isHidden() == (widget.tabs.count() < 2)
 
@@ -115,7 +114,8 @@ def save(plugin, identifier, changes):
 saved = []
 editor.apply = save
 identifier = next(key for key, record in records.items() if record[0] == PREFIX + 'calendar')
-widget.picker.setCurrentIndex(widget.picker.findData(identifier))
+widget = editor.DesktopWidgetEditor(identifier, records[identifier], parent)
+widget.show()
 assert [widget.tabs.tabText(i) for i in range(widget.tabs.count())] == ['Calendar', 'Holidays']
 widget.set_values({'enabledCalendarPlugins': ['third-party-calendar']})
 assert widget.fields['enabledCalendarPlugins'].value() == ['third-party-calendar']
