@@ -5,7 +5,7 @@ from pathlib import Path
 
 # Native detail views and actions match the panel's ControlView.qml.
 VIEWS = {
-    "volume": ("Volume", "speaker", "SettingsAudio"),
+    "volume": ("Sound", "speaker", "SettingsAudio"),
     "microphone": ("Microphone", "speaker", "SettingsAudio"),
     "bluetooth": ("Bluetooth", "bluetooth", "BluetoothView"),
     "wifi": ("Wi-Fi", "wifi", "WifiView"),
@@ -32,16 +32,47 @@ PAGES = {key: (entry[0], entry[1], ()) for key, entry in CONTROLS.items() if key
 def add_page_controls(window, page):
     from wizard_window import section_heading
 
-    if page in VIEWS or page in ACTIONS or page == "display":
-        if page == "volume":
-            window.body.addWidget(section_heading(window, window.t("Audio output")))
+    if page == "volume":
+        add_audio_tabs(window)
+    elif page in VIEWS or page in ACTIONS or page == "display":
         add_controls(window, page)
     for key, parent in MERGED.items():
-        if parent != page or key == "mirroring":
+        if parent != page or key in ("mirroring", "microphone"):
             continue
-        if key in ("media", "focus", "microphone"):
+        if key in ("media", "focus"):
             window.body.addWidget(section_heading(window, window.t(CONTROLS[key][0])))
         add_controls(window, key)
+
+
+def add_audio_tabs(window):
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtWidgets import QTabBar
+
+    tabs = QTabBar()
+    tabs.setObjectName("audioDirection")
+    tabs.setAccessibleName(window.t("Sound"))
+    tabs.setDrawBase(False)
+    tabs.addTab(window.t("Output"))
+    tabs.addTab(window.t("Input"))
+    tabs.setStyleSheet("""
+        QTabBar { background: palette(midlight); border-radius: 8px; padding: 2px; }
+        QTabBar::tab { min-width: 82px; padding: 4px 10px; border-radius: 6px; }
+        QTabBar::tab:selected { background: palette(base); border: 1px solid palette(mid); }
+        QTabBar::tab:focus { border: 1px solid palette(highlight); }
+    """)
+    window.body.addWidget(tabs, alignment=Qt.AlignmentFlag.AlignHCenter)
+    pages = ("volume", "microphone")
+    for page in pages:
+        add_controls(window, page)
+
+    def select(index):
+        window.audio_tab = index
+        for i, page in enumerate(pages):
+            window.control_panels[page].setVisible(i == index)
+
+    tabs.setCurrentIndex(window.audio_tab)
+    tabs.currentChanged.connect(select)
+    select(tabs.currentIndex())
 
 
 def add_controls(window, page):
@@ -225,6 +256,17 @@ def configure_view(window, page, panel, view, root):
     if page in ("volume", "microphone"):
         from wizard_window import SettingsSwitch
         root.setProperty("microphone", page == "microphone")
+        if page == "microphone":
+            from PyQt6.QtCore import QEvent, QObject
+
+            class InputVisibility(QObject):
+                def eventFilter(self, widget, event):
+                    if event.type() in (QEvent.Type.Show, QEvent.Type.Hide):
+                        root.setProperty("monitorInput", event.type() == QEvent.Type.Show)
+                    return False
+
+            view.input_visibility = InputVisibility(view)
+            view.installEventFilter(view.input_visibility)
         mute = SettingsSwitch(window.t("Mute"))
         mute.setObjectName(page + "Mute")
         mute.setAccessibleName(window.t(CONTROLS[page][0]) + " · " + mute.text())

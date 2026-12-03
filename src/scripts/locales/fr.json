@@ -1827,5 +1827,14 @@
   "Report a bug": "Signaler un bug",
   "Advanced options": "Options avancées",
   "View System Settings": "Afficher les paramètres système",
-  "View Distribution System Settings": "Afficher les paramètres système de la distribution"
+  "View Distribution System Settings": "Afficher les paramètres système de la distribution",
+  "Output": "Sortie",
+  "Input": "Entrée",
+  "Name": "Nom",
+  "Type": "Type",
+  "Output volume": "Volume de sortie",
+  "Input volume": "Volume d’entrée",
+  "Virtual": "Virtuel",
+  "Balance": "Balance",
+  "Input level": "Niveau d’entrée"
 }
