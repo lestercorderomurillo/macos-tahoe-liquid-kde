@@ -108,7 +108,9 @@ SECTIONS = {
     "widgets": ("Widgets", "stage-manager", ("desktop_widgets",)),
     "dock_bar": SUMMARY_SECTIONS["dock_bar"],
     "windows": ("Windows", "windows", ("window_controls", "button_position", "shadows")),
-    "applications": ("Applications", "apps", ("launcher", "files", "firefox")),
+    "applications": ("Applications", "apps", ("files", "firefox")),
+    "siri": ("Siri AI", "siri", ()),
+    "spotlight": ("Spotlight", "spotlight", ("launcher",)),
     "preferences": ("Preferences", "notification-options", ()),
     "startup": SUMMARY_SECTIONS["startup"],
     "display": SUMMARY_SECTIONS["display"],
@@ -126,11 +128,12 @@ SETTINGS_PAGES = {
 SIDEBAR_ORDER = (
     "wifi", "bluetooth", "sharing", "battery",
     "general", "theme", "dock_bar", "display", "desktop", "widgets", "windows",
-    "notifications", "volume",
+    "siri", "spotlight", "notifications", "volume",
 )
 GENERAL_GROUPS = (("updates", "language"), ("applications", "startup", "preferences"), ("restoration", "support"))
 GENERAL_PAGES = tuple(page for group in GENERAL_GROUPS for page in group)
 SIDEBAR_COLORS = {
+    "siri": "#168cf4", "spotlight": "#168cf4",
     "updates": "#168cf4", "language": "#168cf4", "restoration": "#168cf4",
     "wifi": "#168cf4", "bluetooth": "#168cf4", "sharing": "#168cf4", "battery": "#37bd57",
     "general": "#818187", "theme": "#44444a", "dock_bar": "#424248", "display": "#158cf3",
@@ -143,6 +146,8 @@ PANEL_SECTIONS = {panel: section for section, (_, _, panels) in SUMMARY_SECTIONS
 PANEL_STEPS = {panel: step for step, (_, panels) in INSTALL_SECTIONS.items() for panel in panels}
 
 SETTINGS_GLYPHS = {
+    "spotlight": '<circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/>',
+    "siri": '<circle cx="12" cy="12" r="10"/><path d="M3 12q4-6 9 0t9 0M3 12q4 6 9 0t9 0"/>',
     "language": '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/>'
                 '<path d="M3 12h18"/>',
     "help": '<circle cx="12" cy="12" r="9.4"/><path d="M9.4 9a2.7 2.7 0 0 1 5.4 0c0 2-2.8 2.2-2.8 4.5"/>'
@@ -2165,7 +2170,9 @@ class InstallerWindow(OpaqueSurface):
             title, _, panels = SETTINGS_PAGES[page]
             terms = (title, *(PANEL_LABELS[panel] for panel in panels))
             terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
-            if page == "restoration":
+            if page == "spotlight":
+                terms += ("Always show smart Spotlight", "Always show Spotlight search")
+            elif page == "restoration":
                 terms += ("Reinstall", "Uninstall")
             elif page == "updates":
                 terms += ("Enable experimental update channel",)
@@ -3252,7 +3259,7 @@ class InstallerWindow(OpaqueSurface):
             layout = QVBoxLayout(section)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.setSpacing(6)
-            untitled = ("appearance", "fonts") if self.settings_mode else ("icons", "fonts")
+            untitled = ("appearance", "fonts", "launcher") if self.settings_mode else ("icons", "fonts")
             caption = "Screen Configuration" if self.settings_mode and panel == "oled" else "Theme" if panel == "icons" else PANEL_LABELS[panel]
             if not self.settings_mode and panel not in untitled and len(panels) > 1:
                 title = self.label(caption)
@@ -4425,7 +4432,8 @@ class InstallerWindow(OpaqueSurface):
     def page_launcher(self):
         from installer_choices import always_show_spotlight, save_spotlight
         key = "always_show_spotlight"
-        toggle = SettingsSwitch(self.t("Always show Spotlight search"))
+        toggle = SettingsSwitch(self.t("Always show smart Spotlight") if self.settings_mode
+                                else self.t("Always show Spotlight search"))
         toggle.setObjectName("choice-always_show_spotlight")
         value = always_show_spotlight() if self.settings_mode else self.choices[key]
         toggle.setChecked(value)

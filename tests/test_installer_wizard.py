@@ -901,7 +901,12 @@ assert timer.isEnabled() and timer.isChecked()
 timer.click()
 window.navigate_settings('applications')
 QTest.qWait(50)
-assert set(window.panel_frames) == {'launcher', 'files', 'firefox'}
+assert set(window.panel_frames) == {'files', 'firefox'}
+window.section_buttons['siri'].click()
+assert window.page == 'siri' and not window.panel_frames
+window.section_buttons['spotlight'].click()
+assert window.page == 'spotlight' and set(window.panel_frames) == {'launcher'}
+assert window.content.findChild(SettingsSwitch, 'choice-always_show_spotlight').isEnabled()
 assert window.content.findChild(QPushButton, 'optionPanelTitle') is None
 window.navigate_settings('theme')
 QTest.qWait(50)

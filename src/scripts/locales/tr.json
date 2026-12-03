@@ -1817,6 +1817,7 @@
   "Devices": "Aygıtlar",
   "Unavailable": "Kullanılamıyor",
   "No paired devices": "Eşlenmiş aygıt yok",
+  "Always show smart Spotlight": "Akıllı Spotlight’ı her zaman göster",
   "Always show Spotlight search": "Spotlight aramasını her zaman göster",
   "Could not save the Spotlight search preference.": "Spotlight arama tercihi kaydedilemedi.",
   "Audio output": "Ses çıkışı",
