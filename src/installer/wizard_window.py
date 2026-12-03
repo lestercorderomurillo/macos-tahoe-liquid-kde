@@ -829,6 +829,18 @@ class HistoryButton(QPushButton):
                                         QPointF(x - tip, y + 5)]))
 
 
+def control_palette(widget):
+    # Stylesheet-polished children can retain their previous desktop palette
+    # after a live mode change. Paint these controls with the window's palette.
+    palette = getattr(widget.window(), "control_palette", None)
+    if palette is None:
+        return widget.palette()
+    result = QPalette(palette)
+    if not widget.isEnabled():
+        result.setCurrentColorGroup(QPalette.ColorGroup.Disabled)
+    return result
+
+
 class CheckOption(QCheckBox):
     """Keep native checkbox behavior with the same mark as selection cards."""
     content_margin = 0
@@ -840,6 +852,7 @@ class CheckOption(QCheckBox):
         return self.rect().contains(point)
 
     def paintEvent(self, event):
+        palette = control_palette(self)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.translate(self.content_margin, 0)
@@ -851,15 +864,15 @@ class CheckOption(QCheckBox):
             painter.translate(self.width() - 18, 0)
         box = QRectF(1, y, 16, 16)
         painter.setPen(QPen(accent if self.isChecked() or self.hasFocus() else QColor(self.window().line), 1))
-        painter.setBrush(accent if self.isChecked() else self.palette().base())
+        painter.setBrush(accent if self.isChecked() else palette.base())
         painter.drawRoundedRect(box, 4, 4)
         if self.isChecked():
-            painter.setPen(QPen(self.palette().highlightedText().color(), 1.5, Qt.PenStyle.SolidLine,
+            painter.setPen(QPen(palette.highlightedText().color(), 1.5, Qt.PenStyle.SolidLine,
                                 Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
             path = QPainterPath(QPointF(5, y+8)); path.lineTo(8, y+11); path.lineTo(13, y+5)
             painter.drawPath(path)
         painter.restore()
-        painter.setPen(self.palette().text().color())
+        painter.setPen(palette.text().color())
         painter.drawText(QRectF(0 if trailing else 26, 0, self.width()-26-2*self.content_margin, self.height()),
                          Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.text())
 
@@ -890,16 +903,17 @@ class SettingsSwitch(QCheckBox):
         return self.rect().contains(point)
 
     def paintEvent(self, event):
+        palette = control_palette(self)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         if not self.isEnabled():
             painter.setOpacity(.5)
-        painter.setPen(self.palette().text().color())
+        painter.setPen(palette.text().color())
         painter.drawText(self.rect().adjusted(0, 0, -48, 0),
                          Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.text())
         track = QRectF(self.width() - 39, (self.height() - 20) / 2, 36, 20)
         painter.setPen(Qt.PenStyle.NoPen)
-        dark = self.palette().text().color().lightnessF() > .5
+        dark = palette.text().color().lightnessF() > .5
         painter.setBrush(QColor(self.window().accent) if self.isChecked() else QColor("#68686d" if dark else "#a5a5aa"))
         painter.drawRoundedRect(track, 10, 10)
         position = (self.motion.currentValue() if self.motion.state() == QAbstractAnimation.State.Running
@@ -908,7 +922,7 @@ class SettingsSwitch(QCheckBox):
         painter.drawEllipse(QRectF(track.x() + 2 + 16 * position, track.y() + 2, 16, 16))
         if self.hasFocus():
             painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.setPen(QPen(self.palette().highlight().color(), 1.5))
+            painter.setPen(QPen(palette.highlight().color(), 1.5))
             painter.drawRoundedRect(track.adjusted(-2, -2, 2, 2), 12, 12)
 
 
@@ -954,19 +968,20 @@ class RadioOption(AppliedChoice, QRadioButton):
     hitButton = CheckOption.hitButton
 
     def paintEvent(self, event):
+        palette = control_palette(self)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         accent = QColor(self.window().accent)
         center = QPointF(9, self.height()/2)
         active = self.isEnabled() and (self.isChecked() or self.hasFocus())
         painter.setPen(QPen(accent if active else QColor(self.window().line), 1))
-        painter.setBrush(self.palette().base())
+        painter.setBrush(palette.base())
         painter.drawEllipse(center, 7.5, 7.5)
         if self.isChecked():
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(accent if active else self.palette().text().color())
+            painter.setBrush(accent if active else palette.text().color())
             painter.drawEllipse(center, 4, 4)
-        painter.setPen(self.palette().text().color())
+        painter.setPen(palette.text().color())
         painter.drawText(QRectF(26, 0, self.width()-26, self.height()),
                          Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.text())
 
@@ -1097,6 +1112,7 @@ class ChoiceCard(QPushButton):
             card.setFixedHeight(height + copy_height + padding)
 
     def paintEvent(self, event):
+        palette = control_palette(self)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         accent = QColor(self.window().accent)
@@ -1106,20 +1122,20 @@ class ChoiceCard(QPushButton):
         dashed = self.window().settings_mode and focused and not checked
         pen_style = Qt.PenStyle.DashLine if dashed else Qt.PenStyle.SolidLine
         painter.setPen(QPen(border, 2 if not dashed and (checked or focused) else 1, pen_style))
-        painter.setBrush(self.palette().base())
+        painter.setBrush(palette.base())
         painter.drawRoundedRect(QRectF(1, 1, self.width()-2, self.height()-2), 8, 8)
         if self.copy is None:
             return
         caption_center = self.copy.geometry().center().y()
         indicator = QRectF(self.width()-31, caption_center-9, 18, 18)
         painter.setPen(QPen(accent if self.isChecked() else QColor(self.window().line), 1))
-        painter.setBrush(accent if self.isChecked() else self.palette().base())
+        painter.setBrush(accent if self.isChecked() else palette.base())
         if self.independent:
             painter.drawRoundedRect(indicator, 4, 4)
         else:
             painter.drawEllipse(indicator)
         if self.isChecked():
-            painter.setPen(QPen(self.palette().highlightedText().color(), 1.6, Qt.PenStyle.SolidLine,
+            painter.setPen(QPen(palette.highlightedText().color(), 1.6, Qt.PenStyle.SolidLine,
                                 Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
             path = QPainterPath(QPointF(indicator.x()+5, indicator.y()+9))
             path.lineTo(indicator.x()+8, indicator.y()+12)
@@ -1426,7 +1442,8 @@ class InstallerWindow(OpaqueSurface):
         app.setPalette(installer_palette(dark))
         app.setFont(ui_font)
         super().__init__()
-        self.setPalette(installer_palette(dark))
+        self.control_palette = installer_palette(dark)
+        self.setPalette(self.control_palette)
         self.bridge = bridge
         self.accent_motion = QVariantAnimation(self)
         self.accent_motion.setEasingCurve(QEasingCurve.Type.InOutCubic)
@@ -2206,7 +2223,8 @@ class InstallerWindow(OpaqueSurface):
             return
         dark = scheme == Qt.ColorScheme.Dark
         if dark != (self.surface_color.lightnessF() <= .5):
-            self.setPalette(installer_palette(dark))
+            self.control_palette = installer_palette(dark)
+            self.setPalette(self.control_palette)
             self.render()
             self.frame_edge.update()
 
@@ -2382,11 +2400,12 @@ class InstallerWindow(OpaqueSurface):
 
     def paint_accent(self, color):
         self.accent = color.name()
-        palette = self.palette()
+        palette = QPalette(self.control_palette)
         for role in (QPalette.ColorRole.Highlight, QPalette.ColorRole.Link, QPalette.ColorRole.Accent):
             palette.setColor(role, color)
         palette.setColor(QPalette.ColorRole.HighlightedText,
                          QColor("black" if self.choices["color"] == "gray" else "white"))
+        self.control_palette = palette
         if self.palette() != palette:
             self.setPalette(palette)
         if getattr(self, "content", None) and self.content.palette() != palette:
@@ -2726,10 +2745,12 @@ class InstallerWindow(OpaqueSurface):
                 border: 1px solid transparent; border-radius: 8px; padding: 5px 7px;
                 min-width: 54px;
             }}
-            QToolButton[iconStyleChoice="true"]:hover {{ background: {hover}; }}
+            QToolButton[iconStyleChoice="true"]:enabled:hover {{ background: {hover}; }}
             QToolButton[iconStyleChoice="true"]:checked {{
                 background: {field_surface}; border-color: palette(highlight);
             }}
+            QToolButton[iconStyleChoice="true"]:disabled {{ color: {muted}; }}
+            QToolButton[iconStyleChoice="true"]:disabled:checked {{ border-color: {self.line}; }}
             QToolButton[iconStyleChoice="true"]:focus:!checked {{ border-color: {muted}; }}
             QLineEdit#settingsSearch {{
                 background: transparent; color: {foreground};
