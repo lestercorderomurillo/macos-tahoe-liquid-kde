@@ -75,7 +75,9 @@ import sys
 from pathlib import Path
 sys.path[:0] = [str(Path.cwd() / 'src/scripts'), str(Path.cwd() / 'src/installer')]
 from PyQt6.QtWidgets import QApplication
-from PyQt6.QtGui import QPalette, QColor
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QPalette, QColor, QPixmap
+from window_controls import button_svg
 from installer_ui import _make_installer_bridge
 from wizard_window import InstallerWindow
 import cli
@@ -92,10 +94,19 @@ for mode in ('white', 'black', 'white'):
         window.select('window_controls', style)
         app.processEvents()
         images.append(window.close_button.grab().toImage())
-        window.minimize_button.grab()
+        button = window.minimize_button
+        button._pixmaps.clear()
+        button.grab()
+        if style == 'glassy':
+            appearance = 'Light' if mode == 'white' else 'Dark'
+            reference = QPixmap()
+            assert reference.loadFromData(button_svg('minimize', appearance, 'deactivated').encode(), 'SVG')
+            expected = reference.toImage().scaled(button.size() * button.devicePixelRatioF(),
+                Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
+            expected.setDevicePixelRatio(button.devicePixelRatioF())
+            assert any(tile.toImage() == expected for tile in button._pixmaps.values())
     assert images[0] != images[1] and images[0] == images[2]
 assert all(not pixmap.isNull() for pixmap in window.close_button._pixmaps.values())
-assert any(key[-1] == 'deactivated' for key in window.minimize_button._pixmaps)
 '''
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", HOME=str(tmp_path),
                XDG_CONFIG_HOME=str(tmp_path), DBUS_SESSION_BUS_ADDRESS="unix:path=/nonexistent")
