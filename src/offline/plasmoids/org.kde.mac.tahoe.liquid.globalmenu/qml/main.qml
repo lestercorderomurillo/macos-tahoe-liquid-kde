@@ -144,6 +144,8 @@ PlasmoidItem {
         target: Plasmoid
         function onSystemSettingsRequested() { Native.SettingsRoute.open(); }
         function onAboutRequested() {
+            if (Native.ShellDialog)
+                Native.ShellDialog.prepare(aboutWindow);
             aboutWindow.show();
             aboutWindow.raise();
             aboutWindow.requestActivate();
