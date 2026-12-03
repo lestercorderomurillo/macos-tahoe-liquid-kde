@@ -315,6 +315,22 @@ def section_heading(parent, text):
     return label
 
 
+# Logical distances between a Settings group title, its card, and the next group.
+SETTINGS_GROUP_GAP = 26
+
+
+def titled_settings_card(host, text, card):
+    group = QWidget()
+    column = QVBoxLayout(group)
+    column.setContentsMargins(0, 0, 0, 0)
+    column.setSpacing(9)
+    title = section_heading(host, text)
+    title.setContentsMargins(12, 0, 0, 0)
+    column.addWidget(title)
+    column.addWidget(card)
+    return group
+
+
 class AppliedChoice:
     """Let the worker commit Dock selections for both mouse and keyboard clicks."""
     defer_check = False
@@ -3031,22 +3047,24 @@ class InstallerWindow(OpaqueSurface):
     def page_section(self, *, compact=False):
         panels = SECTIONS[self.page][2] if self.settings_mode else INSTALL_SECTIONS[self.page][1]
         original = self.body
-        original.setSpacing(7 if compact else 14 if self.settings_mode else 17)
+        original.setSpacing(SETTINGS_GROUP_GAP if self.settings_mode else 7 if compact else 17)
         for panel in panels:
             section = QWidget()
             layout = QVBoxLayout(section)
-            layout.setContentsMargins(0, 0, 0, 4 if self.settings_mode else 0)
+            layout.setContentsMargins(0, 0, 0, 0)
             layout.setSpacing(6)
             untitled = ("appearance", "fonts") if self.settings_mode else ("icons", "fonts")
-            if panel not in untitled and (self.settings_mode or len(panels) > 1):
-                title = self.label("Screen Configuration" if self.settings_mode and panel == "oled" else "Theme" if panel == "icons" else PANEL_LABELS[panel])
-                desktop_title = not self.settings_mode and panel in ("wallpaper", "desktop_widgets")
+            caption = "Screen Configuration" if self.settings_mode and panel == "oled" else "Theme" if panel == "icons" else PANEL_LABELS[panel]
+            if not self.settings_mode and panel not in untitled and len(panels) > 1:
+                title = self.label(caption)
+                desktop_title = panel in ("wallpaper", "desktop_widgets")
                 title.setFont(relative_font(self, .72 if desktop_title else .88,
                                             QFont.Weight.Medium if desktop_title else QFont.Weight.DemiBold))
-                title.setContentsMargins(12 if self.settings_mode else 4, 0, 0, 0)
+                title.setContentsMargins(4, 0, 0, 0)
                 layout.addWidget(title)
             frame = QWidget() if panel == "acrylic_glass_editor" else self.option_card()
-            layout.addWidget(frame)
+            layout.addWidget(titled_settings_card(self, self.t(caption), frame)
+                             if self.settings_mode and panel not in untitled else frame)
             self.panel_frames[panel] = section
             self.body = QVBoxLayout(frame)
             side = 12 if self.settings_mode else 14
@@ -3287,17 +3305,15 @@ class InstallerWindow(OpaqueSurface):
         column = QVBoxLayout(panel)
         if launcher:
             column.setContentsMargins(0, 0, 0, 0)
-            column.setSpacing(6)
+            column.setSpacing(SETTINGS_GROUP_GAP)
         else:
             column.setContentsMargins(12, 10, 12, 10)
-        heading = self.label(title)
-        heading.setFont(relative_font(self, .78, QFont.Weight.Medium))
-        if launcher:
-            heading.setFont(relative_font(self, .88, QFont.Weight.DemiBold))
-            heading.setContentsMargins(4, 0, 0, 0)
-        header = QHBoxLayout()
-        header.addWidget(heading, 1)
-        column.addLayout(header)
+        if not launcher:
+            heading = self.label(title)
+            heading.setFont(relative_font(self, .78, QFont.Weight.Medium))
+            header = QHBoxLayout()
+            header.addWidget(heading, 1)
+            column.addLayout(header)
         controls = {}
         rows = {}
         displayed = {}
@@ -3306,9 +3322,12 @@ class InstallerWindow(OpaqueSurface):
             pages = ({"Appearance": dock_preferences.APPEARANCE, "Behavior": dock_preferences.BEHAVIOR}
                      if kind == "dock" else typed.FORMS)
             for label, labels in pages.items():
-                column.addWidget(section_heading(self, self.t(label)))
                 section = self.option_card() if launcher else QWidget()
-                column.addWidget(section)
+                if launcher:
+                    column.addWidget(titled_settings_card(self, self.t(label), section))
+                else:
+                    column.addWidget(section_heading(self, self.t(label)))
+                    column.addWidget(section)
                 form = QVBoxLayout(section)
                 if launcher:
                     form.setContentsMargins(12, 8, 12, 8)
@@ -3476,7 +3495,7 @@ class InstallerWindow(OpaqueSurface):
                 shortcut_layout = QVBoxLayout(shortcut_card)
                 shortcut_layout.setContentsMargins(12, 8, 12, 8)
                 shortcut_layout.addLayout(shortcut_row)
-                column.insertWidget(1, shortcut_card)
+                column.insertWidget(0, titled_settings_card(self, self.t(title), shortcut_card))
             elif typed is not None:
                 column.insertLayout(1, shortcut_row)
             else:

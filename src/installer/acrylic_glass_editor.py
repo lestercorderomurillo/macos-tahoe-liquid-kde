@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (
 )
 
 from accent_colors import COLORS
-from wizard_window import ColorSwatch, GlassButton, GlassComboBox, SettingsSwitch, relative_font
+from wizard_window import ColorSwatch, GlassButton, GlassComboBox, SettingsSwitch, relative_font, titled_settings_card, SETTINGS_GROUP_GAP
 
 
 @cache
@@ -142,12 +142,10 @@ class EmbeddedEditor(QWidget):
                 details.hide()
             for name in group_names:
                 group = self.module.findChild(QGroupBox, name)
-                if len(group_names) > 1:
-                    heading = host.label(group.title())
-                    heading.setFont(relative_font(host, .88, QFont.Weight.DemiBold))
-                    heading.setContentsMargins(12, 4, 0, 0)
-                    group_column.addWidget(heading)
-                card = self.card(group_column)
+                has_heading = len(group_names) > 1
+                if has_heading and group_column.count():
+                    group_column.addSpacing(SETTINGS_GROUP_GAP - group_column.spacing())
+                card = self.card(group_column, group.title() if has_heading else None)
                 if name == "gradientGroup":
                     self.gradient(card, group)
                 elif name == "groupMatchMode":
@@ -181,9 +179,9 @@ class EmbeddedEditor(QWidget):
         self.apply_button.installEventFilter(self)
         self.refresh()
 
-    def card(self, column):
+    def card(self, column, title=None):
         frame = self.host.option_card()
-        column.addWidget(frame)
+        column.addWidget(titled_settings_card(self.host, title, frame) if title else frame)
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(12, 8, 12, 8)
         layout.setSpacing(4)
