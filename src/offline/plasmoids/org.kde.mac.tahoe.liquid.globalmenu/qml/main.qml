@@ -79,12 +79,13 @@ PlasmoidItem {
             displayCorners: Qt.size(barTint.cornerExtent, barTint.cornerControlFraction)
         }
 
-        Native.PanelWallpaper { id: scrim }
+        readonly property real shadowStrength: menuInk.panelSource?.shadowStrength ?? 0
         function scrimColor(position: real): color {
-            return Qt.rgba(0, 0, 0, scrim.scrimOpacityAt(position))
+            const remaining = 1 - position
+            return Qt.rgba(0, 0, 0, shadowStrength * remaining * remaining)
         }
 
-        // Share the rendered stops with the wallpaper contrast sampler.
+        // Fade only the backing shade. The corners and applets keep their own opacity.
         gradient: Gradient {
             GradientStop { position: 0; color: barTint.scrimColor(0) }
             GradientStop { position: 0.125; color: barTint.scrimColor(0.125) }
@@ -193,7 +194,6 @@ PlasmoidItem {
     }
 
     Native.WallpaperInk {
-        profileId: "panel.menu"
         id: menuInk
         item: root
         base: root.Kirigami.Theme.textColor
@@ -203,7 +203,7 @@ PlasmoidItem {
     component TopBarDelegate: MenuDelegate {
         id: menuLabel
         Native.WallpaperInk {
-        profileId: "panel.menu"
+            profileId: menuLabel.text.length ? "panel.menu" : "panel.symbol"
             id: labelInk
             item: menuLabel.contentItem
             base: menuLabel.baseForeground

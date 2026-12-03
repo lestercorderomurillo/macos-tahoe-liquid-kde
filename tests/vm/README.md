@@ -297,7 +297,7 @@ The probe photographs the installed panel before and after a wizard-backend
 upgrade with layout reset disabled. It checks panel and applet IDs and measures
 the ink on each control, including a two-color application indicator. The
 split-background case holds the local surface behind both ends of the bar
-constant while changing the center. Both ends must follow the same decision.
+constant while changing the center. Both ends must retain the active theme foreground.
 
 ### Kubuntu installer recovery
 

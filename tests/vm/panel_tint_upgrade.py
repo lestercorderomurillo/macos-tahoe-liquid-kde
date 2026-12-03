@@ -88,9 +88,10 @@ def capture(output, state, name, color, mixed=False):
             if max(abs(channel - expected) for channel in sample) > 12:
                 raise AssertionError(f"Backdrop did not cover the screen: {sample}")
             strip = rgb.crop((0, 0, source.width, round(scale * state["height"])))
-        center = strip.getpixel((strip.width // 2, strip.height // 2))
-        if max(abs(c - expected) for c in center) > 55:
-            raise AssertionError(f"Backdrop did not reach the top panel: {center}")
+        # The backing shade fades to transparent at the bottom of the panel.
+        edge = strip.getpixel((strip.width // 2, strip.height - 2))
+        if max(abs(c - expected) for c in edge) > 55:
+            raise AssertionError(f"Backdrop did not reach the top panel: {edge}")
         strip.save(path)
         return strip, scale, layout
     finally:
@@ -103,10 +104,24 @@ def measure(output, phase, state, mixed=False):
     second, _, second_layout = capture(output, state, phase + "-light", "#ededed", mixed)
     if layout != second_layout:
         raise AssertionError("Panel geometry changed between backgrounds")
-    # Only ink gets darker as the backdrop gets lighter. Count it per control
-    # so a working clock cannot hide a stale menu or a single broken icon.
-    ink = ImageChops.multiply(first.convert("L").point(lambda c: 255 if c > 165 else 0),
-                              second.convert("L").point(lambda c: 255 if c < 85 else 0))
+    if phase == "A":
+        # The previous release adapts its foreground to each background.
+        ink = ImageChops.multiply(first.convert("L").point(lambda c: 255 if c > 165 else 0),
+                                  second.convert("L").point(lambda c: 255 if c < 85 else 0))
+    else:
+        from PyQt6.QtGui import QColor
+        value = run("kreadconfig6", "--file", "kdeglobals", "--group", "Colors:Window",
+                    "--key", "ForegroundNormal")
+        theme = QColor(*map(int, value.split(",")))
+        def themed(image, color):
+            delta = ImageChops.difference(image, Image.new("RGB", image.size, color.getRgb()[:3]))
+            r, g, b = delta.split()
+            return ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda d: 255 if d < 18 else 0)
+        ink = ImageChops.multiply(themed(first, theme), themed(second, theme))
+    text_ink = ink
+    if phase != "A" and theme.lightnessF() < .5:
+        dark_text = theme.darker(400)
+        text_ink = ImageChops.multiply(themed(first, dark_text), themed(second, dark_text))
     counts = {}
     for widget in layout["widgets"]:
         kind = widget["type"].split(".")[-1]
@@ -133,7 +148,7 @@ def measure(output, phase, state, mixed=False):
                                      for rgb in pair) for pair in pairs)
                     counts[f"indicator {name}"] = pixels / scale**2
                 label = "template indicator"
-            crop = ink.crop(bounds)
+            crop = (text_ink if label in {"menu labels", "digitalclock"} else ink).crop(bounds)
             counts[label] = crop.histogram()[255] / scale**2
     return counts
 
@@ -188,7 +203,7 @@ def main():
                 "bluetooth", "wifi", "battery", "controlcenter", "digitalclock"}
     failed = sorted(name for name in required if min(counts_b.get(name, 0), counts_mixed.get(name, 0)) < 5)
     if failed:
-        raise AssertionError(f"Panel color or Flip check failed in {failed}: {counts_b}, {counts_mixed}")
+        raise AssertionError(f"Theme foreground check failed in {failed}: {counts_b}, {counts_mixed}")
 
 
 if __name__ == "__main__":

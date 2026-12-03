@@ -902,7 +902,7 @@ void BlurEffect::configureComponentMaterials()
         material.noise = int(n("NoiseStrength", 0, 0, 100));
         material.coverage = n("BlurCoverage", 1, 0, 1);
         material.color = colorTransformMatrix(n("Saturation", 1.33, 0, 5), n("Contrast", 1, 0, 5), n("Brightness", 1, 0, 5));
-        material.gradient = v.value(QStringLiteral("DarkGradientOverlay")).toBool();
+        material.gradient = it.key() != QStringLiteral("panel") && v.value(QStringLiteral("DarkGradientOverlay")).toBool();
         const float darkGradientStrength = n("DarkGradientStrength", 1, 0, 1);
         const auto color = [&](const QString &key, const char *opacity, float strength = 1.0f) {
             QColor c(v.value(key).toString());
@@ -2700,7 +2700,7 @@ void BlurEffect::blur(
     const auto panelMaterial = m_componentMaterials.constFind(QStringLiteral("panel"));
     const bool panel = plasma && w->isDock() && panelMaterial != m_componentMaterials.cend() && &panelMaterial.value() == &material;
     const bool spatialBackdrop = (plasma && namedPopup) || shellMenu || about || notification || panel;
-    if (BlurConfig::dynamicTinting() && spatialBackdrop && !sampleRect.isEmpty() && (!predictedPopup || inPlace)) {
+    if ((panel || BlurConfig::dynamicTinting()) && spatialBackdrop && !sampleRect.isEmpty() && (!predictedPopup || inPlace)) {
         constexpr int movingAboutInterval = 250;
         const int sampleInterval = about && w->isUserMove() ? movingAboutInterval : settledInterval;
         if ((predictedPopup || cardMenu) ? cardDue : (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= sampleInterval)) {

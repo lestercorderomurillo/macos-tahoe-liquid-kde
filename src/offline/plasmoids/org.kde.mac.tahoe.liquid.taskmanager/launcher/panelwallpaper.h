@@ -12,5 +12,4 @@ class PanelWallpaper : public QObject
 public:
     using QObject::QObject;
     Q_INVOKABLE QObject *sourceFor(QQuickWindow *window, QObject *containment) const;
-    Q_INVOKABLE static qreal scrimOpacityAt(qreal position);
 };

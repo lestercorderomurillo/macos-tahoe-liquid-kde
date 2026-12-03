@@ -114,7 +114,6 @@ struct WallpaperSpec {
     int mode;
     bool blur;
     bool dark;
-    bool panelScrim;
     bool operator==(const WallpaperSpec &) const = default;
 };
 
@@ -134,7 +133,7 @@ class PanelInk : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QColor baseForeground READ baseForeground NOTIFY changed)
-    Q_PROPERTY(QColor rowForeground READ rowForeground NOTIFY changed)
+    Q_PROPERTY(qreal shadowStrength READ shadowStrength NOTIFY changed)
     Q_PROPERTY(quint64 revision READ revision NOTIFY changed)
 public:
     PanelInk(QQuickWindow *window, Plasma::Containment *panel)
@@ -148,27 +147,10 @@ public:
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
         QStringLiteral("inkPixels"), this, SLOT(pixelReply(int,QRect,QString,QByteArray)));
         connect(&m_frame, &MaterialSample::changed, this, &PanelInk::samplesChanged);
-        m_rowUpdate.setSingleShot(true);
-        m_rowUpdate.setTimerType(Qt::PreciseTimer);
-        connect(&m_rowUpdate, &QTimer::timeout, this, [this] {
-            updateRowTarget();
-            ++m_revision;
-            Q_EMIT changed();
-        });
-        // Renew compositor subscriptions without invalidating a settled foreground.
-        m_rowSubscription.setInterval(3100);
-        connect(&m_rowSubscription, &QTimer::timeout, this, [this] {
-            if (!m_window->isVisible() || !m_settings.dynamicTinting()) {
-                m_rowSubscription.stop();
-                return;
-            }
-            const QRectF band(0, m_window->height() * .5, m_window->width(), 1);
-            GlassInk::zonePoints(band, 15, [this](QPointF p) { m_pixels.at(p); });
-        });
         m_refresh.setSingleShot(true);
         connect(&m_refresh, &QTimer::timeout, this, &PanelInk::refresh);
         connect(&m_settings, &GlassSettings::changed, this, [this] {
-            if (!m_settings.dynamicTinting()) clearSamples();
+            if (!m_settings.dynamicTinting()) m_pixels.locate({}, {});
             schedule();
         });
         connect(&m_activities, &KActivities::Consumer::currentActivityChanged, this, &PanelInk::schedule);
@@ -187,22 +169,23 @@ public:
     }
     QColor baseForeground() const { return qGuiApp->palette().color(QPalette::Active, QPalette::WindowText); }
     quint64 revision() const { return m_revision; }
-    QColor rowForeground()
+    qreal shadowStrength() const
     {
-        if (!m_rowSubscription.isActive()) m_rowSubscription.start();
-        if (!m_rowTarget.isValid()) updateRowTarget();
-        return m_ink.color(this, baseForeground(), m_rowTarget, true);
-    }
-    void updateRowTarget()
-    {
-        const auto base = baseForeground();
-        static const QJsonObject profile{{u"sampleCount"_s, 15}, {u"correction"_s, u"flip"_s}};
+        if (!GlassInk::isLightInk(GlassInk::luminance(baseForeground())) || m_window->size().isEmpty()) return 0;
+        double total = 0;
+        int count = 0;
         const QRectF band(0, m_window->height() * .5, m_window->width(), 1);
-        const auto target = foregroundFor(band, base, Qt::transparent, profile, nullptr, base, this);
-        if (target != m_rowTarget) {
-            m_rowTarget = target;
-            m_lastRowFlip.start();
-        }
+        GlassInk::zonePoints(band, 15, [&](QPointF point) {
+            QColor surface = liveColor(point);
+            if (!surface.isValid() && m_requested && m_wallpaperPixels)
+                surface = m_wallpaperPixels->pixel(m_requested->panel.topLeft() + point);
+            if (surface.isValid()) {
+                total += GlassInk::luminance(surface);
+                ++count;
+            }
+        });
+        // Bring in the shade progressively across bright backgrounds.
+        return count ? std::clamp((total / count - .45) / .40, 0., 1.) : 0;
     }
     Q_INVOKABLE QColor foregroundFor(QRectF bounds, QColor base, QColor fill, const QJsonObject &profile,
                                      MaterialSample *material, QColor reference, QObject *owner = nullptr, int run = -1)
@@ -215,7 +198,7 @@ public:
             QColor exact;
             // The blur grid can be absent on transparent panels.
             if (m_panel && m_panel->containmentType() != Plasma::Containment::Desktop
-                && (profile.value(u"scope"_s) == u"letter"_s || owner == this)) {
+                && profile.value(u"scope"_s) == u"letter"_s) {
                 m_pixels.locate(m_window->geometry(), u"mttkde-panel-ink"_s);
                 exact = m_pixels.at(p);
             }
@@ -223,28 +206,16 @@ public:
                 samples.add(foreground);
             } else if (exact.isValid() || (!m_liveColors.isEmpty() && m_liveFrame == m_window->geometry())) {
                 QColor surface = exact;
-                if (!surface.isValid()) {
-                    const auto cell = [&](double pos, int origin, int size) { return std::clamp(int((pos - origin) * 64 / size), 0, 63); };
-                    const auto point = p + m_liveFrame.topLeft();
-                    const int index = 3 * (64 * cell(point.y(), m_liveBounds.y(), m_liveBounds.height())
-                                          + cell(point.x(), m_liveBounds.x(), m_liveBounds.width()));
-                    const auto *rgb = reinterpret_cast<const uchar *>(m_liveColors.constData()) + index;
-                    surface = QColor(rgb[0], rgb[1], rgb[2]);
-                }
+                if (!surface.isValid()) surface = liveColor(p);
                 const auto frame = m_frame.at(p);
                 if (frame.isValid()) surface = GlassInk::composite(surface, frame);
-                const auto scrim = QColor::fromRgbF(0, 0, 0, PanelWallpaper::scrimOpacityAt(p.y() / m_window->height()));
-                samples.add(GlassInk::composite(GlassInk::composite(surface, scrim), foreground));
+                samples.add(GlassInk::composite(surface, foreground));
             } else if (m_wallpaperPixels && m_requested) {
-                QColor surface = m_wallpaperPixels->pixel(m_requested->panel.topLeft() + p);
-                if (m_requested->panelScrim) surface = GlassInk::composite(surface,
-                    QColor::fromRgbF(0, 0, 0, PanelWallpaper::scrimOpacityAt(p.y() / m_window->height())));
+                const QColor surface = m_wallpaperPixels->pixel(m_requested->panel.topLeft() + p);
                 samples.add(GlassInk::composite(surface, foreground));
             }
         });
         const auto settings = ContrastPreset::settings(profile);
-        if (owner == this)
-            return samples.maximumContrast(base, m_rowTarget);
         const auto corrected = m_history.tone(samples, reference, settings, owner, run);
         const QColor target = GlassInk::applyRoleCorrection(base, reference, corrected);
         return ContrastPreset::settings(profile).mode == GlassInk::Correction::Flip
@@ -263,7 +234,7 @@ private Q_SLOTS:
     void schedule() { m_refresh.start(0); }
     void panelBackdrop(int pid, const QRect &frame, const QRect &bounds, const QByteArray &rgb, const QString &role)
     {
-        if (role != u"mttkde-panel-ink" || pid != QCoreApplication::applicationPid() || !m_settings.dynamicTinting()
+        if (role != u"mttkde-panel-ink" || pid != QCoreApplication::applicationPid()
             || frame != m_window->geometry() || bounds.isEmpty() || rgb.size() != 64 * 64 * 3) return;
         m_frame.findWindowFrame(m_window, QStringLiteral("widgets/panel-background"));
         if (m_liveColors == rgb && m_liveBounds == bounds && m_liveFrame == frame) return;
@@ -275,17 +246,24 @@ private Q_SLOTS:
     }
     void samplesChanged()
     {
-        // Do not move the deadline when another damage event arrives. Leave room
-        // for the 500 ms foreground transition inside the two-second response.
-        if (m_rowTarget.isValid() && !m_rowUpdate.isActive()) {
-            const int remaining = m_lastRowFlip.isValid() ? 1400 - int(std::min<qint64>(1400, m_lastRowFlip.elapsed())) : 0;
-            m_rowUpdate.start(std::max(80, remaining));
-        }
         ++m_revision;
         Q_EMIT changed();
     }
 
 private:
+    QColor liveColor(QPointF p) const
+    {
+        if (m_liveColors.isEmpty() || m_liveFrame != m_window->geometry()) return {};
+        const auto cell = [](double pos, int origin, int size) {
+            return std::clamp(int((pos - origin) * 64 / size), 0, 63);
+        };
+        const auto point = p + m_liveFrame.topLeft();
+        const int index = 3 * (64 * cell(point.y(), m_liveBounds.y(), m_liveBounds.height())
+                                + cell(point.x(), m_liveBounds.x(), m_liveBounds.width()));
+        const auto *rgb = reinterpret_cast<const uchar *>(m_liveColors.constData()) + index;
+        return QColor(rgb[0], rgb[1], rgb[2]);
+    }
+
     bool eventFilter(QObject *object, QEvent *event) override
     {
         if (event->type() == QEvent::ApplicationPaletteChange || event->type() == QEvent::PaletteChange) {
@@ -298,8 +276,6 @@ private:
     void clearSamples()
     {
         ++m_generation;
-        m_rowUpdate.stop();
-        m_rowTarget = {};
         m_requested.reset();
         m_wallpaperPixels.reset();
         m_pixels.locate({}, {});
@@ -310,7 +286,7 @@ private:
 
     void refresh()
     {
-        if (!m_settings.dynamicTinting() || !m_panel || !m_window->screen() || m_window->size().isEmpty()) return;
+        if (!m_panel || !m_window->screen() || m_window->size().isEmpty()) return;
         Plasma::Containment *desktop = nullptr;
         const auto currentActivity = m_activities.currentActivity();
         for (auto *containment : m_panel->corona()->containments()) {
@@ -361,8 +337,7 @@ private:
             && QFileInfo(url.isLocalFile() ? url.toLocalFile() : source).isDir();
         const WallpaperSpec spec{screen.size(), QRect(origin, m_window->size()), plugin,
             source, background, fillMode.isValid() ? fillMode.toInt() : 2,
-            setting("Blur").toBool(), automaticVariant && GlassInk::luminance(qGuiApp->palette().color(QPalette::Window)) < .179,
-            m_panel->containmentType() != Plasma::Containment::Desktop};
+            setting("Blur").toBool(), automaticVariant && GlassInk::luminance(qGuiApp->palette().color(QPalette::Window)) < .179};
         if (m_requested == spec) return;
         m_requested = spec;
         // Keep the displayed ink while decoding. A superseded job cannot publish.
@@ -391,10 +366,6 @@ private:
     QByteArray m_liveColors;
     QRect m_liveBounds, m_liveFrame;
     std::optional<Wallpaper> m_wallpaperPixels;
-    QTimer m_rowSubscription;
-    QColor m_rowTarget;
-    QTimer m_rowUpdate;
-    QElapsedTimer m_lastRowFlip;
     quint64 m_revision = 0;
 };
 }
@@ -407,14 +378,6 @@ QObject *PanelWallpaper::sourceFor(QQuickWindow *window, QObject *containment) c
         if (source->observes(panel)) return source;
     }
     return new PanelInk(window, panel);
-}
-
-qreal PanelWallpaper::scrimOpacityAt(qreal position)
-{
-    constexpr double peak = 0.10;
-    constexpr double decay = 5.0;
-    const double tail = std::exp(-decay);
-    return peak * (std::exp(-decay * std::clamp(position, 0., 1.)) - tail) / (1. - tail);
 }
 
 #include "panelwallpaper.moc"
