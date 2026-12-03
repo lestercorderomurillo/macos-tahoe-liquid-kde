@@ -136,7 +136,8 @@ def exercise(log):
 
 
     setup("#000000", True)
-    original = settle(lambda c: all(c[k, 0] > c[k, 1] for k in ("ICON", "WIDGET")), "Per-output contrast")
+    original = settle(lambda c: c["ICON", 0] == c["ICON", 1] and c["WIDGET", 0] > c["WIDGET", 1],
+                      "Theme-colored tray and per-output widget contrast")
     switch(b)
     setup("#ffffff", False)
     settle(lambda c: all(c[k, 0] == original[k, 1] and c[k, 1] == original[k, 0]

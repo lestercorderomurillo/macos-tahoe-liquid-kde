@@ -955,7 +955,10 @@ window.settings_back.click()
 QTest.qWait(50)
 assert window.page == 'theme' and bar.value() == offset
 window.navigate_settings('windows')
-assert set(window.panel_frames) == {'window_controls', 'button_position', 'shadows'}
+samples = [window.content.findChild(ChoiceCard, 'choice-' + option)
+           for option in ('window_controls-flat', 'button_position-left', 'shadows-medium')]
+assert all(card is not None and card.isVisible() for card in samples)
+assert len({card.parentWidget() for card in samples}) == 1
 assert not window.settings_forward.isEnabled()
 window.search.setText('zzzzz')
 assert window.no_results.isVisible()
