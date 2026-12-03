@@ -1,10 +1,10 @@
 """Material blend controls shared by the installer and installed Settings."""
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFont, QPainter
+from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox,
                              QFormLayout, QGridLayout, QHBoxLayout, QScrollArea, QSizePolicy, QTabBar, QTabWidget, QVBoxLayout, QWidget)
 from material_templates import PARAMETERS, TITLES, anchor, initial, material
-from wizard_window import GlassButton, GlassDoubleSpinBox, GlassSample, SettingsSwitch, paint_glass_control
+from wizard_window import GlassButton, GlassDoubleSpinBox, GlassSample, SettingsSwitch, light_control_surface
 from acrylic_glass_editor import GradientSwatch, MaterialSlider, create_acrylic_glass_editor
 
 
@@ -12,16 +12,30 @@ class MaterialTabs(QTabBar):
     """Keep native tab navigation and paint the active segment with the Settings glass."""
     def paintEvent(self, event):
         painter = QPainter(self)
-        paint_glass_control(self, painter)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        light = light_control_surface(self)
+        track = self.tabRect(0).united(self.tabRect(self.count() - 1)).adjusted(1, 1, -1, -1)
+        radius = track.height() / 2
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(0, 0, 0, 16) if light else QColor(255, 255, 255, 22))
+        painter.drawRoundedRect(track, radius, radius)
         for index in range(self.count()):
             rect = self.tabRect(index).adjusted(3, 3, -3, -3)
             active = index == self.currentIndex()
             if active:
-                paint_glass_control(self, painter, bounds=rect)
+                painter.setPen(Qt.PenStyle.NoPen)
+                radius = rect.height() / 2
+                painter.setBrush(QColor(0, 0, 0, 24))
+                painter.drawRoundedRect(rect.translated(0, 1), radius, radius)
+                painter.setBrush(QColor("white") if light else QColor("#646468"))
+                if self.hasFocus() and self.testAttribute(Qt.WidgetAttribute.WA_KeyboardFocusChange):
+                    painter.setPen(QPen(self.palette().highlight().color(), 2))
+                painter.drawRoundedRect(rect, radius, radius)
             font = QFont(self.font())
-            font.setBold(active)
+            if active:
+                font.setWeight(QFont.Weight.DemiBold)
             painter.setFont(font)
-            painter.setPen(self.palette().highlight().color() if active else self.palette().text().color())
+            painter.setPen(self.palette().text().color())
             painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, self.tabText(index))
 
 
@@ -58,6 +72,7 @@ def material_controls(host):
         tabs = QTabWidget(dialog)
         tabs.setTabBar(MaterialTabs(tabs))
         tabs.setDocumentMode(True)
+        tabs.tabBar().setExpanding(True)
         tabs.tabBar().setUsesScrollButtons(False)
         tabs.tabBar().setElideMode(Qt.TextElideMode.ElideNone)
         tabs.setObjectName("materialTabs")
@@ -74,7 +89,7 @@ def material_controls(host):
                 grid = QGridLayout(page)
                 grid.setAlignment(Qt.AlignmentFlag.AlignTop)
                 for col, label in enumerate(("Light", "Dark", "Opacity"), 1):
-                    grid.addWidget(host.label(label), 0, col)
+                    grid.addWidget(host.label(label), 0, col, Qt.AlignmentFlag.AlignCenter)
                 for r, stop in enumerate(("Top", "Center", "Bottom"), 1):
                     grid.addWidget(host.label(stop), r, 0)
                     for col, suffix in enumerate(("Color", "DarkColor", "Opacity"), 1):
@@ -88,7 +103,7 @@ def material_controls(host):
                         grid.addWidget(control, r, col, Qt.AlignmentFlag.AlignCenter)
                 grid.addWidget(host.label("Center position"), 4, 0, 1, 2)
                 fields["GradientCenterPosition"] = number(values["GradientCenterPosition"], 0, 1, .01)
-                grid.addWidget(fields["GradientCenterPosition"], 4, 3)
+                grid.addWidget(fields["GradientCenterPosition"], 4, 3, Qt.AlignmentFlag.AlignCenter)
             else:
                 form = QFormLayout(page)
                 overrides = state["templates"].get(title, {})
@@ -112,12 +127,18 @@ def material_controls(host):
             else:
                 scroll_page.hide()
         tabs.setMinimumWidth(tabs.tabBar().sizeHint().width() + 12)
+        preferred_width = min(640, dialog.screen().availableGeometry().width() - 32)
+        dialog.setMinimumWidth(preferred_width)
         def fit_page(index):
             page = tabs.widget(index)
-            dialog.setMinimumWidth(native.minimumSizeHint().width() + 56 if page is scroll_page else 0)
+            width = max(dialog.width(), preferred_width)
+            if page is scroll_page:
+                width = max(width, native.minimumSizeHint().width() + 56)
             height = page.sizeHint().height() if page is not scroll_page else 370
             tabs.setFixedHeight(tabs.tabBar().sizeHint().height() + height + 8)
-            dialog.adjustSize()
+            body.invalidate()
+            body.activate()
+            dialog.resize(width, body.sizeHint().height())
         tabs.currentChanged.connect(fit_page)
         tabs.setCurrentIndex(min(2, (state["position"] + 25) // 50))
         buttons = QDialogButtonBox()
