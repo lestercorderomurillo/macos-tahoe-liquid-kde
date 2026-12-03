@@ -82,12 +82,14 @@ SUMMARY_SECTIONS = {
 INSTALL_SECTIONS = {
     "theme": ("Appearance", ("appearance",)),
     "personalization": ("Icons & Typography", ("icons", "fonts")),
-    "desktop": ("Desktop", SUMMARY_SECTIONS["desktop"][2]),
+    "desktop": ("Wallpaper", ("wallpaper",)),
+    "widget_setup": ("Widgets", ("desktop_widgets",)),
     "dock_bar": (SUMMARY_SECTIONS["dock_bar"][0], SUMMARY_SECTIONS["dock_bar"][2]),
     "windows": ("Effects", ("effects", "glass_style")),
     "window_details": ("Windows", ("window_controls", "button_position", "shadows")),
-    "applications": ("Applications", SUMMARY_SECTIONS["applications"][2]),
-    "startup": ("Startup & Display", ("boot", "oled")),
+    "applications": ("Applications", ("launcher", "files", "firefox")),
+    "startup": ("Startup", ("boot",)),
+    "display": ("Display", ("oled",)),
 }
 INSTALL_FLOW = ("welcome", *INSTALL_SECTIONS, "summary")
 PANEL_LABELS = {
@@ -391,31 +393,6 @@ class GlassSample(QWidget):
         self.scene = picture("landscape.jpg", 280, 154, cover=True)
         self.strength = 0
         self.search = host.t("Search")
-
-    def bind_strength(self, editor, slider):
-        field = editor.module.findChild(QDoubleSpinBox, "kcfg_BlurStrength")
-        if field is None:
-            return
-        self.field, self.slider = field, slider
-        self.scale = 10 ** field.decimals()
-        slider.setRange(round(field.minimum()*self.scale), round(field.maximum()*self.scale))
-        slider.setSingleStep(round(field.singleStep()*self.scale))
-        slider.setToolTip(field.toolTip())
-        slider.setAccessibleName(editor.module.findChild(QLabel, "labelBlurStrength").text())
-        self.refresh_strength()
-        slider.valueChanged.connect(self.change_strength)
-        field.valueChanged.connect(self.refresh_strength)
-        editor.applied.connect(self.refresh_strength)
-        slider.setEnabled(field.isEnabled())
-
-    def refresh_strength(self):
-        self.strength = self.field.value()
-        with QSignalBlocker(self.slider):
-            self.slider.setValue(round(self.strength*self.scale))
-        self.update()
-
-    def change_strength(self, value):
-        self.field.setValue(value/self.scale)
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -1581,6 +1558,7 @@ class InstallerWindow(OpaqueSurface):
         from cli import _theme_is_already_installed, default_layout_reset
         self.defaults = defaults()
         existing_install = _theme_is_already_installed()
+        self.existing_install = existing_install
         self.defaults["appearance_explicit"] = False
         if existing_install:
             switching = default_layout_reset(existing_install)
@@ -1619,7 +1597,7 @@ class InstallerWindow(OpaqueSurface):
         self.defaults["wallpaper_explicit"] = False
         self.choices = dict(self.defaults)
         self.theme_icon_style = self.defaults["icons"]
-        self.theme_wallpaper = self.defaults["wallpaper"]
+        self.theme_wallpaper = self.defaults["wallpaper"] if self.defaults["wallpaper"] != "keep" else defaults()["wallpaper"]
         self.edition = "Golden Gate" if bridge.editionName == "MacGoldenGate" else "Tahoe"
         self.asset_edition = "golden-gate" if self.edition == "Golden Gate" else "tahoe"
         self.settings_mode = mode == "settings"
@@ -2090,7 +2068,7 @@ class InstallerWindow(OpaqueSurface):
                 self.choices["desktop_widget_selection"] + active_desktop_widgets()))
         self.choices.update(reset_layout=False, wallpaper_explicit=False, appearance_explicit=False)
         self.sync_appearance_choice()
-        self.settings_baseline = dict(self.choices) if saved is not None else None
+        self.settings_baseline = dict(self.choices) if saved is not None or self.existing_install else None
         self.personalization_baseline = {key: self.choices[key] for key in LIVE_KEYS}
 
     def queue_personalization(self, key):
@@ -2125,6 +2103,11 @@ class InstallerWindow(OpaqueSurface):
                     request["wallpaper_explicit"] = False
                     if "wallpaper" not in self.personalization_queue:
                         self.choices["wallpaper_explicit"] = False
+                if "material_blend" in request and self.acrylic_glass_editor is not None:
+                    editor = self.acrylic_glass_editor
+                    # Reload even when the module has no unsaved edits.
+                    editor.buttons.button(QDialogButtonBox.StandardButton.Reset).clicked.emit()
+                    editor.refresh()
                 applied_icons = {k: v for k, v in request.items() if k in ICONS}
                 if applied_icons:
                     self.choices.update(applied_icons)
@@ -2836,14 +2819,14 @@ class InstallerWindow(OpaqueSurface):
             QFrame#settingsOptionPanel {{
                 background: {panel_surface}; border: none; border-radius: 8px;
             }}
-            QSlider#materialBlurPreview {{ min-height: 20px; }}
-            QSlider#materialBlurPreview::groove:horizontal {{
+            QSlider#materialBlend {{ min-height: 20px; }}
+            QSlider#materialBlend::groove:horizontal {{
                 height: 5px; border-radius: 2px; background: {separator};
             }}
-            QSlider#materialBlurPreview::sub-page:horizontal {{
+            QSlider#materialBlend::sub-page:horizontal {{
                 border-radius: 2px; background: palette(highlight);
             }}
-            QSlider#materialBlurPreview::handle:horizontal {{
+            QSlider#materialBlend::handle:horizontal {{
                 width: 18px; margin: -6px 0; border-radius: 8px; background: white;
                 border: 1px solid rgba(0,0,0,40);
             }}
@@ -3234,8 +3217,11 @@ class InstallerWindow(OpaqueSurface):
         else:
             self.acrylic_glass_editor.setFont(relative_font(self, .76))
             layout.addWidget(self.acrylic_glass_editor)
-            self.acrylic_glass_editor.show()
-            self.material_sample.bind_strength(self.acrylic_glass_editor, self.material_slider)
+            disclosure = GlassButton(self.t("Advanced settings"))
+            disclosure.setCheckable(True)
+            layout.insertWidget(0, disclosure, alignment=Qt.AlignmentFlag.AlignLeft)
+            disclosure.toggled.connect(self.acrylic_glass_editor.setVisible)
+            self.acrylic_glass_editor.hide()
             self.sync_glass_preset()
 
     def sync_glass_preset(self):
@@ -3793,25 +3779,6 @@ class InstallerWindow(OpaqueSurface):
                 button.clicked.connect(lambda _, choice=mode: self.select("appearance", choice))
                 layout.addWidget(button)
             self.body.addLayout(layout)
-            divider = QFrame()
-            divider.setFrameShape(QFrame.Shape.HLine)
-            divider.setFixedHeight(1)
-            divider.setStyleSheet("background:rgba(128, 128, 128, 38)")
-            self.body.addWidget(divider)
-            row = QHBoxLayout()
-            row.addWidget(self.label("Liquid Glass"), 1, Qt.AlignmentFlag.AlignTop)
-            column = QVBoxLayout()
-            column.setSpacing(6)
-            self.material_sample = GlassSample(self)
-            column.addWidget(self.material_sample)
-            from acrylic_glass_editor import MaterialSlider
-            self.material_slider = MaterialSlider(Qt.Orientation.Horizontal)
-            self.material_slider.setObjectName("materialBlurPreview")
-            self.material_slider.setFixedHeight(22)
-            self.material_slider.setEnabled(False)
-            column.addWidget(self.material_slider)
-            row.addLayout(column)
-            self.body.addLayout(row)
             if self.appearance_process:
                 self.body.addWidget(self.label("Applying appearance…"))
             if self.appearance_error:
@@ -3970,10 +3937,7 @@ class InstallerWindow(OpaqueSurface):
     def page_wallpaper(self):
         if self.choices["wallpaper"] != "keep":
             self.theme_wallpaper = self.choices["wallpaper"]
-        if self.settings_mode:
-            self.keep_wallpaper = self.keep_switch("wallpaper", "Keep my wallpaper", lambda: self.theme_wallpaper)
-            self.body.addWidget(self.keep_wallpaper)
-        else:
+        if not self.settings_mode:
             sources = QButtonGroup(self.content)
             self.groups.append(sources)
             self.keep_wallpaper = RadioOption(self.t("Keep my wallpaper"))
@@ -4016,7 +3980,65 @@ class InstallerWindow(OpaqueSurface):
         self.wallpaper_file_button.setObjectName("textLink")
         row.addWidget(self.wallpaper_file_button)
         self.body.addLayout(row)
+        self.user_wallpaper_heading = self.label("My wallpapers")
+        self.body.addWidget(self.user_wallpaper_heading)
+        self.user_wallpapers = QWidget()
+        self.user_wallpaper_rows = QVBoxLayout(self.user_wallpapers)
+        self.user_wallpaper_rows.setContentsMargins(0, 0, 0, 0)
+        self.user_wallpaper_buttons = {}
+        self.body.addWidget(self.user_wallpapers)
+        for path in self.user_wallpaper_paths():
+            self.add_user_wallpaper(path)
         self.refresh_wallpaper_controls()
+
+    def add_user_wallpaper(self, path):
+        if path in self.user_wallpaper_buttons:
+            return
+        package_image = path.parent.name in ("images", "images_dark") and path.parent.parent.name == "contents"
+        name = path.parents[2].name if package_image else path.name
+        button = RadioOption(name)
+        button.setFont(relative_font(self, .76))
+        button.setToolTip(str(path))
+        button.setAutoExclusive(False)
+        def choose():
+            self.choices["wallpaper_path"] = str(path)
+            self.select("wallpaper", "custom")
+        button.clicked.connect(choose)
+        self.user_wallpaper_buttons[path] = button
+        self.user_wallpaper_rows.addWidget(button)
+
+    def user_wallpaper_paths(self):
+        from steps.wallpapers import BUNDLED_NAMES, wallpaper_history
+        from theme_switch import _wallpapers_from_config
+        from PyQt6.QtGui import QImageReader
+        config = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.ConfigLocation))
+        registry = QSettings(str(config / "plasmarc"), QSettings.Format.IniFormat)
+        registered = registry.value("Wallpapers/usersWallpapers", [])
+        entries = registered if isinstance(registered, list) else [registered]
+        entries = [*entries, *wallpaper_history(), self.choices["wallpaper_path"]]
+        entries.extend(screen["image"] for screen in _wallpapers_from_config())
+        root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation)) / "wallpapers"
+        bundled = set(BUNDLED_NAMES)
+        if root.is_dir():
+            entries.extend(str(path) for path in root.iterdir() if path.name not in bundled)
+        pictures = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation))
+        for directory in (pictures / "Wallpapers", Path.home() / "Wallpapers"):
+            if directory.is_dir():
+                entries.extend(str(p) for p in directory.rglob("*") if p.is_file())
+        paths = set()
+        for entry in filter(None, entries):
+            url = QUrl(str(entry))
+            path = Path(url.toLocalFile() if url.isLocalFile() else str(entry)).expanduser()
+            if not path.is_absolute():
+                continue
+            if path.is_dir():
+                path = next((p for p in sorted((path / "contents/images").glob("*"))
+                             if p.is_file() and QImageReader(str(p)).canRead()), path)
+            if path.is_relative_to(root) and next(iter(path.relative_to(root).parts), "") in bundled:
+                continue
+            if path.is_file() and QImageReader(str(path)).canRead():
+                paths.add(path.resolve())
+        return sorted(paths, key=lambda p: (p.name.casefold(), str(p)))
 
     def wallpaper_items(self, keys, width, height):
         return [(key, WALLPAPER_TITLES[key], "",
@@ -4047,17 +4069,29 @@ class InstallerWindow(OpaqueSurface):
         selected = self.choices["wallpaper"]
         using_theme = selected != "keep"
         if self.settings_mode:
-            self.keep_wallpaper.setChecked(not using_theme)
+            using_theme = True
         else:
             mode = self.use_theme_wallpaper if using_theme else self.keep_wallpaper
             mode.setChecked(True)
         for _, card in self.choice_widgets["wallpaper"]:
             card.setEnabled(using_theme)
+        if selected == "custom":
+            path = Path(self.choices["wallpaper_path"])
+            self.custom_wallpaper.setText(path.name)
+            if path.is_file():
+                self.add_user_wallpaper(path.resolve())
+        else:
+            self.custom_wallpaper.setText(self.t("Custom file"))
+        for path, button in self.user_wallpaper_buttons.items():
+            button.setChecked(selected == "custom" and path == Path(self.choices["wallpaper_path"]).resolve())
         self.wallpaper_file_button.setEnabled(using_theme)
+        self.user_wallpaper_heading.setVisible(bool(self.user_wallpaper_buttons))
+        self.user_wallpapers.setVisible(bool(self.user_wallpaper_buttons))
+        self.user_wallpapers.setEnabled(using_theme)
         self.custom_wallpaper.setVisible(self.settings_mode or selected == "custom")
 
     def choose_file(self):
-        if self.choices["wallpaper"] == "keep":
+        if not self.settings_mode and self.choices["wallpaper"] == "keep":
             return
         path, _ = QFileDialog.getOpenFileName(self, self.t("Choose a wallpaper"), "", self.t("Images (*.png *.jpg *.jpeg *.webp)"))
         if path and not QPixmap(path).isNull():
@@ -4065,43 +4099,34 @@ class InstallerWindow(OpaqueSurface):
             self.select("wallpaper", "custom")
 
     def page_desktop_widgets(self):
-        if self.settings_mode:
-            from desktop_widget_settings import NAMES
+        from desktop_widget_settings import NAMES
 
-            switch = SettingsSwitch(self.t("Desktop widgets"))
-            switch.setFont(relative_font(self, .78, QFont.Weight.Medium))
-            switch.setObjectName("choice-desktop_widgets")
-            switch.setChecked(self.choices["desktop_widgets"])
-            switch.toggled.connect(lambda checked: self.select("desktop_widgets", checked))
-            self.body.addWidget(switch)
-            self.separator()
-            self.body.addWidget(section_heading(self, self.t("Widgets to install")))
-            grid = QGridLayout()
-            grid.setHorizontalSpacing(28)
-            defaults = self.defaults["desktop_widget_selection"]
-            names = list(dict.fromkeys([*defaults, *NAMES]))
-            buttons = {}
-            def save_selection():
-                self.update_choice("desktop_widget_selection",
-                                   [name for name, button in buttons.items() if button.isChecked()])
-            for index, name in enumerate(names):
-                button = CheckOption(self.t(NAMES[name]))
-                buttons[name] = button
-                button.setFont(relative_font(self, .85))
-                button.setChecked(name in self.choices["desktop_widget_selection"])
-                button.setEnabled(switch.isChecked())
-                switch.toggled.connect(button.setEnabled)
-                button.toggled.connect(save_selection)
-                grid.addWidget(button, index // 2, index % 2)
-            self.body.addLayout(grid)
-            return
-        from steps.plasmoids import WIDGETS_STATE
-
-        removal = "Remove any widgets previously installed by this theme." if WIDGETS_STATE.is_file() else ""
-        self.cards("desktop_widgets", [
-            (False, "Skip widgets", removal, picture("desktop-widgets-off.jpg", 368, 207, cover=True)),
-            (True, "Install widgets", "", picture("desktop-widgets-on.jpg", 368, 207, cover=True)),
-        ], default_first=False)
+        switch = SettingsSwitch(self.t("Desktop widgets"))
+        switch.setFont(relative_font(self, .78, QFont.Weight.Medium))
+        switch.setObjectName("choice-desktop_widgets")
+        switch.setChecked(self.choices["desktop_widgets"])
+        switch.toggled.connect(lambda checked: self.select("desktop_widgets", checked))
+        self.body.addWidget(switch)
+        self.separator()
+        self.body.addWidget(section_heading(self, self.t("Widgets to install")))
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(28)
+        defaults = self.defaults["desktop_widget_selection"]
+        names = list(dict.fromkeys([*defaults, *NAMES]))
+        buttons = {}
+        def save_selection():
+            self.update_choice("desktop_widget_selection",
+                               [name for name, button in buttons.items() if button.isChecked()])
+        for index, name in enumerate(names):
+            button = CheckOption(self.t(NAMES[name]))
+            buttons[name] = button
+            button.setFont(relative_font(self, .85))
+            button.setChecked(name in self.choices["desktop_widget_selection"])
+            button.setEnabled(switch.isChecked())
+            switch.toggled.connect(button.setEnabled)
+            button.toggled.connect(save_selection)
+            grid.addWidget(button, index // 2, index % 2)
+        self.body.addLayout(grid)
 
     def launcher_notice(self):
         from steps.clipboard import HISTORY_DIR
@@ -4200,11 +4225,7 @@ class InstallerWindow(OpaqueSurface):
         button.clicked.connect(self.edit_dock_apps)
         self.body.addWidget(button, alignment=Qt.AlignmentFlag.AlignRight)
 
-    def edit_dock_apps(self):
-        from dock_apps import OPTIONAL, LABELS, installed_apps, recommendation
-        choices = self.choices.copy()
-        choices["dock_apps"] = list(choices["dock_apps"])
-        installed = installed_apps()
+    def settings_dialog(self, title):
         dialog = QDialog(self)
         # Custom checkbox painting uses the colors of its containing window.
         # A modal QDialog is a separate window even with the wizard as parent.
@@ -4212,7 +4233,15 @@ class InstallerWindow(OpaqueSurface):
         dialog.setAutoFillBackground(True)
         dialog.accent = self.accent
         dialog.line = self.line
-        dialog.setWindowTitle(self.t("Dock apps"))
+        dialog.setWindowTitle(self.t(title))
+        return dialog
+
+    def edit_dock_apps(self):
+        from dock_apps import OPTIONAL, LABELS, installed_apps, recommendation
+        choices = self.choices.copy()
+        choices["dock_apps"] = list(choices["dock_apps"])
+        installed = installed_apps()
+        dialog = self.settings_dialog("Dock apps")
         dialog.setMinimumWidth(620)
         body = QVBoxLayout(dialog)
         body.addWidget(self.label("Dock appearance"))
@@ -4388,18 +4417,8 @@ class InstallerWindow(OpaqueSurface):
         ], columns=3, compact=True, preview_height_limit=48 if self.settings_mode else 37)
 
     def page_glass_style(self):
-        mode = self.mode
-        automatic = self.choices["appearance"] == "auto"
-        compact = not self.settings_mode and self.page == "windows"
-        height = 96 if compact else 116
-        items = []
-        for preset in GLASS_PRESETS:
-            stem = "glass-preset-" + preset["photo"]
-            preview = picture(f"{stem}-{mode}.png", 360, height,
-                              f"{stem}-dark.png" if automatic else None,
-                              cover=True, crop=(1788, 565, 1320, 425))
-            items.append((preset["choice"], preset["title"], "", preview))
-        self.cards("glass_style", items, columns=4 if self.settings_mode else 2, compact=True, preview_height_limit=99 if compact else None)
+        from material_controls import material_controls
+        material_controls(self)
 
     def page_shadows(self):
         compact = self.settings_mode or self.page == "window_details"
@@ -4522,6 +4541,15 @@ class InstallerWindow(OpaqueSurface):
                  **WALLPAPER_TITLES,
                  **{preset["choice"]: preset["title"] for preset in GLASS_PRESETS}}
         value = lambda key: self.t(names.get(str(c[key]), str(c[key]).capitalize()))
+        blend = c["material_blend"]
+        glass_label = value("glass_style")
+        if blend:
+            from material_templates import TITLES
+            position = blend["position"]
+            index, offset = divmod(position, 50)
+            glass_label = self.t(TITLES[index])
+            if offset:
+                glass_label += f" → {self.t(TITLES[index + 1])} ({offset * 2}%)"
         enabled = lambda key: self.t("Enabled" if c[key] else "Disabled")
         desktop = " + ".join(self.t(label) for key, label in (("panel", "Top bar"), ("dock", "Dock")) if c[key])
         keep_layout = not c["reset_layout"]
@@ -4546,7 +4574,7 @@ class InstallerWindow(OpaqueSurface):
             ("fonts", "Fonts", self.t("Theme fonts" if c["fonts"] else "Keep"), "fonts"),
             ("firefox", "Firefox", enabled("firefox"), "firefox"),
             ("files", "Files", self.t("Keep my file manager") if c["files"] == "keep" else value("files"), "files"),
-            *((("glass_style", "Glass", value("glass_style"), "glass_style"),)
+            *((("glass_style", "Glass", glass_label, "glass_style"),)
               if self.show_glass_style() else ()),
             ("plymouth", "Boot", enabled("plymouth"), "boot"),
             ("oled_care", "OLED", enabled("oled_care"), "oled"),
@@ -4560,7 +4588,7 @@ class InstallerWindow(OpaqueSurface):
                 column = QVBoxLayout(card)
                 column.setContentsMargins(10, 5, 10, 5)
                 column.setSpacing(0)
-                heading = self.label(INSTALL_SECTIONS["startup"][0] if section == "startup" else SECTIONS[section][0])
+                heading = self.label("Startup & Display" if section == "startup" else SECTIONS[section][0])
                 heading.setFont(relative_font(self, .82, QFont.Weight.DemiBold))
                 column.addWidget(heading)
                 sections[section] = column
@@ -4891,7 +4919,7 @@ class InstallerWindow(OpaqueSurface):
         self.render()
 
     def show_glass_style(self):
-        return self.choices["files"] == "nautilus" and self.choices["acrylic_glass"]
+        return self.choices["acrylic_glass"]
 
     def install_activated(self):
         return self.bridge.summary.phases.get("apply", {}).get("state") != "skipped"

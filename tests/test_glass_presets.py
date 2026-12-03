@@ -14,6 +14,24 @@ from steps import acrylic_glass as glass
 REPO = Path(__file__).resolve().parents[1]
 
 
+def test_custom_anchors_blend_across_both_intervals():
+    from material_templates import initial, material, validate_material
+
+    state = initial("official", True) | {
+        "templates": {"Water": {"RefractionWidth": 10}, "Normal": {"RefractionWidth": 90},
+                      "Frosted": {"RefractionWidth": 30}},
+        "gradient": {"GradientCenterPosition": .3, "DarkGradientOverlay": False},
+    }
+    for position, expected in ((0, 10), (25, 50), (50, 90), (75, 60), (100, 30)):
+        state["position"] = position
+        validate_material(state)
+        result = material(state)
+        for values in (result["values"], *result["components"].values()):
+            assert values["RefractionWidth"] == expected
+            assert values["GradientCenterPosition"] == .3
+            assert values["DarkGradientOverlay"] is False
+
+
 @pytest.fixture(scope="module")
 def kcm_probe(tmp_path_factory):
     if not shutil.which("cmake"):

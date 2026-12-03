@@ -38,16 +38,18 @@ def _loaded_editor():
 
 
 class GradientSwatch(ColorSwatch):
-    def __init__(self, field, editor):
-        super().__init__(field.property("color"))
-        self.field = field
-        self.editor = editor
+    changed = pyqtSignal(QColor)
+
+    def __init__(self, color, host, name):
+        super().__init__(color)
+        self.host = host
         self.setCheckable(False)
-        self.setAccessibleName(field.accessibleName())
+        self.setAccessibleName(name)
         self.clicked.connect(self.open_palette)
 
     def open_palette(self):
         menu = QMenu(self)
+        menu.accent = self.host.accent
         action = QWidgetAction(menu)
         panel = QWidget()
         row = QHBoxLayout(panel)
@@ -57,7 +59,7 @@ class GradientSwatch(ColorSwatch):
         for name, value in colors.items():
             dot = ColorSwatch(value)
             dot.setChecked(self.color == dot.color)
-            dot.setAccessibleName(self.editor.host.t(name.capitalize()))
+            dot.setAccessibleName(self.host.t(name.capitalize()))
             dot.setToolTip(dot.accessibleName())
             dot.clicked.connect(lambda _, color=dot.color: (self.choose(color), menu.close()))
             row.addWidget(dot)
@@ -70,8 +72,9 @@ class GradientSwatch(ColorSwatch):
 
     def choose(self, color):
         if color.isValid():
-            self.field.setProperty("color", color)
-            self.editor.refresh()
+            self.color = color
+            self.update()
+            self.changed.emit(color)
 
 
 class MaterialSlider(QSlider):
@@ -244,12 +247,17 @@ class EmbeddedEditor(QWidget):
     def gradient(self, column, group):
         grid = group.layout()
         toggle = group.findChild(QCheckBox)
-        self.add_field(column, toggle.text(), toggle)
-        fields = QWidget()
-        column.addWidget(fields)
-        subform = QVBoxLayout(fields)
-        subform.setContentsMargins(0, 0, 0, 0)
-        self.bindings.append(lambda: fields.setVisible(toggle.isChecked()))
+        row = QHBoxLayout()
+        row.addWidget(self.control(toggle), 1)
+        details = GlassButton("…")
+        details.setFixedWidth(32)
+        details.setAccessibleName(group.title() + "…")
+        row.addWidget(details)
+        column.addLayout(row)
+        dialog = self.host.settings_dialog(group.title())
+        dialog.setParent(self, dialog.windowFlags())
+        subform = QVBoxLayout(dialog)
+        details.clicked.connect(dialog.open)
         table = QGridLayout()
         table.setColumnStretch(0, 1)
         table.setHorizontalSpacing(10)
@@ -301,7 +309,9 @@ class EmbeddedEditor(QWidget):
                 if control.toPlainText() != field.toPlainText():
                     control.setPlainText(field.toPlainText())
         else:
-            control = GradientSwatch(field, self)
+            control = GradientSwatch(field.property("color"), self.host, field.accessibleName())
+            control.changed.connect(lambda color: field.setProperty("color", color))
+            control.changed.connect(self.refresh)
             def sync():
                 control.color = field.property("color")
                 control.update()

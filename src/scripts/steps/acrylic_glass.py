@@ -19,7 +19,7 @@ from steps._helpers import (
 )
 from utils import have, qdbus_cmd, run_user
 from theme_switch import CONTROL_CENTER_TRANSITION, default_wallpaper, scripted_transition_unavailable
-from installer_choices import GLASS_PRESETS, selected
+from installer_choices import GLASS_PRESETS, installed_choices, selected
 
 SRC = offline("kwin-effects/acrylic-glass")
 # The compositor animates Control Center using the installed edition.
@@ -263,16 +263,19 @@ def _restore_conflicting_blurs() -> None:
 
 
 def _selected_material():
-    choices = selected()
+    choices = selected() or installed_choices() or {}
     style = "official" if default_wallpaper() == "MacGoldenGate" else "classic"
+    if choices and choices.get("material_blend"):
+        from material_templates import material
+        return material(choices["material_blend"])
     if choices and choices["files"] == "nautilus":
         style = choices["glass_style"]
     return next(preset for preset in GLASS_PRESETS if preset["choice"] == style)
 
 
 def _install_backing_tint() -> bool:
-    choices = selected()
-    if (not choices or choices["files"] != "nautilus") and default_wallpaper() != "MacGoldenGate":
+    choices = selected() or installed_choices() or {}
+    if not choices.get("material_blend") and (not choices or choices["files"] != "nautilus") and default_wallpaper() != "MacGoldenGate":
         return True
     return kw_write("--file", "kwinrc", "--group", "Effect-liquidglass", "--key",
                     "BackingTint", str(_selected_material()["variant"]))

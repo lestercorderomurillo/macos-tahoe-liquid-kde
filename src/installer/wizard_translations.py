@@ -390,6 +390,16 @@ General|General|通用|Geral|Allgemein
 Restoration|Restauración|恢复|Restauração|Wiederherstellung
 Reinstall|Reinstalar|重新安装|Reinstalar|Neu installieren
 Review your reinstallation|Revisa la reinstalación|检查重新安装选项|Revise a reinstalação|Neuinstallation überprüfen
+My wallpapers|Mis fondos de pantalla|我的壁纸|Meus papéis de parede|Meine Hintergrundbilder
+Water|Agua|水|Água|Wasser
+Normal|Normal|标准|Normal|Normal
+Frosted|Esmerilado|磨砂|Fosco|Mattglas
+Gradient|Degradado|渐变|Gradiente|Farbverlauf
+Advanced settings|Ajustes avanzados|高级设置|Ajustes avançados|Erweiterte Einstellungen
+Center position|Posición del centro|中心位置|Posição central|Mittelposition
+Opacity|Opacidad|不透明度|Opacidade|Deckkraft
+Light transparency|Transparencia en modo claro|浅色透明度|Transparência no modo claro|Transparenz im hellen Modus
+Dark transparency|Transparencia en modo oscuro|深色透明度|Transparência no modo escuro|Transparenz im dunklen Modus
 Editions|Ediciones|版本|Edições|Editionen
 Nature|Naturaleza|自然|Natureza|Natur
 Anime|Anime|动漫|Anime|Anime

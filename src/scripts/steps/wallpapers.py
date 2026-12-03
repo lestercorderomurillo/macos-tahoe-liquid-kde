@@ -4,6 +4,7 @@ Fully offline — no download phase."""
 
 from localization import tr
 
+import json
 import shutil
 from pathlib import Path
 
@@ -53,6 +54,15 @@ def _update_package(source: Path, target: Path) -> bool:
     return True
 
 
+def wallpaper_history():
+    from state import state_dir
+    try:
+        entries = json.loads((state_dir() / "user-wallpapers.json").read_text())
+    except (ValueError, OSError):
+        return []
+    return [entry for entry in entries if isinstance(entry, str)] if isinstance(entries, list) else []
+
+
 def install_custom(source: Path) -> None:
     from PyQt6.QtGui import QImageReader
     from steps.fonts import _copy_font
@@ -67,6 +77,10 @@ def install_custom(source: Path) -> None:
         return True
 
     install_owned("wallpapers", source, custom / "wallpaper", copy)
+    from glass_surface_settings import atomic_write
+    from state import state_dir
+    history = list(dict.fromkeys([*wallpaper_history(), str(source.resolve())]))
+    atomic_write(state_dir() / "user-wallpapers.json", json.dumps(history).encode())
 
 
 def install() -> None:
@@ -100,7 +114,7 @@ def install() -> None:
     info(tr('{value1} wallpapers — {n_inst} installed, {n_re} reinstalled', value1=n_inst + n_re, n_inst=n_inst, n_re=n_re))
 
 
-_FIXED_NAMES = (
+BUNDLED_NAMES = (
     "MacPrism", "MacExuma", "MacTahoe-Custom", "MacGoldenGate",
     "MacTahoe", "MacTahoe-Beach-Dawn", "MacTahoe-Beach-Day",
     "MacTahoe-Beach-Dusk", "MacTahoe-Beach-Night",

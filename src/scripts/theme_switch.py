@@ -70,6 +70,8 @@ def personalization() -> dict:
     result = {key: saved[key] for key, values in allowed.items() if saved.get(key) in values}
     if isinstance(saved.get("preserved_icon"), str):
         result["preserved_icon"] = saved["preserved_icon"]
+    if isinstance(saved.get("material_blend"), dict):
+        result["material_blend"] = saved["material_blend"]
     choice = saved.get("wallpaper")
     path = saved.get("wallpaper_path", "")
     if (choice in (*WALLPAPER_PAIRS, "custom", "keep") and isinstance(path, str)
