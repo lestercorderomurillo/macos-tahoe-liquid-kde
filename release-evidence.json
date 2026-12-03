@@ -1,41 +1,29 @@
 {
-  "version": "0.91.3",
+  "version": "0.91.4",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Settings navigation and traffic lights, system menu update badge and width, and the native About window edge.",
+  "scope": "Native floating Files window edges and fixed Rounded Corners controls.",
   "checks": [
     {
-      "command": "tests/test_installer_wizard.py::test_native_wizard_navigation_preserves_choices_and_waits_for_completion (both editions passed)",
+      "command": "Verified pinned-source application and native behavior in tests/test_rounded_corners_compat.py and tests/test_corner_rendering.py (5 passed).",
       "result": "passed"
     },
     {
-      "command": "tests/test_release_update.py tests/test_system_menu_style.py tests/test_multilanguage.py (191 passed)",
-      "result": "passed"
-    },
-    {
-      "command": "tests/test_rounded_corners_compat.py with the verified upstream archive (3 passed); tests/test_application_about.py (2 passed)",
-      "result": "passed"
-    },
-    {
-      "command": "Installed panel menu in two disposable Plasma Wayland guests: checked painted width at scale 2 and badge presence with and without an update marker. Compared the Settings sidebar and traffic lights in both appearances.",
-      "result": "passed"
-    },
-    {
-      "command": "Compared About This Computer on the same guest desktop before and after installing each corner effect build and restarting the compositor; verified the active plasmashell window and captured its native edge.",
+      "command": "Compared the installed candidate with v0.91.3 in disposable Plasma Wayland guests. Inspected the four Files corners and opened the installed Rounded Corners settings panel in both editions.",
       "result": "passed"
     }
   ],
   "captures": [
     {
-      "path": "src/screenshots/previews/tahoe-about-edge-57697a8bd1f9.png",
-      "sha256": "57697a8bd1f94cebdc5e1ed72282a22a86272075884a51776b67f0d40e2ca611",
+      "path": "src/screenshots/previews/tahoe-files-corner-a247989b7538.png",
+      "sha256": "a247989b7538fb3e1cdfe846dd576dee04e92834b8b70e3ccf322516d9cd6c97",
       "reviewed": true
     },
     {
-      "path": "src/screenshots/previews/tahoe-settings-sidebar-10378505d20d.png",
-      "sha256": "10378505d20dd812aa66cf6c099783d280e5fe4a5077b3e4be1a4efe6f2ecfd3",
+      "path": "src/screenshots/previews/tahoe-corner-settings-cc8a6fea35d1.png",
+      "sha256": "cc8a6fea35d11c96329f10391db6c035c4b720ed301ae3c1c9f24dd96458bebf",
       "reviewed": true
     }
   ],
-  "approval": "Maintainer approved the reviewed paired release after the About This Computer edge comparison.",
-  "source_sha256": "916ce661ec1f9a9018ebf9c0ae2013ceb35d7b5e25feadec790f3d4875f54d1a"
+  "approval": "Maintainer approved the four-corner comparison and settings previews in both editions for publication.",
+  "source_sha256": "c9128108d4f804dd3216e71b58e27cb1b9d990fa527da9d3a297a9e90c91f272"
 }

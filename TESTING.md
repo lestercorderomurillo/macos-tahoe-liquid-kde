@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.91.3**. Both editions passed native Settings navigation and update-menu checks. The menu, traffic lights and About frame were reviewed in disposable KDE neon guests. The rounded-corners patch passed its pinned-source checks and both application About rendering tests passed. [Release evidence](release-evidence.json).
+**v0.91.4**. Verified all four Files window corners in disposable KDE neon Wayland guests for both editions, including inactive, maximized and restored windows. The Rounded Corners settings panel hides the fixed radii and maximized override. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
