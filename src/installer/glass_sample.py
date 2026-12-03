@@ -3,12 +3,12 @@ import logging
 
 from PyQt6.QtCore import QPointF, Qt, QRectF
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
-from PyQt6.QtWidgets import QPushButton, QWidget
+from PyQt6.QtWidgets import QWidget
 
 
 class GlassSample(QWidget):
     photo_height = 154
-    capsules = (QRectF(5, 9, 77, 37), QRectF(90, 9, 38, 37), QRectF(136, 9, 135, 37))
+    capsules = (QRectF(5, 9, 38, 37), QRectF(51, 9, 38, 37), QRectF(97, 9, 174, 37))
 
     def __init__(self, host):
         from wizard_window import picture
@@ -21,14 +21,6 @@ class GlassSample(QWidget):
         self.cache_key = None
         self.renderer = self.surface_image = None
         self.error = ""
-        self.options = QPushButton("…", self)
-        self.options.setGeometry(47, 9, 35, 37)
-        self.options.setStyleSheet("QPushButton {background:transparent;border:0;color:transparent;} "
-                                   "QPushButton:focus {border:2px solid palette(highlight);border-radius:13px;}")
-        self.options.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.options.setObjectName("materialAdvanced")
-        self.options.setAccessibleName(host.t("Advanced settings"))
-        self.options.setToolTip(self.options.accessibleName())
 
     def render_surface(self, dark, scale):
         from glass_preview_renderer import GlassRenderer
@@ -78,24 +70,20 @@ class GlassSample(QWidget):
         p.setPen(QPen(ink, 1.45, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
                       Qt.PenJoinStyle.RoundJoin))
         p.setBrush(Qt.BrushStyle.NoBrush)
-        # Share and More, overlapping tabs, and the search capsule.
+        # Share, overlapping tabs, and the search capsule.
         p.drawRoundedRect(QRectF(19,24,13,12), 2, 2)
         p.drawLine(QPointF(25.5,29), QPointF(25.5,17))
         p.drawPolyline(QPointF(22,20.5), QPointF(25.5,17), QPointF(29,20.5))
-        for x in (55, 61, 67):
-            p.setBrush(ink)
-            p.drawEllipse(QPointF(x,27.5), 1, 1)
-        p.setBrush(Qt.BrushStyle.NoBrush)
         back = QPainterPath()
-        back.addRoundedRect(QRectF(101,19,13,13), 1.8, 1.8)
+        back.addRoundedRect(QRectF(62,19,13,13), 1.8, 1.8)
         front = QPainterPath()
-        front.addRoundedRect(QRectF(105,23,13,13), 1.8, 1.8)
+        front.addRoundedRect(QRectF(66,23,13,13), 1.8, 1.8)
         p.save()
         p.setClipPath(frame.subtracted(front), Qt.ClipOperation.IntersectClip)
         p.drawPath(back)
         p.restore()
         p.drawPath(front)
-        p.drawEllipse(QRectF(146,22,8,8))
-        p.drawLine(QPointF(153,29), QPointF(157,33))
+        p.drawEllipse(QRectF(107,22,8,8))
+        p.drawLine(QPointF(114,29), QPointF(118,33))
         p.drawText(self.capsules[2].adjusted(34,0,-4,0),
                    Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.search)

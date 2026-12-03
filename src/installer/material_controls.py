@@ -3,7 +3,7 @@ from copy import deepcopy
 
 from PyQt6.QtCore import QSignalBlocker, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPen
-from PyQt6.QtWidgets import QFormLayout, QGridLayout, QHBoxLayout, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFormLayout, QGridLayout, QHBoxLayout, QToolButton, QWidget
 from material_templates import PARAMETERS, TITLES, anchor_values, component_gradients, initial, material
 from wizard_window import MATERIAL_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSample, SettingsSwitch
 from acrylic_glass_editor import GradientSwatch, MaterialSlider, create_acrylic_glass_editor
@@ -74,14 +74,18 @@ def material_controls(host, *, inline=False):
     state = host.choices["material_blend"] or initial(host.choices["glass_style"], golden)
     preview = GlassSample(host)
     section = QWidget()
-    row = QHBoxLayout(section)
+    row = QGridLayout(section)
     row.setContentsMargins(0, 0, 0, 0)
+    row.setColumnStretch(0, 1)
     if inline:
-        row.addWidget(host.label("Liquid Glass"), 1, Qt.AlignmentFlag.AlignTop)
-    column = QVBoxLayout()
-    row.addLayout(column)
+        row.addWidget(host.label("Liquid Glass"), 0, 0, Qt.AlignmentFlag.AlignTop)
+    options = GlassButton(host.t("Advanced settings"))
+    options.setObjectName("materialAdvanced")
+    options.setCursor(Qt.CursorShape.PointingHandCursor)
+    options.clicked.connect(lambda: host.open_material_page("material-editor"))
+    row.addWidget(options, 1, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom)
+    row.addWidget(preview, 0, 1, 2, 1, Qt.AlignmentFlag.AlignBottom)
     host.body.addWidget(section)
-    column.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
     blend_row = MaterialBlendRow(preview, [host.t(title) for title in TITLES])
     slider = blend_row.slider
     slider.setRange(0, 100)
@@ -90,8 +94,8 @@ def material_controls(host, *, inline=False):
     slider.setPageStep(50)
 
     def display(position):
-        values = material(state | {"position": position}, golden=golden)["values"]
-        preview.values = values
+        blended = material(state | {"position": position}, golden=golden)
+        preview.values = blended["components"]["control-center"]
         preview.update()
         title = host.t(TITLES[position // 50]) if position % 50 == 0 else ""
         slider.setAccessibleDescription(f"{position}% {title}".strip())
@@ -107,7 +111,6 @@ def material_controls(host, *, inline=False):
         if not slider.dragging:
             commit()
 
-    preview.options.clicked.connect(lambda: host.open_material_page("material-editor"))
     slider.valueChanged.connect(change)
     slider.pointerFinished.connect(commit)
     display(slider.value())

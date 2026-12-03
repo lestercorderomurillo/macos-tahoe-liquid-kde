@@ -725,7 +725,7 @@ assert window.choices['material_blend']['position'] == 25
 from wizard_window import GlassSample
 assert window.content.findChild(GlassSample).isAncestorOf(slider)
 options = window.content.findChild(QPushButton, 'materialAdvanced')
-assert options.isVisible() and options.text() == '…'
+assert options.isVisible() and options.text() == window.t('Advanced settings')
 from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QTabWidget, QDoubleSpinBox
 options.click()
