@@ -438,6 +438,38 @@ def appearance_art(edition, mode):
     return QIcon(canvas)
 
 
+def layout_art(edition, variant, component):
+    canvas = picture(f"desktop-{edition}-{variant}.jpg", 88, 54, cover=True)
+    painter = QPainter(canvas)
+    painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+    dark = variant == "dark"
+    surface = QColor("#303139" if dark else "#fafafa")
+    ink = QColor("#eef0f5" if dark else "#464951")
+    painter.setPen(QPen(QColor(0, 0, 0, 42), .7))
+    painter.setBrush(surface)
+    painter.drawRoundedRect(QRectF(-6, 20 if component == "panel" else -9, 57, 35), 4, 4)
+    painter.setPen(Qt.PenStyle.NoPen)
+    y = 26 if component == "panel" else 8
+    for index, color in enumerate(("#ff6058", "#ffbd2e", "#28c941")):
+        painter.setBrush(QColor(color))
+        painter.drawEllipse(QPointF(6 + index * 7, y), 2, 2)
+    if component == "panel":
+        painter.fillRect(QRectF(0, 0, 88, 11), surface)
+        painter.fillRect(QRectF(5, 3, 12, 5), QColor("#007aff"))
+        for x, width in ((22, 10), (36, 8), (68, 4), (76, 8)):
+            painter.fillRect(QRectF(x, 4, width, 3), ink)
+    else:
+        painter.setPen(QPen(QColor(0, 0, 0, 50), .7))
+        painter.setBrush(surface)
+        painter.drawRoundedRect(QRectF(9, 31, 70, 19), 5, 5)
+        folder = ASSETS.parents[1] / "offline/icons/overrides"
+        for index, icon in enumerate(("finder", "app-store", "terminal", "settings")):
+            pixmap = QIcon(str(folder / f"{icon}-dark.svg")).pixmap(QSize(14, 14), 2)
+            painter.drawPixmap(QRectF(12 + index * 17, 33.5, 14, 14), pixmap, QRectF(pixmap.rect()))
+    painter.end()
+    return QIcon(canvas)
+
+
 class AppearanceSample(IconStyleButton):
     """Keep the accent outline on the sample artwork, above its caption."""
 
@@ -4078,7 +4110,6 @@ class InstallerWindow(OpaqueSurface):
     def page_appearance(self):
         if self.page not in SECTIONS and self.page not in INSTALL_SECTIONS:
             self.body.addSpacing(10)
-        stem = f"desktop-{self.asset_edition}-"
         layout = self.body
         if self.settings_mode:
             layout = QHBoxLayout()
@@ -4109,10 +4140,9 @@ class InstallerWindow(OpaqueSurface):
                 self.body.addWidget(self.label(self.appearance_error))
             return
         self.cards("appearance", [
-            ("auto", "Auto", "", picture(stem+"light.jpg", 232, 131, stem+"dark.jpg")),
-            ("light", "Light", "", picture(stem+"light.jpg", 232, 131)),
-            ("dark", "Dark", "", picture(stem+"dark.jpg", 232, 131)),
-        ], columns=3, compact=True, default_first=False, layout=layout)
+            (mode, title, "", appearance_art(self.asset_edition, mode).pixmap(QSize(88, 54), 2))
+            for mode, title in (("auto", "Auto"), ("light", "Light"), ("dark", "Dark"))
+        ], columns=3, compact=True, default_first=False, layout=layout, preview_height_limit=131)
 
     def icon_sample(self, style):
         tone = FIXED_ICON_STYLES.get(style, self.choices["icon_appearance"]
@@ -4568,10 +4598,32 @@ class InstallerWindow(OpaqueSurface):
         self.body.addWidget(reset_hint)
         reset_hint.setVisible(reset.isChecked())
         reset.toggled.connect(reset_hint.setVisible)
-        self.cards("", [
-            ("panel", "Top bar", "", picture("menu-bar-art.jpg", 362, 160, cover=True)),
-            ("dock", "Dock", "", picture("dock-art.jpg", 362, 160, cover=True)),
-        ], independent=True)
+        variant = "dark" if self.surface_color.lightnessF() <= .5 else "light"
+        components = (("panel", "Top bar"), ("dock", "Dock"))
+        if self.settings_mode:
+            row = QHBoxLayout()
+            row.addWidget(self.label("Layout"), 1, Qt.AlignmentFlag.AlignTop)
+            for key, caption in components:
+                button = AppearanceSample()
+                button.setObjectName(f"choice-{key}-{key}")
+                button.setText(self.t(caption))
+                button.setAccessibleName(button.text())
+                button.setFont(relative_font(self, .76))
+                button.setIcon(layout_art(self.asset_edition, variant, key))
+                button.setIconSize(QSize(88, 54))
+                button.setFixedSize(max(98, button.fontMetrics().horizontalAdvance(button.text()) + 8),
+                                    66 + button.fontMetrics().height())
+                button.setCheckable(True)
+                button.setChecked(self.choices[key])
+                self.bind_choice(key, True, button)
+                button.clicked.connect(lambda checked, choice=key: self.select(choice, checked))
+                row.addWidget(button)
+            self.body.addLayout(row)
+        else:
+            self.cards("", [
+                (key, caption, "", layout_art(self.asset_edition, variant, key).pixmap(QSize(88, 54), 2))
+                for key, caption in components
+            ], independent=True, preview_height_limit=160)
         def enable_layout_options():
             for key in ("panel", "dock"):
                 for _, card in self.choice_widgets.get(key, ()):
@@ -4722,31 +4774,19 @@ class InstallerWindow(OpaqueSurface):
         toggle.clicked.connect(choose)
 
     def page_window_controls(self):
-        if self.settings_mode:
-            self.cards("window_controls", [
-                (style, label, "", self.button_position_sample("left", style=style))
-                for style, label in (("flat", "Flat"), ("glassy", "Glassy"))
-            ])
-            return
-        height = 94
-        crop = (0, 17, 760, 197)
         self.cards("window_controls", [
-            ("flat", "Flat", "",
-             picture(f"window-controls-flat-{self.mode}.png", 362, height, crop=crop)),
-            ("glassy", "Glassy", "",
-             picture(f"window-controls-glassy-{self.mode}.png", 362, height, crop=crop)),
-        ], compact=True, preview_height_limit=92)
+            (style, label, "", self.button_position_sample("left", style=style))
+            for style, label in (("flat", "Flat"), ("glassy", "Glassy"))
+        ], compact=not self.settings_mode, preview_height_limit=None if self.settings_mode else 92)
 
     def button_position_sample(self, position, *, style=None):
         dark = self.surface_color.lightnessF() <= .5 if self.settings_mode else self.mode == "dark"
         mode = "Dark" if dark else "Light"
         style_preview = style is not None
         style = style or self.choices["window_controls"]
-        compact = not self.settings_mode
-        width = 232
-        height, size = (37, 11) if compact else (128, 14)
-        top, bottom = (4, 4) if compact else (18, 12)
-        button_y = top + (8 if compact else 12)
+        width, height, size = 232, 128, 14
+        top, bottom = 18, 12
+        button_y = top + 12
         canvas = QPixmap(width*2, height*2)
         canvas.fill(Qt.GlobalColor.transparent)
         painter = QPainter(canvas)
@@ -4762,13 +4802,13 @@ class InstallerWindow(OpaqueSurface):
         painter.drawRoundedRect(window, 9, 9)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(255, 255, 255, 18) if dark else QColor(0, 0, 0, 22))
-        title_height = 3 if compact else 6
+        title_height = 6
         if not style_preview:
             painter.drawRoundedRect(QRectF(width/2-18, button_y-title_height/2, 36, title_height),
                                     title_height/2, title_height/2)
-        line_height = 3 if compact else 5
+        line_height = 5
         radius = line_height / 2
-        line_offsets = (10, 15) if compact else (20, 31, 42)
+        line_offsets = (20, 31, 42)
         for offset, length in zip(line_offsets, (.82, .6, .72)):
             painter.drawRoundedRect(QRectF(32, button_y+offset, (width-64)*length, line_height), radius, radius)
         order = ("minimize", "maximize", "close") if position == "right" else ("close", "minimize", "maximize")
@@ -4781,7 +4821,7 @@ class InstallerWindow(OpaqueSurface):
                 for x in (left, right):
                     painter.drawEllipse(QRectF(x, button_y - size/2, size, size).adjusted(1, 1, -1, -1))
                 continue
-            if self.settings_mode and not style_preview:
+            if not style_preview:
                 painter.setBrush(QColor("#acacac" if dark else "#707070"))
                 painter.drawEllipse(target.adjusted(1, 1, -1, -1))
                 continue
@@ -4814,18 +4854,12 @@ class InstallerWindow(OpaqueSurface):
 
     def page_shadows(self):
         compact = self.settings_mode or self.page == "window_details"
-        height = 92 if compact else 116
-        crop = (0, 0, 1140, 290) if compact else None
-        mode = self.mode
-        if self.settings_mode:
-            mode = "dark" if self.surface_color.lightnessF() <= .5 else "light"
-            height = 200
-            crop = (600, 0, 540, 298)
+        mode = ("dark" if self.surface_color.lightnessF() <= .5 else "light") if self.settings_mode else self.mode
         self.cards("shadows", [
-            (level, label, "", picture(f"window-shadows-{level}-{mode}.png", 362, height, crop=crop))
+            (level, label, "", picture(f"window-shadows-{level}-{mode}.png", 362, 200, crop=(600, 0, 540, 298)))
             for level, label in (("none", "None"), ("soft", "Soft"),
                                  ("medium", "Medium"), ("hard", "Hard"))
-        ], columns=4 if self.settings_mode or compact else 2, compact=True, preview_height_limit=46 if compact and not self.settings_mode else None)
+        ], columns=4 if self.settings_mode or compact else 2, compact=True, preview_height_limit=None if self.settings_mode else (46 if compact else 116))
 
     def page_fonts(self):
         row = QHBoxLayout()
