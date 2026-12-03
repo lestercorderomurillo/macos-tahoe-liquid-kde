@@ -2607,9 +2607,10 @@ class InstallerWindow(OpaqueSurface):
             self.choices["wallpaper_explicit"] = True
         if key == "window_controls":
             self.refresh_window_controls()
-            for position, card in self.choice_widgets.get("button_position", ()):
-                card.photo.pixmap = self.button_position_sample(position)
-                card.photo.update()
+            if not self.settings_mode:
+                for position, card in self.choice_widgets.get("button_position", ()):
+                    card.photo.pixmap = self.button_position_sample(position)
+                    card.photo.update()
         controls = self.choice_widgets.get(key, [])
         self.check_choice(key, value)
         if key == "icons" and controls:
@@ -2656,12 +2657,17 @@ class InstallerWindow(OpaqueSurface):
             if default_first:
                 items = sorted(items, key=lambda item: item[0] != self.defaults[key])
         compact_settings = self.settings_mode and layout is None and key != "appearance"
+        window_samples = compact_settings and key in ("window_controls", "button_position", "shadows")
         if compact_settings:
             layout = QHBoxLayout()
             titles = {"glass_style": "Preset", "window_controls": "Style", "button_position": "Layout",
                       "shadows": "Style", "launcher": "Launcher layout",
                       "": "Layout"}
-            layout.addWidget(self.label(titles[key]), 1)
+            if window_samples:
+                layout.addWidget(self.label(titles[key]), 1, Qt.AlignmentFlag.AlignTop)
+                grid.setHorizontalSpacing(8)
+            else:
+                layout.addWidget(self.label(titles[key]), 1)
             self.body.addLayout(layout)
         row_cards = []
         for i, (value, title, detail, pixmap) in enumerate(items):
@@ -2669,7 +2675,7 @@ class InstallerWindow(OpaqueSurface):
             checked = self.choices[choice_key] if independent else self.choices[key] == value
             card = ChoiceCard(self.t(title), self.t(detail), pixmap, checked, self.content,
                               independent=independent, compact=compact or compact_settings,
-                              image_only=key == "wallpaper", preview_height_limit=preview_height_limit)
+                              image_only=key == "wallpaper" or window_samples, preview_height_limit=preview_height_limit)
             if key == "wallpaper" and card.photo is not None:
                 card.photo.cover = True
                 card.photo.dim_when_disabled = True
@@ -2684,12 +2690,14 @@ class InstallerWindow(OpaqueSurface):
                 row_cards = []
             row_cards.append(card)
             card.row_cards = row_cards
-            if compact_settings:
+            if window_samples:
+                card.setFixedWidth(104)
+            elif compact_settings:
                 card.setMaximumWidth(154)
             if fixed_width is not None:
                 card.setFixedWidth(fixed_width)
         (self.body if layout is None else layout).addLayout(grid)
-        if compact_settings:
+        if compact_settings and not window_samples:
             layout.setStretch(1, columns * 2)
         return group
 
@@ -4337,6 +4345,12 @@ class InstallerWindow(OpaqueSurface):
         toggle.clicked.connect(choose)
 
     def page_window_controls(self):
+        if self.settings_mode:
+            self.cards("window_controls", [
+                (style, label, "", self.button_position_sample("left", style=style))
+                for style, label in (("flat", "Flat"), ("glassy", "Glassy"))
+            ])
+            return
         height = 94
         crop = (0, 17, 760, 197)
         self.cards("window_controls", [
@@ -4346,13 +4360,14 @@ class InstallerWindow(OpaqueSurface):
              picture(f"window-controls-glassy-{self.mode}.png", 362, height, crop=crop)),
         ], compact=True, preview_height_limit=92)
 
-    def button_position_sample(self, position):
-        dark = self.mode == "dark"
+    def button_position_sample(self, position, *, style=None):
+        dark = self.surface_color.lightnessF() <= .5 if self.settings_mode else self.mode == "dark"
         mode = "Dark" if dark else "Light"
-        style = self.choices["window_controls"]
+        style_preview = style is not None
+        style = style or self.choices["window_controls"]
         compact = not self.settings_mode
         width = 232
-        height, size = (37, 11) if compact else (96, 14)
+        height, size = (37, 11) if compact else (128, 14)
         top, bottom = (4, 4) if compact else (18, 12)
         button_y = top + (8 if compact else 12)
         canvas = QPixmap(width*2, height*2)
@@ -4371,8 +4386,9 @@ class InstallerWindow(OpaqueSurface):
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(255, 255, 255, 18) if dark else QColor(0, 0, 0, 22))
         title_height = 3 if compact else 6
-        painter.drawRoundedRect(QRectF(width/2-18, button_y-title_height/2, 36, title_height),
-                                title_height/2, title_height/2)
+        if not style_preview:
+            painter.drawRoundedRect(QRectF(width/2-18, button_y-title_height/2, 36, title_height),
+                                    title_height/2, title_height/2)
         line_height = 3 if compact else 5
         radius = line_height / 2
         line_offsets = (10, 15) if compact else (20, 31, 42)
@@ -4388,15 +4404,23 @@ class InstallerWindow(OpaqueSurface):
                 for x in (left, right):
                     painter.drawEllipse(QRectF(x, button_y - size/2, size, size).adjusted(1, 1, -1, -1))
                 continue
+            if self.settings_mode and not style_preview:
+                painter.setBrush(QColor("#acacac" if dark else "#707070"))
+                painter.drawEllipse(target.adjusted(1, 1, -1, -1))
+                continue
             pixmap = QPixmap()
             if style == "glassy":
-                pixmap.loadFromData(button_svg(action, mode, "active").encode(), "SVG")
+                state = "inactive" if style_preview else "active"
+                pixmap.loadFromData(button_svg(action, mode, state).encode(), "SVG")
             else:
+                variant = "-backdrop" if style_preview else ""
                 asset = (Path(__file__).resolve().parents[1] / "offline/gtk" / f"MacTahoeLiquidKde-{mode}" /
-                         "gtk-4.0/windows-assets" / f"titlebutton-{action}{'-dark' if dark else ''}@2.png")
+                         "gtk-4.0/windows-assets" / f"titlebutton-{action}{variant}{'-dark' if dark else ''}@2.png")
                 pixmap.load(str(asset))
             painter.drawPixmap(target, pixmap, QRectF(pixmap.rect()))
         painter.end()
+        if style_preview:
+            canvas = canvas.copy(20, 18, 196, 108)
         canvas.setDevicePixelRatio(2)
         return canvas
 
@@ -4405,7 +4429,7 @@ class InstallerWindow(OpaqueSurface):
             ("left", "Left", "Close, minimize, maximize.", self.button_position_sample("left")),
             ("right", "Right", "Minimize, maximize, close.", self.button_position_sample("right")),
             ("keep", "Keep my layout", "", self.button_position_sample("keep")),
-        ], columns=3, compact=True, preview_height_limit=48 if self.settings_mode else 37)
+        ], columns=3, compact=True, preview_height_limit=None if self.settings_mode else 37)
 
     def page_glass_style(self):
         mode = self.mode
@@ -4425,11 +4449,16 @@ class InstallerWindow(OpaqueSurface):
         compact = self.settings_mode or self.page == "window_details"
         height = 92 if compact else 116
         crop = (0, 0, 1140, 290) if compact else None
+        mode = self.mode
+        if self.settings_mode:
+            mode = "dark" if self.surface_color.lightnessF() <= .5 else "light"
+            height = 200
+            crop = (600, 0, 540, 298)
         self.cards("shadows", [
-            (level, label, "", picture(f"window-shadows-{level}-{self.mode}.png", 362, height, crop=crop))
+            (level, label, "", picture(f"window-shadows-{level}-{mode}.png", 362, height, crop=crop))
             for level, label in (("none", "None"), ("soft", "Soft"),
                                  ("medium", "Medium"), ("hard", "Hard"))
-        ], columns=4 if self.settings_mode or compact else 2, compact=True, preview_height_limit=46 if compact else None)
+        ], columns=4 if self.settings_mode or compact else 2, compact=True, preview_height_limit=46 if compact and not self.settings_mode else None)
 
     def page_fonts(self):
         row = QHBoxLayout()
