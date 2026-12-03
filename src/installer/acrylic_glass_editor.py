@@ -100,9 +100,10 @@ class MaterialSlider(QSlider):
 class EmbeddedEditor(QWidget):
     applied = pyqtSignal()
 
-    def __init__(self, host, attach, *, autosave=True):
+    def __init__(self, host, attach, *, autosave=True, viewport=None):
         super().__init__(host)
         self.host = host
+        self.viewport = viewport if viewport is not None else host.scroll.viewport()
         self.autosave = autosave
         self.setObjectName("acrylicGlassEditor")
         # KWin owns preset profiles, validation and persistence. Only the Settings
@@ -175,7 +176,7 @@ class EmbeddedEditor(QWidget):
         self.error.setWordWrap(True)
         self.error.hide()
         self.body.addWidget(self.error)
-        self.host.scroll.viewport().installEventFilter(self)
+        self.viewport.installEventFilter(self)
         self.fit_actions()
         self.apply_button.installEventFilter(self)
         self.refresh()
@@ -237,7 +238,7 @@ class EmbeddedEditor(QWidget):
     def fit_actions(self):
         # Base wrapping on the viewport. A wide button row can otherwise force
         # the scroll content wider and prevent the layout from ever wrapping.
-        width = self.host.scroll.viewport().width() - 60
+        width = self.viewport.width() - 60
         for row in self.action_rows:
             buttons = [row.itemAt(i).widget() for i in range(1, row.count())]
             needed = sum(button.sizeHint().width() for button in buttons) + row.spacing() * len(buttons)
@@ -387,7 +388,7 @@ class EmbeddedEditor(QWidget):
                 self.applied.emit()
 
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.Type.Resize and obj is self.host.scroll.viewport():
+        if event.type() == QEvent.Type.Resize and obj is self.viewport:
             self.fit_actions()
         if obj is self.apply_button and event.type() == QEvent.Type.EnabledChange:
             self.schedule_save()
@@ -396,6 +397,6 @@ class EmbeddedEditor(QWidget):
         return super().eventFilter(obj, event)
 
 
-def create_acrylic_glass_editor(parent, *, autosave=True):
+def create_acrylic_glass_editor(parent, *, autosave=True, viewport=None):
     loaded = _loaded_editor()
-    return EmbeddedEditor(parent, loaded[1], autosave=autosave) if loaded else None
+    return EmbeddedEditor(parent, loaded[1], autosave=autosave, viewport=viewport) if loaded else None

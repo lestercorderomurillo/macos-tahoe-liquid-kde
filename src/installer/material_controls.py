@@ -2,7 +2,7 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont, QPainter
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox,
-                             QFormLayout, QGridLayout, QHBoxLayout, QScrollArea, QTabBar, QTabWidget, QVBoxLayout, QWidget)
+                             QFormLayout, QGridLayout, QHBoxLayout, QScrollArea, QSizePolicy, QTabBar, QTabWidget, QVBoxLayout, QWidget)
 from material_templates import PARAMETERS, TITLES, anchor, initial, material
 from wizard_window import GlassButton, GlassDoubleSpinBox, GlassSample, SettingsSwitch, paint_glass_control
 from acrylic_glass_editor import GradientSwatch, MaterialSlider, create_acrylic_glass_editor
@@ -99,16 +99,22 @@ def material_controls(host):
                         fields[key].setDecimals(0)
                     form.addRow(host.label(label), fields[key])
             initial_values[title] = {key: read(field, key) for key, field in fields.items()}
-        native = create_acrylic_glass_editor(host, autosave=False) if host.settings_mode else None
-        scroll_page = None
-        if native is not None:
-            scroll_page = QScrollArea()
-            scroll_page.setWidgetResizable(True)
-            scroll_page.setWidget(native)
-            tabs.addTab(scroll_page, host.t("Acrylic Glass"))
+        native = scroll_page = None
+        if host.settings_mode:
+            scroll_page = QScrollArea(dialog)
+            scroll_page.setFrameShape(QScrollArea.Shape.NoFrame)
+            scroll_page.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+            native = create_acrylic_glass_editor(host, autosave=False, viewport=scroll_page.viewport())
+            if native is not None:
+                scroll_page.setWidgetResizable(True)
+                scroll_page.setWidget(native)
+                tabs.addTab(scroll_page, host.t("Acrylic Glass"))
+            else:
+                scroll_page.hide()
         tabs.setMinimumWidth(tabs.tabBar().sizeHint().width() + 12)
         def fit_page(index):
             page = tabs.widget(index)
+            dialog.setMinimumWidth(native.minimumSizeHint().width() + 56 if page is scroll_page else 0)
             height = page.sizeHint().height() if page is not scroll_page else 370
             tabs.setFixedHeight(tabs.tabBar().sizeHint().height() + height + 8)
             dialog.adjustSize()
