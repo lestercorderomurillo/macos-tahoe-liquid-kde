@@ -1,73 +1,22 @@
 {
-  "version": "0.91.7",
+  "version": "0.91.8",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Independent desktop and icon appearance, fixed Default and Dark tones, and the approved Golden Gate Showcase.",
+  "scope": "Settings inline updates, Dock sections, glass material anchors, media control spacing, installer artwork, Window and Help menus, panel contrast and Finder outlines.",
   "checks": [
     {
-      "command": "Native installer navigation in Tahoe and Golden Gate (two passed).",
+      "command": "Tahoe glass preset and translation tests (227 passed).",
       "result": "passed"
     },
     {
-      "command": "Installed icon style, tone and wallpaper switcher checks (17 passed).",
+      "command": "Installer preference round trip across privilege escalation (1 passed).",
       "result": "passed"
     },
     {
-      "command": "Verified twelve Settings and Dock states in KDE neon, including Default on a dark desktop, Dark on a light desktop and Tinted following desktop appearance.",
+      "command": "Tahoe component manifest verification and git diff --check across both editions.",
       "result": "passed"
     }
   ],
-  "captures": [
-    {
-      "path": "src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp",
-      "sha256": "ffec65b2f3d25741b3d7d2b1e9793be0dbc0be6e673d1a3c65faa99759c1e0ef",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp",
-      "sha256": "9e9c5da361c95b6da997c4469bc19acfc9d36530a834eb31be78ece7105f702c",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-settings-light-general-4028e4442ac0.webp",
-      "sha256": "4028e4442ac01ff6dfaa5d2362e5ffd30dedd6a5800ee44c07bff9e1f551602e",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-settings-dark-general-a35e177bce5f.webp",
-      "sha256": "a35e177bce5f986ce7ad8293fd5bf25f1a9a12f38b3761e7a1b2521ebbe827ac",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-settings-light-theme-10a796263a71.webp",
-      "sha256": "10a796263a71a469e8b12dd9509800c9d2a2b75f2a75d7169b8854988608171b",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-settings-dark-theme-5f7a3dab0711.webp",
-      "sha256": "5f7a3dab071183f60eca3bc43f910ca368b493b824d9d7d88d00035bf357eec7",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-settings-light-spotlight-c2f69da2eb1f.webp",
-      "sha256": "c2f69da2eb1f841eb665ef0b028b654d2c60992e610eda6bb328fd2accc8d9f8",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-settings-dark-spotlight-4022d6169ed8.webp",
-      "sha256": "4022d6169ed8850e4d0f8a7ed06c83a45352339c175bd612d5824ce4c5df8f56",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-settings-light-volume-1fb54017d9ec.webp",
-      "sha256": "1fb54017d9ec946a220aa3ce8a728e6261b9e59ab0d8606bd5f8fde7e8430799",
-      "reviewed": true
-    },
-    {
-      "path": "src/screenshots/previews/tahoe-settings-dark-volume-2e2261430bbf.webp",
-      "sha256": "2e2261430bbf283800850f61e3dcbafa278fae8c0bb15407256fd1ca923c9c31",
-      "reviewed": true
-    }
-  ],
-  "approval": "The maintainer approved the Golden Gate GIF, requested it in the main README showcase and authorized a recommended release.",
-  "source_sha256": "984dcdf32cb42173d2a8d5a0d65da8f8a58a26894d3f27335415e1e161c83c81"
+  "captures": [],
+  "approval": "Maintainer requested release of the accumulated Settings changes and work from the other agents.",
+  "source_sha256": "99d540e33ebdb3edbe9e0c9e0d9449ffab16c90b7fa26b8dacc99410222d56af"
 }
