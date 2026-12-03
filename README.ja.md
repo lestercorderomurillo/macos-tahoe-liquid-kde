@@ -148,7 +148,7 @@
 外観設定で Dock の色を変え、メニューバーからコンピューターの情報を開いたまま、コントロールセンターでライトとダークを切り替えます。
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-ba82bfd131a7.gif" alt="デスクトップツアー" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="デスクトップツアー" width="1092">
 </p>
 
 <details>

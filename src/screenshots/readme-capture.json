@@ -4687,7 +4687,7 @@
   },
   "desktop_tour": {
     "edition": "tahoe",
-    "source_commit": "520468c3af8415451fa0742d2b77bd7bae3647be",
+    "source_commit": "a9045c055b78b6c057dde3b0583375d8a8620f5e",
     "capture_environment": "Full-suite KDE neon Wayland VM, 1920×1080 at 125%, lossless QEMU scanout",
     "wallpaper": [
       {
@@ -4695,14 +4695,14 @@
         "image": "file:///home/tester/.local/share/wallpapers/MacTahoe"
       }
     ],
-    "path": "previews/tahoe-desktop-tour-ba82bfd131a7.gif",
-    "sha256": "ba82bfd131a70e1e103bafa1ffa713779e60328991aa5a147c4c412fd8c3bb17",
+    "path": "previews/tahoe-desktop-tour-e9b9fc3db37c.gif",
+    "sha256": "e9b9fc3db37c2079f2ac3ce69bab5633efcb076f03633ed26164fb18b4be5d86",
     "size": [
       1280,
       720
     ],
-    "frames": 786,
-    "duration_seconds": 55.34,
+    "frames": 791,
+    "duration_seconds": 55.94,
     "scenes": [
       {
         "scene": "light original",
@@ -4713,84 +4713,84 @@
       },
       {
         "scene": "light dark",
-        "seconds": 4.882,
+        "seconds": 4.866,
         "mode": "light",
         "icon_style": "dark",
         "tint": "blue"
       },
       {
         "scene": "light clear",
-        "seconds": 8.547,
+        "seconds": 8.521,
         "mode": "light",
         "icon_style": "clear",
         "tint": "blue"
       },
       {
         "scene": "light glass",
-        "seconds": 12.179,
+        "seconds": 12.137,
         "mode": "light",
         "icon_style": "glass",
         "tint": "blue"
       },
       {
         "scene": "light yellow",
-        "seconds": 15.824,
+        "seconds": 15.781,
         "mode": "light",
         "icon_style": "glass",
         "tint": "yellow"
       },
       {
         "scene": "light red",
-        "seconds": 19.438,
+        "seconds": 19.842,
         "mode": "light",
         "icon_style": "glass",
         "tint": "red"
       },
       {
         "scene": "About from menu",
-        "seconds": 22.369,
+        "seconds": 22.867,
         "mode": "light",
         "icon_style": "glass",
         "tint": "red"
       },
       {
         "scene": "About in Dark",
-        "seconds": 29.717,
+        "seconds": 30.269,
         "mode": "dark",
         "icon_style": "glass",
         "tint": "red"
       },
       {
         "scene": "dark red",
-        "seconds": 33.795,
+        "seconds": 34.72,
         "mode": "dark",
         "icon_style": "glass",
         "tint": "red"
       },
       {
         "scene": "dark yellow",
-        "seconds": 39.117,
+        "seconds": 39.682,
         "mode": "dark",
         "icon_style": "glass",
         "tint": "yellow"
       },
       {
         "scene": "dark blue",
-        "seconds": 42.817,
+        "seconds": 43.403,
         "mode": "dark",
         "icon_style": "glass",
         "tint": "blue"
       },
       {
         "scene": "dark regular",
-        "seconds": 46.389,
+        "seconds": 47.001,
         "mode": "dark",
         "icon_style": "regular",
         "tint": "blue"
       },
       {
         "scene": "light original restored",
-        "seconds": 54.959,
+        "seconds": 55.566,
         "mode": "light",
         "icon_style": "regular",
         "tint": "blue"
@@ -4800,7 +4800,20 @@
       "theme": "MacTahoeLiquidKde",
       "source": "Installed left_ptr artwork composited at the guest input coordinates using its native hotspot",
       "height_at_1280": 28,
-      "distinct_sampled_positions": 150
+      "distinct_sampled_positions": 147
+    },
+    "dock": {
+      "about_skip_taskbar": true,
+      "settings_launcher": "org.kde.mac-tahoe-liquid-kde.settings.desktop",
+      "light_red_before_and_during_about": {
+        "region_xyxy_at_1280x720": [
+          312,
+          662,
+          963,
+          710
+        ],
+        "changed_pixels_before_gif_encoding": 0
+      }
     }
   }
 }

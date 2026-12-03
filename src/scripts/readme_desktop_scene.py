@@ -114,14 +114,19 @@ def photograph_desktop(vm, edition, mode, guest, snapshot, save, taken):
     for _ in range(10):
         time.sleep(0.3)
         im, record = snapshot()
-        if any(
-            w["active"] and w["caption"] == "About This Computer"
+        about = next((
+            w for w in visible(record)
+            if w["active"] and w["caption"] == "About This Computer"
             and w["resourceClass"] in ("plasmashell", "org.kde.plasmashell")
-            for w in visible(record)
-        ):
+        ), None)
+        if about:
             break
     else:
         raise RuntimeError("Installed System Information window did not receive focus")
+    require(
+        about["skipTaskbar"],
+        "About This Computer added a Plasma application icon to the Dock",
+    )
     save(im, record, "about")
     vm.action("clean-desktop")
     for page in INSTALLER_PAGES:

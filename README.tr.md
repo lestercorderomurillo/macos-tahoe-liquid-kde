@@ -148,7 +148,7 @@ Tahoe ve Golden Gate'daki kod katılımcıları ve gazeteci yayınları:
 Görünüm ayarlarında Dock rengini değiştirin, menü çubuğundan bilgisayar bilgilerini açın ve Denetim Merkezi’nde açık ve koyu modlar arasında geçiş yapın.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-ba82bfd131a7.gif" alt="Masaüstü turu" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="Masaüstü turu" width="1092">
 </p>
 
 <details>

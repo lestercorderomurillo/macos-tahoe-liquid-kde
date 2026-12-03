@@ -145,7 +145,7 @@ Tahoe 和 Golden Gate 的代码贡献者及问题报告者：
 在“外观”中更改程序坞的色调，从菜单栏打开“关于本机”，然后在控制中心切换浅色和深色模式。
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-ba82bfd131a7.gif" alt="桌面演示" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="桌面演示" width="1092">
 </p>
 
 <details>

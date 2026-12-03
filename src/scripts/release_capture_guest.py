@@ -95,7 +95,7 @@ def windows(script=''):
         path.write_text(script + 'callDBus(' + json.dumps(service) + ',"/Probe","org.mttkde.ReleaseCapture","record",'
                         'JSON.stringify(workspace.windowList().filter(w=>!w.minimized).map(w=>({'
                         'id:String(w.internalId),caption:w.caption,resourceClass:String(w.resourceClass),type:w.windowType,'
-                        'appletPopup:w.appletPopup,hidden:w.hidden,active:w===workspace.activeWindow,geometry:w.frameGeometry}))));')
+                        'appletPopup:w.appletPopup,skipTaskbar:w.skipTaskbar,hidden:w.hidden,active:w===workspace.activeWindow,geometry:w.frameGeometry}))));')
         api = QDBusInterface('org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting', bus)
         loaded = api.call('loadScript', str(path), service).arguments()
         assert loaded and isinstance(loaded[0], int)
