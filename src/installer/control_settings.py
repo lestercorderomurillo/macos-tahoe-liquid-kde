@@ -237,6 +237,8 @@ def configure_view(window, page, panel, view, root):
         sync_mute()
     if page == "display":
         title, module = "Display Settings…", "kcm_kscreen"
+        # The Settings card already provides the leading margin for its labels.
+        root.setProperty("settingsPage", True)
         root.setProperty("detailed", True)
         settings = GlassButton(window.t(title))
         settings.setEnabled(shutil.which("systemsettings") is not None)

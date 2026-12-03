@@ -11,9 +11,10 @@ ColumnLayout {
     spacing: 5
     property var control: nativeControl
     property bool detailed: false
+    property bool settingsPage: false
     signal detailsRequested()
     Display.ScreenBrightnessControl { id: nativeControl }
-    QQC.AbstractButton { Layout.leftMargin: 16; Layout.topMargin: 11; padding: 0; text: i18n("Display"); onClicked: view.detailsRequested(); contentItem: ControlLabel { text: parent.text; font.pixelSize: Style.tileTitle; font.weight: Font.DemiBold } }
+    QQC.AbstractButton { Layout.leftMargin: view.settingsPage ? 0 : 16; Layout.topMargin: 11; padding: 0; text: i18n("Display"); onClicked: view.detailsRequested(); contentItem: ControlLabel { text: parent.text; font.pixelSize: Style.tileTitle; font.weight: Font.DemiBold } }
     Repeater {
         id: displays
         model: view.control.displays
@@ -25,7 +26,8 @@ ColumnLayout {
             ControlLabel { objectName: "displayLabel"; visible: view.detailed && displays.count > 1; Layout.fillWidth: true; text: model.label || model.displayName; elide: Text.ElideRight }
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 14; Layout.rightMargin: 14
+                Layout.leftMargin: view.settingsPage ? 0 : 14
+                Layout.rightMargin: view.settingsPage ? 0 : 14
                 spacing: 7
                 Kirigami.Icon { source: Style.symbol("mac-brightness-low"); roundToIconSize: false; isMask: true; color: Style.foreground(this, Window.window, Kirigami.Theme.textColor); implicitWidth: 15; implicitHeight: 15 }
                 GlassSlider {
@@ -40,5 +42,5 @@ ColumnLayout {
         }
     }
     Item { Layout.fillHeight: true }
-    ControlLabel { visible: !view.control.isBrightnessAvailable && displays.count === 0; Layout.leftMargin: 16; font.pixelSize: Style.caption; opacity: Window.window?.fixedForeground?.a ? 1 : 0.7; text: i18n("Brightness control unavailable") }
+    ControlLabel { visible: !view.control.isBrightnessAvailable && displays.count === 0; Layout.leftMargin: view.settingsPage ? 0 : 16; font.pixelSize: Style.caption; opacity: Window.window?.fixedForeground?.a ? 1 : 0.7; text: i18n("Brightness control unavailable") }
 }
