@@ -45,7 +45,7 @@ from steps._helpers import (
     warn,
 )
 from utils import fetch, pkg_remove, qdbus_cmd, run_user
-from rounded_corners_compat import CompatibilityError, apply as apply_compatibility_patch
+from rounded_corners_compat import CORNER_RADIUS, CompatibilityError, apply as apply_compatibility_patch
 
 
 # v0.11.0 detects the offscreen texture orientation at runtime on KWin 6.8
@@ -60,7 +60,6 @@ UPSTREAM_SHA256 = "73833c9835262ad212075539edad771af75adc5be62ef027e55e09da2b97f
 UPSTREAM_PROJECT_URL = "https://github.com/matinlotfali/KDE-Rounded-Corners"
 
 EFFECT_ID = "kwin4_effect_shapecorners"
-CORNER_RADIUS = 22
 WORK = build_dir("online/kde-rounded-corners")
 ARCHIVE = WORK / f"KDE-Rounded-Corners-{UPSTREAM_VERSION}.tar.gz"
 SOURCE = WORK / f"KDE-Rounded-Corners-{UPSTREAM_VERSION}"

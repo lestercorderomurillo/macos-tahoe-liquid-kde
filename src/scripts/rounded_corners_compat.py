@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 from pathlib import Path
 
 
+CORNER_RADIUS = 22
+
+
 _REPLACEMENTS = {
     "src/WindowManager.cpp": (
         ("    // Don't treat docks as windows.", """    // Desktop containment (including edit mode) must never be redirected.
@@ -31,9 +34,9 @@ _REPLACEMENTS = {
     ),
     "src/WindowConfig.cpp": (
         ("static_cast<float>(Config::size());\n    config.shadowSize   = static_cast<float>(Config::shadowSize())",
-         "22.0f;\n    config.shadowSize   = static_cast<float>(Config::shadowSize())"),
+         f"{CORNER_RADIUS}.0f;\n    config.shadowSize   = static_cast<float>(Config::shadowSize())"),
         ("static_cast<float>(Config::inactiveCornerRadius());\n    config.shadowSize   = static_cast<float>(Config::inactiveShadowSize())",
-         "22.0f;\n    config.shadowSize   = static_cast<float>(Config::inactiveShadowSize())"),
+         f"{CORNER_RADIUS}.0f;\n    config.shadowSize   = static_cast<float>(Config::inactiveShadowSize())"),
     ),
     "src/Window.cpp": (
         ("    if (isMaximized) {\n        return !Config::disableRoundMaximize();",

@@ -23,6 +23,7 @@ from log import (
     banner, errors, fail, info, note, ok, progress_done, progress_reset, progress_event, step, warn,
 )
 from launcher_defaults import edition_name
+from rounded_corners_compat import CORNER_RADIUS
 from preflight import run_preflight
 from state import RunTracker
 from step_runner import run_phase, step_deps, step_exists, step_has_phase, step_module
@@ -865,9 +866,9 @@ _VERIFY_CHECKS = [
     ("rounded_corners", "kwinrc", "Plugins", "kwin4_effect_shapecornersEnabled",
      "true", "KDE Rounded Corners"),
     ("rounded_corners", "kwinrc", "Round-Corners", "Size",
-     "28", "KDE Rounded Corners active radius"),
+     str(CORNER_RADIUS), "KDE Rounded Corners active radius"),
     ("rounded_corners", "kwinrc", "Round-Corners", "InactiveCornerRadius",
-     "28", "KDE Rounded Corners inactive radius"),
+     str(CORNER_RADIUS), "KDE Rounded Corners inactive radius"),
 ]
 
 
