@@ -148,7 +148,7 @@ I collaboratori del codice e i giornalisti di emissione in Tahoe e Golden Gate:
 Cambia la tinta del Dock in Aspetto, apri le informazioni sul computer dalla barra dei menu e passa dalla modalità chiara a quella scura nel Centro di Controllo.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-4efa30c1ff57.gif" alt="Panoramica della scrivania" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8d3597362b91.gif" alt="Panoramica della scrivania" width="1092">
 </p>
 
 <br>

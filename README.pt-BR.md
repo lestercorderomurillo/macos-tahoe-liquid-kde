@@ -145,7 +145,7 @@ Colaboradores de código e pessoas que relatam problemas no Tahoe e Golden Gate:
 Mude a cor do Dock em Aparência, abra as informações do computador na barra de menus e alterne entre os modos claro e escuro na Central de Controle.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-4efa30c1ff57.gif" alt="Tour pela área de trabalho" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8d3597362b91.gif" alt="Tour pela área de trabalho" width="1092">
 </p>
 
 <br>

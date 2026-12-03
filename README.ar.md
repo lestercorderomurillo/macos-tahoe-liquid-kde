@@ -148,7 +148,7 @@
 غيّر لون شريط Dock من إعدادات المظهر، ثم افتح معلومات الكمبيوتر من شريط القوائم وبدّل بين المظهر الفاتح والداكن من مركز التحكم.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-4efa30c1ff57.gif" alt="جولة في سطح المكتب" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8d3597362b91.gif" alt="جولة في سطح المكتب" width="1092">
 </p>
 
 <br>
