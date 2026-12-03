@@ -48,7 +48,7 @@ python3 -B tests/vm/dock_settings_capture.py --edition "$edition" --image "$imag
 
 For Golden Gate, set `edition=golden-gate` and `edition_repo` to its checkout. The fixed daytime guest clock makes Auto return to Light. The recording visits each color from blue through gray, then Default, Dark, Clear and Tinted icons, in both desktop appearances. It restores blue and Auto to close the loop. Each step waits for the saved choice and holds the settled display for at least 3.25 seconds.
 
-The output includes the GIF, the rendered Dock and accent samples in `baseline.png`, and the event timings in `capture.json`. Baseline rows follow the recorded sequence, starting with the opening Auto frame. The check reports the state and horizontal position of a changed icon. For an intentional visual update, capture into a fresh directory without `--baseline`, review the new recording alongside the previous baseline, and update the edition’s gallery assets and capture record after approval.
+The output includes the GIF, the rendered Dock and accent samples in `baseline.png`, and the event timings in `capture.json`. For each visible icon change, the timing record includes the delay from the click to the first changed Dock frame. The detector averages the decoded icon strip and reports a change above two RGB levels in any channel. Baseline rows follow the recorded sequence, starting with the opening Auto frame. The check reports the state and horizontal position of a changed icon. For an intentional visual update, capture into a fresh directory without `--baseline`, review the new recording alongside the previous baseline, and update the edition’s gallery assets and capture record after approval.
 
 ## Start a guest
 

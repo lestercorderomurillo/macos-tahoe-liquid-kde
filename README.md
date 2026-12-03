@@ -148,7 +148,7 @@ Code contributors and issue reporters across Tahoe and Golden Gate:
 Tint the Dock icons to match your desktop.
 
 <p align="center">
-  <a href="src/screenshots/previews/tahoe-dock-settings-a4ccb6c176a2.png"><img src="src/screenshots/previews/tahoe-dock-settings-85d96e4564b6.gif" alt="Tahoe Settings and Dock cycling through eight colors and four icon styles in Light and Dark before returning to Auto" width="830"></a>
+  <a href="src/screenshots/previews/tahoe-dock-settings-2831cc4a4491.png"><img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Tahoe Settings and Dock cycling through eight colors and four icon styles in Light and Dark before returning to Auto" width="830"></a>
 </p>
 
 <br>

@@ -248,16 +248,30 @@ def encode(frames, duration, scratch, target):
 def verify_gif(path, events, duration):
     total = 0
     exposures = []
+    dock_samples = []
     with Image.open(path) as image:
         assert image.info["loop"] == 0 and image.size == (1660, 1412)
         for i in range(image.n_frames):
             image.seek(i)
             delay = image.info["duration"]/1000
+            # Use the icon interiors in the 1660-wide encoded crop. Exclude
+            # the glass edge and reduce dithering noise before comparison.
+            dock = image.crop((156, 1294, 1500, 1392)).convert("RGB").resize((336, 25))
+            dock_samples.append((total, dock))
             exposures.append((total, total+delay))
             total += delay
     # Timestamps are relative to the first grab, which precedes the first click.
     assert abs(duration-total) < .25, (duration, total)
     for event in events:
+        if event["key"] in ("icons", "color"):
+            click = event["clicked"]
+            before = next(dock for stamp, dock in reversed(dock_samples) if stamp <= click)
+            for stamp, dock in dock_samples:
+                if click < stamp <= event["settled"] + .09:
+                    delta = ImageStat.Stat(ImageChops.difference(before, dock))
+                    if max(delta.mean) > 2:
+                        event["first_dock_change_seconds"] = round(stamp-click, 3)
+                        break
         assert event["held"] >= HOLD
         assert any(begin <= event["settled"] + .09 and end >= event["settled"] + HOLD - .09
                    for begin, end in exposures), ("missing encoded hold", event)
