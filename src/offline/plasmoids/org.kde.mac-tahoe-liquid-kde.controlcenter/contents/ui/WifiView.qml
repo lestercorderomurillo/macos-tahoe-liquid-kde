@@ -45,8 +45,9 @@ Page {
         enabled: view.serviceAvailable && view.devices.wirelessDeviceAvailable && view.wireless.wirelessHwEnabled
         onClicked: view.handler.enableWireless(!view.wireless.wirelessEnabled)
     }
-    StatusMenuDivider {}
+    StatusMenuDivider { visible: wirelessStatus.visible || wiredRows.visible }
     WrappedStatusLabel {
+        id: wirelessStatus
         Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4
         visible: !view.serviceAvailable || !view.wirelessAvailable
         plainText: !view.serviceAvailable ? i18n("Unavailable") : !view.devices.wirelessDeviceAvailable ? i18n("No Wi-Fi adapter")
@@ -81,9 +82,7 @@ Page {
             }
         }
     }
-    // Only between the wired rows and the network list; without Wi-Fi the
-    // list is hidden and the divider above the settings link is enough.
-    StatusMenuDivider { visible: networkScroll.visible }
+    StatusMenuDivider { visible: networkScroll.visible && (wirelessStatus.visible || wiredRows.visible) }
     QQC.ScrollView {
         id: networkScroll
         padding: 0
