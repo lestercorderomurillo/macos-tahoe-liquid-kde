@@ -1,42 +1,10 @@
 """Material blend controls shared by the installer and installed Settings."""
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QFont, QPainter, QPen
-from PyQt6.QtWidgets import (QDialog, QDialogButtonBox,
-                             QFrame, QFormLayout, QGridLayout, QHBoxLayout, QScrollArea, QSizePolicy, QStackedWidget, QTabBar, QTabWidget, QVBoxLayout, QWidget)
+from PyQt6.QtGui import QColor, QPainter, QPen
+from PyQt6.QtWidgets import QFormLayout, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 from material_templates import PARAMETERS, TITLES, anchor, component_gradients, initial, material
-from wizard_window import GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSample, SettingsSwitch, WindowHeader, light_control_surface
+from wizard_window import GRADIENT_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassDoubleSpinBox, GlassSample, SettingsSwitch
 from acrylic_glass_editor import GradientSwatch, MaterialSlider, create_acrylic_glass_editor
-
-
-class MaterialTabs(QTabBar):
-    """Keep native tab navigation and paint the active segment with the Settings glass."""
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        light = light_control_surface(self)
-        track = self.tabRect(0).united(self.tabRect(self.count() - 1)).adjusted(1, 1, -1, -1)
-        radius = track.height() / 2
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(0, 0, 0, 16) if light else QColor(255, 255, 255, 22))
-        painter.drawRoundedRect(track, radius, radius)
-        for index in range(self.count()):
-            rect = self.tabRect(index).adjusted(3, 3, -3, -3)
-            active = index == self.currentIndex()
-            if active:
-                painter.setPen(Qt.PenStyle.NoPen)
-                radius = rect.height() / 2
-                painter.setBrush(QColor(0, 0, 0, 24))
-                painter.drawRoundedRect(rect.translated(0, 1), radius, radius)
-                painter.setBrush(QColor("white") if light else QColor("#646468"))
-                if self.hasFocus() and self.testAttribute(Qt.WidgetAttribute.WA_KeyboardFocusChange):
-                    painter.setPen(QPen(self.palette().highlight().color(), 2))
-                painter.drawRoundedRect(rect, radius, radius)
-            font = QFont(self.font())
-            if active:
-                font.setWeight(QFont.Weight.DemiBold)
-            painter.setFont(font)
-            painter.setPen(self.palette().text().color())
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, self.tabText(index))
 
 
 class MaterialBlendRow(QWidget):
@@ -102,158 +70,98 @@ def material_controls(host, *, inline=False):
         host.select("material_blend", state)
         display()
 
-    def edit():
-        dialog = host.settings_dialog("Advanced settings")
-        dialog.setWindowFlag(Qt.WindowType.FramelessWindowHint)
-        dialog.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        dialog.setAutoFillBackground(False)
-        outer = QVBoxLayout(dialog)
-        outer.setContentsMargins(0, 0, 0, 0)
-        surface = QFrame(dialog)
-        surface.setObjectName("materialDialogSurface")
-        surface.setStyleSheet("QFrame#materialDialogSurface {background: palette(window); "
-                              "border: 1px solid palette(mid); border-radius: 18px;}")
-        outer.addWidget(surface)
-        body = QVBoxLayout(surface)
-        body.setContentsMargins(16, 12, 16, 14)
-        body.setSpacing(10)
-        header = WindowHeader(surface)
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(0, 0, 0, 0)
-        header_layout.addWidget(host.label("Advanced settings"), alignment=Qt.AlignmentFlag.AlignCenter)
-        header.setFixedHeight(header_layout.sizeHint().height() + 6)
-        body.addWidget(header)
-        tabs = QTabWidget(dialog)
-        tabs.setTabBar(MaterialTabs(tabs))
-        tabs.setDocumentMode(True)
-        tabs.setStyleSheet("QTabWidget#materialTabs::pane {border: 0; background: transparent;}"
-                           "QTabWidget#materialTabs QWidget#materialPage {background: transparent;}")
-        tabs.tabBar().setExpanding(True)
-        tabs.tabBar().setUsesScrollButtons(False)
-        tabs.tabBar().setElideMode(Qt.TextElideMode.ElideNone)
-        tabs.setObjectName("materialTabs")
-        body.addWidget(tabs)
-        editors = {}
-        initial_values = {}
-        for index, title in enumerate((*TITLES, "Gradient")):
-            page = QWidget()
-            page.setObjectName("materialPage")
-            tabs.addTab(page, host.t(title))
-            if title == "Gradient":
-                layout = QVBoxLayout(page)
-                selector = GlassComboBox()
-                selector.setObjectName("gradientComponent")
-                selector.setAccessibleName(host.t("Component"))
-                form = QFormLayout()
-                form.addRow(host.label("Component"), selector)
-                layout.addLayout(form)
-                stack = QStackedWidget()
-                layout.addWidget(stack)
-                blended = material(state, golden=golden)
-                for component, label in GRADIENT_COMPONENTS.items():
-                    selector.addItem(host.t(label), component)
-                    values = blended["values"] if component == "general" else blended["components"][component]
-                    surface = QWidget()
-                    fields = gradient_fields(host, surface, values)
-                    editors[component] = fields
-                    initial_values[component] = {key: read(field, key) for key, field in fields.items()}
-                    stack.addWidget(surface)
-                selector.currentIndexChanged.connect(stack.setCurrentIndex)
-                continue
-            fields = {}
-            editors[title] = fields
-            form = QFormLayout(page)
-            form.setContentsMargins(8, 16, 8, 4)
-            form.setHorizontalSpacing(18)
-            overrides = state["templates"].get(title, {})
-            values = anchor(state, index)["values"] | overrides
-            for key, (label, low, high, step) in PARAMETERS.items():
-                fields[key] = number(values[key], low, high, step)
-                if key == "NoiseStrength":
-                    fields[key].setDecimals(0)
-                form.addRow(host.label(label), fields[key])
-            initial_values[title] = {key: read(field, key) for key, field in fields.items()}
-        native = scroll_page = None
-        if host.settings_mode:
-            scroll_page = QScrollArea(dialog)
-            scroll_page.setObjectName("pageScroll")
-            scroll_page.setFrameShape(QScrollArea.Shape.NoFrame)
-            scroll_page.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-            native = create_acrylic_glass_editor(host, autosave=False, viewport=scroll_page.viewport())
-            if native is not None:
-                scroll_page.setWidgetResizable(True)
-                native.body.setContentsMargins(0, 16, 0, 4)
-                native.body.setSpacing(10)
-                scroll_page.setWidget(native)
-                tabs.addTab(scroll_page, host.t("Acrylic Glass"))
-            else:
-                scroll_page.hide()
-        tabs.setMinimumWidth(tabs.tabBar().sizeHint().width() + 12)
-        preferred_width = min(640, dialog.screen().availableGeometry().width() - 32)
-        dialog.setMinimumWidth(preferred_width)
-        def fit_page(index):
-            page = tabs.widget(index)
-            width = max(dialog.width(), preferred_width)
-            if page is scroll_page:
-                width = max(width, native.minimumSizeHint().width() + 56)
-            height = page.sizeHint().height() if page is not scroll_page else 370
-            tabs.setFixedHeight(tabs.tabBar().sizeHint().height() + height + 8)
-            body.invalidate()
-            body.activate()
-            dialog.setFixedHeight(body.sizeHint().height())
-            dialog.resize(width, dialog.height())
-        tabs.currentChanged.connect(fit_page)
-        tabs.setCurrentIndex(min(2, (state["position"] + 25) // 50))
-        buttons = QDialogButtonBox()
-        save = GlassButton(host.t("Save"))
-        save.setDefault(True)
-        buttons.addButton(save, QDialogButtonBox.ButtonRole.AcceptRole)
-        buttons.addButton(GlassButton(host.t("Cancel")), QDialogButtonBox.ButtonRole.RejectRole)
-        def accept():
-            if native is not None and native.apply_button.isEnabled():
-                native.save()
-                if native.apply_button.isEnabled():
-                    tabs.setCurrentWidget(scroll_page)
-                    return
-            dialog.accept()
-        buttons.accepted.connect(accept)
-        buttons.rejected.connect(dialog.reject)
-        body.addWidget(buttons)
-        fit_page(tabs.currentIndex())
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            templates = dict(state["templates"])
-            gradient = dict(component_gradients(state))
-            for title, fields in editors.items():
-                values = {key: read(field, key) for key, field in fields.items()}
-                edits = {k: v for k, v in values.items() if v != initial_values[title][k]}
-                if not edits:
-                    continue
-                if title in GRADIENT_COMPONENTS:
-                    gradient[title] = gradient.get(title, {}) | edits
-                else:
-                    base = anchor(state, TITLES.index(title))["values"]
-                    overrides = templates.get(title, {}) | edits
-                    templates[title] = {k: v for k, v in overrides.items() if v != base[k]}
-            if templates != state["templates"] or gradient != component_gradients(state):
-                change(templates=templates, gradient=gradient)
-        dialog.deleteLater()
-
-    preview.options.clicked.connect(edit)
+    preview.options.clicked.connect(lambda: host.open_material_page("material-editor"))
     slider.valueChanged.connect(lambda value: change(position=value))
     display()
     return section
 
 
-GRADIENT_COMPONENTS = {
-    "general": "Application windows", "finder": "Finder", "menus": "Menus / Shell",
-    "popups": "Plasma widget popups", "apps": "Apps + Clipboard", "search": "Search capsule",
-    "control-center": "Control Center", "about": "About This Computer", "dock": "Dock", "panel": "Top panel",
-}
+def material_page(host):
+    golden = host.edition == "Golden Gate"
+    state = host.choices["material_blend"] or initial(host.choices["glass_style"], golden)
+    page = host.page
+    if not host.settings_mode:
+        host.body.addWidget(host.label(MATERIAL_PAGES[page], heading=True))
+    if page == "material-editor":
+        destinations = ["material-" + title.lower() for title in TITLES] + ["material-gradient"]
+        if host.settings_mode:
+            if host.material_native is None:
+                host.material_native = create_acrylic_glass_editor(host, autosave=False,
+                                                                  viewport=host.scroll.viewport())
+                if host.material_native is not None:
+                    host.material_native.hide()
+            if host.material_native is not None:
+                destinations.append("material-native")
+        host.navigation_card(destinations, MATERIAL_PAGES, host.open_material_page)
+    elif page == "material-gradient":
+        host.navigation_card(["material-" + key for key in GRADIENT_COMPONENTS],
+                             MATERIAL_PAGES, host.open_material_page)
+    elif page == "material-native" and host.material_native is not None:
+        host.body.addWidget(host.material_native)
+        host.material_native.show()
+    elif page != "material-native":
+        key = page.removeprefix("material-")
+        panel = host.option_card()
+        host.body.addWidget(panel)
+        title = MATERIAL_PAGES[page]
+        if key in GRADIENT_COMPONENTS:
+            blended = material(state, golden=golden)
+            values = blended["values"] if key == "general" else blended["components"][key]
+            fields = gradient_fields(host, panel, values | host.material_edits.get(page, {}))
+        else:
+            form = QFormLayout(panel)
+            values = anchor(state, TITLES.index(title))["values"] | state["templates"].get(title, {})
+            values |= host.material_edits.get(page, {})
+            fields = {}
+            for name, (label, low, high, step) in PARAMETERS.items():
+                field = number(values[name], low, high, step)
+                if name == "NoiseStrength":
+                    field.setDecimals(0)
+                fields[name] = field
+                form.addRow(host.label(label), field)
+        for name, field in fields.items():
+            signal = (field.toggled if isinstance(field, SettingsSwitch) else field.changed
+                      if isinstance(field, GradientSwatch) else field.valueChanged)
+            def changed(_, field=field, name=name):
+                host.material_edits.setdefault(page, {})[name] = read(field, name)
+            signal.connect(changed)
+
+    def finish(save):
+        if save:
+            native = host.material_native
+            if native is not None and native.apply_button.isEnabled():
+                native.save()
+                if native.apply_button.isEnabled():
+                    host.open_material_page("material-native")
+                    return
+            if host.material_edits:
+                templates = dict(state["templates"])
+                gradients = dict(component_gradients(state))
+                for route, edits in host.material_edits.items():
+                    key = route.removeprefix("material-")
+                    if key in GRADIENT_COMPONENTS:
+                        gradients[key] = gradients.get(key, {}) | edits
+                    else:
+                        title = MATERIAL_PAGES[route]
+                        base = anchor(state, TITLES.index(title))["values"]
+                        overrides = templates.get(title, {}) | edits
+                        templates[title] = {k: v for k, v in overrides.items() if v != base[k]}
+                host.select("material_blend", state | {"templates": templates, "gradient": gradients})
+        host.close_material_pages()
+
+    actions = QHBoxLayout()
+    actions.addStretch()
+    for label, save in (("Cancel", False), ("Save", True)):
+        button = GlassButton(host.t(label))
+        button.setObjectName("material" + label)
+        button.clicked.connect(lambda _, save=save: finish(save))
+        actions.addWidget(button)
+    host.body.addLayout(actions)
 
 
 def gradient_fields(host, surface, values):
     grid = QGridLayout(surface)
-    grid.setContentsMargins(0, 0, 0, 0)
+    grid.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
     fields = {"DarkGradientOverlay": SettingsSwitch(host.t("Add Gradient"))}
     fields["DarkGradientOverlay"].setChecked(values["DarkGradientOverlay"])
     grid.addWidget(fields["DarkGradientOverlay"], 0, 0, 1, 4)

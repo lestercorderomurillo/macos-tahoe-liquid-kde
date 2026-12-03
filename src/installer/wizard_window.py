@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from material_templates import TITLES
 from glass_sample import GlassSample
 from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views
 from installer_choices import COLORS, GLASS_PRESETS, defaults, validate
@@ -130,6 +131,17 @@ SIDEBAR_ORDER = (
     "general", "theme", "dock_bar", "display", "desktop", "widgets", "windows",
     "siri", "spotlight", "notifications", "volume",
 )
+GRADIENT_COMPONENTS = {
+    "general": "Application windows", "finder": "Finder", "menus": "Menus / Shell",
+    "popups": "Plasma widget popups", "apps": "Apps + Clipboard", "search": "Search capsule",
+    "control-center": "Control Center", "about": "About This Computer", "dock": "Dock", "panel": "Top panel",
+}
+MATERIAL_PAGES = {
+    "material-editor": "Advanced settings", "material-gradient": "Gradient",
+    "material-native": "Acrylic Glass",
+    **{"material-" + title.lower(): title for title in TITLES},
+    **{"material-" + key: label for key, label in GRADIENT_COMPONENTS.items()},
+}
 GENERAL_GROUPS = (("updates", "language"), ("applications", "startup", "preferences"), ("restoration", "support"))
 GENERAL_PAGES = tuple(page for group in GENERAL_GROUPS for page in group)
 SIDEBAR_COLORS = {
@@ -1990,6 +2002,9 @@ class InstallerWindow(OpaqueSurface):
             shortcut.setKeys(keys)
             shortcut.activated.connect(lambda offset=direction: self.move_settings_history(offset))
             self.history_shortcuts.append(shortcut)
+        self.material_edits = {}
+        self.material_native = None
+        self.material_install_path = []
         self.settings_history = [("general", 0)] if section in GENERAL_PAGES else []
         self.settings_history.append((section, 0))
         self.settings_index = len(self.settings_history) - 1
@@ -2142,8 +2157,41 @@ class InstallerWindow(OpaqueSurface):
             self.resize(900, 680)
         self.blur_timer.start(0)
 
+    def reset_material_editor(self):
+        self.material_edits.clear()
+        if self.material_native is not None:
+            self.material_native.hide()
+            self.material_native.deleteLater()
+            self.material_native = None
+
+    def open_material_page(self, page):
+        if self.page not in MATERIAL_PAGES:
+            self.reset_material_editor()
+        if self.settings_mode:
+            self.navigate_settings(page)
+        elif self.page != page:
+            self.material_install_path.append(self.page)
+            self.page = page
+            self.render()
+
+    def close_material_pages(self):
+        self.reset_material_editor()
+        if self.settings_mode:
+            # Return to the Appearance entry that opened the editor. Completed
+            # or cancelled edits must not leave stale detail pages ahead of it.
+            index = self.settings_index
+            while index > 0 and self.settings_history[index][0] in MATERIAL_PAGES:
+                index -= 1
+            self.move_settings_history(index - self.settings_index)
+            del self.settings_history[self.settings_index + 1:]
+            self.settings_forward.setEnabled(False)
+        else:
+            self.page = self.material_install_path[0]
+            self.material_install_path.clear()
+            self.render()
+
     def navigate_settings(self, page):
-        if not self.settings_mode or page not in SETTINGS_PAGES:
+        if not self.settings_mode or (page not in SETTINGS_PAGES and page not in MATERIAL_PAGES):
             return
         if page == self.page:
             self.filter_settings()
@@ -2159,7 +2207,7 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode and 0 <= index < len(self.settings_history):
             self.settings_index = index
             self.page, _ = self.settings_history[index]
-            if self.search.text() and self.section_buttons[self.page].isHidden():
+            if self.search.text() and (self.page in MATERIAL_PAGES or self.section_buttons[self.page].isHidden()):
                 self.search.clear()
             self.render()
 
@@ -2199,6 +2247,8 @@ class InstallerWindow(OpaqueSurface):
             keywords = search_text(" ".join((*terms, *(self.t(term) for term in terms))))
             match = all(term in keywords for term in query) if query else page in SIDEBAR_ORDER
             selected = "general" if not query and self.page in GENERAL_PAGES else self.page
+            if selected in MATERIAL_PAGES:
+                selected = "theme"
             button.setChecked(page == selected)
             button.setVisible(match)
             if match:
@@ -2925,6 +2975,9 @@ class InstallerWindow(OpaqueSurface):
             self.setUpdatesEnabled(updates_enabled)
 
     def _render(self):
+        if self.material_native is not None and self.material_native.parentWidget() is not self:
+            self.material_native.hide()
+            self.material_native.setParent(self)
         language = effective_language(self.bridge.language)
         if language != self._qt_language:
             app = QApplication.instance()
@@ -2981,7 +3034,10 @@ class InstallerWindow(OpaqueSurface):
             self.system_settings.setAccessibleName(self.t("System Settings"))
             self.system_settings.setToolTip(self.t("System Settings") + " · KDE (" +
                                             shortcut.toString(QKeySequence.SequenceFormat.NativeText) + ")")
-            self.settings_title.setText("" if self.page == "general" else self.t(SETTINGS_PAGES[self.page][0]))
+            title = self.t(MATERIAL_PAGES[self.page] if self.page in MATERIAL_PAGES else SETTINGS_PAGES[self.page][0])
+            if self.page.removeprefix("material-") in GRADIENT_COMPONENTS and self.page in MATERIAL_PAGES:
+                title = self.t("Gradient") + " · " + title
+            self.settings_title.setText("" if self.page == "general" else title)
             self.settings_back.setAccessibleName(self.t("Back"))
             self.settings_forward.setAccessibleName(self.t("Forward"))
             self.settings_back.setToolTip(self.settings_back.accessibleName())
@@ -3156,7 +3212,10 @@ class InstallerWindow(OpaqueSurface):
         if self.page in titles and titles[self.page]:
             self.body.addWidget(self.label(titles[self.page], heading=True))
             self.body.addSpacing(4 if compact else 10)
-        if self.settings_mode and self.page in CONTROL_PAGES:
+        if self.page in MATERIAL_PAGES:
+            from material_controls import material_page
+            material_page(self)
+        elif self.settings_mode and self.page in CONTROL_PAGES:
             add_page_controls(self, self.page)
         elif self.page in sections:
             if self.settings_mode and self.page == "display":
@@ -3214,6 +3273,7 @@ class InstallerWindow(OpaqueSurface):
             "Open Settings" if self.page == "done" and self.install_activated() else
             "Close" if self.page in ("done", "removed") else
             "Retry" if self.page == "error" else "Next"))
+        self.next.setVisible(self.page not in MATERIAL_PAGES)
         self.next.setEnabled(not self.updating)
         self.back.setEnabled(not self.updating)
         target = self.findChild(QWidget, focus_name) if focus_name else None
@@ -3860,37 +3920,40 @@ class InstallerWindow(OpaqueSurface):
         column.addWidget(title, alignment=Qt.AlignmentFlag.AlignHCenter)
         self.body.addWidget(header)
         for group in GENERAL_GROUPS:
-            card = self.option_card()
-            rows = QVBoxLayout(card)
-            rows.setContentsMargins(6, 2, 6, 2)
-            rows.setSpacing(0)
-            self.body.addWidget(card)
-            for index, page in enumerate(group):
-                if index:
-                    line = QFrame()
-                    line.setObjectName("generalDivider")
-                    line.setFixedHeight(1)
-                    rows.addWidget(line)
-                title = self.t(SETTINGS_PAGES[page][0])
-                button = QPushButton()
-                button.setObjectName("general-" + page)
-                button.setProperty("generalRow", True)
-                button.setAccessibleName(title)
-                button.setMinimumHeight(43)
-                row = QHBoxLayout(button)
-                row.setContentsMargins(8, 4, 9, 4)
-                badge = QLabel()
-                badge.setPixmap(settings_icon(page, color="#168cf4").pixmap(22, 22))
-                row.addWidget(badge)
-                caption = QLabel(title)
-                caption.setFont(relative_font(self, .94))
-                row.addWidget(caption, 1)
-                arrow = QLabel("›")
-                arrow.setObjectName("detail")
-                arrow.setFont(relative_font(self, 1.16))
-                row.addWidget(arrow)
-                button.clicked.connect(lambda _, target=page: self.navigate_settings(target))
-                rows.addWidget(button)
+            self.navigation_card(group, {page: SETTINGS_PAGES[page][0] for page in group}, self.navigate_settings)
+
+    def navigation_card(self, group, labels, navigate):
+        card = self.option_card()
+        rows = QVBoxLayout(card)
+        rows.setContentsMargins(6, 2, 6, 2)
+        rows.setSpacing(0)
+        self.body.addWidget(card)
+        for index, page in enumerate(group):
+            if index:
+                line = QFrame()
+                line.setObjectName("generalDivider")
+                line.setFixedHeight(1)
+                rows.addWidget(line)
+            title = self.t(labels[page])
+            button = QPushButton()
+            button.setObjectName("link-" + page if page in MATERIAL_PAGES else "general-" + page)
+            button.setProperty("generalRow", True)
+            button.setAccessibleName(title)
+            button.setMinimumHeight(43)
+            row = QHBoxLayout(button)
+            row.setContentsMargins(8, 4, 9, 4)
+            badge = QLabel()
+            badge.setPixmap(settings_icon(page if page in SETTINGS_PAGES else "theme", color="#168cf4").pixmap(22, 22))
+            row.addWidget(badge)
+            caption = QLabel(title)
+            caption.setFont(relative_font(self, .94))
+            row.addWidget(caption, 1)
+            arrow = QLabel("›")
+            arrow.setObjectName("detail")
+            arrow.setFont(relative_font(self, 1.16))
+            row.addWidget(arrow)
+            button.clicked.connect(lambda _, target=page: navigate(target))
+            rows.addWidget(button)
 
     def page_language(self):
         label_font = relative_font(self, .78, QFont.Weight.Medium)
@@ -5204,6 +5267,10 @@ class InstallerWindow(OpaqueSurface):
         self.full_output_toggle.setChecked(True)
 
     def previous(self):
+        if self.material_install_path and self.page in MATERIAL_PAGES:
+            self.page = self.material_install_path.pop()
+            self.render()
+            return
         if self.reconfiguring and self.page in ("summary", "uninstall", "error"):
             self.reconfiguring = False
             self.reinstall_requested = False
@@ -5229,8 +5296,12 @@ class InstallerWindow(OpaqueSurface):
         return self.bridge.summary.phases.get("apply", {}).get("state") != "skipped"
 
     def advance(self):
+        if self.page in MATERIAL_PAGES:
+            return
         if self.page == "done" and self.install_activated():
             self.reopen_settings_section = self.settings_history[self.settings_index][0] if self.reconfiguring else "theme"
+            if self.reopen_settings_section in MATERIAL_PAGES:
+                self.reopen_settings_section = "theme"
             self.close()
             return
         if self.editing:

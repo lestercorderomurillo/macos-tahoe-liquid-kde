@@ -718,37 +718,31 @@ options = window.content.findChild(QPushButton, 'materialAdvanced')
 assert options.isVisible() and options.text() == '…'
 from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QTabWidget, QDoubleSpinBox
-def edit_dock_gradient():
-    dialog = app.activeModalWidget()
-    tabs = dialog.findChild(QTabWidget, 'materialTabs')
-    tabs.setCurrentIndex(3)
-    selector = tabs.currentWidget().findChild(QComboBox, 'gradientComponent')
-    def current_switch():
-        return next(s for s in tabs.currentWidget().findChildren(SettingsSwitch) if s.isVisible())
-    assert current_switch().isChecked() == (sys.argv[1] == 'MacGoldenGate')
-    selector.setCurrentIndex(selector.findData('dock'))
-    assert not current_switch().isChecked()
-    current_switch().click()
-    selector.setCurrentIndex(selector.findData('control-center'))
-    assert not current_switch().isChecked()
-    selector.setCurrentIndex(selector.findData('dock'))
-    assert current_switch().isChecked()
-    dialog.accept()
-QTimer.singleShot(0, edit_dock_gradient)
+def link(page):
+    window.content.findChild(QPushButton, 'link-material-' + page).click()
+    assert app.activeModalWidget() is None and window.page == 'material-' + page
 options.click()
+assert window.page == 'material-editor' and not window.next.isVisible()
+link('gradient')
+link('dock')
+toggle = window.content.findChild(SettingsSwitch)
+assert not toggle.isChecked()
+toggle.click()
+window.back.click()
+link('control-center')
+assert not window.content.findChild(SettingsSwitch).isChecked()
+window.back.click()
+link('dock')
+assert window.content.findChild(SettingsSwitch).isChecked()
+window.content.findChild(QPushButton, 'materialSave').click()
+assert window.page == 'glass_style'
 assert window.choices['material_blend']['gradient'] == {'dock': {'DarkGradientOverlay': True}}
 baseline = dict(window.choices['material_blend'])
-def cancel_advanced():
-    dialog = app.activeModalWidget()
-    tabs = dialog.findChild(QTabWidget, 'materialTabs')
-    assert [tabs.tabText(i) for i in range(tabs.count())] == [
-        window.t(name) for name in ('Water', 'Normal', 'Frosted', 'Gradient')]
-    tabs.setCurrentIndex(1)
-    tabs.currentWidget().findChild(QDoubleSpinBox).setValue(9)
-    dialog.reject()
-QTimer.singleShot(0, cancel_advanced)
-options.click()
-assert window.choices['material_blend'] == baseline
+window.content.findChild(QPushButton, 'materialAdvanced').click()
+link('normal')
+window.content.findChild(QDoubleSpinBox).setValue(9)
+window.content.findChild(QPushButton, 'materialCancel').click()
+assert window.page == 'glass_style' and window.choices['material_blend'] == baseline
 window.advance(); window.previous(); app.processEvents()
 assert window.page == 'glass_style' and window.content.findChild(QSlider, 'materialBlend').value() == 25
 window.choices['acrylic_glass'] = False
