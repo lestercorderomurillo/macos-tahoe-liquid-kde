@@ -140,23 +140,23 @@ Contributeurs au code et personnes signalant des bogues dans Tahoe et Golden Gat
 
 ![Fonctionnalités et captures](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### Dock multicolore
+### Visite du bureau
 
-Accordez la teinte des icônes du Dock à votre bureau.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="Le Tahoe Dock affiche des icônes multicolores en mode clair et sombre, puis passe à travers les teintes de l&#x27;arc-en-ciel" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-Accédez aux menus de l’application active depuis la barre du haut.
+Changez la teinte du Dock dans Apparence, ouvrez les informations système depuis la barre des menus, puis passez du clair au sombre dans le centre de contrôle.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Modes clair et sombre" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Visite du bureau" width="1092">
 </p>
+
+<details>
+<summary>Autres fonctions de la barre des menus</summary>
+
+- [Calendrier](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Ouvrez l’horloge pour afficher le calendrier du mois.
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Connectez vos appareils associés et vérifiez leur batterie.
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Consultez les réseaux disponibles et l’état de la connexion.
+- [Batterie](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Vérifiez le niveau de la batterie et son état de charge.
+
+</details>
 
 <br>
 
@@ -176,16 +176,6 @@ Ouvrez Apps depuis le Dock pour rechercher une application par son nom, lancer u
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Modes clair et sombre" width="1092">
-</p>
-
-<br>
-
-### Centre de contrôle
-
-Réglez le Wi-Fi, le son et la luminosité dans un seul menu.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="Centre de contrôle · Modes clair et sombre" width="360">
 </p>
 
 <br>
@@ -210,70 +200,12 @@ Parcourez vos fichiers dans une fenêtre de style Finder.
 
 <br>
 
-### Calendrier
-
-Ouvrez l’horloge pour afficher le calendrier du mois.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendrier · Modes clair et sombre" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Connectez vos appareils associés et vérifiez leur batterie.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Modes clair et sombre" width="620">
-</p>
-
-### Wi-Fi
-
-Consultez les réseaux disponibles et l’état de la connexion.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Modes clair et sombre" width="328">
-</p>
-
-<br>
-
-### Batterie
-
-Vérifiez le niveau de la batterie et son état de charge.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batterie · Modes clair et sombre" width="620">
-</p>
-
-<br>
-
 ### Historique du presse-papiers
 
 Passez des apps au presse-papiers dans le même menu pour retrouver et réutiliser le texte et les images copiés.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Historique du presse-papiers · Modes clair et sombre" width="1092">
-</p>
-
-<br>
-
-### Informations sur le système
-
-Consultez les détails du matériel, des logiciels et du thème.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="Informations sur le système · Modes clair et sombre" width="392">
-</p>
-
-<br>
-
-### Thème Plasma
-
-Les menus et les fenêtres contextuelles suivent le thème clair ou sombre.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Thème Plasma · Modes clair et sombre" width="453">
 </p>
 
 <br>

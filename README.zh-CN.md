@@ -140,23 +140,23 @@ Tahoe 和 Golden Gate 的代码贡献者及问题报告者：
 
 ![功能与截图](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### 多彩 Dock
+### 桌面演示
 
-为程序坞图标选择与桌面相配的颜色。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="塔霍码头显示多彩色图标在光和黑暗模式下,然后通过虹色 ⁇ 色进行自行车" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-从顶栏打开当前应用的菜单。
+在“外观”中更改程序坞的色调，从菜单栏打开“关于本机”，然后在控制中心切换浅色和深色模式。
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · 浅色与深色模式" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="桌面演示" width="1092">
 </p>
+
+<details>
+<summary>更多菜单栏功能</summary>
+
+- [历日](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — 点击时钟即可查看月历。
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — 连接已配对的设备并查看其剩余电量。
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — 查看可用网络和连接状态。
+- [电池](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — 查看电池电量和充电状态。
+
+</details>
 
 <br>
 
@@ -176,16 +176,6 @@ Tahoe 和 Golden Gate 的代码贡献者及问题报告者：
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · 浅色与深色模式" width="1092">
-</p>
-
-<br>
-
-### 控制中心
-
-在同一菜单中调节无线网络、音量和亮度。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="控制中心 · 浅色与深色模式" width="360">
 </p>
 
 <br>
@@ -210,70 +200,12 @@ Tahoe 和 Golden Gate 的代码贡献者及问题报告者：
 
 <br>
 
-### 历日
-
-点击时钟即可查看月历。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="历日 · 浅色与深色模式" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-连接已配对的设备并查看其剩余电量。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · 浅色与深色模式" width="620">
-</p>
-
-### Wi-Fi
-
-查看可用网络和连接状态。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · 浅色与深色模式" width="328">
-</p>
-
-<br>
-
-### 电池
-
-查看电池电量和充电状态。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="电池 · 浅色与深色模式" width="620">
-</p>
-
-<br>
-
 ### 剪贴板历史记录
 
 在同一菜单中从应用切换到剪贴板，查找并再次使用复制过的文本和图片。
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="剪贴板历史记录 · 浅色与深色模式" width="1092">
-</p>
-
-<br>
-
-### 系统信息
-
-查看硬件、软件和主题信息。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="系统信息 · 浅色与深色模式" width="392">
-</p>
-
-<br>
-
-### Plasma 主题
-
-菜单和弹窗跟随浅色或深色主题。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma 主题 · 浅色与深色模式" width="453">
 </p>
 
 <br>

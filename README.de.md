@@ -140,23 +140,23 @@ Code-Mitwirkende und Personen, die Fehler in Tahoe und Golden Gate melden:
 
 ![Funktionen und Bildschirmfotos](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### Mehrfarbiges Dock
+### Rundgang über den Desktop
 
-Passe die Farbe der Dock-Symbole an deinen Desktop an.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="Tahoe Dock zeigt mehrfarbige Symbole im Licht- und Dunkelmodus, dann durch Regenbogenfarben fahren" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-Greife über die obere Leiste auf die Menüs der aktiven App zu.
+Ändere unter Erscheinungsbild die Dock-Farbe. Öffne über die Menüleiste die Systeminformationen und wechsle im Kontrollzentrum zwischen Hell und Dunkel.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Heller und dunkler Modus" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Rundgang über den Desktop" width="1092">
 </p>
+
+<details>
+<summary>Weitere Funktionen der Menüleiste</summary>
+
+- [Kalender](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Öffne die Uhr für die Monatsansicht.
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Verbinde gekoppelte Geräte und prüfe ihren Akkustand.
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Sieh verfügbare Netzwerke und den Verbindungsstatus.
+- [Batterie](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Prüfe den Akkustand und den Ladestatus.
+
+</details>
 
 <br>
 
@@ -176,16 +176,6 @@ Für eine schnelle App-Suche öffne mit **Alt+Space** oder **Meta+Alt+Space** di
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Heller und dunkler Modus" width="1092">
-</p>
-
-<br>
-
-### Kontrollzentrum
-
-Steuere WLAN, Lautstärke und Helligkeit in einem Menü.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="Kontrollzentrum · Heller und dunkler Modus" width="360">
 </p>
 
 <br>
@@ -210,70 +200,12 @@ Durchsuche Dateien in einem Fenster im Finder-Stil.
 
 <br>
 
-### Kalender
-
-Öffne die Uhr für die Monatsansicht.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Kalender · Heller und dunkler Modus" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Verbinde gekoppelte Geräte und prüfe ihren Akkustand.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Heller und dunkler Modus" width="620">
-</p>
-
-### Wi-Fi
-
-Sieh verfügbare Netzwerke und den Verbindungsstatus.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Heller und dunkler Modus" width="328">
-</p>
-
-<br>
-
-### Batterie
-
-Prüfe den Akkustand und den Ladestatus.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batterie · Heller und dunkler Modus" width="620">
-</p>
-
-<br>
-
 ### Zwischenablageverlauf
 
 Wechsle im selben Menü von Apps zur Zwischenablage, um kopierte Texte und Bilder zu finden und erneut zu verwenden.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Zwischenablageverlauf · Heller und dunkler Modus" width="1092">
-</p>
-
-<br>
-
-### Systeminformationen
-
-Sieh dir Details zu Hardware, Software und Design an.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="Systeminformationen · Heller und dunkler Modus" width="392">
-</p>
-
-<br>
-
-### Plasma-Design
-
-Menüs und Pop-ups übernehmen das helle oder dunkle Design.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma-Design · Heller und dunkler Modus" width="453">
 </p>
 
 <br>

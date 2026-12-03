@@ -143,23 +143,23 @@ Współpracownicy kodów i reporterzy w Tahoe i Golden Gate:
 
 ![Funkcje i zdjęcia ekranu](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### Wielokolorowy Dock
+### Przegląd pulpitu
 
-Dopasuj kolor ikon Docka do pulpitu.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="Dock Tahoe pokazujący wielobieskie ikony w trybie jasnym i ciemnym, a następnie rowerujący się przez odcienie tęczy" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-Otwieraj menu aktywnej aplikacji z górnego paska.
+Zmień odcień Docka w ustawieniach wyglądu, otwórz informacje o komputerze z paska menu i przełącz jasny lub ciemny wygląd w centrum sterowania.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Tryb jasny i ciemny" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Przegląd pulpitu" width="1092">
 </p>
+
+<details>
+<summary>Więcej funkcji paska menu</summary>
+
+- [Kalendarz](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Otwórz zegar, aby wyświetlić kalendarz miesięczny.
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Łącz się ze sparowanymi urządzeniami i sprawdzaj poziom ich baterii.
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Sprawdź dostępne sieci i stan połączenia.
+- [Bateria](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Sprawdź poziom baterii i stan ładowania.
+
+</details>
 
 <br>
 
@@ -179,16 +179,6 @@ Otwórz Apps w Docku, aby wyszukać aplikację po nazwie, uruchomić ulubioną a
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Tryb jasny i ciemny" width="1092">
-</p>
-
-<br>
-
-### Centrum sterowania
-
-Steruj siecią Wi-Fi, dźwiękiem i jasnością z jednego menu.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="Centrum sterowania · Tryb jasny i ciemny" width="360">
 </p>
 
 <br>
@@ -213,70 +203,12 @@ Przeglądaj pliki w oknie w stylu Findera.
 
 <br>
 
-### Kalendarz
-
-Otwórz zegar, aby wyświetlić kalendarz miesięczny.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Kalendarz · Tryb jasny i ciemny" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Łącz się ze sparowanymi urządzeniami i sprawdzaj poziom ich baterii.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Tryb jasny i ciemny" width="620">
-</p>
-
-### Wi-Fi
-
-Sprawdź dostępne sieci i stan połączenia.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Tryb jasny i ciemny" width="328">
-</p>
-
-<br>
-
-### Bateria
-
-Sprawdź poziom baterii i stan ładowania.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Bateria · Tryb jasny i ciemny" width="620">
-</p>
-
-<br>
-
 ### Historia schowka
 
 W tym samym menu przejdź z aplikacji do schowka, aby znaleźć i ponownie wykorzystać skopiowany tekst lub obrazy.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Historia schowka · Tryb jasny i ciemny" width="1092">
-</p>
-
-<br>
-
-### Informacje o systemie
-
-Sprawdź szczegóły sprzętu, oprogramowania i motywu.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="Informacje o systemie · Tryb jasny i ciemny" width="392">
-</p>
-
-<br>
-
-### Motyw Plasma
-
-Menu i wyskakujące okna dopasowują się do jasnego lub ciemnego motywu.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Motyw Plasma · Tryb jasny i ciemny" width="453">
 </p>
 
 <br>

@@ -143,23 +143,23 @@
 
 ![विशेषताएं और स्क्रीनशॉट](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### बहुरंगी डॉक
+### डेस्कटॉप की झलक
 
-Dock के आइकन का रंग अपने डेस्कटॉप से मिलाएँ।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="ताहो डॉक प्रकाश और अंधेरे मोड में बहुरंगी आइकन दिखा रहा है, फिर चक्र में इंद्रधनुष रंगों के माध्यम से" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-ऊपरी पट्टी से सक्रिय ऐप के मेन्यू खोलें।
+रूप-रंग की सेटिंग में Dock का रंग बदलें। मेन्यू बार से कंप्यूटर की जानकारी खोलें और कंट्रोल सेंटर से लाइट और डार्क मोड बदलें।
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · लाइट और डार्क मोड" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="डेस्कटॉप की झलक" width="1092">
 </p>
+
+<details>
+<summary>मेन्यू बार की अन्य सुविधाएँ</summary>
+
+- [कैलेंडर](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — महीने का कैलेंडर देखने के लिए घड़ी खोलें।
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — पेयर किए गए डिवाइस जोड़ें और उनकी बैटरी का स्तर देखें।
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — उपलब्ध नेटवर्क और कनेक्शन की स्थिति देखें।
+- [बैटरी](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — बैटरी का स्तर और चार्जिंग की स्थिति जाँचें।
+
+</details>
 
 <br>
 
@@ -179,16 +179,6 @@ Dock के आइकन का रंग अपने डेस्कटॉप 
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · लाइट और डार्क मोड" width="1092">
-</p>
-
-<br>
-
-### नियंत्रण केंद्र
-
-एक ही मेन्यू से वाई-फ़ाई, आवाज़ और चमक नियंत्रित करें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="नियंत्रण केंद्र · लाइट और डार्क मोड" width="360">
 </p>
 
 <br>
@@ -213,70 +203,12 @@ Finder जैसी विंडो में अपनी फ़ाइलें
 
 <br>
 
-### कैलेंडर
-
-महीने का कैलेंडर देखने के लिए घड़ी खोलें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="कैलेंडर · लाइट और डार्क मोड" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-पेयर किए गए डिवाइस जोड़ें और उनकी बैटरी का स्तर देखें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · लाइट और डार्क मोड" width="620">
-</p>
-
-### Wi-Fi
-
-उपलब्ध नेटवर्क और कनेक्शन की स्थिति देखें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · लाइट और डार्क मोड" width="328">
-</p>
-
-<br>
-
-### बैटरी
-
-बैटरी का स्तर और चार्जिंग की स्थिति जाँचें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="बैटरी · लाइट और डार्क मोड" width="620">
-</p>
-
-<br>
-
 ### क्लिपबोर्ड इतिहास
 
 कॉपी किए गए टेक्स्ट और चित्रों को ढूँढने और फिर से इस्तेमाल करने के लिए उसी मेनू में Apps से क्लिपबोर्ड पर जाएँ।
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="क्लिपबोर्ड इतिहास · लाइट और डार्क मोड" width="1092">
-</p>
-
-<br>
-
-### सिस्टम सूचना
-
-हार्डवेयर, सॉफ़्टवेयर और थीम का विवरण देखें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="सिस्टम सूचना · लाइट और डार्क मोड" width="392">
-</p>
-
-<br>
-
-### Plasma थीम
-
-मेन्यू और पॉप-अप चुनी हुई लाइट या डार्क थीम अपनाते हैं।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma थीम · लाइट और डार्क मोड" width="453">
 </p>
 
 <br>

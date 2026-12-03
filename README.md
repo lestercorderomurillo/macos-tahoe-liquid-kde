@@ -143,23 +143,23 @@ Code contributors and issue reporters across Tahoe and Golden Gate:
 
 ![Features and screenshots](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### Multicolor Dock
+### Desktop tour
 
-Tint the Dock icons to match your desktop.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-dock-settings-2831cc4a4491.png"><img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Tahoe Settings and Dock cycling through eight colors and four icon styles in Light and Dark before returning to Auto" width="830"></a>
-</p>
-
-<br>
-
-### Quickbar
-
-Use the active app’s menus from the top bar.
+Change the Dock tint in Appearance, then open About This Computer from the menu bar and switch between light and dark in Control Center.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Light and dark modes" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Desktop tour" width="1092">
 </p>
+
+<details>
+<summary>More menu bar features</summary>
+
+- [Calendar](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Open the clock to browse the month.
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Connect paired devices and check their battery levels.
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — View available networks and connection status.
+- [Battery](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Check the battery level and charging status.
+
+</details>
 
 <br>
 
@@ -179,16 +179,6 @@ Open Apps from the Dock to search by name, launch a favorite, or browse categori
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Light and dark modes" width="1092">
-</p>
-
-<br>
-
-### Control Center
-
-Adjust Wi-Fi, sound and brightness in one menu.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="Control Center · Light and dark modes" width="360">
 </p>
 
 <br>
@@ -213,70 +203,12 @@ Browse files in a Finder-style window.
 
 <br>
 
-### Calendar
-
-Open the clock to browse the month.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendar · Light and dark modes" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Connect paired devices and check their battery levels.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Light and dark modes" width="620">
-</p>
-
-### Wi-Fi
-
-View available networks and connection status.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Light and dark modes" width="328">
-</p>
-
-<br>
-
-### Battery
-
-Check the battery level and charging status.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Battery · Light and dark modes" width="620">
-</p>
-
-<br>
-
 ### Clipboard History
 
 Switch from Apps to Clipboard in the same menu to find and reuse copied text and images.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Clipboard History · Light and dark modes" width="1092">
-</p>
-
-<br>
-
-### System Information
-
-View hardware, software and theme details.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="System Information · Light and dark modes" width="392">
-</p>
-
-<br>
-
-### Plasma Theme
-
-Menus and popups follow the light or dark theme.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma Theme · Light and dark modes" width="453">
 </p>
 
 <br>

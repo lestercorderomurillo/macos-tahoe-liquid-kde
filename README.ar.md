@@ -143,23 +143,23 @@
 
 ![الميزات والصور الشاشية](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### Dock متعدد الألوان
+### جولة في سطح المكتب
 
-اختر لأيقونات Dock لونًا يناسب سطح المكتب.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="تاهو Dock يظهر رموز متعددة الألوان في وضع ضوء ومظلم ، ثم تتجول عبر ألوان قوس قزح" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-افتح قوائم التطبيق النشط من الشريط العلوي.
+غيّر لون شريط Dock من إعدادات المظهر، ثم افتح معلومات الكمبيوتر من شريط القوائم وبدّل بين المظهر الفاتح والداكن من مركز التحكم.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · الوضعان الفاتح والداكن" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="جولة في سطح المكتب" width="1092">
 </p>
+
+<details>
+<summary>ميزات أخرى في شريط القوائم</summary>
+
+- [التقويم](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — افتح الساعة لعرض تقويم الشهر.
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — اتصل بالأجهزة المقترنة وتحقق من مستوى بطارياتها.
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — اعرض الشبكات المتاحة وحالة الاتصال.
+- [البطارية](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — تحقق من مستوى البطارية وحالة الشحن.
+
+</details>
 
 <br>
 
@@ -179,16 +179,6 @@
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · الوضعان الفاتح والداكن" width="1092">
-</p>
-
-<br>
-
-### مركز التحكم
-
-اضبط الشبكة اللاسلكية والصوت والسطوع من قائمة واحدة.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="مركز التحكم · الوضعان الفاتح والداكن" width="360">
 </p>
 
 <br>
@@ -213,70 +203,12 @@
 
 <br>
 
-### التقويم
-
-افتح الساعة لعرض تقويم الشهر.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="التقويم · الوضعان الفاتح والداكن" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-اتصل بالأجهزة المقترنة وتحقق من مستوى بطارياتها.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · الوضعان الفاتح والداكن" width="620">
-</p>
-
-### Wi-Fi
-
-اعرض الشبكات المتاحة وحالة الاتصال.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · الوضعان الفاتح والداكن" width="328">
-</p>
-
-<br>
-
-### البطارية
-
-تحقق من مستوى البطارية وحالة الشحن.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="البطارية · الوضعان الفاتح والداكن" width="620">
-</p>
-
-<br>
-
 ### سجل الحافظة
 
 انتقل من التطبيقات إلى الحافظة في القائمة نفسها للعثور على النصوص والصور المنسوخة واستخدامها مجددًا.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="سجل الحافظة · الوضعان الفاتح والداكن" width="1092">
-</p>
-
-<br>
-
-### معلومات النظام
-
-اطّلع على تفاصيل الأجهزة والبرامج والسمة.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="معلومات النظام · الوضعان الفاتح والداكن" width="392">
-</p>
-
-<br>
-
-### سمة Plasma
-
-تتبع القوائم والنوافذ المنبثقة السمة الفاتحة أو الداكنة.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="سمة Plasma · الوضعان الفاتح والداكن" width="453">
 </p>
 
 <br>

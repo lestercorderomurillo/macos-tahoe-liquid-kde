@@ -143,23 +143,23 @@ Tahoe ve Golden Gate'daki kod katılımcıları ve gazeteci yayınları:
 
 ![Özellikler ve ekran görüntüleri](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### Çok Renkli Dock
+### Masaüstü turu
 
-Dock simgelerinin rengini masaüstünüze uydurun.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="Tahoe Dock, ışık ve karanlık modunda çok renkli simgeler gösterir, sonra gökkuşağı renklerini bisikletle geçirir" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-Etkin uygulamanın menülerine üst çubuktan erişin.
+Görünüm ayarlarında Dock rengini değiştirin, menü çubuğundan bilgisayar bilgilerini açın ve Denetim Merkezi’nde açık ve koyu modlar arasında geçiş yapın.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Açık ve koyu modlar" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Masaüstü turu" width="1092">
 </p>
+
+<details>
+<summary>Diğer menü çubuğu özellikleri</summary>
+
+- [Takvim](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Aylık takvimi görmek için saati açın.
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Eşleştirilmiş cihazları bağlayın ve pil düzeylerini kontrol edin.
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Kullanılabilir ağları ve bağlantı durumunu görün.
+- [Batarya](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Pil düzeyini ve şarj durumunu kontrol edin.
+
+</details>
 
 <br>
 
@@ -179,16 +179,6 @@ Ada göre aramak, sık kullanılan bir uygulamayı açmak veya kategorilere ızg
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Açık ve koyu modlar" width="1092">
-</p>
-
-<br>
-
-### Kontrol Merkezi
-
-Wi-Fi, ses ve parlaklığı tek menüden ayarlayın.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="Kontrol Merkezi · Açık ve koyu modlar" width="360">
 </p>
 
 <br>
@@ -213,70 +203,12 @@ Dosyalarınızı Finder tarzı bir pencerede inceleyin.
 
 <br>
 
-### Takvim
-
-Aylık takvimi görmek için saati açın.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Takvim · Açık ve koyu modlar" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Eşleştirilmiş cihazları bağlayın ve pil düzeylerini kontrol edin.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Açık ve koyu modlar" width="620">
-</p>
-
-### Wi-Fi
-
-Kullanılabilir ağları ve bağlantı durumunu görün.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Açık ve koyu modlar" width="328">
-</p>
-
-<br>
-
-### Batarya
-
-Pil düzeyini ve şarj durumunu kontrol edin.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batarya · Açık ve koyu modlar" width="620">
-</p>
-
-<br>
-
 ### Pano geçmişi
 
 Kopyaladığınız metin ve görselleri bulup yeniden kullanmak için aynı menüde uygulamalardan panoya geçin.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Pano geçmişi · Açık ve koyu modlar" width="1092">
-</p>
-
-<br>
-
-### Sistem Bilgisi
-
-Donanım, yazılım ve tema ayrıntılarını görüntüleyin.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="Sistem Bilgisi · Açık ve koyu modlar" width="392">
-</p>
-
-<br>
-
-### Plasma teması
-
-Menüler ve açılır pencereler açık veya koyu temayı izler.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma teması · Açık ve koyu modlar" width="453">
 </p>
 
 <br>

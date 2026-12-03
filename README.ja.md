@@ -143,23 +143,23 @@
 
 ![機能とスクリーンショット](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### マルチカラードック
+### デスクトップツアー
 
-Dock のアイコンをデスクトップに合う色に変更できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="ライトとダークモードで多彩なアイコンを表示し,その後虹色をサイクリングする" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-上部のバーから使用中のアプリのメニューを開けます。
+外観設定で Dock の色を変え、メニューバーからコンピューターの情報を開いたまま、コントロールセンターでライトとダークを切り替えます。
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · ライトモードとダークモード" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="デスクトップツアー" width="1092">
 </p>
+
+<details>
+<summary>その他のメニューバー機能</summary>
+
+- [カレンダー](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — 時計を開くと月間カレンダーが表示されます。
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — ペアリング済みの機器を接続し、電池残量を確認できます。
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — 利用可能なネットワークと接続状態を確認できます。
+- [バッテリー](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — バッテリー残量と充電状態を確認できます。
+
+</details>
 
 <br>
 
@@ -179,16 +179,6 @@ Dock から「Apps」を開くと、名前で検索したり、お気に入り�
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · ライトモードとダークモード" width="1092">
-</p>
-
-<br>
-
-### 制御センター
-
-Wi-Fi、音量、明るさをひとつのメニューで調整できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="制御センター · ライトモードとダークモード" width="360">
 </p>
 
 <br>
@@ -213,70 +203,12 @@ Finder 風のウィンドウでファイルを閲覧できます。
 
 <br>
 
-### カレンダー
-
-時計を開くと月間カレンダーが表示されます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="カレンダー · ライトモードとダークモード" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-ペアリング済みの機器を接続し、電池残量を確認できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · ライトモードとダークモード" width="620">
-</p>
-
-### Wi-Fi
-
-利用可能なネットワークと接続状態を確認できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · ライトモードとダークモード" width="328">
-</p>
-
-<br>
-
-### バッテリー
-
-バッテリー残量と充電状態を確認できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="バッテリー · ライトモードとダークモード" width="620">
-</p>
-
-<br>
-
 ### クリップボード履歴
 
 同じメニューでアプリからクリップボードに切り替え、コピーしたテキストや画像を探して再利用できます。
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="クリップボード履歴 · ライトモードとダークモード" width="1092">
-</p>
-
-<br>
-
-### システム情報
-
-ハードウェア、ソフトウェア、テーマの詳細を確認できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="システム情報 · ライトモードとダークモード" width="392">
-</p>
-
-<br>
-
-### Plasma テーマ
-
-メニューやポップアップはライトテーマとダークテーマに対応します。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma テーマ · ライトモードとダークモード" width="453">
 </p>
 
 <br>

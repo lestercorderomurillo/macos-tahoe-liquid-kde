@@ -140,23 +140,23 @@
 
 ![Возможности и снимки экрана](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### Многоцветная панель Dock
+### Обзор рабочего стола
 
-Подберите цвет значков Dock под рабочий стол.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="Док Тахо, показывающий многоцветные иконы в светло-темном режиме, затем проходящий по колесам радуги" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-Открывайте меню активного приложения с верхней панели.
+Измените оттенок Dock в настройках оформления, откройте сведения о компьютере из строки меню и переключите светлую и тёмную темы в Пункте управления.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Светлый и тёмный режимы" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Обзор рабочего стола" width="1092">
 </p>
+
+<details>
+<summary>Другие функции строки меню</summary>
+
+- [Календарь](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Нажмите на часы, чтобы открыть календарь на месяц.
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Подключайте сопряжённые устройства и проверяйте их заряд.
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Просматривайте доступные сети и состояние подключения.
+- [Батарея](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Проверяйте уровень заряда батареи и состояние зарядки.
+
+</details>
 
 <br>
 
@@ -176,16 +176,6 @@
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Светлый и тёмный режимы" width="1092">
-</p>
-
-<br>
-
-### Центр управления
-
-Настраивайте Wi-Fi, звук и яркость в одном меню.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="Центр управления · Светлый и тёмный режимы" width="360">
 </p>
 
 <br>
@@ -210,70 +200,12 @@
 
 <br>
 
-### Календарь
-
-Нажмите на часы, чтобы открыть календарь на месяц.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Календарь · Светлый и тёмный режимы" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Подключайте сопряжённые устройства и проверяйте их заряд.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Светлый и тёмный режимы" width="620">
-</p>
-
-### Wi-Fi
-
-Просматривайте доступные сети и состояние подключения.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Светлый и тёмный режимы" width="328">
-</p>
-
-<br>
-
-### Батарея
-
-Проверяйте уровень заряда батареи и состояние зарядки.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Батарея · Светлый и тёмный режимы" width="620">
-</p>
-
-<br>
-
 ### История буфера обмена
 
 Переключитесь с приложений на буфер обмена в том же меню, чтобы найти и снова использовать скопированный текст и изображения.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="История буфера обмена · Светлый и тёмный режимы" width="1092">
-</p>
-
-<br>
-
-### Информационная система
-
-Просматривайте сведения об оборудовании, программах и теме оформления.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="Информационная система · Светлый и тёмный режимы" width="392">
-</p>
-
-<br>
-
-### Тема Plasma
-
-Меню и всплывающие окна используют светлую или тёмную тему.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Тема Plasma · Светлый и тёмный режимы" width="453">
 </p>
 
 <br>

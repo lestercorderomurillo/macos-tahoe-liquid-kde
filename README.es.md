@@ -140,23 +140,23 @@ Colaboradores de código y personas que informan de errores en Tahoe y Golden Ga
 
 ![Funciones y capturas](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### Dock multicolor
+### Recorrido por el escritorio
 
-Dale a los iconos del Dock el color de tu escritorio.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="Tahoe Dock mostrando iconos multicolores en modo claro y oscuro, luego recorriendo los tonos del arco iris" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-Accede a los menús de la aplicación activa desde la barra superior.
+Cambia el tinte del Dock en Apariencia. Desde la barra superior puedes abrir Acerca de este equipo y alternar entre claro y oscuro en el Centro de control.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Modos claro y oscuro" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Recorrido por el escritorio" width="1092">
 </p>
+
+<details>
+<summary>Más funciones de la barra superior</summary>
+
+- [Calendario](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Abre el reloj para consultar el calendario del mes.
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Conecta tus dispositivos emparejados y consulta su batería.
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Consulta las redes disponibles y el estado de la conexión.
+- [Batería](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Consulta el nivel de batería y el estado de carga.
+
+</details>
 
 <br>
 
@@ -176,16 +176,6 @@ Abre Apps desde el Dock para buscar por nombre, abrir una app favorita o explora
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Modos claro y oscuro" width="1092">
-</p>
-
-<br>
-
-### Centro de control
-
-Ajusta el Wi-Fi, el sonido y el brillo desde un solo menú.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="Centro de control · Modos claro y oscuro" width="360">
 </p>
 
 <br>
@@ -210,70 +200,12 @@ Explora tus archivos en una ventana al estilo Finder.
 
 <br>
 
-### Calendario
-
-Abre el reloj para consultar el calendario del mes.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendario · Modos claro y oscuro" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Conecta tus dispositivos emparejados y consulta su batería.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Modos claro y oscuro" width="620">
-</p>
-
-### Wi-Fi
-
-Consulta las redes disponibles y el estado de la conexión.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Modos claro y oscuro" width="328">
-</p>
-
-<br>
-
-### Batería
-
-Consulta el nivel de batería y el estado de carga.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batería · Modos claro y oscuro" width="620">
-</p>
-
-<br>
-
 ### Historial del portapapeles
 
 Cambia de Apps al portapapeles en el mismo menú para buscar y reutilizar texto e imágenes que hayas copiado.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Historial del portapapeles · Modos claro y oscuro" width="1092">
-</p>
-
-<br>
-
-### Información del sistema
-
-Consulta los detalles del hardware, el software y el tema.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="Información del sistema · Modos claro y oscuro" width="392">
-</p>
-
-<br>
-
-### Tema Plasma
-
-Los menús y las ventanas emergentes siguen el tema claro u oscuro.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Tema Plasma · Modos claro y oscuro" width="453">
 </p>
 
 <br>

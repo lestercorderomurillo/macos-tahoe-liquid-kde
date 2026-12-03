@@ -143,23 +143,23 @@ I collaboratori del codice e i giornalisti di emissione in Tahoe e Golden Gate:
 
 ![Caratteristiche e screenshot](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### Dock multicolore
+### Panoramica della scrivania
 
-Abbina il colore delle icone del Dock al desktop.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-dock-7a6a63313869.gif" alt="Tahoe Dock mostra icone multicolori in modalità luce e scura, quindi cicla attraverso le tonalità arcobaleno" width="830">
-</p>
-
-<br>
-
-### Quickbar
-
-Accedi ai menu dell’app attiva dalla barra superiore.
+Cambia la tinta del Dock in Aspetto, apri le informazioni sul computer dalla barra dei menu e passa dalla modalità chiara a quella scura nel Centro di Controllo.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Modalità chiara e scura" width="830">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Panoramica della scrivania" width="1092">
 </p>
+
+<details>
+<summary>Altre funzioni della barra dei menu</summary>
+
+- [Calendario](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Apri l’orologio per consultare il calendario del mese.
+- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Connetti i dispositivi associati e controlla la loro batteria.
+- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Visualizza le reti disponibili e lo stato della connessione.
+- [Batteria](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Controlla il livello della batteria e lo stato di carica.
+
+</details>
 
 <br>
 
@@ -179,16 +179,6 @@ Apri Apps dal Dock per cercare per nome, avviare un’app preferita o sfogliare 
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Modalità chiara e scura" width="1092">
-</p>
-
-<br>
-
-### Centro di controllo
-
-Regola Wi-Fi, audio e luminosità da un unico menu.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-control-center-light-dark-b77cd15ec0aa.gif" alt="Centro di controllo · Modalità chiara e scura" width="360">
 </p>
 
 <br>
@@ -213,70 +203,12 @@ Sfoglia i file in una finestra in stile Finder.
 
 <br>
 
-### Calendario
-
-Apri l’orologio per consultare il calendario del mese.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendario · Modalità chiara e scura" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Connetti i dispositivi associati e controlla la loro batteria.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Modalità chiara e scura" width="620">
-</p>
-
-### Wi-Fi
-
-Visualizza le reti disponibili e lo stato della connessione.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Modalità chiara e scura" width="328">
-</p>
-
-<br>
-
-### Batteria
-
-Controlla il livello della batteria e lo stato di carica.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batteria · Modalità chiara e scura" width="620">
-</p>
-
-<br>
-
 ### Cronologia degli appunti
 
 Passa da Apps agli appunti nello stesso menu per ritrovare e riutilizzare testo e immagini copiati.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Cronologia degli appunti · Modalità chiara e scura" width="1092">
-</p>
-
-<br>
-
-### Informazioni del sistema
-
-Consulta i dettagli di hardware, software e tema.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-system-information-light-dark-e54ddba85572.gif" alt="Informazioni del sistema · Modalità chiara e scura" width="392">
-</p>
-
-<br>
-
-### Tema Plasma
-
-I menu e le finestre a comparsa seguono il tema chiaro o scuro.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Tema Plasma · Modalità chiara e scura" width="453">
 </p>
 
 <br>
