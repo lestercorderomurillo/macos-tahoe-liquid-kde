@@ -261,8 +261,6 @@ Reset layout|Restablecer distribución|重置布局|Redefinir layout|Anordnung z
 Minimize|Minimizar|最小化|Minimizar|Minimieren
 Maximize|Maximizar|最大化|Maximizar|Maximieren
 Restore|Restaurar|还原|Restaurar|Wiederherstellen
-Express install|Instalación rápida|快速安装|Instalação rápida|Schnellinstallation
-Use the defaults and review before installing.|Usa los valores predeterminados y revísalos antes de instalar.|使用默认设置并在安装前检查。|Use as opções padrão e revise antes de instalar.|Standardeinstellungen vor der Installation überprüfen.
 Selections, top bar and Dock.|Selecciones, barra superior y Dock.|选中项、顶栏和程序坞。|Seleções, barra superior e Dock.|Auswahl, obere Leiste und Dock.
 Icons, selections, top bar and Dock.|Iconos, selecciones, barra superior y Dock.|图标、选中项、顶栏和程序坞。|Ícones, seleções, barra superior e Dock.|Symbole, Auswahl, obere Leiste und Dock.
 Everything in its place.|Todo en su lugar.|一切井然有序。|Tudo em seu lugar.|Alles an seinem Platz.

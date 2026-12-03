@@ -1625,7 +1625,7 @@ wizard launches still start from source-edition defaults.
 
 Optional Dock applications are a separate, user-authorized package operation.
 Keep theme assets offline. Reuse installed equivalents first; never install
-applications in an express/default transaction. The custom wizard previews each
+applications in a default transaction. The custom wizard previews each
 selected app and its source. Native packages use only configured repositories;
 per-user Flatpak and adding Flathub require explicit transaction choices. Do not
 silently switch sources, upgrade the distribution or remove these apps during

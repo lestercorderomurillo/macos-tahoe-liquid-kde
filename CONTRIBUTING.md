@@ -680,7 +680,7 @@ dark variants and does not require changing the desktop icon theme.
 
 ### Dock migration in 0.64
 
-Express uses automatic Dock appearance. Each Dock records `dockPresetRevision=3`
+The installer defaults to automatic Dock appearance. Each Dock records `dockPresetRevision=3`
 after applying the preset, installed application equivalents and macOS-style
 role icons. Revisions 0, 1 and 2 migrate once, regardless of the release they
 came from (including 0.61.0). The migration retains existing launchers in order
