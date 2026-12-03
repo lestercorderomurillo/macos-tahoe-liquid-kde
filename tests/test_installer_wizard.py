@@ -1074,6 +1074,11 @@ assert window.page == 'progress' and calls[-1][0] == 'uninstall'
 bridge._running = False; bridge.finished.emit(0)
 assert window.page == 'removed'
 window.close()
+from PyQt6 import sip
+for top in app.topLevelWidgets():
+    if isinstance(top, InstallerWindow) and not sip.isdeleted(top):
+        sip.delete(top)
+sip.delete(app)
 print('native wizard flow passed')
 '''
     env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "XDG_CONFIG_HOME": str(tmp_path),

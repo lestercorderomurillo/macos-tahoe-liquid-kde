@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from glass_sample import GlassSample
 from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views
 from installer_choices import COLORS, GLASS_PRESETS, defaults, validate
 from localization import effective_language
@@ -102,7 +103,7 @@ PANEL_LABELS = {
     "boot": "Boot animation", "oled": "OLED protection",
 }
 SECTIONS = {
-    "theme": ("Appearance", "appearance", ("appearance", "icons", "fonts", "effects", "glass_style")),
+    "theme": ("Appearance", "appearance", ("appearance", "icons", "fonts", "effects")),
     "desktop": ("Desktop", "wallpaper", ("wallpaper",)),
     "widgets": ("Widgets", "stage-manager", ("desktop_widgets",)),
     "dock_bar": SUMMARY_SECTIONS["dock_bar"],
@@ -399,44 +400,6 @@ class AppearanceSample(IconStyleButton):
         font.setBold(self.isChecked())
         p.setFont(font)
         p.drawText(self.rect().adjusted(0, h + 8, 0, 0), Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, self.text())
-
-
-class GlassSample(QWidget):
-    """Show the editable blur on a toolbar over the edition's landscape."""
-    def __init__(self, host):
-        super().__init__(host)
-        self.setFixedSize(280, 154)
-        self.scene = picture("landscape.jpg", 280, 154, cover=True)
-        self.strength = 0
-        self.search = host.t("Search")
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        frame = QPainterPath()
-        frame.addRoundedRect(QRectF(self.rect()), 9, 9)
-        p.setClipPath(frame)
-        p.drawPixmap(0, 0, self.scene)
-        for x, w, text in ((9, 60, "‹   ›"), (76, 38, "···"), (121, 150, self.search)):
-            box = QRectF(x, 10, w, 27)
-            clip = QPainterPath()
-            clip.addRoundedRect(box, 13, 13)
-            p.save()
-            p.setClipPath(clip)
-            tile = self.scene.copy(x*2, 20, w*2, 54)
-            scale = 1 + self.strength
-            soft = tile.scaled(max(1, round(w*2/scale)), max(1, round(54/scale)),
-                               Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
-            p.drawPixmap(box, soft, QRectF(soft.rect()))
-            dark = control_palette(self).window().color().lightness() < 128
-            p.fillRect(box, QColor(25, 25, 25, 130) if dark else QColor(255, 255, 255, 156))
-            p.restore()
-            p.setBrush(Qt.BrushStyle.NoBrush)
-            p.setPen(QColor(255, 255, 255, 130))
-            p.drawPath(clip)
-            p.setPen(Qt.GlobalColor.white if dark else Qt.GlobalColor.black)
-            p.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
 
 
 class ColorSwatch(AppliedChoice, QPushButton):
@@ -3908,6 +3871,8 @@ class InstallerWindow(OpaqueSurface):
                 button.clicked.connect(lambda _, choice=mode: self.select("appearance", choice))
                 layout.addWidget(button)
             self.body.addLayout(layout)
+            from material_controls import material_controls
+            self.panel_frames["glass_style"] = material_controls(self, inline=True)
             if self.appearance_process:
                 self.body.addWidget(self.label("Applying appearance…"))
             if self.appearance_error:

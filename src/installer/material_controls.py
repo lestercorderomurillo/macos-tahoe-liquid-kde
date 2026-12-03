@@ -39,23 +39,30 @@ class MaterialTabs(QTabBar):
             painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, self.tabText(index))
 
 
-def material_controls(host):
+def material_controls(host, *, inline=False):
     state = host.choices["material_blend"] or initial(host.choices["glass_style"], host.edition == "Golden Gate")
     preview = GlassSample(host)
-    host.body.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
+    section = QWidget()
+    row = QHBoxLayout(section)
+    row.setContentsMargins(0, 0, 0, 0)
+    if inline:
+        row.addWidget(host.label("Liquid Glass"), 1, Qt.AlignmentFlag.AlignTop)
+    column = QVBoxLayout()
+    row.addLayout(column)
+    host.body.addWidget(section)
+    column.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
     slider = MaterialSlider(Qt.Orientation.Horizontal)
     slider.setRange(0, 100)
     slider.setValue(state["position"])
     slider.setAccessibleName(host.t("Liquid Glass"))
     slider.setObjectName("materialBlend")
-    overlay = QVBoxLayout(preview)
-    overlay.setContentsMargins(14, 0, 14, 10)
-    overlay.addStretch()
-    overlay.addWidget(slider)
+    slider.setParent(preview)
+    slider.setGeometry(0, preview.photo_height + 2, preview.width(), 24)
+    slider.setPageStep(50)
 
     def display():
         values = material(state)["values"]
-        preview.strength = values["BlurStrength"]
+        preview.values = values
         preview.update()
         toggle.setChecked(values["DarkGradientOverlay"])
         slider.setAccessibleDescription(f'{state["position"]}%')
@@ -179,20 +186,15 @@ def material_controls(host):
     footer.setFixedWidth(preview.width())
     gradient_row = QHBoxLayout(footer)
     gradient_row.setContentsMargins(0, 0, 0, 0)
-    host.body.addWidget(footer, alignment=Qt.AlignmentFlag.AlignHCenter)
+    column.addWidget(footer, alignment=Qt.AlignmentFlag.AlignHCenter)
     toggle = SettingsSwitch(host.t("Add Gradient"))
     toggle.clicked.connect(lambda checked: change(gradient=state["gradient"] | {"DarkGradientOverlay": checked}))
     gradient_row.addWidget(toggle)
     gradient_row.addStretch()
-    options = GlassButton("…")
-    options.setFixedWidth(32)
-    options.setAccessibleName(host.t("Advanced settings"))
-    options.setToolTip(options.accessibleName())
-    options.setObjectName("materialAdvanced")
-    options.clicked.connect(edit)
-    gradient_row.addWidget(options)
+    preview.options.clicked.connect(edit)
     slider.valueChanged.connect(lambda value: change(position=value))
     display()
+    return section
 
 
 def read(field, key):

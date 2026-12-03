@@ -18,7 +18,7 @@ from PyQt6.QtGui import QColor, QPalette, QImage
 from installer_ui import _make_installer_bridge
 import installer_choices, cli
 from steps import acrylic_glass
-from wizard_window import InstallerWindow, ChoiceCard, ASSETS, ASSET_FILES, picture
+from wizard_window import GlassSample, InstallerWindow, ChoiceCard, ASSETS, ASSET_FILES, picture
 installer_choices.edition_name = lambda: sys.argv[1]
 cli._theme_is_already_installed = lambda: False
 app = QApplication([])
@@ -37,11 +37,15 @@ window.page = 'glass_style'; window.render(); window.show(); app.processEvents()
 normal = 4 if sys.argv[1] == 'MacGoldenGate' else 3.75
 assert installer_choices.validate({'glass_style': 'tinted'})['glass_style'] == 'tinted'
 acrylic_glass.selected = lambda: window.choices
+toolbar_frames = []
 for position, blur, variant in [(0, 1.5, '0'), (25, (1.5+normal)/2, None),
                                 (50, normal, '1' if normal == 4 else '0'),
                                 (75, (normal+8)/2, None), (100, 8, '1')]:
     slider = window.content.findChild(QSlider, 'materialBlend')
     slider.setValue(position)
+    sample = window.content.findChild(GlassSample)
+    assert sample.childAt(sample.options.geometry().center()) is sample.options
+    toolbar_frames.append(sample.grab().toImage().copy(122, 12, 146, 22))
     values = acrylic_glass._edition_preset()
     assert float(values['BlurStrength']) == blur
     if variant is not None:
@@ -51,6 +55,7 @@ for position, blur, variant in [(0, 1.5, '0'), (25, (1.5+normal)/2, None),
     window.advance(); window.previous(); app.processEvents()
     assert window.page == 'glass_style'
     assert window.content.findChild(QSlider, 'materialBlend').value() == position
+assert all(a != b for a, b in zip(toolbar_frames, toolbar_frames[1:]))
 for name, record in ASSET_FILES.items():
     if not name.startswith('glass-preset-'):
         continue
@@ -58,6 +63,10 @@ for name, record in ASSET_FILES.items():
     image = QImage(str(path))
     assert (image.width(), image.height()) == (3840, 2160)
     assert hashlib.sha256(path.read_bytes()).hexdigest() == record['sha256']
+from PyQt6 import sip
+window.close()
+sip.delete(window)
+sip.delete(app)
 '''
     result = subprocess.run([sys.executable, '-c', script, edition, mode], cwd=repo,
                             env=os.environ | {'QT_QPA_PLATFORM': 'offscreen',
