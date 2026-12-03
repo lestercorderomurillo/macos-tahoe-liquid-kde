@@ -14,22 +14,30 @@ from steps import acrylic_glass as glass
 REPO = Path(__file__).resolve().parents[1]
 
 
-def test_custom_anchors_blend_across_both_intervals():
+@pytest.mark.parametrize("golden", [False, True])
+@pytest.mark.parametrize("toggle", [None, False, True])
+def test_custom_anchors_blend_across_both_intervals(golden, toggle):
     from material_templates import initial, material, validate_material
 
-    state = initial("official", True) | {
+    state = initial("official" if golden else "classic", golden) | {
         "templates": {"Water": {"RefractionWidth": 10}, "Normal": {"RefractionWidth": 90},
                       "Frosted": {"RefractionWidth": 30}},
-        "gradient": {"GradientCenterPosition": .3, "DarkGradientOverlay": False},
+        "gradient": {"GradientCenterPosition": .3},
     }
+    if toggle is not None:
+        state["gradient"]["DarkGradientOverlay"] = toggle
     for position, expected in ((0, 10), (25, 50), (50, 90), (75, 60), (100, 30)):
         state["position"] = position
         validate_material(state)
-        result = material(state)
+        result = material(state, golden=golden)
+        assert result["values"]["DarkGradientOverlay"] is (golden if toggle is None else toggle)
         for values in (result["values"], *result["components"].values()):
             assert values["RefractionWidth"] == expected
             assert values["GradientCenterPosition"] == .3
-            assert values["DarkGradientOverlay"] is False
+            if toggle is not None:
+                assert values["DarkGradientOverlay"] is toggle
+        if toggle is None:
+            assert result["components"]["dock"]["DarkGradientOverlay"] is False
 
 
 @pytest.fixture(scope="module")

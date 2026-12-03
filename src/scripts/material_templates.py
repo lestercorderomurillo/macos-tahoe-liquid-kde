@@ -75,7 +75,9 @@ def interpolate(a, b, t):
     return a if t < .5 else b
 
 
-def material(state):
+def material(state, *, golden):
+    # The gradient switch follows the edition until the user chooses a value.
+    edition = next(p for p in PRESETS if p["choice"] == ("official" if golden else "classic"))
     left = min(state["position"] // 50, 1)
     fraction = state["position"] / 50 - left
     pair = [anchor(state, i) for i in (left, left + 1)]
@@ -89,6 +91,8 @@ def material(state):
         else:
             result = {key: interpolate(value, b[key], fraction) for key, value in a.items()}
         result["NoiseStrength"] = round(result["NoiseStrength"])
+        result["DarkGradientOverlay"] = edition["components"].get(component, {}).get(
+            "DarkGradientOverlay", golden)
         return result | state["gradient"]
     return selected | {"values": values("general"), "components": {
         component: values(component) for component in pair[0]["components"].keys() | pair[1]["components"].keys()}}

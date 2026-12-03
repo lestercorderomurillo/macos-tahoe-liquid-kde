@@ -264,10 +264,11 @@ def _restore_conflicting_blurs() -> None:
 
 def _selected_material():
     choices = selected() or installed_choices() or {}
-    style = "official" if default_wallpaper() == "MacGoldenGate" else "classic"
+    golden = default_wallpaper() == "MacGoldenGate"
+    style = "official" if golden else "classic"
     if choices and choices.get("material_blend"):
         from material_templates import material
-        return material(choices["material_blend"])
+        return material(choices["material_blend"], golden=golden)
     if choices and choices["files"] == "nautilus":
         style = choices["glass_style"]
     return next(preset for preset in GLASS_PRESETS if preset["choice"] == style)

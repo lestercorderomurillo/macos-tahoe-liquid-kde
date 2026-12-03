@@ -708,6 +708,16 @@ window.advance(); app.processEvents()
 assert window.page == 'glass_style'
 slider = window.content.findChild(QSlider, 'materialBlend')
 assert slider.value() == 50
+from wizard_window import SettingsSwitch
+gradient = next(s for s in window.content.findChildren(SettingsSwitch) if s.text() == window.t('Add Gradient'))
+default_gradient = sys.argv[1] == 'MacGoldenGate'
+assert gradient.isChecked() == default_gradient
+slider.setValue(0)
+assert gradient.isChecked() == default_gradient
+gradient.click()
+slider.setValue(100)
+assert gradient.isChecked() != default_gradient
+assert window.choices['material_blend']['gradient']['DarkGradientOverlay'] != default_gradient
 slider.setValue(25)
 assert window.choices['material_blend']['position'] == 25
 from wizard_window import GlassSample

@@ -40,7 +40,8 @@ class MaterialTabs(QTabBar):
 
 
 def material_controls(host, *, inline=False):
-    state = host.choices["material_blend"] or initial(host.choices["glass_style"], host.edition == "Golden Gate")
+    golden = host.edition == "Golden Gate"
+    state = host.choices["material_blend"] or initial(host.choices["glass_style"], golden)
     preview = GlassSample(host)
     section = QWidget()
     row = QHBoxLayout(section)
@@ -61,7 +62,7 @@ def material_controls(host, *, inline=False):
     slider.setPageStep(50)
 
     def display():
-        values = material(state)["values"]
+        values = material(state, golden=golden)["values"]
         preview.values = values
         preview.update()
         toggle.setChecked(values["DarkGradientOverlay"])
@@ -113,7 +114,7 @@ def material_controls(host, *, inline=False):
             fields = {}
             editors[title] = fields
             if title == "Gradient":
-                values = material(state)["values"]
+                values = material(state, golden=golden)["values"]
                 grid = QGridLayout(page)
                 grid.setContentsMargins(8, 16, 8, 4)
                 grid.setAlignment(Qt.AlignmentFlag.AlignTop)
