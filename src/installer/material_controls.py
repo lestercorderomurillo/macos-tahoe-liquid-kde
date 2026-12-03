@@ -1,9 +1,11 @@
 """Material blend controls shared by the installer and installed Settings."""
-from PyQt6.QtCore import QPointF, QRectF, Qt
+from copy import deepcopy
+
+from PyQt6.QtCore import QSignalBlocker, QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QFormLayout, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
-from material_templates import PARAMETERS, TITLES, anchor, component_gradients, initial, material
-from wizard_window import GRADIENT_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassDoubleSpinBox, GlassSample, SettingsSwitch
+from material_templates import PARAMETERS, TITLES, anchor_values, component_gradients, initial, material
+from wizard_window import MATERIAL_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSample, SettingsSwitch
 from acrylic_glass_editor import GradientSwatch, MaterialSlider, create_acrylic_glass_editor
 
 
@@ -79,74 +81,25 @@ def material_controls(host, *, inline=False):
 def material_page(host):
     golden = host.edition == "Golden Gate"
     state = host.choices["material_blend"] or initial(host.choices["glass_style"], golden)
-    page = host.page
     if not host.settings_mode:
-        host.body.addWidget(host.label(MATERIAL_PAGES[page], heading=True))
-    if page == "material-editor":
-        destinations = ["material-" + title.lower() for title in TITLES] + ["material-gradient"]
-        if host.settings_mode:
-            if host.material_native is None:
-                host.material_native = create_acrylic_glass_editor(host, autosave=False,
-                                                                  viewport=host.scroll.viewport())
-                if host.material_native is not None:
-                    host.material_native.hide()
-            if host.material_native is not None:
-                destinations.append("material-native")
-        host.navigation_card(destinations, MATERIAL_PAGES, host.open_material_page)
-    elif page == "material-gradient":
-        host.navigation_card(["material-" + key for key in GRADIENT_COMPONENTS],
-                             MATERIAL_PAGES, host.open_material_page)
-    elif page == "material-native" and host.material_native is not None:
-        host.body.addWidget(host.material_native)
-        host.material_native.show()
-    elif page != "material-native":
-        key = page.removeprefix("material-")
-        panel = host.option_card()
-        host.body.addWidget(panel)
-        title = MATERIAL_PAGES[page]
-        if key in GRADIENT_COMPONENTS:
-            blended = material(state, golden=golden)
-            values = blended["values"] if key == "general" else blended["components"][key]
-            fields = gradient_fields(host, panel, values | host.material_edits.get(page, {}))
-        else:
-            form = QFormLayout(panel)
-            values = anchor(state, TITLES.index(title))["values"] | state["templates"].get(title, {})
-            values |= host.material_edits.get(page, {})
-            fields = {}
-            for name, (label, low, high, step) in PARAMETERS.items():
-                field = number(values[name], low, high, step)
-                if name == "NoiseStrength":
-                    field.setDecimals(0)
-                fields[name] = field
-                form.addRow(host.label(label), field)
-        for name, field in fields.items():
-            signal = (field.toggled if isinstance(field, SettingsSwitch) else field.changed
-                      if isinstance(field, GradientSwatch) else field.valueChanged)
-            def changed(_, field=field, name=name):
-                host.material_edits.setdefault(page, {})[name] = read(field, name)
-            signal.connect(changed)
+        host.body.addWidget(host.label(MATERIAL_PAGES[host.page], heading=True))
+    if host.settings_mode and host.material_native is None:
+        host.material_native = create_acrylic_glass_editor(host, autosave=False,
+                                                          viewport=host.scroll.viewport())
+    native = host.material_native
+    if native is not None:
+        host.body.addWidget(native)
+        native.show()
+    else:
+        template_editor(host, state, golden)
 
     def finish(save):
-        if save:
-            native = host.material_native
-            if native is not None and native.apply_button.isEnabled():
-                native.save()
-                if native.apply_button.isEnabled():
-                    host.open_material_page("material-native")
-                    return
-            if host.material_edits:
-                templates = dict(state["templates"])
-                gradients = dict(component_gradients(state))
-                for route, edits in host.material_edits.items():
-                    key = route.removeprefix("material-")
-                    if key in GRADIENT_COMPONENTS:
-                        gradients[key] = gradients.get(key, {}) | edits
-                    else:
-                        title = MATERIAL_PAGES[route]
-                        base = anchor(state, TITLES.index(title))["values"]
-                        overrides = templates.get(title, {}) | edits
-                        templates[title] = {k: v for k, v in overrides.items() if v != base[k]}
-                host.select("material_blend", state | {"templates": templates, "gradient": gradients})
+        if save and native is not None and native.apply_button.isEnabled():
+            native.save()
+            if native.apply_button.isEnabled():
+                return
+        if save and host.material_edits:
+            host.select("material_blend", deepcopy(host.material_edits))
         host.close_material_pages()
 
     actions = QHBoxLayout()
@@ -157,6 +110,77 @@ def material_page(host):
         button.clicked.connect(lambda _, save=save: finish(save))
         actions.addWidget(button)
     host.body.addLayout(actions)
+
+
+def template_editor(host, state, golden):
+    # Setup runs before the KWin module is installed. Keep its draft local
+    # until Save, including when switching between components and anchors.
+    draft = host.material_edits
+    selectors = host.option_card()
+    host.body.addWidget(selectors)
+    form = QFormLayout(selectors)
+    component = GlassComboBox()
+    component.setObjectName("materialComponent")
+    for key, label in MATERIAL_COMPONENTS.items():
+        component.addItem(host.t(label), key)
+    form.addRow(host.label("Component"), component)
+    preset = GlassComboBox()
+    preset.setObjectName("materialPreset")
+    for title in TITLES:
+        preset.addItem(host.t(title))
+    preset.setCurrentIndex(min(2, (state["position"] + 25) // 50))
+    form.addRow(host.label("Appearance"), preset)
+
+    surface = host.option_card()
+    host.body.addWidget(surface)
+    form = QFormLayout(surface)
+    fields = {}
+    for name, (label, low, high, step) in PARAMETERS.items():
+        field = number(low, low, high, step)
+        field.setObjectName("material" + name)
+        if name == "NoiseStrength":
+            field.setDecimals(0)
+        form.addRow(host.label(label), field)
+        fields[name] = field
+    gradient = host.option_card()
+    host.body.addWidget(gradient)
+    gradients = gradient_fields(host, gradient, material(state, golden=golden)["values"])
+
+    def refresh():
+        current = draft or state
+        key = component.currentData()
+        values = anchor_values(current, preset.currentIndex(), key)
+        blended = material(current, golden=golden)
+        gradient = blended["values"] if key == "general" else blended["components"][key]
+        for name, field in (fields | gradients).items():
+            with QSignalBlocker(field):
+                if isinstance(field, GradientSwatch):
+                    field.color = QColor(gradient[name])
+                    field.update()
+                elif isinstance(field, SettingsSwitch):
+                    field.setChecked(gradient[name])
+                else:
+                    field.setValue(gradient[name] if name in gradients else values[name])
+
+    def changed(name, field):
+        if not draft:
+            draft.update(deepcopy(state))
+            draft["gradient"] = component_gradients(draft)
+        key = component.currentData()
+        if name in gradients:
+            edits = draft["gradient"].setdefault(key, {})
+        else:
+            scoped = draft.setdefault("component_templates", {}).setdefault(key, {})
+            edits = scoped.setdefault(TITLES[preset.currentIndex()], {})
+        edits[name] = read(field, name)
+
+    for name, field in (fields | gradients).items():
+        signal = (field.toggled if isinstance(field, SettingsSwitch) else field.changed
+                  if isinstance(field, GradientSwatch) else field.valueChanged)
+        signal.connect(lambda _, name=name, field=field: changed(name, field))
+    preset.currentIndexChanged.connect(refresh)
+    component.currentIndexChanged.connect(refresh)
+    refresh()
 
 
 def gradient_fields(host, surface, values):

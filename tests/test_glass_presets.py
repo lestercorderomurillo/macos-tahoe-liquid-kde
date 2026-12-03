@@ -58,6 +58,27 @@ def test_gradient_targets_only_selected_component(monkeypatch, golden):
         assert after == baseline
 
 
+@pytest.mark.parametrize("golden", [False, True])
+def test_component_anchor_survives_install_with_legacy_templates(monkeypatch, golden):
+    from material_templates import initial, validate_material
+    state = initial("normal", golden)
+    state["templates"] = {"Normal": {"BlurStrength": 8}}
+    monkeypatch.setattr(glass, "selected", lambda: {"material_blend": state})
+    monkeypatch.setattr(glass, "default_wallpaper", lambda: "MacGoldenGate" if golden else "MacTahoe")
+    for position, weight in ((0, 0), (25, .5), (50, 1), (75, .5), (100, 0)):
+        state["position"] = position
+        state.pop("component_templates", None)
+        baseline = glass._edition_preset()
+        expected = json.loads(baseline["ComponentMaterials"])
+        state["component_templates"] = {"dock": {"Normal": {"BlurStrength": 12}}}
+        validate_material(state)
+        after = glass._edition_preset()
+        expected["dock"]["BlurStrength"] += 4 * weight
+        assert json.loads(after.pop("ComponentMaterials")) == expected
+        baseline.pop("ComponentMaterials")
+        assert after == baseline
+
+
 @pytest.fixture(scope="module")
 def kcm_probe(tmp_path_factory):
     if not shutil.which("cmake"):

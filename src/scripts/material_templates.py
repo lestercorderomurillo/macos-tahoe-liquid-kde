@@ -10,6 +10,7 @@ PRESETS = json.loads((Path(__file__).resolve().parents[1] /
 TITLES = ("Water", "Normal", "Frosted")
 # Bounds and increments used by the native material editor.
 PARAMETERS = {
+    "BlurCoverage": ("Blur coverage", 0, 1, .01),
     "BlurStrength": ("Blur strength", 0, 20, .25),
     "MagnifyGlassStrength": ("Refraction", 0, .2, .001),
     "RefractionWidth": ("Refraction width (px)", 0, 300, 1),
@@ -35,11 +36,24 @@ def initial(style, golden):
 def validate_material(state):
     if state == {}:
         return
-    if (not isinstance(state, dict) or set(state) != {"position", "normal", "templates", "gradient"}
+    if (not isinstance(state, dict) or set(state) - {"component_templates"} != {"position", "normal", "templates", "gradient"}
             or type(state["position"]) is not int or not 0 <= state["position"] <= 100
             or state["normal"] not in ("official", "classic")):
         raise ValueError("Invalid glass blend")
-    templates = state["templates"]
+    validate_templates(state["templates"])
+    scoped = state.get("component_templates", {})
+    if not isinstance(scoped, dict) or set(scoped) - set(COMPONENTS):
+        raise ValueError("Invalid glass component")
+    for templates in scoped.values():
+        validate_templates(templates)
+    gradients = component_gradients(state)
+    if set(gradients) - set(COMPONENTS):
+        raise ValueError("Invalid gradient component")
+    for gradient in gradients.values():
+        validate_gradient(gradient)
+
+
+def validate_templates(templates):
     if not isinstance(templates, dict) or set(templates) - set(TITLES):
         raise ValueError("Invalid glass templates")
     for overrides in templates.values():
@@ -49,11 +63,6 @@ def validate_material(state):
             _, low, high, step = PARAMETERS[key]
             if type(value) not in (float, int) or not low <= value <= high or (key == "NoiseStrength" and int(value) != value):
                 raise ValueError("Invalid glass parameter value")
-    gradients = component_gradients(state)
-    if set(gradients) - set(COMPONENTS):
-        raise ValueError("Invalid gradient component")
-    for gradient in gradients.values():
-        validate_gradient(gradient)
 
 
 def component_gradients(state):
@@ -85,6 +94,14 @@ def anchor(state, index):
     return next(p for p in PRESETS if p["choice"] == choice)
 
 
+def anchor_values(state, index, component):
+    preset = anchor(state, index)
+    title = TITLES[index]
+    return (preset["values"] | preset["components"].get(component, {}) |
+            state["templates"].get(title, {}) |
+            state.get("component_templates", {}).get(component, {}).get(title, {}))
+
+
 def interpolate(a, b, t):
     if type(a) in (int, float) and type(b) in (int, float):
         return a + (b - a) * t
@@ -103,8 +120,7 @@ def material(state, *, golden):
     selected = pair[int(fraction >= .5)]
     gradients = component_gradients(state)
     def values(component):
-        sides = [preset["values"] | preset["components"].get(component, {}) |
-                 state["templates"].get(TITLES[left + offset], {}) for offset, preset in enumerate(pair)]
+        sides = [anchor_values(state, left + offset, component) for offset in range(2)]
         a, b = sides
         if fraction in (0, 1):
             result = dict(sides[int(fraction)])

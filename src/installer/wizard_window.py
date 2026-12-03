@@ -23,7 +23,6 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from material_templates import TITLES
 from glass_sample import GlassSample
 from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views
 from theme_switch import FIXED_ICON_STYLES, icon_appearance
@@ -132,17 +131,12 @@ SIDEBAR_ORDER = (
     "general", "theme", "dock_bar", "display", "desktop", "widgets", "windows",
     "siri", "spotlight", "notifications", "volume",
 )
-GRADIENT_COMPONENTS = {
+MATERIAL_COMPONENTS = {
     "general": "Application windows", "finder": "Finder", "menus": "Menus / Shell",
     "popups": "Plasma widget popups", "apps": "Apps + Clipboard", "search": "Search capsule",
     "control-center": "Control Center", "about": "About This Computer", "dock": "Dock", "panel": "Top panel",
 }
-MATERIAL_PAGES = {
-    "material-editor": "Advanced settings", "material-gradient": "Gradient",
-    "material-native": "Acrylic Glass",
-    **{"material-" + title.lower(): title for title in TITLES},
-    **{"material-" + key: label for key, label in GRADIENT_COMPONENTS.items()},
-}
+MATERIAL_PAGES = {"material-editor": "Acrylic Glass"}
 GENERAL_GROUPS = (("updates", "language"), ("applications", "startup", "preferences"), ("restoration", "support"))
 GENERAL_PAGES = tuple(page for group in GENERAL_GROUPS for page in group)
 SIDEBAR_COLORS = {
@@ -3073,8 +3067,6 @@ class InstallerWindow(OpaqueSurface):
         self.setWindowTitle(title + " · v" + self.bridge.version)
         if self.settings_mode:
             title = self.t(MATERIAL_PAGES[self.page] if self.page in MATERIAL_PAGES else SETTINGS_PAGES[self.page][0])
-            if self.page.removeprefix("material-") in GRADIENT_COMPONENTS and self.page in MATERIAL_PAGES:
-                title = self.t("Gradient") + " · " + title
             self.settings_title.setText("" if self.page == "general" else title)
             self.settings_back.setAccessibleName(self.t("Back"))
             self.settings_forward.setAccessibleName(self.t("Forward"))

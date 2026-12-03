@@ -728,29 +728,32 @@ options = window.content.findChild(QPushButton, 'materialAdvanced')
 assert options.isVisible() and options.text() == '…'
 from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QTabWidget, QDoubleSpinBox
-def link(page):
-    window.content.findChild(QPushButton, 'link-material-' + page).click()
-    assert app.activeModalWidget() is None and window.page == 'material-' + page
 options.click()
 assert window.page == 'material-editor' and not window.next.isVisible()
-link('gradient')
-link('dock')
+component = window.content.findChild(QComboBox, 'materialComponent')
+preset = window.content.findChild(QComboBox, 'materialPreset')
+preset.setCurrentIndex(1)
+component.setCurrentIndex(component.findData('dock'))
 toggle = window.content.findChild(SettingsSwitch)
+blur = window.content.findChild(QDoubleSpinBox, 'materialBlurStrength')
 assert not toggle.isChecked()
 toggle.click()
-window.back.click()
-link('control-center')
-assert not window.content.findChild(SettingsSwitch).isChecked()
-window.back.click()
-link('dock')
-assert window.content.findChild(SettingsSwitch).isChecked()
+blur.setValue(9)
+component.setCurrentIndex(component.findData('control-center'))
+assert not toggle.isChecked() and blur.value() != 9
+component.setCurrentIndex(component.findData('dock'))
+assert toggle.isChecked() and blur.value() == 9
+preset.setCurrentIndex(0)
+assert blur.value() != 9
 window.content.findChild(QPushButton, 'materialSave').click()
 assert window.page == 'glass_style'
-assert window.choices['material_blend']['gradient'] == {'dock': {'DarkGradientOverlay': True}}
-baseline = dict(window.choices['material_blend'])
+state = window.choices['material_blend']
+assert state['gradient'] == {'dock': {'DarkGradientOverlay': True}}
+assert state['component_templates'] == {'dock': {'Normal': {'BlurStrength': 9}}}
+from copy import deepcopy
+baseline = deepcopy(state)
 window.content.findChild(QPushButton, 'materialAdvanced').click()
-link('normal')
-window.content.findChild(QDoubleSpinBox).setValue(9)
+window.content.findChild(QDoubleSpinBox, 'materialBlurStrength').setValue(11)
 window.content.findChild(QPushButton, 'materialCancel').click()
 assert window.page == 'glass_style' and window.choices['material_blend'] == baseline
 window.advance(); window.previous(); app.processEvents()
