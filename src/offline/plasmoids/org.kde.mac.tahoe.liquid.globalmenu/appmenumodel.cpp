@@ -9,6 +9,13 @@
 #include "quickbarmenuhelpers.h"
 #include "menushortcutsender.h"
 #include <QTimer>
+#include <QTemporaryFile>
+#include <QDir>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QDBusInterface>
+#include <QDBusReply>
+#include <QUuid>
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -27,6 +34,10 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <QLineEdit>
+#include <QPainter>
+#include <QPainterPath>
+#include <QToolButton>
+#include <QStyle>
 #include <QListView>
 #include <QWidgetAction>
 #include <algorithm>
@@ -55,11 +66,105 @@ static QMenu *addPopupMenu(QMenu *parent, const QString &title)
     return menu;
 }
 
+// Compact version of the Settings sidebar field, inset inside its menu row.
+class HelpSearchField final : public QLineEdit
+{
+public:
+    HelpSearchField()
+    {
+        setPlaceholderText(i18n("Search…"));
+        clearButton->setIcon(QIcon(QStringLiteral(":/mttkde/globalmenu/clear-search.svg")));
+        clearButton->setIconSize(QSize(18, 18));
+        clearButton->setFocusPolicy(Qt::NoFocus);
+        clearButton->setCursor(Qt::ArrowCursor);
+        clearButton->setAccessibleName(i18n("Clear search"));
+        clearButton->setStyleSheet(QStringLiteral("QToolButton { background: transparent; border: none; padding: 0; }"));
+        clearButton->hide();
+        connect(clearButton, &QToolButton::clicked, this, &QLineEdit::clear);
+        connect(this, &QLineEdit::textChanged, this, [this] {
+            clearButton->setVisible(!text().isEmpty());
+            updateSearchMargins();
+        });
+        setMinimumWidth(200);
+        setFrame(false);
+        updateSearchMargins();
+        setStyleSheet(QStringLiteral("QLineEdit { background: transparent; border: none; }"));
+    }
+
+    QSize sizeHint() const override
+    {
+        return QLineEdit::sizeHint().expandedTo(QSize(200, fontMetrics().height() + 14));
+    }
+
+protected:
+    void changeEvent(QEvent *event) override
+    {
+        QLineEdit::changeEvent(event);
+        if (event->type() == QEvent::LayoutDirectionChange) updateSearchMargins();
+    }
+
+    void resizeEvent(QResizeEvent *event) override
+    {
+        QLineEdit::resizeEvent(event);
+        positionClearButton();
+    }
+
+    void paintEvent(QPaintEvent *event) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const bool light = palette().color(QPalette::Text).lightnessF() < .5;
+        const auto face = QRectF(rect()).adjusted(5.5, 2.5, -5.5, -2.5);
+        const qreal r = face.height() * .4;
+        QPainterPath outline;
+        const qreal x = face.left(), y = face.top(), right = face.right(), bottom = face.bottom();
+        const qreal inset = r * .2;
+        outline.moveTo(x + r, y);
+        outline.lineTo(right - r, y);
+        outline.cubicTo(right - inset, y, right, y + inset, right, y + r);
+        outline.lineTo(right, bottom - r);
+        outline.cubicTo(right, bottom - inset, right - inset, bottom, right - r, bottom);
+        outline.lineTo(x + r, bottom);
+        outline.cubicTo(x + inset, bottom, x, bottom - inset, x, bottom - r);
+        outline.lineTo(x, y + r);
+        outline.cubicTo(x, y + inset, x + inset, y, x + r, y);
+        outline.closeSubpath();
+
+        painter.setBrush(light ? QColor(255, 255, 255, 150) : QColor(12, 12, 14, 165));
+        painter.setPen(QPen(light ? QColor(65, 65, 65, hasFocus() ? 110 : 38)
+                                   : QColor(225, 225, 225, hasFocus() ? 120 : 44), 1));
+        painter.drawPath(outline);
+        painter.setPen(QPen(palette().color(QPalette::PlaceholderText), 1.25, Qt::SolidLine, Qt::RoundCap));
+        painter.setBrush(Qt::NoBrush);
+        const QPointF lens(isRightToLeft() ? face.right() - 11 : face.left() + 11, face.center().y() - 1);
+        painter.drawEllipse(lens, 3.5, 3.5);
+        painter.drawLine(lens + QPointF(2.5, 2.5), lens + QPointF(5, 5));
+        painter.end();
+        QLineEdit::paintEvent(event);
+    }
+
+private:
+    void updateSearchMargins()
+    {
+        const int trailing = text().isEmpty() ? 8 : 30;
+        setTextMargins(isRightToLeft() ? trailing : 26, 0, isRightToLeft() ? 26 : trailing, 0);
+        positionClearButton();
+    }
+
+    QToolButton *clearButton = new QToolButton(this);
+
+    void positionClearButton()
+    {
+        // The rounded face is inset by 5.5 px on both sides of the widget.
+        const QRect trailing(width() - 28, (height() - 22) / 2, 22, 22);
+        clearButton->setGeometry(QStyle::visualRect(layoutDirection(), rect(), trailing));
+    }
+};
+
 // Lifecycle
 
 /// Wire up the TasksModel subscriptions + DBus service watcher. On
-/// Wayland we additionally build a search QMenu with a QLineEdit so
-/// the user can filter through deeply-nested menu actions.
+/// every backend, Help combines shared commands with the active app’s help.
 AppMenuModel::AppMenuModel(QObject* parent)
     : QAbstractListModel(parent)
     , m_tasksModel(new TaskManager::TasksModel(this))
@@ -99,13 +204,11 @@ AppMenuModel::AppMenuModel(QObject* parent)
             }
         }
     });
-    onActiveWindowChanged();
 
     m_serviceWatcher->setConnection(QDBusConnection::sessionBus());
     connect(m_serviceWatcher, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString& serviceName) {
         if (serviceName == m_serviceName) {
             Q_EMIT menuSourceAboutToChange();
-            removeSearchActionsFromMenu();
             m_menu.clear();
             m_importer.reset();
             setLoadingTitles({});
@@ -121,44 +224,86 @@ AppMenuModel::AppMenuModel(QObject* parent)
     });
 
     {
-        m_searchAction = new QAction(this);
-        m_searchAction->setText(i18n("Search"));
-        m_searchAction->setObjectName(QStringLiteral("appmenu"));
-
-        m_searchMenu = std::make_unique<ShellMenu>();
-        auto searchAction = new QWidgetAction(this);
-        auto searchBar = new QLineEdit;
-        searchBar->setClearButtonEnabled(true);
-        searchBar->setPlaceholderText(i18n("Search…"));
-        searchBar->setMinimumWidth(200);
-        searchBar->setContentsMargins(4, 4, 4, 4);
-        connect(m_tasksModel, &TaskManager::TasksModel::activeTaskChanged, searchBar, [searchBar]() { searchBar->setText(QString()); });
-        connect(searchBar, &QLineEdit::textChanged, this, [searchBar, this]() mutable { insertSearchActionsIntoMenu(searchBar->text()); });
-        connect(searchBar, &QLineEdit::returnPressed, this, [this]() mutable {
-            if (!m_currentSearchActions.empty() && m_currentSearchActions.constFirst()
-                && m_currentSearchActions.constFirst()->isEnabled()
-                && m_currentSearchActions.constFirst()->isVisible()) {
-                m_currentSearchActions.constFirst()->trigger();
+        m_helpMenu = std::make_unique<ShellMenu>();
+        auto *help = m_helpMenu.get();
+        help->setTitle(i18n("&Help"));
+        help->setObjectName(QStringLiteral("globalHelpMenu"));
+        auto *search = new HelpSearchField;
+        auto *field = new QWidgetAction(help);
+        field->setDefaultWidget(search);
+        help->addAction(field);
+        help->addSeparator();
+        connect(help->addAction(i18n("View System Settings")), &QAction::triggered, this, [] {
+            const auto home = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
+            QProcess::startDetached(home + QStringLiteral("/.local/bin/mac-tahoe-settings"), {});
+        });
+        connect(help->addAction(i18n("View Distribution System Settings")), &QAction::triggered, this, [] {
+            QProcess::startDetached(QStringLiteral("systemsettings"), {});
+        });
+        help->addSeparator();
+        connect(help->addAction(i18n("Help")), &QAction::triggered, this, [] {
+            if (!QStandardPaths::findExecutable(QStringLiteral("khelpcenter")).isEmpty())
+                QProcess::startDetached(QStringLiteral("khelpcenter"), {});
+            else
+                QDesktopServices::openUrl(QUrl(QStringLiteral("https://userbase.kde.org/")));
+        });
+        const auto defaults = help->actions();
+        auto refresh = [this, search, defaults] {
+            auto *popup = qobject_cast<QMenu *>(search->parentWidget());
+            if (!popup) return;
+            for (auto *action : popup->actions()) {
+                if (!defaults.contains(action)) popup->removeAction(action);
+            }
+            const QString query = search->text().trimmed();
+            for (auto *action : defaults) {
+                if (action != defaults.first())
+                    action->setVisible(query.isEmpty() || (!action->isSeparator()
+                        && action->text().contains(query, Qt::CaseInsensitive)));
+            }
+            auto *native = applicationHelp();
+            QList<QAction *> entries;
+            if (query.isEmpty()) {
+                if (native) entries = native->menu() ? native->menu()->actions() : QList<QAction *>{native};
+            } else if (m_enableMenuSearch) {
+                entries = flatActionList();
+            }
+            for (auto *action : entries) {
+                if (action->isVisible() && QuickBarMenu::visibleMenuText(action->text()).contains(query, Qt::CaseInsensitive))
+                    popup->addAction(action);
+            }
+        };
+        connect(search, &QLineEdit::textChanged, help, refresh);
+        connect(this, &AppMenuModel::helpContentsChanged, help, refresh);
+        connect(help, &QMenu::aboutToShow, search, [this, search, refresh] {
+            if (auto *native = applicationHelp(); native && native->menu())
+                Q_EMIT native->menu()->aboutToShow();
+            refresh();
+            QTimer::singleShot(0, search, [search] { search->setFocus(Qt::PopupFocusReason); });
+        });
+        connect(help, &QMenu::aboutToHide, search, [this, search] {
+            search->clear();
+            if (auto *native = applicationHelp(); native && native->menu())
+                Q_EMIT native->menu()->aboutToHide();
+        });
+        connect(search, &QLineEdit::returnPressed, help, [search, field] {
+            auto *popup = qobject_cast<QMenu *>(search->parentWidget());
+            if (!popup) return;
+            for (auto *action : popup->actions()) {
+                if (action != field && !action->isSeparator() && !action->menu() && action->isVisible() && action->isEnabled()) {
+                    popup->close();
+                    action->trigger();
+                    break;
+                }
             }
         });
-        connect(this, &AppMenuModel::modelNeedsUpdate, searchBar, [this, searchBar]() mutable { insertSearchActionsIntoMenu(searchBar->text()); });
-        connect(m_searchMenu.get(), &QMenu::aboutToShow, searchBar, [searchBar]() {
-            QTimer::singleShot(0, searchBar, [searchBar]() {
-                searchBar->setFocus(Qt::PopupFocusReason);
-                searchBar->selectAll();
-            });
-        });
-        searchAction->setDefaultWidget(searchBar);
-        m_searchMenu->addAction(searchAction);
-        m_searchMenu->addSeparator();
-        m_searchAction->setMenu(m_searchMenu.get());
+        m_compactMenu = std::make_unique<ShellMenu>();
     }
+    onActiveWindowChanged();
 }
 
 AppMenuModel::~AppMenuModel()
 {
     Q_EMIT menuSourceAboutToChange();
-    removeSearchActionsFromMenu();
 }
 
 // Property accessors
@@ -182,7 +327,7 @@ void AppMenuModel::setEnableMenuSearch(bool enabled)
         return;
     }
     m_enableMenuSearch = enabled;
-    removeSearchActionsFromMenu();
+    Q_EMIT helpContentsChanged();
     Q_EMIT enableMenuSearchChanged();
     Q_EMIT modelNeedsUpdate();
 }
@@ -248,36 +393,27 @@ int AppMenuModel::rowCount(const QModelIndex& parent) const
     if (!m_menuAvailable || !m_menu) {
         return 0;
     }
-    return m_menu->actions().count() + (m_enableMenuSearch && m_searchAction && !m_menu->isEmpty() ? 1 : 0);
+    return presentationActions().size();
 }
 
-// Search-action helpers (Wayland-only path)
-
-void AppMenuModel::removeSearchActionsFromMenu()
+QAction *AppMenuModel::applicationHelp() const
 {
-    if (m_searchMenu) {
-        for (auto action : std::as_const(m_currentSearchActions)) {
-            if (action) {
-                m_searchMenu->removeAction(action);
-            }
-        }
+    if (!m_menu) return nullptr;
+    const auto localized = QuickBarMenu::visibleMenuText(i18n("&Help"));
+    for (auto *action : m_menu->actions()) {
+        const auto label = QuickBarMenu::visibleMenuText(action->text()).trimmed();
+        if (action->isVisible() && (label.compare(localized, Qt::CaseInsensitive) == 0
+            || label.compare(QStringLiteral("Help"), Qt::CaseInsensitive) == 0)) return action;
     }
-    m_currentSearchActions.clear();
+    return nullptr;
 }
 
-void AppMenuModel::insertSearchActionsIntoMenu(const QString& filter)
+QList<QAction *> AppMenuModel::presentationActions() const
 {
-    removeSearchActionsFromMenu();
-    if (filter.isEmpty() || !m_enableMenuSearch) {
-        return;
-    }
-    const auto actions = flatActionList();
-    for (const auto& action : actions) {
-        if (QuickBarMenu::visibleMenuText(action->text()).contains(filter, Qt::CaseInsensitive)) {
-            m_searchAction->menu()->addAction(action);
-            m_currentSearchActions << action;
-        }
-    }
+    auto actions = m_menu->actions();
+    actions.removeOne(applicationHelp());
+    actions.append(m_helpMenu->menuAction());
+    return actions;
 }
 
 // Window / model refresh
@@ -285,8 +421,7 @@ void AppMenuModel::insertSearchActionsIntoMenu(const QString& filter)
 void AppMenuModel::onMenuActionChanged()
 {
     if (!m_menuAvailable || !m_menu) return;
-    const int row = m_menu->actions().indexOf(qobject_cast<QAction *>(sender()));
-    if (row >= 0) Q_EMIT dataChanged(index(row, 0), index(row, 0));
+    Q_EMIT modelNeedsUpdate();
 }
 
 void AppMenuModel::update()
@@ -416,58 +551,9 @@ void AppMenuModel::updateFinderMenu()
         for (const auto &[label, url] : places) {
             connect(go->addAction(label), &QAction::triggered, this, [url] { openFinderLocation(url); });
         }
-        auto *help = addPopupMenu(m_finderMenu.get(), i18n("&Help"));
-        help->setObjectName(QStringLiteral("finderHelpMenu"));
-        auto *search = new QLineEdit;
-        search->setPlaceholderText(i18n("Search…"));
-        search->setClearButtonEnabled(true);
-        search->setFrame(false);
-        search->setContentsMargins(8, 4, 8, 4);
-        search->setStyleSheet(QStringLiteral("QLineEdit { background: transparent; }"));
-        search->setMinimumWidth(200);
-        auto *field = new QWidgetAction(help);
-        field->setDefaultWidget(search);
-        help->addAction(field);
-        help->addSeparator();
-        connect(help->addAction(i18n("View System Settings")), &QAction::triggered, this, [] {
-            const auto home = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-            QProcess::startDetached(home + QStringLiteral("/.local/bin/mac-tahoe-settings"), {});
-        });
-        connect(help->addAction(i18n("View Distribution System Settings")), &QAction::triggered, this, [] {
-            QProcess::startDetached(QStringLiteral("systemsettings"), {});
-        });
-        help->addSeparator();
-        connect(help->addAction(i18n("Help")), &QAction::triggered, this, [] {
-            if (!QStandardPaths::findExecutable(QStringLiteral("khelpcenter")).isEmpty())
-                QProcess::startDetached(QStringLiteral("khelpcenter"), {});
-            else
-                QDesktopServices::openUrl(QUrl(QStringLiteral("https://userbase.kde.org/")));
-        });
-        // The panel borrows these actions into its visible Wayland popup.
-        const auto entries = help->actions();
-        connect(search, &QLineEdit::textChanged, help, [entries, field](const QString &query) {
-            for (auto *action : entries) {
-                if (action != field && !action->isSeparator())
-                    action->setVisible(action->text().contains(query.trimmed(), Qt::CaseInsensitive));
-            }
-        });
-        connect(search, &QLineEdit::returnPressed, help, [entries, field, search] {
-            for (auto *action : entries) {
-                if (action != field && !action->isSeparator() && action->isVisible()) {
-                    search->window()->close();
-                    action->trigger();
-                    break;
-                }
-            }
-        });
-        connect(help, &QMenu::aboutToHide, search, &QLineEdit::clear);
-        connect(help, &QMenu::aboutToShow, search, [search] {
-            QTimer::singleShot(0, search, [search] { search->setFocus(Qt::PopupFocusReason); });
-        });
     }
     if (m_menu == m_finderMenu.get()) return;
     Q_EMIT menuSourceAboutToChange();
-    removeSearchActionsFromMenu();
     m_menu = m_finderMenu.get();
     setMenuAvailable(true);
     setVisible(true);
@@ -508,19 +594,14 @@ QVariant AppMenuModel::data(const QModelIndex& index, int role) const
         if (role == MenuRole) {
             return QString();
         } else if (role == ActionRole) {
-            return QVariant::fromValue(m_menu->menuAction());
+            for (auto *action : m_compactMenu->actions()) m_compactMenu->removeAction(action);
+            m_compactMenu->addActions(presentationActions());
+            return QVariant::fromValue(m_compactMenu->menuAction());
         }
     }
 
-    const auto actions = m_menu->actions();
+    const auto actions = presentationActions();
     const int row = index.row();
-    if (row == actions.count() && m_enableMenuSearch && m_searchAction) {
-        if (role == MenuRole) {
-            return m_searchAction->text();
-        } else if (role == ActionRole) {
-            return QVariant::fromValue(m_searchAction.data());
-        }
-    }
     if (row < 0 || row >= actions.count()) {
         return {};
     }
@@ -549,7 +630,7 @@ void AppMenuModel::setLoadingTitles(const QVariantList &titles)
 void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QString& menuObjectPath)
 {
     if (serviceName.isEmpty() && menuObjectPath.isEmpty() && m_genericMenu
-        && m_genericTarget.isValid() && m_genericTarget == m_tasksModel->activeTask() && m_enableGenericMenu) return;
+        && m_genericTarget.isValid() && m_genericTarget == m_tasksModel->activeTask()) return;
     if (m_serviceName == serviceName && m_menuObjectPath == menuObjectPath && m_importer) {
         QMetaObject::invokeMethod(m_importer.get(), "updateMenu", Qt::QueuedConnection);
         return;
@@ -557,7 +638,7 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
 
     if (m_importer && m_menuAvailable && m_menu && m_menu == m_importer->menu()) {
         QVariantList titles;
-        for (auto *action : m_menu->actions()) {
+        for (auto *action : presentationActions()) {
             if (action->isVisible() && !action->text().isEmpty())
                 titles << QVariantMap{{QStringLiteral("text"), action->text()}, {QStringLiteral("enabled"), action->isEnabled()}};
         }
@@ -566,8 +647,6 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
     QVariantList titles;
     if (const auto *cached = m_recentTitles.object({serviceName, menuObjectPath})) {
         titles = *cached;
-        if (!titles.isEmpty() && m_enableMenuSearch && m_searchAction)
-            titles << QVariantMap{{QStringLiteral("text"), m_searchAction->text()}, {QStringLiteral("enabled"), m_searchAction->isEnabled()}};
     }
     setLoadingTitles(titles);
 
@@ -575,7 +654,6 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
 
     // Do not expose the previous application's actions while the new menu is
     // loading. The importer deletes its QMenu asynchronously.
-    removeSearchActionsFromMenu();
     m_menu.clear();
     m_genericMenu.reset();
     m_genericTarget = QPersistentModelIndex();
@@ -600,6 +678,7 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
 
         connect(m_importer.get(), &DBusMenuImporter::menuUpdated, this, [=, this](QMenu* menu) {
             m_menu = m_importer->menu();
+            if (auto *native = applicationHelp(); native && native->menu() == menu) Q_EMIT helpContentsChanged();
             if (m_menu.isNull() || menu != m_menu) {
                 return;
             }
@@ -613,28 +692,33 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
             }
             if (m_genericMenu) {
                 Q_EMIT menuSourceAboutToChange();
-                removeSearchActionsFromMenu();
                 m_genericMenu.reset();
                 m_genericTarget = QPersistentModelIndex();
                 ++m_shortcutGeneration;
             }
             setMenuAvailable(true);
 
-            QMenu *windowView = nullptr;
-            const auto viewLabel = i18n("&View").remove(QLatin1Char('&'));
+            QMenu *windowMenu = nullptr;
+            QMenu *localWindow = nullptr;
+            const auto windowLabel = i18n("Window");
             for (auto *action : m_menu->actions()) {
-                const auto label = action->text().remove(QLatin1Char('&'));
-                if (action->menu() && (label.compare(viewLabel, Qt::CaseInsensitive) == 0
-                    || label.compare(QStringLiteral("View"), Qt::CaseInsensitive) == 0)) {
-                    windowView = action->menu();
-                    break;
+                if (!action->menu()) continue;
+                const auto label = QuickBarMenu::visibleMenuText(action->text());
+                if (action->menu()->property("tahoeLocalWindow").toBool()) {
+                    localWindow = action->menu();
+                } else if (label.compare(windowLabel, Qt::CaseInsensitive) == 0
+                           || label.compare(QStringLiteral("Window"), Qt::CaseInsensitive) == 0) {
+                    windowMenu = action->menu();
                 }
             }
-            if (!windowView && m_tasksModel->activeTask().isValid()) {
-                windowView = addPopupMenu(m_menu.data(), i18n("&View"));
-                windowView->setProperty("tahoeLocalView", true);
+            if (windowMenu && localWindow) {
+                m_menu->removeAction(localWindow->menuAction());
+                localWindow->deleteLater();
+            } else if (!windowMenu && m_tasksModel->activeTask().isValid()) {
+                windowMenu = localWindow ? localWindow : addPopupMenu(m_menu.data(), windowLabel);
+                windowMenu->setProperty("tahoeLocalWindow", true);
             }
-            if (windowView) windowView->setProperty("tahoeWindowView", true);
+            if (windowMenu) windowMenu->setProperty("tahoeWindowMenu", true);
 
             const auto actions = m_menu->actions();
             for (QAction* a : actions) {
@@ -643,7 +727,7 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
                 }
                 connect(a, &QObject::destroyed, this, &AppMenuModel::modelNeedsUpdate);
 
-                if (a->menu() && !a->menu()->property("tahoeLocalView").toBool()) {
+                if (a->menu() && !a->menu()->property("tahoeLocalWindow").toBool()) {
                     m_importer->preloadMenu(a);
                 }
             }
@@ -656,7 +740,8 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
             if (!m_menuAvailable || !m_menu) {
                 return;
             }
-            const auto actions = m_menu->actions();
+            const auto actions = presentationActions();
+            if (action == applicationHelp()) action = m_helpMenu->menuAction();
             auto it = std::find(actions.begin(), actions.end(), action);
             if (it != actions.end()) {
                 Q_EMIT requestActivateIndex(it - actions.begin());
@@ -676,15 +761,13 @@ void AppMenuModel::setEnableGenericMenu(bool enabled)
     m_enableGenericMenu = enabled;
     if (!enabled && showingFinder()) {
         Q_EMIT menuSourceAboutToChange();
-        removeSearchActionsFromMenu();
         m_menu.clear();
         setMenuAvailable(false);
         setVisible(false);
         Q_EMIT activeAppNameChanged();
     }
-    if (!enabled && m_genericMenu) {
+    if (m_genericMenu) {
         Q_EMIT menuSourceAboutToChange();
-        removeSearchActionsFromMenu();
         m_menu.clear();
         m_genericMenu.reset();
         m_genericTarget = QPersistentModelIndex();
@@ -720,7 +803,7 @@ void AppMenuModel::sendGenericShortcut(const QKeySequence &sequence, const QPers
 void AppMenuModel::updateGenericMenu()
 {
     const QPersistentModelIndex target(m_tasksModel->activeTask());
-    if (!m_enableGenericMenu || !target.isValid()
+    if (!target.isValid()
         || !target.data(TaskManager::AbstractTasksModel::IsWindow).toBool()) return;
     if (m_genericMenu && m_genericTarget == target) {
         m_menu = m_genericMenu.get();
@@ -729,43 +812,68 @@ void AppMenuModel::updateGenericMenu()
         return;
     }
     Q_EMIT menuSourceAboutToChange();
-    removeSearchActionsFromMenu();
     m_menu.clear();
     m_genericMenu = std::make_unique<ShellMenu>();
     m_genericTarget = target;
     ++m_shortcutGeneration;
     m_genericMenu->setObjectName(QStringLiteral("tahoe-generic-menu"));
-    auto *edit = addPopupMenu(m_genericMenu.get(), i18n("&Edit"));
-    auto addShortcut = [this, edit, target](const QString &label, QKeySequence::StandardKey key) {
-        auto *action = edit->addAction(label);
-        action->setShortcut(QKeySequence(key));
-        action->setEnabled(m_shortcutSender->available());
-        connect(action, &QAction::triggered, this, [this, target, sequence = action->shortcut()] {
-            sendGenericShortcut(sequence, target);
-        });
-    };
-    addShortcut(i18n("&Undo"), QKeySequence::Undo);
-    addShortcut(i18n("&Redo"), QKeySequence::Redo);
-    edit->addSeparator();
-    addShortcut(i18n("Cu&t"), QKeySequence::Cut);
-    addShortcut(i18n("&Copy"), QKeySequence::Copy);
-    addShortcut(i18n("&Paste"), QKeySequence::Paste);
-    edit->addSeparator();
-    addShortcut(i18n("Select &All"), QKeySequence::SelectAll);
-    auto *view = addPopupMenu(m_genericMenu.get(), i18n("&View"));
-    view->setProperty("tahoeWindowView", true);
-    refreshWindowActions(view);
+    if (m_enableGenericMenu) {
+        auto *edit = addPopupMenu(m_genericMenu.get(), i18n("&Edit"));
+        auto addShortcut = [this, edit, target](const QString &label, QKeySequence::StandardKey key) {
+            auto *action = edit->addAction(label);
+            action->setShortcut(QKeySequence(key));
+            action->setEnabled(m_shortcutSender->available());
+            connect(action, &QAction::triggered, this, [this, target, sequence = action->shortcut()] {
+                sendGenericShortcut(sequence, target);
+            });
+        };
+        addShortcut(i18n("&Undo"), QKeySequence::Undo);
+        addShortcut(i18n("&Redo"), QKeySequence::Redo);
+        edit->addSeparator();
+        addShortcut(i18n("Cu&t"), QKeySequence::Cut);
+        addShortcut(i18n("&Copy"), QKeySequence::Copy);
+        addShortcut(i18n("&Paste"), QKeySequence::Paste);
+        edit->addSeparator();
+        addShortcut(i18n("Select &All"), QKeySequence::SelectAll);
+        auto *view = addPopupMenu(m_genericMenu.get(), i18n("Window"));
+        view->setProperty("tahoeWindowMenu", true);
+        refreshWindowActions(view);
+    }
     m_menu = m_genericMenu.get();
     setMenuAvailable(true);
     setVisible(true);
     Q_EMIT modelNeedsUpdate();
 }
 
+// KWin owns output work areas and the geometry of other Wayland clients.
+static void placeWindows(const QModelIndex &target, const QString &layout)
+{
+    using Roles = TaskManager::AbstractTasksModel;
+    QFile program(QStringLiteral(":/mttkde/globalmenu/windowlayout.js"));
+    QTemporaryFile script(QDir::tempPath() + QStringLiteral("/tahoe-layout-XXXXXX.js"));
+    if (!program.open(QIODevice::ReadOnly) || !script.open()) return;
+    const auto id = target.data(Roles::WinIdList).toList().value(0).toString();
+    const QJsonArray args{layout, id, target.data(Roles::AppPid).toInt(), target.data(Qt::DisplayRole).toString()};
+    const auto source = program.readAll() + "\nplaceWindows(..." + QJsonDocument(args).toJson(QJsonDocument::Compact) + ");";
+    if (script.write(source) != source.size() || !script.flush()) return;
+    const auto name = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    const auto service = QStringLiteral("org.kde.KWin");
+    QDBusInterface api(service, QStringLiteral("/Scripting"), QStringLiteral("org.kde.kwin.Scripting"));
+    QDBusReply<int> loaded = api.call(QStringLiteral("loadScript"), script.fileName(), name);
+    if (!loaded.isValid() || loaded.value() < 0) return;
+    QDBusInterface instance(service, QStringLiteral("/Scripting/Script%1").arg(loaded.value()),
+                            QStringLiteral("org.kde.kwin.Script"));
+    instance.call(QStringLiteral("run"));
+    api.asyncCall(QStringLiteral("unloadScript"), name);
+}
+
 void AppMenuModel::refreshWindowActions(QMenu *menu)
 {
     // Only replace our own additions; imported application actions stay intact.
     for (auto *action : menu->actions()) {
-        if (action->property("tahoeWindowAction").toBool()) delete action;
+        if (!action->property("tahoeWindowAction").toBool()) continue;
+        if (action->menu()) delete action->menu();
+        else delete action;
     }
     const QPersistentModelIndex target(m_tasksModel->activeTask());
     if (!target.isValid()) return;
@@ -782,12 +890,42 @@ void AppMenuModel::refreshWindowActions(QMenu *menu)
             if (target.isValid()) (m_tasksModel->*request)(target);
         });
     };
-    add(i18n("Close Window"), Roles::IsClosable, &TaskManager::TasksModel::requestClose);
     add(i18n("Minimize"), Roles::IsMinimizable, &TaskManager::TasksModel::requestToggleMinimized);
     add(target.data(Roles::IsMaximized).toBool() ? i18n("Restore") : i18n("Zoom"),
         Roles::IsMaximizable, &TaskManager::TasksModel::requestToggleMaximized);
-    add(target.data(Roles::IsFullScreen).toBool() ? i18n("Exit Full Screen") : i18n("Enter Full Screen"),
-        Roles::IsFullScreenable, &TaskManager::TasksModel::requestToggleFullScreen);
+    auto place = [this, target](QMenu *parent, const QString &label, const QString &layout, bool enabled) {
+        auto *action = parent->addAction(label);
+        action->setProperty("tahoeWindowAction", true);
+        action->setEnabled(enabled);
+        connect(action, &QAction::triggered, this, [this, target, layout] {
+            if (target.isValid() && target == m_tasksModel->activeTask()) placeWindows(target, layout);
+        });
+    };
+    const bool movable = target.data(Roles::IsMovable).toBool();
+    const bool resizable = movable && target.data(Roles::IsResizable).toBool();
+    place(menu, i18n("Fill"), QStringLiteral("fill"), resizable);
+    place(menu, i18n("Center"), QStringLiteral("center"), movable);
+    menu->addSeparator()->setProperty("tahoeWindowAction", true);
+    auto *move = addPopupMenu(menu, i18n("Move & Resize").replace(QLatin1Char('&'), QStringLiteral("&&")));
+    move->menuAction()->setProperty("tahoeWindowAction", true);
+    move->menuAction()->setEnabled(resizable);
+    auto section = [move](const QString &label) { move->addAction(label)->setEnabled(false); };
+    section(i18n("Halves"));
+    place(move, i18n("Left"), QStringLiteral("left"), resizable);
+    place(move, i18n("Right"), QStringLiteral("right"), resizable);
+    place(move, i18n("Top"), QStringLiteral("top"), resizable);
+    place(move, i18n("Bottom"), QStringLiteral("bottom"), resizable);
+    move->addSeparator();
+    section(i18n("Quarters"));
+    place(move, i18n("Top Left"), QStringLiteral("tl"), resizable);
+    place(move, i18n("Top Right"), QStringLiteral("tr"), resizable);
+    place(move, i18n("Bottom Left"), QStringLiteral("bl"), resizable);
+    place(move, i18n("Bottom Right"), QStringLiteral("br"), resizable);
+    move->addSeparator();
+    section(i18n("Arrange"));
+    place(move, i18n("Side by Side"), QStringLiteral("columns"), resizable);
+    place(move, i18n("Top and Bottom"), QStringLiteral("rows"), resizable);
+    place(move, i18n("Four Quarters"), QStringLiteral("grid"), resizable);
 }
 
 #include "moc_appmenumodel.cpp"

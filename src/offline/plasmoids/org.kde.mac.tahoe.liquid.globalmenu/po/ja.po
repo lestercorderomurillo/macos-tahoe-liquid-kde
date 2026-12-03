@@ -33,9 +33,6 @@ msgstr "ローディ"
 msgid "&Undo"
 msgstr "元に戻す(&U)"
 
-msgid "&View"
-msgstr "&View"
-
 msgid "1 update"
 msgstr "1件のアップデート"
 
@@ -66,17 +63,32 @@ msgstr "アプリケーション(A)"
 msgid "Application ID"
 msgstr "申請 ID"
 
+msgid "Arrange"
+msgstr "配置"
+
+msgid "Bottom"
+msgstr "下"
+
+msgid "Bottom Left"
+msgstr "左下"
+
+msgid "Bottom Right"
+msgstr "右下"
+
+msgid "Center"
+msgstr "中央に配置"
+
 msgid "Chip"
 msgstr "チップ"
 
 msgid "Choose…"
 msgstr "選択する…"
 
+msgid "Clear search"
+msgstr "検索をクリア"
+
 msgid "Close %1"
 msgstr "閉じる %1"
-
-msgid "Close Window"
-msgstr "ウィンドウを閉じる"
 
 msgid "Commands"
 msgstr "コマンド"
@@ -111,14 +123,11 @@ msgstr "ドキュメント"
 msgid "Downloads"
 msgstr "ダウンロード"
 
-msgid "Enter Full Screen"
-msgstr "完全な画面を入力する"
-
 msgid "Executable"
 msgstr "実行可能"
 
-msgid "Exit Full Screen"
-msgstr "完全画面を出力"
+msgid "Fill"
+msgstr "画面いっぱいにする"
 
 msgid "Finder"
 msgstr "Finder"
@@ -129,14 +138,23 @@ msgstr "強制退出:"
 msgid "Force Quit…"
 msgstr "強制退出…"
 
+msgid "Four Quarters"
+msgstr "4分割"
+
 msgid "Graphics"
 msgstr "グラフィックス"
+
+msgid "Halves"
+msgstr "半分"
 
 msgid "Help"
 msgstr "ヘルプ"
 
 msgid "Home"
 msgstr "ホーム(H)"
+
+msgid "Left"
+msgstr "左"
 
 msgid "Location"
 msgstr "場所"
@@ -168,6 +186,9 @@ msgstr "最小化"
 msgid "More Info…"
 msgstr "詳細…"
 
+msgid "Move & Resize"
+msgstr "移動とサイズ変更"
+
 msgid "Network"
 msgstr "ネットワーク"
 
@@ -186,6 +207,9 @@ msgstr "個人コンピュータ"
 msgid "Process ID"
 msgstr "プロセスID"
 
+msgid "Quarters"
+msgstr "4分の1"
+
 msgid "Recents"
 msgstr "最近の記事"
 
@@ -201,8 +225,8 @@ msgstr "再起動…"
 msgid "Restore"
 msgstr "復元"
 
-msgid "Search"
-msgstr "検索"
+msgid "Right"
+msgstr "右"
 
 msgid "Search application menu actions"
 msgstr "検索アプリケーション メニューのアクション"
@@ -231,6 +255,9 @@ msgstr "閉鎖する"
 msgid "Shut Down…"
 msgstr "閉鎖する…"
 
+msgid "Side by Side"
+msgstr "左右に並べる"
+
 msgid "Sleep"
 msgstr "スリープ"
 
@@ -255,6 +282,18 @@ msgstr "システム設定…"
 msgid "System menu"
 msgstr "システムメニュー"
 
+msgid "Top"
+msgstr "上"
+
+msgid "Top Left"
+msgstr "左上"
+
+msgid "Top Right"
+msgstr "右上"
+
+msgid "Top and Bottom"
+msgstr "上下に並べる"
+
 msgid "Trash"
 msgstr "ゴミ箱"
 
@@ -272,6 +311,9 @@ msgstr "ディストリビューションのシステム設定を開く"
 
 msgid "View System Settings"
 msgstr "システム設定を開く"
+
+msgid "Window"
+msgstr "ウインドウ"
 
 msgid "Zoom"
 msgstr "拡大する"

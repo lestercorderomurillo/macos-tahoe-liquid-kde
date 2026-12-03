@@ -150,7 +150,7 @@ void AppMenuApplet::restoreBorrowedActions()
             m_sourceMenu->addAction(action);
         }
     }
-    if (m_sourceMenu) {
+    if (m_sourceMenu && m_sourceMenu->objectName() != QStringLiteral("globalHelpMenu")) {
         menuAction->setMenu(m_sourceMenu);
     }
 }
@@ -258,9 +258,14 @@ QMenu* AppMenuApplet::createMenu(int idx) const
         }
     }
 
-    if (menu && menu->property("tahoeWindowView").toBool()) {
-        if (auto *model = qobject_cast<AppMenuModel*>(m_model))
-            model->refreshWindowActions(menu);
+    if (menu) {
+        if (auto *model = qobject_cast<AppMenuModel*>(m_model)) {
+            const auto menus = view() == CompactView ? menu->actions() : QList<QAction *>{menu->menuAction()};
+            for (auto *entry : menus) {
+                if (entry->menu() && entry->menu()->property("tahoeWindowMenu").toBool())
+                    model->refreshWindowActions(entry->menu());
+            }
+        }
     }
     return menu;
 }
@@ -345,16 +350,16 @@ void AppMenuApplet::showMenu(QQuickItem* ctx, QMenu* actionMenu, int idx)
         // Keep the application style and palette live on this popup, just as
         // on its cascading QMenus. Only the system menu has a custom row style.
         QStyle *popupStyle = actionMenu == m_systemMenu ? actionMenu->style() : nullptr;
-        if (actionMenu->objectName() == QStringLiteral("finderHelpMenu")) {
+        if (actionMenu->objectName() == QStringLiteral("globalHelpMenu")) {
             // Plasma can keep its startup style after the theme is installed.
             // Load the project's native menu renderer for this popup as well.
             if (!QApplication::style()->name().startsWith(QStringLiteral("MacTahoe"), Qt::CaseInsensitive)) {
-                auto *glass = actionMenu->findChild<QStyle *>(QStringLiteral("finderHelpGlass"), Qt::FindDirectChildrenOnly);
+                auto *glass = actionMenu->findChild<QStyle *>(QStringLiteral("globalHelpGlass"), Qt::FindDirectChildrenOnly);
                 if (!glass) {
                     glass = QStyleFactory::create(QStringLiteral("MacTahoe"));
                     if (glass) {
                         glass->setParent(actionMenu);
-                        glass->setObjectName(QStringLiteral("finderHelpGlass"));
+                        glass->setObjectName(QStringLiteral("globalHelpGlass"));
                     }
                 }
                 popupStyle = glass;
@@ -369,7 +374,10 @@ void AppMenuApplet::showMenu(QQuickItem* ctx, QMenu* actionMenu, int idx)
             m_sourceMenu->removeAction(action);
             m_currentMenu->addAction(action);
         }
-        menuAction->setMenu(m_currentMenu);
+        // Only imported menus need to redirect D-Bus updates to the borrowed popup.
+        // Help owns its persistent title action and populates the displayed popup itself.
+        if (actionMenu->objectName() != QStringLiteral("globalHelpMenu"))
+            menuAction->setMenu(m_currentMenu);
         // Keep one popup and Wayland grab across Apple, app name and File/Edit.
         // Notify the imported menu on every selection so its D-Bus
         // AboutToShow handler refreshes dynamic application actions.

@@ -1839,5 +1839,21 @@
   "Virtual": "वर्चुअल",
   "Balance": "संतुलन",
   "Input level": "इनपुट स्तर",
-  "Output & Input": "आउटपुट और इनपुट"
+  "Output & Input": "आउटपुट और इनपुट",
+  "Window": "विंडो",
+  "Fill": "भरें",
+  "Center": "बीच में रखें",
+  "Move & Resize": "खिसकाएँ और आकार बदलें",
+  "Halves": "आधे भाग",
+  "Top": "ऊपरी",
+  "Bottom": "निचला",
+  "Quarters": "चौथाई भाग",
+  "Top Left": "ऊपर बाएँ",
+  "Top Right": "ऊपर दाएँ",
+  "Bottom Left": "नीचे बाएँ",
+  "Bottom Right": "नीचे दाएँ",
+  "Arrange": "विन्यास",
+  "Side by Side": "अगल-बगल",
+  "Top and Bottom": "ऊपर और नीचे",
+  "Four Quarters": "चार चौथाई भाग"
 }

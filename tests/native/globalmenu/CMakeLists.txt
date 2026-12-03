@@ -24,7 +24,7 @@ add_executable(globalmenu-popup-test popup_test.cpp ${MENU_SOURCE}/appmenuapplet
 qt_add_resources(globalmenu-popup-test "store_updates"
     PREFIX "/mttkde/globalmenu"
     BASE "${MENU_SOURCE}"
-    FILES "${MENU_SOURCE}/storeupdates.py"
+    FILES "${MENU_SOURCE}/storeupdates.py" "${MENU_SOURCE}/windowlayout.js" "${MENU_SOURCE}/clear-search.svg"
 )
 target_include_directories(globalmenu-popup-test PRIVATE ${MENU_SOURCE})
 target_link_libraries(globalmenu-popup-test PRIVATE Qt6::Widgets Qt6::Quick Qt6::DBus Qt6::Test KF6::WindowSystem KF6::I18n KF6::ColorScheme KF6::ConfigGui KF6::ConfigQml KF6::KIOGui KF6::Service Plasma::Plasma Plasma::PlasmaQuick PW::LibTaskManager dbusmenuqt)

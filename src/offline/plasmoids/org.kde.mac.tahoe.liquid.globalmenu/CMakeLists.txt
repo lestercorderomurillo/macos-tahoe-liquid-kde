@@ -68,7 +68,7 @@ plasma_add_applet(org.kde.mac.tahoe.liquid.globalmenu
 )
 qt_add_resources(org.kde.mac.tahoe.liquid.globalmenu "store_updates"
     PREFIX "/mttkde/globalmenu"
-    FILES storeupdates.py
+    FILES storeupdates.py windowlayout.js clear-search.svg
 )
 ecm_target_qml_sources(org.kde.mac.tahoe.liquid.globalmenu PATH menu-icons SOURCES ${menu_icons})
 

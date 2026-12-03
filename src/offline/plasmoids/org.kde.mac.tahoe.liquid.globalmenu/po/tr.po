@@ -34,9 +34,6 @@ msgstr "&Redo"
 msgid "&Undo"
 msgstr "&Undo"
 
-msgid "&View"
-msgstr "&View"
-
 msgid "1 update"
 msgstr "1 güncelleme"
 
@@ -67,17 +64,32 @@ msgstr "Uygulama"
 msgid "Application ID"
 msgstr "Başvuru Kimliği"
 
+msgid "Arrange"
+msgstr "Düzen"
+
+msgid "Bottom"
+msgstr "Alt"
+
+msgid "Bottom Left"
+msgstr "Sol alt"
+
+msgid "Bottom Right"
+msgstr "Sağ alt"
+
+msgid "Center"
+msgstr "Ortala"
+
 msgid "Chip"
 msgstr "Çip"
 
 msgid "Choose…"
 msgstr "Seç…"
 
+msgid "Clear search"
+msgstr "Aramayı temizle"
+
 msgid "Close %1"
 msgstr "Kapat: %1"
-
-msgid "Close Window"
-msgstr "Pencereyi Kapat"
 
 msgid "Commands"
 msgstr "Komutlar"
@@ -112,14 +124,11 @@ msgstr "Belgeler"
 msgid "Downloads"
 msgstr "İndirilenler"
 
-msgid "Enter Full Screen"
-msgstr "Tam Ekran Gir"
-
 msgid "Executable"
 msgstr "Yapabilir"
 
-msgid "Exit Full Screen"
-msgstr "Tam ekranı çık"
+msgid "Fill"
+msgstr "Doldur"
 
 msgid "Finder"
 msgstr "Finder"
@@ -130,14 +139,23 @@ msgstr "İptal:"
 msgid "Force Quit…"
 msgstr "İptal Et…"
 
+msgid "Four Quarters"
+msgstr "Dört çeyrek"
+
 msgid "Graphics"
 msgstr "Grafikler"
+
+msgid "Halves"
+msgstr "Yarımlar"
 
 msgid "Help"
 msgstr "Yardım"
 
 msgid "Home"
 msgstr "Başlangıç"
+
+msgid "Left"
+msgstr "Sol"
 
 msgid "Location"
 msgstr "Konum"
@@ -169,6 +187,9 @@ msgstr "Simge Durumuna Küçült"
 msgid "More Info…"
 msgstr "Ek Bilgi…"
 
+msgid "Move & Resize"
+msgstr "Taşı ve yeniden boyutlandır"
+
 msgid "Network"
 msgstr "Ağ"
 
@@ -187,6 +208,9 @@ msgstr "Kişisel Bilgisayar"
 msgid "Process ID"
 msgstr "İşlem Kimliği"
 
+msgid "Quarters"
+msgstr "Çeyrekler"
+
 msgid "Recents"
 msgstr "Son zamanlarda"
 
@@ -202,8 +226,8 @@ msgstr "Yeniden başlat…"
 msgid "Restore"
 msgstr "Eski Haline Döndür"
 
-msgid "Search"
-msgstr "Ara"
+msgid "Right"
+msgstr "Sağ"
 
 msgid "Search application menu actions"
 msgstr "Arama uygulama menü eylemleri"
@@ -232,6 +256,9 @@ msgstr "Kapalı:"
 msgid "Shut Down…"
 msgstr "Kapalı…"
 
+msgid "Side by Side"
+msgstr "Yan yana"
+
 msgid "Sleep"
 msgstr "Uyut"
 
@@ -256,6 +283,18 @@ msgstr "Sistem Ayarları…"
 msgid "System menu"
 msgstr "Sistem menüsü"
 
+msgid "Top"
+msgstr "Üst"
+
+msgid "Top Left"
+msgstr "Sol üst"
+
+msgid "Top Right"
+msgstr "Sağ üst"
+
+msgid "Top and Bottom"
+msgstr "Alt alta"
+
 msgid "Trash"
 msgstr "Çöp Kutusu"
 
@@ -273,6 +312,9 @@ msgstr "Dağıtımın sistem ayarlarını göster"
 
 msgid "View System Settings"
 msgstr "Sistem ayarlarını göster"
+
+msgid "Window"
+msgstr "Pencere"
 
 msgid "Zoom"
 msgstr "Zoom"

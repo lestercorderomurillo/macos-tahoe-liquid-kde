@@ -34,9 +34,6 @@ msgstr "&Redo"
 msgid "&Undo"
 msgstr "&ndash;"
 
-msgid "&View"
-msgstr "&View"
-
 msgid "1 update"
 msgstr "1 अपडेट"
 
@@ -67,17 +64,32 @@ msgstr "अनुप्रयोग (A)"
 msgid "Application ID"
 msgstr "आवेदन आईडी"
 
+msgid "Arrange"
+msgstr "विन्यास"
+
+msgid "Bottom"
+msgstr "निचला"
+
+msgid "Bottom Left"
+msgstr "नीचे बाएँ"
+
+msgid "Bottom Right"
+msgstr "नीचे दाएँ"
+
+msgid "Center"
+msgstr "बीच में रखें"
+
 msgid "Chip"
 msgstr "चिप"
 
 msgid "Choose…"
 msgstr "चुनें…"
 
+msgid "Clear search"
+msgstr "खोज साफ़ करें"
+
 msgid "Close %1"
 msgstr "बंद %1"
-
-msgid "Close Window"
-msgstr "विंडो बंद करें"
 
 msgid "Commands"
 msgstr "आदेश"
@@ -112,14 +124,11 @@ msgstr "दस्तावेज"
 msgid "Downloads"
 msgstr "डाउनलोड"
 
-msgid "Enter Full Screen"
-msgstr "पूर्ण स्क्रीन दर्ज करें"
-
 msgid "Executable"
 msgstr "निष्पादित"
 
-msgid "Exit Full Screen"
-msgstr "पूर्ण स्क्रीन से बाहर निकलें"
+msgid "Fill"
+msgstr "भरें"
 
 msgid "Finder"
 msgstr "Finder"
@@ -130,14 +139,23 @@ msgstr "बल छोड़नाः"
 msgid "Force Quit…"
 msgstr "बल छोड़ना…"
 
+msgid "Four Quarters"
+msgstr "चार चौथाई भाग"
+
 msgid "Graphics"
 msgstr "ग्राफिक्स"
+
+msgid "Halves"
+msgstr "आधे भाग"
 
 msgid "Help"
 msgstr "मदद"
 
 msgid "Home"
 msgstr "घर (H)"
+
+msgid "Left"
+msgstr "बाएं"
 
 msgid "Location"
 msgstr "स्थान"
@@ -169,6 +187,9 @@ msgstr "न्यूनतम"
 msgid "More Info…"
 msgstr "अधिक जानकारी…"
 
+msgid "Move & Resize"
+msgstr "खिसकाएँ और आकार बदलें"
+
 msgid "Network"
 msgstr "नेटवर्क"
 
@@ -187,6 +208,9 @@ msgstr "व्यक्तिगत कंप्यूटर"
 msgid "Process ID"
 msgstr "प्रक्रिया आईडी"
 
+msgid "Quarters"
+msgstr "चौथाई भाग"
+
 msgid "Recents"
 msgstr "हालिया"
 
@@ -202,8 +226,8 @@ msgstr "पुनः आरंभ करें…"
 msgid "Restore"
 msgstr "बहाल करें"
 
-msgid "Search"
-msgstr "खोज"
+msgid "Right"
+msgstr "सही"
 
 msgid "Search application menu actions"
 msgstr "खोज अनुप्रयोग मेनू क्रियाएँ"
@@ -232,6 +256,9 @@ msgstr "बंद करें:"
 msgid "Shut Down…"
 msgstr "बंद कर दिया…"
 
+msgid "Side by Side"
+msgstr "अगल-बगल"
+
 msgid "Sleep"
 msgstr "निद्रा"
 
@@ -256,6 +283,18 @@ msgstr "सिस्टम सेटिंग्स…"
 msgid "System menu"
 msgstr "सिस्टम मेनू"
 
+msgid "Top"
+msgstr "ऊपरी"
+
+msgid "Top Left"
+msgstr "ऊपर बाएँ"
+
+msgid "Top Right"
+msgstr "ऊपर दाएँ"
+
+msgid "Top and Bottom"
+msgstr "ऊपर और नीचे"
+
 msgid "Trash"
 msgstr "रद्दी"
 
@@ -273,6 +312,9 @@ msgstr "वितरण की सिस्टम सेटिंग्स द�
 
 msgid "View System Settings"
 msgstr "सिस्टम सेटिंग्स देखें"
+
+msgid "Window"
+msgstr "विंडो"
 
 msgid "Zoom"
 msgstr "ज़ूम"

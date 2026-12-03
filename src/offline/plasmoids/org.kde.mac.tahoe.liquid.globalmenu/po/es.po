@@ -23,7 +23,7 @@ msgid "&Go"
 msgstr "Y va"
 
 msgid "&Help"
-msgstr "& Ayuda"
+msgstr "&Ayuda"
 
 msgid "&Paste"
 msgstr "Y el pasado"
@@ -33,9 +33,6 @@ msgstr "&Redo"
 
 msgid "&Undo"
 msgstr "Yendo"
-
-msgid "&View"
-msgstr "&View"
 
 msgid "1 update"
 msgstr "1 actualización"
@@ -67,17 +64,32 @@ msgstr "Aplicación"
 msgid "Application ID"
 msgstr "ID de la aplicación"
 
+msgid "Arrange"
+msgstr "Disposición"
+
+msgid "Bottom"
+msgstr "Inferior"
+
+msgid "Bottom Left"
+msgstr "Inferior izquierda"
+
+msgid "Bottom Right"
+msgstr "Inferior derecha"
+
+msgid "Center"
+msgstr "Centrar"
+
 msgid "Chip"
 msgstr "Chip"
 
 msgid "Choose…"
 msgstr "Elegir…"
 
+msgid "Clear search"
+msgstr "Borrar búsqueda"
+
 msgid "Close %1"
 msgstr "Cerrar %1"
-
-msgid "Close Window"
-msgstr "Cerrar la ventana"
 
 msgid "Commands"
 msgstr "Órdenes"
@@ -112,14 +124,11 @@ msgstr "Documentos"
 msgid "Downloads"
 msgstr "Descargas"
 
-msgid "Enter Full Screen"
-msgstr "Usar pantalla completa"
-
 msgid "Executable"
 msgstr "Ejecutable"
 
-msgid "Exit Full Screen"
-msgstr "Salir de pantalla completa"
+msgid "Fill"
+msgstr "Rellenar"
 
 msgid "Finder"
 msgstr "Finder"
@@ -130,14 +139,23 @@ msgstr "Forzar salida:"
 msgid "Force Quit…"
 msgstr "Forzar salida…"
 
+msgid "Four Quarters"
+msgstr "Cuatro cuartos"
+
 msgid "Graphics"
 msgstr "Gráficos"
+
+msgid "Halves"
+msgstr "Mitades"
 
 msgid "Help"
 msgstr "Ayuda"
 
 msgid "Home"
 msgstr "Inicio"
+
+msgid "Left"
+msgstr "Izquierda"
 
 msgid "Location"
 msgstr "Ubicación"
@@ -169,6 +187,9 @@ msgstr "Minimizar"
 msgid "More Info…"
 msgstr "Más información…"
 
+msgid "Move & Resize"
+msgstr "Desplazar y redimensionar"
+
 msgid "Network"
 msgstr "Red"
 
@@ -187,6 +208,9 @@ msgstr "Computadora personal"
 msgid "Process ID"
 msgstr "ID del proceso"
 
+msgid "Quarters"
+msgstr "Cuartos"
+
 msgid "Recents"
 msgstr "Recientes"
 
@@ -202,8 +226,8 @@ msgstr "Reiniciar…"
 msgid "Restore"
 msgstr "Restaurar"
 
-msgid "Search"
-msgstr "Buscar"
+msgid "Right"
+msgstr "Derecha"
 
 msgid "Search application menu actions"
 msgstr "Buscar acciones de los menús"
@@ -232,6 +256,9 @@ msgstr "Apagar:"
 msgid "Shut Down…"
 msgstr "Apagar…"
 
+msgid "Side by Side"
+msgstr "Lado a lado"
+
 msgid "Sleep"
 msgstr "Reposo"
 
@@ -256,6 +283,18 @@ msgstr "Preferencias del sistema…"
 msgid "System menu"
 msgstr "Menú del sistema"
 
+msgid "Top"
+msgstr "Superior"
+
+msgid "Top Left"
+msgstr "Superior izquierda"
+
+msgid "Top Right"
+msgstr "Superior derecha"
+
+msgid "Top and Bottom"
+msgstr "Arriba y abajo"
+
 msgid "Trash"
 msgstr "Papelera"
 
@@ -274,8 +313,11 @@ msgstr "Ver los ajustes del sistema de la distribución"
 msgid "View System Settings"
 msgstr "Ver los ajustes del sistema"
 
+msgid "Window"
+msgstr "Ventana"
+
 msgid "Zoom"
-msgstr "Ampliar"
+msgstr "Zoom"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"

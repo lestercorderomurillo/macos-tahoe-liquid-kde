@@ -34,9 +34,6 @@ msgstr "&Ripeti"
 msgid "&Undo"
 msgstr "&Annulla"
 
-msgid "&View"
-msgstr "&Visualizza"
-
 msgid "1 update"
 msgstr "1 aggiornamento"
 
@@ -67,17 +64,32 @@ msgstr "Applicazione"
 msgid "Application ID"
 msgstr "ID applicazione"
 
+msgid "Arrange"
+msgstr "Disposizione"
+
+msgid "Bottom"
+msgstr "In basso"
+
+msgid "Bottom Left"
+msgstr "In basso a sinistra"
+
+msgid "Bottom Right"
+msgstr "In basso a destra"
+
+msgid "Center"
+msgstr "Centra"
+
 msgid "Chip"
 msgstr "Chip"
 
 msgid "Choose…"
 msgstr "Scegli..."
 
+msgid "Clear search"
+msgstr "Cancella la ricerca"
+
 msgid "Close %1"
 msgstr "Chiudi %1"
-
-msgid "Close Window"
-msgstr "Chiudi la finestra"
 
 msgid "Commands"
 msgstr "Comandi"
@@ -112,14 +124,11 @@ msgstr "Documenti"
 msgid "Downloads"
 msgstr "Scaricamenti"
 
-msgid "Enter Full Screen"
-msgstr "Attiva schermo intero"
-
 msgid "Executable"
 msgstr "Eseguibile"
 
-msgid "Exit Full Screen"
-msgstr "Esci dalla modalità a schermo intero"
+msgid "Fill"
+msgstr "Riempi"
 
 msgid "Finder"
 msgstr "Finder"
@@ -130,14 +139,23 @@ msgstr "Uscita forzata:"
 msgid "Force Quit…"
 msgstr "Uscita forzata…"
 
+msgid "Four Quarters"
+msgstr "Quattro quarti"
+
 msgid "Graphics"
 msgstr "Grafica"
+
+msgid "Halves"
+msgstr "Metà"
 
 msgid "Help"
 msgstr "Aiuto"
 
 msgid "Home"
 msgstr "Inizio"
+
+msgid "Left"
+msgstr "A sinistra"
 
 msgid "Location"
 msgstr "Posizione"
@@ -169,6 +187,9 @@ msgstr "Minimizza"
 msgid "More Info…"
 msgstr "Altre informazioni..."
 
+msgid "Move & Resize"
+msgstr "Sposta e ridimensiona"
+
 msgid "Network"
 msgstr "Rete"
 
@@ -187,6 +208,9 @@ msgstr "Personal Computer"
 msgid "Process ID"
 msgstr "ID di processo"
 
+msgid "Quarters"
+msgstr "Quarti"
+
 msgid "Recents"
 msgstr "Recenti"
 
@@ -202,8 +226,8 @@ msgstr "Riavvia…"
 msgid "Restore"
 msgstr "Ripristina"
 
-msgid "Search"
-msgstr "Cerca"
+msgid "Right"
+msgstr "A destra"
 
 msgid "Search application menu actions"
 msgstr "Cerca azioni nei menu delle applicazioni"
@@ -232,6 +256,9 @@ msgstr "Spegni:"
 msgid "Shut Down…"
 msgstr "Spegni…"
 
+msgid "Side by Side"
+msgstr "Affiancate"
+
 msgid "Sleep"
 msgstr "Sospendi"
 
@@ -256,6 +283,18 @@ msgstr "Impostazioni di sistema..."
 msgid "System menu"
 msgstr "Menu di sistema"
 
+msgid "Top"
+msgstr "In alto"
+
+msgid "Top Left"
+msgstr "In alto a sinistra"
+
+msgid "Top Right"
+msgstr "In alto a destra"
+
+msgid "Top and Bottom"
+msgstr "Una sopra l’altra"
+
 msgid "Trash"
 msgstr "Cestino"
 
@@ -273,6 +312,9 @@ msgstr "Mostra le impostazioni di sistema della distribuzione"
 
 msgid "View System Settings"
 msgstr "Mostra le impostazioni di sistema"
+
+msgid "Window"
+msgstr "Finestra"
 
 msgid "Zoom"
 msgstr "Zoom"

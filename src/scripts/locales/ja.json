@@ -1839,5 +1839,21 @@
   "Virtual": "仮想",
   "Balance": "バランス",
   "Input level": "入力レベル",
-  "Output & Input": "出力と入力"
+  "Output & Input": "出力と入力",
+  "Window": "ウインドウ",
+  "Fill": "画面いっぱいにする",
+  "Center": "中央に配置",
+  "Move & Resize": "移動とサイズ変更",
+  "Halves": "半分",
+  "Top": "上",
+  "Bottom": "下",
+  "Quarters": "4分の1",
+  "Top Left": "左上",
+  "Top Right": "右上",
+  "Bottom Left": "左下",
+  "Bottom Right": "右下",
+  "Arrange": "配置",
+  "Side by Side": "左右に並べる",
+  "Top and Bottom": "上下に並べる",
+  "Four Quarters": "4分割"
 }

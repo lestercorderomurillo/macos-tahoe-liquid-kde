@@ -1839,5 +1839,21 @@
   "Virtual": "Виртуальное",
   "Balance": "Баланс",
   "Input level": "Уровень входа",
-  "Output & Input": "Выход и вход"
+  "Output & Input": "Выход и вход",
+  "Window": "Окно",
+  "Fill": "Заполнить",
+  "Center": "По центру",
+  "Move & Resize": "Перемещение и изменение размера",
+  "Halves": "Половины",
+  "Top": "Сверху",
+  "Bottom": "Снизу",
+  "Quarters": "Четверти",
+  "Top Left": "Слева сверху",
+  "Top Right": "Справа сверху",
+  "Bottom Left": "Слева снизу",
+  "Bottom Right": "Справа снизу",
+  "Arrange": "Расположение",
+  "Side by Side": "Рядом",
+  "Top and Bottom": "Друг над другом",
+  "Four Quarters": "Четыре четверти"
 }

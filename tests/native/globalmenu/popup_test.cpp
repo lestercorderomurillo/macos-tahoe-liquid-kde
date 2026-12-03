@@ -101,7 +101,7 @@ private Q_SLOTS:
         auto click = [&](const QString &label) {
             for (int row = 0; row < model.rowCount(); ++row) {
                 auto *action = model.index(row).data(AppMenuModel::ActionRole).value<QAction*>();
-                if (action && action->menu() && action->menu()->property("tahoeWindowView").toBool()) {
+                if (action && action->menu() && action->menu()->property("tahoeWindowMenu").toBool()) {
                     applet.trigger(&anchor, row);
                     break;
                 }
@@ -132,11 +132,6 @@ private Q_SLOTS:
         QTRY_VERIFY(model.tasksModel()->activeTask().data(Roles::IsMaximized).toBool());
         QVERIFY(click("Restore"));
         QTRY_COMPARE(target.visibility(), QWindow::Windowed);
-        QVERIFY(click("Enter Full Screen"));
-        QTRY_COMPARE(target.visibility(), QWindow::FullScreen);
-        QTRY_VERIFY(model.tasksModel()->activeTask().data(Roles::IsFullScreen).toBool());
-        QVERIFY(click("Exit Full Screen"));
-        QTRY_COMPARE(target.visibility(), QWindow::Windowed);
         const QPersistentModelIndex task(model.tasksModel()->activeTask());
         QVERIFY(click("Minimize"));
         QTRY_VERIFY(task.data(Roles::IsMinimized).toBool());
@@ -144,8 +139,7 @@ private Q_SLOTS:
         model.tasksModel()->requestActivate(task);
         QTRY_VERIFY(target.isActive());
         QTRY_VERIFY(!task.data(Roles::IsMinimized).toBool());
-        QVERIFY(click("Close Window"));
-        QTRY_VERIFY(!target.isVisible());
+        target.close();
     }
     void applicationAboutAndWindowActions()
     {
@@ -210,13 +204,17 @@ private Q_SLOTS:
             actions.clear();
             for (auto *action : view.actions())
                 if (!action->isSeparator() && action != native) actions << action;
-            QCOMPARE(actions.size(), 4);
-            QCOMPARE(actions[2]->text(), QString(state & 1 ? "Restore" : "Zoom"));
-            QCOMPARE(actions[3]->text(), QString(state & 2 ? "Exit Full Screen" : "Enter Full Screen"));
-            for (int bit = 0; bit < capabilities.size(); ++bit) {
-                QCOMPARE(actions[bit]->isEnabled(), bool(state & (1 << bit)));
+            QCOMPARE(actions.size(), 5);
+            QCOMPARE(actions[0]->text(), QString("Minimize"));
+            QCOMPARE(actions[1]->text(), QString(state & 1 ? "Restore" : "Zoom"));
+            QCOMPARE(actions[2]->text(), QString("Fill"));
+            QCOMPARE(actions[3]->text(), QString("Center"));
+            QVERIFY(actions[4]->menu());
+            for (int bit = 1; bit <= 2; ++bit) {
+                auto *action = actions[bit - 1];
+                QCOMPARE(action->isEnabled(), bool(state & (1 << bit)));
                 const auto count = requested.count();
-                actions[bit]->trigger();
+                action->trigger();
                 QCOMPARE(requested.count(), count + bool(state & (1 << bit)));
                 if (requested.count() > count) {
                     QCOMPARE(requested.last().at(0).toString(), commands[bit]);
@@ -346,10 +344,10 @@ private Q_SLOTS:
         QTRY_VERIFY(model.tasksModel()->sourceModel());
         model.tasksModel()->setSourceModel(&tasks);
         Q_EMIT model.tasksModel()->activeTaskChanged();
-        QTRY_COMPARE(model.rowCount(), 2);
+        QTRY_COMPARE(model.rowCount(), 3);
         if (exported) {
             model.updateApplicationMenu("org.mttkde.PopupTest", "/Menu");
-            QTRY_COMPARE(model.rowCount(), 3);
+            QTRY_COMPARE(model.rowCount(), 4);
         }
         QQuickWindow window;
         window.resize(400, 24);
@@ -581,7 +579,7 @@ private Q_SLOTS:
         model.setEnableMenuSearch(false);
         model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus);
         model.updateApplicationMenu("org.mttkde.PopupTest", "/Menu");
-        QTRY_COMPARE(model.rowCount(), 2);
+        QTRY_COMPARE(model.rowCount(), 3);
         auto* action = model.index(0, 0).data(AppMenuModel::ActionRole).value<QAction*>();
         QVERIFY(action && action->menu());
         QTRY_COMPARE(action->menu()->actions().size(), 1);

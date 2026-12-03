@@ -35,9 +35,6 @@ msgstr "Пов&торить"
 msgid "&Undo"
 msgstr "&Отменить"
 
-msgid "&View"
-msgstr "&Вид"
-
 msgid "1 update"
 msgstr "1 обновление"
 
@@ -68,17 +65,32 @@ msgstr "Приложение"
 msgid "Application ID"
 msgstr "Идентификатор приложения"
 
+msgid "Arrange"
+msgstr "Расположение"
+
+msgid "Bottom"
+msgstr "Снизу"
+
+msgid "Bottom Left"
+msgstr "Слева снизу"
+
+msgid "Bottom Right"
+msgstr "Справа снизу"
+
+msgid "Center"
+msgstr "По центру"
+
 msgid "Chip"
 msgstr "Плашка"
 
 msgid "Choose…"
 msgstr "Выбрать…"
 
+msgid "Clear search"
+msgstr "Очистить поиск"
+
 msgid "Close %1"
 msgstr "Закрыть %1"
-
-msgid "Close Window"
-msgstr "Закрыть окно"
 
 msgid "Commands"
 msgstr "Команды"
@@ -113,14 +125,11 @@ msgstr "Документы"
 msgid "Downloads"
 msgstr "Загрузки"
 
-msgid "Enter Full Screen"
-msgstr "Войти в полноэкранный режим"
-
 msgid "Executable"
 msgstr "Исполняемый файл"
 
-msgid "Exit Full Screen"
-msgstr "Выйти из полноэкранного режима"
+msgid "Fill"
+msgstr "Заполнить"
 
 msgid "Finder"
 msgstr "Finder"
@@ -131,14 +140,23 @@ msgstr "Завершить принудительно:"
 msgid "Force Quit…"
 msgstr "Завершить принудительно…"
 
+msgid "Four Quarters"
+msgstr "Четыре четверти"
+
 msgid "Graphics"
 msgstr "Графика"
+
+msgid "Halves"
+msgstr "Половины"
 
 msgid "Help"
 msgstr "Справка"
 
 msgid "Home"
 msgstr "Домой"
+
+msgid "Left"
+msgstr "Слева"
 
 msgid "Location"
 msgstr "Расположение"
@@ -170,6 +188,9 @@ msgstr "Свернуть"
 msgid "More Info…"
 msgstr "Подробнее…"
 
+msgid "Move & Resize"
+msgstr "Перемещение и изменение размера"
+
 msgid "Network"
 msgstr "Сеть"
 
@@ -188,6 +209,9 @@ msgstr "Персональный компьютер"
 msgid "Process ID"
 msgstr "Идентификатор процесса"
 
+msgid "Quarters"
+msgstr "Четверти"
+
 msgid "Recents"
 msgstr "Недавние"
 
@@ -203,8 +227,8 @@ msgstr "Перезагрузить…"
 msgid "Restore"
 msgstr "Восстановить"
 
-msgid "Search"
-msgstr "Поиск"
+msgid "Right"
+msgstr "Справа"
 
 msgid "Search application menu actions"
 msgstr "Искать действия в меню приложения"
@@ -233,6 +257,9 @@ msgstr "Выключение:"
 msgid "Shut Down…"
 msgstr "Выключить…"
 
+msgid "Side by Side"
+msgstr "Рядом"
+
 msgid "Sleep"
 msgstr "Сон"
 
@@ -257,6 +284,18 @@ msgstr "Параметры системы…"
 msgid "System menu"
 msgstr "Системное меню"
 
+msgid "Top"
+msgstr "Сверху"
+
+msgid "Top Left"
+msgstr "Слева сверху"
+
+msgid "Top Right"
+msgstr "Справа сверху"
+
+msgid "Top and Bottom"
+msgstr "Друг над другом"
+
 msgid "Trash"
 msgstr "Корзина"
 
@@ -274,6 +313,9 @@ msgstr "Открыть параметры системы дистрибутив�
 
 msgid "View System Settings"
 msgstr "Открыть параметры системы"
+
+msgid "Window"
+msgstr "Окно"
 
 msgid "Zoom"
 msgstr "Масштаб"

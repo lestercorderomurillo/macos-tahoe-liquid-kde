@@ -1839,5 +1839,21 @@
   "Virtual": "Sanal",
   "Balance": "Denge",
   "Input level": "Giriş düzeyi",
-  "Output & Input": "Çıkış ve giriş"
+  "Output & Input": "Çıkış ve giriş",
+  "Window": "Pencere",
+  "Fill": "Doldur",
+  "Center": "Ortala",
+  "Move & Resize": "Taşı ve yeniden boyutlandır",
+  "Halves": "Yarımlar",
+  "Top": "Üst",
+  "Bottom": "Alt",
+  "Quarters": "Çeyrekler",
+  "Top Left": "Sol üst",
+  "Top Right": "Sağ üst",
+  "Bottom Left": "Sol alt",
+  "Bottom Right": "Sağ alt",
+  "Arrange": "Düzen",
+  "Side by Side": "Yan yana",
+  "Top and Bottom": "Alt alta",
+  "Four Quarters": "Dört çeyrek"
 }

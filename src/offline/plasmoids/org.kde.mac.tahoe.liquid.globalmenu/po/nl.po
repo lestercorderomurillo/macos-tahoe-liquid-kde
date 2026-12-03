@@ -34,9 +34,6 @@ msgstr "&Redo"
 msgid "&Undo"
 msgstr "&Undo"
 
-msgid "&View"
-msgstr "&View"
-
 msgid "1 update"
 msgstr "1 update"
 
@@ -67,17 +64,32 @@ msgstr "Toepassing"
 msgid "Application ID"
 msgstr "Applicatie-ID"
 
+msgid "Arrange"
+msgstr "Rangschikken"
+
+msgid "Bottom"
+msgstr "Onder"
+
+msgid "Bottom Left"
+msgstr "Linksonder"
+
+msgid "Bottom Right"
+msgstr "Rechtsonder"
+
+msgid "Center"
+msgstr "Centreren"
+
 msgid "Chip"
 msgstr "Chip"
 
 msgid "Choose…"
 msgstr "Kiezen…"
 
+msgid "Clear search"
+msgstr "Zoeken wissen"
+
 msgid "Close %1"
 msgstr "%1 sluiten"
-
-msgid "Close Window"
-msgstr "Venster sluiten"
 
 msgid "Commands"
 msgstr "Commando's"
@@ -112,14 +124,11 @@ msgstr "Documenten"
 msgid "Downloads"
 msgstr "Downloads"
 
-msgid "Enter Full Screen"
-msgstr "Voer het volledige scherm in"
-
 msgid "Executable"
 msgstr "Uitvoerbaar"
 
-msgid "Exit Full Screen"
-msgstr "Uitgang vol scherm"
+msgid "Fill"
+msgstr "Vullen"
 
 msgid "Finder"
 msgstr "Finder"
@@ -130,14 +139,23 @@ msgstr "Force Quit:"
 msgid "Force Quit…"
 msgstr "Geforceerd stoppen…"
 
+msgid "Four Quarters"
+msgstr "Vier kwarten"
+
 msgid "Graphics"
 msgstr "Illustraties"
+
+msgid "Halves"
+msgstr "Helften"
 
 msgid "Help"
 msgstr "Help"
 
 msgid "Home"
 msgstr "Home"
+
+msgid "Left"
+msgstr "Links"
 
 msgid "Location"
 msgstr "Locatie"
@@ -169,6 +187,9 @@ msgstr "Minimaliseren"
 msgid "More Info…"
 msgstr "Meer informatie…"
 
+msgid "Move & Resize"
+msgstr "Verplaatsen en schalen"
+
 msgid "Network"
 msgstr "Netwerk"
 
@@ -187,6 +208,9 @@ msgstr "Persoonlijke computer"
 msgid "Process ID"
 msgstr "Proces-ID"
 
+msgid "Quarters"
+msgstr "Kwarten"
+
 msgid "Recents"
 msgstr "Recente"
 
@@ -202,8 +226,8 @@ msgstr "Herstart…"
 msgid "Restore"
 msgstr "Herstellen"
 
-msgid "Search"
-msgstr "Zoeken"
+msgid "Right"
+msgstr "Rechts"
 
 msgid "Search application menu actions"
 msgstr "Acties in het menu van de zoektoepassing"
@@ -232,6 +256,9 @@ msgstr "- Afgesloten ."
 msgid "Shut Down…"
 msgstr "-Sluit je af .…"
 
+msgid "Side by Side"
+msgstr "Naast elkaar"
+
 msgid "Sleep"
 msgstr "Slapen"
 
@@ -256,6 +283,18 @@ msgstr "Systeminstellingen…"
 msgid "System menu"
 msgstr "Systeemmenu"
 
+msgid "Top"
+msgstr "Boven"
+
+msgid "Top Left"
+msgstr "Linksboven"
+
+msgid "Top Right"
+msgstr "Rechtsboven"
+
+msgid "Top and Bottom"
+msgstr "Boven elkaar"
+
 msgid "Trash"
 msgstr "Prullenbak"
 
@@ -273,6 +312,9 @@ msgstr "Systeeminstellingen van de distributie bekijken"
 
 msgid "View System Settings"
 msgstr "Systeeminstellingen bekijken"
+
+msgid "Window"
+msgstr "Venster"
 
 msgid "Zoom"
 msgstr "Zoom"

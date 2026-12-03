@@ -1839,5 +1839,21 @@
   "Virtual": "Virtueel",
   "Balance": "Balans",
   "Input level": "Invoerniveau",
-  "Output & Input": "Uitvoer en invoer"
+  "Output & Input": "Uitvoer en invoer",
+  "Window": "Venster",
+  "Fill": "Vullen",
+  "Center": "Centreren",
+  "Move & Resize": "Verplaatsen en schalen",
+  "Halves": "Helften",
+  "Top": "Boven",
+  "Bottom": "Onder",
+  "Quarters": "Kwarten",
+  "Top Left": "Linksboven",
+  "Top Right": "Rechtsboven",
+  "Bottom Left": "Linksonder",
+  "Bottom Right": "Rechtsonder",
+  "Arrange": "Rangschikken",
+  "Side by Side": "Naast elkaar",
+  "Top and Bottom": "Boven elkaar",
+  "Four Quarters": "Vier kwarten"
 }

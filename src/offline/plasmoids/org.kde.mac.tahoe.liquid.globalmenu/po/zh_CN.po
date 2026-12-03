@@ -33,9 +33,6 @@ msgstr "重做(&R)"
 msgid "&Undo"
 msgstr "撤销(&U)"
 
-msgid "&View"
-msgstr "查看"
-
 msgid "1 update"
 msgstr "1 项更新"
 
@@ -66,17 +63,32 @@ msgstr "应用程序"
 msgid "Application ID"
 msgstr "应用程序 ID"
 
+msgid "Arrange"
+msgstr "排列"
+
+msgid "Bottom"
+msgstr "下方"
+
+msgid "Bottom Left"
+msgstr "左下"
+
+msgid "Bottom Right"
+msgstr "右下"
+
+msgid "Center"
+msgstr "居中"
+
 msgid "Chip"
 msgstr "芯片"
 
 msgid "Choose…"
 msgstr "选择…"
 
+msgid "Clear search"
+msgstr "清除搜索"
+
 msgid "Close %1"
 msgstr "关闭 %1"
-
-msgid "Close Window"
-msgstr "关闭窗口"
 
 msgid "Commands"
 msgstr "命令"
@@ -111,14 +123,11 @@ msgstr "文档"
 msgid "Downloads"
 msgstr "下载"
 
-msgid "Enter Full Screen"
-msgstr "进入全屏"
-
 msgid "Executable"
 msgstr "可执行文件"
 
-msgid "Exit Full Screen"
-msgstr "退出全屏"
+msgid "Fill"
+msgstr "填充"
 
 msgid "Finder"
 msgstr "Finder"
@@ -129,14 +138,23 @@ msgstr "强制退出："
 msgid "Force Quit…"
 msgstr "强制退出…"
 
+msgid "Four Quarters"
+msgstr "四格排列"
+
 msgid "Graphics"
 msgstr "图形"
+
+msgid "Halves"
+msgstr "二等分"
 
 msgid "Help"
 msgstr "帮助"
 
 msgid "Home"
 msgstr "主页(H)"
+
+msgid "Left"
+msgstr "左侧"
 
 msgid "Location"
 msgstr "位置"
@@ -168,6 +186,9 @@ msgstr "最小化"
 msgid "More Info…"
 msgstr "更多信息…"
 
+msgid "Move & Resize"
+msgstr "移动与调整大小"
+
 msgid "Network"
 msgstr "网络"
 
@@ -186,6 +207,9 @@ msgstr "个人电脑"
 msgid "Process ID"
 msgstr "进程 ID"
 
+msgid "Quarters"
+msgstr "四等分"
+
 msgid "Recents"
 msgstr "最近的情况"
 
@@ -201,8 +225,8 @@ msgstr "重启…"
 msgid "Restore"
 msgstr "还原"
 
-msgid "Search"
-msgstr "搜索"
+msgid "Right"
+msgstr "右侧"
 
 msgid "Search application menu actions"
 msgstr "搜索应用程序菜单操作"
@@ -231,6 +255,9 @@ msgstr "关机："
 msgid "Shut Down…"
 msgstr "关机…"
 
+msgid "Side by Side"
+msgstr "左右并排"
+
 msgid "Sleep"
 msgstr "睡眠"
 
@@ -255,6 +282,18 @@ msgstr "系统设置…"
 msgid "System menu"
 msgstr "系统菜单"
 
+msgid "Top"
+msgstr "上方"
+
+msgid "Top Left"
+msgstr "左上"
+
+msgid "Top Right"
+msgstr "右上"
+
+msgid "Top and Bottom"
+msgstr "上下排列"
+
 msgid "Trash"
 msgstr "回收站"
 
@@ -272,6 +311,9 @@ msgstr "查看发行版系统设置"
 
 msgid "View System Settings"
 msgstr "查看系统设置"
+
+msgid "Window"
+msgstr "窗口"
 
 msgid "Zoom"
 msgstr "缩放"

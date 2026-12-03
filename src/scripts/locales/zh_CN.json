@@ -1839,5 +1839,21 @@
   "Virtual": "虚拟",
   "Balance": "平衡",
   "Input level": "输入电平",
-  "Output & Input": "输出与输入"
+  "Output & Input": "输出与输入",
+  "Window": "窗口",
+  "Fill": "填充",
+  "Center": "居中",
+  "Move & Resize": "移动与调整大小",
+  "Halves": "二等分",
+  "Top": "上方",
+  "Bottom": "下方",
+  "Quarters": "四等分",
+  "Top Left": "左上",
+  "Top Right": "右上",
+  "Bottom Left": "左下",
+  "Bottom Right": "右下",
+  "Arrange": "排列",
+  "Side by Side": "左右并排",
+  "Top and Bottom": "上下排列",
+  "Four Quarters": "四格排列"
 }

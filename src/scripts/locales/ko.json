@@ -1839,5 +1839,21 @@
   "Virtual": "가상",
   "Balance": "균형",
   "Input level": "입력 레벨",
-  "Output & Input": "출력 및 입력"
+  "Output & Input": "출력 및 입력",
+  "Window": "윈도우",
+  "Fill": "채우기",
+  "Center": "가운데 정렬",
+  "Move & Resize": "이동 및 크기 조절",
+  "Halves": "절반",
+  "Top": "위",
+  "Bottom": "아래",
+  "Quarters": "사분면",
+  "Top Left": "왼쪽 위",
+  "Top Right": "오른쪽 위",
+  "Bottom Left": "왼쪽 아래",
+  "Bottom Right": "오른쪽 아래",
+  "Arrange": "배치",
+  "Side by Side": "좌우로 나란히",
+  "Top and Bottom": "위아래로 나란히",
+  "Four Quarters": "네 칸으로 배치"
 }

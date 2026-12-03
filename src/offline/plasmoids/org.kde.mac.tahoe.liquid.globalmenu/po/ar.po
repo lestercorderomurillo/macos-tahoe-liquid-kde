@@ -38,9 +38,6 @@ msgstr "(ريدو)"
 msgid "&Undo"
 msgstr "ودون"
 
-msgid "&View"
-msgstr "&View"
-
 msgid "1 update"
 msgstr "تحديث واحد"
 
@@ -71,17 +68,32 @@ msgstr "التطبيق"
 msgid "Application ID"
 msgstr "هوية الطلب"
 
+msgid "Arrange"
+msgstr "ترتيب"
+
+msgid "Bottom"
+msgstr "الأسفل"
+
+msgid "Bottom Left"
+msgstr "أسفل اليسار"
+
+msgid "Bottom Right"
+msgstr "أسفل اليمين"
+
+msgid "Center"
+msgstr "توسيط"
+
 msgid "Chip"
 msgstr "الشريحة"
 
 msgid "Choose…"
 msgstr "اختر…"
 
+msgid "Clear search"
+msgstr "مسح سجل البحث"
+
 msgid "Close %1"
 msgstr "أغلق %1"
-
-msgid "Close Window"
-msgstr "أغلق النّافذة"
 
 msgid "Commands"
 msgstr "الأوامر"
@@ -116,14 +128,11 @@ msgstr "المستندات"
 msgid "Downloads"
 msgstr "التنزيلات"
 
-msgid "Enter Full Screen"
-msgstr "إدخال الشاشة الكاملة"
-
 msgid "Executable"
 msgstr "يمكن تنفيذها"
 
-msgid "Exit Full Screen"
-msgstr "الخروج الشاشة الكاملة"
+msgid "Fill"
+msgstr "ملء"
 
 msgid "Finder"
 msgstr "Finder"
@@ -134,14 +143,23 @@ msgstr "القوة الإقلاع:"
 msgid "Force Quit…"
 msgstr "الإقلاع القسري…"
 
+msgid "Four Quarters"
+msgstr "أربعة أرباع"
+
 msgid "Graphics"
 msgstr "الرسوميات"
+
+msgid "Halves"
+msgstr "الأنصاف"
 
 msgid "Help"
 msgstr "مساعدة"
 
 msgid "Home"
 msgstr "المنزل"
+
+msgid "Left"
+msgstr "اليسار"
 
 msgid "Location"
 msgstr "المكان"
@@ -173,6 +191,9 @@ msgstr "صغّر"
 msgid "More Info…"
 msgstr "معلومات أكثر…"
 
+msgid "Move & Resize"
+msgstr "نقل وتغيير الحجم"
+
 msgid "Network"
 msgstr "الشّبكة"
 
@@ -191,6 +212,9 @@ msgstr "الكمبيوتر الشخصي"
 msgid "Process ID"
 msgstr "هوية العملية"
 
+msgid "Quarters"
+msgstr "الأرباع"
+
 msgid "Recents"
 msgstr "الأخيرة"
 
@@ -206,8 +230,8 @@ msgstr "إعادة تشغيل…"
 msgid "Restore"
 msgstr "استعِد"
 
-msgid "Search"
-msgstr "ابحث"
+msgid "Right"
+msgstr "اليمين"
 
 msgid "Search application menu actions"
 msgstr "أفعال قائمة البحث"
@@ -236,6 +260,9 @@ msgstr "إغلاق:"
 msgid "Shut Down…"
 msgstr "أغلق…"
 
+msgid "Side by Side"
+msgstr "جنبًا إلى جنب"
+
 msgid "Sleep"
 msgstr "علّق"
 
@@ -260,6 +287,18 @@ msgstr "إعدادات النظام…"
 msgid "System menu"
 msgstr "قائمة النظام"
 
+msgid "Top"
+msgstr "الأعلى"
+
+msgid "Top Left"
+msgstr "أعلى اليسار"
+
+msgid "Top Right"
+msgstr "أعلى اليمين"
+
+msgid "Top and Bottom"
+msgstr "أعلى وأسفل"
+
 msgid "Trash"
 msgstr "المهملات"
 
@@ -277,6 +316,9 @@ msgstr "عرض إعدادات النظام الخاصة بالتوزيعة"
 
 msgid "View System Settings"
 msgstr "عرض إعدادات النظام"
+
+msgid "Window"
+msgstr "نافذة"
 
 msgid "Zoom"
 msgstr "زوم"

@@ -33,9 +33,6 @@ msgstr "&Redo"
 msgid "&Undo"
 msgstr "&Undo"
 
-msgid "&View"
-msgstr "&View"
-
 msgid "1 update"
 msgstr "업데이트 1개"
 
@@ -66,17 +63,32 @@ msgstr "앱"
 msgid "Application ID"
 msgstr "응용 프로그램 ID"
 
+msgid "Arrange"
+msgstr "배치"
+
+msgid "Bottom"
+msgstr "아래"
+
+msgid "Bottom Left"
+msgstr "왼쪽 아래"
+
+msgid "Bottom Right"
+msgstr "오른쪽 아래"
+
+msgid "Center"
+msgstr "가운데 정렬"
+
 msgid "Chip"
 msgstr "칩"
 
 msgid "Choose…"
 msgstr "선택…"
 
+msgid "Clear search"
+msgstr "검색 지우기"
+
 msgid "Close %1"
 msgstr "%1 닫기"
-
-msgid "Close Window"
-msgstr "창 닫기"
 
 msgid "Commands"
 msgstr "명령"
@@ -111,14 +123,11 @@ msgstr "문서"
 msgid "Downloads"
 msgstr "다운로드"
 
-msgid "Enter Full Screen"
-msgstr "전체 화면을 입력"
-
 msgid "Executable"
 msgstr "실행가능"
 
-msgid "Exit Full Screen"
-msgstr "전체 화면을 출력"
+msgid "Fill"
+msgstr "채우기"
 
 msgid "Finder"
 msgstr "Finder"
@@ -129,14 +138,23 @@ msgstr "강제 중단:"
 msgid "Force Quit…"
 msgstr "강제 중단…"
 
+msgid "Four Quarters"
+msgstr "네 칸으로 배치"
+
 msgid "Graphics"
 msgstr "그래픽"
+
+msgid "Halves"
+msgstr "절반"
 
 msgid "Help"
 msgstr "도움말"
 
 msgid "Home"
 msgstr "홈(H)"
+
+msgid "Left"
+msgstr "왼쪽"
 
 msgid "Location"
 msgstr "위치"
@@ -168,6 +186,9 @@ msgstr "최소화"
 msgid "More Info…"
 msgstr "자세한 정보…"
 
+msgid "Move & Resize"
+msgstr "이동 및 크기 조절"
+
 msgid "Network"
 msgstr "네트워크"
 
@@ -186,6 +207,9 @@ msgstr "개인 컴퓨터"
 msgid "Process ID"
 msgstr "프로세스 ID"
 
+msgid "Quarters"
+msgstr "사분면"
+
 msgid "Recents"
 msgstr "최근"
 
@@ -201,8 +225,8 @@ msgstr "다시 시작…"
 msgid "Restore"
 msgstr "복원"
 
-msgid "Search"
-msgstr "검색"
+msgid "Right"
+msgstr "오른쪽"
 
 msgid "Search application menu actions"
 msgstr "검색 응용 프로그램 메뉴 동작"
@@ -231,6 +255,9 @@ msgstr "닫아"
 msgid "Shut Down…"
 msgstr "닫아…"
 
+msgid "Side by Side"
+msgstr "좌우로 나란히"
+
 msgid "Sleep"
 msgstr "대기 모드"
 
@@ -255,6 +282,18 @@ msgstr "시스템 설정…"
 msgid "System menu"
 msgstr "시스템 메뉴"
 
+msgid "Top"
+msgstr "위"
+
+msgid "Top Left"
+msgstr "왼쪽 위"
+
+msgid "Top Right"
+msgstr "오른쪽 위"
+
+msgid "Top and Bottom"
+msgstr "위아래로 나란히"
+
 msgid "Trash"
 msgstr "휴지통"
 
@@ -272,6 +311,9 @@ msgstr "배포판 시스템 설정 열기"
 
 msgid "View System Settings"
 msgstr "시스템 설정 열기"
+
+msgid "Window"
+msgstr "윈도우"
 
 msgid "Zoom"
 msgstr "확대"

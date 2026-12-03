@@ -1839,5 +1839,21 @@
   "Virtual": "Virtual",
   "Balance": "Balanço",
   "Input level": "Nível de entrada",
-  "Output & Input": "Saída e entrada"
+  "Output & Input": "Saída e entrada",
+  "Window": "Janela",
+  "Fill": "Preencher",
+  "Center": "Centralizar",
+  "Move & Resize": "Mover e redimensionar",
+  "Halves": "Metades",
+  "Top": "Superior",
+  "Bottom": "Inferior",
+  "Quarters": "Quartos",
+  "Top Left": "Superior esquerdo",
+  "Top Right": "Superior direito",
+  "Bottom Left": "Inferior esquerdo",
+  "Bottom Right": "Inferior direito",
+  "Arrange": "Disposição",
+  "Side by Side": "Lado a lado",
+  "Top and Bottom": "Acima e abaixo",
+  "Four Quarters": "Quatro quartos"
 }

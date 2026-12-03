@@ -129,6 +129,7 @@ Q_SIGNALS:
     void requestActivateIndex(int index);
     void bringToFocus(int index);
 
+    void helpContentsChanged();
     void menuSourceAboutToChange();
     void enableGenericMenuChanged();
     void enableMenuSearchChanged();
@@ -177,17 +178,11 @@ private:
     quint64 m_shortcutGeneration = 0;
     void updateGenericMenu();
     void sendGenericShortcut(const QKeySequence &sequence, const QPersistentModelIndex &target);
-    std::unique_ptr<QMenu> m_searchMenu;
+    std::unique_ptr<QMenu> m_helpMenu;
+    std::unique_ptr<QMenu> m_compactMenu;
     QPointer<QMenu> m_menu;
-    QPointer<QAction> m_searchAction;
-    QList<QPointer<QAction>> m_currentSearchActions;
-
-    /// Remove the synthetic search results from the menu before rebuilding.
-    void removeSearchActionsFromMenu();
-
-    /// Splice search results matching ``filter`` into the menu under a
-    /// "Search" group.
-    void insertSearchActionsIntoMenu(const QString& filter = QString());
+    QAction *applicationHelp() const;
+    QList<QAction *> presentationActions() const;
 
     // DBus bookkeeping
 

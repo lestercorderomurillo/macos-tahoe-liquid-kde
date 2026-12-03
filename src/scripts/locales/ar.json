@@ -1839,5 +1839,21 @@
   "Virtual": "افتراضي",
   "Balance": "التوازن",
   "Input level": "مستوى الإدخال",
-  "Output & Input": "الإخراج والإدخال"
+  "Output & Input": "الإخراج والإدخال",
+  "Window": "نافذة",
+  "Fill": "ملء",
+  "Center": "توسيط",
+  "Move & Resize": "نقل وتغيير الحجم",
+  "Halves": "الأنصاف",
+  "Top": "الأعلى",
+  "Bottom": "الأسفل",
+  "Quarters": "الأرباع",
+  "Top Left": "أعلى اليسار",
+  "Top Right": "أعلى اليمين",
+  "Bottom Left": "أسفل اليسار",
+  "Bottom Right": "أسفل اليمين",
+  "Arrange": "ترتيب",
+  "Side by Side": "جنبًا إلى جنب",
+  "Top and Bottom": "أعلى وأسفل",
+  "Four Quarters": "أربعة أرباع"
 }
