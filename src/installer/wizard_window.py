@@ -3236,11 +3236,9 @@ class InstallerWindow(OpaqueSurface):
             names = {i: f"{self.t(NAMES[plugin.removeprefix(PREFIX)])} ({i})"
                      for i, (plugin, _, _) in widgets.items()}
             def build(identifier):
-                panel = self.option_card()
                 editor = DesktopWidgetEditor({identifier: widgets[identifier]}, identifier, self)
                 editor.picker.hide()
-                QVBoxLayout(panel).addWidget(editor)
-                return panel, editor.has_changes, editor.save_settings
+                return editor, editor.has_changes, editor.save_settings
             self.instance_form("desktop_widgets", names, build)
             self.requested_desktop_widget = False
 

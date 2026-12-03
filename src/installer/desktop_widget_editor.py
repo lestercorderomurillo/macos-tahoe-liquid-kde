@@ -6,7 +6,7 @@ from PyQt6.QtCore import QStandardPaths, QTimeZone, Qt
 from PyQt6.QtDBus import QDBusConnection, QDBusInterface, QDBusVariant
 from PyQt6.QtGui import QColor, QFont, QKeySequence
 from PyQt6.QtWidgets import (
-    QApplication, QCheckBox, QColorDialog, QComboBox, QDoubleSpinBox, QFileDialog, QHBoxLayout,
+    QApplication, QCheckBox, QColorDialog, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout,
     QKeySequenceEdit, QLabel, QLineEdit, QListWidget, QListWidgetItem, QSpinBox, QVBoxLayout, QWidget,
 )
 
@@ -15,7 +15,7 @@ from desktop_widget_settings import (
     installed_package, installed_schema,
 )
 from plasmoid_settings import apply, instances
-from weather_panel_editor import WeatherForm, weather_about
+from weather_panel_editor import WeatherForm
 
 DISPLAY_SCALE = {"roundnessX10": 10, "refractIORx100": 100}
 
@@ -115,11 +115,13 @@ class DesktopWidgetEditor(QWidget):
     def __init__(self, widgets, requested, parent):
         super().__init__(parent)
         # Reuse the shared Settings controls after the wizard module has loaded.
-        from wizard_window import GlassButton, GlassComboBox, relative_font
+        from wizard_window import GlassComboBox, relative_font
 
+        self.row_font = relative_font(parent, .78, QFont.Weight.Medium)
         self.t = parent.t
         self.widgets = widgets
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         header = QHBoxLayout()
         heading = QLabel(self.t("Widget settings"))
         heading.setFont(relative_font(parent, .85, QFont.Weight.DemiBold))
@@ -133,7 +135,7 @@ class DesktopWidgetEditor(QWidget):
         self.picker.setCurrentIndex(max(0, self.picker.findData(requested)))
         layout.addWidget(self.picker)
         shortcut = QHBoxLayout()
-        shortcut.addWidget(QLabel(self.t("Activation shortcut")), 1)
+        shortcut.addWidget(self.row_label(self.t("Activation shortcut")), 1)
         self.shortcut = QKeySequenceEdit()
         self.shortcut.setAccessibleName(self.t("Activation shortcut"))
         self.shortcut.setClearButtonEnabled(True)
@@ -149,13 +151,23 @@ class DesktopWidgetEditor(QWidget):
         self.picker.currentIndexChanged.connect(self.build)
         self.build()
 
+    def row_label(self, text):
+        label = QLabel(text)
+        label.setFont(self.row_font)
+        return label
+
     def add_section(self, title, page):
         from wizard_window import section_heading
         self.sections.addWidget(section_heading(self, self.t(title)))
-        self.sections.addWidget(page)
+        card = QFrame()
+        card.setObjectName("settingsOptionPanel")
+        column = QVBoxLayout(card)
+        column.setContentsMargins(12, 8, 12, 8)
+        column.addWidget(page)
+        self.sections.addWidget(card)
 
     def build(self):
-        from wizard_window import CheckOption, GlassButton, GlassComboBox
+        from wizard_window import GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSpinBox, SettingsSwitch
 
         self.plugin, self.defaults, values = self.widgets[self.picker.currentData()]
         self.shortcut.setKeySequence(QKeySequence.fromString(values.get("activationShortcut", "")))
@@ -179,6 +191,8 @@ class DesktopWidgetEditor(QWidget):
                 continue
             page = QWidget()
             layout = QVBoxLayout(page)
+            layout.setContentsMargins(0, 0, 0, 0)
+            layout.setSpacing(4)
             for key, text in present.items():
                 row = QWidget()
                 line = QHBoxLayout(row)
@@ -186,7 +200,8 @@ class DesktopWidgetEditor(QWidget):
                 label = self.t(text)
                 default = self.defaults[key]
                 if isinstance(default, bool):
-                    field = CheckOption(label)
+                    field = SettingsSwitch(label)
+                    field.setFont(self.row_font)
                     line.addWidget(field, 1)
                     field.toggled.connect(self.update_dependencies)
                 elif key in ("clocks", "enabledCalendarPlugins", "playerFilter"):
@@ -197,7 +212,7 @@ class DesktopWidgetEditor(QWidget):
                     else:
                         field = CheckedChoices(media_players(), csv=True)
                     field.setAccessibleName(label)
-                    line.addWidget(QLabel(label), 1)
+                    line.addWidget(self.row_label(label), 1)
                     line.addWidget(field, 3)
                     if key == "playerFilter":
                         refresh = GlassButton(self.t("Refresh"))
@@ -210,7 +225,7 @@ class DesktopWidgetEditor(QWidget):
                         refresh.clicked.connect(refresh_players)
                         line.addWidget(refresh)
                 else:
-                    line.addWidget(QLabel(label), 1)
+                    line.addWidget(self.row_label(label), 1)
                     if key in CHOICES:
                         field = GlassComboBox()
                         for index, choice in enumerate(CHOICES[key]):
@@ -226,12 +241,12 @@ class DesktopWidgetEditor(QWidget):
                             QStandardPaths.StandardLocation.PicturesLocation))
                     elif key in DISPLAY_SCALE:
                         scale = DISPLAY_SCALE[key]
-                        field = QDoubleSpinBox()
+                        field = GlassDoubleSpinBox()
                         field.setDecimals(1 if scale == 10 else 2)
                         field.setRange(*(bound / scale for bound in RANGES[key]))
                         field.setSingleStep(.05 if key == "refractIORx100" else .1)
                     else:
-                        field = QSpinBox()
+                        field = GlassSpinBox()
                         field.setRange(*RANGES[key])
                         if key in {"tintAlphaPct", "textTintPct", "refractScale", "chromaStrengthPct", "specStrengthPct"}:
                             field.setSuffix("%")
@@ -244,6 +259,10 @@ class DesktopWidgetEditor(QWidget):
                         if key in {"refractScale", "specStrengthPct"}:
                             field.setSingleStep(5)
                         field.valueChanged.connect(self.update_dependencies)
+                    if isinstance(field, (QSpinBox, QDoubleSpinBox)):
+                        widest = max(field.fontMetrics().horizontalAdvance(field.textFromValue(bound) + field.suffix())
+                                     for bound in (field.minimum(), field.maximum()))
+                        field.setFixedWidth(max(96, widest + 48))
                     field.setAccessibleName(label)
                     if key == "folder":
                         line.addWidget(field, 2)
@@ -263,11 +282,11 @@ class DesktopWidgetEditor(QWidget):
                     layout.addWidget(note)
             if title == "Style":
                 buttons = QHBoxLayout()
+                buttons.addStretch()
                 for label, action in (("Copy style", self.copy_style), ("Paste style", self.paste_style)):
                     button = GlassButton(self.t(label))
                     button.clicked.connect(action)
                     buttons.addWidget(button)
-                buttons.addStretch()
                 layout.addLayout(buttons)
             elif title in ("Glass", "Blur & performance"):
                 self.glass_pages.append(page)
@@ -275,7 +294,7 @@ class DesktopWidgetEditor(QWidget):
                 reset = GlassButton(self.t(label))
                 reset.clicked.connect(lambda _, keys=tuple(present): self.set_values(
                     {key: self.defaults[key] for key in keys}))
-                layout.addWidget(reset, alignment=Qt.AlignmentFlag.AlignLeft)
+                layout.addWidget(reset, alignment=Qt.AlignmentFlag.AlignRight)
             self.add_section(title, page)
         if "enabledCalendarPlugins" in self.fields:
             from calendar_provider_settings import provider_settings
@@ -284,7 +303,6 @@ class DesktopWidgetEditor(QWidget):
             for source, page in self.calendar_providers.items():
                 self.add_section(CALENDAR_SOURCES[source], page)
             self.fields["enabledCalendarPlugins"].itemChanged.connect(self.update_dependencies)
-        self.add_section("About", weather_about(self.t, self))
         self.set_values({key: values[key] for key in self.fields})
         self.baseline = self.values()
         self.shortcut_baseline = self.shortcut.keySequence().toString()
