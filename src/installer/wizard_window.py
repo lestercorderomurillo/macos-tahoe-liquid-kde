@@ -19,7 +19,7 @@ from PyQt6.QtGui import QDesktopServices, QColor, QFont, QFontDatabase, QFontMet
 from PyQt6.QtWidgets import (
     QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
     QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
-    QMessageBox, QAbstractButton, QDoubleSpinBox, QListWidget, QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QStyle, QStyleOptionSpinBox, QToolButton,
+    QMessageBox, QAbstractButton, QDoubleSpinBox, QListWidget, QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QStyle, QStyleOptionSpinBox, QStyleOptionButton, QToolButton,
     QVBoxLayout, QWidget,
 )
 
@@ -163,17 +163,41 @@ def settings_icon(page):
     else:
         source = (CONTROL_SYMBOLS / f"mttkde-control-{symbol}.svg").read_text()
         glyph = source.split(">", 1)[1].rsplit("</svg>", 1)[0].replace("currentColor", "white")
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24">'
-           f'<path fill="{SIDEBAR_COLORS[page]}" d="M12 0C22 0 24 0 24 12S24 24 12 24 '
-           f'S0 24 0 12 0 0 12 0Z"/><g transform="translate(3.5 3.5) scale(.7083)">{glyph}</g></svg>')
+    contour = "M12 .5C21.8 .5 23.5 .9 23.5 12S23.1 23.5 12 23.5 .5 23.1 .5 12 .9 .5 12 .5Z"
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 24 24">'
+           '<defs><linearGradient id="tileLight" x2="0" y2="1" gradientUnits="objectBoundingBox">'
+           '<stop stop-color="white" stop-opacity=".17"/><stop offset="1" stop-color="black" '
+           'stop-opacity=".08"/></linearGradient></defs>'
+           f'<path fill="{SIDEBAR_COLORS[page]}" d="{contour}"/><path fill="url(#tileLight)" d="{contour}"/>'
+           f'<g transform="translate(4 4) scale(.666667)">{glyph}</g></svg>')
     tile = QPixmap()
     tile.loadFromData(svg.encode(), "SVG")
-    tile.setDevicePixelRatio(3)
+    tile.setDevicePixelRatio(4)
     icon = QIcon(tile)
     for mode in (QIcon.Mode.Normal, QIcon.Mode.Active, QIcon.Mode.Selected):
         for state in (QIcon.State.Off, QIcon.State.On):
             icon.addPixmap(tile, mode, state)
     return icon
+
+
+class SidebarButton(QPushButton):
+    def paintEvent(self, event):
+        option = QStyleOptionButton()
+        self.initStyleOption(option)
+        option.text = ""
+        option.icon = QIcon()
+        painter = QPainter(self)
+        self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
+        content = self.rect().adjusted(10, 0, -10, 0)
+        size = self.iconSize().width()
+        tile = content.adjusted(0, (content.height() - size) // 2, 0, 0)
+        tile.setSize(self.iconSize())
+        self.icon().paint(painter, QStyle.visualRect(self.layoutDirection(), self.rect(), tile))
+        label = content.adjusted(size + 9, 0, 0, 0)
+        role = QPalette.ColorRole.HighlightedText if self.isChecked() else QPalette.ColorRole.ButtonText
+        self.style().drawItemText(painter, QStyle.visualRect(self.layoutDirection(), self.rect(), label),
+                                  Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter,
+                                  self.palette(), self.isEnabled(), self.text().replace("&&", "&"), role)
 
 
 def search_text(value):
@@ -1901,12 +1925,18 @@ class InstallerWindow(OpaqueSurface):
         section_scroll.viewport().setAutoFillBackground(False)
         sidebar.addWidget(section_scroll, 1)
         self.section_buttons = {}
+        self.section_breaks = {}
         for page in SIDEBAR_ORDER:
-            button = QPushButton()
+            if page in ("general", "notifications", "applications"):
+                gap = QWidget()
+                gap.setFixedHeight(9)
+                self.section_breaks[page] = gap
+                self.section_list.addWidget(gap)
+            button = SidebarButton()
             button.setObjectName("section-" + page)
             button.setProperty("navigation", "section")
             button.setFont(relative_font(self))
-            button.setIconSize(QSize(20, 20))
+            button.setIconSize(QSize(22, 22))
             button.setIcon(settings_icon(page))
             button.setMinimumHeight(32)
             button.setCheckable(True)
@@ -2150,10 +2180,17 @@ class InstallerWindow(OpaqueSurface):
                 exact_title = " ".join(query) in (search_text(title), search_text(self.t(title)))
                 (title_matches if exact_title else other_matches).append(page)
         matches = title_matches + other_matches
-        for index, page in enumerate(matches):
-            button = self.section_buttons[page]
-            if self.section_list.indexOf(button) != index:
-                self.section_list.insertWidget(index, button)
+        for gap in self.section_breaks.values():
+            gap.setVisible(not query)
+        index = 0
+        for page in matches:
+            row = [self.section_buttons[page]]
+            if not query and page in self.section_breaks:
+                row.insert(0, self.section_breaks[page])
+            for widget in row:
+                if self.section_list.indexOf(widget) != index:
+                    self.section_list.insertWidget(index, widget)
+                index += 1
         self.no_results.setVisible(not matches)
         return matches
 
