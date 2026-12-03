@@ -1,29 +1,73 @@
 {
-  "version": "0.91.4",
+  "version": "0.91.5",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Native floating Files window edges and fixed Rounded Corners controls.",
+  "scope": "Installer and Settings navigation, real shader preview, per-component gradients, slider layout and system menu app updates.",
   "checks": [
     {
-      "command": "Verified pinned-source application and native behavior in tests/test_rounded_corners_compat.py and tests/test_corner_rendering.py (5 passed).",
+      "command": "tests/test_installer_wizard.py -k native_wizard_navigation_preserves_choices (both editions passed).",
       "result": "passed"
     },
     {
-      "command": "Compared the installed candidate with v0.91.3 in disposable Plasma Wayland guests. Inspected the four Files corners and opened the installed Rounded Corners settings panel in both editions.",
+      "command": "tests/test_glass_presets.py -k gradient_targets_only_selected_component (both editions passed).",
+      "result": "passed"
+    },
+    {
+      "command": "Installed the candidate in KDE neon and verified ten gallery images and their documentation references for this edition.",
       "result": "passed"
     }
   ],
   "captures": [
     {
-      "path": "src/screenshots/previews/tahoe-files-corner-a247989b7538.png",
-      "sha256": "a247989b7538fb3e1cdfe846dd576dee04e92834b8b70e3ccf322516d9cd6c97",
+      "path": "src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp",
+      "sha256": "ffec65b2f3d25741b3d7d2b1e9793be0dbc0be6e673d1a3c65faa99759c1e0ef",
       "reviewed": true
     },
     {
-      "path": "src/screenshots/previews/tahoe-corner-settings-cc8a6fea35d1.png",
-      "sha256": "cc8a6fea35d11c96329f10391db6c035c4b720ed301ae3c1c9f24dd96458bebf",
+      "path": "src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp",
+      "sha256": "9e9c5da361c95b6da997c4469bc19acfc9d36530a834eb31be78ece7105f702c",
+      "reviewed": true
+    },
+    {
+      "path": "src/screenshots/previews/tahoe-settings-light-general-4028e4442ac0.webp",
+      "sha256": "4028e4442ac01ff6dfaa5d2362e5ffd30dedd6a5800ee44c07bff9e1f551602e",
+      "reviewed": true
+    },
+    {
+      "path": "src/screenshots/previews/tahoe-settings-dark-general-a35e177bce5f.webp",
+      "sha256": "a35e177bce5f986ce7ad8293fd5bf25f1a9a12f38b3761e7a1b2521ebbe827ac",
+      "reviewed": true
+    },
+    {
+      "path": "src/screenshots/previews/tahoe-settings-light-theme-10a796263a71.webp",
+      "sha256": "10a796263a71a469e8b12dd9509800c9d2a2b75f2a75d7169b8854988608171b",
+      "reviewed": true
+    },
+    {
+      "path": "src/screenshots/previews/tahoe-settings-dark-theme-5f7a3dab0711.webp",
+      "sha256": "5f7a3dab071183f60eca3bc43f910ca368b493b824d9d7d88d00035bf357eec7",
+      "reviewed": true
+    },
+    {
+      "path": "src/screenshots/previews/tahoe-settings-light-spotlight-c2f69da2eb1f.webp",
+      "sha256": "c2f69da2eb1f841eb665ef0b028b654d2c60992e610eda6bb328fd2accc8d9f8",
+      "reviewed": true
+    },
+    {
+      "path": "src/screenshots/previews/tahoe-settings-dark-spotlight-4022d6169ed8.webp",
+      "sha256": "4022d6169ed8850e4d0f8a7ed06c83a45352339c175bd612d5824ce4c5df8f56",
+      "reviewed": true
+    },
+    {
+      "path": "src/screenshots/previews/tahoe-settings-light-volume-1fb54017d9ec.webp",
+      "sha256": "1fb54017d9ec946a220aa3ce8a728e6261b9e59ab0d8606bd5f8fde7e8430799",
+      "reviewed": true
+    },
+    {
+      "path": "src/screenshots/previews/tahoe-settings-dark-volume-2e2261430bbf.webp",
+      "sha256": "2e2261430bbf283800850f61e3dcbafa278fae8c0bb15407256fd1ca923c9c31",
       "reviewed": true
     }
   ],
-  "approval": "Maintainer approved the four-corner comparison and settings previews in both editions for publication.",
-  "source_sha256": "c9128108d4f804dd3216e71b58e27cb1b9d990fa527da9d3a297a9e90c91f272"
+  "approval": "Maintainer approved the final Tahoe and Golden Gate photo sheets and requested publication of both releases.",
+  "source_sha256": "a4f9f90f413fe9ae66cfff929d12b5906f54b751c7349d02dcc746981d730dd8"
 }

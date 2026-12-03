@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.91.4**. Verified all four Files window corners in disposable KDE neon Wayland guests for both editions, including inactive, maximized and restored windows. The Rounded Corners settings panel hides the fixed radii and maximized override. [Release evidence](release-evidence.json).
+**v0.91.5**. Verified Settings navigation and per-component glass gradients. The gallery below shows the installed candidate in light and dark appearances in KDE neon. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
