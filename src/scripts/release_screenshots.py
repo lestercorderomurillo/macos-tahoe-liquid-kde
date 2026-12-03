@@ -800,8 +800,15 @@ def verify_icon_appearance(name: str, record: dict) -> None:
     if name in ('boot', 'shutdown'):
         return
     mode = next(m for e in EDITIONS for m in MODES if name.startswith(f'{e}-{m}-'))
-    expected = 'MacTahoeLiquidKde-Icons-Regular-' + mode.capitalize()
-    require(record.get('appearance', {}).get('Icons') == expected, f'Wrong icon appearance: {name}')
+    state = record.get('appearance', {})
+    # Older reviewed galleries predate fixed tones and carry only the theme ID.
+    if 'icon_style' in state:
+        variants = {'regular': 'Regular-Light', 'dark': 'Dark-Dark'}
+        require(state['icon_style'] in variants, f'Unexpected capture icon style: {name}')
+        expected = 'MacTahoeLiquidKde-Icons-' + variants[state['icon_style']]
+    else:
+        expected = 'MacTahoeLiquidKde-Icons-Regular-' + mode.capitalize()
+    require(state.get('Icons') == expected, f'Wrong icon appearance: {name}')
 
 
 def validate(repo: Path, ref: str, bundle: Path, *, reviewed: bool = True) -> dict:

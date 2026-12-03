@@ -2423,7 +2423,6 @@ class InstallerWindow(OpaqueSurface):
                     if self.choices["icons"] != "keep":
                         self.theme_icon_style = self.choices["icons"]
                     if self.choice_widgets.get("icons"):
-                        self.glass_preview.setIcon(self.icon_sample("glass"))
                         self.refresh_icon_controls()
                 self.personalization_baseline.update(request)
                 if self.settings_baseline is not None:
@@ -2892,8 +2891,8 @@ class InstallerWindow(OpaqueSurface):
             if value != "keep":
                 self.theme_icon_style = value
             self.refresh_icon_controls()
-        elif key == "color" and "icons" in self.choice_widgets:
-            self.glass_preview.setIcon(self.icon_sample("glass"))
+        elif key in ("color", "icon_appearance") and self.choice_widgets.get("icons"):
+            self.refresh_icon_controls()
         elif key == "wallpaper" and controls:
             if value != "keep":
                 self.theme_wallpaper = value
@@ -4124,7 +4123,11 @@ class InstallerWindow(OpaqueSurface):
         ], columns=3, compact=True, default_first=False, layout=layout)
 
     def icon_sample(self, style):
-        mode = FIXED_ICON_STYLES.get(style, self.mode)
+        tone = FIXED_ICON_STYLES.get(style, self.choices["icon_appearance"]
+                                   if style == self.choices["icons"] else "auto")
+        mode = self.choices["appearance"] if tone == "auto" else tone
+        if mode == "auto":
+            mode = "light" if self.palette().window().color().lightnessF() > .5 else "dark"
         color = self.choices["color"] if style == "glass" else "neutral"
         return QIcon(picture(f"weather-{style}-{mode}-{color}.png", 34, 34))
 
@@ -4156,7 +4159,6 @@ class InstallerWindow(OpaqueSurface):
             button.setFont(relative_font(self, .72, QFont.Weight.Medium))
             button.setText(self.t(label))
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-            button.setIcon(self.icon_sample(value))
             button.setIconSize(QSize(32, 32))
             if self.settings_mode:
                 button.setFixedSize(max(74, button.fontMetrics().horizontalAdvance(button.text())+12),
@@ -4261,6 +4263,7 @@ class InstallerWindow(OpaqueSurface):
         for value, button in self.choice_widgets["icon_appearance"]:
             button.setEnabled(pending_mode is None or value == pending_mode)
         for value, button in self.choice_widgets["icons"]:
+            button.setIcon(self.icon_sample(value))
             button.setEnabled(using_theme and pending_mode is None and pending_style in (None, value))
 
     @property

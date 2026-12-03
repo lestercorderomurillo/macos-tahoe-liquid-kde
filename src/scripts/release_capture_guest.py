@@ -255,7 +255,7 @@ def mode(repo, requested, scope=None):
     run(str(Path.home() / '.local/bin/mac-tahoe-theme-switch'), requested, timeout=180)
     if scope in ('dock', 'menu', 'installer'):
         # The sealed VM already contains these unchanged global appearances.
-        theme = 'MacTahoeLiquidKde-Icons-Regular-' + requested.title()
+        theme = 'MacTahoeLiquidKde-Icons-' + ('Dark-Dark' if requested == 'dark' else 'Regular-Light')
         if not (Path.home() / '.local/share/icons' / theme / 'index.theme').is_file():
             raise RuntimeError('Reference icon theme is missing: ' + theme)
         run('kwriteconfig6', '--file', 'kdeglobals', '--group', 'Icons', '--key', 'Theme', theme)
@@ -396,6 +396,9 @@ def capture(repo, profile, edition, requested, case):
     from screenshot_checks import wait_for_session, check_files_pixels
     state = wait_for_session(requested)
     state['Icons'] = run('kreadconfig6', '--file', 'kdeglobals', '--group', 'Icons', '--key', 'Theme')
+    from installer_choices import installed_choices
+    style = installed_choices()["icons"]
+    state['icon_style'] = ('dark' if requested == 'dark' else 'regular') if style == 'keep' else style
     verify_icon_appearance(f'{edition}-{requested}-{case}', {'appearance': state})
     wallpaper = json.loads(plasma('print(JSON.stringify(desktops().map(d=>{'
         'd.currentConfigGroup=["Wallpaper","org.kde.image","General"];return d.readConfig("Image");})));'))
