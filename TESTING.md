@@ -4,6 +4,18 @@
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
+## Settings
+
+<table>
+<tr><th>Page</th><th>Light and dark</th></tr>
+<tr><th>General</th><td><a href="src/screenshots/previews/tahoe-settings-light-general-4028e4442ac0.webp"><img src="src/screenshots/previews/tahoe-settings-light-general-4028e4442ac0.webp" width="320" alt="General · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-general-a35e177bce5f.webp"><img src="src/screenshots/previews/tahoe-settings-dark-general-a35e177bce5f.webp" width="320" alt="General · dark"></a></td></tr>
+<tr><th>Appearance</th><td><a href="src/screenshots/previews/tahoe-settings-light-theme-10a796263a71.webp"><img src="src/screenshots/previews/tahoe-settings-light-theme-10a796263a71.webp" width="320" alt="Appearance · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-theme-5f7a3dab0711.webp"><img src="src/screenshots/previews/tahoe-settings-dark-theme-5f7a3dab0711.webp" width="320" alt="Appearance · dark"></a></td></tr>
+<tr><th>Spotlight</th><td><a href="src/screenshots/previews/tahoe-settings-light-spotlight-c2f69da2eb1f.webp"><img src="src/screenshots/previews/tahoe-settings-light-spotlight-c2f69da2eb1f.webp" width="320" alt="Spotlight · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-spotlight-4022d6169ed8.webp"><img src="src/screenshots/previews/tahoe-settings-dark-spotlight-4022d6169ed8.webp" width="320" alt="Spotlight · dark"></a></td></tr>
+<tr><th>Sound</th><td><a href="src/screenshots/previews/tahoe-settings-light-volume-1fb54017d9ec.webp"><img src="src/screenshots/previews/tahoe-settings-light-volume-1fb54017d9ec.webp" width="320" alt="Sound · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-volume-2e2261430bbf.webp"><img src="src/screenshots/previews/tahoe-settings-dark-volume-2e2261430bbf.webp" width="320" alt="Sound · dark"></a></td></tr>
+</table>
+
+[Settings and system menu photo evidence](src/screenshots/previews/tahoe-settings-provenance-7a7ae2d86a24.json).
+
 ## Installation steps
 
 The Welcome page uses the [current edition emblem](README.md).

@@ -250,6 +250,10 @@ Finder 스타일의 창에서 파일을 탐색할 수 있습니다.
   <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma 테마 · 밝은 모드와 어두운 모드" width="453">
 </p>
 
+<p align="center">
+  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
+</p>
+
 <br>
 
 ### 부팅 화면
