@@ -1,5 +1,6 @@
 """Focused checks for the glass selection step, without installing anything."""
 import os
+import select
 import subprocess
 import sys
 
@@ -68,9 +69,18 @@ window.close()
 sip.delete(window)
 sip.delete(app)
 '''
-    result = subprocess.run([sys.executable, '-c', script, edition, mode], cwd=repo,
-                            env=os.environ | {'QT_QPA_PLATFORM': 'offscreen',
-                                              'XDG_CONFIG_HOME': str(tmp_path),
-                                              'MAC_TAHOE_NO_UPDATE_CHECK': 'true'},
-                            text=True, capture_output=True, timeout=60)
+    # Qt's offscreen platform cannot supply the GL context on a headless runner.
+    with subprocess.Popen(["Xvfb", "-displayfd", "1", "-screen", "0", "1280x800x24", "-nolisten", "tcp"],
+                          stdout=subprocess.PIPE, text=True) as server:
+        try:
+            assert select.select([server.stdout], [], [], 15)[0], "Xvfb did not start"
+            display = server.stdout.readline().strip()
+            assert display.isdigit(), "Xvfb returned no display"
+            result = subprocess.run([sys.executable, '-c', script, edition, mode], cwd=repo,
+                                    env=os.environ | {'QT_QPA_PLATFORM': 'xcb', 'DISPLAY': ':' + display,
+                                                      'LIBGL_ALWAYS_SOFTWARE': '1', 'XDG_CONFIG_HOME': str(tmp_path),
+                                                      'MAC_TAHOE_NO_UPDATE_CHECK': 'true'},
+                                    text=True, capture_output=True, timeout=60)
+        finally:
+            server.terminate()
     assert result.returncode == 0, result.stdout + result.stderr
