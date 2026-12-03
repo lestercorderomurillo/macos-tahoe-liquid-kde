@@ -38,6 +38,23 @@ BEHAVIOR = {
     "unhideOnAttention": "Show the hidden panel when a window wants attention",
     "reverseMode": "Reverse where new tasks appear",
 }
+# Settings groups related controls together while the Plasma config pages retain
+# their Appearance and Behavior tabs.
+_labels = APPEARANCE | BEHAVIOR
+SETTINGS_GROUPS = {
+    heading: {key: _labels[key] for key in keys}
+    for heading, keys in {
+        "Dock appearance": ("macOSDockIcons", "dockMagnification", "fill", "taskMaxWidth",
+                            "maxStripes", "forceStripes"),
+        "Windows": ("showToolTips", "highlightWindows", "tooltipControls",
+                    "indicateAudioStreams", "interactiveMute"),
+        "Group tasks": ("groupingStrategy", "groupedTaskVisualization", "groupPopups", "onlyGroupWhenFull"),
+        "Sort tasks": ("sortingStrategy", "separateLaunchers", "hideLauncherOnStart", "reverseMode"),
+        "Actions": ("minimizeActiveTaskOnClick", "middleClickAction", "wheelEnabled", "wheelSkipMinimized"),
+        "Dock visibility": ("showOnlyCurrentDesktop", "showOnlyCurrentActivity", "showOnlyCurrentScreen",
+                            "showOnlyMinimized", "unhideOnAttention"),
+    }.items()
+}
 CHOICES = {
     "taskMaxWidth": dict(enumerate(("Narrow", "Medium", "Wide"))),
     "groupingStrategy": dict(enumerate(("Do not group", "By program name"))),
