@@ -1,5 +1,5 @@
 """Material blend controls shared by the installer and installed Settings."""
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox,
                              QFrame, QFormLayout, QGridLayout, QHBoxLayout, QScrollArea, QSizePolicy, QTabBar, QTabWidget, QVBoxLayout, QWidget)
@@ -39,6 +39,37 @@ class MaterialTabs(QTabBar):
             painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, self.tabText(index))
 
 
+class MaterialBlendRow(QWidget):
+    """Clear and frosted endpoints and the three preset positions."""
+    def __init__(self, preview):
+        super().__init__(preview)
+        self.setGeometry(0, preview.photo_height, preview.width(), 34)
+        self.slider = MaterialSlider(Qt.Orientation.Horizontal, self)
+        self.slider.setObjectName("materialBlend")
+        self.slider.setGeometry(24, 9, self.width() - 48, 24)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        ink = self.palette().windowText().color()
+        ink.setAlpha(126)
+        for filled, left in ((False, 2), (True, self.width() - 19)):
+            back = QRectF(left, 15.5, 13, 10)
+            front = back.translated(3, 3)
+            painter.setBrush(ink if filled else Qt.BrushStyle.NoBrush)
+            painter.setPen(Qt.PenStyle.NoPen if filled else QPen(ink, 1.15))
+            painter.drawRoundedRect(back, 3, 3)
+            if filled:
+                painter.setPen(QPen(self.palette().window().color(), 1))
+            painter.drawRoundedRect(front, 4, 4)
+        ink.setAlpha(72)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(ink)
+        inset = self.slider.x() + 10
+        for x in (inset, self.width() / 2, self.width() - inset):
+            painter.drawEllipse(QPointF(x, 29), 1.1, 1.1)
+
+
 def material_controls(host, *, inline=False):
     golden = host.edition == "Golden Gate"
     state = host.choices["material_blend"] or initial(host.choices["glass_style"], golden)
@@ -52,13 +83,11 @@ def material_controls(host, *, inline=False):
     row.addLayout(column)
     host.body.addWidget(section)
     column.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
-    slider = MaterialSlider(Qt.Orientation.Horizontal)
+    blend_row = MaterialBlendRow(preview)
+    slider = blend_row.slider
     slider.setRange(0, 100)
     slider.setValue(state["position"])
     slider.setAccessibleName(host.t("Liquid Glass"))
-    slider.setObjectName("materialBlend")
-    slider.setParent(preview)
-    slider.setGeometry(0, preview.photo_height + 2, preview.width(), 24)
     slider.setPageStep(50)
 
     def display():

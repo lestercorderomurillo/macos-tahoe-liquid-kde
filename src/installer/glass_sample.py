@@ -12,7 +12,7 @@ class GlassSample(QWidget):
     def __init__(self, host):
         from wizard_window import picture
         super().__init__(host)
-        self.setFixedSize(280, self.photo_height + 28)
+        self.setFixedSize(280, self.photo_height + 34)
         self.scene = picture("landscape.jpg", 280, self.photo_height, cover=True)
         self.search = host.t("Search")
         self.values = {}
