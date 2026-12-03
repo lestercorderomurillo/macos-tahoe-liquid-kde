@@ -8,12 +8,12 @@ import pytest
 
 @pytest.mark.parametrize('edition', ['MacTahoe', 'MacGoldenGate'])
 @pytest.mark.parametrize('mode', ['light', 'dark', 'auto'])
-def test_glass_cards_select_complete_presets(repo, tmp_path, edition, mode):
+def test_glass_slider_selects_and_blends_complete_presets(repo, tmp_path, edition, mode):
     script = r'''
 import hashlib, json, sys
 from pathlib import Path
 sys.path[:0] = ['src/scripts', 'src/installer']
-from PyQt6.QtWidgets import QApplication, QLabel
+from PyQt6.QtWidgets import QApplication, QSlider
 from PyQt6.QtGui import QColor, QPalette, QImage
 from installer_ui import _make_installer_bridge
 import installer_choices, cli
@@ -34,41 +34,23 @@ bridge.__class__.editionName = property(lambda _: sys.argv[1])
 window = InstallerWindow(bridge)
 window.choices['appearance'] = sys.argv[2]
 window.page = 'glass_style'; window.render(); window.show(); app.processEvents()
-cards = window.content.findChildren(ChoiceCard)
-assert len(cards) == 4
-assert sum(c.isChecked() for c in cards) == 1
-assert window.choices['glass_style'] == ('official' if sys.argv[1] == 'MacGoldenGate' else 'classic')
-text = ' '.join(l.text() for l in window.content.findChildren(QLabel))
-assert 'Dock' not in text and 'blur strength' not in text and 'Three-color' not in text
+normal = 4 if sys.argv[1] == 'MacGoldenGate' else 3.75
 assert installer_choices.validate({'glass_style': 'tinted'})['glass_style'] == 'tinted'
 acrylic_glass.selected = lambda: window.choices
-for key, material, blur, variant in [('classic', '1', 3.75, '0'), ('tinted', '1', 8, '1'), ('official', '2', 4, '1'), ('water', '3', 1.5, '0')]:
-    card = window.content.findChild(ChoiceCard, 'choice-glass_style-' + key)
-    assert card.photo is not None and not card.photo.pixmap.isNull()
-    preset = {'classic': 'tahoe-clear', 'official': 'golden-gate-official', 'tinted': 'tahoe-frosted', 'water': 'water'}[key]
-    actual = card.photo.pixmap.toImage()
-    light = picture(f'glass-preset-{preset}-light.png', 360, 116, cover=True,
-                    crop=(1788, 565, 1320, 425)).toImage()
-    dark = picture(f'glass-preset-{preset}-dark.png', 360, 116, cover=True,
-                   crop=(1788, 565, 1320, 425)).toImage()
-    if sys.argv[2] == 'auto':
-        # Away from the separator: light on the left, dark on the right.
-        for x, expected in [(60, light), (600, dark)]:
-            for y in (40, 110, 180):
-                assert actual.pixelColor(x, y) == expected.pixelColor(x, y)
-    else:
-        assert actual == (dark if sys.argv[2] == 'dark' else light)
-    card.click(); app.processEvents()
-    assert window.choices['glass_style'] == key
-    assert sum(c.isChecked() for c in cards) == 1
+for position, blur, variant in [(0, 1.5, '0'), (25, (1.5+normal)/2, None),
+                                (50, normal, '1' if normal == 4 else '0'),
+                                (75, (normal+8)/2, None), (100, 8, '1')]:
+    slider = window.content.findChild(QSlider, 'materialBlend')
+    slider.setValue(position)
     values = acrylic_glass._edition_preset()
-    assert values['MaterialPreset'] == material and float(values['BlurStrength']) == blur
-    writes = []
-    acrylic_glass.kw_write = lambda *args: writes.append(args) or True
-    assert acrylic_glass._install_backing_tint() and writes[-1][-1] == variant
+    assert float(values['BlurStrength']) == blur
+    if variant is not None:
+        writes = []
+        acrylic_glass.kw_write = lambda *args: writes.append(args) or True
+        assert acrylic_glass._install_backing_tint() and writes[-1][-1] == variant
     window.advance(); window.previous(); app.processEvents()
-    assert window.page == 'glass_style' and window.choices['glass_style'] == key
-    cards = window.content.findChildren(ChoiceCard)
+    assert window.page == 'glass_style'
+    assert window.content.findChild(QSlider, 'materialBlend').value() == position
 for name, record in ASSET_FILES.items():
     if not name.startswith('glass-preset-'):
         continue

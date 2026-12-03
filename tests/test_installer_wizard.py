@@ -287,7 +287,7 @@ def test_native_wizard_navigation_preserves_choices_and_waits_for_completion(rep
 import sys
 from pathlib import Path
 sys.path[:0] = [str(Path.cwd() / 'src/scripts'), str(Path.cwd() / 'src/installer')]
-from PyQt6.QtWidgets import QApplication, QComboBox, QPushButton, QLabel
+from PyQt6.QtWidgets import QApplication, QCheckBox, QSlider, QComboBox, QPushButton, QLabel
 from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 from installer_ui import _make_installer_bridge
@@ -440,17 +440,16 @@ assert window.choices['always_show_spotlight'] is initial
 assert abs(window.dots.mapTo(window, window.dots.rect().center()).x() - window.width()/2) <= 2
 window.page = 'wallpaper'; window.render(); window.advance(); app.processEvents()
 assert window.page == 'desktop_widgets' and window.choices['desktop_widgets'] is True
-skip, install = window.content.findChildren(ChoiceCard)
-assert all(card.photo and not card.photo.pixmap.isNull() for card in (skip, install))
-assert install.isChecked() and not skip.isChecked()
-install.setFocus(); QTest.keyClick(install, Qt.Key.Key_Left)
-assert skip.isChecked() and window.choices['desktop_widgets'] is False
+switch = window.content.findChild(QCheckBox, 'choice-desktop_widgets')
+assert switch.isChecked()
+switch.setFocus(); QTest.keyClick(switch, Qt.Key.Key_Space)
+assert not switch.isChecked() and window.choices['desktop_widgets'] is False
 window.advance(); assert window.page == 'launcher'
 window.previous(); assert window.page == 'desktop_widgets' and window.choices['desktop_widgets'] is False
 window.page = 'summary'; window.render()
 window.content.findChild(QPushButton, 'edit-desktop_widgets').click()
-assert window.page == 'desktop' and window.panel_frames['desktop_widgets'].isVisible()
-window.content.findChild(ChoiceCard, 'choice-desktop_widgets-True').click()
+assert window.page == 'widget_setup' and window.panel_frames['desktop_widgets'].isVisible()
+window.content.findChild(QCheckBox, 'choice-desktop_widgets').click()
 window.advance()
 assert window.page == 'summary' and window.choices['desktop_widgets'] is True
 window.page = 'window_controls'; window.render(); app.processEvents()
@@ -502,7 +501,7 @@ assert window.page == 'personalization' and window.panel_frames['icons'].isVisib
 window.select('icons', 'glass'); app.processEvents(); window.advance()
 assert window.page == 'summary' and window.choices['always_show_spotlight'] is initial
 window.content.findChild(QPushButton, 'edit-launcher').click(); app.processEvents()
-assert window.page == 'desktop' and window.panel_frames['launcher'].isVisible()
+assert window.page == 'applications' and window.panel_frames['launcher'].isVisible()
 window.advance(); app.processEvents()
 assert window.page == 'summary' and window.choices['always_show_spotlight'] is initial
 window.advance()
@@ -710,7 +709,7 @@ with tempfile.TemporaryDirectory() as directory:
     QFileDialog.getOpenFileName = original_dialog
     app.processEvents()
     assert window.content is content and window.choices['wallpaper'] == 'custom'
-    assert window.custom_wallpaper.isVisible() and window.custom_wallpaper.text() == window.t('Custom file')
+    assert window.custom_wallpaper.isVisible() and window.custom_wallpaper.text() == path.name
     assert not any(card.isChecked() for card in content.findChildren(ChoiceCard))
     window.select('wallpaper', 'keep')
     assert keep.isChecked() and not window.custom_wallpaper.isVisible()
@@ -729,20 +728,31 @@ window.content.findChild(RadioOption, 'choice-files-keep').click(); app.processE
 assert window.choices['files'] == 'keep' and not bookmarks.isVisible()
 assert sum(option.isChecked() for option in window.content.findChildren(RadioOption)) == 1
 window.advance(); app.processEvents()
-assert window.page == 'boot'
-window.previous(); app.processEvents()
-assert window.page == 'files'
-window.select('files', 'nautilus')
-window.advance(); app.processEvents()
 assert window.page == 'glass_style'
-glass_text = ' '.join(label.text() for label in window.content.findChildren(QLabel))
-assert 'white backing' not in glass_text
-assert 'Dock' not in glass_text and 'blur strength' not in glass_text
-assert len(window.content.findChildren(ChoiceCard)) == 4
-window.content.findChild(ChoiceCard, 'choice-glass_style-official').click()
-assert window.choices['glass_style'] == 'official'
+slider = window.content.findChild(QSlider, 'materialBlend')
+assert slider.value() == 50
+slider.setValue(25)
+assert window.choices['material_blend']['position'] == 25
+from wizard_window import GlassSample
+assert window.content.findChild(GlassSample).isAncestorOf(slider)
+options = window.content.findChild(QPushButton, 'materialAdvanced')
+assert options.isVisible() and options.text() == '…'
+from PyQt6.QtCore import QTimer
+from PyQt6.QtWidgets import QTabWidget, QDoubleSpinBox
+baseline = dict(window.choices['material_blend'])
+def cancel_advanced():
+    dialog = app.activeModalWidget()
+    tabs = dialog.findChild(QTabWidget, 'materialTabs')
+    assert [tabs.tabText(i) for i in range(tabs.count())] == [
+        window.t(name) for name in ('Water', 'Normal', 'Frosted', 'Gradient')]
+    tabs.setCurrentIndex(1)
+    tabs.currentWidget().findChild(QDoubleSpinBox).setValue(9)
+    dialog.reject()
+QTimer.singleShot(0, cancel_advanced)
+options.click()
+assert window.choices['material_blend'] == baseline
 window.advance(); window.previous(); app.processEvents()
-assert window.page == 'glass_style' and window.choices['glass_style'] == 'official'
+assert window.page == 'glass_style' and window.content.findChild(QSlider, 'materialBlend').value() == 25
 window.choices['acrylic_glass'] = False
 window.page = 'files'; window.render()
 window.advance(); app.processEvents()
@@ -815,7 +825,7 @@ window.select('oled_care', True); assert spins[0].value() == 17
 import os
 window.choices.update(files='nautilus', acrylic_glass=True)
 window.page = 'welcome'; window.render(); app.processEvents()
-assert len(INSTALL_FLOW) == 10
+assert len(INSTALL_FLOW) == 12
 window.resize(window.minimumSize())
 scrollable_steps = set()
 for section in INSTALL_FLOW[1:]:
@@ -832,13 +842,13 @@ for section in INSTALL_FLOW[1:]:
         assert window.scroll.verticalScrollBar().maximum() == 0, section
         window.resize(window.minimumSize()); app.processEvents()
     if section == 'desktop':
-        assert all(window.panel_frames[key].isVisible() for key in ('wallpaper', 'desktop_widgets', 'launcher'))
+        assert set(window.panel_frames) == {'wallpaper'}
     if section == 'dock_bar':
         assert 'launcher' not in window.panel_frames
-assert 'desktop' in scrollable_steps
+assert 'widget_setup' in INSTALL_FLOW
 assert not scrollable_steps.intersection({'windows', 'window_details', 'startup', 'summary'}), scrollable_steps
 window.previous()
-assert window.page == 'startup'
+assert window.page == 'display'
 def reopen_from_completion(old):
     old.next.click()
     assert not old.isVisible() and not old.settings_mode and old.page == 'done'
@@ -899,7 +909,7 @@ assert set(window.panel_frames) == {'launcher', 'files', 'firefox'}
 assert window.content.findChild(QPushButton, 'optionPanelTitle') is None
 window.navigate_settings('theme')
 QTest.qWait(50)
-assert {'effects', 'glass_style', 'acrylic_glass_editor'} <= set(window.panel_frames)
+assert {'effects', 'glass_style'} <= set(window.panel_frames)
 from installer_choices import backdrop_blur_mix
 blur = window.content.findChild(SettingsSwitch, 'choice-backdrop_blur_mix')
 assert blur.isChecked() and backdrop_blur_mix()

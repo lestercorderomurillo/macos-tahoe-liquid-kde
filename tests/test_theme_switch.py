@@ -1854,11 +1854,18 @@ def test_switch_step_removes_old_watcher_before_replacing_binary(
     copying the new switcher."""
     import steps.theme_switch as step
 
+    from installer_choices import installed_choices
+    from material_templates import initial
     source = tmp_path / "theme_switch.py"
-    source.write_text("#!/usr/bin/env python3\n", encoding="utf-8")
-    destination = tmp_path / "bin/mac-tahoe-theme-switch"
+    source.write_text("#!/usr/bin/env python3\nINSTALLER_OPTIONS = {}\n", encoding="utf-8")
+    destination = Path.home() / ".local/bin/mac-tahoe-theme-switch"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    blend = initial("official", True) | {"position": 72}
+    prior = {"wallpaper": "keep", "material_blend": blend}
+    destination.write_text("INSTALLER_OPTIONS = " + repr(prior) + "\n")
     events: list[str] = []
-    original_copy = shutil.copy2
+    import glass_surface_settings
+    original_write = glass_surface_settings.atomic_write
 
     monkeypatch.setattr(step, "PY_SRC", source)
     monkeypatch.setattr(step, "BIN_DEST", destination)
@@ -1869,9 +1876,9 @@ def test_switch_step_removes_old_watcher_before_replacing_binary(
     monkeypatch.setattr(step, "_watcher_pids", lambda: [])
     monkeypatch.setattr(step, "_teardown_gtk_sync_autostart",
                         lambda: events.append("teardown"))
-    monkeypatch.setattr(step.shutil, "copy2",
-                        lambda src, dst:
-                        events.append("copy") or original_copy(src, dst))
+    monkeypatch.setattr(glass_surface_settings, "atomic_write",
+                        lambda path, data:
+                        events.append("write") or original_write(path, data))
     monkeypatch.setattr(step, "theme_mode", lambda: "dark")
     monkeypatch.setattr(step, "_teardown_units", lambda: True)
     monkeypatch.setattr(
@@ -1883,7 +1890,9 @@ def test_switch_step_removes_old_watcher_before_replacing_binary(
 
     step.install()
 
-    assert events[:3] == ["stop", "teardown", "copy"]
+    assert events[:3] == ["stop", "teardown", "write"]
+    saved = installed_choices()
+    assert saved["wallpaper"] == "keep" and saved["material_blend"] == blend
 
 
 def test_pinned_switch_mode_neutralizes_binary_when_cron_cleanup_fails(

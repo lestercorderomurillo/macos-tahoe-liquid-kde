@@ -13,8 +13,8 @@ from accent_colors import COLORS
 from launcher_defaults import edition_name
 from theme_switch import WALLPAPER_PAIRS as WALLPAPERS, _appearance_kconfig, _named_mode, _read_appearance_state
 
-GLASS_PRESETS = json.loads((Path(__file__).resolve().parents[1] /
-    "offline/kwin-effects/acrylic-glass/src/presets.json").read_text())
+from material_templates import PRESETS as GLASS_PRESETS, validate_material
+
 ENUMS = {
     "appearance": ("auto", "light", "dark"),
     "dock_visibility": ("autohide", "none", "dodgewindows"),
@@ -95,7 +95,7 @@ def save_spotlight(enabled: bool) -> bool:
 def defaults() -> dict:
     edition = "golden" if edition_name() == "MacGoldenGate" else "tahoe"
     return dict(
-        always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
+        material_blend={}, always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
         wallpaper_explicit=True, wallpaper_path="", launcher="tahoe", panel=True, dock=True, reset_layout=True,
         backdrop_blur_mix=backdrop_blur_mix(), acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
@@ -123,6 +123,7 @@ def validate(value: object) -> dict:
     for key, maximum in (("oled_interval", 59), ("oled_max_shift", 16)):
         if type(result[key]) is not int or not 1 <= result[key] <= maximum:
             raise ValueError(f"Invalid range: {key}")
+    validate_material(result["material_blend"])
     widgets = result["desktop_widget_selection"]
     if (not isinstance(widgets, list)
             or any(not isinstance(name, str) or name not in DESKTOP_WIDGET_NAMES for name in widgets)

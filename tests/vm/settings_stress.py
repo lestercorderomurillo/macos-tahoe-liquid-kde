@@ -81,8 +81,7 @@ def main():
                 assert bridge.language == code
                 count("language_selections")
         if page == "desktop":
-            if window.choices["wallpaper"] == "keep":
-                window.keep_wallpaper.click()
+            assert window.content.findChild(QAbstractButton, "choice-wallpaper-keep") is None
             for name in WALLPAPER_TITLES:
                 card = dict(window.choice_widgets["wallpaper"])[name]
                 card.click()
@@ -102,10 +101,7 @@ def main():
             window.select("wallpaper", "custom")
             settle(idle)
             assert installer_choices.installed_choices()["wallpaper_path"] == str(custom)
-            window.keep_wallpaper.click()
-            settle(idle)
-            assert installer_choices.installed_choices()["wallpaper"] == "keep"
-            count("custom_and_keep")
+            count("custom_wallpaper")
         if page == "theme":
             for choices in (("dark", "light", "dark"), ("light",)):
                 for choice in choices:

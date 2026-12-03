@@ -2,16 +2,17 @@
 
 from ctypes import CDLL, c_void_p
 from functools import cache
+from math import atan2, cos, degrees, hypot, radians, sin
 import os
 from pathlib import Path
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QLibraryInfo, QPoint, QSignalBlocker, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QFont
+from PyQt6.QtCore import QEvent, QLibraryInfo, QPointF, QSignalBlocker, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QColor, QConicalGradient, QFont, QPainter, QPen, QRadialGradient
 from PyQt6.QtWidgets import (
-    QBoxLayout, QCheckBox, QColorDialog, QComboBox, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
-    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QPlainTextEdit, QPushButton,
-    QRadioButton, QSlider, QSpinBox, QStyle, QStyleOptionSlider, QTabWidget, QVBoxLayout, QWidget, QWidgetAction,
+    QBoxLayout, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
+    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton,
+    QRadioButton, QSlider, QSpinBox, QStyle, QStyleOptionSlider, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from accent_colors import COLORS
@@ -37,45 +38,184 @@ def _loaded_editor():
     return None
 
 
+class ColorWheel(QWidget):
+    changed = pyqtSignal()
+
+    def __init__(self, color):
+        super().__init__()
+        self.setFixedSize(206, 206)
+        self.setAccessibleName(QColorDialog.tr("Hue") + " / " + QColorDialog.tr("Saturation"))
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.hue = 0
+        self.set_color(color)
+
+    def set_color(self, color):
+        if color.hsvHue() >= 0:
+            self.hue = color.hsvHue()
+        self.saturation = color.hsvSaturation()
+        self.update()
+
+    def geometry_values(self):
+        return QPointF(self.width() / 2, self.height() / 2), min(self.width(), self.height()) / 2 - 6
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        center, radius = self.geometry_values()
+        hue = QConicalGradient(center, 0)
+        for h in range(0, 361, 60):
+            hue.setColorAt(h / 360, QColor.fromHsv(h % 360, 255, 255))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(hue)
+        painter.drawEllipse(center, radius, radius)
+        saturation = QRadialGradient(center, radius)
+        saturation.setColorAt(0, QColor("white"))
+        saturation.setColorAt(1, QColor(255, 255, 255, 0))
+        painter.setBrush(saturation)
+        painter.drawEllipse(center, radius, radius)
+        angle = radians(self.hue)
+        distance = radius * self.saturation / 255
+        point = center + QPointF(cos(angle) * distance, -sin(angle) * distance)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for color, size in ((QColor(0, 0, 0, 155), 6), (QColor("white"), 5)):
+            painter.setPen(QPen(color, 2))
+            painter.drawEllipse(point, size, size)
+        if self.hasFocus() and self.testAttribute(Qt.WidgetAttribute.WA_KeyboardFocusChange):
+            painter.setPen(QPen(self.palette().highlight().color(), 2))
+            painter.drawEllipse(center, radius + 3, radius + 3)
+
+    def pick(self, position):
+        center, radius = self.geometry_values()
+        delta = position - center
+        self.hue = round(degrees(atan2(-delta.y(), delta.x()))) % 360
+        self.saturation = min(255, round(hypot(delta.x(), delta.y()) * 255 / radius))
+        self.update()
+        self.changed.emit()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.pick(event.position())
+
+    def mouseMoveEvent(self, event):
+        if event.buttons() & Qt.MouseButton.LeftButton:
+            self.pick(event.position())
+
+    def keyPressEvent(self, event):
+        steps = {Qt.Key.Key_Left: (-1, 0), Qt.Key.Key_Right: (1, 0),
+                 Qt.Key.Key_Up: (0, 5), Qt.Key.Key_Down: (0, -5)}
+        if event.key() not in steps:
+            return super().keyPressEvent(event)
+        hue, saturation = steps[event.key()]
+        self.hue = (self.hue + hue) % 360
+        self.saturation = max(0, min(255, self.saturation + saturation))
+        self.update()
+        self.changed.emit()
+
+
 class GradientSwatch(ColorSwatch):
-    def __init__(self, field, editor):
-        super().__init__(field.property("color"))
-        self.field = field
-        self.editor = editor
+    changed = pyqtSignal(QColor)
+
+    def __init__(self, color, host, name):
+        super().__init__(color)
+        self.host = host
+        self.setFixedSize(43, 45)
         self.setCheckable(False)
-        self.setAccessibleName(field.accessibleName())
+        self.setAccessibleName(name)
         self.clicked.connect(self.open_palette)
 
     def open_palette(self):
-        menu = QMenu(self)
-        action = QWidgetAction(menu)
-        panel = QWidget()
-        row = QHBoxLayout(panel)
-        row.setContentsMargins(8, 5, 8, 5)
-        row.setSpacing(3)
-        colors = {"White": "#ffffff", "Black": "#000000", **COLORS}
-        for name, value in colors.items():
+        dialog = self.host.settings_dialog(self.accessibleName())
+        dialog.setParent(self.window(), dialog.windowFlags())
+        body = QVBoxLayout(dialog)
+        wheel = ColorWheel(self.color)
+        body.addWidget(wheel, alignment=Qt.AlignmentFlag.AlignHCenter)
+        brightness = MaterialSlider(Qt.Orientation.Horizontal)
+        brightness.setStyleSheet(MaterialSlider.track_style)
+        brightness.setFixedHeight(22)
+        brightness.setRange(0, 255)
+        brightness.setValue(self.color.value())
+        brightness.setAccessibleName(QColorDialog.tr("&Value:").replace("&", "").rstrip(":"))
+        body.addWidget(brightness)
+        row = QHBoxLayout()
+        sample = ColorSwatch(self.color)
+        sample.setFixedSize(43, 45)
+        sample.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        sample.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        row.addWidget(sample)
+        hex_field = QLineEdit(self.color.name())
+        hex_field.setObjectName("widgetSettingField")
+        hex_field.setAccessibleName(QColorDialog.tr("HTML:").rstrip(":"))
+        hex_field.setMaxLength(7)
+        row.addWidget(hex_field)
+        body.addLayout(row)
+        preset_row = QHBoxLayout()
+        body.addLayout(preset_row)
+        buttons = QDialogButtonBox()
+        accept = GlassButton(self.host.t("Save"))
+        accept.setDefault(True)
+        buttons.addButton(accept, QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.addButton(GlassButton(self.host.t("Cancel")), QDialogButtonBox.ButtonRole.RejectRole)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        body.addWidget(buttons)
+
+        def preview(color):
+            sample.color = color
+            sample.update()
+            accept.setEnabled(True)
+
+        def select_color(color):
+            wheel.set_color(color)
+            with QSignalBlocker(brightness):
+                brightness.setValue(color.value())
+            preview(color)
+
+        def pick():
+            color = QColor.fromHsv(wheel.hue, wheel.saturation, brightness.value())
+            preview(color)
+            hex_field.setText(color.name())
+
+        def edit_hex(text):
+            color = QColor(text)
+            if text.startswith("#") and len(text) == 7 and color.isValid():
+                select_color(color)
+            else:
+                accept.setEnabled(False)
+
+        def preset(color):
+            select_color(color)
+            hex_field.setText(color.name())
+
+        for name, value in {"White": "#ffffff", "Black": "#000000", **COLORS}.items():
             dot = ColorSwatch(value)
-            dot.setChecked(self.color == dot.color)
-            dot.setAccessibleName(self.editor.host.t(name.capitalize()))
+            dot.setCheckable(False)
+            dot.setAccessibleName(self.host.t(name.capitalize()))
             dot.setToolTip(dot.accessibleName())
-            dot.clicked.connect(lambda _, color=dot.color: (self.choose(color), menu.close()))
-            row.addWidget(dot)
-        action.setDefaultWidget(panel)
-        menu.addAction(action)
-        custom = menu.addAction(QColorDialog.tr("Custom colors") + "…")
-        anchor = self.mapToGlobal(QPoint(self.width() - menu.sizeHint().width(), self.height()))
-        if menu.exec(anchor) == custom:
-            self.choose(QColorDialog.getColor(self.color, self, self.accessibleName()))
+            dot.clicked.connect(lambda _, color=dot.color: preset(color))
+            preset_row.addWidget(dot)
+        wheel.changed.connect(pick)
+        brightness.valueChanged.connect(pick)
+        hex_field.textEdited.connect(edit_hex)
+        if dialog.exec() == QDialog.DialogCode.Accepted and accept.isEnabled():
+            self.choose(sample.color)
+        dialog.deleteLater()
 
     def choose(self, color):
         if color.isValid():
-            self.field.setProperty("color", color)
-            self.editor.refresh()
+            self.color = color
+            self.update()
+            self.changed.emit(color)
 
 
 class MaterialSlider(QSlider):
     """A track click picks a value and starts a normal Qt drag."""
+
+    track_style = """
+            QSlider::groove:horizontal { height: 4px; border-radius: 2px; background: palette(mid); }
+            QSlider::sub-page:horizontal { background: palette(window-text); border-radius: 2px; }
+            QSlider::handle:horizontal { width: 16px; margin: -4px 0; border-radius: 6px;
+                                         background: palette(window-text); }
+        """
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
@@ -97,9 +237,11 @@ class MaterialSlider(QSlider):
 class EmbeddedEditor(QWidget):
     applied = pyqtSignal()
 
-    def __init__(self, host, attach):
+    def __init__(self, host, attach, *, autosave=True, viewport=None):
         super().__init__(host)
         self.host = host
+        self.viewport = viewport if viewport is not None else host.scroll.viewport()
+        self.autosave = autosave
         self.setObjectName("acrylicGlassEditor")
         # KWin owns preset profiles, validation and persistence. Only the Settings
         # controls below are presented; the module provides its loaded field model.
@@ -171,7 +313,7 @@ class EmbeddedEditor(QWidget):
         self.error.setWordWrap(True)
         self.error.hide()
         self.body.addWidget(self.error)
-        self.host.scroll.viewport().installEventFilter(self)
+        self.viewport.installEventFilter(self)
         self.fit_actions()
         self.apply_button.installEventFilter(self)
         self.refresh()
@@ -233,7 +375,7 @@ class EmbeddedEditor(QWidget):
     def fit_actions(self):
         # Base wrapping on the viewport. A wide button row can otherwise force
         # the scroll content wider and prevent the layout from ever wrapping.
-        width = self.host.scroll.viewport().width() - 60
+        width = self.viewport.width() - 60
         for row in self.action_rows:
             buttons = [row.itemAt(i).widget() for i in range(1, row.count())]
             needed = sum(button.sizeHint().width() for button in buttons) + row.spacing() * len(buttons)
@@ -242,12 +384,17 @@ class EmbeddedEditor(QWidget):
     def gradient(self, column, group):
         grid = group.layout()
         toggle = group.findChild(QCheckBox)
-        self.add_field(column, toggle.text(), toggle)
-        fields = QWidget()
-        column.addWidget(fields)
-        subform = QVBoxLayout(fields)
-        subform.setContentsMargins(0, 0, 0, 0)
-        self.bindings.append(lambda: fields.setVisible(toggle.isChecked()))
+        row = QHBoxLayout()
+        row.addWidget(self.control(toggle), 1)
+        details = GlassButton("…")
+        details.setFixedWidth(32)
+        details.setAccessibleName(group.title() + "…")
+        row.addWidget(details)
+        column.addLayout(row)
+        dialog = self.host.settings_dialog(group.title())
+        dialog.setParent(self, dialog.windowFlags())
+        subform = QVBoxLayout(dialog)
+        details.clicked.connect(dialog.open)
         table = QGridLayout()
         table.setColumnStretch(0, 1)
         table.setHorizontalSpacing(10)
@@ -299,7 +446,9 @@ class EmbeddedEditor(QWidget):
                 if control.toPlainText() != field.toPlainText():
                     control.setPlainText(field.toPlainText())
         else:
-            control = GradientSwatch(field, self)
+            control = GradientSwatch(field.property("color"), self.host, field.accessibleName())
+            control.changed.connect(lambda color: field.setProperty("color", color))
+            control.changed.connect(self.refresh)
             def sync():
                 control.color = field.property("color")
                 control.update()
@@ -322,12 +471,7 @@ class EmbeddedEditor(QWidget):
         slider = MaterialSlider(Qt.Orientation.Horizontal)
         slider.setObjectName("glass-" + field.objectName().removeprefix("kcfg_"))
         slider.setFixedSize(124, 22)
-        slider.setStyleSheet("""
-            QSlider::groove:horizontal { height: 4px; border-radius: 2px; background: palette(mid); }
-            QSlider::sub-page:horizontal { background: palette(window-text); border-radius: 2px; }
-            QSlider::handle:horizontal { width: 16px; margin: -4px 0; border-radius: 6px;
-                                         background: palette(window-text); }
-        """)
+        slider.setStyleSheet(MaterialSlider.track_style)
         decimals = field.decimals() if isinstance(field, QDoubleSpinBox) else 0
         scale = 10 ** decimals
         slider.setRange(round(field.minimum() * scale), round(field.maximum() * scale))
@@ -362,7 +506,7 @@ class EmbeddedEditor(QWidget):
         self.schedule_save()
 
     def schedule_save(self, *_):
-        if self.apply_button.isEnabled():
+        if self.autosave and self.apply_button.isEnabled():
             self.save_timer.start()
 
     def save(self):
@@ -376,7 +520,7 @@ class EmbeddedEditor(QWidget):
                 self.applied.emit()
 
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.Type.Resize and obj is self.host.scroll.viewport():
+        if event.type() == QEvent.Type.Resize and obj is self.viewport:
             self.fit_actions()
         if obj is self.apply_button and event.type() == QEvent.Type.EnabledChange:
             self.schedule_save()
@@ -385,6 +529,6 @@ class EmbeddedEditor(QWidget):
         return super().eventFilter(obj, event)
 
 
-def create_acrylic_glass_editor(parent):
+def create_acrylic_glass_editor(parent, *, autosave=True, viewport=None):
     loaded = _loaded_editor()
-    return EmbeddedEditor(parent, loaded[1]) if loaded else None
+    return EmbeddedEditor(parent, loaded[1], autosave=autosave, viewport=viewport) if loaded else None

@@ -16,7 +16,7 @@ import theme_switch as switch
 
 WALLPAPER = ("wallpaper", "wallpaper_path", "wallpaper_explicit")
 ICONS = ("icons", "icon_appearance", "color")
-GROUPS = (WALLPAPER, ICONS, ("button_position",), ("dock_visibility",))
+GROUPS = (WALLPAPER, ICONS, ("material_blend",), ("button_position",), ("dock_visibility",))
 LIVE_KEYS = frozenset(key for group in GROUPS for key in group)
 
 
@@ -195,6 +195,26 @@ def save_preferences(saved):
     atomic_write(switch.personalization_file(), json.dumps(saved).encode())
 
 
+def apply_material():
+    from steps import acrylic_glass
+    from glass_surface_settings import apply as apply_surfaces
+    if not acrylic_glass._install_material_preset() or not acrylic_glass._install_backing_tint():
+        raise RuntimeError("Save failed")
+    changes = apply_surfaces(json.loads(acrylic_glass._edition_preset()["ComponentMaterials"]),
+                             acrylic_glass.DATA_HOME, switch._xdg_config(),
+                             Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state"))
+    switch._run_user(["dbus-send", "--session", "--type=signal", "/org/kde/MacTahoe/Glass",
+                      "org.kde.MacTahoe.Glass.changed"], timeout=5).check_returncode()
+    for effect in ("liquidglass", "liquidglass_x11"):
+        if effect in (acrylic_glass._loaded_effects() or ()) and not switch._qdbus(
+                "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", effect):
+            raise RuntimeError("Save failed")
+    if any("Kvantum" in path.parts for path in changes):
+        helper = Path.home() / ".local/bin/mac-tahoe-glass-surfaces"
+        if helper.is_file():
+            subprocess.Popen([str(helper), "--reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def apply(changes):
     if not changes or not set(changes) <= LIVE_KEYS:
         raise ValueError("Invalid installer choices")
@@ -224,6 +244,13 @@ def apply(changes):
                         apply_color(previous["color"], mode, options["color"])
                     finally:
                         apply_icons(previous, mode, legacy=legacy)
+                raise
+        if "material_blend" in changes:
+            try:
+                apply_material()
+            except (OSError, RuntimeError, ValueError):
+                os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(previous)
+                apply_material()
                 raise
         if "button_position" in changes:
             apply_button_position(options)

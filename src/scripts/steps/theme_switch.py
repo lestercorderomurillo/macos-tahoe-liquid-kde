@@ -282,23 +282,23 @@ def install() -> None:
 
     BIN_DEST.parent.mkdir(parents=True, exist_ok=True)
     if PY_SRC.is_file():
-        shutil.copy2(PY_SRC, BIN_DEST)
-        # Bake the edition into the standalone executable so login, cron and
-        # manual switches keep it without an environment variable or checkout.
-        source = BIN_DEST.read_text()
-        from installer_choices import selected
-        options = selected()
-        if options.get("icons") == "keep":
-            from utils import kw_read
-            options["preserved_icon"] = kw_read("kdeglobals", "Icons", "Theme") or "breeze"
-        source = source.replace("INSTALLER_OPTIONS = {}", "INSTALLER_OPTIONS = " + repr(options), 1)
-        BIN_DEST.write_text(standalone_source(source).replace(
-            'DEFAULT_WALLPAPER = "MacTahoe"',
-            f'DEFAULT_WALLPAPER = {json.dumps(default_wallpaper())}', 1))
-        BIN_DEST.chmod(0o755)
-        # The new transaction now contains the committed selections.
+        from glass_surface_settings import atomic_write
+        from installer_choices import installed_choices, selected
         from theme_switch import personalization_file
-        personalization_file().unlink(missing_ok=True)
+        with _theme_transition_lock():
+            # A component upgrade has no wizard payload. Recover the saved
+            # options while the outgoing switcher and its overrides still exist.
+            options = selected() or installed_choices() or {}
+            if options.get("icons") == "keep":
+                from utils import kw_read
+                options["preserved_icon"] = kw_read("kdeglobals", "Icons", "Theme") or "breeze"
+            source = PY_SRC.read_text().replace("INSTALLER_OPTIONS = {}", "INSTALLER_OPTIONS = " + repr(options), 1)
+            source = standalone_source(source).replace('DEFAULT_WALLPAPER = "MacTahoe"',
+                f'DEFAULT_WALLPAPER = {json.dumps(default_wallpaper())}', 1)
+            atomic_write(BIN_DEST, source.encode())
+            BIN_DEST.chmod(0o755)
+            if options:
+                personalization_file().unlink(missing_ok=True)
     SVC_DIR.mkdir(parents=True, exist_ok=True)
 
     with _theme_transition_lock():

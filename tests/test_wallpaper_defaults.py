@@ -27,7 +27,7 @@ def test_edition_selects_bundled_light_dark_package(repo, tmp_path, monkeypatch,
         assert list((expected / "contents" / folder).glob("*.jpg"))
     assert json.loads((expected / "metadata.json").read_text())["KPlugin"]["Id"] == package
     assert theme_switch._wallpaper_image_is_theme_managed(str(expected))
-    assert package in wallpapers._FIXED_NAMES
+    assert package in wallpapers.BUNDLED_NAMES
 
 
 @pytest.mark.parametrize("raw", ['{}', '[]', '{', '{"wallpaper":"../../other"}'])
