@@ -31,13 +31,31 @@ def test_custom_anchors_blend_across_both_intervals(golden, toggle):
         validate_material(state)
         result = material(state, golden=golden)
         assert result["values"]["DarkGradientOverlay"] is (golden if toggle is None else toggle)
+        assert result["values"]["GradientCenterPosition"] == .3
+        baseline = material(state | {"gradient": {}}, golden=golden)
+        # A legacy flat edit belongs to application windows.
+        assert result["components"] == baseline["components"]
         for values in (result["values"], *result["components"].values()):
             assert values["RefractionWidth"] == expected
-            assert values["GradientCenterPosition"] == .3
-            if toggle is not None:
-                assert values["DarkGradientOverlay"] is toggle
-        if toggle is None:
-            assert result["components"]["dock"]["DarkGradientOverlay"] is False
+
+
+@pytest.mark.parametrize("golden", [False, True])
+def test_gradient_targets_only_selected_component(monkeypatch, golden):
+    from material_templates import initial, validate_material
+    state = initial("normal", golden)
+    monkeypatch.setattr(glass, "selected", lambda: {"material_blend": state})
+    monkeypatch.setattr(glass, "default_wallpaper", lambda: "MacGoldenGate" if golden else "MacTahoe")
+    for pos in (0, 25, 50, 75, 100):
+        state.update(position=pos, gradient={})
+        baseline = glass._edition_preset()
+        expected = json.loads(baseline["ComponentMaterials"])
+        state["gradient"] = {"dock": {"DarkGradientOverlay": True, "GradientCenterPosition": .37}}
+        validate_material(state)
+        expected["dock"].update(state["gradient"]["dock"])
+        after = glass._edition_preset()
+        assert json.loads(after.pop("ComponentMaterials")) == expected
+        baseline.pop("ComponentMaterials")
+        assert after == baseline
 
 
 @pytest.fixture(scope="module")

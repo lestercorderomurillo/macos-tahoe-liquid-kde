@@ -2,9 +2,9 @@
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox,
-                             QFrame, QFormLayout, QGridLayout, QHBoxLayout, QScrollArea, QSizePolicy, QTabBar, QTabWidget, QVBoxLayout, QWidget)
-from material_templates import PARAMETERS, TITLES, anchor, initial, material
-from wizard_window import GlassButton, GlassDoubleSpinBox, GlassSample, SettingsSwitch, WindowHeader, light_control_surface
+                             QFrame, QFormLayout, QGridLayout, QHBoxLayout, QScrollArea, QSizePolicy, QStackedWidget, QTabBar, QTabWidget, QVBoxLayout, QWidget)
+from material_templates import PARAMETERS, TITLES, anchor, component_gradients, initial, material
+from wizard_window import GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSample, SettingsSwitch, WindowHeader, light_control_surface
 from acrylic_glass_editor import GradientSwatch, MaterialSlider, create_acrylic_glass_editor
 
 
@@ -94,7 +94,6 @@ def material_controls(host, *, inline=False):
         values = material(state, golden=golden)["values"]
         preview.values = values
         preview.update()
-        toggle.setChecked(values["DarkGradientOverlay"])
         slider.setAccessibleDescription(f'{state["position"]}%')
 
     def change(**changes):
@@ -140,40 +139,39 @@ def material_controls(host, *, inline=False):
             page = QWidget()
             page.setObjectName("materialPage")
             tabs.addTab(page, host.t(title))
+            if title == "Gradient":
+                layout = QVBoxLayout(page)
+                selector = GlassComboBox()
+                selector.setObjectName("gradientComponent")
+                selector.setAccessibleName(host.t("Component"))
+                form = QFormLayout()
+                form.addRow(host.label("Component"), selector)
+                layout.addLayout(form)
+                stack = QStackedWidget()
+                layout.addWidget(stack)
+                blended = material(state, golden=golden)
+                for component, label in GRADIENT_COMPONENTS.items():
+                    selector.addItem(host.t(label), component)
+                    values = blended["values"] if component == "general" else blended["components"][component]
+                    surface = QWidget()
+                    fields = gradient_fields(host, surface, values)
+                    editors[component] = fields
+                    initial_values[component] = {key: read(field, key) for key, field in fields.items()}
+                    stack.addWidget(surface)
+                selector.currentIndexChanged.connect(stack.setCurrentIndex)
+                continue
             fields = {}
             editors[title] = fields
-            if title == "Gradient":
-                values = material(state, golden=golden)["values"]
-                grid = QGridLayout(page)
-                grid.setContentsMargins(8, 16, 8, 4)
-                grid.setAlignment(Qt.AlignmentFlag.AlignTop)
-                for col, label in enumerate(("Light", "Dark", "Opacity"), 1):
-                    grid.addWidget(host.label(label), 0, col, Qt.AlignmentFlag.AlignCenter)
-                for r, stop in enumerate(("Top", "Center", "Bottom"), 1):
-                    grid.addWidget(host.label(stop), r, 0)
-                    for col, suffix in enumerate(("Color", "DarkColor", "Opacity"), 1):
-                        key = f"Gradient{stop}{suffix}"
-                        if suffix == "Opacity":
-                            control = number(values[key], 0, 1, .01)
-                        else:
-                            label = host.t(stop) + " " + host.t("Dark" if col == 2 else "Light")
-                            control = GradientSwatch(values[key], host, label)
-                        fields[key] = control
-                        grid.addWidget(control, r, col, Qt.AlignmentFlag.AlignCenter)
-                grid.addWidget(host.label("Center position"), 4, 0, 1, 2)
-                fields["GradientCenterPosition"] = number(values["GradientCenterPosition"], 0, 1, .01)
-                grid.addWidget(fields["GradientCenterPosition"], 4, 3, Qt.AlignmentFlag.AlignCenter)
-            else:
-                form = QFormLayout(page)
-                form.setContentsMargins(8, 16, 8, 4)
-                form.setHorizontalSpacing(18)
-                overrides = state["templates"].get(title, {})
-                values = anchor(state, index)["values"] | overrides
-                for key, (label, low, high, step) in PARAMETERS.items():
-                    fields[key] = number(values[key], low, high, step)
-                    if key == "NoiseStrength":
-                        fields[key].setDecimals(0)
-                    form.addRow(host.label(label), fields[key])
+            form = QFormLayout(page)
+            form.setContentsMargins(8, 16, 8, 4)
+            form.setHorizontalSpacing(18)
+            overrides = state["templates"].get(title, {})
+            values = anchor(state, index)["values"] | overrides
+            for key, (label, low, high, step) in PARAMETERS.items():
+                fields[key] = number(values[key], low, high, step)
+                if key == "NoiseStrength":
+                    fields[key].setDecimals(0)
+                form.addRow(host.label(label), fields[key])
             initial_values[title] = {key: read(field, key) for key, field in fields.items()}
         native = scroll_page = None
         if host.settings_mode:
@@ -224,38 +222,64 @@ def material_controls(host, *, inline=False):
         fit_page(tabs.currentIndex())
         if dialog.exec() == QDialog.DialogCode.Accepted:
             templates = dict(state["templates"])
-            gradient = dict(state["gradient"])
-            for index, (title, fields) in enumerate(editors.items()):
+            gradient = dict(component_gradients(state))
+            for title, fields in editors.items():
                 values = {key: read(field, key) for key, field in fields.items()}
                 edits = {k: v for k, v in values.items() if v != initial_values[title][k]}
                 if not edits:
                     continue
-                if title == "Gradient":
-                    gradient.update(edits)
+                if title in GRADIENT_COMPONENTS:
+                    gradient[title] = gradient.get(title, {}) | edits
                 else:
-                    base = anchor(state, index)["values"]
+                    base = anchor(state, TITLES.index(title))["values"]
                     overrides = templates.get(title, {}) | edits
                     templates[title] = {k: v for k, v in overrides.items() if v != base[k]}
-            if templates != state["templates"] or gradient != state["gradient"]:
+            if templates != state["templates"] or gradient != component_gradients(state):
                 change(templates=templates, gradient=gradient)
         dialog.deleteLater()
 
-    footer = QWidget()
-    footer.setFixedWidth(preview.width())
-    gradient_row = QHBoxLayout(footer)
-    gradient_row.setContentsMargins(0, 0, 0, 0)
-    column.addWidget(footer, alignment=Qt.AlignmentFlag.AlignHCenter)
-    toggle = SettingsSwitch(host.t("Add Gradient"))
-    toggle.clicked.connect(lambda checked: change(gradient=state["gradient"] | {"DarkGradientOverlay": checked}))
-    gradient_row.addWidget(toggle)
-    gradient_row.addStretch()
     preview.options.clicked.connect(edit)
     slider.valueChanged.connect(lambda value: change(position=value))
     display()
     return section
 
 
+GRADIENT_COMPONENTS = {
+    "general": "Application windows", "finder": "Finder", "menus": "Menus / Shell",
+    "popups": "Plasma widget popups", "apps": "Apps + Clipboard", "search": "Search capsule",
+    "control-center": "Control Center", "about": "About This Computer", "dock": "Dock", "panel": "Top panel",
+}
+
+
+def gradient_fields(host, surface, values):
+    grid = QGridLayout(surface)
+    grid.setContentsMargins(0, 0, 0, 0)
+    fields = {"DarkGradientOverlay": SettingsSwitch(host.t("Add Gradient"))}
+    fields["DarkGradientOverlay"].setChecked(values["DarkGradientOverlay"])
+    grid.addWidget(fields["DarkGradientOverlay"], 0, 0, 1, 4)
+    grid.setAlignment(Qt.AlignmentFlag.AlignTop)
+    for col, label in enumerate(("Light", "Dark", "Opacity"), 1):
+        grid.addWidget(host.label(label), 1, col, Qt.AlignmentFlag.AlignCenter)
+    for r, stop in enumerate(("Top", "Center", "Bottom"), 2):
+        grid.addWidget(host.label(stop), r, 0)
+        for col, suffix in enumerate(("Color", "DarkColor", "Opacity"), 1):
+            key = f"Gradient{stop}{suffix}"
+            if suffix == "Opacity":
+                control = number(values[key], 0, 1, .01)
+            else:
+                label = host.t(stop) + " " + host.t("Dark" if col == 2 else "Light")
+                control = GradientSwatch(values[key], host, label)
+            fields[key] = control
+            grid.addWidget(control, r, col, Qt.AlignmentFlag.AlignCenter)
+    grid.addWidget(host.label("Center position"), 5, 0, 1, 2)
+    fields["GradientCenterPosition"] = number(values["GradientCenterPosition"], 0, 1, .01)
+    grid.addWidget(fields["GradientCenterPosition"], 5, 3, Qt.AlignmentFlag.AlignCenter)
+    return fields
+
+
 def read(field, key):
+    if key == "DarkGradientOverlay":
+        return field.isChecked()
     return field.color.name() if key.endswith("Color") else field.value()
 
 

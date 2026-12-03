@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from glass_surface_settings import COMPONENTS
+
 PRESETS = json.loads((Path(__file__).resolve().parents[1] /
     "offline/kwin-effects/acrylic-glass/src/presets.json").read_text())
 TITLES = ("Water", "Normal", "Frosted")
@@ -47,7 +49,24 @@ def validate_material(state):
             _, low, high, step = PARAMETERS[key]
             if type(value) not in (float, int) or not low <= value <= high or (key == "NoiseStrength" and int(value) != value):
                 raise ValueError("Invalid glass parameter value")
+    gradients = component_gradients(state)
+    if set(gradients) - set(COMPONENTS):
+        raise ValueError("Invalid gradient component")
+    for gradient in gradients.values():
+        validate_gradient(gradient)
+
+
+def component_gradients(state):
     gradient = state["gradient"]
+    if not isinstance(gradient, dict):
+        raise ValueError("Invalid gradient")
+    # Earlier versions saved the preview's application-window settings flat.
+    if gradient and gradient.keys() <= {*GRADIENT_KEYS, "DarkGradientOverlay"}:
+        return {"general": gradient}
+    return gradient
+
+
+def validate_gradient(gradient):
     if not isinstance(gradient, dict) or set(gradient) - {*GRADIENT_KEYS, "DarkGradientOverlay"}:
         raise ValueError("Invalid gradient")
     for key, value in gradient.items():
@@ -82,6 +101,7 @@ def material(state, *, golden):
     fraction = state["position"] / 50 - left
     pair = [anchor(state, i) for i in (left, left + 1)]
     selected = pair[int(fraction >= .5)]
+    gradients = component_gradients(state)
     def values(component):
         sides = [preset["values"] | preset["components"].get(component, {}) |
                  state["templates"].get(TITLES[left + offset], {}) for offset, preset in enumerate(pair)]
@@ -93,6 +113,6 @@ def material(state, *, golden):
         result["NoiseStrength"] = round(result["NoiseStrength"])
         result["DarkGradientOverlay"] = edition["components"].get(component, {}).get(
             "DarkGradientOverlay", golden)
-        return result | state["gradient"]
+        return result | gradients.get(component, {})
     return selected | {"values": values("general"), "components": {
         component: values(component) for component in pair[0]["components"].keys() | pair[1]["components"].keys()}}

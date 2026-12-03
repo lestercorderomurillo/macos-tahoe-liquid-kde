@@ -709,15 +709,7 @@ assert window.page == 'glass_style'
 slider = window.content.findChild(QSlider, 'materialBlend')
 assert slider.value() == 50
 from wizard_window import SettingsSwitch
-gradient = next(s for s in window.content.findChildren(SettingsSwitch) if s.text() == window.t('Add Gradient'))
-default_gradient = sys.argv[1] == 'MacGoldenGate'
-assert gradient.isChecked() == default_gradient
-slider.setValue(0)
-assert gradient.isChecked() == default_gradient
-gradient.click()
-slider.setValue(100)
-assert gradient.isChecked() != default_gradient
-assert window.choices['material_blend']['gradient']['DarkGradientOverlay'] != default_gradient
+assert not any(s.text() == window.t('Add Gradient') for s in window.content.findChildren(SettingsSwitch))
 slider.setValue(25)
 assert window.choices['material_blend']['position'] == 25
 from wizard_window import GlassSample
@@ -726,6 +718,25 @@ options = window.content.findChild(QPushButton, 'materialAdvanced')
 assert options.isVisible() and options.text() == '…'
 from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QTabWidget, QDoubleSpinBox
+def edit_dock_gradient():
+    dialog = app.activeModalWidget()
+    tabs = dialog.findChild(QTabWidget, 'materialTabs')
+    tabs.setCurrentIndex(3)
+    selector = tabs.currentWidget().findChild(QComboBox, 'gradientComponent')
+    def current_switch():
+        return next(s for s in tabs.currentWidget().findChildren(SettingsSwitch) if s.isVisible())
+    assert current_switch().isChecked() == (sys.argv[1] == 'MacGoldenGate')
+    selector.setCurrentIndex(selector.findData('dock'))
+    assert not current_switch().isChecked()
+    current_switch().click()
+    selector.setCurrentIndex(selector.findData('control-center'))
+    assert not current_switch().isChecked()
+    selector.setCurrentIndex(selector.findData('dock'))
+    assert current_switch().isChecked()
+    dialog.accept()
+QTimer.singleShot(0, edit_dock_gradient)
+options.click()
+assert window.choices['material_blend']['gradient'] == {'dock': {'DarkGradientOverlay': True}}
 baseline = dict(window.choices['material_blend'])
 def cancel_advanced():
     dialog = app.activeModalWidget()
