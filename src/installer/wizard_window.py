@@ -344,9 +344,11 @@ class ColorSwatch(AppliedChoice, QPushButton):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         if not self.pending_spinner.isHidden() and not self.isChecked():
             return
+        if not self.isEnabled():
+            painter.setOpacity(.45)
         circle = QRectF(5, 5.5, 16, 16)
         painter.setPen(QPen(QColor(0, 0, 0, 25), .7))
-        painter.setBrush(self.color)
+        painter.setBrush(self.color if self.isEnabled() else self.palette().mid())
         painter.drawEllipse(circle)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         if self.isChecked():
@@ -3652,19 +3654,7 @@ class InstallerWindow(OpaqueSurface):
         for label in (icons_label, appearance_label, color_label):
             label.setFont(relative_font(self, .78, QFont.Weight.Medium))
         icons_alignment = Qt.AlignmentFlag.AlignTop if self.settings_mode else Qt.AlignmentFlag(0)
-        if self.settings_mode:
-            self.icon_swap_spinners = {}
-            for key, label, row in (("icons", icons_label, 0), ("icon_appearance", appearance_label, 2)):
-                heading = QHBoxLayout()
-                heading.addWidget(label)
-                spinner = ProgressSpinner(compact=True)
-                spinner.hide()
-                self.icon_swap_spinners[key] = spinner
-                heading.addWidget(spinner)
-                heading.addStretch()
-                rows.addLayout(heading, row, 0)
-        else:
-            rows.addWidget(icons_label, 0, 0, alignment=icons_alignment)
+        rows.addWidget(icons_label, 0, 0, alignment=icons_alignment)
         rows.addWidget(color_label, 3, 0)
 
         group = QButtonGroup(self.content)
@@ -3719,8 +3709,7 @@ class InstallerWindow(OpaqueSurface):
                    font_scale=.76, option_layout=appearance)
         appearance_label.setMinimumHeight(appearance.itemAt(0).widget().sizeHint().height())
         label_alignment = Qt.AlignmentFlag.AlignVCenter if self.settings_mode else Qt.AlignmentFlag.AlignTop
-        if not self.settings_mode:
-            rows.addWidget(appearance_label, 2, 0, alignment=label_alignment)
+        rows.addWidget(appearance_label, 2, 0, alignment=label_alignment)
         rows.addWidget(self.icon_appearance_options, 2, 2, right)
 
         colors = QHBoxLayout()
@@ -3744,22 +3733,30 @@ class InstallerWindow(OpaqueSurface):
 
     def refresh_icon_controls(self):
         using_theme = self.choices["icons"] != "keep"
+        pending_style = None
+        pending_mode = None
         if self.settings_mode:
             for key in ICONS:
                 self.check_choice(key, self.choices[key])
             pending = self.applying_preferences | self.personalization_queue
-            for key, spinner in self.icon_swap_spinners.items():
-                spinner.setVisible(key in pending)
+            pending_style = pending.get("icons")
+            pending_mode = pending.get("icon_appearance")
+            swapping = pending_style is not None or pending_mode is not None
+            self.keep_icons.setEnabled(not swapping)
             for color, button in self.color_buttons.items():
-                button.pending_spinner.setVisible(color == pending.get("color") and color != self.choices["color"])
+                button.setEnabled(not swapping)
+                button.pending_spinner.setVisible(not swapping and color == pending.get("color")
+                                                 and color != self.choices["color"])
                 button.update()
             self.keep_icons.setChecked(not using_theme)
         else:
             mode = self.use_theme_icons if using_theme else self.keep_icons
             mode.setChecked(True)
-        self.icon_appearance_options.setEnabled(using_theme)
-        for _, button in self.choice_widgets["icons"]:
-            button.setEnabled(using_theme)
+        self.icon_appearance_options.setEnabled(using_theme and pending_style is None)
+        for value, button in self.choice_widgets["icon_appearance"]:
+            button.setEnabled(pending_mode is None or value == pending_mode)
+        for value, button in self.choice_widgets["icons"]:
+            button.setEnabled(using_theme and pending_mode is None and pending_style in (None, value))
 
     @property
     def mode(self):
