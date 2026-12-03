@@ -1,4 +1,6 @@
 {
+  "%1 update": "%1 güncelleme",
+  "%1 updates": "%1 güncelleme",
   "1 update": "1 güncelleme",
   "Cannot read the saved options in {path}. Correct the file or reset the options with --reset.": "{path} içindeki kayıtlı seçenekler okunamadı. Dosyayı düzeltin veya --reset ile seçenekleri sıfırlayın.",
   "If your mirrors no longer have the required package versions, complete a normal system update and retry the installer.": "Yansı sunucularınızda gerekli paket sürümleri artık yoksa normal bir sistem güncellemesi yapın ve yükleyiciyi yeniden çalıştırın.",

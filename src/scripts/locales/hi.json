@@ -1,4 +1,6 @@
 {
+  "%1 update": "%1 अपडेट",
+  "%1 updates": "%1 अपडेट",
   "1 update": "1 अपडेट",
   "Cannot read the saved options in {path}. Correct the file or reset the options with --reset.": "{path} में सहेजे गए विकल्प पढ़े नहीं जा सके। फ़ाइल को ठीक करें या --reset से विकल्प रीसेट करें।",
   "If your mirrors no longer have the required package versions, complete a normal system update and retry the installer.": "यदि आपके मिरर पर पैकेज के आवश्यक संस्करण अब उपलब्ध नहीं हैं, तो सामान्य तरीके से सिस्टम अपडेट पूरा करें और इंस्टॉलर दोबारा चलाएँ।",

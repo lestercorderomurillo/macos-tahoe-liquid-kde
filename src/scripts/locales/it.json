@@ -1,4 +1,6 @@
 {
+  "%1 update": "%1 aggiornamento",
+  "%1 updates": "%1 aggiornamenti",
   "1 update": "1 aggiornamento",
   "Cannot read the saved options in {path}. Correct the file or reset the options with --reset.": "Impossibile leggere le opzioni salvate in {path}. Correggi il file o ripristina le opzioni con --reset.",
   "If your mirrors no longer have the required package versions, complete a normal system update and retry the installer.": "Se i mirror non contengono più le versioni richieste dei pacchetti, aggiorna il sistema come di consueto e avvia di nuovo il programma di installazione.",

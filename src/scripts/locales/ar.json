@@ -1,4 +1,6 @@
 {
+  "%1 update": "التحديثات: %1",
+  "%1 updates": "التحديثات: %1",
   "1 update": "تحديث واحد",
   "Cannot read the saved options in {path}. Correct the file or reset the options with --reset.": "تعذرت قراءة الخيارات المحفوظة في {path}. أصلح الملف أو أعد ضبط الخيارات باستخدام ‎--reset.",
   "If your mirrors no longer have the required package versions, complete a normal system update and retry the installer.": "إذا لم تعد المرايا توفر إصدارات الحزم المطلوبة، فأكمل تحديث النظام بالطريقة المعتادة ثم شغّل برنامج التثبيت مجددًا.",

@@ -5,6 +5,11 @@ msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00
 msgid "%1 (%2 physical)"
 msgstr "%1 (%2 fysiek)"
 
+msgid "%1 update"
+msgid_plural "%1 updates"
+msgstr[0] "%1 update"
+msgstr[1] "%1 updates"
+
 msgid "&Copy"
 msgstr "&Copy"
 

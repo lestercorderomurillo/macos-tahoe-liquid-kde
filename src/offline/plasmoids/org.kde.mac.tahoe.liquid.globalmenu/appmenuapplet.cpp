@@ -603,7 +603,10 @@ void AppMenuApplet::refreshStoreBadge()
     const auto updateLabel = [this] {
         if (!m_storeAction) return;
         QString text = i18n("App Store…");
-        if (m_storeUpdates > 0) text += QLatin1Char('\t') + QString::number(m_storeUpdates);
+        const QString badge = m_storeUpdates > 0
+            ? i18np("%1 update", "%1 updates", m_storeUpdates) : QString();
+        static_cast<SystemMenuStyle*>(m_systemMenu->style())->setStoreBadge(badge);
+        if (!badge.isEmpty()) text += QLatin1Char('\t') + badge;
         m_storeAction->setText(text);
     };
     updateLabel();

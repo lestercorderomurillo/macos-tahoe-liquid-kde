@@ -1,4 +1,6 @@
 {
+  "%1 update": "%1件のアップデート",
+  "%1 updates": "%1件のアップデート",
   "1 update": "1件のアップデート",
   "Cannot read the saved options in {path}. Correct the file or reset the options with --reset.": "{path} に保存した設定を読み取れません。ファイルを修正するか、--reset で設定をリセットしてください。",
   "If your mirrors no longer have the required package versions, complete a normal system update and retry the installer.": "ミラーに必要なバージョンのパッケージがなくなった場合は、通常の手順でシステムを更新してから、インストーラーを再実行してください。",

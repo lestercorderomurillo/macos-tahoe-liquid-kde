@@ -1,4 +1,6 @@
 {
+  "%1 update": "Aktualizacje: %1",
+  "%1 updates": "Aktualizacje: %1",
   "1 update": "1 aktualizacja",
   "Cannot read the saved options in {path}. Correct the file or reset the options with --reset.": "Nie można odczytać opcji zapisanych w {path}. Popraw plik lub przywróć opcje domyślne za pomocą --reset.",
   "If your mirrors no longer have the required package versions, complete a normal system update and retry the installer.": "Jeśli serwery lustrzane nie udostępniają już wymaganych wersji pakietów, zaktualizuj system w zwykły sposób i ponownie uruchom instalator.",

@@ -47,9 +47,11 @@ public:
 
     void setUpdateBadge(const QString& text) { m_updateBadge = text; }
 
+    void setStoreBadge(const QString& text) { m_storeBadge = text; }
+
     bool isBadge(const QString& text) const
     {
-        return !text.isEmpty() && (text == m_updateBadge || text.toUInt() > 0);
+        return !text.isEmpty() && (text == m_updateBadge || text == m_storeBadge);
     }
 
     void setPreset(Preset preset) { m_preset = preset; }
@@ -244,6 +246,7 @@ private:
     }
 
     QString m_updateBadge;
+    QString m_storeBadge;
     Preset m_preset = Preset::Tahoe;
 
     class ReferenceIconEngine final : public QIconEngine {
