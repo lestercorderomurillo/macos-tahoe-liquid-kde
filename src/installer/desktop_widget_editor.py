@@ -117,6 +117,7 @@ class DesktopWidgetEditor(QWidget):
         # Reuse the shared Settings controls after the wizard module has loaded.
         from wizard_window import GlassComboBox, relative_font
 
+        self.row_font = relative_font(parent, .78, QFont.Weight.Medium)
         self.t = parent.t
         self.widgets = widgets
         layout = QVBoxLayout(self)
@@ -134,7 +135,7 @@ class DesktopWidgetEditor(QWidget):
         self.picker.setCurrentIndex(max(0, self.picker.findData(requested)))
         layout.addWidget(self.picker)
         shortcut = QHBoxLayout()
-        shortcut.addWidget(QLabel(self.t("Activation shortcut")), 1)
+        shortcut.addWidget(self.row_label(self.t("Activation shortcut")), 1)
         self.shortcut = QKeySequenceEdit()
         self.shortcut.setAccessibleName(self.t("Activation shortcut"))
         self.shortcut.setClearButtonEnabled(True)
@@ -149,6 +150,11 @@ class DesktopWidgetEditor(QWidget):
         layout.addWidget(self.status)
         self.picker.currentIndexChanged.connect(self.build)
         self.build()
+
+    def row_label(self, text):
+        label = QLabel(text)
+        label.setFont(self.row_font)
+        return label
 
     def add_section(self, title, page):
         from wizard_window import section_heading
@@ -195,6 +201,7 @@ class DesktopWidgetEditor(QWidget):
                 default = self.defaults[key]
                 if isinstance(default, bool):
                     field = SettingsSwitch(label)
+                    field.setFont(self.row_font)
                     line.addWidget(field, 1)
                     field.toggled.connect(self.update_dependencies)
                 elif key in ("clocks", "enabledCalendarPlugins", "playerFilter"):
@@ -205,7 +212,7 @@ class DesktopWidgetEditor(QWidget):
                     else:
                         field = CheckedChoices(media_players(), csv=True)
                     field.setAccessibleName(label)
-                    line.addWidget(QLabel(label), 1)
+                    line.addWidget(self.row_label(label), 1)
                     line.addWidget(field, 3)
                     if key == "playerFilter":
                         refresh = GlassButton(self.t("Refresh"))
@@ -218,7 +225,7 @@ class DesktopWidgetEditor(QWidget):
                         refresh.clicked.connect(refresh_players)
                         line.addWidget(refresh)
                 else:
-                    line.addWidget(QLabel(label), 1)
+                    line.addWidget(self.row_label(label), 1)
                     if key in CHOICES:
                         field = GlassComboBox()
                         for index, choice in enumerate(CHOICES[key]):
