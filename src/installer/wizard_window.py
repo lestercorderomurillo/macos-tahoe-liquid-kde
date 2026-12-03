@@ -600,14 +600,13 @@ class SettingsMenus(QObject):
 
     def __init__(self, host):
         super().__init__(host)
-        self.host = host
         self.native = None
-        QApplication.instance().installEventFilter(self)
 
     def belongs(self, widget):
-        while widget and widget is not self.host:
+        host = self.parent()
+        while widget and widget is not host:
             widget = widget.parentWidget()
-        return widget is self.host and self.host.settings_mode
+        return widget is host and host.settings_mode
 
     def prepare(self, popup):
         if isinstance(popup, QMenu):
@@ -623,7 +622,7 @@ class SettingsMenus(QObject):
                 return
         # Settings can also run before the theme's Qt plugin is installed.
         # Match the native menu's outer contour, content inset and row radius.
-        dark = self.host.palette().window().color().lightnessF() <= .5
+        dark = self.parent().palette().window().color().lightnessF() <= .5
         surface = "#353535" if dark else "#f7f7f7"
         border = "#666666" if dark else "#b9b9b9"
         surface_rule = f"background: {surface}; border: 1px solid {border}; border-radius: 16px; padding: 5px;"
@@ -2447,7 +2446,12 @@ class InstallerWindow(OpaqueSurface):
 
     def showEvent(self, event):
         super().showEvent(event)
+        QApplication.instance().installEventFilter(self.settings_menus)
         self.blur_timer.start(0)
+
+    def hideEvent(self, event):
+        QApplication.instance().removeEventFilter(self.settings_menus)
+        super().hideEvent(event)
 
     def refresh_backdrop_blur(self):
         window = self.windowHandle()
