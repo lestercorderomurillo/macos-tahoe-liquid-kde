@@ -3294,11 +3294,27 @@
     "source_sha256": "6eb1c8743a1b3c296977d09fb28b2d5d6759036783ed782037acb9c996f7e73d"
   },
   "dock-art.jpg": {
-    "file": "dock-art-1c53b30e0513.jpg",
-    "sha256": "1c53b30e0513fb0bd11fb14c3f5328471fadf44a9cb026be1cf1ffa7c9aaeaa8",
+    "file": "dock-art-41719775a98a.jpg",
+    "sha256": "41719775a98a8de9d4632ac39e20f59d9b2c7d538857e171343b3051f9944aee",
     "kind": "generated-layout-illustration",
     "generator": "OpenAI ImageGen",
-    "prompt": "Create one panoramic 2.26:1 landscape image: a close-up of a classic modern macOS Tahoe Dock, almost like a real native macOS desktop crop, artistically rendered with exceptional control of glass and icon detail. Edge-to-edge cool cobalt-blue abstract glass-wave wallpaper with a little warm peach and lavender ambient light, gently defocused. Dock is the unmistakable hero and occupies about 88% of image width, centered horizontally, just below mid-height. Slim translucent frosted glass shelf with rounded corners, thin refractive lip, modest reflection, believable dark contact shadow. In one level row, draw faithfully recognizable macOS app icons, clear at 362 by 160: blue-and-white smiling Finder face, multicolor app grid, Safari blue compass with red needle, green Messages speech bubble, Mail envelope, Photos multicolor flower, System Settings gears, then a fine vertical separator and a pale wire Trash. Uniform icon size, carefully spaced, fine native shading, restrained Apple-like proportions. Icons tall enough to read at small size, shelf tightly cradles them. Straight-on screen view, no perspective scene, no app names, no title, no caption, no other UI, no menu bar, no printed lettering, no outer frame. Standalone artwork matching a coordinated desktop-settings menu bar illustration.",
+    "prompt": "Wide panoramic image 2.26:1 made specifically as a tiny polished generic desktop-layout selector illustration readable at 155x68 pixels. Editorial product illustration, front-on orthographic view. Background is soft warm ivory parchment with two broad overlapping sculpted paper hills in pale stone beige and muted smoky greige along bottom third, ambient studio light, matte ceramic surfaces, almost monochrome, exquisitely controlled shadows. NO text or letters anywhere, no logos, no recognizable branded app icon, no blue, no computer chassis, no outside frame. At lower center show a single floating frosted pale stone Dock shelf, 75 percent canvas width. Five beautifully simple graphite and greige rounded tiles carry geometric white pictograms: ring, four squares, folder, circle bisected horizontally, stack of two sheets. Equal spacing, clear geometric silhouettes, subtle contact shadow, no text, no menu bar. The shelf and tiles are the focus.",
+    "size": [
+      1086,
+      480
+    ],
+    "generated_size": [
+      1886,
+      834
+    ],
+    "generated_sha256": "148480de430295fb9cc601fdcfc17c6ed686faa5ae4b16fed3dcd91e90233462"
+  },
+  "menu-bar-art.jpg": {
+    "file": "menu-bar-art-aaec80ea2a76.jpg",
+    "sha256": "aaec80ea2a76fe9df349635cf6064b36961823313ee1354cd94a49dfea8f4753",
+    "kind": "generated-layout-illustration",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Wide panoramic image 2.26:1 made specifically as a tiny polished generic desktop-layout selector illustration readable at 155x68 pixels. Editorial product illustration, front-on orthographic view. Background is soft warm ivory parchment with two broad overlapping sculpted paper hills in pale stone beige and muted smoky greige along bottom third, ambient studio light, matte ceramic surfaces, almost monochrome, exquisitely controlled shadows. NO text or letters anywhere, no logos, no recognizable branded app icon, no blue, no computer chassis, no outside frame. At the very top edge show a single full-width graphite-gray desktop menu bar, approx 20 percent image height. Left a small abstract hollow diamond and two short rounded light-gray strokes to suggest menu entries. Right two tiny light status glyphs for signal and battery. Below, only the quiet paper landscape; no dock. The band is the focus.",
     "size": [
       1086,
       480
@@ -3307,23 +3323,7 @@
       1885,
       834
     ],
-    "generated_sha256": "e43e714781e26b1df8363cfa3b5e30a2e0aeea12571a11d58d358e777dcb8b54"
-  },
-  "menu-bar-art.jpg": {
-    "file": "menu-bar-art-cced2366aab1.jpg",
-    "sha256": "cced2366aab131937e121a6c5097fc5f99541fe1a1bd9c4dc857b8cc8767f528",
-    "kind": "generated-layout-illustration",
-    "generator": "OpenAI ImageGen",
-    "prompt": "Create one panoramic 2.26:1 landscape image, a polished macOS Tahoe menu bar detail for a Settings choice card shown at 362x160. Edge-to-edge desktop illustration that looks very close to real macOS, with crisp, exact UI typography over an elegant blue and cobalt abstract glass-wave wallpaper with a little warm peach and lavender ambient light. Show a SINGLE authentic horizontal macOS menu bar as a thin, subtly frosted, full-width band attached to the very top edge. Its contents should be just inset enough to survive cropping. Left cluster: small Apple silhouette, bold Finder, File, Edit, View. Right: familiar Wi-Fi arcs, battery, Control Center toggles, 9:41. Beautifully typeset with real spacing, plausible macOS glyphs, readable even reduced. Make the menu bar about 19% of image height as in a close-up crop of the desktop. Wallpaper immediately below, smooth contours, serene and restrained. Straight-on flat screen detail. No external device, no floating pill, no application window, no Dock, no written title, no card border. Standalone final artwork.",
-    "size": [
-      1086,
-      480
-    ],
-    "generated_size": [
-      1884,
-      835
-    ],
-    "generated_sha256": "dda525a7efc58cd3f5973f919182689b3193cff5015f484cd7da1053aaeb9905"
+    "generated_sha256": "7b0b529688c2ed6f32c29cdf35fac2192452d7e6ca4d5950a5612af5d1c1595b"
   },
   "launcher-tahoe-light.jpg": {
     "file": "launcher-tahoe-light-fe7ce4a14d40.jpg",
