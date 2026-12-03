@@ -60,6 +60,7 @@ def test_all_preinstalled_accents_match_selected_render_and_reopen(tmp_path, mon
 
 
 def test_accent_failure_rolls_back_early_dock_change(sandbox, monkeypatch):
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", "")
     previous = installer_choices.defaults() | {"icons": "glass", "color": "blue"}
     monkeypatch.setattr(settings, "installed_choices", lambda: previous)
     monkeypatch.setattr(theme_switch, "detect_mode_by_system", lambda: "light")

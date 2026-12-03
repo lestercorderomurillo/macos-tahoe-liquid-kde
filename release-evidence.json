@@ -1,5 +1,5 @@
 {
-  "version": "0.91.1",
+  "version": "0.91.2",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
   "scope": "Guided installer, live Liquid Glass blends and shader, Settings layouts, galleries, status menus, and the README Showcase.",
   "checks": [
@@ -22,6 +22,10 @@
     {
       "command": "Validate all local README image links, the three new contributor credits and showcase GIF hashes across 15 README languages per edition. Verify component ledger and edition screenshot provenance.",
       "result": "passed"
+    },
+    {
+      "command": "pytest tests/test_personalization_settings.py tests/test_theme_switch.py::test_switch_step_removes_old_watcher_before_replacing_binary (6 passed in order)",
+      "result": "passed"
     }
   ],
   "captures": [
@@ -32,5 +36,5 @@
     }
   ],
   "approval": "Maintainer approved the integrated candidate and the final Showcase recordings with Kate for paired publication.",
-  "source_sha256": "111f28f49f5f2c17b5ba957f6b2c43b891e48c4bb75d9ccb9333d793de0c002e"
+  "source_sha256": "a6ee874e2cbfbc920c160384bdf1a29eb737409d6055fbf7ee36a13ec2db58a3"
 }
