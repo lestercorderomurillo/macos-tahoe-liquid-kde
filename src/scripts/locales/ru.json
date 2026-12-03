@@ -1836,5 +1836,6 @@
   "Input volume": "Громкость входа",
   "Virtual": "Виртуальное",
   "Balance": "Баланс",
-  "Input level": "Уровень входа"
+  "Input level": "Уровень входа",
+  "Output & Input": "Выход и вход"
 }

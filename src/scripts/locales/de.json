@@ -1836,5 +1836,6 @@
   "Input volume": "Eingabelautstärke",
   "Virtual": "Virtuell",
   "Balance": "Balance",
-  "Input level": "Eingangspegel"
+  "Input level": "Eingangspegel",
+  "Output & Input": "Ausgabe und Eingabe"
 }

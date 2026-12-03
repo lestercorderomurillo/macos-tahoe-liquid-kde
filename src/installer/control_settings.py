@@ -45,8 +45,8 @@ def add_page_controls(window, page):
 
 
 def add_audio_tabs(window):
-    from PyQt6.QtCore import Qt
-    from PyQt6.QtWidgets import QTabBar
+    from PyQt6.QtWidgets import QTabBar, QVBoxLayout
+    from wizard_window import section_heading
 
     tabs = QTabBar()
     tabs.setObjectName("audioDirection")
@@ -57,13 +57,19 @@ def add_audio_tabs(window):
     tabs.setStyleSheet("""
         QTabBar { background: palette(midlight); border-radius: 8px; padding: 2px; }
         QTabBar::tab { min-width: 82px; padding: 4px 10px; border-radius: 6px; }
-        QTabBar::tab:selected { background: palette(base); border: 1px solid palette(mid); }
+        QTabBar::tab:selected { background: palette(highlight); color: palette(highlighted-text); }
         QTabBar::tab:focus { border: 1px solid palette(highlight); }
     """)
-    window.body.addWidget(tabs, alignment=Qt.AlignmentFlag.AlignHCenter)
+    window.body.addWidget(section_heading(window, window.t("Output & Input")))
+    card = window.option_card()
+    column = QVBoxLayout(card)
+    column.setContentsMargins(4, 6, 4, 2)
+    column.setSpacing(2)
+    window.body.addWidget(card)
+    column.addWidget(tabs)
     pages = ("volume", "microphone")
     for page in pages:
-        add_controls(window, page)
+        column.addWidget(window.control_panels[page])
 
     def select(index):
         window.audio_tab = index

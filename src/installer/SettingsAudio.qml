@@ -15,9 +15,9 @@ ColumnLayout {
     }
     property bool monitorInput: false
     readonly property var channels: device?.rawChannels ?? []
-    readonly property int left: channels.indexOf("front-left")
-    readonly property int right: channels.indexOf("front-right")
-    readonly property bool stereo: !microphone && channels.length === 2 && left >= 0 && right >= 0
+    readonly property int leftChannel: channels.indexOf("front-left")
+    readonly property int rightChannel: channels.indexOf("front-right")
+    readonly property bool stereo: !microphone && channels.length === 2 && leftChannel >= 0 && rightChannel >= 0
 
     Audio.VolumeMonitor { id: meter; target: view.monitorInput && view.microphone ? view.device : null }
     spacing: 8
@@ -52,7 +52,7 @@ ColumnLayout {
                 onClicked: audioDevice.default = true
                 background: Rectangle {
                     radius: 5
-                    color: row.checked ? colors.highlight : row.hovered ? colors.midlight : "transparent"
+                    color: row.visualFocus && row.checked ? colors.highlight : row.checked ? colors.mid : row.hovered || index % 2 === 1 ? colors.midlight : "transparent"
                     border.width: row.visualFocus ? 1 : 0
                     border.color: colors.text
                 }
@@ -61,13 +61,13 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: row.text
                         elide: Text.ElideRight
-                        color: row.checked ? colors.highlightedText : colors.text
+                        color: row.visualFocus && row.checked ? colors.highlightedText : colors.text
                     }
                     Controls.Label {
                         Layout.preferredWidth: view.width * 0.25
                         text: row.port || row.audioDevice.properties["device.bus"] || (row.audioDevice.virtualDevice ? i18n("Virtual") : "—")
                         elide: Text.ElideRight
-                        color: row.checked ? colors.highlightedText : colors.text
+                        color: row.visualFocus && row.checked ? colors.highlightedText : colors.text
                     }
                 }
                 Controls.ToolTip.visible: hovered && text.length > 0
@@ -108,14 +108,14 @@ ColumnLayout {
             value: {
                 if (!view.stereo) return 0
                 const levels = view.device.channelVolumes
-                return (levels[view.right] - levels[view.left]) / Math.max(1, ...levels)
+                return (levels[view.rightChannel] - levels[view.leftChannel]) / Math.max(1, ...levels)
             }
             onMoved: {
                 if (!view.stereo) return
                 const levels = Array.from(view.device.channelVolumes)
                 const peak = Math.max(...levels)
-                levels[view.left] = Math.round(peak * (1 - Math.max(0, value)))
-                levels[view.right] = Math.round(peak * (1 + Math.min(0, value)))
+                levels[view.leftChannel] = Math.round(peak * (1 - Math.max(0, value)))
+                levels[view.rightChannel] = Math.round(peak * (1 + Math.min(0, value)))
                 view.device.channelVolumes = levels
             }
         }
