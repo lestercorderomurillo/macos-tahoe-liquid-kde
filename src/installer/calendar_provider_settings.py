@@ -29,6 +29,22 @@ class SettingsTranslations(QObject):
         return gettext.dpgettext(domain, context, message)
 
 
+def style_provider_text_menu(view):
+    # Kirigami's editable fields share one context menu per desktop-style engine.
+    from PyQt6.QtQml import QQmlComponent, qmlTypeId
+    engine = view.engine()
+    type_id = qmlTypeId("org.kde.desktop.private", 1, 0, "TextFieldContextMenu")
+    if type_id < 0:
+        return
+    menu = engine.singletonInstance(type_id)
+    if menu is not None:
+        component = QQmlComponent(engine, QUrl.fromLocalFile(str(Path(__file__).with_name("SettingsTextMenu.qml"))))
+        adapter = component.createWithInitialProperties({"menu": menu}, view.rootContext())
+        if adapter is not None:
+            adapter.setParent(view)
+            view.text_menu_adapter = adapter
+
+
 def provider_settings(translate, widget_package, parent):
     try:
         from PyQt6.QtQuickWidgets import QQuickWidget
@@ -53,6 +69,7 @@ def provider_settings(translate, widget_package, parent):
         if view.status() != QQuickWidget.Status.Ready:
             view.deleteLater()
             continue
+        style_provider_text_menu(view)
         page = view.rootObject()
         view.calendar_changed = False
         if hasattr(page, "configurationChanged"):

@@ -14,10 +14,10 @@ import sys
 import time
 
 from PyQt6 import sip
-from PyQt6.QtCore import QSignalBlocker, QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
+from PyQt6.QtCore import QObject, QPersistentModelIndex, QSignalBlocker, QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
 from PyQt6.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
+    QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
     QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
     QMessageBox, QAbstractButton, QDoubleSpinBox, QListWidget, QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QStyle, QStyleOptionSpinBox, QToolButton,
     QVBoxLayout, QWidget,
@@ -583,7 +583,135 @@ class ProgressSpinner(QWidget):
         painter.drawArc(ring, (90 - self.frame) * 16, -260 * 16)
 
 
+class SettingsMenus(QObject):
+    """Give popup windows their menu style while the surrounding form uses Fusion."""
+
+    def __init__(self, host):
+        super().__init__(host)
+        self.host = host
+        self.native = None
+        QApplication.instance().installEventFilter(self)
+
+    def belongs(self, widget):
+        while widget and widget is not self.host:
+            widget = widget.parentWidget()
+        return widget is self.host and self.host.settings_mode
+
+    def prepare(self, popup):
+        if isinstance(popup, QMenu):
+            config = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.ConfigLocation)
+            theme = QSettings(config + "/Kvantum/kvantum.kvconfig", QSettings.Format.IniFormat).value("theme", "")
+            if theme.startswith("mac-tahoe-liquid-kde") and self.native is None:
+                self.native = QStyleFactory.create("MacTahoe")
+                if self.native:
+                    self.native.setParent(self)
+            if theme.startswith("mac-tahoe-liquid-kde") and self.native:
+                popup.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+                popup.setStyle(self.native)
+                return
+        # Settings can also run before the theme's Qt plugin is installed.
+        # Match the native menu's outer contour, content inset and row radius.
+        dark = self.host.palette().window().color().lightnessF() <= .5
+        surface = "#353535" if dark else "#f7f7f7"
+        border = "#666666" if dark else "#b9b9b9"
+        surface_rule = f"background: {surface}; border: 1px solid {border}; border-radius: 16px; padding: 5px;"
+        rows = "QMenu" if isinstance(popup, QMenu) else "QAbstractItemView"
+        popup.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        popup.setStyleSheet(f"""
+            {rows} {{ {surface_rule} color: palette(text); outline: 0; }}
+            {rows}::item {{ min-height: 24px; padding: 2px 12px; border-radius: 8px; }}
+            {rows}::item:selected {{ background: palette(highlight); color: palette(highlighted-text); }}
+            {rows}::item:disabled {{ color: palette(disabled, text); }}
+            QMenu {{ menu-scrollable: 1; }}
+            QMenu::separator {{ height: 1px; margin: 4px 8px; background: {border}; }}
+        """)
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.Polish and isinstance(watched, QMenu) and self.belongs(watched):
+            self.prepare(watched)
+        elif event.type() == QEvent.Type.Show and isinstance(watched, QAbstractItemView) and watched.isWindow():
+            # QCompleter owns a separate, parentless popup for editable fields.
+            focus = QApplication.focusWidget()
+            if focus and self.belongs(focus):
+                self.prepare(watched)
+        return False
+
+
+class SettingsChoiceMenu(QMenu):
+    """Keep native menu rows and use the macOS checkmark in the leading gutter."""
+
+    def initStyleOption(self, option, action):
+        super().initStyleOption(option, action)
+        option.checkType = QStyleOptionMenuItem.CheckType.NotCheckable
+        option.menuHasCheckableItems = True
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        painter = QPainter(self)
+        for action in self.actions():
+            if not action.isChecked():
+                continue
+            row = self.actionGeometry(action)
+            if not event.rect().intersects(row):
+                continue
+            gutter = QRectF(row.left() + 6, row.top(), 16, row.height())
+            if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+                gutter.moveRight(row.right() - 6)
+            palette = self.palette()
+            painter.setPen(palette.highlightedText().color() if self.activeAction() == action else palette.text().color())
+            painter.drawText(gutter, Qt.AlignmentFlag.AlignCenter, "✓")
+
+
 class GlassComboBox(QComboBox):
+    def showPopup(self):
+        host = self.window()
+        while host and not isinstance(host, InstallerWindow):
+            host = host.parentWidget()
+        if not host or not host.settings_mode:
+            super().showPopup()
+            return
+        if getattr(self, "_settings_menu", None):
+            return
+        menu = self._settings_menu = SettingsChoiceMenu(self)
+        def dismissed():
+            self._settings_menu = None
+            super(GlassComboBox, self).hidePopup()
+            menu.deleteLater()
+        menu.aboutToHide.connect(dismissed)
+        menu.setMinimumWidth(self.width())
+        for index in range(self.count()):
+            action = menu.addAction(self.itemIcon(index), self.itemText(index).replace("&", "&&"))
+            action.setFont(self.item_font(index))
+            model_index = self.model().index(index, self.modelColumn(), self.rootModelIndex())
+            flags = model_index.flags()
+            action.setEnabled(bool(flags & Qt.ItemFlag.ItemIsEnabled and flags & Qt.ItemFlag.ItemIsSelectable))
+            action.setCheckable(True)
+            action.setChecked(index == self.currentIndex())
+            action.setData(QPersistentModelIndex(model_index))
+        def select(action):
+            item = action.data()
+            if not item.isValid() or item.model() != self.model():
+                return
+            index = item.row()
+            text = self.itemText(index)
+            self.setCurrentIndex(index)
+            if not sip.isdeleted(self):
+                self.activated.emit(index)
+            if not sip.isdeleted(self):
+                self.textActivated.emit(text)
+        menu.triggered.connect(select)
+        menu.ensurePolished()
+        menu.popup(self.mapToGlobal(QPoint(0, self.height())))
+        if self.currentIndex() >= 0:
+            menu.setActiveAction(menu.actions()[self.currentIndex()])
+
+    def hidePopup(self):
+        menu = getattr(self, "_settings_menu", None)
+        if menu:
+            menu.hide()
+        else:
+            super().hidePopup()
+
     def focusInEvent(self, event):
         self.keyboard_focus = event.reason() in (
             Qt.FocusReason.TabFocusReason, Qt.FocusReason.BacktabFocusReason,
@@ -1639,6 +1767,7 @@ class InstallerWindow(OpaqueSurface):
         self.edition = "Golden Gate" if bridge.editionName == "MacGoldenGate" else "Tahoe"
         self.asset_edition = "golden-gate" if self.edition == "Golden Gate" else "tahoe"
         self.settings_mode = mode == "settings"
+        self.settings_menus = SettingsMenus(self)
         self.requested_widget = widget
         self.requested_weather_panel = self.settings_mode and section == "weather_panel"
         self.requested_desktop_widget = self.settings_mode and section == "desktop_widget"
