@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.91.5**. Verified Settings navigation and per-component glass gradients. The gallery below shows the installed candidate in light and dark appearances in KDE neon. [Release evidence](release-evidence.json).
+**v0.91.6** verifies automatic icon appearance for Default and Dark in the installer. Clear and Tinted retain manual selection. The Settings gallery below was captured for v0.91.5. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
