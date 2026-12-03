@@ -49,9 +49,18 @@ _REPLACEMENTS = {
 
     // Ignore hardcoded exceptions (KWin, lockscreen, etc.)"""),
     ),
+    "src/kcm/KCM.cpp": (
+        ("    // Initialize color previews and window list", """    // These three values are fixed by the theme in WindowConfig and Window.
+    ui->activeBox->hide();
+    ui->inactiveBox->hide();
+    ui->kcfg_DisableRoundMaximize->hide();
+
+    // Initialize color previews and window list"""),
+    ),
     "src/Window.h": (
         ("        KWin::EffectWindow *w;", """        KWin::EffectWindow *w;
-        bool nativeFinderEdge = false;"""),
+        bool nativeFinderEdge = false;
+        bool usesNativeFinderFrame() const;"""),
     ),
     "src/WindowConfig.cpp": (
         ("static_cast<float>(Config::size());\n    config.shadowSize   = static_cast<float>(Config::shadowSize())",
@@ -60,6 +69,15 @@ _REPLACEMENTS = {
          f"{CORNER_RADIUS}.0f;\n    config.shadowSize   = static_cast<float>(Config::inactiveShadowSize())"),
     ),
     "src/Window.cpp": (
+        ("bool ShapeCorners::Window::hasRoundCorners() const", """bool ShapeCorners::Window::usesNativeFinderFrame() const
+{
+    // Floating GTK windows include the complete curved border in their buffer.
+    return nativeFinderEdge && !isMaximized && !isTiled && !w->isFullScreen() &&
+           Config::useNativeDecorationShadows() && currentConfig.outline.size <= 0 &&
+           currentConfig.secondOutline.size <= 0 && currentConfig.outerOutline.size <= 0;
+}
+
+bool ShapeCorners::Window::hasRoundCorners() const"""),
         ("    if (isMaximized) {\n        return !Config::disableRoundMaximize();",
          "    if (isMaximized) {\n        return true; // Maximized windows keep the theme contour."),
         ("    connect(Config::self(),", """    const auto klass = kwindow->windowClass().section(QLatin1Char(' '), -1);
@@ -118,10 +136,13 @@ uniform bool nativeFinderEdge;"""),
         ("    // If the window should have rounded corners, adjust the paint and opaque regions.", """    // Share the animated logical geometry with Acrylic Glass for this frame.
     // This is runtime state only: neither effect rewrites the other's settings.
     kwindow->setProperty("_mttkde_corner_shape_v1", QVariantList{
-        window->hasRoundCorners() ? double(window->currentConfig.cornerRadius) : 0.0,
-        Config::useSquircleShape() ? double(Config::squircleness()) : 0.0});
+        window->usesNativeFinderFrame() ? 21.0 :
+            (window->hasRoundCorners() ? double(window->currentConfig.cornerRadius) : 0.0),
+        !window->usesNativeFinderFrame() && Config::useSquircleShape() ? double(Config::squircleness()) : 0.0});
 
     // If the window should have rounded corners, adjust the paint and opaque regions."""),
+        ("!window->hasEffect()) {\n        unredirect(kwindow);",
+         "!window->hasEffect() || window->usesNativeFinderFrame()) {\n        unredirect(kwindow);"),
         ("""    if (m_windowManager->addWindow(kwindow)) {
         // Redirect the window and set the shader if it was successfully added.
         redirect(kwindow);
