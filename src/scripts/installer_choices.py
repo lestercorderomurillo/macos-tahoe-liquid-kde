@@ -17,6 +17,7 @@ from material_templates import PRESETS as GLASS_PRESETS, validate_material
 
 ENUMS = {
     "appearance": ("auto", "light", "dark"),
+    "widget_dimming": ("auto", "always", "never"),
     "dock_visibility": ("autohide", "none", "dodgewindows"),
     "dock_appearance": ("auto", "keep", "macos", "native"),
     "dock_apps_source": ("native", "flatpak"),
@@ -82,6 +83,17 @@ def save_backdrop_blur_mix(enabled: bool) -> bool:
                     "BackdropBlurMix", "--type", "bool", str(enabled).lower())
 
 
+def widget_dimming() -> str:
+    mode = _appearance_kconfig("mactahoewidgetsrc").get("Desktop", {}).get("DimMode", "auto")
+    return mode if mode in ENUMS["widget_dimming"] else "auto"
+
+
+def save_widget_dimming(mode: str) -> bool:
+    from utils import kw_write
+    return mode in ENUMS["widget_dimming"] and kw_write(
+        "--file", "mactahoewidgetsrc", "--group", "Desktop", "--key", "DimMode", mode)
+
+
 def always_show_spotlight() -> bool:
     return _appearance_kconfig("mactahoelauncherrc").get("Search", {}).get("AlwaysShowSpotlight", "").lower() == "true"
 
@@ -101,7 +113,7 @@ def defaults() -> dict:
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
         files="nautilus", nautilus_bookmarks=True, plymouth=True, glass_style="official" if edition == "golden" else "classic",
         oled_care=False, oled_interval=5, oled_max_shift=8,
-        desktop_widgets=True, desktop_widget_selection=["calendar", "clock-analog", "photos"],
+        desktop_widgets=True, widget_dimming=widget_dimming(), desktop_widget_selection=["calendar", "clock-analog", "photos"],
         dock_visibility=dock_visibility(), dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
     )
 
@@ -159,6 +171,7 @@ def installed_choices() -> dict | None:
                         return None
                     stored.pop("preserved_icon", None)
                     stored["backdrop_blur_mix"] = backdrop_blur_mix()
+                    stored["widget_dimming"] = widget_dimming()
                     stored["always_show_spotlight"] = always_show_spotlight()
                     return validate(stored)
     except (OSError, SyntaxError, ValueError, TypeError):

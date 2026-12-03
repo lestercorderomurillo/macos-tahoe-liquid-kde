@@ -1352,13 +1352,15 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         note(tr('--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.'))
 
     if not errors and selected():
-        from installer_choices import save_backdrop_blur_mix, save_spotlight
+        from installer_choices import save_backdrop_blur_mix, save_spotlight, save_widget_dimming
         if feat.get("acrylic_glass", True):
             if not save_backdrop_blur_mix(selected()["backdrop_blur_mix"]):
                 fail(tr("Save failed"))
             elif feat.get("apply_theme", True):
                 from utils import qdbus_call
                 qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "liquidglass")
+        if not save_widget_dimming(selected()["widget_dimming"]):
+            fail(tr("Save failed"))
         if not save_spotlight(selected()["always_show_spotlight"]):
             fail(tr("Could not save the Spotlight search preference."))
     return 1 if errors else 0

@@ -19,8 +19,10 @@ Sources:
 | Automatic style | RoxasYTB/liquidglass-kde-widgets `feat/auto-style` | `9040b9b075b511264579d965f25c43b30f9daef3` |
 | Photos widget | RoxasYTB/liquidglass-kde-widgets `feat/photos-widget` | `0cf99d0da0c099f4aae21cefd0234bf76f51bbd5` |
 
-The packaged desktop widgets use the focused application to select Glass. Focusing
-the desktop or using Show Desktop selects Solid, including opaque clock backgrounds.
+The global “Dim widgets on desktop” preference defaults to Automatically. Widgets
+use Glass when an app has focus and Solid when the desktop has focus. Always
+keeps Glass and Never keeps Solid. The installer stages the packaged optics
+for each widget so legacy instance overrides no longer affect its material.
 
 The widgets ship the same SF Pro faces as the theme's own fonts, plus the iOS
 faces they use for the clock styles.

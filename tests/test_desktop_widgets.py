@@ -37,10 +37,10 @@ def test_panel_weather_route_preserves_existing_context_actions(tmp_path):
     assert main.read_text() == updated
 
 
-def test_migrated_desktop_widget_settings_cover_the_bundled_schema_and_clipboard(tmp_path):
+def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
     from xml.etree import ElementTree
     from desktop_widget_settings import (
-        INACTIVE_FIELDS, MARKER, NAMES, PREFIX, STYLE_KEYS, read_schema, stage_configuration_route,
+        INACTIVE_FIELDS, MARKER, NAMES, PREFIX, MATERIAL_KEYS, read_schema, stage_configuration_route,
     )
 
     archive = ROOT / "src/offline/desktop-widgets/liquidglass-kde-widgets.tar.zst"
@@ -50,14 +50,14 @@ def test_migrated_desktop_widget_settings_cover_the_bundled_schema_and_clipboard
         package = tmp_path / (PREFIX + variant)
         xml = ElementTree.parse(package / "contents/config/main.xml")
         keys = {node.attrib["name"] for node in xml.findall(".//{*}entry")}
-        assert read_schema(package).DEFAULTS.keys() == keys - INACTIVE_FIELDS.get(variant, set())
+        assert read_schema(package).DEFAULTS.keys() == keys - MATERIAL_KEYS - INACTIVE_FIELDS.get(variant, set())
         stage_configuration_route(package)
         main = package / "contents/ui/main.qml"
         updated = main.read_text()
         assert MARKER in updated
         assert 'section: "desktop_widget"' in updated
         assert "commonActions.support] : commonActions.list" in updated
-        assert read_schema(package).DEFAULTS["appearance"] == 2
+        assert "plasmoid.configuration.appearance" not in updated
         palette = (package / "contents/ui/components/MacOSColors.qml").read_text()
         assert "color labelPrimary:    effectiveLight ?" in palette
         if variant == "weather":
@@ -65,8 +65,6 @@ def test_migrated_desktop_widget_settings_cover_the_bundled_schema_and_clipboard
             assert "color: colors.weatherForeground" in updated.split("MacSpinner {", 1)[1]
         stage_configuration_route(package)
         assert main.read_text() == updated
-        codec = (package / "contents/ui/components/styleCodec.js").read_text()
-        assert all(f'{key}: "{value}"' in codec for key, value in STYLE_KEYS.items())
 
 
 def test_shared_widget_editors_preserve_values_and_save_only_the_selected_instance(tmp_path):
@@ -111,19 +109,6 @@ widget.set_values({'enabledCalendarPlugins': ['astronomicalevents'], 'firstDayOf
 widget.save_settings()
 assert saved == [(PREFIX + 'calendar', identifier,
                   {'enabledCalendarPlugins': ['astronomicalevents'], 'firstDayOfWeek': 1})]
-# A pasted style goes through the same persistence path as a direct edit.
-import json
-from desktop_widget_settings import STYLE_KEYS
-short = next(short for short, key in STYLE_KEYS.items() if key == "cornerRadius")
-assert {"styleMode", "autoStyle", "opaqueBackground"}.isdisjoint(widget.fields)
-widget.copy_style()
-style = json.loads(app.clipboard().text())
-assert "a" in style and {"s", "as", "ob"}.isdisjoint(style)
-# Legacy payloads can still transfer optics, including a saved Solid style.
-style.update({short: 37, "s": 1, "as": False, "ob": False})
-app.clipboard().setText(json.dumps(style))
-widget.paste_style()
-assert saved[-1] == (PREFIX + "calendar", identifier, {"cornerRadius": 37})
 assert not widget.has_changes() and widget.status.text() == "Saved"
 
 '''

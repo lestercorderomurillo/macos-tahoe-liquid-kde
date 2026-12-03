@@ -1,4 +1,8 @@
 {
+  "Dim widgets on desktop": "데스크탑 위젯 흐리게 표시",
+  "Automatically": "자동",
+  "Always": "항상",
+  "Never": "안 함",
   "%1 update": "업데이트 %1개",
   "%1 updates": "업데이트 %1개",
   "1 update": "업데이트 1개",

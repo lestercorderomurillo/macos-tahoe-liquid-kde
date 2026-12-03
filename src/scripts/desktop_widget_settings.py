@@ -1,6 +1,7 @@
 """Configuration for supported members of the bundled desktop widget pack."""
 
 from dataclasses import dataclass
+import json
 import os
 import re
 from pathlib import Path
@@ -39,13 +40,12 @@ CALENDAR_SOURCES = {
     "holidaysevents": "Holidays",
     "astronomicalevents": "Astronomical Events",
 }
-STYLE_KEYS = {
-    "a": "appearance", "cr": "cornerRadius",
-    "rn": "roundnessX10", "ta": "tintAlphaPct", "rt": "refractThickness",
-    "ri": "refractIORx100", "rs": "refractScale", "ca": "chromaStrengthPct",
-    "ss": "specStrengthPct", "ba": "blurAlgorithm", "br": "blurRadiusPx",
-    "rr": "realtimeRefraction", "gf": "glyphFont",
-    "tt": "textTintPct", "tc": "textColor",
+# These archived per-instance keys are retired. Install their packaged defaults
+# as material constants so even an old appletsrc cannot override the new style.
+MATERIAL_KEYS = {
+    "appearance", "cornerRadius", "roundnessX10", "tintAlphaPct", "refractThickness",
+    "refractIORx100", "refractScale", "chromaStrengthPct", "specStrengthPct", "blurAlgorithm",
+    "blurRadiusPx", "realtimeRefraction", "glyphFont", "textTintPct", "textColor",
 }
 PAGES = {
     "Clock": {"use24Hour": "Use 24-hour time", "smoothSeconds": "Animate the second hand continuously"},
@@ -61,30 +61,14 @@ PAGES = {
                "lyricsActiveOpacity": "Current line opacity", "lyricsInactiveOpacity": "Other line opacity",
                "lyricsFontSizeWide": "Wide layout text size", "lyricsFontSizeTall": "Tall layout text size"},
     "Photos": {"folder": "Folder", "intervalMinutes": "Change photo every", "shuffle": "Shuffle"},
-    "Style": {"appearance": "Appearance",
-              "tintAlphaPct": "Glass tint", "cornerRadius": "Corner radius", "roundnessX10": "Corner smoothness",
-              "glyphFont": "Digit font",
-              "textTintPct": "Text tint", "textColor": "Text color"},
-    "Glass": {"refractThickness": "Edge thickness", "refractScale": "Refraction strength",
-              "refractIORx100": "Refraction index", "chromaStrengthPct": "Color fringing",
-              "specStrengthPct": "Edge highlight"},
-    "Blur & performance": {"blurRadiusPx": "Blur radius", "blurAlgorithm": "Blur quality",
-                           "realtimeRefraction": "Update the glass every frame"},
 }
 CHOICES = {
-    "appearance": ("Dark", "Light", "Follow system"),
-    "glyphFont": ("SF Pro Soft", "SF Pro Rounded", "SF Pro Rails", "New York", "SF Pro Stencil"),
-    "blurAlgorithm": ("Performance (Dual Kawase)", "Quality (Gaussian)"),
     "firstDayOfWeek": ("Sunday", "Monday"),
     "eventLookaheadDays": ("7 days", "14 days", "30 days", "60 days"),
     "filterMode": ("Show selected players", "Hide selected players"),
     "temperatureUnit": ("Celsius (°C)", "Fahrenheit (°F)"),
 }
 RANGES = {
-    "cornerRadius": (0, 200), "roundnessX10": (20, 100), "tintAlphaPct": (0, 100),
-    "refractThickness": (1, 80), "refractScale": (0, 300), "refractIORx100": (100, 400),
-    "chromaStrengthPct": (0, 100), "specStrengthPct": (0, 100), "blurRadiusPx": (0, 100),
-    "textTintPct": (0, 100),
     "intervalMinutes": (1, 1440),
     "gridFontSize": (8, 48), "eventFontSize": (8, 48),
     "autoHideTimeout": (5, 600), "lyricsActiveOpacity": (50, 100), "lyricsInactiveOpacity": (5, 80),
@@ -141,11 +125,39 @@ def stage_appearance(package, variant):
     contents = package / "contents"
     config = contents / "config/main.xml"
     text = config.read_text(encoding="utf-8")
-    dark_default = '<entry name="appearance" type="Int">\n            <default>0</default>'
-    config.write_text(text.replace(dark_default, dark_default.replace(">0<", ">2<")), encoding="utf-8")
+    main = contents / "ui/main.qml"
+    source = main.read_text()
+    entries = ElementTree.fromstring(text).findall(".//{*}entry")
+    for entry in entries:
+        key = entry.attrib["name"]
+        if key not in MATERIAL_KEYS:
+            continue
+        default = entry.findtext("{*}default")
+        if key == "appearance":
+            literal = "2"  # Follow system
+        elif entry.attrib["type"] == "String":
+            literal = json.dumps(default)
+        else:
+            literal = default
+        source = re.sub(r"\bplasmoid\.configuration\." + key + r"\b", lambda _: literal, source)
+    main.write_text(source)
+    config.write_text(re.sub(r'        <entry name="(' + "|".join(sorted(MATERIAL_KEYS))
+                             + r')"[^>]*>.*?</entry>\n', "", text, flags=re.S))
+    categories = contents / "config/config.qml"
+    categories.write_text(re.sub(r'    ConfigCategory \{[^{}]*source: "config/ConfigAppearance.qml"[^{}]*\}\n',
+                                 "", categories.read_text()))
+    actions = contents / "ui/components/WidgetActions.qml"
+    actions.write_text(actions.read_text().replace("[separatorTop, pasteStyle, separatorBottom, support]",
+                                                   "[separatorBottom, support]"))
 
     palette = contents / "ui/components/MacOSColors.qml"
     text = palette.read_text(encoding="utf-8")
+    if "import org.kde.mac.tahoe.launcher" not in text:
+        text = "import org.kde.mac.tahoe.launcher as Native\n" + text
+        text = text.replace("!KWindowSystem.showingDesktop && windows.activeTask.valid",
+                            'Native.DesktopWidgetSettings.dimMode === "always" || '
+                            '(Native.DesktopWidgetSettings.dimMode !== "never" '
+                            '&& !KWindowSystem.showingDesktop && windows.activeTask.valid)')
     for token in ("labelPrimary", "labelSecondary", "labelTertiary", "labelQuaternary", "separator"):
         lines = text.splitlines(keepends=True)
         text = "".join(line.replace("isLight ?", "effectiveLight ?")

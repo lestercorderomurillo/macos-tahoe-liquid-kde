@@ -4618,6 +4618,33 @@ class InstallerWindow(OpaqueSurface):
         switch.setChecked(self.choices["desktop_widgets"])
         switch.toggled.connect(lambda checked: self.select("desktop_widgets", checked))
         self.body.addWidget(switch)
+        from installer_choices import save_widget_dimming, widget_dimming
+        row = QHBoxLayout()
+        label = self.label("Dim widgets on desktop")
+        row.addWidget(label, 1)
+        dim = GlassComboBox()
+        if self.requested_desktop_widget:
+            self.widget_settings_target = dim
+        dim.setAccessibleName(label.text())
+        dim.setObjectName("widget-dimming")
+        for value, caption in (("auto", "Automatically"), ("always", "Always"), ("never", "Never")):
+            dim.addItem(self.t(caption), value)
+        current = widget_dimming() if self.settings_mode else self.choices["widget_dimming"]
+        dim.setCurrentIndex(dim.findData(current))
+        def change_dimming():
+            value = dim.currentData()
+            if self.settings_mode:
+                if not save_widget_dimming(value):
+                    dim.setCurrentIndex(dim.findData(widget_dimming()))
+                    QMessageBox.warning(self, self.t("Widget settings"), self.t("Save failed"))
+                    return
+                if self.settings_baseline is not None:
+                    self.settings_baseline["widget_dimming"] = value
+            self.update_choice("widget_dimming", value)
+        dim.activated.connect(change_dimming)
+        label.setBuddy(dim)
+        row.addWidget(dim)
+        self.body.addLayout(row)
         self.separator()
         self.body.addWidget(section_heading(self, self.t("Widgets to install"), inset=0 if self.settings_mode else 4))
         grid = QGridLayout()

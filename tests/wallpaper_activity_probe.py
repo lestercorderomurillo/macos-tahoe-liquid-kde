@@ -69,7 +69,7 @@ PlasmoidItem {
     assert source.count(label) == 1
     main.write_text(source.replace(label, label + """
                                 Timer { interval: 150; repeat: true; running: index === 1 && parent.visible
-                                    onTriggered: console.info("CONTRAST_WIDGET", Plasmoid.containment.screen, parent.color.toString(), plasmoid.configuration.appearance)
+                                    onTriggered: console.info("CONTRAST_WIDGET", Plasmoid.containment.screen, parent.color.toString(), colors.appearance)
                                 }"""))
 
 

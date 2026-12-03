@@ -76,7 +76,7 @@ def _request(kind, instance=None, changes=None):
     else:
         plugins, group, defaults = SETTINGS[kind]
     typed = desktop_schema or TYPED_PREFERENCES.get(kind)
-    has_shortcut = desktop_schema is not None or kind in SHORTCUT_WIDGETS
+    has_shortcut = kind in SHORTCUT_WIDGETS
     valid_keys = defaults | ({"activationShortcut": ""} if has_shortcut else {})
     if instance is not None and (type(instance) is not int or instance <= 0):
         raise ValueError("Invalid widget ID")

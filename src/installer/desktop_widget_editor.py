@@ -1,23 +1,19 @@
 """Appearance and behavior for bundled desktop widgets in shared Settings."""
 
-import json
-
 from PyQt6.QtCore import QStandardPaths, QTimeZone, Qt
 from PyQt6.QtDBus import QDBusConnection, QDBusInterface, QDBusVariant
-from PyQt6.QtGui import QColor, QFont, QKeySequence
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
-    QApplication, QCheckBox, QColorDialog, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout,
-    QKeySequenceEdit, QLabel, QLineEdit, QListWidget, QListWidgetItem, QSpinBox, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QFileDialog, QFrame, QHBoxLayout,
+    QLabel, QLineEdit, QListWidget, QListWidgetItem, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from desktop_widget_settings import (
-    CALENDAR_SOURCES, CHOICES, NAMES, PAGES, PREFIX, RANGES, STYLE_KEYS, WEATHER_FIELDS,
+    CALENDAR_SOURCES, CHOICES, NAMES, PAGES, PREFIX, RANGES, WEATHER_FIELDS,
     installed_package, installed_schema,
 )
 from plasmoid_settings import apply, instances
 from weather_panel_editor import WeatherForm
-
-DISPLAY_SCALE = {"roundnessX10": 10, "refractIORx100": 100}
 
 
 def media_players():
@@ -101,7 +97,7 @@ def installed_instances():
     for name in NAMES:
         plugin = PREFIX + name
         schema = installed_schema(plugin)
-        if schema is None:
+        if schema is None or not schema.DEFAULTS:
             continue
         try:
             found.update({identifier: (plugin, schema.DEFAULTS, values)
@@ -135,14 +131,6 @@ class DesktopWidgetEditor(QWidget):
             self.picker.addItem(f"{name} ({identifier})", identifier)
         self.picker.setCurrentIndex(max(0, self.picker.findData(requested)))
         layout.addWidget(self.picker)
-        shortcut = QHBoxLayout()
-        shortcut.setContentsMargins(SETTINGS_ROW_INSET, 0, SETTINGS_ROW_INSET, 0)
-        shortcut.addWidget(self.row_label(self.t("Activation shortcut")), 1)
-        self.shortcut = QKeySequenceEdit()
-        self.shortcut.setAccessibleName(self.t("Activation shortcut"))
-        self.shortcut.setClearButtonEnabled(True)
-        shortcut.addWidget(self.shortcut)
-        layout.addLayout(shortcut)
         self.sections = QVBoxLayout()
         layout.addLayout(self.sections)
         self.status = QLabel()
@@ -168,10 +156,9 @@ class DesktopWidgetEditor(QWidget):
         self.sections.addWidget(titled_settings_card(self, self.t(title), card))
 
     def build(self):
-        from wizard_window import GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSpinBox, SettingsSwitch
+        from wizard_window import GlassButton, GlassComboBox, GlassSpinBox, SettingsSwitch
 
         self.plugin, self.defaults, values = self.widgets[self.picker.currentData()]
-        self.shortcut.setKeySequence(QKeySequence.fromString(values.get("activationShortcut", "")))
         while self.sections.count():
             widget = self.sections.takeAt(0).widget()
             widget.hide()
@@ -231,35 +218,22 @@ class DesktopWidgetEditor(QWidget):
                         for index, choice in enumerate(CHOICES[key]):
                             field.addItem(self.t(choice), index)
                         field.currentIndexChanged.connect(self.update_dependencies)
-                    elif key == "textColor":
-                        field = GlassButton("")
-                        field.clicked.connect(self.choose_color)
                     elif key == "folder":
                         field = QLineEdit()
                         field.setObjectName("widgetSettingField")
                         field.setPlaceholderText(QStandardPaths.writableLocation(
                             QStandardPaths.StandardLocation.PicturesLocation))
-                    elif key in DISPLAY_SCALE:
-                        scale = DISPLAY_SCALE[key]
-                        field = GlassDoubleSpinBox()
-                        field.setDecimals(1 if scale == 10 else 2)
-                        field.setRange(*(bound / scale for bound in RANGES[key]))
-                        field.setSingleStep(.05 if key == "refractIORx100" else .1)
                     else:
                         field = GlassSpinBox()
                         field.setRange(*RANGES[key])
-                        if key in {"tintAlphaPct", "textTintPct", "refractScale", "chromaStrengthPct", "specStrengthPct"}:
-                            field.setSuffix("%")
-                        elif key in {"cornerRadius", "blurRadiusPx", "refractThickness", "gridFontSize", "eventFontSize"}:
+                        if key in {"gridFontSize", "eventFontSize"}:
                             field.setSuffix(" px")
                         elif key == "intervalMinutes":
                             field.setSuffix(self.t(" min"))
                         elif key == "autoHideTimeout":
                             field.setSuffix(self.t(" s"))
-                        if key in {"refractScale", "specStrengthPct"}:
-                            field.setSingleStep(5)
                         field.valueChanged.connect(self.update_dependencies)
-                    if isinstance(field, (QSpinBox, QDoubleSpinBox)):
+                    if isinstance(field, QSpinBox):
                         widest = max(field.fontMetrics().horizontalAdvance(field.textFromValue(bound) + field.suffix())
                                      for bound in (field.minimum(), field.maximum()))
                         field.setFixedWidth(max(96, widest + 48))
@@ -280,20 +254,6 @@ class DesktopWidgetEditor(QWidget):
                     note.setObjectName("detail")
                     note.setWordWrap(True)
                     layout.addWidget(note)
-            if title == "Style":
-                buttons = QHBoxLayout()
-                buttons.addStretch()
-                for label, action in (("Copy style", self.copy_style), ("Paste style", self.paste_style)):
-                    button = GlassButton(self.t(label))
-                    button.clicked.connect(action)
-                    buttons.addWidget(button)
-                layout.addLayout(buttons)
-            elif title in ("Glass", "Blur & performance"):
-                label = "Reset glass settings" if title == "Glass" else "Reset blur settings"
-                reset = GlassButton(self.t(label))
-                reset.clicked.connect(lambda _, keys=tuple(present): self.set_values(
-                    {key: self.defaults[key] for key in keys}))
-                layout.addWidget(reset, alignment=Qt.AlignmentFlag.AlignRight)
             self.add_section(title, page)
         if "enabledCalendarPlugins" in self.fields:
             from calendar_provider_settings import provider_settings
@@ -304,7 +264,6 @@ class DesktopWidgetEditor(QWidget):
             self.fields["enabledCalendarPlugins"].itemChanged.connect(self.update_dependencies)
         self.set_values({key: values[key] for key in self.fields})
         self.baseline = self.values()
-        self.shortcut_baseline = self.shortcut.keySequence().toString()
 
     def values(self):
         values = self.weather.values() if self.weather else {}
@@ -315,8 +274,6 @@ class DesktopWidgetEditor(QWidget):
                 values[key] = field.currentData()
             elif isinstance(field, (QSpinBox, CheckedChoices, WorldClocks)):
                 values[key] = field.value()
-            elif isinstance(field, QDoubleSpinBox):
-                values[key] = round(field.value() * DISPLAY_SCALE[key])
             else:
                 values[key] = field.text()
         return values
@@ -331,8 +288,6 @@ class DesktopWidgetEditor(QWidget):
                 field.setCurrentIndex(field.findData(value))
             elif isinstance(field, QSpinBox):
                 field.setValue(value)
-            elif isinstance(field, QDoubleSpinBox):
-                field.setValue(value / DISPLAY_SCALE[key])
             elif isinstance(field, (CheckedChoices, WorldClocks)):
                 field.set_value(value)
             else:
@@ -342,8 +297,6 @@ class DesktopWidgetEditor(QWidget):
 
     def update_dependencies(self, *_):
         values = self.values()
-        if "textColor" in self.fields:
-            self.fields["textColor"].setEnabled(values["textTintPct"] > 0)
         for key in ("gridFontSize", "eventFontSize"):
             if key in self.rows:
                 self.rows[key].setEnabled(not values["autoFontSize"])
@@ -351,12 +304,6 @@ class DesktopWidgetEditor(QWidget):
             self.rows["autoHideTimeout"].setEnabled(values["autoHideEnabled"])
         for source, page in self.calendar_providers.items():
             page.setEnabled(source in values["enabledCalendarPlugins"])
-
-    def choose_color(self):
-        field = self.fields["textColor"]
-        selected = QColorDialog.getColor(QColor(field.text()), self, self.t("Text color"))
-        if selected.isValid():
-            field.setText(selected.name())
 
     def choose_folder(self):
         field = self.fields["folder"]
@@ -368,40 +315,9 @@ class DesktopWidgetEditor(QWidget):
         self.status.setText(self.t(text))
         self.status.show()
 
-    def copy_style(self):
-        values = self.values()
-        QApplication.clipboard().setText(json.dumps({short: values[key] for short, key in STYLE_KEYS.items()
-                                                     if key in values and values[key] is not None}))
-        self.message("Style copied.")
-
-    def paste_style(self):
-        try:
-            style = json.loads(QApplication.clipboard().text())
-            if not isinstance(style, dict) or not ("a" in style or "s" in style):
-                raise ValueError
-            if "ba" not in style and "blurAlgorithm" in style:
-                style["ba"] = style["blurAlgorithm"]
-            values = {key: style[short] for short, key in STYLE_KEYS.items()
-                      if short in style and key in self.defaults}
-            if any(type(value) is not type(self.defaults[key])
-                   or (key in CHOICES and value not in range(len(CHOICES[key])))
-                   or (key in RANGES and not RANGES[key][0] <= value <= RANGES[key][1])
-                   or (key == "textColor" and not QColor(value).isValid())
-                   for key, value in values.items()):
-                raise ValueError
-        except (ValueError, TypeError):
-            self.message("The clipboard doesn't contain a copied style.")
-            return
-        self.set_values(values)
-        self.save_settings()
-
     def changes(self):
-        changes = {key: value for key, value in self.values().items()
-                   if value is not None and value != self.baseline[key]}
-        shortcut = self.shortcut.keySequence().toString()
-        if shortcut != self.shortcut_baseline:
-            changes["activationShortcut"] = shortcut
-        return changes
+        return {key: value for key, value in self.values().items()
+                if value is not None and value != self.baseline[key]}
 
     def has_changes(self):
         return bool(self.changes()) or any(
@@ -411,7 +327,6 @@ class DesktopWidgetEditor(QWidget):
 
     def save_settings(self):
         changes = self.changes()
-        shortcut = self.shortcut.keySequence().toString()
         identifier = self.picker.currentData()
         try:
             if changes:
@@ -425,5 +340,4 @@ class DesktopWidgetEditor(QWidget):
             save_provider_settings({source: page for source, page in self.calendar_providers.items()
                                     if source in self.fields["enabledCalendarPlugins"].value()})
         self.baseline = self.values()
-        self.shortcut_baseline = shortcut
         self.message("Saved")
