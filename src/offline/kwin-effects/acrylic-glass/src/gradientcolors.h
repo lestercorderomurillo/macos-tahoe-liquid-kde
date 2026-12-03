@@ -24,12 +24,17 @@ inline QVector4D gradientOverlayAt(float height, float centerPosition, const QVe
                      start.w() * (1.f - t) + end.w() * t);
 }
 
+inline bool usesControlCenterGlass(const QString &caption)
+{
+    return caption == QStringLiteral("mttkde-control-center") || caption == QStringLiteral("mttkde-dock-label");
+}
+
 inline bool gradientEnabledForSurface(bool enabled, bool dock, const QString &resourceClass,
                                       const QString &caption)
 {
     return enabled && !dock && !((resourceClass == QStringLiteral("plasmashell")
         || resourceClass == QStringLiteral("org.kde.plasmashell"))
-        && caption == QStringLiteral("mttkde-control-center"));
+        && usesControlCenterGlass(caption));
 }
 
 inline bool isProjectNotification(const QString &resourceClass, const QString &caption)

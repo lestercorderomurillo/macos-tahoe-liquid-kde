@@ -10,9 +10,12 @@
 
 pragma ComponentBehavior: Bound
 
+import QtCore
 import QtQml.Models
 import QtQuick
 
+import org.kde.mac.tahoe.launcher as Native
+import org.kde.ksvg as KSvg
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.private.mpris as Mpris
@@ -70,15 +73,67 @@ Loader {
         id: dockLauncherLabel
 
         Item {
-            // Each 24 px cap extends 12 px beyond the tooltip's content margin.
-            implicitHeight: Math.max(24, label.implicitHeight)
+            id: capsule
+            // Plasma reparents the delegate into its shared tooltip window on hover.
+            readonly property var popup: Window.window?.mainItem === toolTipDelegate ? Window.window : null
+            readonly property Item frame: {
+                for (const child of popup?.contentItem.children ?? []) {
+                    for (const item of child.children) {
+                        if (item instanceof KSvg.FrameSvgItem && String(item.imagePath).includes("widgets/tooltip"))
+                            return item;
+                    }
+                }
+                return null;
+            }
+
+            // ToolTipDialog adds its own frame padding to these dimensions.
+            readonly property real capsuleHeight: Math.max(28, Math.ceil(label.implicitHeight) + 8)
+            implicitHeight: Math.max(1, capsuleHeight - (popup?.topPadding ?? 0) - (popup?.bottomPadding ?? 0))
             implicitWidth: Math.max(24, label.implicitWidth)
+
+            // Keep Plasma's hover timing, padding, shadow and rounded blur mask.
+            // Restore its painted frame and title when the window changes owner.
+            Binding {
+                target: capsule.frame
+                property: "opacity"
+                when: !!capsule.frame && tile.status === Loader.Ready
+                value: 0
+            }
+            Binding {
+                target: capsule.popup
+                property: "title"
+                when: !!capsule.frame && tile.status === Loader.Ready
+                value: "mttkde-dock-label"
+            }
+            Native.PopupBackdrop { id: sampler; window: capsule.popup }
+            Loader {
+                id: tile
+                active: !!capsule.frame
+                x: -(capsule.popup?.leftPadding ?? 0)
+                y: -(capsule.popup?.topPadding ?? 0)
+                width: capsule.popup?.width ?? 0
+                height: capsule.popup?.height ?? 0
+                source: StandardPaths.locate(StandardPaths.GenericDataLocation,
+                    "plasma/plasmoids/org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/ControlPopupTile.qml")
+            }
+            Binding {
+                target: tile.item
+                property: "backdrop"
+                when: !!tile.item
+                value: sampler
+            }
 
             PlasmaComponents3.Label {
                 id: label
                 anchors.centerIn: parent
                 text: toolTipDelegate.parentTask?.dockRoleLabel || toolTipDelegate.appName || toolTipDelegate.display
                 textFormat: Text.PlainText
+                Binding on color {
+                    when: !!tile.item
+                    value: tile.item ? Native.AdaptiveContrast.resolve(sampler, label, "white",
+                        tile.item.fillColor, "controlcenter.tile", tile.item, capsule.popup?.contentItem,
+                        label.Kirigami.Theme.textColor) : label.Kirigami.Theme.textColor
+                }
             }
         }
     }

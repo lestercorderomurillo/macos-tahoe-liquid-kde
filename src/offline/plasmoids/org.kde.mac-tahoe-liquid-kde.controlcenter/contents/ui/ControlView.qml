@@ -67,21 +67,10 @@ Item {
     property var backdrop: null
     property real rimProgress: 1
     property real tileScale: 1
-    component PopupTile: ControlTile {
-        id: popupTile
-        surfaceTint: Native.AdaptiveContrast.surfaceTint(view.backdrop, popupTile, "white", fillColor,
-                        "controlcenter.glass")
-        palette.windowText: "white"
-        palette.text: "white"
-        palette.buttonText: "white"
-        brightRim: goldenGate
-        rimWidth: goldenGate ? 0.55 : 0.42
-        fadeRimSides: true
+    component PopupTile: ControlPopupTile {
+        backdrop: view.backdrop
         rimReveal: view.rimProgress
-        rimHighlight: "#e2f3ff"
-        rimGlow: 0.90
         scale: view.tileScale
-        transformOrigin: Item.Center
     }
     function surface(item) {
         if (!item.visible) return {};

@@ -1063,7 +1063,7 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
             const bool history = w->caption() == QStringLiteral("mttkde-notification-center")
                 && isProjectNotification(w->window()->resourceClass(), w->caption());
             const bool notificationControls = isProjectNotification(w->window()->resourceClass(), w->caption())
-                || w->caption() == QStringLiteral("mttkde-control-center");
+                || usesControlCenterGlass(w->caption());
             data.clientShapes = clientBlurShapes(clientRegion & w->contentsRect().toRect(), history, notificationControls);
         }
         data.colorMatrix = colorTransformMatrix(saturation.value_or(1.0), contrast.value_or(1.0), 1.0);
@@ -2475,7 +2475,7 @@ void BlurEffect::blur(
     const bool plasma = resourceClass == QStringLiteral("plasmashell") || resourceClass == QStringLiteral("org.kde.plasmashell");
     const auto caption = w->caption();
     const bool notification = isProjectNotification(resourceClass, caption);
-    const bool predictedPopup = notification || (plasma && (caption == QStringLiteral("mttkde-control-center")
+    const bool predictedPopup = notification || (plasma && (usesControlCenterGlass(caption)
         || caption == QStringLiteral("mttkde-wifi") || caption == QStringLiteral("mttkde-bluetooth")
         || caption == QStringLiteral("mttkde-battery")));
     const bool inPlace = qFuzzyIsNull(data.xTranslation()) && qFuzzyIsNull(data.yTranslation())

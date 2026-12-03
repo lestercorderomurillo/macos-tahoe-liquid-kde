@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include "gradientcolors.h"
 #include <KConfigGroup>
 #include <QColor>
 #include <QJsonArray>
@@ -71,7 +72,7 @@ inline double number(const QJsonObject &v, const char *key, double fallback, dou
 
 inline bool isControlPanel(const QString &caption)
 {
-    return caption == QStringLiteral("mttkde-control-center") || caption == QStringLiteral("mttkde-launcher-options")
+    return usesControlCenterGlass(caption) || caption == QStringLiteral("mttkde-launcher-options")
         || caption == QStringLiteral("mttkde-wifi")
         || caption == QStringLiteral("mttkde-bluetooth") || caption == QStringLiteral("mttkde-battery") || caption == QStringLiteral("mttkde-calendar");
 }
