@@ -108,7 +108,7 @@ public:
                     const QWidget* widget = nullptr) const override
     {
         const qreal scale = scaleFor(widget ? widget->font() : QApplication::font("QMenu"), widget);
-        if (metric == PM_MenuPanelWidth) return qRound(10 * scale);
+        if (metric == PM_MenuPanelWidth) return qRound(5 * scale) + shadowInset(option, widget);
         if (metric == PM_MenuHMargin || metric == PM_MenuVMargin) return 0;
         if (metric == PM_SmallIconSize) return qRound(16 * scale);
         return QApplication::style()->pixelMetric(metric, option, widget);
@@ -142,11 +142,7 @@ public:
         }
         // Both 2x macOS references measure 568 pixels across the painted surface.
         // The themed style reports its five-pixel content inset plus any shadow.
-        const auto *surfaceStyle = QApplication::style();
-        const int shadow = widget && widget->testAttribute(Qt::WA_TranslucentBackground)
-            && surfaceStyle->name().startsWith(QLatin1String("MacTahoe"), Qt::CaseInsensitive)
-            ? std::max(0, surfaceStyle->pixelMetric(PM_MenuHMargin, option, widget) - 5) : 0;
-        return QSize(std::max(qRound(284 * scale) + 2 * shadow - 2 * pixelMetric(PM_MenuPanelWidth, option, widget), width) - nativeShortcutWidth,
+        return QSize(std::max(qRound(284 * scale) + 2 * shadowInset(option, widget) - 2 * pixelMetric(PM_MenuPanelWidth, option, widget), width) - nativeShortcutWidth,
                      std::max(qRound(24 * scale), qCeil(metrics.height() + 4 * scale)));
     }
 
@@ -239,6 +235,14 @@ public:
         return shortcut;
     }
 private:
+    static int shadowInset(const QStyleOption *option, const QWidget *widget)
+    {
+        const auto *surfaceStyle = QApplication::style();
+        return widget && widget->testAttribute(Qt::WA_TranslucentBackground)
+            && surfaceStyle->name().startsWith(QLatin1String("MacTahoe"), Qt::CaseInsensitive)
+            ? std::max(0, surfaceStyle->pixelMetric(PM_MenuHMargin, option, widget) - 5) : 0;
+    }
+
     QString m_updateBadge;
     Preset m_preset = Preset::Tahoe;
 
