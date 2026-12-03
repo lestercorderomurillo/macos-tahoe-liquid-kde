@@ -30,14 +30,24 @@ def test_shards_cover_every_test_file_exactly_once(count):
 def test_package_queries_are_deduplicated_without_hiding_failure(monkeypatch):
     runner = load('tests/containers/run_in_container.py')
     calls = []
+
     def query(args, **kwargs):
-        calls.append(args[-1])
-        return SimpleNamespace(returncode=int(args[-1] == 'missing'), stderr='')
+        calls.append(args[2:])
+        return SimpleNamespace(returncode=int('missing' in args), stderr='')
+
     monkeypatch.setattr(runner.subprocess, 'run', query)
-    result = runner._probe_packages(['apt', 'show'], ['found', 'missing', 'found'])
-    assert sorted(calls) == ['found', 'missing']
-    assert result['found'].returncode == 0
-    assert result['missing'].returncode == 1
+    result = runner._probe_packages(['pacman', '-Si'], ['one', 'two', 'one'])
+    assert calls == [['one', 'two']]
+    assert set(result) == {'one', 'two'} and all(item.returncode == 0 for item in result.values())
+
+    for probe in (['pacman', '-Si'], ['apt', 'show']):
+        calls.clear()
+        result = runner._probe_packages(probe, ['found', 'missing', 'found'])
+        if probe[0] == 'pacman':
+            assert calls.pop(0) == ['found', 'missing']
+        assert sorted(calls) == [['found'], ['missing']]
+        assert result['found'].returncode == 0
+        assert result['missing'].returncode == 1
 
 
 @pytest.mark.parametrize("skip", [False, True])

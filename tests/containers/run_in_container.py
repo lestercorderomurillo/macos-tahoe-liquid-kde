@@ -199,9 +199,21 @@ def _probe_packages(probe: list[str], packages: list[str]) -> dict:
     # shared metadata cache, so keep those sequential.
     packages = list(dict.fromkeys(packages))
     workers = 4 if probe[0] in ('apt', 'pacman') else 1
-    def query(package):
-        return subprocess.run([*probe, package], check=False, capture_output=True,
+
+    def query(*targets):
+        return subprocess.run([*probe, *targets], check=False, capture_output=True,
                               text=True, timeout=120)
+
+    # pacman -Si fails if any named package is missing. On failure, keep the
+    # individual diagnostics so the matrix still identifies each missing dep.
+    if probe == ["pacman", "-Si"] and len(packages) > 1:
+        try:
+            batch = query(*packages)
+        except subprocess.TimeoutExpired:
+            pass
+        else:
+            if batch.returncode == 0:
+                return dict.fromkeys(packages, batch)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return dict(zip(packages, pool.map(query, packages)))
 
@@ -308,16 +320,6 @@ _CMAKE_COMPONENTS = (
      "src/offline/kwin-effects/acrylic-glass"),
 )
 
-# Components that must be *compiled*, not just configured. The
-# acrylic-glass effect links KWin's private effect ABI, which is not
-# stable across Plasma feature releases — a configure pass cannot catch
-# a removed header (wayland/blur.h) or a changed virtual signature
-# (prePaint* losing presentTime in 6.7). Compiling it here turns each
-# distro container into a real per-Plasma-version build gate, so the
-# matrix flags a 6.6→6.7-style break before a user hits it. The
-# plasmoids also use Plasma APIs that can change between feature releases.
-_COMPILE_COMPONENTS = frozenset(label for label, _ in _CMAKE_COMPONENTS)
-
 
 def _compile_component(label: str, build: Path) -> bool:
     """``make`` an already-configured component and surface compiler
@@ -374,14 +376,9 @@ def step_cmake_configure() -> bool:
             check=False, capture_output=True, text=True, cwd=str(REPO),
         )
         if res.returncode == 0:
-            if label in _COMPILE_COMPONENTS:
-                # KWin-ABI component: configure isn't enough — compile it
-                # so a removed header / changed virtual signature on this
-                # distro's Plasma version actually fails the matrix.
-                if not _compile_component(label, build):
-                    ok_all = False
-                continue
-            print(f"     PASS")
+            # Compile against this distro's headers to catch Plasma ABI changes.
+            if not _compile_component(label, build):
+                ok_all = False
             continue
         ok_all = False
         tail = (res.stdout or "") + (res.stderr or "")
@@ -467,16 +464,21 @@ def remove_test_engine():
         raise RuntimeError("Kvantum uninstall leftovers: " + ", ".join(leftovers))
 
 
+# The primary shards collect every file. Repeat cases here when they use
+# the distro's Qt paths, libraries, compiler, or display stack.
 PLATFORM_TESTS = (
-    "tests/test_distro_packages.py",
-    "tests/test_preflight.py",
-    "tests/test_session_env.py",
-    "tests/test_glass_presets.py",
+    "tests/test_preflight.py::test_validate_path_accepts_qmake6_reported_qt6_roots",
+    "tests/test_preflight.py::test_enumerate_destinations_covers_all_compiled_steps",
+    "tests/test_glass_presets.py::test_native_material_preset_controls",
+    "tests/test_glass_presets.py::test_native_glass_shader_pixels",
     "tests/test_popup_rendering.py",
-    "tests/test_taskmanager_qml.py",
+    "tests/test_taskmanager_qml.py::test_dock_themed_icons_follow_both_modes_and_preserve_custom_pixmaps",
+    "tests/test_taskmanager_qml.py::test_dock_role_icons_are_unnamed_resource_icons",
     "tests/test_globalmenu_model.py",
     "tests/test_reserved_menu_icons.py",
-    "tests/test_status_icons.py",
+    # The palette pass prepares the shared theme for the KIconLoader render.
+    "tests/test_status_icons.py::test_bundled_status_aliases_are_recolored_without_changing_geometry",
+    "tests/test_status_icons.py::test_battery_kiconloader_light_dark_light",
     "tests/test_acrylic_glass_x11_smoke.py",
 )
 
@@ -494,7 +496,10 @@ def step_pytest() -> bool:
         result = subprocess.run(
             [sys.executable, "-m", "pytest", *tests, "-q", "-rs", "--durations=10", "-x",
              f"--junitxml={report}"], cwd=REPO,
-            env=os.environ | {"MTTKDE_REQUIRE_NATIVE_GLOBALMENU": "1"},
+            env=os.environ | {
+                "MTTKDE_REQUIRE_NATIVE_GLOBALMENU": "1",
+                "MTTKDE_GLOBALMENU_PLUGIN_DIR": str(REPO / "build/container-cmake/globalmenu/bin"),
+            },
         )
         if result.returncode:
             return False

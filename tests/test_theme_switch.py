@@ -30,80 +30,35 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-# ── reference values from the .colors files ──────────────────────────────
+COLOR_KEYS = (
+    ("Colors:Button", "BackgroundNormal"),
+    ("Colors:Window", "BackgroundNormal"),
+    ("Colors:Tooltip", "BackgroundNormal"),
+    ("WM", "activeBackground"),
+)
 
 
-@pytest.fixture(scope="module")
-def colors(offline):
-    light = offline / "color-schemes/MacTahoeLiquidKdeLight.colors"
-    dark = offline / "color-schemes/MacTahoeLiquidKdeDark.colors"
-    g = ini_get
-    return {
-        "light_btn":   g(light, "Colors:Button", "BackgroundNormal"),
-        "dark_btn":    g(dark,  "Colors:Button", "BackgroundNormal"),
-        "light_win":   g(light, "Colors:Window", "BackgroundNormal"),
-        "dark_win":    g(dark,  "Colors:Window", "BackgroundNormal"),
-        "light_tip":   g(light, "Colors:Tooltip", "BackgroundNormal"),
-        "dark_tip":    g(dark,  "Colors:Tooltip", "BackgroundNormal"),
-        "light_wm":    g(light, "WM", "activeBackground"),
-        "dark_wm":     g(dark,  "WM", "activeBackground"),
-    }
+def test_color_files_have_distinct_values(offline):
+    directory = offline / "color-schemes"
+    for section, key in COLOR_KEYS:
+        light = ini_get(directory / "MacTahoeLiquidKdeLight.colors", section, key)
+        dark = ini_get(directory / "MacTahoeLiquidKdeDark.colors", section, key)
+        assert light and dark and light != dark, (section, key)
 
 
-def test_color_files_have_distinct_values(colors):
-    """A botched merge can ship identical .colors files for light and
-    dark: visually identical themes, theme switch no-op — pin
-    against it."""
-    assert colors["light_btn"] and colors["dark_btn"]
-    assert colors["light_btn"] != colors["dark_btn"]
-    assert colors["light_tip"] != colors["dark_tip"]
-    assert colors["light_wm"] != colors["dark_wm"]
-
-
-# ── apply_color_groups_direct — real round-trip through kdeglobals ────
-
-
-def _apply(scheme):
+@pytest.mark.parametrize("seed,mode", [(seed_breeze_light, "Dark"), (seed_breeze_dark, "Light")])
+def test_transition(seeded_color_schemes, offline, seed, mode):
+    """Read all palette groups and the Qt palette hash after one real KDE write."""
     from theme_switch import apply_color_groups_direct
-    apply_color_groups_direct(scheme)
 
-
-@pytest.mark.parametrize("seed,target,key,attr", [
-    ("light", "MacTahoeLiquidKdeDark",  "Colors:Button", "dark_btn"),
-    ("light", "MacTahoeLiquidKdeDark",  "Colors:Window", "dark_win"),
-    ("light", "MacTahoeLiquidKdeDark",  "Colors:Tooltip", "dark_tip"),
-    ("light", "MacTahoeLiquidKdeDark",  "WM",            "dark_wm"),
-    ("dark",  "MacTahoeLiquidKdeLight", "Colors:Button", "light_btn"),
-    ("dark",  "MacTahoeLiquidKdeLight", "Colors:Window", "light_win"),
-    ("dark",  "MacTahoeLiquidKdeLight", "Colors:Tooltip", "light_tip"),
-    ("dark",  "MacTahoeLiquidKdeLight", "WM",            "light_wm"),
-])
-def test_transition(seeded_color_schemes, colors, seed, target, key, attr):
-    """Real transition: seed kdeglobals with Breeze values, apply our
-    scheme, read back via kreadconfig6, assert the per-group keys hold
-    the new values. Catches the class of bug where the surgery writes
-    one group correctly but leaks the seed value in another."""
-    if seed == "light":
-        seed_breeze_light(seeded_color_schemes)
-    else:
-        seed_breeze_dark(seeded_color_schemes)
-    _apply(target)
+    seed(seeded_color_schemes)
     kdeglobals = seeded_color_schemes / ".config/kdeglobals"
-    actual_key = "activeBackground" if key == "WM" else "BackgroundNormal"
-    assert ini_get(kdeglobals, key, actual_key) == colors[attr]
-
-
-def test_double_apply_is_idempotent(seeded_color_schemes):
-    """Applying twice must produce the exact same kdeglobals — a real
-    bug shape: the second apply read the post-apply state, mistook our
-    own writes for Breeze seed values, and applied a slightly-different
-    set."""
-    seed_breeze_light(seeded_color_schemes)
-    _apply("MacTahoeLiquidKdeDark")
-    once = (seeded_color_schemes / ".config/kdeglobals").read_text()
-    _apply("MacTahoeLiquidKdeDark")
-    twice = (seeded_color_schemes / ".config/kdeglobals").read_text()
-    assert once == twice
+    scheme = "MacTahoeLiquidKde" + mode
+    source = offline / "color-schemes" / (scheme + ".colors")
+    assert apply_color_groups_direct(scheme)
+    for section, key in (*COLOR_KEYS, ("Colors:View", "BackgroundNormal")):
+        assert ini_get(kdeglobals, section, key) == ini_get(source, section, key), section
+    assert ini_get(kdeglobals, "General", "ColorSchemeHash") == hashlib.sha1(source.read_bytes()).hexdigest()
 
 
 def test_missing_scheme_no_crash(seeded_color_schemes):
@@ -114,34 +69,18 @@ def test_missing_scheme_no_crash(seeded_color_schemes):
     assert apply_color_groups_direct("NonExistent") is False
 
 
-def test_no_stale_breeze_values(seeded_color_schemes):
-    """After applying our scheme, no Breeze RGB value may survive in
-    kdeglobals. A test that ALSO catches partial overwrites where the
-    apply visited some groups and skipped others."""
+def test_double_apply_is_idempotent(seeded_color_schemes, offline):
+    from theme_switch import apply_color_groups_direct
+
     seed_breeze_light(seeded_color_schemes)
-    _apply("MacTahoeLiquidKdeDark")
     kdeglobals = seeded_color_schemes / ".config/kdeglobals"
-    assert ini_get(kdeglobals, "Colors:Window", "BackgroundNormal") != "239,240,241"
-    assert ini_get(kdeglobals, "Colors:View", "BackgroundNormal") != "255,255,255"
-
-
-def test_color_scheme_hash_tracks_active_scheme(seeded_color_schemes, offline):
-    """The ColorSchemeHash in kdeglobals must equal SHA-1 of the
-    currently-active .colors file. KDE reads this to decide whether to
-    reload colors; a stale hash means Plasma keeps showing the previous
-    palette even after a successful apply."""
-    kdeglobals = seeded_color_schemes / ".config/kdeglobals"
-    seed_breeze_light(seeded_color_schemes)
-
-    _apply("MacTahoeLiquidKdeDark")
-    dark_src = offline / "color-schemes/MacTahoeLiquidKdeDark.colors"
-    expected = hashlib.sha1(dark_src.read_bytes()).hexdigest()
-    assert ini_get(kdeglobals, "General", "ColorSchemeHash") == expected
-
-    _apply("MacTahoeLiquidKdeLight")
-    light_src = offline / "color-schemes/MacTahoeLiquidKdeLight.colors"
-    expected = hashlib.sha1(light_src.read_bytes()).hexdigest()
-    assert ini_get(kdeglobals, "General", "ColorSchemeHash") == expected
+    assert apply_color_groups_direct("MacTahoeLiquidKdeDark")
+    once = kdeglobals.read_bytes()
+    assert apply_color_groups_direct("MacTahoeLiquidKdeDark")
+    assert kdeglobals.read_bytes() == once
+    assert apply_color_groups_direct("MacTahoeLiquidKdeLight")
+    source = offline / "color-schemes/MacTahoeLiquidKdeLight.colors"
+    assert ini_get(kdeglobals, "General", "ColorSchemeHash") == hashlib.sha1(source.read_bytes()).hexdigest()
 
 
 # ── apply() — single code path, no contexts, no skips ─────────────────

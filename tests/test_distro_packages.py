@@ -42,7 +42,7 @@ def _force_distro(monkeypatch, distro_id: str, id_like: tuple[str, ...] = ()):
 
 
 @pytest.mark.parametrize("id_like", [None, "", "arch"])
-def test_artix_without_arch_id_like_resolves_packages(tmp_path, monkeypatch, id_like):
+def test_artix_without_arch_id_like_resolves_packages(tmp_path, monkeypatch, id_like, declared_dependency_tokens):
     release = tmp_path / "os-release"
     release.write_text('ID=artix\n' + (
         f'ID_LIKE="{id_like}"\n' if id_like is not None else ""
@@ -54,7 +54,7 @@ def test_artix_without_arch_id_like_resolves_packages(tmp_path, monkeypatch, id_
         "pacman", "-S", "--noconfirm", "--needed",
     ]
     assert distro.package_manager_sync_cmd() is None
-    for cmd, fallbacks in _declared_dependency_tokens().items():
+    for cmd, fallbacks in declared_dependency_tokens.items():
         fallback, = fallbacks
         assert distro.package_for(cmd, fallback) == distro._PACKAGE_MAP.get(
             cmd, {}
@@ -124,7 +124,8 @@ def test_wallpaper_fallback_ids_cover_common_distro_families(
     assert len(candidates) == len(set(candidates))
 
 
-def _declared_dependency_tokens() -> dict[str, set[str]]:
+@pytest.fixture(scope="module")
+def declared_dependency_tokens() -> dict[str, set[str]]:
     """Return every package token and all of its declared Arch fallbacks.
 
     The base dependencies do not belong to a step, so they must be included
@@ -262,10 +263,10 @@ def _declared_dependency_tokens() -> dict[str, set[str]]:
     return declared
 
 
-def test_declared_dependencies_have_one_arch_fallback_each():
+def test_declared_dependencies_have_one_arch_fallback_each(declared_dependency_tokens):
     conflicts = {
         cmd: sorted(fallbacks)
-        for cmd, fallbacks in _declared_dependency_tokens().items()
+        for cmd, fallbacks in declared_dependency_tokens.items()
         if len(fallbacks) != 1
     }
     assert not conflicts, (
@@ -274,13 +275,12 @@ def test_declared_dependencies_have_one_arch_fallback_each():
     )
 
 
-def test_every_declared_package_token_is_mapped_for_supported_non_arch_distros():
-    declared = _declared_dependency_tokens()
+def test_every_declared_package_token_is_mapped_for_supported_non_arch_distros(declared_dependency_tokens):
     supported = set(distro._PACKAGE_MANAGER_INSTALL)
     non_arch = supported - {"arch"}
     missing = {
         cmd: sorted(non_arch - set(distro._PACKAGE_MAP.get(cmd, {})))
-        for cmd in declared
+        for cmd in declared_dependency_tokens
         if non_arch - set(distro._PACKAGE_MAP.get(cmd, {}))
     }
     assert not missing, (
@@ -468,172 +468,28 @@ def test_plymouth_script_plugin_package_per_distro(
             == expected)
 
 
-# ── g++ — Arch's compiler package is named ``gcc``, others split ──────
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch",     "gcc"),
-    ("fedora",   "gcc-c++"),
-    ("rhel",     "gcc-c++"),
-    ("opensuse", "gcc-c++"),
-    ("debian",   "g++"),
-    ("ubuntu",   "g++"),
-    ("alpine",   "g++"),
+# The Arch column is also the fallback declared by the installer steps.
+# Fedora needs the pkg-config shim, and openSUSE splits Qt base by component.
+@pytest.mark.parametrize("token,arch,fedora,debian,opensuse,alpine", [
+    ("g++", "gcc", "gcc-c++", "g++", "gcc-c++", "g++"),
+    ("pkg-config", "pkgconf", "pkgconf-pkg-config", "pkgconf", "pkgconf-pkg-config", "pkgconf"),
+    ("fc-cache", "fontconfig", "fontconfig", "fontconfig", "fontconfig", "fontconfig"),
+    ("cmake", "cmake", "cmake", "cmake", "cmake", "cmake"),
+    ("ecm", "extra-cmake-modules", "extra-cmake-modules", "extra-cmake-modules", "kf6-extra-cmake-modules", "extra-cmake-modules"),
+    ("qt6-gui-cmake", "qt6-base", "qt6-qtbase-devel", "qt6-base-dev", "qt6-gui-devel", "qt6-qtbase-dev"),
+    ("qt6-widgets-cmake", "qt6-base", "qt6-qtbase-devel", "qt6-base-dev", "qt6-widgets-devel", "qt6-qtbase-dev"),
+    ("qt6-dbus-cmake", "qt6-base", "qt6-qtbase-devel", "qt6-base-dev", "qt6-dbus-devel", "qt6-qtbase-dev"),
+    ("qt6-qml-cmake", "qt6-declarative", "qt6-qtdeclarative-devel", "qt6-declarative-dev", "qt6-qml-devel", "qt6-qtdeclarative-dev"),
+    ("qt6-uitools-cmake", "qt6-tools", "qt6-qttools-devel", "qt6-tools-dev", "qt6-uitools-devel", "qt6-qttools-dev"),
+    ("qt6-svg-cmake", "qt6-svg", "qt6-qtsvg-devel", "qt6-svg-dev", "qt6-svg-devel", "qt6-qtsvg-dev"),
+    ("make", "make", "make", "make", "make", "make"),
 ])
-def test_gpp_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("g++", "gcc") == expected
-
-
-# ── pkg-config — Arch's package is named ``pkgconf``, Fedora needs
-# the ``pkgconf-pkg-config`` *shim* (plain ``pkgconf`` exists too but
-# doesn't ship /usr/bin/pkg-config).
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch",     "pkgconf"),
-    ("debian",   "pkgconf"),
-    ("ubuntu",   "pkgconf"),
-    ("fedora",   "pkgconf-pkg-config"),
-    ("rhel",     "pkgconf-pkg-config"),
-    ("opensuse", "pkgconf-pkg-config"),
-    ("alpine",   "pkgconf"),
-])
-def test_pkgconfig_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("pkg-config", "pkgconf") == expected
-
-
-# ── fontconfig + cmake — same name everywhere we ship for ─────────────
-
-
-@pytest.mark.parametrize("distro_id", [
-    "arch", "fedora", "debian", "ubuntu", "opensuse", "alpine", "rhel",
-])
-def test_fc_cache_is_fontconfig_everywhere(monkeypatch, distro_id):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("fc-cache", "fontconfig") == "fontconfig"
-
-
-@pytest.mark.parametrize("distro_id", [
-    "arch", "fedora", "debian", "ubuntu", "opensuse", "alpine", "rhel",
-])
-def test_cmake_is_cmake_everywhere(monkeypatch, distro_id):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("cmake", "cmake") == "cmake"
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch", "extra-cmake-modules"),
-    ("fedora", "extra-cmake-modules"),
-    ("debian", "extra-cmake-modules"),
-    ("ubuntu", "extra-cmake-modules"),
-    ("opensuse", "kf6-extra-cmake-modules"),
-    ("alpine", "extra-cmake-modules"),
-    ("rhel", "extra-cmake-modules"),
-])
-def test_ecm_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("ecm", "extra-cmake-modules") == expected
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch", "qt6-base"),
-    ("fedora", "qt6-qtbase-devel"),
-    ("debian", "qt6-base-dev"),
-    ("ubuntu", "qt6-base-dev"),
-    ("opensuse", "qt6-gui-devel"),
-    ("alpine", "qt6-qtbase-dev"),
-    ("rhel", "qt6-qtbase-devel"),
-])
-def test_qt6_gui_cmake_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("qt6-gui-cmake", "qt6-base") == expected
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch", "qt6-base"),
-    ("fedora", "qt6-qtbase-devel"),
-    ("debian", "qt6-base-dev"),
-    ("ubuntu", "qt6-base-dev"),
-    ("opensuse", "qt6-widgets-devel"),
-    ("alpine", "qt6-qtbase-dev"),
-    ("rhel", "qt6-qtbase-devel"),
-])
-def test_qt6_widgets_cmake_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert (distro.package_for("qt6-widgets-cmake", "qt6-base")
-            == expected)
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch", "qt6-base"),
-    ("fedora", "qt6-qtbase-devel"),
-    ("debian", "qt6-base-dev"),
-    ("ubuntu", "qt6-base-dev"),
-    ("opensuse", "qt6-dbus-devel"),
-    ("alpine", "qt6-qtbase-dev"),
-    ("rhel", "qt6-qtbase-devel"),
-])
-def test_qt6_dbus_cmake_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("qt6-dbus-cmake", "qt6-base") == expected
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch", "qt6-declarative"),
-    ("fedora", "qt6-qtdeclarative-devel"),
-    ("debian", "qt6-declarative-dev"),
-    ("ubuntu", "qt6-declarative-dev"),
-    ("opensuse", "qt6-qml-devel"),
-    ("alpine", "qt6-qtdeclarative-dev"),
-    ("rhel", "qt6-qtdeclarative-devel"),
-])
-def test_qt6_qml_cmake_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("qt6-qml-cmake", "qt6-declarative") == expected
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch", "qt6-tools"),
-    ("fedora", "qt6-qttools-devel"),
-    ("debian", "qt6-tools-dev"),
-    ("ubuntu", "qt6-tools-dev"),
-    ("opensuse", "qt6-uitools-devel"),
-    ("alpine", "qt6-qttools-dev"),
-    ("rhel", "qt6-qttools-devel"),
-])
-def test_qt6_uitools_cmake_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("qt6-uitools-cmake", "qt6-tools") == expected
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch", "qt6-svg"),
-    ("fedora", "qt6-qtsvg-devel"),
-    ("debian", "qt6-svg-dev"),
-    ("ubuntu", "qt6-svg-dev"),
-    ("opensuse", "qt6-svg-devel"),
-    ("alpine", "qt6-qtsvg-dev"),
-    ("rhel", "qt6-qtsvg-devel"),
-])
-def test_qt6_svg_cmake_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("qt6-svg-cmake", "qt6-svg") == expected
-
-
-@pytest.mark.parametrize("distro_id, expected", [
-    ("arch", "make"),
-    ("fedora", "make"),
-    ("debian", "make"),
-    ("ubuntu", "make"),
-    ("opensuse", "make"),
-    ("alpine", "make"),
-    ("rhel", "make"),
-])
-def test_make_package_per_distro(monkeypatch, distro_id, expected):
-    _force_distro(monkeypatch, distro_id)
-    assert distro.package_for("make", "make") == expected
+def test_build_packages_per_distro(monkeypatch, token, arch, fedora, debian, opensuse, alpine):
+    packages = {"arch": arch, "fedora": fedora, "rhel": fedora, "debian": debian,
+                "ubuntu": debian, "opensuse": opensuse, "alpine": alpine}
+    for distro_id, expected in packages.items():
+        _force_distro(monkeypatch, distro_id)
+        assert distro.package_for(token, arch) == expected, (distro_id, token)
 
 
 # ── qmake6 (Qt6 base development) — distinct from qdbus6 above ────────
@@ -670,67 +526,6 @@ def test_qmake6_package_per_distro(monkeypatch, distro_id, expected):
 def test_plasma_version_probe_cmds_per_distro(monkeypatch, distro_id, id_like, expected):
     _force_distro(monkeypatch, distro_id, id_like)
     assert distro.plasma_version_probe_cmds() == expected
-
-
-# ── No deps() token may fall through with the Arch fallback on a
-# non-Arch distro for the binaries we *know* have a distro-specific
-# name. This catches future steps adding tokens without rows. ─────────
-
-
-_TOKENS_WITH_FEDORA_DIVERGENCE = {
-    # token → Arch fallback that's wrong on Fedora
-    "qdbus6": "qt6-tools",
-    "qt6-gui-cmake": "qt6-base",
-    "qt6-widgets-cmake": "qt6-base",
-    "qt6-dbus-cmake": "qt6-base",
-    "qt6-qml-cmake": "qt6-declarative",
-    "qt6-uitools-cmake": "qt6-tools",
-    "g++": "gcc",
-    "pkg-config": "pkgconf",
-    "plymouth-set-default-theme": "plymouth",
-    # Every compiled step's KF6 / Plasma / KWin token has a distinct
-    # Fedora name (kf6-...-devel / ...-devel / kwin-devel). If a step
-    # adds a deps() token but forgets the _PACKAGE_MAP row, the Arch
-    # package leaks to dnf and the build dies. This list keeps the
-    # safety net wide.
-    "kf6-config-cmake": "kconfig",
-    "kf6-configwidgets-cmake": "kconfigwidgets",
-    "kf6-coreaddons-cmake": "kcoreaddons",
-    "kf6-crash-cmake": "kcrash",
-    "kf6-globalaccel-cmake": "kglobalaccel",
-    "kf6-guiaddons-cmake": "kguiaddons",
-    "kf6-i18n-cmake": "ki18n",
-    "kf6-kcmutils-cmake": "kcmutils",
-    "kf6-kio-cmake": "kio",
-    "kf6-notifications-cmake": "knotifications",
-    "kf6-service-cmake": "kservice",
-    "kf6-widgetsaddons-cmake": "kwidgetsaddons",
-    "kf6-windowsystem-cmake": "kwindowsystem",
-    "kf6-itemmodels-cmake": "kitemmodels",
-    "plasma-cmake": "libplasma",
-    "plasma-activities-cmake": "plasma-activities",
-    "plasma-activities-stats-cmake": "plasma-activities-stats",
-    "ksysguard-cmake": "libksysguard",
-    "libnotificationmanager-cmake": "plasma-workspace",
-    "libtaskmanager-cmake": "plasma-workspace",
-    "kwin-cmake": "kwin",
-    "kwin-x11-cmake": "kwin-x11",
-    "kdecoration-cmake": "kdecoration",
-}
-
-
-@pytest.mark.parametrize("token, arch_fallback", _TOKENS_WITH_FEDORA_DIVERGENCE.items())
-def test_no_arch_fallback_leaks_to_fedora(monkeypatch, token, arch_fallback):
-    """The bug the user hit on Fedora 44 was the Arch fallback (``qt6-tools``)
-    leaking to dnf. This test asserts that for every token we know
-    diverges on Fedora, ``package_for`` returns *something other than*
-    the Arch fallback when current_distro() is ``fedora``."""
-    _force_distro(monkeypatch, "fedora")
-    actual = distro.package_for(token, arch_fallback)
-    assert actual != arch_fallback, (
-        f"deps() token {token!r} leaks Arch fallback {arch_fallback!r} to "
-        f"Fedora — add a row to distro._PACKAGE_MAP."
-    )
 
 
 # ── KF6 frameworks — probed against fresh container images (2026-06):
@@ -1007,6 +802,7 @@ def test_vulkan_headers_package_per_distro(
     ("fedora",              (),            ["dnf", "install", "-y"]),
     ("nobara",              ("fedora",),   ["dnf", "install", "-y"]),
     ("rhel",                (),            ["dnf", "install", "-y"]),
+    ("centos",              (),            ["dnf", "install", "-y"]),
     ("opensuse-tumbleweed", ("opensuse",), ["zypper", "--non-interactive", "install", "--no-recommends"]),
     ("debian",              (),            ["apt-get", "install", "-y", "--no-install-recommends", "--no-remove"]),
     ("ubuntu",              (),            ["apt-get", "install", "-y", "--no-install-recommends", "--no-remove"]),
@@ -1015,32 +811,6 @@ def test_vulkan_headers_package_per_distro(
 def test_install_cmd_for_supported_families(monkeypatch, distro_id, id_like, expected):
     _force_distro(monkeypatch, distro_id, id_like)
     assert distro.package_manager_install_cmd() == expected
-
-
-# The user consents once when they launch the installer; no per-package
-# install may re-prompt [Y/n]. Every supported family's install command
-# must therefore carry that package manager's assume-yes / don't-ask flag.
-_NONINTERACTIVE_FLAGS = {
-    "pacman": "--noconfirm",
-    "dnf":    "-y",
-    "zypper": "--non-interactive",
-    "apt-get": "-y",
-}
-
-
-@pytest.mark.parametrize("distro_id, id_like", [
-    ("arch", ()), ("cachyos", ("arch",)), ("fedora", ()),
-    ("nobara", ("fedora",)), ("rhel", ()), ("centos", ()),
-    ("opensuse-tumbleweed", ("opensuse",)),
-    ("debian", ()), ("ubuntu", ()), ("neon", ("ubuntu", "debian")),
-])
-def test_install_cmd_is_always_non_interactive(monkeypatch, distro_id, id_like):
-    _force_distro(monkeypatch, distro_id, id_like)
-    cmd = distro.package_manager_install_cmd()
-    flag = _NONINTERACTIVE_FLAGS[cmd[0]]
-    assert flag in cmd, (
-        f"{cmd[0]} install command {cmd} is missing its non-interactive "
-        f"flag {flag!r} — it would re-prompt [Y/n] mid-install")
 
 
 # APT refreshes metadata separately. Arch must preserve its current database.
@@ -1075,36 +845,33 @@ def test_sync_cmd_raises_for_unsupported_distros(monkeypatch, distro_id):
 # package_installed probes the PACKAGE (pacman -Q etc): installed when the
 # query exits 0 with output, absent when it fails. This is what lets the
 # installer skip present packages instead of upgrading them.
-def test_package_installed_true_when_query_succeeds(monkeypatch):
+@pytest.mark.parametrize("reply,expected", [("6.6.4", True), (None, False)])
+def test_package_installed_uses_pacman_q_on_arch(monkeypatch, reply, expected):
     _force_distro(monkeypatch, "arch")
-    monkeypatch.setattr(distro, "_run_query", lambda cmd: "6.6.4")
-    assert distro.package_installed("plasma-workspace") is True
+
+    def query(command):
+        assert command == ["pacman", "-Q", "cmake"]
+        return reply
+
+    monkeypatch.setattr(distro, "_run_query", query)
+    assert distro.package_installed("cmake") is expected
 
 
-def test_package_installed_false_when_query_fails(monkeypatch):
-    _force_distro(monkeypatch, "arch")
-    monkeypatch.setattr(distro, "_run_query", lambda cmd: None)
-    assert distro.package_installed("not-a-package") is False
-
-
-def test_package_installed_uses_pacman_q_on_arch(monkeypatch):
-    _force_distro(monkeypatch, "arch")
-    seen = {}
-    monkeypatch.setattr(distro, "_run_query",
-                        lambda cmd: seen.update(cmd=cmd) or "x")
-    distro.package_installed("cmake")
-    assert seen["cmd"] == ["pacman", "-Q", "cmake"]
-
-
-@pytest.mark.parametrize("distro_id,id_like", [
-    ("debian", ()), ("ubuntu", ("debian",)),
-    ("neon", ("ubuntu", "debian")), ("derivative", ("debian",)),
-])
-@pytest.mark.parametrize("status,expected", [
-    ("installed", True), ("config-files", False), ("unpacked", False),
-    ("half-configured", False), ("half-installed", False),
-    ("triggers-awaited", False), ("triggers-pending", False),
-    ("not-installed", False), (None, False),
+# The four identities enter the same dpkg status parser. Verify dispatch
+# on each family member and every configured/unconfigured state on Debian.
+@pytest.mark.parametrize("distro_id,id_like,status,expected", [
+    ("ubuntu", ("debian",), "installed", True),
+    ("neon", ("ubuntu", "debian"), "installed", True),
+    ("derivative", ("debian",), "installed", True),
+    ("debian", (), "installed", True),
+    ("debian", (), "config-files", False),
+    ("debian", (), "unpacked", False),
+    ("debian", (), "half-configured", False),
+    ("debian", (), "half-installed", False),
+    ("debian", (), "triggers-awaited", False),
+    ("debian", (), "triggers-pending", False),
+    ("debian", (), "not-installed", False),
+    ("debian", (), None, False),
 ])
 def test_debian_package_installed_requires_configured_package(
     monkeypatch, distro_id, id_like, status, expected,
