@@ -1982,12 +1982,8 @@ class InstallerWindow(OpaqueSurface):
         sidebar_footer.setSpacing(1)
         sidebar.addLayout(sidebar_footer)
         sidebar_footer.addWidget(self.no_results)
-        sidebar_footer.addSpacing(6)
-        self.system_settings = GlassButton()
-        self.system_settings.setObjectName("openSystemSettings")
-        self.system_settings.setFont(relative_font(self, .86, QFont.Weight.Medium))
-        self.system_settings.clicked.connect(self.open_system_settings)
-        sidebar_footer.addWidget(self.system_settings)
+        self.system_settings_shortcut = QShortcut(QKeySequence("Ctrl+Shift+,"), self)
+        self.system_settings_shortcut.activated.connect(self.open_system_settings)
         self.main_row.addWidget(self.sidebar)
         self.find_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Find), self)
         self.find_shortcut.activated.connect(self.focus_search)
@@ -2224,8 +2220,10 @@ class InstallerWindow(OpaqueSurface):
                 terms += ("Reinstall", "Uninstall")
             elif page == "updates":
                 terms += ("Enable experimental update channel",)
+            elif page == "general":
+                terms += ("System Settings", "KDE")
             elif page == "support":
-                terms += ("Report a bug", "Advanced options", "System Settings", "GitHub", "KDE")
+                terms += ("Report a bug", "Advanced options", "GitHub")
             elif page == "theme":
                 terms += ("Light", "Dark", "Auto", "Icon appearance", "Icon color palette", "Tinted")
             elif page == "preferences":
@@ -3028,12 +3026,6 @@ class InstallerWindow(OpaqueSurface):
         title = self.edition + " " + self.t("Settings") if self.settings_mode else self.t(operation) + " " + self.edition
         self.setWindowTitle(title + " · v" + self.bridge.version)
         if self.settings_mode:
-            shortcut = QKeySequence("Ctrl+Shift+,")
-            self.system_settings.setText(self.t("System Settings") + " ↗")
-            self.system_settings.setShortcut(shortcut)
-            self.system_settings.setAccessibleName(self.t("System Settings"))
-            self.system_settings.setToolTip(self.t("System Settings") + " · KDE (" +
-                                            shortcut.toString(QKeySequence.SequenceFormat.NativeText) + ")")
             title = self.t(MATERIAL_PAGES[self.page] if self.page in MATERIAL_PAGES else SETTINGS_PAGES[self.page][0])
             if self.page.removeprefix("material-") in GRADIENT_COMPONENTS and self.page in MATERIAL_PAGES:
                 title = self.t("Gradient") + " · " + title
@@ -3884,13 +3876,6 @@ class InstallerWindow(OpaqueSurface):
         heading = self.label("Advanced options", heading=True)
         heading.setContentsMargins(SETTINGS_ROW_INSET, 0, 0, 0)
         self.body.addWidget(heading)
-        settings = GlassButton("KDE · " + self.t("System Settings") + " ↗")
-        settings.setObjectName("supportSystemSettings")
-        settings.setFont(relative_font(self, .94, QFont.Weight.Medium))
-        settings.setMinimumHeight(40)
-        settings.clicked.connect(self.open_system_settings)
-        self.body.addWidget(settings)
-
         issue_url = QUrl(f"https://github.com/lestercorderomurillo/macos-{self.asset_edition}-liquid-kde/issues/new")
         panel = self.option_card()
         row = QHBoxLayout(panel)
@@ -3919,10 +3904,12 @@ class InstallerWindow(OpaqueSurface):
         title.setFont(relative_font(self, 1.4, QFont.Weight.Bold))
         column.addWidget(title, alignment=Qt.AlignmentFlag.AlignHCenter)
         self.body.addWidget(header)
+        self.navigation_card(("system-settings",), {"system-settings": "System Settings"},
+                             lambda _: self.open_system_settings(), external=True)
         for group in GENERAL_GROUPS:
             self.navigation_card(group, {page: SETTINGS_PAGES[page][0] for page in group}, self.navigate_settings)
 
-    def navigation_card(self, group, labels, navigate):
+    def navigation_card(self, group, labels, navigate, *, external=False):
         card = self.option_card()
         rows = QVBoxLayout(card)
         rows.setContentsMargins(6, 2, 6, 2)
@@ -3943,12 +3930,13 @@ class InstallerWindow(OpaqueSurface):
             row = QHBoxLayout(button)
             row.setContentsMargins(8, 4, 9, 4)
             badge = QLabel()
-            badge.setPixmap(settings_icon(page if page in SETTINGS_PAGES else "theme", color="#168cf4").pixmap(22, 22))
+            icon_page = "general" if external else page if page in SETTINGS_PAGES else "theme"
+            badge.setPixmap(settings_icon(icon_page, color="#168cf4").pixmap(22, 22))
             row.addWidget(badge)
             caption = QLabel(title)
             caption.setFont(relative_font(self, .94))
             row.addWidget(caption, 1)
-            arrow = QLabel("›")
+            arrow = QLabel("↗" if external else "›")
             arrow.setObjectName("detail")
             arrow.setFont(relative_font(self, 1.16))
             row.addWidget(arrow)
