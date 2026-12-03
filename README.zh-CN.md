@@ -147,6 +147,8 @@ Tahoe 和 Golden Gate 的代码贡献者及问题报告者：
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="功能展示" width="1092">
+  <br>
+  <a href="https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/blob/v0.91.7/src/screenshots/previews/golden-gate-icon-appearance-a35a3cb29b48.gif">Golden Gate · 图标外观</a>
 </p>
 
 <br>

@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.91.6** verifies automatic icon appearance for Default and Dark in the installer. Clear and Tinted retain manual selection. The Settings gallery below was captured for v0.91.5. [Release evidence](release-evidence.json).
+**v0.91.7** verifies fixed Light and Dark icon tones independently of desktop appearance in the installer and Settings. Clear and Tinted support Light, Dark and Automatic. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
