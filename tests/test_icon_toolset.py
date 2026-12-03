@@ -727,6 +727,9 @@ def test_all_installer_styles_colors_and_pinned_appearances(source, tmp_path, mo
     monkeypatch.setattr(theme_switch, "_kwrite", lambda *args: writes.append(args[-1]) is None)
     monkeypatch.setattr(theme_switch, "_kread", lambda *args: "personal-theme")
     monkeypatch.setattr(theme_switch, "refresh_icons_live", lambda: None)
+    # This matrix tests theme selection. A real BlendChanges call can animate
+    # the login session even with DBUS_SESSION_BUS_ADDRESS unset.
+    monkeypatch.setattr(theme_switch, "_qdbus", lambda *args: False)
     for style in ("regular", "dark", "clear", "glass", "keep"):
         for color in COLORS:
             for appearance in ("auto", "light", "dark"):
