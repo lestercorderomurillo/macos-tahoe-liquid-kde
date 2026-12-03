@@ -145,7 +145,7 @@ Contributeurs au code et personnes signalant des bogues dans Tahoe et Golden Gat
 Changez la teinte du Dock dans Apparence, ouvrez les informations système depuis la barre des menus, puis passez du clair au sombre dans le centre de contrôle.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Visite du bureau" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-ba82bfd131a7.gif" alt="Visite du bureau" width="1092">
 </p>
 
 <details>

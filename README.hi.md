@@ -148,7 +148,7 @@
 रूप-रंग की सेटिंग में Dock का रंग बदलें। मेन्यू बार से कंप्यूटर की जानकारी खोलें और कंट्रोल सेंटर से लाइट और डार्क मोड बदलें।
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="डेस्कटॉप की झलक" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-ba82bfd131a7.gif" alt="डेस्कटॉप की झलक" width="1092">
 </p>
 
 <details>

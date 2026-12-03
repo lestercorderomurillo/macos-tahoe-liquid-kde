@@ -145,7 +145,7 @@ Code-Mitwirkende und Personen, die Fehler in Tahoe und Golden Gate melden:
 Ändere unter Erscheinungsbild die Dock-Farbe. Öffne über die Menüleiste die Systeminformationen und wechsle im Kontrollzentrum zwischen Hell und Dunkel.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Rundgang über den Desktop" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-ba82bfd131a7.gif" alt="Rundgang über den Desktop" width="1092">
 </p>
 
 <details>

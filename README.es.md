@@ -145,7 +145,7 @@ Colaboradores de código y personas que informan de errores en Tahoe y Golden Ga
 Cambia el tinte del Dock en Apariencia. Desde la barra superior puedes abrir Acerca de este equipo y alternar entre claro y oscuro en el Centro de control.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-8806195f57f7.gif" alt="Recorrido por el escritorio" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-ba82bfd131a7.gif" alt="Recorrido por el escritorio" width="1092">
 </p>
 
 <details>
