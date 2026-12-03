@@ -42,18 +42,6 @@ xembedsniproxy</default>
         <entry name="BlurNonMatching" type="Bool">
             <default>true</default>
         </entry>
-        <entry name="WindowCornerRadius" type="Double">
-            <default>22.0</default>
-        </entry>
-        <entry name="DockCornerRadius" type="Double">
-            <default>20.0</default>
-        </entry>
-        <entry name="PopupCornerRadius" type="Double">
-            <default>6.0</default>
-        </entry>
-        <entry name="RoundCornersOfMaximizedWindows" type="Bool">
-            <default>false</default>
-        </entry>
         <entry name="RgbDriftStrength" type="Double">
             <default>8</default>
         </entry>

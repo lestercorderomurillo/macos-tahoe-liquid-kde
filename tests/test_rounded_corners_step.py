@@ -293,10 +293,10 @@ def test_install_places_artifacts_and_enables_effect(monkeypatch, tmp_path):
     radius_writes = [write for write in writes if "Round-Corners" in write]
     assert all(any(write[-2:] == (key, "0") for write in radius_writes)
                for key in rounded._OUTLINE_KEYS)
-    assert rounded.CORNER_RADIUS == 28
-    assert any("Size" in write and "28" in write for write in radius_writes)
+    assert rounded.CORNER_RADIUS == 22
+    assert any("Size" in write and "22" in write for write in radius_writes)
     assert any(
-        "InactiveCornerRadius" in write and "28" in write
+        "InactiveCornerRadius" in write and "22" in write
         for write in radius_writes
     )
     assert any(
@@ -630,10 +630,10 @@ def test_uninstall_migrates_pre_snapshot_project_install(monkeypatch, tmp_path):
     rounded.uninstall()
 
     radius_writes = [write for write in writes if "Round-Corners" in write]
-    # The legacy license proves that our installer ran, but not that Size=28
+    # The legacy license proves that our installer ran, but not that the configured radius
     # was absent beforehand. Preserve it rather than guessing ownership.
     assert any(
-        "Size" in write and write[-1] == "28" and "--delete" not in write
+        "Size" in write and write[-1] == str(rounded.CORNER_RADIUS) and "--delete" not in write
         for write in radius_writes
     )
     assert any(

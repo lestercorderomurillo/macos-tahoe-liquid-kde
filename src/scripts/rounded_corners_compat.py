@@ -29,7 +29,15 @@ _REPLACEMENTS = {
         ("        KWin::EffectWindow *w;", """        KWin::EffectWindow *w;
         bool nativeFinderEdge = false;"""),
     ),
+    "src/WindowConfig.cpp": (
+        ("static_cast<float>(Config::size());\n    config.shadowSize   = static_cast<float>(Config::shadowSize())",
+         "22.0f;\n    config.shadowSize   = static_cast<float>(Config::shadowSize())"),
+        ("static_cast<float>(Config::inactiveCornerRadius());\n    config.shadowSize   = static_cast<float>(Config::inactiveShadowSize())",
+         "22.0f;\n    config.shadowSize   = static_cast<float>(Config::inactiveShadowSize())"),
+    ),
     "src/Window.cpp": (
+        ("    if (isMaximized) {\n        return !Config::disableRoundMaximize();",
+         "    if (isMaximized) {\n        return true; // Maximized windows keep the theme contour."),
         ("    connect(Config::self(),", """    const auto klass = kwindow->windowClass().section(QLatin1Char(' '), -1);
     nativeFinderEdge = kwindow->isNormalWindow() &&
         (klass.compare(QStringLiteral("nautilus"), Qt::CaseInsensitive) == 0 ||
