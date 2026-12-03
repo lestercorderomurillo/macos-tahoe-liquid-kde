@@ -1,6 +1,7 @@
 """Exercise the native menu importer and real X11 task changes on a private bus."""
 
 import os
+from pathlib import Path
 import select
 import shutil
 import subprocess
@@ -31,14 +32,19 @@ def test_native_globalmenu_recovers_across_focus_and_service_changes(repo, tmp_p
     result = subprocess.run(["cmake", "--build", str(build), "--parallel", "2"],
                             capture_output=True, text=True, timeout=180)
     assert result.returncode == 0, result.stdout + result.stderr
-    plugin_build = tmp_path / "plugin"
-    plugin_source = repo / "src/offline/plasmoids/org.kde.mac.tahoe.liquid.globalmenu"
-    result = subprocess.run(["cmake", "-S", str(plugin_source), "-B", str(plugin_build),
-                             "-DBUILD_TESTING=OFF"], capture_output=True, text=True, timeout=60)
-    assert result.returncode == 0, result.stdout + result.stderr
-    result = subprocess.run(["cmake", "--build", str(plugin_build), "--parallel", "2"],
-                            capture_output=True, text=True, timeout=180)
-    assert result.returncode == 0, result.stdout + result.stderr
+    if prebuilt := os.environ.get("MTTKDE_GLOBALMENU_PLUGIN_DIR"):
+        plugin_dir = Path(prebuilt)
+    else:
+        plugin_build = tmp_path / "plugin"
+        plugin_source = repo / "src/offline/plasmoids/org.kde.mac.tahoe.liquid.globalmenu"
+        result = subprocess.run(["cmake", "-S", str(plugin_source), "-B", str(plugin_build),
+                                 "-DBUILD_TESTING=OFF"], capture_output=True, text=True, timeout=60)
+        assert result.returncode == 0, result.stdout + result.stderr
+        result = subprocess.run(["cmake", "--build", str(plugin_build), "--parallel", "2"],
+                                capture_output=True, text=True, timeout=180)
+        assert result.returncode == 0, result.stdout + result.stderr
+        plugin_dir = plugin_build / "bin"
+    assert (plugin_dir / "plasma/applets/org.kde.mac.tahoe.liquid.globalmenu.so").is_file(), plugin_dir
     runtime = tmp_path / "runtime"
     runtime.mkdir(mode=0o700)
     bus_config = tmp_path / "bus.conf"
@@ -60,8 +66,8 @@ def test_native_globalmenu_recovers_across_focus_and_service_changes(repo, tmp_p
                 "XDG_CONFIG_DIRS": str(tmp_path / "system-config"),
                 "XDG_DATA_DIRS": "/usr/local/share:/usr/share",
                 "QT_QUICK_BACKEND": "software",
-                "QT_PLUGIN_PATH": str(plugin_build / "bin"),
-                "QML_IMPORT_PATH": str(plugin_build / "bin")})
+                "QT_PLUGIN_PATH": str(plugin_dir),
+                "QML_IMPORT_PATH": str(plugin_dir)})
     applications = tmp_path / "data" / "applications"
     applications.mkdir(parents=True)
     programs = tmp_path / "programs"

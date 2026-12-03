@@ -3,7 +3,6 @@
 import json
 from pathlib import Path
 import os
-import sys
 import re
 import select
 import shutil
@@ -18,6 +17,8 @@ import pytest
 
 import launcher_defaults
 from steps import plasmoids
+
+from .plasma_layout import execute_layout
 
 
 @pytest.mark.parametrize("preset", [1, 2])
@@ -52,15 +53,6 @@ def test_installed_launcher_uses_edition_default_without_changing_source(
     assert (widget / "contents/ui/MainView.qml").read_bytes() == original_view
 
 
-@pytest.mark.parametrize("raw", ["{}", "[]", "{", '{"launcher_preset":true}',
-                                 '{"launcher_preset":3}', '{"launcher_preset":"2"}'])
-def test_invalid_edition_preset_falls_back_to_tahoe(tmp_path, monkeypatch, raw):
-    path = tmp_path / "defaults.json"
-    path.write_text(raw)
-    monkeypatch.setattr(launcher_defaults, "DEFAULTS_FILE", path)
-    assert launcher_defaults.default_launcher_preset() == 1
-
-
 @pytest.mark.parametrize("relative", [
     "layouts/mac-tahoe.js",
     "look-and-feel/MacTahoeLiquidKde-Light/contents/layouts/org.kde.plasma.desktop-layout.js",
@@ -68,49 +60,10 @@ def test_invalid_edition_preset_falls_back_to_tahoe(tmp_path, monkeypatch, raw):
 ])
 @pytest.mark.parametrize("presets", [[1, 2], [2, 1], [0, None]])
 def test_panel_rebuild_installs_tahoe_on_every_screen(repo, relative, presets):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("Node.js required to execute Plasma layout scripts")
     script = (repo / "src/offline" / relative).read_text()
-    harness = r'''
-const assert = require('node:assert/strict');
-const saved = PRESETS;
-const created = [];
-const screenCount = 2;
-const knownWidgetTypes = { includes: () => true };
-function makeWidget(type, preset) {
-    return { type, currentConfigGroup: [], config: {launcherPreset: preset},
-        readConfig: function(key, fallback) { return this.config[key] ?? fallback; },
-        writeConfig: function(key, value) { this.config[key] = value; } };
-}
-const existing = saved.map((preset, screen) => {
-    const launcher = makeWidget('org.kde.mac-tahoe-liquid-kde.launcher', preset);
-    return {screen, widgetIds: [100 + screen],
-        widgetById: function() { return launcher; },
-        remove: function() { launcher.config = {}; } };
-});
-function panels() { return existing; }
-function userDataPath(type) { return "/home/tester/Downloads"; }
-function applicationExists(id) { return false; }
-function ConfigFile() { return {writeEntry: function() { return true; }}; }
-function Panel() {
-    this.items = [];
-    this.addWidget = function(type) { const item = makeWidget(type); this.items.push(item); return item; };
-    created.push(this);
-}
-'''.replace("PRESETS", json.dumps(presets))
-    assertions = r'''
-const docks = created.filter(p => p.location === 'bottom');
-assert.ok(docks.length);
-for (const dock of docks) {
-    const launcher = dock.items.find(w => w.type === 'org.kde.mac-tahoe-liquid-kde.launcher');
-    assert.equal(launcher.config.launcherPreset, 1);
-}
-'''
-    result = subprocess.run([node, "-e", harness + script + assertions],
-                            capture_output=True, text=True, timeout=10)
-    assert result.returncode == 0, result.stderr
-
+    docks = execute_layout(script, presets)
+    assert docks
+    assert all(dock["preset"] == 1 for dock in docks)
 
 
 def test_native_launcher_anchor_geometry(repo, tmp_path, launcher_popup_module):

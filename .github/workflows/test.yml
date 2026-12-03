@@ -146,6 +146,13 @@ jobs:
             sdk_label: ', Fedora simulation'
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The distro SDK and its tests use the installable assets. The
+          # screenshot checks run in the primary suite with a full checkout.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/src/screenshots/
       - name: Select weekly compiler cache
         id: sdk
         run: echo "epoch=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
