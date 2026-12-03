@@ -310,7 +310,7 @@ cd macos-tahoe-liquid-kde
 ./installer
 ```
 
-Choose **Express** to install. Open **Settings → General** to check for updates or turn on **Enable experimental update channel** to receive intermediate releases.
+Open **Settings → General** to check for updates or turn on **Enable experimental update channel** to receive intermediate releases.
 
 To free disk space while keeping your Git checkout and local work:
 

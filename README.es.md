@@ -307,7 +307,7 @@ cd macos-tahoe-liquid-kde
 ./installer
 ```
 
-Elige **Express** para instalar. Abre `./installer` de nuevo para actualizar o desinstalar.
+Abre `./installer` de nuevo para actualizar o desinstalar.
 
 Para liberar espacio en disco conservando tu copia de Git y el trabajo local:
 

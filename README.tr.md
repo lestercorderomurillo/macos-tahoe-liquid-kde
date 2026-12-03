@@ -310,7 +310,7 @@ cd macos-tahoe-liquid-kde
 ./installer
 ```
 
-Kurmak için **Express** seçeneğini seçin. Güncellemek veya kaldırmak için `./installer` komutunu tekrar çalıştırın.
+Güncellemek veya kaldırmak için `./installer` komutunu tekrar çalıştırın.
 
 Git çalışma kopyanızı ve yerel değişikliklerinizi koruyarak diskte yer açmak için:
 

@@ -2004,18 +2004,7 @@ class InstallerWindow(OpaqueSurface):
         self.back.clicked.connect(self.previous)
         self.footer_layout.addWidget(self.back, 1, 0, Qt.AlignmentFlag.AlignLeft)
         self.language = self.language_selector()
-        self.welcome_actions = QWidget()
-        welcome_layout = QHBoxLayout(self.welcome_actions)
-        welcome_layout.setContentsMargins(0, 0, 0, 0)
-        welcome_layout.setSpacing(12)
-        welcome_layout.addWidget(self.language)
-        self.express = GlassButton()
-        self.express.setObjectName("expressButton")
-        self.express.setFont(relative_font(self, .86))
-        self.express.setFixedHeight(32)
-        self.express.clicked.connect(self.express_install)
-        welcome_layout.addWidget(self.express)
-        self.footer_layout.addWidget(self.welcome_actions, 1, 1, Qt.AlignmentFlag.AlignCenter)
+        self.footer_layout.addWidget(self.language, 1, 1, Qt.AlignmentFlag.AlignCenter)
         self.dots = StepDots()
         self.dots.setObjectName("stepDots")
         self.footer_layout.addWidget(self.dots, 1, 1, Qt.AlignmentFlag.AlignCenter)
@@ -2516,16 +2505,6 @@ class InstallerWindow(OpaqueSurface):
             self.setPalette(self.control_palette)
             self.render()
             self.frame_edge.update()
-
-    def express_install(self):
-        if self.page != "welcome" or self.bridge.running or self.updating:
-            return
-        self.choices = dict(self.defaults)
-        self.editing = False
-        self.action = "install"
-        self.page = "summary"
-        self.render()
-        self.next.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def toggle_maximized(self):
         if self.isMaximized():
@@ -3153,10 +3132,7 @@ class InstallerWindow(OpaqueSurface):
         visible_steps = self.visible_steps()
         index = visible_steps.index(self.page) if self.page in visible_steps else -1
         self.version_label.setVisible(self.page == "welcome")
-        self.welcome_actions.setVisible(self.page == "welcome")
-        self.express.setText(self.t("Express install"))
-        self.express.setToolTip(self.t("Use the defaults and review before installing."))
-        self.express.setEnabled(not self.updating and not self.bridge.running)
+        self.language.setVisible(self.page == "welcome")
         self.dots.setVisible(not self.settings_mode and index > 0)
         self.dots.count = len(visible_steps) - 1
         self.dots.index = index

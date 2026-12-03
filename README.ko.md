@@ -310,7 +310,7 @@ cd macos-tahoe-liquid-kde
 ./installer
 ```
 
-설치하려면 **Express**를 선택하세요. 업데이트하거나 제거하려면 `./installer`를 다시 실행하세요.
+업데이트하거나 제거하려면 `./installer`를 다시 실행하세요.
 
 Git 작업 사본과 로컬 변경 사항을 유지하면서 디스크 공간을 확보하려면 다음을 실행하세요.
 

@@ -66,7 +66,7 @@ def test_reinstall_without_switcher_state_uses_legacy_preferences(sandbox):
     assert choices.saved_appearance() == "native-auto"
 
 
-def test_express_reinstall_shows_saved_dark_and_guided_auto_is_explicit(repo, sandbox):
+def test_guided_reinstall_shows_saved_dark_and_guided_auto_is_explicit(repo, sandbox):
     script = """
 from PyQt6.QtWidgets import QApplication
 from installer_ui import _make_installer_bridge
@@ -79,7 +79,7 @@ switch.touch()
 _save_appearance_state({'preference': 'dark', 'applied': 'dark'})
 app = QApplication([])
 window = InstallerWindow(_make_installer_bridge())
-window.express_install()
+window.advance()
 assert window.choices['appearance'] == 'dark'
 assert window.choices['appearance_explicit'] is False
 window.page = 'theme'
@@ -97,7 +97,7 @@ assert window.choices['appearance_explicit'] is True
 
 @pytest.mark.parametrize("incoming", ["MacTahoe", "MacGoldenGate"])
 @pytest.mark.parametrize("outgoing", ["MacTahoe", "MacGoldenGate"])
-def test_express_upgrade_retains_choices_and_updates_edition_defaults(repo, sandbox, incoming, outgoing):
+def test_guided_upgrade_retains_choices_and_updates_edition_defaults(repo, sandbox, incoming, outgoing):
     script = """
 import json, sys
 from pathlib import Path
@@ -116,15 +116,7 @@ source.write_text("INSTALLER_OPTIONS = " + repr(options) + "\\n")
 launcher_defaults.record_applied_edition(home, sys.argv[1])
 app = QApplication([])
 window = InstallerWindow(_make_installer_bridge())
-window.page = "layout"
-window.render()
-from wizard_window import CheckOption
-reset = window.content.findChild(CheckOption, "choice-reset_layout")
-assert reset.isChecked()
-reset.click()
-assert not window.choices["reset_layout"]
-window.page = "welcome"
-window.express_install()
+window.advance()
 for key in ("wallpaper", "launcher", "icons", "color"):
     assert window.choices[key] == options[key]
 changed = sys.argv[1] == "MacGoldenGate" and sys.argv[2] == "MacTahoe"
@@ -331,7 +323,7 @@ assert all(light.y() == 14 and light.width() == light.height() == 16 for light i
 assert window.close_button.accessibleName() == window.t('Close')
 assert window.next.hasFocus()
 assert all(not pixmap.isNull() for light in lights for pixmap in light._pixmaps.values())
-assert abs(window.welcome_actions.mapTo(window, window.welcome_actions.rect().center()).x() - window.width()/2) <= 2
+assert abs(window.language.mapTo(window, window.language.rect().center()).x() - window.width()/2) <= 2
 window.language.setCurrentIndex(window.language.findData('de')); app.processEvents()
 assert bridge.language == 'de'
 window.language.setCurrentIndex(window.language.findData('fr')); app.processEvents()
@@ -385,23 +377,8 @@ assert window.scroll.verticalScrollBar().maximum() == 0
 window.setFont(original_font)
 window.language.setCurrentIndex(window.language.findData('es')); app.processEvents()
 window.page = 'welcome'; window.render(); app.processEvents()
-assert window.express.isVisible()
-assert window.express.x() > window.language.x() + window.language.width()
-window.choices.update(icons='keep', appearance='dark', launcher='other')
-window.updating = True; window.express_install()
-assert window.page == 'welcome' and not calls
-window.updating = False
-window.express.click(); app.processEvents()
-assert window.page == 'summary' and window.choices == window.defaults and not calls
-assert window.choices['desktop_widgets'] is True
-assert not window.express.isVisible()
-window.express_install()
-assert window.page == 'summary' and not calls
-window.advance()
-assert calls == [('install', window.defaults)]
-bridge._running = False; bridge.finished.emit(0)
-calls.clear()
-window.page = 'welcome'; window.render(); window.advance()
+assert window.findChild(QPushButton, 'expressButton') is None
+window.next.click(); app.processEvents()
 assert window.page == 'theme' and not calls
 window.page = 'files'; window.render(); app.processEvents()
 bookmarks = window.content.findChild(CheckOption, 'choice-nautilus_bookmarks')

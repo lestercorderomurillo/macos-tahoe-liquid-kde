@@ -307,7 +307,7 @@ cd macos-tahoe-liquid-kde
 ./installer
 ```
 
-选择 **Express** 进行安装。再次打开 `./installer` 即可更新或卸载。
+再次打开 `./installer` 即可更新或卸载。
 
 释放磁盘空间并保留 Git 工作副本和本地工作：
 
