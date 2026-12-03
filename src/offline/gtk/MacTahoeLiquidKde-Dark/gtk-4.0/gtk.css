@@ -8608,6 +8608,11 @@ toolbarview.undershoot-bottom scrolledwindow > undershoot.bottom {
   border: none;
 }
 
+.nautilus-window .sidebar-pane:not(.end) {
+  outline: 1px solid rgba(0, 0, 0, 0.24);
+  outline-offset: -2px;
+}
+
 .sidebar-pane .sidebar-pane {
   background-color: transparent;
   background-image: none;
