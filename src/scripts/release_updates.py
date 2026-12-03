@@ -46,6 +46,7 @@ def update_env():
 def installed_status():
     from cli import parse_semver
     from settings_launcher import _installed_source_record
+    selected = channel()
     launcher = update_launcher()
     result = subprocess.run([sys.executable, str(launcher), "--check-update"], env=update_env(),
                             check=True, capture_output=True, text=True, timeout=90)
@@ -57,6 +58,12 @@ def installed_status():
         current = status["current"]
     status["current"] = current
     status["available"] = bool(status["latest"] and parse_semver(status["latest"]) > parse_semver(current))
+    if status.get("reachable") and channel() == selected:
+        badge = record.with_name("menu-update-" + selected)
+        if status["available"]:
+            atomic_write(badge, (str(REPO_ROOT.resolve()) + "\n" + current + "\n").encode())
+        else:
+            badge.unlink(missing_ok=True)
     return status
 
 

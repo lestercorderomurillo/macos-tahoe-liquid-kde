@@ -32,6 +32,9 @@ msgstr "&Undo"
 msgid "&View"
 msgstr "&View"
 
+msgid "1 update"
+msgstr "업데이트 1개"
+
 msgid "About %1"
 msgstr "%1 정보"
 

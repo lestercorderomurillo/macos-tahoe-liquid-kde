@@ -104,3 +104,25 @@ def test_explicit_update_uses_highest_recommended_release(monkeypatch, capsys, t
     monkeypatch.setattr(cli, "read_version", lambda: "0.87.0")
     assert installer_ui.main(["--update"]) == 0
     assert "no newer release" in capsys.readouterr().out
+
+
+def test_menu_badge_follows_installed_version_and_successful_checks(sandbox, monkeypatch):
+    import json
+    import release_updates
+    from settings_launcher import _installed_source_record
+
+    record = _installed_source_record()
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.with_name("installed-version").write_text("1.0.0\n")
+    status = {"latest": "2.0.0", "current": "2.0.0", "reachable": True}
+    monkeypatch.setattr(release_updates.subprocess, "run", lambda *args, **kwargs:
+                        subprocess.CompletedProcess(args, 0, stdout=json.dumps(status)))
+    badge = record.with_name("menu-update-recommended")
+    assert release_updates.installed_status()["available"]
+    assert badge.read_text().splitlines() == [str(release_updates.REPO_ROOT.resolve()), "1.0.0"]
+    status.update(latest="", reachable=False)
+    release_updates.installed_status()
+    assert badge.exists()
+    status.update(latest="1.0.0", reachable=True)
+    assert not release_updates.installed_status()["available"]
+    assert not badge.exists()

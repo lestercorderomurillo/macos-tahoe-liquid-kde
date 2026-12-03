@@ -72,5 +72,6 @@ def uninstall():
     for path, marker in zip((*_paths(), _autostart()), (BINARY_MARKER, DESKTOP_MARKER, DESKTOP_MARKER)):
         if path.is_file() and not path.is_symlink() and marker in path.read_text(encoding="utf-8"):
             path.unlink(missing_ok=True)
-    for name in ("settings-source", "installed-version", "last-update-notification"):
+    for name in ("settings-source", "installed-version", "last-update-notification",
+                 "menu-update-recommended", "menu-update-experimental"):
         _installed_source_record().with_name(name).unlink(missing_ok=True)

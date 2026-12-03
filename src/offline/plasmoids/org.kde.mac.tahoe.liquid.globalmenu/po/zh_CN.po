@@ -32,6 +32,9 @@ msgstr "撤销(&U)"
 msgid "&View"
 msgstr "查看"
 
+msgid "1 update"
+msgstr "1 项更新"
+
 msgid "About %1"
 msgstr "关于 %1"
 

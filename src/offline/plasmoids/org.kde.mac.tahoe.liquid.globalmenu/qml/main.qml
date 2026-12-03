@@ -142,7 +142,7 @@ PlasmoidItem {
 
     Connections {
         target: Plasmoid
-        function onSystemSettingsRequested() { Native.SettingsRoute.open(); }
+        function onSystemSettingsRequested(update) { Native.SettingsRoute.open(update ? "general" : ""); }
         function onAboutRequested() {
             if (Native.ShellDialog)
                 Native.ShellDialog.prepare(aboutWindow);

@@ -69,6 +69,23 @@ QString viewService()
     return QStringLiteral("org.kde.kappmenuview");
 }
 
+bool hasSettingsUpdate()
+{
+    const auto read = [](const QString &path) -> QByteArray {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? file.read(8192).trimmed() : QByteArray();
+    };
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation)
+        + QStringLiteral("/mac-tahoe-liquid-kde/");
+    const QByteArray channel = read(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/mac-tahoe-liquid-kde/update-channel"));
+    const QString marker = channel == "experimental" || channel == "rolling"
+        ? QStringLiteral("menu-update-experimental") : QStringLiteral("menu-update-recommended");
+    const QByteArray source = read(folder + QStringLiteral("settings-source"));
+    const QByteArray version = read(folder + QStringLiteral("installed-version"));
+    return !source.isEmpty() && !version.isEmpty() && read(folder + marker) == source + '\n' + version;
+}
+
 } // namespace
 
 // Lifecycle
@@ -619,8 +636,13 @@ void AppMenuApplet::triggerSystemMenu(QQuickItem* ctx)
 
     menu->addSeparator();
 
-    menu->addAction(icon("iconSystemSettings", QStringLiteral("preferences-system")), i18n("System Settings…"),
-        this, [this]() { Q_EMIT systemSettingsRequested(); });
+    const bool update = hasSettingsUpdate();
+    const QString badge = update ? i18n("1 update") : QString();
+    static_cast<SystemMenuStyle*>(menu->style())->setUpdateBadge(badge);
+    QString settingsLabel = i18n("System Settings…");
+    if (update) settingsLabel += QLatin1Char('\t') + badge;
+    menu->addAction(icon("iconSystemSettings", QStringLiteral("preferences-system")), settingsLabel,
+        this, [this, update]() { Q_EMIT systemSettingsRequested(update); });
     const QString storeCommand = readSetting("cmdAppStore", QString()).trimmed();
     QStringList storeArgs = QProcess::splitCommand(storeCommand.isEmpty() ? QStringLiteral("plasma-discover") : storeCommand);
     if (!storeArgs.isEmpty()) {

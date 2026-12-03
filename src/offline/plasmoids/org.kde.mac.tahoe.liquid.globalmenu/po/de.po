@@ -32,6 +32,9 @@ msgstr "&Rückgängig"
 msgid "&View"
 msgstr "&Ansicht"
 
+msgid "1 update"
+msgstr "1 Update"
+
 msgid "About %1"
 msgstr "Über %1"
 

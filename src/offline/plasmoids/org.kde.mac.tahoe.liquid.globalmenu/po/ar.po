@@ -32,6 +32,9 @@ msgstr "ودون"
 msgid "&View"
 msgstr "&View"
 
+msgid "1 update"
+msgstr "تحديث واحد"
+
 msgid "About %1"
 msgstr "حول %1"
 

@@ -45,6 +45,8 @@ public:
         return QIcon(new ReferenceIconEngine(fallback, preset));
     }
 
+    void setUpdateBadge(const QString& text) { m_updateBadge = text; }
+
     void setPreset(Preset preset) { m_preset = preset; }
 
     explicit SystemMenuStyle(QObject* owner)
@@ -117,7 +119,7 @@ public:
         const QFontMetricsF metrics(item->font);
         const QString label = item->text.section(QLatin1Char('\t'), 0, 0);
         const QString shortcut = shortcutSymbols(item->text.section(QLatin1Char('\t'), 1));
-        const qreal shortcutWidth = shortcut.isEmpty() ? 0 : metrics.horizontalAdvance(shortcut) + 24 * scale;
+        const qreal shortcutWidth = shortcut.isEmpty() ? 0 : metrics.horizontalAdvance(shortcut) + (shortcut == m_updateBadge ? 40 : 24) * scale;
         const int width = qCeil(metrics.horizontalAdvance(label) + shortcutWidth
                                + (item->icon.isNull() ? 24 : 46) * scale);
         // QMenu adds its native shortcut column after measuring every row.
@@ -133,7 +135,8 @@ public:
                 nativeShortcutWidth = std::max(nativeShortcutWidth, menuMetrics.horizontalAdvance(hint));
             }
         }
-        return QSize(std::max(qRound(268 * scale), width) - nativeShortcutWidth,
+        // ShellMenu leaves four logical pixels per side outside the painted glass.
+        return QSize(std::max(298 - 2 * pixelMetric(PM_MenuPanelWidth, option, widget), width) - nativeShortcutWidth,
                      std::max(qRound(24 * scale), qCeil(metrics.height() + 4 * scale)));
     }
 
@@ -177,7 +180,14 @@ public:
         }
         const QString label = item->text.section(QLatin1Char('\t'), 0, 0);
         const QString shortcut = shortcutSymbols(item->text.section(QLatin1Char('\t'), 1));
-        const int shortcutWidth = qCeil(QFontMetricsF(item->font).horizontalAdvance(shortcut));
+        const bool badge = !m_updateBadge.isEmpty() && shortcut == m_updateBadge;
+        QFont hintFont(item->font);
+        if (badge) {
+            hintFont.setPixelSize(qRound(10.5 * scale));
+            hintFont.setWeight(QFont::DemiBold);
+        }
+        const int shortcutWidth = qCeil(QFontMetricsF(hintFont).horizontalAdvance(shortcut))
+            + (badge ? qRound(12 * scale) : 0);
         const int trailing = qRound(12 * scale) + (shortcut.isEmpty() ? 0 : shortcutWidth + qRound(24 * scale));
         const QRect textRect = visualRect(item->direction, item->rect,
             item->rect.adjusted(qRound((item->icon.isNull() ? 12 : 34) * scale), 0, -trailing, 0));
@@ -186,8 +196,24 @@ public:
         painter->drawText(textRect, Qt::AlignVCenter | Qt::AlignLeading | Qt::TextHideMnemonic, label);
         if (!shortcut.isEmpty()) {
             const QRect shortcutRect = visualRect(item->direction, item->rect,
-                QRect(item->rect.right() + 1 - qRound(12 * scale) - shortcutWidth,
+                QRect(item->rect.right() + 1 - qRound((badge ? 7 : 12) * scale) - shortcutWidth,
                       item->rect.top(), shortcutWidth, item->rect.height()));
+            if (badge) {
+                const qreal height = qRound(16 * scale);
+                QRectF pill(shortcutRect);
+                pill.setHeight(height);
+                pill.moveCenter(QRectF(shortcutRect).center());
+                QColor fill = foreground;
+                fill.setAlphaF(selected ? .24 : .13);
+                painter->setBrush(fill);
+                painter->setPen(Qt::NoPen);
+                painter->drawRoundedRect(pill, height / 2, height / 2);
+                painter->setFont(hintFont);
+                painter->setPen(foreground);
+                painter->drawText(pill, Qt::AlignCenter, shortcut);
+                painter->restore();
+                return;
+            }
             QColor hint = foreground;
             if (!selected && enabled) hint.setAlphaF(0.55);
             painter->setPen(hint);
@@ -203,6 +229,7 @@ public:
         return shortcut;
     }
 private:
+    QString m_updateBadge;
     Preset m_preset = Preset::Tahoe;
 
     class ReferenceIconEngine final : public QIconEngine {

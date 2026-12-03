@@ -32,6 +32,9 @@ msgstr "/Wybrany"
 msgid "&View"
 msgstr "&View"
 
+msgid "1 update"
+msgstr "1 aktualizacja"
+
 msgid "About %1"
 msgstr "O %1"
 
