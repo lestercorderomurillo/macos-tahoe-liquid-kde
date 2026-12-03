@@ -266,10 +266,12 @@ def test_installed_switcher_uses_selected_wallpaper_pair_and_icon_mode(monkeypat
     monkeypatch.setattr(switch, "_kwrite", lambda *args: writes.append(args) or True)
     monkeypatch.setattr(switch, "apply_color_scheme", lambda _: True)
     assert switch.write_kde_theme_config("dark")
-    assert any(args[-1] == f"MacTahoeLiquidKde-Icons-{style.capitalize()}-Dark" for args in writes)
+    dark_variant = "Light" if style == "regular" else "Dark"
+    assert any(args[-1] == f"MacTahoeLiquidKde-Icons-{style.capitalize()}-{dark_variant}" for args in writes)
     writes.clear()
     assert switch.write_kde_theme_config("light")
-    assert any(args[-1] == f"MacTahoeLiquidKde-Icons-{style.capitalize()}-Light" for args in writes)
+    light_variant = "Dark" if style == "dark" else "Light"
+    assert any(args[-1] == f"MacTahoeLiquidKde-Icons-{style.capitalize()}-{light_variant}" for args in writes)
 
 
 @pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
@@ -472,7 +474,8 @@ assert all(option.isEnabled() for option in appearance)
 for fixed, adjustable in (("dark", "glass"), ("regular", "clear")):
     appearance[-1].click()
     styles[fixed].click()
-    assert window.choices["icon_appearance"] == "auto" and appearance[0].isChecked()
+    tone = "dark" if fixed == "dark" else "light"
+    assert window.choices["icon_appearance"] == tone and appearance[2 if fixed == "dark" else 1].isChecked()
     assert not any(option.isEnabled() for option in appearance)
     styles[adjustable].click()
     assert all(option.isEnabled() for option in appearance)

@@ -220,6 +220,8 @@ def apply(changes):
         raise ValueError("Invalid installer choices")
     with switch._theme_transition_lock():
         previous = installed_choices() or defaults()
+        if changes.get("icons") in ("clear", "glass") and previous["icons"] in switch.FIXED_ICON_STYLES:
+            changes = {"icon_appearance": "auto"} | changes
         options = validate(previous | changes)
         os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(options)
         mode = switch.detect_mode_by_system() or switch.detect_mode_by_time()

@@ -2396,7 +2396,9 @@ class InstallerWindow(OpaqueSurface):
         group = next(group for group in GROUPS if any(key in changes for key in group))
         request = {key: changes.pop(key) for key in group if key in changes}
         if request.get("icons") in FIXED_ICON_STYLES:
-            request["icon_appearance"] = "auto"
+            request["icon_appearance"] = FIXED_ICON_STYLES[request["icons"]]
+        elif request.get("icons") in ("clear", "glass") and self.choices["icons"] in FIXED_ICON_STYLES:
+            request.setdefault("icon_appearance", "auto")
         self.applying_preferences = request
         process = QProcess(self)
         self.personalization_process = process
@@ -2865,10 +2867,13 @@ class InstallerWindow(OpaqueSurface):
             if self.appearance_process is not None or value != self.choices["appearance"]:
                 self.apply_appearance_choice(value)
             return
+        previous_style = self.choices["icons"]
         self.update_choice(key, value)
-        if key == "icons" and value in FIXED_ICON_STYLES:
-            self.update_choice("icon_appearance", "auto")
-            self.check_choice("icon_appearance", "auto")
+        if key == "icons" and (value in FIXED_ICON_STYLES or
+                               (previous_style in FIXED_ICON_STYLES and value in ("clear", "glass"))):
+            tone = FIXED_ICON_STYLES.get(value, "auto")
+            self.update_choice("icon_appearance", tone)
+            self.check_choice("icon_appearance", tone)
         if key == "color":
             self.refresh_accent(animate=self.settings_mode)
         if key == "appearance":
@@ -4119,7 +4124,7 @@ class InstallerWindow(OpaqueSurface):
         ], columns=3, compact=True, default_first=False, layout=layout)
 
     def icon_sample(self, style):
-        mode = "dark" if style == "dark" else self.mode
+        mode = FIXED_ICON_STYLES.get(style, self.mode)
         color = self.choices["color"] if style == "glass" else "neutral"
         return QIcon(picture(f"weather-{style}-{mode}-{color}.png", 34, 34))
 

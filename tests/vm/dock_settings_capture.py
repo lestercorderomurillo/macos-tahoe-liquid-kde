@@ -128,6 +128,8 @@ def record(screen, ssh, scratch):
         click = time.monotonic()-start
         for buttons in (0, 1, 0):
             screen.pointer(x, y, buttons)
+        if key == "icons":
+            expected["icon_appearance"] = {"regular": "light", "dark": "dark"}.get(value, "auto")
         expected[key] = value
         if key == "appearance":
             expected["mode"] = "light" if value == "auto" else value
