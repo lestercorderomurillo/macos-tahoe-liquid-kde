@@ -151,15 +151,15 @@ Change the Dock tint in Appearance, then open About This Computer from the menu 
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="Desktop tour" width="1092">
 </p>
 
-<details>
-<summary>More menu bar features</summary>
+<br>
 
-- [Calendar](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Open the clock to browse the month.
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Connect paired devices and check their battery levels.
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — View available networks and connection status.
-- [Battery](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Check the battery level and charging status.
+### Quickbar
 
-</details>
+Use the active app’s menus from the top bar.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Light and dark modes" width="830">
+</p>
 
 <br>
 
@@ -203,12 +203,60 @@ Browse files in a Finder-style window.
 
 <br>
 
+### Calendar
+
+Open the clock to browse the month.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendar · Light and dark modes" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+Connect paired devices and check their battery levels.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Light and dark modes" width="620">
+</p>
+
+### Wi-Fi
+
+View available networks and connection status.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Light and dark modes" width="328">
+</p>
+
+<br>
+
+### Battery
+
+Check the battery level and charging status.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Battery · Light and dark modes" width="620">
+</p>
+
+<br>
+
 ### Clipboard History
 
 Switch from Apps to Clipboard in the same menu to find and reuse copied text and images.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Clipboard History · Light and dark modes" width="1092">
+</p>
+
+<br>
+
+### Plasma Theme
+
+Menus and popups follow the light or dark theme.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma Theme · Light and dark modes" width="453">
 </p>
 
 <br>

@@ -151,15 +151,15 @@ Görünüm ayarlarında Dock rengini değiştirin, menü çubuğundan bilgisayar
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="Masaüstü turu" width="1092">
 </p>
 
-<details>
-<summary>Diğer menü çubuğu özellikleri</summary>
+<br>
 
-- [Takvim](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Aylık takvimi görmek için saati açın.
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Eşleştirilmiş cihazları bağlayın ve pil düzeylerini kontrol edin.
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Kullanılabilir ağları ve bağlantı durumunu görün.
-- [Batarya](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Pil düzeyini ve şarj durumunu kontrol edin.
+### Quickbar
 
-</details>
+Etkin uygulamanın menülerine üst çubuktan erişin.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Açık ve koyu modlar" width="830">
+</p>
 
 <br>
 
@@ -203,12 +203,60 @@ Dosyalarınızı Finder tarzı bir pencerede inceleyin.
 
 <br>
 
+### Takvim
+
+Aylık takvimi görmek için saati açın.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Takvim · Açık ve koyu modlar" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+Eşleştirilmiş cihazları bağlayın ve pil düzeylerini kontrol edin.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Açık ve koyu modlar" width="620">
+</p>
+
+### Wi-Fi
+
+Kullanılabilir ağları ve bağlantı durumunu görün.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Açık ve koyu modlar" width="328">
+</p>
+
+<br>
+
+### Batarya
+
+Pil düzeyini ve şarj durumunu kontrol edin.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batarya · Açık ve koyu modlar" width="620">
+</p>
+
+<br>
+
 ### Pano geçmişi
 
 Kopyaladığınız metin ve görselleri bulup yeniden kullanmak için aynı menüde uygulamalardan panoya geçin.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Pano geçmişi · Açık ve koyu modlar" width="1092">
+</p>
+
+<br>
+
+### Plasma teması
+
+Menüler ve açılır pencereler açık veya koyu temayı izler.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma teması · Açık ve koyu modlar" width="453">
 </p>
 
 <br>

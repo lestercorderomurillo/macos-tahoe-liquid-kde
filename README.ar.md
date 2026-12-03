@@ -151,15 +151,15 @@
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="جولة في سطح المكتب" width="1092">
 </p>
 
-<details>
-<summary>ميزات أخرى في شريط القوائم</summary>
+<br>
 
-- [التقويم](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — افتح الساعة لعرض تقويم الشهر.
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — اتصل بالأجهزة المقترنة وتحقق من مستوى بطارياتها.
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — اعرض الشبكات المتاحة وحالة الاتصال.
-- [البطارية](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — تحقق من مستوى البطارية وحالة الشحن.
+### Quickbar
 
-</details>
+افتح قوائم التطبيق النشط من الشريط العلوي.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · الوضعان الفاتح والداكن" width="830">
+</p>
 
 <br>
 
@@ -203,12 +203,60 @@
 
 <br>
 
+### التقويم
+
+افتح الساعة لعرض تقويم الشهر.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="التقويم · الوضعان الفاتح والداكن" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+اتصل بالأجهزة المقترنة وتحقق من مستوى بطارياتها.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · الوضعان الفاتح والداكن" width="620">
+</p>
+
+### Wi-Fi
+
+اعرض الشبكات المتاحة وحالة الاتصال.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · الوضعان الفاتح والداكن" width="328">
+</p>
+
+<br>
+
+### البطارية
+
+تحقق من مستوى البطارية وحالة الشحن.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="البطارية · الوضعان الفاتح والداكن" width="620">
+</p>
+
+<br>
+
 ### سجل الحافظة
 
 انتقل من التطبيقات إلى الحافظة في القائمة نفسها للعثور على النصوص والصور المنسوخة واستخدامها مجددًا.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="سجل الحافظة · الوضعان الفاتح والداكن" width="1092">
+</p>
+
+<br>
+
+### سمة Plasma
+
+تتبع القوائم والنوافذ المنبثقة السمة الفاتحة أو الداكنة.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="سمة Plasma · الوضعان الفاتح والداكن" width="453">
 </p>
 
 <br>

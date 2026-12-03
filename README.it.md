@@ -151,15 +151,15 @@ Cambia la tinta del Dock in Aspetto, apri le informazioni sul computer dalla bar
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="Panoramica della scrivania" width="1092">
 </p>
 
-<details>
-<summary>Altre funzioni della barra dei menu</summary>
+<br>
 
-- [Calendario](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Apri l’orologio per consultare il calendario del mese.
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Connetti i dispositivi associati e controlla la loro batteria.
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Visualizza le reti disponibili e lo stato della connessione.
-- [Batteria](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Controlla il livello della batteria e lo stato di carica.
+### Quickbar
 
-</details>
+Accedi ai menu dell’app attiva dalla barra superiore.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Modalità chiara e scura" width="830">
+</p>
 
 <br>
 
@@ -203,12 +203,60 @@ Sfoglia i file in una finestra in stile Finder.
 
 <br>
 
+### Calendario
+
+Apri l’orologio per consultare il calendario del mese.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendario · Modalità chiara e scura" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+Connetti i dispositivi associati e controlla la loro batteria.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Modalità chiara e scura" width="620">
+</p>
+
+### Wi-Fi
+
+Visualizza le reti disponibili e lo stato della connessione.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Modalità chiara e scura" width="328">
+</p>
+
+<br>
+
+### Batteria
+
+Controlla il livello della batteria e lo stato di carica.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batteria · Modalità chiara e scura" width="620">
+</p>
+
+<br>
+
 ### Cronologia degli appunti
 
 Passa da Apps agli appunti nello stesso menu per ritrovare e riutilizzare testo e immagini copiati.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Cronologia degli appunti · Modalità chiara e scura" width="1092">
+</p>
+
+<br>
+
+### Tema Plasma
+
+I menu e le finestre a comparsa seguono il tema chiaro o scuro.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Tema Plasma · Modalità chiara e scura" width="453">
 </p>
 
 <br>

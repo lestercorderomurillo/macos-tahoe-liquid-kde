@@ -151,15 +151,15 @@ Wijzig de tint van het Dock bij Weergave, open de computerinformatie via de menu
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="Rondleiding op het bureaublad" width="1092">
 </p>
 
-<details>
-<summary>Meer functies van de menubalk</summary>
+<br>
 
-- [Kalender](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Open de klok om de maandkalender te bekijken.
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Verbind gekoppelde apparaten en bekijk hun batterijniveau.
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Bekijk beschikbare netwerken en de verbindingsstatus.
-- [Batterij](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Controleer het batterijniveau en de laadstatus.
+### Quickbar
 
-</details>
+Open de menu’s van de actieve app via de bovenbalk.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Lichte en donkere modus" width="830">
+</p>
 
 <br>
 
@@ -203,12 +203,60 @@ Blader door bestanden in een venster in Finder-stijl.
 
 <br>
 
+### Kalender
+
+Open de klok om de maandkalender te bekijken.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Kalender · Lichte en donkere modus" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+Verbind gekoppelde apparaten en bekijk hun batterijniveau.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Lichte en donkere modus" width="620">
+</p>
+
+### Wi-Fi
+
+Bekijk beschikbare netwerken en de verbindingsstatus.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Lichte en donkere modus" width="328">
+</p>
+
+<br>
+
+### Batterij
+
+Controleer het batterijniveau en de laadstatus.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batterij · Lichte en donkere modus" width="620">
+</p>
+
+<br>
+
 ### Klembordgeschiedenis
 
 Schakel in hetzelfde menu van Apps naar het klembord om gekopieerde tekst en afbeeldingen terug te vinden en opnieuw te gebruiken.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Klembordgeschiedenis · Lichte en donkere modus" width="1092">
+</p>
+
+<br>
+
+### Plasma-thema
+
+Menu’s en pop-ups volgen het lichte of donkere thema.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma-thema · Lichte en donkere modus" width="453">
 </p>
 
 <br>

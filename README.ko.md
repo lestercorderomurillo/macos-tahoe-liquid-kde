@@ -151,15 +151,15 @@
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="데스크톱 둘러보기" width="1092">
 </p>
 
-<details>
-<summary>메뉴 막대의 다른 기능</summary>
+<br>
 
-- [달력](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — 시계를 열면 월간 달력이 표시됩니다.
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — 페어링된 기기를 연결하고 배터리 잔량을 확인할 수 있습니다.
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — 사용 가능한 네트워크와 연결 상태를 확인할 수 있습니다.
-- [배터리](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — 배터리 잔량과 충전 상태를 확인할 수 있습니다.
+### Quickbar
 
-</details>
+상단 막대에서 현재 앱의 메뉴를 열 수 있습니다.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · 밝은 모드와 어두운 모드" width="830">
+</p>
 
 <br>
 
@@ -203,12 +203,60 @@ Finder 스타일의 창에서 파일을 탐색할 수 있습니다.
 
 <br>
 
+### 달력
+
+시계를 열면 월간 달력이 표시됩니다.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="달력 · 밝은 모드와 어두운 모드" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+페어링된 기기를 연결하고 배터리 잔량을 확인할 수 있습니다.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · 밝은 모드와 어두운 모드" width="620">
+</p>
+
+### Wi-Fi
+
+사용 가능한 네트워크와 연결 상태를 확인할 수 있습니다.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · 밝은 모드와 어두운 모드" width="328">
+</p>
+
+<br>
+
+### 배터리
+
+배터리 잔량과 충전 상태를 확인할 수 있습니다.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="배터리 · 밝은 모드와 어두운 모드" width="620">
+</p>
+
+<br>
+
 ### 클립보드 기록
 
 같은 메뉴에서 앱 보기와 클립보드 사이를 전환해 복사한 텍스트와 이미지를 찾아 다시 사용할 수 있습니다.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="클립보드 기록 · 밝은 모드와 어두운 모드" width="1092">
+</p>
+
+<br>
+
+### Plasma 테마
+
+메뉴와 팝업에 밝은 테마 또는 어두운 테마가 적용됩니다.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma 테마 · 밝은 모드와 어두운 모드" width="453">
 </p>
 
 <br>

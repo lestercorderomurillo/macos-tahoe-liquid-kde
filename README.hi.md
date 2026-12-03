@@ -151,15 +151,15 @@
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="डेस्कटॉप की झलक" width="1092">
 </p>
 
-<details>
-<summary>मेन्यू बार की अन्य सुविधाएँ</summary>
+<br>
 
-- [कैलेंडर](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — महीने का कैलेंडर देखने के लिए घड़ी खोलें।
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — पेयर किए गए डिवाइस जोड़ें और उनकी बैटरी का स्तर देखें।
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — उपलब्ध नेटवर्क और कनेक्शन की स्थिति देखें।
-- [बैटरी](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — बैटरी का स्तर और चार्जिंग की स्थिति जाँचें।
+### Quickbar
 
-</details>
+ऊपरी पट्टी से सक्रिय ऐप के मेन्यू खोलें।
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · लाइट और डार्क मोड" width="830">
+</p>
 
 <br>
 
@@ -203,12 +203,60 @@ Finder जैसी विंडो में अपनी फ़ाइलें
 
 <br>
 
+### कैलेंडर
+
+महीने का कैलेंडर देखने के लिए घड़ी खोलें।
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="कैलेंडर · लाइट और डार्क मोड" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+पेयर किए गए डिवाइस जोड़ें और उनकी बैटरी का स्तर देखें।
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · लाइट और डार्क मोड" width="620">
+</p>
+
+### Wi-Fi
+
+उपलब्ध नेटवर्क और कनेक्शन की स्थिति देखें।
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · लाइट और डार्क मोड" width="328">
+</p>
+
+<br>
+
+### बैटरी
+
+बैटरी का स्तर और चार्जिंग की स्थिति जाँचें।
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="बैटरी · लाइट और डार्क मोड" width="620">
+</p>
+
+<br>
+
 ### क्लिपबोर्ड इतिहास
 
 कॉपी किए गए टेक्स्ट और चित्रों को ढूँढने और फिर से इस्तेमाल करने के लिए उसी मेनू में Apps से क्लिपबोर्ड पर जाएँ।
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="क्लिपबोर्ड इतिहास · लाइट और डार्क मोड" width="1092">
+</p>
+
+<br>
+
+### Plasma थीम
+
+मेन्यू और पॉप-अप चुनी हुई लाइट या डार्क थीम अपनाते हैं।
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma थीम · लाइट और डार्क मोड" width="453">
 </p>
 
 <br>

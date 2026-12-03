@@ -151,15 +151,15 @@
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="デスクトップツアー" width="1092">
 </p>
 
-<details>
-<summary>その他のメニューバー機能</summary>
+<br>
 
-- [カレンダー](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — 時計を開くと月間カレンダーが表示されます。
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — ペアリング済みの機器を接続し、電池残量を確認できます。
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — 利用可能なネットワークと接続状態を確認できます。
-- [バッテリー](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — バッテリー残量と充電状態を確認できます。
+### Quickbar
 
-</details>
+上部のバーから使用中のアプリのメニューを開けます。
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · ライトモードとダークモード" width="830">
+</p>
 
 <br>
 
@@ -203,12 +203,60 @@ Finder 風のウィンドウでファイルを閲覧できます。
 
 <br>
 
+### カレンダー
+
+時計を開くと月間カレンダーが表示されます。
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="カレンダー · ライトモードとダークモード" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+ペアリング済みの機器を接続し、電池残量を確認できます。
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · ライトモードとダークモード" width="620">
+</p>
+
+### Wi-Fi
+
+利用可能なネットワークと接続状態を確認できます。
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · ライトモードとダークモード" width="328">
+</p>
+
+<br>
+
+### バッテリー
+
+バッテリー残量と充電状態を確認できます。
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="バッテリー · ライトモードとダークモード" width="620">
+</p>
+
+<br>
+
 ### クリップボード履歴
 
 同じメニューでアプリからクリップボードに切り替え、コピーしたテキストや画像を探して再利用できます。
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="クリップボード履歴 · ライトモードとダークモード" width="1092">
+</p>
+
+<br>
+
+### Plasma テーマ
+
+メニューやポップアップはライトテーマとダークテーマに対応します。
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma テーマ · ライトモードとダークモード" width="453">
 </p>
 
 <br>

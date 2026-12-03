@@ -148,15 +148,15 @@ Cambia el tinte del Dock en Apariencia. Desde la barra superior puedes abrir Ace
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="Recorrido por el escritorio" width="1092">
 </p>
 
-<details>
-<summary>Más funciones de la barra superior</summary>
+<br>
 
-- [Calendario](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Abre el reloj para consultar el calendario del mes.
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Conecta tus dispositivos emparejados y consulta su batería.
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Consulta las redes disponibles y el estado de la conexión.
-- [Batería](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Consulta el nivel de batería y el estado de carga.
+### Quickbar
 
-</details>
+Accede a los menús de la aplicación activa desde la barra superior.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Modos claro y oscuro" width="830">
+</p>
 
 <br>
 
@@ -200,12 +200,60 @@ Explora tus archivos en una ventana al estilo Finder.
 
 <br>
 
+### Calendario
+
+Abre el reloj para consultar el calendario del mes.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendario · Modos claro y oscuro" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+Conecta tus dispositivos emparejados y consulta su batería.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Modos claro y oscuro" width="620">
+</p>
+
+### Wi-Fi
+
+Consulta las redes disponibles y el estado de la conexión.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Modos claro y oscuro" width="328">
+</p>
+
+<br>
+
+### Batería
+
+Consulta el nivel de batería y el estado de carga.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batería · Modos claro y oscuro" width="620">
+</p>
+
+<br>
+
 ### Historial del portapapeles
 
 Cambia de Apps al portapapeles en el mismo menú para buscar y reutilizar texto e imágenes que hayas copiado.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Historial del portapapeles · Modos claro y oscuro" width="1092">
+</p>
+
+<br>
+
+### Tema Plasma
+
+Los menús y las ventanas emergentes siguen el tema claro u oscuro.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Tema Plasma · Modos claro y oscuro" width="453">
 </p>
 
 <br>

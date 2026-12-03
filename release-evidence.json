@@ -1,28 +1,28 @@
 {
-  "version": "0.90.4",
+  "version": "0.91.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Ship the prebuilt UNIX icon ZIP and migrate previous installed icon libraries.",
+  "scope": "Dock-first appearance changes, Settings feedback and layout, the About window's Dock identity, Control Center tray delegate teardown and the consolidated desktop tour.",
   "checks": [
     {
-      "command": "510 icon, ownership, personalization, receipt and distro mapping checks passed. Prepared the Golden Gate source and installed its staged ZIP, verified all 24 theme indices and selected red, green and blue.",
+      "command": "Full-suite KDE neon Wayland capture in the edition VM: switch regular, dark, clear and tinted icons, change blue/yellow/red, open About from the system menu, toggle Dark in Control Center, close About and return to Light. Compared the Dock icon strip before and during About (zero changed pixels).",
       "result": "passed"
     },
     {
-      "command": "KDE neon 24.04 Wayland on a disposable overlay: installer backend --only --icons install, install and uninstall passed. Checked component upgrades from tag v0.17.5 (before receipts), v0.90.2 (24 full material themes), v0.90.3 (shared tints), a preinstalled unrecorded guest, and fresh installation. Changed tint on reinstall, checked 1402 SVGs per mode, double removal, preservation of personal themes and absence of the renderer in the installer process.",
+      "command": "Checked KWin skipTaskbar on the installed About dialog and _NET_WM_STATE_SKIP_TASKBAR on the shared native helper under guest Xvfb. PR #182 also reports teardown without TrayGlyphs exceptions on CachyOS Plasma 6.8.3 Wayland.",
       "result": "passed"
     },
     {
-      "command": "Compared 94090 ZIP files and links with the real v0.90.3 installer in the same reference guest. Artwork bytes and link targets matched; generation records were compared apart from the updated tool source hash.",
+      "command": "Checked that every local showcase image exists in the 15 README languages, the tour appears once, and all independent showcase items retain their original edition artwork.",
       "result": "passed"
     }
   ],
   "captures": [
     {
-      "path": "src/screenshots/previews/tahoe-dock-e63ab008436d.gif",
-      "sha256": "e63ab008436d1ce2fc586859628ed09797d6d3c57c09db02a23ef2008e002849",
+      "path": "src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif",
+      "sha256": "e9b9fc3db37c2079f2ac3ce69bab5633efcb076f03633ed26164fb18b4be5d86",
       "reviewed": true
     }
   ],
-  "approval": "User approved the reviewed icon previews for release on December 2, 2026.",
-  "source_sha256": "01d8dc12ec8e899e14f3543035c50acf4605fe5bd83c605993d375a4c1014ca0"
+  "approval": "Maintainer approved the final full-desktop tours and requested the paired 0.91 release on December 2, 2026.",
+  "source_sha256": "8bd03435f224747c72236bd94bf9e720a9003560336e3f1bfef8f40bb0ba3a6b"
 }

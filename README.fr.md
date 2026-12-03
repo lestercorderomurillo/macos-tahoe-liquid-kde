@@ -148,15 +148,15 @@ Changez la teinte du Dock dans Apparence, ouvrez les informations système depui
   <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="Visite du bureau" width="1092">
 </p>
 
-<details>
-<summary>Autres fonctions de la barre des menus</summary>
+<br>
 
-- [Calendrier](src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif) — Ouvrez l’horloge pour afficher le calendrier du mois.
-- [Bluetooth](src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif) — Connectez vos appareils associés et vérifiez leur batterie.
-- [Wi-Fi](src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif) — Consultez les réseaux disponibles et l’état de la connexion.
-- [Batterie](src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif) — Vérifiez le niveau de la batterie et son état de charge.
+### Quickbar
 
-</details>
+Accédez aux menus de l’application active depuis la barre du haut.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · Modes clair et sombre" width="830">
+</p>
 
 <br>
 
@@ -200,12 +200,60 @@ Parcourez vos fichiers dans une fenêtre de style Finder.
 
 <br>
 
+### Calendrier
+
+Ouvrez l’horloge pour afficher le calendrier du mois.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendrier · Modes clair et sombre" width="620">
+</p>
+
+<br>
+
+### Bluetooth
+
+Connectez vos appareils associés et vérifiez leur batterie.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Modes clair et sombre" width="620">
+</p>
+
+### Wi-Fi
+
+Consultez les réseaux disponibles et l’état de la connexion.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Modes clair et sombre" width="328">
+</p>
+
+<br>
+
+### Batterie
+
+Vérifiez le niveau de la batterie et son état de charge.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batterie · Modes clair et sombre" width="620">
+</p>
+
+<br>
+
 ### Historique du presse-papiers
 
 Passez des apps au presse-papiers dans le même menu pour retrouver et réutiliser le texte et les images copiés.
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Historique du presse-papiers · Modes clair et sombre" width="1092">
+</p>
+
+<br>
+
+### Thème Plasma
+
+Les menus et les fenêtres contextuelles suivent le thème clair ou sombre.
+
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Thème Plasma · Modes clair et sombre" width="453">
 </p>
 
 <br>
