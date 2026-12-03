@@ -1827,5 +1827,15 @@
   "Report a bug": "बग की रिपोर्ट करें",
   "Advanced options": "उन्नत विकल्प",
   "View System Settings": "सिस्टम सेटिंग्स देखें",
-  "View Distribution System Settings": "वितरण की सिस्टम सेटिंग्स देखें"
+  "View Distribution System Settings": "वितरण की सिस्टम सेटिंग्स देखें",
+  "Output": "आउटपुट",
+  "Input": "इनपुट",
+  "Name": "नाम",
+  "Type": "प्रकार",
+  "Output volume": "आउटपुट वॉल्यूम",
+  "Input volume": "इनपुट वॉल्यूम",
+  "Virtual": "वर्चुअल",
+  "Balance": "संतुलन",
+  "Input level": "इनपुट स्तर",
+  "Output & Input": "आउटपुट और इनपुट"
 }

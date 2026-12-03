@@ -1827,5 +1827,15 @@
   "Report a bug": "버그 신고",
   "Advanced options": "고급 옵션",
   "View System Settings": "시스템 설정 열기",
-  "View Distribution System Settings": "배포판 시스템 설정 열기"
+  "View Distribution System Settings": "배포판 시스템 설정 열기",
+  "Output": "출력",
+  "Input": "입력",
+  "Name": "이름",
+  "Type": "유형",
+  "Output volume": "출력 음량",
+  "Input volume": "입력 음량",
+  "Virtual": "가상",
+  "Balance": "균형",
+  "Input level": "입력 레벨",
+  "Output & Input": "출력 및 입력"
 }

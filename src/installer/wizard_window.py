@@ -1644,6 +1644,7 @@ class InstallerWindow(OpaqueSurface):
         self.requested_desktop_widget = self.settings_mode and section == "desktop_widget"
         self.acrylic_glass_editor = None
         self.requested_glass_editor = self.settings_mode and section == "acrylic_glass"
+        self.audio_tab = int(section == "microphone")
         section = SECTION_ALIASES.get(section, section)
         if self.settings_mode and section == "dock_bar" and widget is not None:
             from plasmoid_settings import instances

@@ -1827,5 +1827,15 @@
   "Report a bug": "الإبلاغ عن خطأ",
   "Advanced options": "خيارات متقدمة",
   "View System Settings": "عرض إعدادات النظام",
-  "View Distribution System Settings": "عرض إعدادات النظام الخاصة بالتوزيعة"
+  "View Distribution System Settings": "عرض إعدادات النظام الخاصة بالتوزيعة",
+  "Output": "الإخراج",
+  "Input": "الإدخال",
+  "Name": "الاسم",
+  "Type": "النوع",
+  "Output volume": "مستوى صوت الإخراج",
+  "Input volume": "مستوى صوت الإدخال",
+  "Virtual": "افتراضي",
+  "Balance": "التوازن",
+  "Input level": "مستوى الإدخال",
+  "Output & Input": "الإخراج والإدخال"
 }

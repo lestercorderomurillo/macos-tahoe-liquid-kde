@@ -1827,5 +1827,15 @@
   "Report a bug": "Zgłoś błąd",
   "Advanced options": "Opcje zaawansowane",
   "View System Settings": "Pokaż ustawienia systemowe",
-  "View Distribution System Settings": "Pokaż ustawienia systemowe dystrybucji"
+  "View Distribution System Settings": "Pokaż ustawienia systemowe dystrybucji",
+  "Output": "Wyjście",
+  "Input": "Wejście",
+  "Name": "Nazwa",
+  "Type": "Typ",
+  "Output volume": "Głośność wyjściowa",
+  "Input volume": "Głośność wejściowa",
+  "Virtual": "Wirtualne",
+  "Balance": "Balans",
+  "Input level": "Poziom wejściowy",
+  "Output & Input": "Wyjście i wejście"
 }

@@ -1827,5 +1827,15 @@
   "Report a bug": "バグを報告",
   "Advanced options": "詳細オプション",
   "View System Settings": "システム設定を開く",
-  "View Distribution System Settings": "ディストリビューションのシステム設定を開く"
+  "View Distribution System Settings": "ディストリビューションのシステム設定を開く",
+  "Output": "出力",
+  "Input": "入力",
+  "Name": "名前",
+  "Type": "種類",
+  "Output volume": "出力音量",
+  "Input volume": "入力音量",
+  "Virtual": "仮想",
+  "Balance": "バランス",
+  "Input level": "入力レベル",
+  "Output & Input": "出力と入力"
 }

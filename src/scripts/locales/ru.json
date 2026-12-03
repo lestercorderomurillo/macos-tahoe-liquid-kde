@@ -1827,5 +1827,15 @@
   "Report a bug": "Сообщить об ошибке",
   "Advanced options": "Расширенные параметры",
   "View System Settings": "Открыть параметры системы",
-  "View Distribution System Settings": "Открыть параметры системы дистрибутива"
+  "View Distribution System Settings": "Открыть параметры системы дистрибутива",
+  "Output": "Выход",
+  "Input": "Вход",
+  "Name": "Название",
+  "Type": "Тип",
+  "Output volume": "Громкость выхода",
+  "Input volume": "Громкость входа",
+  "Virtual": "Виртуальное",
+  "Balance": "Баланс",
+  "Input level": "Уровень входа",
+  "Output & Input": "Выход и вход"
 }

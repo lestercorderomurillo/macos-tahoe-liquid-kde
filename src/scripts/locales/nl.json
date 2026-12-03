@@ -1827,5 +1827,15 @@
   "Report a bug": "Een fout melden",
   "Advanced options": "Geavanceerde opties",
   "View System Settings": "Systeeminstellingen bekijken",
-  "View Distribution System Settings": "Systeeminstellingen van de distributie bekijken"
+  "View Distribution System Settings": "Systeeminstellingen van de distributie bekijken",
+  "Output": "Uitvoer",
+  "Input": "Invoer",
+  "Name": "Naam",
+  "Type": "Type",
+  "Output volume": "Uitvoervolume",
+  "Input volume": "Invoervolume",
+  "Virtual": "Virtueel",
+  "Balance": "Balans",
+  "Input level": "Invoerniveau",
+  "Output & Input": "Uitvoer en invoer"
 }

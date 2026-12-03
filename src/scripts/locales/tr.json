@@ -1827,5 +1827,15 @@
   "Report a bug": "Hata bildir",
   "Advanced options": "Gelişmiş seçenekler",
   "View System Settings": "Sistem ayarlarını göster",
-  "View Distribution System Settings": "Dağıtımın sistem ayarlarını göster"
+  "View Distribution System Settings": "Dağıtımın sistem ayarlarını göster",
+  "Output": "Çıkış",
+  "Input": "Giriş",
+  "Name": "Ad",
+  "Type": "Tür",
+  "Output volume": "Çıkış ses düzeyi",
+  "Input volume": "Giriş ses düzeyi",
+  "Virtual": "Sanal",
+  "Balance": "Denge",
+  "Input level": "Giriş düzeyi",
+  "Output & Input": "Çıkış ve giriş"
 }

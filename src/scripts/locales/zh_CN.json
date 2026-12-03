@@ -1827,5 +1827,15 @@
   "Report a bug": "报告错误",
   "Advanced options": "高级选项",
   "View System Settings": "查看系统设置",
-  "View Distribution System Settings": "查看发行版系统设置"
+  "View Distribution System Settings": "查看发行版系统设置",
+  "Output": "输出",
+  "Input": "输入",
+  "Name": "名称",
+  "Type": "类型",
+  "Output volume": "输出音量",
+  "Input volume": "输入音量",
+  "Virtual": "虚拟",
+  "Balance": "平衡",
+  "Input level": "输入电平",
+  "Output & Input": "输出与输入"
 }
