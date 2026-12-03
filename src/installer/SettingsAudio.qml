@@ -19,6 +19,38 @@ ColumnLayout {
     readonly property int rightChannel: channels.indexOf("front-right")
     readonly property bool stereo: !microphone && channels.length === 2 && leftChannel >= 0 && rightChannel >= 0
 
+    component SoundSlider: Controls.Slider {
+        id: control
+        Layout.preferredWidth: Math.min(250, view.width * 0.5)
+        implicitHeight: 23
+        padding: 0
+        background: Rectangle {
+            x: thumb.width / 2
+            y: (control.height - height) / 2
+            width: control.width - thumb.width
+            height: 5
+            radius: height / 2
+            color: colors.mid
+            Rectangle {
+                width: parent.width * control.position
+                height: parent.height
+                radius: parent.radius
+                x: control.mirrored ? parent.width - width : 0
+                color: control.enabled ? colors.highlight : colors.midlight
+            }
+        }
+        handle: Rectangle {
+            id: thumb
+            width: 18
+            height: 13
+            radius: height / 2
+            x: control.visualPosition * (control.width - width)
+            y: (control.height - height) / 2
+            color: control.enabled ? "white" : colors.midlight
+            border.color: control.visualFocus ? colors.highlight : Qt.rgba(0, 0, 0, 0.20)
+        }
+    }
+
     Audio.VolumeMonitor { id: meter; target: view.monitorInput && view.microphone ? view.device : null }
     spacing: 8
     SystemPalette { id: colors }
@@ -84,10 +116,9 @@ ColumnLayout {
         Layout.fillWidth: true
         enabled: view.deviceAvailable && view.device.volumeWritable
         Controls.Label { Layout.fillWidth: true; text: view.microphone ? i18n("Input volume") : i18n("Output volume") }
-        Controls.Slider {
+        SoundSlider {
             id: slider
             objectName: "volumeSlider"
-            Layout.preferredWidth: Math.min(250, view.width * 0.5)
             Accessible.name: view.microphone ? i18n("Input volume") : i18n("Output volume")
             to: Audio.PulseAudio.NormalVolume
             value: view.device ? view.device.volume : 0
@@ -99,10 +130,9 @@ ColumnLayout {
         enabled: !!view.device?.volumeWritable && view.device.volume > 0
         Layout.fillWidth: true
         Controls.Label { Layout.fillWidth: true; text: i18n("Balance") }
-        Controls.Slider {
+        SoundSlider {
             objectName: "balanceSlider"
             Accessible.name: i18n("Balance")
-            Layout.preferredWidth: slider.Layout.preferredWidth
             from: -1
             to: 1
             value: {
@@ -125,7 +155,8 @@ ColumnLayout {
         Layout.fillWidth: true
         Controls.Label { Layout.fillWidth: true; text: i18n("Input level") }
         RowLayout {
-            Layout.preferredWidth: slider.Layout.preferredWidth
+            Layout.maximumWidth: slider.width
+            Layout.preferredWidth: slider.width
             spacing: 2
             Repeater {
                 model: 16
