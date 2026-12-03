@@ -21,7 +21,8 @@ ColumnLayout {
     readonly property bool stereo: !microphone && channels.length === 2 && leftChannel >= 0 && rightChannel >= 0
 
     Audio.VolumeMonitor { id: meter; target: view.monitorInput && view.microphone ? view.device : null }
-    spacing: 8
+    clip: true
+    spacing: 9
     SystemPalette { id: colors }
     Audio.SinkModel { id: outputs }
     Audio.SourceModel { id: inputs }
@@ -31,10 +32,10 @@ ColumnLayout {
         spacing: 2
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 10
-            Layout.rightMargin: 10
-            Controls.Label { Layout.fillWidth: true; text: i18n("Name"); font.bold: true }
-            Controls.Label { Layout.preferredWidth: view.width * 0.25; text: i18n("Type"); font.bold: true }
+            Layout.leftMargin: 8
+            Layout.rightMargin: 8
+            Controls.Label { Layout.fillWidth: true; text: i18n("Name"); color: slider.labelColor; font.bold: true }
+            Controls.Label { Layout.preferredWidth: view.width * 0.25; text: i18n("Type"); color: slider.labelColor; font.bold: true }
         }
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: colors.mid; opacity: 0.5 }
         Repeater {
@@ -46,7 +47,7 @@ ColumnLayout {
                 readonly property string port: audioDevice.ports[audioDevice.activePortIndex]?.description ?? ""
                 Layout.fillWidth: true
                 implicitHeight: 29
-                horizontalPadding: 10
+                horizontalPadding: 8
                 text: audioDevice.description
                 checked: audioDevice.default
                 Accessible.selected: checked
@@ -84,7 +85,14 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         enabled: view.deviceAvailable && view.device.volumeWritable
-        Controls.Label { Layout.fillWidth: true; color: slider.labelColor; text: view.microphone ? i18n("Input volume") : i18n("Output volume") }
+        Controls.Label {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
+            Layout.preferredHeight: slider.topPadding + slider.availableHeight
+            verticalAlignment: Text.AlignVCenter
+            color: slider.labelColor
+            text: view.microphone ? i18n("Input volume") : i18n("Output volume")
+        }
         Settings.SettingsSlider {
             Layout.preferredWidth: view.width * 0.55
             minimumLabel: "0%"
@@ -97,11 +105,19 @@ ColumnLayout {
             onMoved: if (view.device) view.device.volume = Math.round(value)
         }
     }
+    Rectangle { visible: view.stereo; Layout.fillWidth: true; implicitHeight: 1; color: colors.mid; opacity: 0.5 }
     RowLayout {
         visible: view.stereo
         enabled: !!view.device?.volumeWritable && view.device.volume > 0
         Layout.fillWidth: true
-        Controls.Label { Layout.fillWidth: true; color: slider.labelColor; text: i18n("Balance") }
+        Controls.Label {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
+            Layout.preferredHeight: slider.topPadding + slider.availableHeight
+            verticalAlignment: Text.AlignVCenter
+            color: slider.labelColor
+            text: i18n("Balance")
+        }
         Settings.SettingsSlider {
             Layout.preferredWidth: view.width * 0.55
             marks: 3
@@ -130,7 +146,7 @@ ColumnLayout {
     RowLayout {
         visible: view.microphone
         Layout.fillWidth: true
-        Controls.Label { Layout.fillWidth: true; text: i18n("Input level") }
+        Controls.Label { Layout.fillWidth: true; color: slider.labelColor; text: i18n("Input level") }
         RowLayout {
             Layout.maximumWidth: slider.width
             Layout.preferredWidth: slider.width

@@ -1,6 +1,7 @@
 """Control Center pages for the installed Settings window."""
 
 import shutil
+from math import ceil
 from pathlib import Path
 
 # Native detail views and actions match the panel's ControlView.qml.
@@ -278,7 +279,14 @@ def configure_view(window, page, panel, view, root):
 
         root.profileMenuRequested.connect(profile_menu)
     if page in ("volume", "microphone"):
+        from PyQt6.QtWidgets import QFrame, QLayout
         from wizard_window import SettingsSwitch
+        column.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        column.setSpacing(8)
+        divider = QFrame()
+        divider.setObjectName("generalDivider")
+        divider.setFixedHeight(1)
+        column.addWidget(divider)
         root.setProperty("microphone", page == "microphone")
         if page == "microphone":
             from PyQt6.QtCore import QEvent, QObject
@@ -319,7 +327,10 @@ def configure_view(window, page, panel, view, root):
         row.addWidget(settings)
         column.addLayout(row)
     def resize():
-        view.setFixedHeight(max(42, round(root.implicitHeight())))
+        view.setFixedHeight(max(42, ceil(root.implicitHeight())))
+        if page in ("volume", "microphone"):
+            column.activate()
+            panel.updateGeometry()
     # Qt Quick layouts can change implicit size while destroying their children.
     # Resize on the event loop while the hosting widget is still alive.
     timer = QTimer(view)
