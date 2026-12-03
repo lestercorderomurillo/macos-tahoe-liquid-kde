@@ -2,9 +2,9 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox,
-                             QFormLayout, QGridLayout, QHBoxLayout, QScrollArea, QSizePolicy, QTabBar, QTabWidget, QVBoxLayout, QWidget)
+                             QFrame, QFormLayout, QGridLayout, QHBoxLayout, QScrollArea, QSizePolicy, QTabBar, QTabWidget, QVBoxLayout, QWidget)
 from material_templates import PARAMETERS, TITLES, anchor, initial, material
-from wizard_window import GlassButton, GlassDoubleSpinBox, GlassSample, SettingsSwitch, light_control_surface
+from wizard_window import GlassButton, GlassDoubleSpinBox, GlassSample, SettingsSwitch, WindowHeader, light_control_surface
 from acrylic_glass_editor import GradientSwatch, MaterialSlider, create_acrylic_glass_editor
 
 
@@ -75,10 +75,30 @@ def material_controls(host, *, inline=False):
 
     def edit():
         dialog = host.settings_dialog("Advanced settings")
-        body = QVBoxLayout(dialog)
+        dialog.setWindowFlag(Qt.WindowType.FramelessWindowHint)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        dialog.setAutoFillBackground(False)
+        outer = QVBoxLayout(dialog)
+        outer.setContentsMargins(0, 0, 0, 0)
+        surface = QFrame(dialog)
+        surface.setObjectName("materialDialogSurface")
+        surface.setStyleSheet("QFrame#materialDialogSurface {background: palette(window); "
+                              "border: 1px solid palette(mid); border-radius: 18px;}")
+        outer.addWidget(surface)
+        body = QVBoxLayout(surface)
+        body.setContentsMargins(16, 12, 16, 14)
+        body.setSpacing(10)
+        header = WindowHeader(surface)
+        header_layout = QHBoxLayout(header)
+        header_layout.setContentsMargins(0, 0, 0, 0)
+        header_layout.addWidget(host.label("Advanced settings"), alignment=Qt.AlignmentFlag.AlignCenter)
+        header.setFixedHeight(header_layout.sizeHint().height() + 6)
+        body.addWidget(header)
         tabs = QTabWidget(dialog)
         tabs.setTabBar(MaterialTabs(tabs))
         tabs.setDocumentMode(True)
+        tabs.setStyleSheet("QTabWidget#materialTabs::pane {border: 0; background: transparent;}"
+                           "QTabWidget#materialTabs QWidget#materialPage {background: transparent;}")
         tabs.tabBar().setExpanding(True)
         tabs.tabBar().setUsesScrollButtons(False)
         tabs.tabBar().setElideMode(Qt.TextElideMode.ElideNone)
@@ -88,12 +108,14 @@ def material_controls(host, *, inline=False):
         initial_values = {}
         for index, title in enumerate((*TITLES, "Gradient")):
             page = QWidget()
+            page.setObjectName("materialPage")
             tabs.addTab(page, host.t(title))
             fields = {}
             editors[title] = fields
             if title == "Gradient":
                 values = material(state)["values"]
                 grid = QGridLayout(page)
+                grid.setContentsMargins(8, 16, 8, 4)
                 grid.setAlignment(Qt.AlignmentFlag.AlignTop)
                 for col, label in enumerate(("Light", "Dark", "Opacity"), 1):
                     grid.addWidget(host.label(label), 0, col, Qt.AlignmentFlag.AlignCenter)
@@ -113,6 +135,8 @@ def material_controls(host, *, inline=False):
                 grid.addWidget(fields["GradientCenterPosition"], 4, 3, Qt.AlignmentFlag.AlignCenter)
             else:
                 form = QFormLayout(page)
+                form.setContentsMargins(8, 16, 8, 4)
+                form.setHorizontalSpacing(18)
                 overrides = state["templates"].get(title, {})
                 values = anchor(state, index)["values"] | overrides
                 for key, (label, low, high, step) in PARAMETERS.items():
@@ -124,11 +148,14 @@ def material_controls(host, *, inline=False):
         native = scroll_page = None
         if host.settings_mode:
             scroll_page = QScrollArea(dialog)
+            scroll_page.setObjectName("pageScroll")
             scroll_page.setFrameShape(QScrollArea.Shape.NoFrame)
             scroll_page.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
             native = create_acrylic_glass_editor(host, autosave=False, viewport=scroll_page.viewport())
             if native is not None:
                 scroll_page.setWidgetResizable(True)
+                native.body.setContentsMargins(0, 16, 0, 4)
+                native.body.setSpacing(10)
                 scroll_page.setWidget(native)
                 tabs.addTab(scroll_page, host.t("Acrylic Glass"))
             else:
@@ -145,7 +172,8 @@ def material_controls(host, *, inline=False):
             tabs.setFixedHeight(tabs.tabBar().sizeHint().height() + height + 8)
             body.invalidate()
             body.activate()
-            dialog.resize(width, body.sizeHint().height())
+            dialog.setFixedHeight(body.sizeHint().height())
+            dialog.resize(width, dialog.height())
         tabs.currentChanged.connect(fit_page)
         tabs.setCurrentIndex(min(2, (state["position"] + 25) // 50))
         buttons = QDialogButtonBox()

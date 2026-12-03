@@ -1508,9 +1508,18 @@ class WallpaperStrip(QScrollArea):
 
     def eventFilter(self, watched, event):
         if isinstance(watched, ChoiceCard):
+            if self.columns == 1 and event.type() == QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right):
+                cards = self.widget().findChildren(ChoiceCard)
+                forward = event.key() == Qt.Key.Key_Right
+                if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+                    forward = not forward
+                index = cards.index(watched) + (1 if forward else -1)
+                if 0 <= index < len(cards):
+                    cards[index].setFocus(Qt.FocusReason.TabFocusReason)
+                return True
             if event.type() == QEvent.Type.FocusIn:
                 self.ensureWidgetVisible(watched, 6, 0)
-            elif event.type() == QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down):
+            elif self.columns > 1 and event.type() == QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down):
                 choices = watched.group().buttons()
                 offset = -self.columns if event.key() == Qt.Key.Key_Up else self.columns
                 index = choices.index(watched) + offset
@@ -2934,10 +2943,10 @@ class InstallerWindow(OpaqueSurface):
             QScrollArea#pageScroll QScrollBar::sub-page:vertical {{ background: transparent; }}
             QScrollArea#wallpaperStrip, QWidget#wallpaperStripContent {{ background: transparent; }}
             QScrollArea#wallpaperStrip QScrollBar:horizontal {{
-                background: {field_surface}; height: 8px; border-radius: 4px; margin: 1px 0;
+                background: {field_surface}; height: 12px; border-radius: 6px; margin: 1px 0;
             }}
             QScrollArea#wallpaperStrip QScrollBar::handle:horizontal {{
-                background: {self.line}; border-radius: 3px; min-width: 32px;
+                background: {muted}; border-radius: 5px; min-width: 32px;
             }}
             QScrollArea#wallpaperStrip QScrollBar::add-line:horizontal,
             QScrollArea#wallpaperStrip QScrollBar::sub-line:horizontal {{ width: 0; }}
@@ -4040,7 +4049,12 @@ class InstallerWindow(OpaqueSurface):
             self.keep_wallpaper.clicked.connect(lambda _: self.select("wallpaper", "keep"))
             self.use_theme_wallpaper.clicked.connect(lambda _: self.select("wallpaper", self.theme_wallpaper))
 
+        self.user_wallpaper_buttons = {}
         if self.settings_mode:
+            self.user_wallpaper_heading = section_heading(self, self.t("My wallpapers"), top=0)
+            self.user_wallpapers, self.user_wallpaper_rows = self.wallpaper_gallery("My wallpapers")
+            for path in self.user_wallpaper_paths():
+                self.add_user_wallpaper(path)
             categories = (
                 ("Editions", ("tahoe", "golden", "exuma", "prism", "iridescence")),
                 ("Nature", ("landscape", "landscape-evening", "beach-dawn", "beach-day", "beach-night")),
@@ -4052,15 +4066,19 @@ class InstallerWindow(OpaqueSurface):
                 title.setFont(relative_font(self, .88, QFont.Weight.DemiBold))
                 self.body.addWidget(title)
                 items = self.wallpaper_items(keys, 340, 192)
+                strip, layout = self.wallpaper_gallery(category)
                 group = self.cards("wallpaper", items, columns=len(keys), compact=True,
-                                   layout=self.body, default_first=False)
+                                   layout=layout, fixed_width=146, default_first=False)
                 for card in group.buttons():
                     card.setToolTip(card.accessibleName())
+                    card.installEventFilter(strip)
         else:
             self.wallpaper_strip()
         row = QHBoxLayout()
         self.custom_wallpaper = self.label("Custom file")
         self.custom_wallpaper.setFont(relative_font(self, .72))
+        if self.settings_mode:
+            row.addWidget(self.user_wallpaper_heading)
         row.addWidget(self.custom_wallpaper)
         row.addStretch()
         self.wallpaper_file_button = QPushButton(self.t("Choose a file…"))
@@ -4068,25 +4086,63 @@ class InstallerWindow(OpaqueSurface):
         self.wallpaper_file_button.clicked.connect(self.choose_file)
         self.wallpaper_file_button.setObjectName("textLink")
         row.addWidget(self.wallpaper_file_button)
-        self.body.addLayout(row)
-        self.user_wallpaper_heading = self.label("My wallpapers")
-        self.body.addWidget(self.user_wallpaper_heading)
-        self.user_wallpapers = QWidget()
-        self.user_wallpaper_rows = QVBoxLayout(self.user_wallpapers)
-        self.user_wallpaper_rows.setContentsMargins(0, 0, 0, 0)
-        self.user_wallpaper_buttons = {}
-        self.body.addWidget(self.user_wallpapers)
-        for path in self.user_wallpaper_paths():
-            self.add_user_wallpaper(path)
+        if self.settings_mode:
+            self.body.insertLayout(self.body.indexOf(self.user_wallpapers), row)
+        else:
+            self.body.addLayout(row)
+            self.user_wallpaper_heading = self.label("My wallpapers")
+            self.body.addWidget(self.user_wallpaper_heading)
+            self.user_wallpapers = QWidget()
+            self.user_wallpaper_rows = QVBoxLayout(self.user_wallpapers)
+            self.user_wallpaper_rows.setContentsMargins(0, 0, 0, 0)
+            self.body.addWidget(self.user_wallpapers)
+            for path in self.user_wallpaper_paths():
+                self.add_user_wallpaper(path)
         self.refresh_wallpaper_controls()
+
+    def wallpaper_gallery(self, title):
+        strip = WallpaperStrip(1)
+        strip.setAccessibleName(self.t(title))
+        strip.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        content = QWidget()
+        content.setObjectName("wallpaperStripContent")
+        layout = QHBoxLayout(content)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        strip.setWidget(content)
+        content.setAutoFillBackground(False)
+        strip.setFixedHeight(88 + strip.horizontalScrollBar().sizeHint().height() + 4)
+        self.body.addWidget(strip)
+        return strip, layout
 
     def add_user_wallpaper(self, path):
         if path in self.user_wallpaper_buttons:
             return
         package_image = path.parent.name in ("images", "images_dark") and path.parent.parent.name == "contents"
         name = path.parents[2].name if package_image else path.name
-        button = RadioOption(name)
-        button.setFont(relative_font(self, .76))
+        if self.settings_mode:
+            from PyQt6.QtGui import QImageReader
+            reader = QImageReader(str(path))
+            reader.setAutoTransform(True)
+            size = reader.size()
+            if size.isValid():
+                reader.setScaledSize(size.scaled(300, 168, Qt.AspectRatioMode.KeepAspectRatio))
+            image = reader.read()
+            if image.isNull():
+                return
+            canvas = QPixmap(280, 156)
+            canvas.fill(self.palette().mid().color())
+            painter = QPainter(canvas)
+            thumbnail = QPixmap.fromImage(image).scaled(canvas.size(), Qt.AspectRatioMode.KeepAspectRatio,
+                                                         Qt.TransformationMode.SmoothTransformation)
+            painter.drawPixmap((canvas.width()-thumbnail.width())//2, (canvas.height()-thumbnail.height())//2, thumbnail)
+            painter.end()
+            button = ChoiceCard(name, "", canvas, False, self.content, image_only=True)
+            button.setFixedWidth(146)
+            button.installEventFilter(self.user_wallpapers)
+        else:
+            button = RadioOption(name)
+            button.setFont(relative_font(self, .76))
         button.setToolTip(str(path))
         button.setAutoExclusive(False)
         def choose():
@@ -4174,10 +4230,10 @@ class InstallerWindow(OpaqueSurface):
         for path, button in self.user_wallpaper_buttons.items():
             button.setChecked(selected == "custom" and path == Path(self.choices["wallpaper_path"]).resolve())
         self.wallpaper_file_button.setEnabled(using_theme)
-        self.user_wallpaper_heading.setVisible(bool(self.user_wallpaper_buttons))
+        self.user_wallpaper_heading.setVisible(self.settings_mode or bool(self.user_wallpaper_buttons))
         self.user_wallpapers.setVisible(bool(self.user_wallpaper_buttons))
         self.user_wallpapers.setEnabled(using_theme)
-        self.custom_wallpaper.setVisible(self.settings_mode or selected == "custom")
+        self.custom_wallpaper.setVisible(selected == "custom")
 
     def choose_file(self):
         if not self.settings_mode and self.choices["wallpaper"] == "keep":

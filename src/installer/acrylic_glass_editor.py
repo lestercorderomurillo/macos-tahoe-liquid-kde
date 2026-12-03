@@ -212,9 +212,9 @@ class MaterialSlider(QSlider):
 
     track_style = """
             QSlider::groove:horizontal { height: 4px; border-radius: 2px; background: palette(mid); }
-            QSlider::sub-page:horizontal { background: palette(window-text); border-radius: 2px; }
-            QSlider::handle:horizontal { width: 16px; margin: -4px 0; border-radius: 6px;
-                                         background: palette(window-text); }
+            QSlider::sub-page:horizontal { background: palette(highlight); border-radius: 2px; }
+            QSlider::handle:horizontal { width: 14px; margin: -6px 0; border-radius: 8px;
+                                         border: 1px solid palette(mid); background: white; }
         """
 
     def mousePressEvent(self, event):
@@ -331,6 +331,7 @@ class EmbeddedEditor(QWidget):
     def add_row(self, column, title, field):
         row = QHBoxLayout()
         label = self.host.label(title)
+        row.setSpacing(16)
         label.setBuddy(field)
         row.addWidget(label, 1)
         row.addWidget(field)
