@@ -148,7 +148,7 @@
 모양 설정에서 Dock 색상을 바꾸고 메뉴 막대에서 컴퓨터 정보를 연 다음, 제어 센터에서 라이트 모드와 다크 모드를 전환합니다.
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif" alt="데스크톱 둘러보기" width="1092">
+  <img src="src/screenshots/previews/tahoe-desktop-tour-4efa30c1ff57.gif" alt="데스크톱 둘러보기" width="1092">
 </p>
 
 <br>
