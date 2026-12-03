@@ -740,7 +740,7 @@ def test_all_installer_styles_colors_and_pinned_appearances(source, tmp_path, mo
                     if style == "keep":
                         assert not writes and opts["preserved_icon"] == "personal-theme"
                         continue
-                    mode = desktop if appearance == "auto" else appearance
+                    mode = desktop if appearance == "auto" or style in ("regular", "dark") else appearance
                     label = "Glass-" + color.title() if style == "glass" and color != "blue" else style.title()
                     assert writes == [f"{BASE}-{label}-{mode.title()}"]
                     assert (output / writes[0] / "index.theme").is_file()

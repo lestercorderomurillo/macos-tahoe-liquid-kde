@@ -469,6 +469,13 @@ theme.click(); app.processEvents()
 assert theme.isChecked() and not keep.isChecked() and styles['clear'].isChecked()
 assert window.choices['icons'] == 'clear' and window.choices['icon_appearance'] == 'dark'
 assert all(option.isEnabled() for option in appearance)
+for fixed, adjustable in (("dark", "glass"), ("regular", "clear")):
+    appearance[-1].click()
+    styles[fixed].click()
+    assert window.choices["icon_appearance"] == "auto" and appearance[0].isChecked()
+    assert not any(option.isEnabled() for option in appearance)
+    styles[adjustable].click()
+    assert all(option.isEnabled() for option in appearance)
 window.content.findChild(QPushButton, 'color-green').click(); app.processEvents()
 assert window.choices['color'] == 'green'
 

@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
 from material_templates import TITLES
 from glass_sample import GlassSample
 from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views
+from theme_switch import FIXED_ICON_STYLES, icon_appearance
 from installer_choices import COLORS, GLASS_PRESETS, defaults, validate
 from localization import effective_language
 from window_controls import button_svg
@@ -1854,6 +1855,7 @@ class InstallerWindow(OpaqueSurface):
                 self.defaults["desktop_widget_selection"] = list(dict.fromkeys(
                     self.defaults["desktop_widget_selection"] + active_desktop_widgets()))
         self.defaults["wallpaper_explicit"] = False
+        self.defaults["icon_appearance"] = icon_appearance(self.defaults)
         self.choices = dict(self.defaults)
         self.theme_icon_style = self.defaults["icons"]
         self.theme_wallpaper = self.defaults["wallpaper"] if self.defaults["wallpaper"] != "keep" else defaults()["wallpaper"]
@@ -2393,6 +2395,8 @@ class InstallerWindow(OpaqueSurface):
         # Commit the wallpaper independently of a concurrent icon/color edit.
         group = next(group for group in GROUPS if any(key in changes for key in group))
         request = {key: changes.pop(key) for key in group if key in changes}
+        if request.get("icons") in FIXED_ICON_STYLES:
+            request["icon_appearance"] = "auto"
         self.applying_preferences = request
         process = QProcess(self)
         self.personalization_process = process
@@ -2844,6 +2848,8 @@ class InstallerWindow(OpaqueSurface):
                 group.setExclusive(True)
 
     def select(self, key, value):
+        if key == "icon_appearance" and self.choices["icons"] in FIXED_ICON_STYLES:
+            return
         if self.settings_mode and key in ICONS:
             # Qt toggles the clicked control first. Keep the selection on the
             # applied value while the queued worker changes the desktop.
@@ -2860,6 +2866,9 @@ class InstallerWindow(OpaqueSurface):
                 self.apply_appearance_choice(value)
             return
         self.update_choice(key, value)
+        if key == "icons" and value in FIXED_ICON_STYLES:
+            self.update_choice("icon_appearance", "auto")
+            self.check_choice("icon_appearance", "auto")
         if key == "color":
             self.refresh_accent(animate=self.settings_mode)
         if key == "appearance":
@@ -4243,7 +4252,7 @@ class InstallerWindow(OpaqueSurface):
         else:
             mode = self.use_theme_icons if using_theme else self.keep_icons
             mode.setChecked(True)
-        self.icon_appearance_options.setEnabled(using_theme and pending_style is None)
+        self.icon_appearance_options.setEnabled(self.choices["icons"] in ("clear", "glass") and pending_style is None)
         for value, button in self.choice_widgets["icon_appearance"]:
             button.setEnabled(pending_mode is None or value == pending_mode)
         for value, button in self.choice_widgets["icons"]:

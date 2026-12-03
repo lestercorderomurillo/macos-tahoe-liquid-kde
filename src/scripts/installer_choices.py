@@ -11,7 +11,7 @@ from pathlib import Path
 from desktop_widget_settings import NAMES as DESKTOP_WIDGET_NAMES
 from accent_colors import COLORS
 from launcher_defaults import edition_name
-from theme_switch import WALLPAPER_PAIRS as WALLPAPERS, _appearance_kconfig, _named_mode, _read_appearance_state
+from theme_switch import icon_appearance, WALLPAPER_PAIRS as WALLPAPERS, _appearance_kconfig, _named_mode, _read_appearance_state
 
 from material_templates import PRESETS as GLASS_PRESETS, validate_material
 
@@ -140,6 +140,7 @@ def validate(value: object) -> dict:
         raise ValueError("Invalid wallpaper path")
     if result["wallpaper"] == "custom" and not os.path.isabs(path):
         raise ValueError("Choose a wallpaper file")
+    result["icon_appearance"] = icon_appearance(result)
     return result
 
 

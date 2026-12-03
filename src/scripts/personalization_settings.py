@@ -123,7 +123,7 @@ def apply_icons(options, mode, *, legacy=False, wait=True):
         icons.install()
     if style == "glass":
         select(icons.DEST_DIR, color)
-    variant = options["icon_appearance"]
+    variant = switch.icon_appearance(options)
     name = names[(mode if variant == "auto" else variant) == "dark"]
     if not (icons.DEST_DIR / name / "index.theme").is_file():
         raise RuntimeError("Save failed")
@@ -258,6 +258,8 @@ def apply(changes):
             from steps.layout import set_dock_visibility
             set_dock_visibility(options["dock_visibility"])
         saved = switch.personalization() | changes
+        if "icons" in changes or "icon_appearance" in changes:
+            saved["icon_appearance"] = options["icon_appearance"]
         if options.get("preserved_icon"):
             saved["preserved_icon"] = options["preserved_icon"]
         save_preferences(saved)

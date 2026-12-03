@@ -1568,12 +1568,19 @@ def _apply_local_extras(mode: str, *, accent_assets: tuple[Path, ...] | None = N
         except OSError: pass
 
 
+FIXED_ICON_STYLES = ("regular", "dark")
+
+
+def icon_appearance(options: dict) -> str:
+    return "auto" if options.get("icons") in FIXED_ICON_STYLES else options.get("icon_appearance", "auto")
+
+
 def selected_icon_theme(options: dict, mode: str, fallback: str) -> str:
     style = options.get("icons")
     if style == "keep":
         return options.get("preserved_icon", fallback)
     if style in ("regular", "dark", "clear", "glass"):
-        variant = options.get("icon_appearance", "auto")
+        variant = icon_appearance(options)
         variant = mode if variant == "auto" else variant
         # Older installations only generated a single tinted theme.
         label = style.title()
