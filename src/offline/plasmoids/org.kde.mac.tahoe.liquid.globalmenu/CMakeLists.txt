@@ -66,6 +66,10 @@ plasma_add_applet(org.kde.mac.tahoe.liquid.globalmenu
         qml/copy-dark.svg
     QML_ARGS DEPENDENCIES QtCore org.kde.plasma.core
 )
+qt_add_resources(org.kde.mac.tahoe.liquid.globalmenu "store_updates"
+    PREFIX "/mttkde/globalmenu"
+    FILES storeupdates.py
+)
 ecm_target_qml_sources(org.kde.mac.tahoe.liquid.globalmenu PATH menu-icons SOURCES ${menu_icons})
 
 target_include_directories(org.kde.mac.tahoe.liquid.globalmenu PRIVATE

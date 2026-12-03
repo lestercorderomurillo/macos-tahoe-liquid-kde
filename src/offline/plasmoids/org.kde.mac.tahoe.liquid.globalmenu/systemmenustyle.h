@@ -47,6 +47,11 @@ public:
 
     void setUpdateBadge(const QString& text) { m_updateBadge = text; }
 
+    bool isBadge(const QString& text) const
+    {
+        return !text.isEmpty() && (text == m_updateBadge || text.toUInt() > 0);
+    }
+
     void setPreset(Preset preset) { m_preset = preset; }
 
     explicit SystemMenuStyle(QObject* owner)
@@ -119,7 +124,7 @@ public:
         const QFontMetricsF metrics(item->font);
         const QString label = item->text.section(QLatin1Char('\t'), 0, 0);
         const QString shortcut = shortcutSymbols(item->text.section(QLatin1Char('\t'), 1));
-        const qreal shortcutWidth = shortcut.isEmpty() ? 0 : metrics.horizontalAdvance(shortcut) + (shortcut == m_updateBadge ? 40 : 24) * scale;
+        const qreal shortcutWidth = shortcut.isEmpty() ? 0 : metrics.horizontalAdvance(shortcut) + (isBadge(shortcut) ? 40 : 24) * scale;
         const int width = qCeil(metrics.horizontalAdvance(label) + shortcutWidth
                                + (item->icon.isNull() ? 24 : 46) * scale);
         // QMenu adds its native shortcut column after measuring every row.
@@ -135,8 +140,13 @@ public:
                 nativeShortcutWidth = std::max(nativeShortcutWidth, menuMetrics.horizontalAdvance(hint));
             }
         }
-        // ShellMenu leaves four logical pixels per side outside the painted glass.
-        return QSize(std::max(298 - 2 * pixelMetric(PM_MenuPanelWidth, option, widget), width) - nativeShortcutWidth,
+        // Both 2x macOS references measure 568 pixels across the painted surface.
+        // The themed style reports its five-pixel content inset plus any shadow.
+        const auto *surfaceStyle = QApplication::style();
+        const int shadow = widget && widget->testAttribute(Qt::WA_TranslucentBackground)
+            && surfaceStyle->name().startsWith(QLatin1String("MacTahoe"), Qt::CaseInsensitive)
+            ? std::max(0, surfaceStyle->pixelMetric(PM_MenuHMargin, option, widget) - 5) : 0;
+        return QSize(std::max(qRound(284 * scale) + 2 * shadow - 2 * pixelMetric(PM_MenuPanelWidth, option, widget), width) - nativeShortcutWidth,
                      std::max(qRound(24 * scale), qCeil(metrics.height() + 4 * scale)));
     }
 
@@ -180,7 +190,7 @@ public:
         }
         const QString label = item->text.section(QLatin1Char('\t'), 0, 0);
         const QString shortcut = shortcutSymbols(item->text.section(QLatin1Char('\t'), 1));
-        const bool badge = !m_updateBadge.isEmpty() && shortcut == m_updateBadge;
+        const bool badge = isBadge(shortcut);
         QFont hintFont(item->font);
         if (badge) {
             hintFont.setPixelSize(qRound(10.5 * scale));

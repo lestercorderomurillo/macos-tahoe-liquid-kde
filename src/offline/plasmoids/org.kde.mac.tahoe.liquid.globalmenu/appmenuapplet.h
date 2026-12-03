@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <KUser>
 #include <Plasma/Applet>
 #include <QAbstractItemModel>
@@ -147,6 +148,10 @@ private:
 
     std::unique_ptr<QMenu> m_windowMenu;
     QPointer<QMenu> m_systemMenu;
+    QPointer<QAction> m_storeAction;
+    QElapsedTimer m_storeCheck;
+    int m_storeUpdates = 0;
+    void refreshStoreBadge();
 
     /// Refcount tracking the number of live AppMenuApplet instances —
     /// used to lazy-init / tear down process-wide menu integration.

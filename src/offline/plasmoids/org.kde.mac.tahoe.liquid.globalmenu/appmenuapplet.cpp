@@ -598,6 +598,34 @@ static void runSuspendAction(const QString& configuredCommand)
     runCommand(configuredCommand);
 }
 
+void AppMenuApplet::refreshStoreBadge()
+{
+    const auto updateLabel = [this] {
+        if (!m_storeAction) return;
+        QString text = i18n("App Store…");
+        if (m_storeUpdates > 0) text += QLatin1Char('\t') + QString::number(m_storeUpdates);
+        m_storeAction->setText(text);
+    };
+    updateLabel();
+    if (m_storeCheck.isValid() && m_storeCheck.elapsed() < 300000) return;
+    m_storeCheck.start();
+    QFile script(QStringLiteral(":/mttkde/globalmenu/storeupdates.py"));
+    if (!script.open(QIODevice::ReadOnly)) return;
+    auto *process = new QProcess(this);
+    connect(process, &QProcess::finished, this, [this, process, updateLabel](int code, QProcess::ExitStatus status) {
+        bool ok = false;
+        const int count = process->readAllStandardOutput().trimmed().toInt(&ok);
+        m_storeUpdates = status == QProcess::NormalExit && code == 0 && ok ? count : 0;
+        updateLabel();
+        process->deleteLater();
+    });
+    connect(process, &QProcess::errorOccurred, process, [process](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) process->deleteLater();
+    });
+    process->start(QStringLiteral("python3"), {QStringLiteral("-I"), QStringLiteral("-c"),
+                                              QString::fromUtf8(script.readAll())});
+}
+
 void AppMenuApplet::triggerSystemMenu(QQuickItem* ctx)
 {
     static constexpr int SYSTEM_MENU_INDEX = -3;
@@ -648,8 +676,9 @@ void AppMenuApplet::triggerSystemMenu(QQuickItem* ctx)
     if (!storeArgs.isEmpty()) {
         const QString program = QStandardPaths::findExecutable(storeArgs.takeFirst());
         if (!program.isEmpty()) {
-            menu->addAction(icon("iconAppStore", QStringLiteral("software-store-symbolic")), i18n("App Store…"),
+            m_storeAction = menu->addAction(icon("iconAppStore", QStringLiteral("software-store-symbolic")), i18n("App Store…"),
                 [program, storeArgs]() { QProcess::startDetached(program, storeArgs); });
+            refreshStoreBadge();
         }
     }
 

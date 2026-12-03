@@ -21,6 +21,11 @@ set(MENU_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../../../src/offline/plasmoids/org.
 add_subdirectory(${MENU_SOURCE}/libdbusmenuqt dbusmenu)
 add_executable(globalmenu-model-test model_test.cpp ${MENU_SOURCE}/appmenumodel.cpp ${MENU_SOURCE}/shellmenu.cpp)
 add_executable(globalmenu-popup-test popup_test.cpp ${MENU_SOURCE}/appmenuapplet.cpp ${MENU_SOURCE}/appmenumodel.cpp ${MENU_SOURCE}/shellmenu.cpp)
+qt_add_resources(globalmenu-popup-test "store_updates"
+    PREFIX "/mttkde/globalmenu"
+    BASE "${MENU_SOURCE}"
+    FILES "${MENU_SOURCE}/storeupdates.py"
+)
 target_include_directories(globalmenu-popup-test PRIVATE ${MENU_SOURCE})
 target_link_libraries(globalmenu-popup-test PRIVATE Qt6::Widgets Qt6::Quick Qt6::DBus Qt6::Test KF6::WindowSystem KF6::I18n KF6::ColorScheme KF6::ConfigGui KF6::ConfigQml KF6::KIOGui KF6::Service Plasma::Plasma Plasma::PlasmaQuick PW::LibTaskManager dbusmenuqt)
 # Plasma 6.8 removed the X11 task backend. Keep its integration check on
