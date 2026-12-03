@@ -1,28 +1,36 @@
 {
-  "version": "0.91.0",
+  "version": "0.91.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Dock-first appearance changes, Settings feedback and layout, the About window's Dock identity, Control Center tray delegate teardown and the consolidated desktop tour.",
+  "scope": "Guided installer, live Liquid Glass blends and shader, Settings layouts, galleries, status menus, and the README Showcase.",
   "checks": [
     {
-      "command": "Full-suite KDE neon Wayland capture in the edition VM: switch regular, dark, clear and tinted icons, change blue/yellow/red, open About from the system menu, toggle Dark in Control Center, close About and return to Light. Compared the Dock icon strip before and during About (zero changed pixels).",
+      "command": "pytest tests/test_installer_wizard.py tests/test_wifi_menu_dividers.py tests/test_glass_presets.py tests/test_multilanguage.py (280 passed); pytest tests/test_cli.py (91 passed)",
       "result": "passed"
     },
     {
-      "command": "Checked KWin skipTaskbar on the installed About dialog and _NET_WM_STATE_SKIP_TASKBAR on the shared native helper under guest Xvfb. PR #182 also reports teardown without TrayGlyphs exceptions on CachyOS Plasma 6.8.3 Wayland.",
+      "command": "Golden Gate pytest tests (127 passed)",
       "result": "passed"
     },
     {
-      "command": "Checked that every local showcase image exists in the 15 README languages, the tour appears once, and all independent showcase items retain their original edition artwork.",
+      "command": "Install each edition in an individual KDE neon 6.8.1 Wayland overlay. Exercise Appearance, About, and Control Center. Capture File, Edit, and Search in Kate. Decode the two final GIFs and verify the unchanged footage frame by frame.",
+      "result": "passed"
+    },
+    {
+      "command": "Compile Acrylic Glass against KWin 6.6.4 and 6.7.4 and in both neon 6.8.1 installs. Run test_acrylic_glass_x11_smoke.py (1 passed) and acrylic_glass_capture.py with --compositor x11 --identity org.gnome.Nautilus --expect changed (546240/614400 pixels changed).",
+      "result": "passed"
+    },
+    {
+      "command": "Validate all local README image links, the three new contributor credits and showcase GIF hashes across 15 README languages per edition. Verify component ledger and edition screenshot provenance.",
       "result": "passed"
     }
   ],
   "captures": [
     {
-      "path": "src/screenshots/previews/tahoe-desktop-tour-e9b9fc3db37c.gif",
-      "sha256": "e9b9fc3db37c2079f2ac3ce69bab5633efcb076f03633ed26164fb18b4be5d86",
+      "path": "src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif",
+      "sha256": "3e747b753eb0a9520cb6ab64999b0d45b58e39bbbdf54894e9b796584cf6cf2d",
       "reviewed": true
     }
   ],
-  "approval": "Maintainer approved the final full-desktop tours and requested the paired 0.91 release on December 2, 2026.",
-  "source_sha256": "8bd03435f224747c72236bd94bf9e720a9003560336e3f1bfef8f40bb0ba3a6b"
+  "approval": "Maintainer approved the integrated candidate and the final Showcase recordings with Kate for paired publication.",
+  "source_sha256": "111f28f49f5f2c17b5ba957f6b2c43b891e48c4bb75d9ccb9333d793de0c002e"
 }

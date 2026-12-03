@@ -134,28 +134,19 @@ Tahoe 和 Golden Gate 的代码贡献者及问题报告者：
   <a href="https://github.com/SinglerGold2"><img src="src/screenshots/contributors/SinglerGold2-5a612bf1fdcf.svg" width="40" height="40" alt="@SinglerGold2" title="@SinglerGold2"></a>
   <a href="https://github.com/CiderGuru"><img src="src/screenshots/contributors/CiderGuru-5d553f4b5a4d.svg" width="40" height="40" alt="@CiderGuru" title="@CiderGuru"></a>
   <a href="https://github.com/soumyadeep70"><img src="src/screenshots/contributors/soumyadeep70-627c30fbef2c.svg" width="40" height="40" alt="@soumyadeep70" title="@soumyadeep70"></a>
+  <a href="https://github.com/hmmh-diz"><img src="src/screenshots/contributors/hmmh-diz-d0799927093a.svg" width="40" height="40" alt="@hmmh-diz" title="@hmmh-diz"></a>
+  <a href="https://github.com/TejasLamba2006"><img src="src/screenshots/contributors/TejasLamba2006-437a2fdaa744.svg" width="40" height="40" alt="@TejasLamba2006" title="@TejasLamba2006"></a>
+  <a href="https://github.com/Windows-10X"><img src="src/screenshots/contributors/Windows-10X-d735c1af34a7.svg" width="40" height="40" alt="@Windows-10X" title="@Windows-10X"></a>
 </p>
 
 <br>
 
 ![功能与截图](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### 桌面演示
-
-在“外观”中更改程序坞的色调，从菜单栏打开“关于本机”，然后在控制中心切换浅色和深色模式。
+### 功能展示
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-8d3597362b91.gif" alt="桌面演示" width="1092">
-</p>
-
-<br>
-
-### Quickbar
-
-从顶栏打开当前应用的菜单。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · 浅色与深色模式" width="830">
+  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="功能展示" width="1092">
 </p>
 
 <br>

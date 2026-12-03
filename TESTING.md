@@ -1,22 +1,6 @@
 # Installer testing
 
-**v0.88.19**. The installer and Liquid KDE Settings appear separately in the Dock with distinct icons. [Dock qualification](release-evidence.json).
-
-**v0.88.15**. After replacing the top panel, the installer reloads the saved layout so the retired KDE notification widget stops displaying duplicate banners. [Installer qualification](release-evidence.json).
-
-**v0.88.13**. The installer now localizes the backdrop blur save error in all 14 supported languages. On KDE neon Wayland, the keep-layout reinstall succeeded, both Dock motion components loaded, and turning backdrop blur off and back on restored the original Control Center pixels. [Qualification and limits](release-evidence.json).
-
-**v0.88.12**. Keep-layout upgrades recover missing Dock motion packages. The installer and Theme Settings enable Control Center backdrop blur by default and can switch it off.
-
-**v0.88.11**. A widget added after its menu bar registers inherits the matching widget settings from another screen. Reinstallation records the Dock and Control Center motion preferences even when the current compositor cannot run scripted animations.
-
-**v0.88.10**. On KDE neon with Plasma 6.8.1 Wayland, a maximized Dolphin window ended at the top of the 68-pixel Dock and the system menu displayed the bundled Apple logo. The legacy Dock retained its panel ID during repair.
-
-**v0.88.8**. Verified fresh Golden Gate defaults on Fedora 45, the upgrade from v0.88.2 on KDE neon, installed light and dark panel ink, and global-theme names. [Installer qualification](release-evidence.json).
-
-**v0.88.7**. Both editions completed Kubuntu installer stress runs with zero final-check warnings, including interrupted dependency installation, unsynchronized time and a sleeping display. [Installer stress evidence](release-evidence.json).
-
-**v0.88.5**. All 15 desktop widgets have startup and dependency coverage across Plasma 6.6–6.8, X11 and Wayland. [Tested distributions, versions and limits](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/blob/v0.88.5/release-evidence.json).
+**v0.91.1**. The paired release passed 280 installer, material, Wi-Fi and localization tests, 91 CLI tests and 127 Golden Gate repository tests. Both editions installed successfully in disposable KDE neon Wayland guests running KWin 6.8.1. Acrylic Glass compiled against KWin 6.6.4, 6.7.4 and 6.8.1. An isolated KWin 6.7.4 X11 render changed 546,240 of 614,400 pixels with the effect enabled. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

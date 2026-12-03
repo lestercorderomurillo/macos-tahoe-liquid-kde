@@ -137,28 +137,19 @@
   <a href="https://github.com/SinglerGold2"><img src="src/screenshots/contributors/SinglerGold2-5a612bf1fdcf.svg" width="40" height="40" alt="@SinglerGold2" title="@SinglerGold2"></a>
   <a href="https://github.com/CiderGuru"><img src="src/screenshots/contributors/CiderGuru-5d553f4b5a4d.svg" width="40" height="40" alt="@CiderGuru" title="@CiderGuru"></a>
   <a href="https://github.com/soumyadeep70"><img src="src/screenshots/contributors/soumyadeep70-627c30fbef2c.svg" width="40" height="40" alt="@soumyadeep70" title="@soumyadeep70"></a>
+  <a href="https://github.com/hmmh-diz"><img src="src/screenshots/contributors/hmmh-diz-d0799927093a.svg" width="40" height="40" alt="@hmmh-diz" title="@hmmh-diz"></a>
+  <a href="https://github.com/TejasLamba2006"><img src="src/screenshots/contributors/TejasLamba2006-437a2fdaa744.svg" width="40" height="40" alt="@TejasLamba2006" title="@TejasLamba2006"></a>
+  <a href="https://github.com/Windows-10X"><img src="src/screenshots/contributors/Windows-10X-d735c1af34a7.svg" width="40" height="40" alt="@Windows-10X" title="@Windows-10X"></a>
 </p>
 
 <br>
 
 ![विशेषताएं और स्क्रीनशॉट](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
 
-### डेस्कटॉप की झलक
-
-रूप-रंग की सेटिंग में Dock का रंग बदलें। मेन्यू बार से कंप्यूटर की जानकारी खोलें और कंट्रोल सेंटर से लाइट और डार्क मोड बदलें।
+### प्रदर्शन
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-desktop-tour-8d3597362b91.gif" alt="डेस्कटॉप की झलक" width="1092">
-</p>
-
-<br>
-
-### Quickbar
-
-ऊपरी पट्टी से सक्रिय ऐप के मेन्यू खोलें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-quickbar-light-dark-93a568560a33.gif" alt="Quickbar · लाइट और डार्क मोड" width="830">
+  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="प्रदर्शन" width="1092">
 </p>
 
 <br>
