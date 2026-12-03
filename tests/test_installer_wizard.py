@@ -733,8 +733,24 @@ slider = window.content.findChild(QSlider, 'materialBlend')
 assert slider.value() == 50
 slider.setValue(25)
 assert window.choices['material_blend']['position'] == 25
-for name in ('Water', 'Normal', 'Frosted', 'Gradient'):
-    assert window.content.findChild(QPushButton, 'edit-' + name).isVisible()
+from wizard_window import GlassSample
+assert window.content.findChild(GlassSample).isAncestorOf(slider)
+options = window.content.findChild(QPushButton, 'materialAdvanced')
+assert options.isVisible() and options.text() == '…'
+from PyQt6.QtCore import QTimer
+from PyQt6.QtWidgets import QTabWidget, QDoubleSpinBox
+baseline = dict(window.choices['material_blend'])
+def cancel_advanced():
+    dialog = app.activeModalWidget()
+    tabs = dialog.findChild(QTabWidget, 'materialTabs')
+    assert [tabs.tabText(i) for i in range(tabs.count())] == [
+        window.t(name) for name in ('Water', 'Normal', 'Frosted', 'Gradient')]
+    tabs.setCurrentIndex(1)
+    tabs.currentWidget().findChild(QDoubleSpinBox).setValue(9)
+    dialog.reject()
+QTimer.singleShot(0, cancel_advanced)
+options.click()
+assert window.choices['material_blend'] == baseline
 window.advance(); window.previous(); app.processEvents()
 assert window.page == 'glass_style' and window.content.findChild(QSlider, 'materialBlend').value() == 25
 window.choices['acrylic_glass'] = False
@@ -893,7 +909,7 @@ assert set(window.panel_frames) == {'launcher', 'files', 'firefox'}
 assert window.content.findChild(QPushButton, 'optionPanelTitle') is None
 window.navigate_settings('theme')
 QTest.qWait(50)
-assert {'effects', 'glass_style', 'acrylic_glass_editor'} <= set(window.panel_frames)
+assert {'effects', 'glass_style'} <= set(window.panel_frames)
 from installer_choices import backdrop_blur_mix
 blur = window.content.findChild(SettingsSwitch, 'choice-backdrop_blur_mix')
 assert blur.isChecked() and backdrop_blur_mix()

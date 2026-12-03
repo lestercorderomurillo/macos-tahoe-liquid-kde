@@ -100,9 +100,10 @@ class MaterialSlider(QSlider):
 class EmbeddedEditor(QWidget):
     applied = pyqtSignal()
 
-    def __init__(self, host, attach):
+    def __init__(self, host, attach, *, autosave=True):
         super().__init__(host)
         self.host = host
+        self.autosave = autosave
         self.setObjectName("acrylicGlassEditor")
         # KWin owns preset profiles, validation and persistence. Only the Settings
         # controls below are presented; the module provides its loaded field model.
@@ -372,7 +373,7 @@ class EmbeddedEditor(QWidget):
         self.schedule_save()
 
     def schedule_save(self, *_):
-        if self.apply_button.isEnabled():
+        if self.autosave and self.apply_button.isEnabled():
             self.save_timer.start()
 
     def save(self):
@@ -395,6 +396,6 @@ class EmbeddedEditor(QWidget):
         return super().eventFilter(obj, event)
 
 
-def create_acrylic_glass_editor(parent):
+def create_acrylic_glass_editor(parent, *, autosave=True):
     loaded = _loaded_editor()
-    return EmbeddedEditor(parent, loaded[1]) if loaded else None
+    return EmbeddedEditor(parent, loaded[1], autosave=autosave) if loaded else None

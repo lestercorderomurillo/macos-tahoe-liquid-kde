@@ -74,7 +74,7 @@ SUMMARY_SECTIONS = {
     "desktop": ("Desktop", "wallpaper", ("wallpaper", "desktop_widgets", "launcher")),
     "dock_bar": ("Dock", "dock", ("layout",)),
     "windows": ("Windows", "windows",
-                ("effects", "window_controls", "button_position", "shadows", "glass_style", "acrylic_glass_editor")),
+                ("effects", "window_controls", "button_position", "shadows", "glass_style")),
     "applications": ("Applications", "apps", ("files", "firefox")),
     "startup": ("Startup", "power", ("boot",)),
     "display": ("Display", "display", ("oled",)),
@@ -98,11 +98,11 @@ PANEL_LABELS = {
     "launcher": "Launcher", "layout": "Dock and menu bar", "effects": "Effects",
     "window_controls": "Window controls", "button_position": "Window buttons",
     "shadows": "Window shadows", "files": "Files", "firefox": "Firefox",
-    "glass_style": "Window glass", "acrylic_glass_editor": "Acrylic Glass",
+    "glass_style": "Liquid Glass",
     "boot": "Boot animation", "oled": "OLED protection",
 }
 SECTIONS = {
-    "theme": ("Appearance", "appearance", ("appearance", "icons", "fonts", "effects", "glass_style", "acrylic_glass_editor")),
+    "theme": ("Appearance", "appearance", ("appearance", "icons", "fonts", "effects", "glass_style")),
     "desktop": ("Desktop", "wallpaper", ("wallpaper",)),
     "widgets": ("Widgets", "stage-manager", ("desktop_widgets",)),
     "dock_bar": SUMMARY_SECTIONS["dock_bar"],
@@ -238,11 +238,11 @@ def light_control_surface(widget):
     return color.lightnessF() > .5
 
 
-def paint_glass_control(widget, painter, *, pressed=False, backed=False, squircle=False):
+def paint_glass_control(widget, painter, *, pressed=False, backed=False, squircle=False, bounds=None):
     """Keep the face even; concentrate reflections along the capsule edge."""
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     light = light_control_surface(widget)
-    rect = QRectF(1, 1, widget.width()-2, widget.height()-(2 if backed else 3))
+    rect = QRectF(widget.rect() if bounds is None else bounds).adjusted(1, 1, -1, -1 if backed else -2)
     def draw_outline(bounds):
         radius = bounds.height() / 2
         if not squircle:
@@ -1620,7 +1620,6 @@ class InstallerWindow(OpaqueSurface):
         self.requested_widget = widget
         self.requested_weather_panel = self.settings_mode and section == "weather_panel"
         self.requested_desktop_widget = self.settings_mode and section == "desktop_widget"
-        self.acrylic_glass_editor = None
         self.requested_glass_editor = self.settings_mode and section == "acrylic_glass"
         section = SECTION_ALIASES.get(section, section)
         if self.settings_mode and section == "dock_bar" and widget is not None:
@@ -2119,11 +2118,6 @@ class InstallerWindow(OpaqueSurface):
                     request["wallpaper_explicit"] = False
                     if "wallpaper" not in self.personalization_queue:
                         self.choices["wallpaper_explicit"] = False
-                if "material_blend" in request and self.acrylic_glass_editor is not None:
-                    editor = self.acrylic_glass_editor
-                    # Reload even when the module has no unsaved edits.
-                    editor.buttons.button(QDialogButtonBox.StandardButton.Reset).clicked.emit()
-                    editor.refresh()
                 applied_icons = {k: v for k, v in request.items() if k in ICONS}
                 if applied_icons:
                     self.choices.update(applied_icons)
@@ -2449,7 +2443,6 @@ class InstallerWindow(OpaqueSurface):
             for panel, _, _ in self.immediate_forms.values():
                 panel.deleteLater()
             self.immediate_forms.clear()
-            self.acrylic_glass_editor = None
         else:
             QMessageBox.warning(self, self.t("Language"), self.t("Save failed"))
         QTimer.singleShot(0, self.render)
@@ -2571,15 +2564,6 @@ class InstallerWindow(OpaqueSurface):
             if self.appearance_process is not None or value != self.choices["appearance"]:
                 self.apply_appearance_choice(value)
             return
-        if self.settings_mode and key == "glass_style" and self.acrylic_glass_editor:
-            editor = self.acrylic_glass_editor
-            title = next(preset["title"] for preset in GLASS_PRESETS if preset["choice"] == value)
-            index = editor.preset.findText(title) if editor.preset is not None else -1
-            if index >= 0:
-                editor.preset.setCurrentIndex(index)
-                editor.preset.activated.emit(index)
-                editor.refresh()
-                return
         self.update_choice(key, value)
         if key == "color":
             self.refresh_accent(animate=self.settings_mode)
@@ -3062,27 +3046,22 @@ class InstallerWindow(OpaqueSurface):
                                             QFont.Weight.Medium if desktop_title else QFont.Weight.DemiBold))
                 title.setContentsMargins(4, 0, 0, 0)
                 layout.addWidget(title)
-            frame = QWidget() if panel == "acrylic_glass_editor" else self.option_card()
+            frame = self.option_card()
             layout.addWidget(titled_settings_card(self, self.t(caption), frame)
                              if self.settings_mode and panel not in untitled else frame)
             self.panel_frames[panel] = section
             self.body = QVBoxLayout(frame)
             side = 12 if self.settings_mode else 14
             vertical = 9 if compact else 10 if self.settings_mode else 13
-            if panel == "acrylic_glass_editor":
-                side = vertical = 0
             self.body.setContentsMargins(side, vertical, side, vertical)
             self.body.setSpacing(6 if compact else 9)
             try:
-                if panel == "acrylic_glass_editor":
-                    self.mount_acrylic_glass_editor(self.body)
-                else:
-                    getattr(self, "page_" + panel)()
+                getattr(self, "page_" + panel)()
             except (ImportError, OSError, RuntimeError) as error:
                 if not self.settings_mode:
                     raise
                 self.unavailable_section(self.body, error)
-            if self.settings_mode and self.settings_baseline is None and panel not in ("appearance", "acrylic_glass_editor", "launcher"):
+            if self.settings_mode and self.settings_baseline is None and panel not in ("appearance", "glass_style", "launcher"):
                 frame.setEnabled(False)
             self.body = original
             original.addWidget(section)
@@ -3091,7 +3070,7 @@ class InstallerWindow(OpaqueSurface):
         if not self.settings_mode:
             return
         if self.requested_glass_editor:
-            self.widget_settings_target = self.panel_frames.get("acrylic_glass_editor")
+            self.widget_settings_target = self.panel_frames.get("glass_style")
             self.requested_glass_editor = False
 
         if self.page == "dock_bar":
@@ -3219,41 +3198,6 @@ class InstallerWindow(OpaqueSurface):
         result.setObjectName("saveStatus")
         load()
         return panel, changes, save_weather
-
-    def mount_acrylic_glass_editor(self, layout):
-        if layout.count():
-            return
-        if self.acrylic_glass_editor is None:
-            from acrylic_glass_editor import create_acrylic_glass_editor
-            self.acrylic_glass_editor = create_acrylic_glass_editor(self)
-            if self.acrylic_glass_editor is not None:
-                editor = self.acrylic_glass_editor
-                editor.applied.connect(self.sync_glass_preset)
-                self.immediate_forms["acrylic"] = editor, editor.apply_button.isEnabled, editor.save
-        if self.acrylic_glass_editor is None:
-            layout.addWidget(self.label("Install Acrylic Glass to edit its materials."))
-        else:
-            self.acrylic_glass_editor.setFont(relative_font(self, .76))
-            layout.addWidget(self.acrylic_glass_editor)
-            disclosure = GlassButton(self.t("Advanced settings"))
-            disclosure.setCheckable(True)
-            layout.insertWidget(0, disclosure, alignment=Qt.AlignmentFlag.AlignLeft)
-            disclosure.toggled.connect(self.acrylic_glass_editor.setVisible)
-            self.acrylic_glass_editor.hide()
-            self.sync_glass_preset()
-
-    def sync_glass_preset(self):
-        editor = self.acrylic_glass_editor
-        if self.settings_baseline is None or editor.preset is None or editor.apply_button.isEnabled():
-            return
-        for preset in GLASS_PRESETS:
-            if preset["title"] == editor.preset.currentText():
-                value = preset["choice"]
-                self.settings_baseline["glass_style"] = self.choices["glass_style"] = value
-                for choice, button in self.choice_widgets.get("glass_style", ()):
-                    button.setChecked(choice == value)
-                self.update_settings_review()
-                break
 
     def reveal_requested_widget(self):
         if self.widget_settings_target is not None:

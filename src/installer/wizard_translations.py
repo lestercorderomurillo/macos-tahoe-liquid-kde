@@ -395,6 +395,7 @@ Water|Agua|水|Água|Wasser
 Normal|Normal|标准|Normal|Normal
 Frosted|Esmerilado|磨砂|Fosco|Mattglas
 Gradient|Degradado|渐变|Gradiente|Farbverlauf
+Add Gradient|Añadir degradado|添加渐变|Adicionar gradiente|Farbverlauf hinzufügen
 Advanced settings|Ajustes avanzados|高级设置|Ajustes avançados|Erweiterte Einstellungen
 Center position|Posición del centro|中心位置|Posição central|Mittelposition
 Opacity|Opacidad|不透明度|Opacidade|Deckkraft
