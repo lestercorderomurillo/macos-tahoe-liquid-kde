@@ -709,6 +709,21 @@ class SettingsChoiceMenu(QMenu):
 
 
 class GlassComboBox(QComboBox):
+    def setEditable(self, editable):
+        super().setEditable(editable)
+        if editable:
+            self.lineEdit().setFrame(False)
+            self.lineEdit().setStyleSheet("background: transparent; border: none; padding: 0;")
+            self.position_editor()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self.isEditable():
+            self.position_editor()
+
+    def position_editor(self):
+        self.lineEdit().setGeometry(self.rect().adjusted(12, 2, -28, -2))
+
     def showPopup(self):
         if getattr(self, "_settings_menu", None):
             return

@@ -263,21 +263,38 @@ def configure_view(window, page, panel, view, root):
         settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [module]))
         column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignRight)
     if page == "battery":
-        from wizard_window import SettingsChoiceMenu
+        from PyQt6.QtWidgets import QHBoxLayout, QWidget
+        from wizard_window import GlassComboBox
         root.setProperty("settingsPage", True)
+        profile_row = QWidget(panel)
+        row = QHBoxLayout(profile_row)
+        row.setContentsMargins(6, 0, 0, 0)
+        row.addWidget(window.label("Energy Mode"), 1)
+        picker = GlassComboBox(profile_row)
+        picker.setAccessibleName(window.t("Energy Mode"))
+        row.addWidget(picker)
+        column.addWidget(profile_row)
 
-        def profile_menu(anchor, choices, current):
-            menu = SettingsChoiceMenu(view)
-            menu.aboutToHide.connect(menu.deleteLater)
-            for profile in choices.toVariant() if hasattr(choices, "toVariant") else choices:
-                action = menu.addAction(root.profileLabel(profile))
-                action.setCheckable(True)
-                action.setChecked(profile == current)
-                action.setData(profile)
-            menu.triggered.connect(lambda action: root.chooseProfile(action.data()))
-            menu.popup(anchor.toPoint())
+        def sync_selection():
+            picker.setCurrentIndex(picker.findData(root.property("currentProfile")))
 
-        root.profileMenuRequested.connect(profile_menu)
+        def sync_profiles():
+            choices = root.property("availableProfiles")
+            picker.clear()
+            for value in choices.toVariant() if hasattr(choices, "toVariant") else choices:
+                picker.addItem(root.profileLabel(value), value)
+            sync_selection()
+            profile_row.setVisible(root.property("hasProfiles"))
+
+        root.availableProfilesChanged.connect(sync_profiles)
+        root.hasProfilesChanged.connect(sync_profiles)
+        root.currentProfileChanged.connect(sync_selection)
+        picker.activated.connect(lambda index: root.chooseProfile(picker.itemData(index)))
+        sync_profiles()
+        settings = GlassButton(window.t("Battery Settings…") + " ↗")
+        settings.setEnabled(shutil.which("systemsettings") is not None)
+        settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", ["kcm_powerdevilprofilesconfig"]))
+        column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignRight)
     if page in ("volume", "microphone"):
         from PyQt6.QtWidgets import QFrame, QLayout
         from wizard_window import SettingsSwitch

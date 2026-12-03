@@ -15,7 +15,8 @@ Page {
     readonly property bool adaptiveInk: !!view.Window.window?.fixedForeground?.a || !!view.Window.window?.adaptiveForeground
     property var battery: nativeBattery
     property bool settingsPage: false
-    signal profileMenuRequested(point anchor, var choices, string current)
+    readonly property var availableProfiles: profiles.profiles
+    readonly property string currentProfile: profiles.activeProfile
     function chooseProfile(value) { profiles.setProfile(value) }
     property var profiles: nativeProfiles
     readonly property bool hasProfiles: profiles.isPowerProfileDaemonInstalled && profiles.profiles.length > 0
@@ -49,27 +50,14 @@ Page {
         text: view.battery.state === Power.BatteryControlModel.Charging ? i18n("Charging")
             : view.battery.state === Power.BatteryControlModel.FullyCharged ? i18n("Fully charged") : i18n("Connected to power")
     }
-    StatusMenuDivider { visible: view.hasProfiles }
-    ControlLabel { text: i18n("Energy Mode"); font.pixelSize: 12; font.weight: Font.DemiBold; opacity: view.adaptiveInk ? 1 : 0.6; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4; visible: view.hasProfiles }
+    StatusMenuDivider { visible: view.hasProfiles && !view.settingsPage }
+    ControlLabel { text: i18n("Energy Mode"); font.pixelSize: 12; font.weight: Font.DemiBold; opacity: view.adaptiveInk ? 1 : 0.6; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4; visible: view.hasProfiles && !view.settingsPage }
     QQC.ComboBox {
         id: profile
         objectName: "powerProfile"
         Layout.fillWidth: true
         implicitHeight: 36
-        visible: view.hasProfiles
-        focusPolicy: view.settingsPage ? Qt.NoFocus : Qt.StrongFocus
-        Accessible.ignored: view.settingsPage
-        QQC.Button {
-            anchors.fill: parent
-            visible: view.settingsPage
-            Accessible.name: i18n("Energy mode") + ": " + profile.displayText
-            Accessible.role: Accessible.ComboBox
-            contentItem: Item {}
-            background: Item {}
-            onClicked: view.profileMenuRequested(mapToGlobal(0, height), view.profiles.profiles, view.profiles.activeProfile)
-            Keys.onDownPressed: clicked()
-            Keys.onReturnPressed: clicked()
-        }
+        visible: view.hasProfiles && !view.settingsPage
         model: view.profiles.profiles
         currentIndex: view.profiles.profiles.indexOf(view.profiles.activeProfile)
         displayText: currentIndex >= 0 ? view.profileLabel(currentText) : i18n("Energy mode")
@@ -127,8 +115,9 @@ Page {
             elide: Text.ElideRight
         }
     }
-    StatusMenuDivider {}
+    StatusMenuDivider { visible: !view.settingsPage }
     SettingsLink {
+        visible: !view.settingsPage
         Layout.fillWidth: true
         text: i18n("Battery Settings…"); module: "kcm_powerdevilprofilesconfig"
         implicitHeight: 36
