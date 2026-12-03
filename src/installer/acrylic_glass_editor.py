@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QLibraryInfo, QPointF, QSignalBlocker, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEvent, QLibraryInfo, QPointF, QRectF, QSignalBlocker, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QConicalGradient, QFont, QPainter, QPen, QRadialGradient
 from PyQt6.QtWidgets import (
     QBoxLayout, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
@@ -129,13 +129,17 @@ class GradientSwatch(ColorSwatch):
         body = QVBoxLayout(dialog)
         wheel = ColorWheel(self.color)
         body.addWidget(wheel, alignment=Qt.AlignmentFlag.AlignHCenter)
-        brightness = MaterialSlider(Qt.Orientation.Horizontal)
-        brightness.setStyleSheet(MaterialSlider.track_style)
+        brightness = SettingsSlider()
         brightness.setFixedHeight(22)
         brightness.setRange(0, 255)
         brightness.setValue(self.color.value())
         brightness.setAccessibleName(QColorDialog.tr("&Value:").replace("&", "").rstrip(":"))
         body.addWidget(brightness)
+        limits = QHBoxLayout()
+        limits.addWidget(QLabel("0"))
+        limits.addStretch()
+        limits.addWidget(QLabel("255"))
+        body.addLayout(limits)
         row = QHBoxLayout()
         sample = ColorSwatch(self.color)
         sample.setFixedSize(43, 45)
@@ -210,13 +214,6 @@ class GradientSwatch(ColorSwatch):
 class MaterialSlider(QSlider):
     """A track click picks a value and starts a normal Qt drag."""
 
-    track_style = """
-            QSlider::groove:horizontal { height: 4px; border-radius: 2px; background: palette(mid); }
-            QSlider::sub-page:horizontal { background: palette(highlight); border-radius: 2px; }
-            QSlider::handle:horizontal { width: 14px; margin: -6px 0; border-radius: 8px;
-                                         border: 1px solid palette(mid); background: white; }
-        """
-
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             option = QStyleOptionSlider()
@@ -232,6 +229,51 @@ class MaterialSlider(QSlider):
                     self.minimum(), self.maximum(), pos, groove.width() - handle.width(),
                     option.upsideDown))
         super().mousePressEvent(event)
+
+
+class SettingsSlider(MaterialSlider):
+    def __init__(self):
+        super().__init__(Qt.Orientation.Horizontal)
+        self.setMinimumWidth(74)
+        # Give Qt the same handle travel for pointer and keyboard input as the painting.
+        self.setStyleSheet("""
+            QSlider::groove:horizontal { height: 6px; background: transparent; }
+            QSlider::handle:horizontal { width: 20px; margin: -5px 0; background: transparent; }
+        """)
+
+    def paintEvent(self, event):
+        option = QStyleOptionSlider()
+        self.initStyleOption(option)
+        handle = QRectF(self.style().subControlRect(QStyle.ComplexControl.CC_Slider, option,
+                                                    QStyle.SubControl.SC_SliderHandle, self))
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        if not self.isEnabled():
+            painter.setOpacity(.45)
+        track = QRectF(0, handle.center().y() - 3, self.width(), 6)
+        dark = self.palette().window().color().lightnessF() < .5
+        painter.setBrush(QColor("#56565a" if dark else "#dedede"))
+        painter.drawRoundedRect(track, 3, 3)
+        fill = QRectF(track)
+        if self.sliderPosition() != self.maximum():
+            if option.upsideDown:
+                fill.setLeft(handle.center().x())
+            else:
+                fill.setRight(handle.center().x())
+        if self.sliderPosition() > self.minimum():
+            painter.setBrush(QColor("#007aff"))
+            painter.drawRoundedRect(fill, 3, 3)
+        ink = self.palette().windowText().color()
+        ink.setAlpha(60)
+        painter.setBrush(ink)
+        count = min(10, 1 + (self.maximum() - self.minimum()) // max(1, self.singleStep()))
+        for index in range(count):
+            x = handle.width() / 2 + index * (self.width() - handle.width()) / max(1, count - 1)
+            painter.drawEllipse(QPointF(x, handle.center().y() + 8), 1, 1)
+        painter.setBrush(Qt.GlobalColor.white)
+        painter.setPen(QPen(QColor("#007aff") if self.hasFocus() else QColor(0, 0, 0, 32), 1))
+        painter.drawRoundedRect(handle.adjusted(.5, .5, -.5, -.5), 8, 8)
 
 
 class EmbeddedEditor(QWidget):
@@ -333,8 +375,9 @@ class EmbeddedEditor(QWidget):
         label = self.host.label(title)
         row.setSpacing(16)
         label.setBuddy(field)
-        row.addWidget(label, 1)
-        row.addWidget(field)
+        numeric = isinstance(field.focusProxy(), SettingsSlider)
+        row.addWidget(label, 45 if numeric else 1)
+        row.addWidget(field, 55 if numeric else 0)
         (field.focusProxy() or field).setAccessibleName(label.text())
         column.addLayout(row)
 
@@ -469,24 +512,32 @@ class EmbeddedEditor(QWidget):
 
     def number_slider(self, field):
         container = QWidget()
-        row = QHBoxLayout(container)
+        row = QVBoxLayout(container)
+        row.setSpacing(0)
         row.setContentsMargins(0, 0, 0, 0)
-        slider = MaterialSlider(Qt.Orientation.Horizontal)
+        slider = SettingsSlider()
         slider.setObjectName("glass-" + field.objectName().removeprefix("kcfg_"))
-        slider.setFixedSize(124, 22)
-        slider.setStyleSheet(MaterialSlider.track_style)
+        slider.setFixedHeight(22)
         decimals = field.decimals() if isinstance(field, QDoubleSpinBox) else 0
         scale = 10 ** decimals
         slider.setRange(round(field.minimum() * scale), round(field.maximum() * scale))
         slider.setSingleStep(round(field.singleStep() * scale))
         slider.setPageStep(max(slider.singleStep(), (slider.maximum() - slider.minimum()) // 10))
         readout = QLabel()
-        readout.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        readout.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
         maximum_text = field.locale().toString(float(field.maximum()), "f", decimals) + field.suffix()
         readout.setMinimumWidth(readout.fontMetrics().horizontalAdvance(maximum_text))
         self.slider_readouts.append(readout)
         row.addWidget(slider)
-        row.addWidget(readout)
+        captions = QHBoxLayout()
+        def endpoint(value):
+            return QLabel(field.locale().toString(float(value), "f", decimals) + field.suffix())
+        captions.addWidget(endpoint(field.minimum()))
+        captions.addStretch()
+        captions.addWidget(readout)
+        captions.addStretch()
+        captions.addWidget(endpoint(field.maximum()))
+        row.addLayout(captions)
         container.setFocusProxy(slider)
         container.setToolTip(field.toolTip())
         slider.setAccessibleName(field.accessibleName())

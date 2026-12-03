@@ -30,12 +30,31 @@ ColumnLayout {
                 Layout.rightMargin: view.settingsPage ? 0 : 14
                 spacing: 7
                 Kirigami.Icon { source: Style.symbol("mac-brightness-low"); roundToIconSize: false; isMask: true; color: Style.foreground(this, Window.window, Kirigami.Theme.textColor); implicitWidth: 15; implicitHeight: 15 }
-                GlassSlider {
-                objectName: "brightnessSlider"
-                Layout.fillWidth: true
-                Accessible.name: i18n("Brightness")
-                from: 0; to: model.maxBrightness; value: model.brightness
-                onMoved: view.control.setBrightness(model.displayName, Math.round(value))
+                Item { visible: view.settingsPage; Layout.fillWidth: true }
+                Loader {
+                    Layout.fillWidth: !view.settingsPage
+                    Layout.preferredWidth: view.settingsPage ? view.width * 0.55 - 25 : -1
+                    sourceComponent: view.settingsPage ? settingsBrightness : tileBrightness
+                    Component {
+                        id: settingsBrightness
+                        SettingsSlider {
+                            objectName: "brightnessSlider"
+                            Accessible.name: i18n("Brightness")
+                            minimumLabel: "0%"
+                            maximumLabel: "100%"
+                            from: 0; to: model.maxBrightness; value: model.brightness
+                            onMoved: view.control.setBrightness(model.displayName, Math.round(value))
+                        }
+                    }
+                    Component {
+                        id: tileBrightness
+                        GlassSlider {
+                            objectName: "brightnessSlider"
+                            Accessible.name: i18n("Brightness")
+                            from: 0; to: model.maxBrightness; value: model.brightness
+                            onMoved: view.control.setBrightness(model.displayName, Math.round(value))
+                        }
+                    }
                 }
                 Kirigami.Icon { source: Style.symbol("display-brightness"); roundToIconSize: false; isMask: true; color: Style.foreground(this, Window.window, Kirigami.Theme.textColor); implicitWidth: 18; implicitHeight: 18 }
             }
