@@ -191,7 +191,7 @@ def test_keep_file_manager_excludes_nautilus_and_bookmarks():
 def test_choices_survive_privilege_boundary_as_one_quoted_argument(monkeypatch):
     import installer_ui
     monkeypatch.setattr(installer_ui.shutil, "which", lambda _: "/usr/bin/pkexec")
-    selected = choices.defaults() | {"wallpaper": "custom", "wallpaper_path": "/tmp/a ' $(touch bad); image.jpg"}
+    selected = choices.validate({"wallpaper": "custom", "wallpaper_path": "/tmp/a ' $(touch bad); image.jpg"})
     command = installer_ui.escalated_command_for_action(
         "install", headless=True, progress_file="/tmp/progress", cancel_file="/tmp/cancel", choices=selected)
     argv = shlex.split(command)
