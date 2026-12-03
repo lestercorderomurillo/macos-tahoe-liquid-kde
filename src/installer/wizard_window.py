@@ -2960,11 +2960,9 @@ class InstallerWindow(OpaqueSurface):
         window_samples = compact_settings and key in ("window_controls", "button_position", "shadows")
         if compact_settings:
             layout = QHBoxLayout()
-            titles = {"glass_style": "Preset", "window_controls": "Style", "button_position": "Layout",
-                      "shadows": "Style", "launcher": "Launcher layout",
-                      "": "Layout"}
+            titles = {"glass_style": "Preset", "launcher": "Launcher layout", "": "Layout"}
             if window_samples:
-                layout.addWidget(self.label(titles[key]), 1, Qt.AlignmentFlag.AlignTop)
+                layout.addWidget(self.label(PANEL_LABELS[key]), 1, Qt.AlignmentFlag.AlignTop)
                 grid.setHorizontalSpacing(8)
             else:
                 layout.addWidget(self.label(titles[key]), 1)
@@ -3376,6 +3374,23 @@ class InstallerWindow(OpaqueSurface):
         panels = SECTIONS[self.page][2] if self.settings_mode else INSTALL_SECTIONS[self.page][1]
         original = self.body
         original.setSpacing(SETTINGS_GROUP_GAP if self.settings_mode else 7 if compact else 17)
+        if self.settings_mode and self.page == "windows":
+            frame = self.option_card()
+            original.addWidget(frame)
+            self.body = QVBoxLayout(frame)
+            self.body.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
+            self.body.setSpacing(9)
+            for index, panel in enumerate(panels):
+                if index:
+                    self.separator()
+                try:
+                    getattr(self, "page_" + panel)()
+                except (ImportError, OSError, RuntimeError) as error:
+                    self.unavailable_section(self.body, error)
+            frame.setEnabled(self.settings_baseline is not None)
+            self.body = original
+            original.setSpacing(8)
+            return
         for panel in panels:
             section = QWidget()
             layout = QVBoxLayout(section)
