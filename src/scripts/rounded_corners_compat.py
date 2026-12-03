@@ -11,7 +11,28 @@ CORNER_RADIUS = 22
 
 
 _REPLACEMENTS = {
+    "src/CMakeLists.txt": (
+        ("    KF${QT_MAJOR_VERSION}::ConfigGui", "    KF${QT_MAJOR_VERSION}::ConfigGui\n    KF${QT_MAJOR_VERSION}::I18n"),
+    ),
     "src/WindowManager.cpp": (
+        ('#include "WindowManager.h"', '#include "WindowManager.h"\n#include <KLocalizedString>'),
+        ("    // Ignore windows without a valid class or caption", """    // Both project About windows already paint their own rounded glass and hairline.
+    // Plasma also owns normal configuration dialogs, which still need decoration.
+    const auto resource = kwindow->windowClass().section(QLatin1Char(' '), -1);
+    if ((resource == QStringLiteral("plasmashell") || resource == QStringLiteral("org.kde.plasmashell")) &&
+        (kwindow->isNormalWindow() || kwindow->isDialog())) {
+        const auto domain = "plasma_applet_org.kde.mac.tahoe.liquid.globalmenu";
+        const auto title = kwindow->caption();
+        const auto pattern = i18nd(domain, "About %1", QStringLiteral("%1"));
+        const int slot = pattern.indexOf(QStringLiteral("%1"));
+        if (title == i18nd(domain, "About This Computer") ||
+            (slot >= 0 && title.size() > pattern.size() - 2 &&
+             title.startsWith(pattern.left(slot)) && title.endsWith(pattern.mid(slot + 2)))) {
+            return false;
+        }
+    }
+
+    // Ignore windows without a valid class or caption"""),
         ("    // Don't treat docks as windows.", """    // Desktop containment (including edit mode) must never be redirected.
     if (kwindow->isDesktop()) {
         return false;
