@@ -3020,7 +3020,7 @@ class InstallerWindow(OpaqueSurface):
             QFrame#settingsOptionPanel {{
                 background: {panel_surface}; border: none; border-radius: 8px;
             }}
-            QSlider#materialBlend {{ background: transparent; }}
+            QSlider#materialBlend {{ border: none; background: transparent; }}
             QSlider#materialBlend::groove:horizontal {{
                 height: 6px; border-radius: 3px; background: {separator};
             }}
@@ -3031,7 +3031,7 @@ class InstallerWindow(OpaqueSurface):
                 width: 19px; margin: -5px 0; border-radius: 8px;
                 border: 1px solid rgba(0,0,0,28); background: white;
             }}
-            QSlider#materialBlend:focus::handle:horizontal {{ border: 1px solid #007aff; }}
+            QSlider#materialBlend::handle:horizontal:focus {{ border: 1px solid #007aff; }}
             QWidget#acrylicGlassEditor QComboBox, QWidget#acrylicGlassEditor QAbstractSpinBox,
             QWidget#acrylicGlassEditor QPlainTextEdit, QWidget#acrylicGlassEditor QPushButton {{
                 background: {field_surface}; color: {foreground};
