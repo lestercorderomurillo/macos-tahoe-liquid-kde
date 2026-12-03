@@ -119,6 +119,19 @@ SETTINGS_PAGES = {
     **CONTROL_PAGES,
     "support": ("Help", "help", ()),
 }
+# Keep desktop navigation independent of the guided install and summary order.
+SIDEBAR_ORDER = (
+    "wifi", "bluetooth", "sharing", "battery",
+    "general", "theme", "dock_bar", "display", "desktop", "widgets", "windows",
+    "notifications", "volume", "applications", "startup", "preferences", "support",
+)
+SIDEBAR_COLORS = {
+    "wifi": "#168cf4", "bluetooth": "#168cf4", "sharing": "#168cf4", "battery": "#37bd57",
+    "general": "#818187", "theme": "#44444a", "dock_bar": "#424248", "display": "#158cf3",
+    "desktop": "#29abdc", "widgets": "#8162ce", "windows": "#477cb5",
+    "notifications": "#ee4945", "volume": "#ee365e", "applications": "#168cf4",
+    "startup": "#77777e", "preferences": "#77777e", "support": "#288cc9",
+}
 SECTION_ALIASES = {**MERGED, "appearance": "theme", "acrylic_glass": "theme", "weather_panel": "widgets", "desktop_widget": "widgets"}
 PANEL_SECTIONS = {panel: section for section, (_, _, panels) in SUMMARY_SECTIONS.items() for panel in panels}
 PANEL_STEPS = {panel: step for step, (_, panels) in INSTALL_SECTIONS.items() for panel in panels}
@@ -141,19 +154,26 @@ SETTINGS_GLYPHS = {
 }
 
 
-def settings_icon(symbol, color):
-    """Use the section's original glyph as a Finder-style symbolic icon."""
+def settings_icon(page):
+    """Set the original white section glyph into a fixed-color squircle."""
+    symbol = SETTINGS_PAGES[page][1]
     if symbol in SETTINGS_GLYPHS:
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">'
-               f'<g fill="none" stroke="white" stroke-width="2" stroke-linecap="round" '
-               f'stroke-linejoin="round">{SETTINGS_GLYPHS[symbol]}</g></svg>')
-        svg = svg.replace('white', color)
+        glyph = (f'<g fill="none" stroke="white" stroke-width="2" stroke-linecap="round" '
+                 f'stroke-linejoin="round">{SETTINGS_GLYPHS[symbol]}</g>')
     else:
-        svg = (CONTROL_SYMBOLS / f"mttkde-control-{symbol}.svg").read_text().replace("currentColor", color)
-    glyph = QPixmap()
-    glyph.loadFromData(svg.replace('width="24" height="24"', 'width="48" height="48"', 1).encode(), "SVG")
-    glyph.setDevicePixelRatio(3)
-    return QIcon(glyph)
+        source = (CONTROL_SYMBOLS / f"mttkde-control-{symbol}.svg").read_text()
+        glyph = source.split(">", 1)[1].rsplit("</svg>", 1)[0].replace("currentColor", "white")
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24">'
+           f'<path fill="{SIDEBAR_COLORS[page]}" d="M12 0C22 0 24 0 24 12S24 24 12 24 '
+           f'S0 24 0 12 0 0 12 0Z"/><g transform="translate(3.5 3.5) scale(.7083)">{glyph}</g></svg>')
+    tile = QPixmap()
+    tile.loadFromData(svg.encode(), "SVG")
+    tile.setDevicePixelRatio(3)
+    icon = QIcon(tile)
+    for mode in (QIcon.Mode.Normal, QIcon.Mode.Active, QIcon.Mode.Selected):
+        for state in (QIcon.State.Off, QIcon.State.On):
+            icon.addPixmap(tile, mode, state)
+    return icon
 
 
 def search_text(value):
@@ -1881,12 +1901,13 @@ class InstallerWindow(OpaqueSurface):
         section_scroll.viewport().setAutoFillBackground(False)
         sidebar.addWidget(section_scroll, 1)
         self.section_buttons = {}
-        for page in SETTINGS_PAGES:
+        for page in SIDEBAR_ORDER:
             button = QPushButton()
             button.setObjectName("section-" + page)
             button.setProperty("navigation", "section")
             button.setFont(relative_font(self))
-            button.setIconSize(QSize(16, 16))
+            button.setIconSize(QSize(20, 20))
+            button.setIcon(settings_icon(page))
             button.setMinimumHeight(32)
             button.setCheckable(True)
             button.clicked.connect(lambda _, target=page: self.navigate_settings(target))
@@ -2913,7 +2934,6 @@ class InstallerWindow(OpaqueSurface):
         for page, button in self.section_buttons.items():
             button.setText(self.t(SETTINGS_PAGES[page][0]).replace("&", "&&"))
             button.setChecked(page == self.page)
-            button.setIcon(settings_icon(SETTINGS_PAGES[page][1], "#ffffff" if button.isChecked() else muted))
         self.filter_settings()
         self.refresh_sidebar_material()
         field_surface = "rgba(255, 255, 255, 163)" if light else "rgba(255, 255, 255, 22)"

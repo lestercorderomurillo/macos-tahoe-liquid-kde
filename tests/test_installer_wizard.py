@@ -838,7 +838,7 @@ window.page = 'done'; window.render()
 window = reopen_from_completion(window)
 assert window.page == 'theme'
 assert window.sidebar.isVisible() and not window.dots.isVisible()
-assert list(window.section_buttons)[1:5] == ['theme', 'desktop', 'widgets', 'dock_bar']
+assert list(window.section_buttons)[:6] == ['wifi', 'bluetooth', 'sharing', 'battery', 'general', 'theme']
 assert window.section_buttons['dock_bar'].text() == 'Dock'
 window.search.setText('Launcher position')
 assert window.filter_settings() == ['preferences']
@@ -1039,7 +1039,7 @@ window.search.setFocus()
 QTest.keyClick(window.search, Qt.Key.Key_Escape)
 assert not window.search.text() and all(not button.isHidden() for button in window.section_buttons.values())
 assert not window.search.clear_action.isVisible()
-assert window.section_list.itemAt(0).widget() is window.section_buttons['general']
+assert window.section_list.itemAt(0).widget() is window.section_buttons['wifi']
 window.select('oled_care', not window.choices['oled_care'])
 assert window.settings_review.isVisible()
 window.settings_review.click()
