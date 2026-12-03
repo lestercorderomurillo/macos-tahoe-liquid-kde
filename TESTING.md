@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.91.2**. The six sequential personalization and switcher regression cases passed. The paired release passed 280 installer, material, Wi-Fi and localization tests, 91 CLI tests and 127 Golden Gate repository tests. Both editions installed successfully in disposable KDE neon Wayland guests running KWin 6.8.1. Acrylic Glass compiled against KWin 6.6.4, 6.7.4 and 6.8.1. An isolated KWin 6.7.4 X11 render changed 546,240 of 614,400 pixels with the effect enabled. [Release evidence](release-evidence.json).
+**v0.91.3**. Both editions passed native Settings navigation and update-menu checks. The menu, traffic lights and About frame were reviewed in disposable KDE neon guests. The rounded-corners patch passed its pinned-source checks and both application About rendering tests passed. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
