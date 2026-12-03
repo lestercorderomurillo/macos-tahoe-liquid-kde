@@ -672,7 +672,8 @@ class SettingsMenus(QObject):
         """)
 
     def eventFilter(self, watched, event):
-        if event.type() == QEvent.Type.Polish and isinstance(watched, QMenu) and self.belongs(watched):
+        if (event.type() == QEvent.Type.Polish and isinstance(watched, QMenu)
+                and not isinstance(watched, SettingsChoiceMenu) and self.belongs(watched)):
             self.prepare(watched)
         elif event.type() == QEvent.Type.Show and isinstance(watched, QAbstractItemView) and watched.isWindow():
             # QCompleter owns a separate, parentless popup for editable fields.
@@ -709,12 +710,6 @@ class SettingsChoiceMenu(QMenu):
 
 class GlassComboBox(QComboBox):
     def showPopup(self):
-        host = self.window()
-        while host and not isinstance(host, InstallerWindow):
-            host = host.parentWidget()
-        if not host or not host.settings_mode:
-            super().showPopup()
-            return
         if getattr(self, "_settings_menu", None):
             return
         menu = self._settings_menu = SettingsChoiceMenu(self)
@@ -745,6 +740,11 @@ class GlassComboBox(QComboBox):
             if not sip.isdeleted(self):
                 self.textActivated.emit(text)
         menu.triggered.connect(select)
+        host = self.window()
+        while host and not isinstance(host, InstallerWindow):
+            host = host.parentWidget()
+        if host:
+            host.settings_menus.prepare(menu)
         menu.ensurePolished()
         menu.popup(self.mapToGlobal(QPoint(0, self.height())))
         if self.currentIndex() >= 0:
@@ -772,28 +772,46 @@ class GlassComboBox(QComboBox):
         content_width = max((QFontMetrics(self.item_font(i), self).horizontalAdvance(self.itemText(i))
                              + (22 if not self.itemIcon(i).isNull() else 0)
                              for i in range(self.count())), default=0)
-        return QSize(content_width + 42, 32)
+        return QSize(content_width + 46, 32)
 
     def minimumSizeHint(self):
         return self.sizeHint()
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        paint_glass_control(self, painter)
-        painter.setPen(self.palette().text().color())
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        light = light_control_surface(self)
+        ink = self.palette().text().color()
+        face = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#e3e3e3" if light else "#474747"))
+        painter.drawRoundedRect(face, 8, 8)
+        if self.hasFocus() and getattr(self, "keyboard_focus", False):
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(self.palette().highlight().color(), 2))
+            painter.drawRoundedRect(face, 8, 8)
+        painter.setPen(ink)
         left = 12
         artwork = self.itemIcon(self.currentIndex())
         if not artwork.isNull():
             artwork.paint(painter, left, (self.height()-16)//2, 16, 16)
             left += 22
-        painter.setFont(self.item_font(self.currentIndex()))
-        text = painter.fontMetrics().elidedText(self.currentText(), Qt.TextElideMode.ElideRight, self.width()-24-left)
-        painter.drawText(QRectF(left, 0, self.width()-24-left, self.height()),
-                         Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, text)
-        x, y = self.width()-15, self.height()/2
-        painter.setPen(QPen(self.palette().text().color(), 1.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-        painter.drawLine(QPointF(x-3, y-1.5), QPointF(x, y+1.5))
-        painter.drawLine(QPointF(x, y+1.5), QPointF(x+3, y-1.5))
+        if not self.isEditable():
+            painter.setFont(self.item_font(self.currentIndex()))
+            width = max(0, self.width() - 28 - left)
+            text = painter.fontMetrics().elidedText(self.currentText(), Qt.TextElideMode.ElideRight, width)
+            painter.drawText(QRectF(left, 0, width, self.height()),
+                             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, text)
+        x, y = self.width() - 14, face.center().y()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#cbcbcb" if light else "#606060"))
+        painter.drawEllipse(QPointF(x, y), 9, 9)
+        painter.setPen(QPen(ink, 1.25, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+                            Qt.PenJoinStyle.RoundJoin))
+        for direction in (-1, 1):
+            painter.drawPolyline(QPolygonF([QPointF(x - 2.5, y + direction),
+                                            QPointF(x, y + 3.5 * direction),
+                                            QPointF(x + 2.5, y + direction)]))
 
 
 class GlassNumberControl:
