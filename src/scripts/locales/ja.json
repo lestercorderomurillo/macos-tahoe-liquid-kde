@@ -1117,6 +1117,7 @@
   "Retrying Layout": "レイアウトを再試す",
   "Reverse where new tasks appear": "新しいタスクが表示される場所を逆転する",
   "Review": "レビュー",
+  "Apply": "適用",
   "Review changes": "変更内容を確認",
   "Review the installation details before trying again.": "再試する前に インストール詳細を確認してください.",
   "Review the log before retrying. Some changes may already have been applied.": "再試する前にログをチェックしてください. すでに変更がいくつかあったかもしれません.",

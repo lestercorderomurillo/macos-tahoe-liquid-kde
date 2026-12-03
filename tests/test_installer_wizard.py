@@ -980,10 +980,10 @@ os.environ['PATH'] = str(switcher.parent) + ':' + os.environ['PATH']
 window.refresh_settings_appearance()
 assert window.choices['appearance'] == 'light'
 window.update_choice('fonts', not window.settings_baseline['fonts'])
-assert window.settings_review.text() == window.t('Review changes')
+assert window.settings_review.text() == 'Aplicar'
 window.select('appearance', 'dark')
 assert window.appearance_process is not None and window.choices['appearance'] == 'light'
-assert window.settings_review.text() == window.t('Review changes')
+assert window.settings_review.text() == 'Aplicar'
 for _ in range(100):
     if window.appearance_process is None:
         break
@@ -1052,7 +1052,7 @@ QMessageBox.warning = warning
 window.color_buttons[original_color].click()
 settle()
 personalization_settings.__file__ = original_worker
-assert window.settings_review.text() == window.t('Review changes')
+assert window.settings_review.text() == 'Aplicar'
 assert window.choices['fonts'] != window.settings_baseline['fonts']
 window.update_choice('fonts', window.settings_baseline['fonts'])
 assert not window.settings_review.isVisible()
@@ -1085,8 +1085,19 @@ assert window.section_list.itemAt(0).widget() is window.section_buttons['wifi']
 window.select('oled_care', not window.choices['oled_care'])
 assert window.settings_review.isVisible()
 window.settings_review.click()
-assert window.page == 'summary' and not window.settings_mode and window.reconfiguring
+assert window.page == 'summary' and window.settings_mode and window.reconfiguring
+assert window.sidebar.isVisible() and not window.section_buttons['display'].isEnabled()
 assert not window.choices['reset_layout']
+confirm = next(b for b in window.content.findChildren(QPushButton) if b.text() == window.t('Install'))
+confirm.click()
+bridge._progress = .64
+bridge.summary.accept(dict(kind='phase', id='apply', state='running'))
+window.refresh_progress()
+window.navigate_settings('general')
+assert window.page == 'progress' and window.progress.value() == 640
+assert not window.inline_cancel.isEnabled() and not window.transition_screens
+bridge._running = False; bridge.finished.emit(1)
+assert window.page == 'error' and window.sidebar.isVisible()
 window.previous()
 assert window.page == 'display' and window.settings_mode and window.settings_review.isVisible()
 window.select('oled_care', window.settings_baseline['oled_care'])

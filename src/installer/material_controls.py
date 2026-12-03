@@ -1,22 +1,57 @@
 """Material blend controls shared by the installer and installed Settings."""
 from copy import deepcopy
 
-from PyQt6.QtCore import QSignalBlocker, QPointF, QRectF, Qt
+from PyQt6.QtCore import QSignalBlocker, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPen
-from PyQt6.QtWidgets import QFormLayout, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFormLayout, QGridLayout, QHBoxLayout, QToolButton, QVBoxLayout, QWidget
 from material_templates import PARAMETERS, TITLES, anchor_values, component_gradients, initial, material
 from wizard_window import MATERIAL_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSample, SettingsSwitch
 from acrylic_glass_editor import GradientSwatch, MaterialSlider, create_acrylic_glass_editor
 
 
+class BlendSlider(MaterialSlider):
+    """Preview freely while dragging and commit one material at release."""
+    pointerFinished = pyqtSignal()
+    dragging = False
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.dragging = True
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        if self.dragging and event.button() == Qt.MouseButton.LeftButton:
+            nearest = min((0, 50, 100), key=lambda anchor: abs(self.value() - anchor))
+            if abs(self.value() - nearest) <= 3:
+                self.setValue(nearest)
+            self.dragging = False
+            self.pointerFinished.emit()
+
+
 class MaterialBlendRow(QWidget):
     """Clear and frosted endpoints and the three preset positions."""
-    def __init__(self, preview):
+    def __init__(self, preview, labels):
         super().__init__(preview)
         self.setGeometry(0, preview.photo_height, preview.width(), 34)
-        self.slider = MaterialSlider(Qt.Orientation.Horizontal, self)
+        self.slider = BlendSlider(Qt.Orientation.Horizontal, self)
         self.slider.setObjectName("materialBlend")
-        self.slider.setGeometry(24, 9, self.width() - 48, 24)
+        self.slider.setGeometry(24, 3, self.width() - 48, 22)
+        inset = self.slider.x() + 10
+        for value, label in zip((0, 50, 100), labels):
+            x = inset + round((self.width() - 2 * inset) * value / 100)
+            button = QToolButton(self)
+            button.setObjectName(f"materialAnchor{value}")
+            button.setText("•")
+            button.setGeometry(x - 12, 23, 24, 11)
+            button.setAccessibleName(label)
+            button.setToolTip(label)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setStyleSheet("""
+                QToolButton { background: transparent; border: none; color: palette(mid); padding: 0; }
+                QToolButton:hover, QToolButton:focus { color: palette(highlight); }
+            """)
+            button.clicked.connect(lambda _, target=value: self.slider.setValue(target))
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -24,7 +59,7 @@ class MaterialBlendRow(QWidget):
         ink = self.palette().windowText().color()
         ink.setAlpha(126)
         for filled, left in ((False, 2), (True, self.width() - 19)):
-            back = QRectF(left, 15.5, 13, 10)
+            back = QRectF(left, 8.5, 13, 10)
             front = back.translated(3, 3)
             painter.setBrush(ink if filled else Qt.BrushStyle.NoBrush)
             painter.setPen(Qt.PenStyle.NoPen if filled else QPen(ink, 1.15))
@@ -32,12 +67,6 @@ class MaterialBlendRow(QWidget):
             if filled:
                 painter.setPen(QPen(self.palette().window().color(), 1))
             painter.drawRoundedRect(front, 4, 4)
-        ink.setAlpha(72)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(ink)
-        inset = self.slider.x() + 10
-        for x in (inset, self.width() / 2, self.width() - inset):
-            painter.drawEllipse(QPointF(x, 29), 1.1, 1.1)
 
 
 def material_controls(host, *, inline=False):
@@ -53,28 +82,35 @@ def material_controls(host, *, inline=False):
     row.addLayout(column)
     host.body.addWidget(section)
     column.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
-    blend_row = MaterialBlendRow(preview)
+    blend_row = MaterialBlendRow(preview, [host.t(title) for title in TITLES])
     slider = blend_row.slider
     slider.setRange(0, 100)
     slider.setValue(state["position"])
     slider.setAccessibleName(host.t("Liquid Glass"))
     slider.setPageStep(50)
 
-    def display():
-        values = material(state, golden=golden)["values"]
+    def display(position):
+        values = material(state | {"position": position}, golden=golden)["values"]
         preview.values = values
         preview.update()
-        slider.setAccessibleDescription(f'{state["position"]}%')
+        title = host.t(TITLES[position // 50]) if position % 50 == 0 else ""
+        slider.setAccessibleDescription(f"{position}% {title}".strip())
 
-    def change(**changes):
+    def commit():
         nonlocal state
-        state = state | changes
-        host.select("material_blend", state)
-        display()
+        if state["position"] != slider.value():
+            state = state | {"position": slider.value()}
+            host.select("material_blend", state)
+
+    def change(position):
+        display(position)
+        if not slider.dragging:
+            commit()
 
     preview.options.clicked.connect(lambda: host.open_material_page("material-editor"))
-    slider.valueChanged.connect(lambda value: change(position=value))
-    display()
+    slider.valueChanged.connect(change)
+    slider.pointerFinished.connect(commit)
+    display(slider.value())
     return section
 
 

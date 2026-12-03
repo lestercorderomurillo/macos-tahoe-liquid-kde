@@ -414,6 +414,7 @@ Welcome|Bienvenida|欢迎|Boas-vindas|Willkommen
 Dock|Dock|程序坞|Dock|Dock
 Startup|Arranque|启动|Inicialização|Start
 Review|Revisión|检查|Revisão|Übersicht
+Apply|Aplicar|应用|Aplicar|Anwenden
 Review changes|Revisar cambios|检查更改|Revisar alterações|Änderungen prüfen
 Dock icons|Iconos del Dock|程序坞图标|Ícones do Dock|Dock-Symbole
 Trash|Papelera|废纸篓|Lixeira|Papierkorb

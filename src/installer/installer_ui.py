@@ -932,11 +932,11 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance
     app._installer_bridge = bridge
     app._installer_window = window
     window.show()
+    review_version = os.environ.pop("MAC_TAHOE_REVIEW_UPDATE", None)
     if mode == "install":
         bridge.checkForUpdates()
-    elif section in ("general", "updates"):
+    elif section in ("general", "updates") and not review_version:
         window.check_settings_updates()
-    review_version = os.environ.pop("MAC_TAHOE_REVIEW_UPDATE", None)
     if mode == "settings" and review_version:
         if read_version() == review_version:
             window.open_settings_operation("summary", reinstall=True, update_version=review_version)

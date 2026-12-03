@@ -46,22 +46,29 @@ def add_page_controls(window, page):
         add_controls(window, key, title)
 
 
-def add_audio_tabs(window):
-    from PyQt6.QtWidgets import QTabBar, QVBoxLayout
-    from wizard_window import titled_settings_card
+def settings_tabs(window, name, title, labels):
+    from PyQt6.QtWidgets import QTabBar
 
     tabs = QTabBar()
-    tabs.setObjectName("audioDirection")
-    tabs.setAccessibleName(window.t("Sound"))
+    tabs.setObjectName(name)
+    tabs.setAccessibleName(window.t(title))
     tabs.setDrawBase(False)
-    tabs.addTab(window.t("Output"))
-    tabs.addTab(window.t("Input"))
+    for label in labels:
+        tabs.addTab(window.t(label))
     tabs.setStyleSheet("""
         QTabBar { background: palette(midlight); border-radius: 8px; padding: 2px; }
         QTabBar::tab { min-width: 82px; padding: 4px 10px; border-radius: 6px; }
         QTabBar::tab:selected { background: palette(highlight); color: palette(highlighted-text); }
         QTabBar::tab:focus { border: 1px solid palette(highlight); }
     """)
+    return tabs
+
+
+def add_audio_tabs(window):
+    from PyQt6.QtWidgets import QVBoxLayout
+    from wizard_window import titled_settings_card
+
+    tabs = settings_tabs(window, "audioDirection", "Sound", ("Output", "Input"))
     card = window.option_card()
     column = QVBoxLayout(card)
     column.setContentsMargins(4, 6, 4, 2)

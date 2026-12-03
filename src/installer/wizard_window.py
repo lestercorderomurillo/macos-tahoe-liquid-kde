@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import (
 )
 
 from glass_sample import GlassSample
-from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views
+from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views, settings_tabs
 from theme_switch import FIXED_ICON_STYLES, icon_appearance
 from installer_choices import COLORS, GLASS_PRESETS, defaults, validate
 from localization import effective_language
@@ -212,7 +212,8 @@ class SidebarButton(QPushButton):
         size = self.iconSize().width()
         tile = content.adjusted(0, (content.height() - size) // 2, 0, 0)
         tile.setSize(self.iconSize())
-        self.icon().paint(painter, QStyle.visualRect(self.layoutDirection(), self.rect(), tile))
+        self.icon().paint(painter, QStyle.visualRect(self.layoutDirection(), self.rect(), tile),
+                          Qt.AlignmentFlag.AlignCenter, QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled)
         label = content.adjusted(size + 9, 0, 0, 0)
         role = QPalette.ColorRole.HighlightedText if self.isChecked() else QPalette.ColorRole.ButtonText
         self.style().drawItemText(painter, QStyle.visualRect(self.layoutDirection(), self.rect(), label),
@@ -1893,6 +1894,7 @@ class InstallerWindow(OpaqueSurface):
         self.requested_weather_panel = self.settings_mode and section == "weather_panel"
         self.requested_desktop_widget = self.settings_mode and section == "desktop_widget"
         self.requested_glass_editor = self.settings_mode and section == "acrylic_glass"
+        self.dock_tab = 0
         self.audio_tab = int(section == "microphone")
         section = SECTION_ALIASES.get(section, section)
         if self.settings_mode and section == "dock_bar" and widget is not None:
@@ -1918,6 +1920,7 @@ class InstallerWindow(OpaqueSurface):
         self.personalization_timer.timeout.connect(self.apply_personalization)
         self.personalization_baseline = {}
         self.close_after_personalization = False
+        self.inline_review = False
         self.reconfiguring = False
         self.reinstall_requested = False
         self.review_version = ""
@@ -1973,11 +1976,11 @@ class InstallerWindow(OpaqueSurface):
         self.sidebar_layout = QVBoxLayout(self.sidebar)
         self.sidebar_layout.setContentsMargins(0, 0, 1, 0)
         self.sidebar_layout.setSpacing(0)
-        navigation = QWidget()
-        sidebar = QVBoxLayout(navigation)
+        self.navigation = QWidget()
+        sidebar = QVBoxLayout(self.navigation)
         sidebar.setContentsMargins(8, 1, 0, 12)
         sidebar.setSpacing(1)
-        self.sidebar_layout.addWidget(navigation, 1)
+        self.sidebar_layout.addWidget(self.navigation, 1)
         self.search = SettingsSearch()
         self.search.setFont(relative_font(self))
         self.search.textChanged.connect(self.filter_settings)
@@ -2248,7 +2251,7 @@ class InstallerWindow(OpaqueSurface):
             self.render()
 
     def navigate_settings(self, page):
-        if not self.settings_mode or (page not in SETTINGS_PAGES and page not in MATERIAL_PAGES):
+        if self.inline_review or not self.settings_mode or (page not in SETTINGS_PAGES and page not in MATERIAL_PAGES):
             return
         if page == self.page:
             self.filter_settings()
@@ -2261,7 +2264,7 @@ class InstallerWindow(OpaqueSurface):
 
     def move_settings_history(self, direction):
         index = self.settings_index + direction
-        if self.settings_mode and 0 <= index < len(self.settings_history):
+        if self.settings_mode and not self.inline_review and 0 <= index < len(self.settings_history):
             self.settings_index = index
             self.page, _ = self.settings_history[index]
             if self.search.text() and (self.page in MATERIAL_PAGES or self.section_buttons[self.page].isHidden()):
@@ -2308,7 +2311,7 @@ class InstallerWindow(OpaqueSurface):
             selected = "general" if not query and self.page in GENERAL_PAGES else self.page
             if selected in MATERIAL_PAGES:
                 selected = "theme"
-            button.setChecked(page == selected)
+            button.setChecked(not self.inline_review and page == selected)
             button.setVisible(match)
             if match:
                 exact_title = " ".join(query) in (search_text(title), search_text(self.t(title)))
@@ -2472,19 +2475,20 @@ class InstallerWindow(OpaqueSurface):
         process.errorOccurred.connect(lambda err: finished(1) if err == QProcess.ProcessError.FailedToStart else None)
         process.start(sys.executable, [worker, json.dumps(request)])
 
-    def has_component_changes(self):
-        return self.settings_baseline is not None and any(
-            self.settings_baseline[key] != value for key, value in self.choices.items()
-            if key not in self.personalization_baseline)
+    def pending_components(self):
+        if self.settings_baseline is None:
+            return []
+        return [key for key, value in self.choices.items()
+                if key not in self.personalization_baseline and self.settings_baseline[key] != value]
 
     def has_pending_settings_save(self):
         return any(dirty() for _, dirty, _ in self.immediate_forms.values())
 
     def update_settings_review(self):
-        reinstall = self.has_component_changes()
+        reinstall = self.pending_components()
         pending = self.has_pending_settings_save()
-        self.settings_review.setText(self.t("Review changes" if reinstall and not pending else "Save"))
-        self.settings_review.setVisible(self.settings_mode and (reinstall or pending))
+        self.settings_review.setText(self.t("Apply" if reinstall and not pending else "Save"))
+        self.settings_review.setVisible(self.settings_mode and not self.inline_review and bool(reinstall or pending))
         self.settings_review.setEnabled(self.appearance_process is None and self.personalization_process is None
                                         and not self.personalization_queue)
 
@@ -2492,7 +2496,7 @@ class InstallerWindow(OpaqueSurface):
         if not self.settings_mode or self.appearance_process is not None:
             return
         if (not self.has_pending_settings_save() and self.settings_baseline is not None
-                and self.has_component_changes()):
+                and self.pending_components()):
             self.open_settings_operation("summary")
             return
         if self.flush_settings_forms():
@@ -2577,6 +2581,15 @@ class InstallerWindow(OpaqueSurface):
             self.widget_settings_target = target
         return target
 
+    def set_inline_review(self, active):
+        self.inline_review = active
+        self.navigation.setEnabled(not active)
+        self.find_shortcut.setEnabled(not active)
+        self.system_settings_shortcut.setEnabled(not active)
+
+    def update_title(self):
+        return self.edition + " · v" + self.review_version.removeprefix("v")
+
     def open_settings_operation(self, page, *, reinstall=False, update_version=""):
         if (not self.settings_mode or self.bridge.running or self.appearance_process is not None or self.updating
                 or self.personalization_queue or self.personalization_process is not None):
@@ -2586,9 +2599,12 @@ class InstallerWindow(OpaqueSurface):
         self.reconfiguring = True
         self.reinstall_requested = reinstall
         self.review_version = update_version
-        self.settings_mode = False
         self.page = page
-        self.configure_window_mode()
+        if page == "summary" and (not reinstall or update_version):
+            self.set_inline_review(True)
+        else:
+            self.settings_mode = False
+            self.configure_window_mode()
         self.render()
 
     def paintEvent(self, event):
@@ -2704,7 +2720,7 @@ class InstallerWindow(OpaqueSurface):
         self.checking_updates = False
         self.update_message = ("Could not check for updates." if not status.get("reachable")
                                else "Up to date" if not self.update_available else "")
-        if self.page == "updates":
+        if self.page == "updates" and not self.inline_review:
             self.refresh_update_controls()
         elif self.page == "welcome":
             self.render()
@@ -2712,7 +2728,7 @@ class InstallerWindow(OpaqueSurface):
     def check_settings_updates(self):
         self.checking_updates = True
         self.update_available = ""
-        if self.page == "updates":
+        if self.page == "updates" and not self.inline_review:
             self.refresh_update_controls()
         self.bridge.checkForUpdates()
 
@@ -2721,12 +2737,14 @@ class InstallerWindow(OpaqueSurface):
             from release_updates import update_env, update_launcher
             import sys
             env = update_env()
-            env["MAC_TAHOE_REVIEW_UPDATE"] = self.update_available
+            env["MAC_TAHOE_REVIEW_UPDATE"] = self.review_version
             try:
                 os.execve(sys.executable, [sys.executable, str(update_launcher()), "--mode=settings", "--section=updates"], env)
             except OSError as exc:
                 error = str(exc)
         self.updating = False
+        self.set_inline_review(False)
+        self.review_version = ""
         self.update_message = error
         self.render()
 
@@ -2735,6 +2753,11 @@ class InstallerWindow(OpaqueSurface):
         self.render()
 
     def update_installer(self):
+        if self.settings_mode:
+            if self.updating or self.personalization_process or self.personalization_queue or not self.flush_settings_forms():
+                return
+            self.review_version = self.update_available
+            self.set_inline_review(True)
         self.updating = True
         self.render()
         self.bridge.updateInstaller()
@@ -3067,7 +3090,7 @@ class InstallerWindow(OpaqueSurface):
         if self.rendered_settings_index is not None:
             page, _ = self.settings_history[self.rendered_settings_index]
             self.settings_history[self.rendered_settings_index] = (page, scroll_bar.value())
-        self.rendered_settings_index = self.settings_index if self.settings_mode else None
+        self.rendered_settings_index = self.settings_index if self.settings_mode and not self.inline_review else None
         for panel in self.control_panels.values():
             if panel.parentWidget() is not self:
                 panel.hide()
@@ -3096,14 +3119,17 @@ class InstallerWindow(OpaqueSurface):
         title = self.edition + " " + self.t("Settings") if self.settings_mode else self.t(operation) + " " + self.edition
         self.setWindowTitle(title + " · v" + self.bridge.version)
         if self.settings_mode:
-            title = self.t(MATERIAL_PAGES[self.page] if self.page in MATERIAL_PAGES else SETTINGS_PAGES[self.page][0])
+            if self.inline_review:
+                title = self.t("Software Update" if self.review_version else "Review changes")
+            else:
+                title = self.t(MATERIAL_PAGES[self.page] if self.page in MATERIAL_PAGES else SETTINGS_PAGES[self.page][0])
             self.settings_title.setText("" if self.page == "general" else title)
             self.settings_back.setAccessibleName(self.t("Back"))
             self.settings_forward.setAccessibleName(self.t("Forward"))
             self.settings_back.setToolTip(self.settings_back.accessibleName())
             self.settings_forward.setToolTip(self.settings_forward.accessibleName())
-            self.settings_back.setEnabled(self.settings_index > 0)
-            self.settings_forward.setEnabled(self.settings_index + 1 < len(self.settings_history))
+            self.settings_back.setEnabled(not self.inline_review and self.settings_index > 0)
+            self.settings_forward.setEnabled(not self.inline_review and self.settings_index + 1 < len(self.settings_history))
         self.update_settings_review()
         self.search.setPlaceholderText(self.t("Search"))
         self.search.setAccessibleName(self.t("Search settings"))
@@ -3272,7 +3298,9 @@ class InstallerWindow(OpaqueSurface):
         if self.page in titles and titles[self.page]:
             self.body.addWidget(self.label(titles[self.page], heading=True))
             self.body.addSpacing(4 if compact else 10)
-        if self.page in MATERIAL_PAGES:
+        if self.inline_review:
+            self.page_inline_review()
+        elif self.page in MATERIAL_PAGES:
             from material_controls import material_page
             material_page(self)
         elif self.settings_mode and self.page in CONTROL_PAGES:
@@ -3297,7 +3325,7 @@ class InstallerWindow(OpaqueSurface):
                     if self.widget_settings_target is not None:
                         self.reveal_requested_widget()
                     else:
-                        scroll_bar.setValue(offset)
+                        scroll_bar.setValue(0 if self.inline_review else offset)
 
             QTimer.singleShot(0, position_settings_page)
         elif self.requested_install_panel is not None:
@@ -3374,6 +3402,9 @@ class InstallerWindow(OpaqueSurface):
         panels = SECTIONS[self.page][2] if self.settings_mode else INSTALL_SECTIONS[self.page][1]
         original = self.body
         original.setSpacing(SETTINGS_GROUP_GAP if self.settings_mode else 7 if compact else 17)
+        if self.settings_mode and self.page == "dock_bar":
+            self.page_dock_settings()
+            return
         if self.settings_mode and self.page == "windows":
             frame = self.option_card()
             original.addWidget(frame)
@@ -3432,12 +3463,6 @@ class InstallerWindow(OpaqueSurface):
             self.widget_settings_target = self.panel_frames.get("glass_style")
             self.requested_glass_editor = False
 
-        if self.page == "dock_bar":
-            self.body.setSpacing(26)
-            self.page_widget_preferences((
-                ("dock", "Dock preferences"), ("trash", "Trash"), ("control_center", "Control Center"),
-                ("bar_shortcuts", "Widget shortcuts"), ("system_menu", "System menu"),
-            ))
         if self.page == "preferences":
             self.page_widget_preferences((("launcher", "Apps preferences"),))
         if self.page == "widgets":
@@ -3449,6 +3474,58 @@ class InstallerWindow(OpaqueSurface):
                 self.page_installed_widgets()
             except (ImportError, OSError, RuntimeError) as error:
                 self.unavailable_section(self.body, error)
+
+    def page_dock_settings(self):
+        outer = self.body
+        tabs = settings_tabs(self, "dockTabs", "Dock and menu bar", ("Layout", "Dock", "Top bar"))
+        outer.addWidget(tabs)
+        pages = []
+        groups = ((), (("dock", "Dock preferences"), ("trash", "Trash")),
+                  (("control_center", "Control Center"), ("bar_shortcuts", "Widget shortcuts"),
+                   ("system_menu", "System menu")))
+        for _ in groups:
+            page = QWidget()
+            pages.append(page)
+            outer.addWidget(page)
+
+        def populate(index):
+            page = pages[index]
+            if page.layout() is not None:
+                return
+            self.body = QVBoxLayout(page)
+            self.body.setContentsMargins(0, 0, 0, 0)
+            self.body.setSpacing(SETTINGS_GROUP_GAP)
+            try:
+                if groups[index]:
+                    self.page_widget_preferences(groups[index])
+                else:
+                    surface = self.option_card()
+                    self.panel_frames["layout"] = surface
+                    self.body.addWidget(titled_settings_card(self, self.t("Dock and menu bar"), surface))
+                    self.body = QVBoxLayout(surface)
+                    self.body.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
+                    self.body.setSpacing(9)
+                    self.page_layout()
+                    surface.setEnabled(self.settings_baseline is not None)
+            finally:
+                self.body = outer
+
+        def select(index):
+            populate(index)
+            self.dock_tab = index
+            for number, page in enumerate(pages):
+                page.setVisible(number == index)
+
+        # Panel shortcuts carry a Plasma instance ID. Reveal its owning tab.
+        if self.requested_widget is not None:
+            for index in (1, 2):
+                populate(index)
+                if self.widget_settings_target is not None:
+                    self.dock_tab = index
+                    break
+        tabs.setCurrentIndex(self.dock_tab)
+        tabs.currentChanged.connect(select)
+        select(tabs.currentIndex())
 
     def page_installed_widgets(self):
         from desktop_widget_editor import DesktopWidgetEditor, installed_instances
@@ -3616,7 +3693,19 @@ class InstallerWindow(OpaqueSurface):
             layout.setSpacing(4)
             return surface, layout
 
+        shared_form = None
+        shortcut_form = None
+
         def add_group(label):
+            nonlocal shared_form, shortcut_form
+            if not launcher:
+                if shared_form is None or (kind == "dock" and label == "Group tasks"):
+                    surface, shared_form = card()
+                    column.addWidget(surface)
+                    if shortcut_form is None:
+                        shortcut_form = shared_form
+                shared_form.addWidget(section_heading(self, self.t(label)))
+                return shared_form
             section, form = card()
             column.addWidget(titled_settings_card(self, self.t(label), section))
             return form
@@ -3796,6 +3885,8 @@ class InstallerWindow(OpaqueSurface):
                 shortcut_card, shortcut_layout = card()
                 shortcut_layout.addLayout(shortcut_row)
                 column.insertWidget(0, titled_settings_card(self, self.t(title), shortcut_card))
+            elif shortcut_form is not None:
+                shortcut_form.insertLayout(0, shortcut_row)
             else:
                 shortcut_card, shortcut_layout = card()
                 shortcut_layout.addLayout(shortcut_row)
@@ -4968,6 +5059,87 @@ class InstallerWindow(OpaqueSurface):
         source = self.t("Distribution repositories") if self.choices["dock_apps_source"] == "native" else "Flatpak"
         return selected + " · " + source
 
+    def page_inline_review(self):
+        outer = self.body
+        card = self.option_card()
+        outer.addWidget(card)
+        self.body = QVBoxLayout(card)
+        self.body.setContentsMargins(SETTINGS_ROW_INSET, 14, SETTINGS_ROW_INSET, 14)
+        self.body.setSpacing(10)
+        actions = QHBoxLayout()
+        actions.addStretch()
+
+        def button(label, callback):
+            control = GlassButton(self.t(label))
+            control.clicked.connect(callback)
+            actions.addWidget(control)
+            return control
+
+        if self.page == "updates":
+            self.body.addWidget(section_heading(self, self.update_title(), top=0))
+            self.body.addWidget(self.label("Updating…"))
+            progress = QProgressBar()
+            progress.setAccessibleName(self.t("Software Update"))
+            progress.setRange(0, 0)
+            progress.setTextVisible(False)
+            progress.setStyleSheet("QProgressBar::chunk {background: #007aff; border-radius: 4px;}")
+            self.body.addWidget(progress)
+        elif self.page == "summary":
+            if self.review_version:
+                self.body.addWidget(section_heading(self, self.update_title(), top=0))
+            labels = PANEL_LABELS | {
+                "panel": "Top bar", "dock": "Dock", "reset_layout": "Reset Dock and panel customization",
+                "dock_apps": "Dock apps", "dock_appearance": "Dock appearance",
+                "dock_apps_source": "Dock apps", "dock_add_flathub": "Allow adding Flathub for my user if it is missing",
+                "desktop_widget_selection": "Widgets to install", "acrylic_glass": "Transparency and blur",
+                "rounded_corners": "Rounded corners", "plymouth": "Boot animation", "oled_care": "OLED protection",
+                "oled_interval": "Interval (minutes)", "oled_max_shift": "Maximum shift (pixels)",
+                "nautilus_bookmarks": "Add folder shortcuts to the sidebar",
+            }
+            def caption(key, value):
+                if key == "fonts":
+                    return self.t("SF Pro" if value else "Keep my fonts")
+                if isinstance(value, bool):
+                    return self.t("Enabled" if value else "Disabled")
+                if isinstance(value, list):
+                    from desktop_widget_settings import NAMES
+                    from dock_apps import LABELS
+                    names = LABELS if key == "dock_apps" else NAMES
+                    return ", ".join(self.t(names.get(item, item)) for item in value) or self.t("None")
+                if key == "dock_apps_source":
+                    return self.t("Distribution repositories" if value == "native" else "Flatpak for my user (installs Flatpak if needed)")
+                if key == "dock_appearance":
+                    return self.t({"macos": "macOS-style Dock icons", "keep": "Keep current Dock icons",
+                                   "native": "Application icons", "auto": "Automatic"}[value])
+                return self.t(str(value).capitalize())
+
+            for key in self.pending_components():
+                line = QHBoxLayout()
+                line.addWidget(self.label(labels.get(key, key)), 1)
+                before, after = self.settings_baseline[key], self.choices[key]
+                value = self.label("")
+                value.setTextFormat(Qt.TextFormat.PlainText)
+                value.setText(caption(key, before) + " → " + caption(key, after))
+                line.addWidget(value)
+                self.body.addLayout(line)
+            self.body.addWidget(self.label("Applying these changes may reinstall components and restart Plasma."))
+            button("Cancel", self.previous)
+            button("Update now" if self.review_version else "Install", self.advance)
+        elif self.page == "progress":
+            self.page_progress()
+            self.inline_cancel = button("Cancel", self.advance)
+            self.inline_cancel.setEnabled(not self.bridge.summary.application_started and not self.bridge.cancelRequested)
+        elif self.page == "error":
+            self.page_error()
+            button("Back", self.previous)
+            button("Retry", self.advance)
+        else:
+            self.page_done()
+            button("Back", self.previous)
+        if actions.count() > 1:
+            self.body.addLayout(actions)
+        self.body = outer
+
     def page_summary(self):
         self.body.setSpacing(8)
         if self.reconfiguring:
@@ -5177,7 +5349,10 @@ class InstallerWindow(OpaqueSurface):
 
     def page_progress(self):
         self.body.setSpacing(6)
-        self.body.addSpacing(95)
+        if self.inline_review:
+            self.body.addWidget(section_heading(self, self.update_title() if self.review_version else self.t("Installing components"), top=0))
+        else:
+            self.body.addSpacing(95)
         self.operation_detail = self.label("")
         self.operation_detail.setObjectName("detail")
         self.operation_detail.setTextFormat(Qt.TextFormat.PlainText)
@@ -5189,17 +5364,20 @@ class InstallerWindow(OpaqueSurface):
         self.body.addLayout(row)
         self.progress = QProgressBar()
         self.progress.setRange(0, 1000)
-        self.progress.setAccessibleName(self.t("Removing components" if self.action == "uninstall" else "Installing components"))
+        self.progress.setAccessibleName(self.t("Software Update" if self.review_version else
+                                              "Removing components" if self.action == "uninstall" else "Installing components"))
         self.progress.setTextVisible(False)
         self.body.addWidget(self.progress)
-        if self.action == "install":
+        if self.inline_review:
+            self.progress.setStyleSheet("QProgressBar::chunk {background: #007aff; border-radius: 4px;}")
+        elif self.action == "install":
             self.body.addWidget(self.label("Once the components are built, the screen will go black while your desktop is updated."))
         self.details()
         self._eta_timer.start()
         self.refresh_progress()
 
     def cover_screen(self, screen):
-        if (screen in self.transition_screens or self.page not in ("progress", "error")
+        if (self.inline_review or screen in self.transition_screens or self.page not in ("progress", "error")
                 or self.action != "install" or self.transition_dismissed
                 or self.bridge.summary.active not in ("install", "apply", "verify")):
             return
@@ -5243,7 +5421,12 @@ class InstallerWindow(OpaqueSurface):
             return
         fraction = max(0.0, min(1.0, self.bridge.progress))
         summary = self.bridge.summary
-        if self.action == "install" and summary.active is not None:
+        if self.inline_review:
+            self.progress.setValue(round(1000 * fraction))
+            cancel = getattr(self, "inline_cancel", None)
+            if cancel is not None and not sip.isdeleted(cancel):
+                cancel.setEnabled(not summary.application_started and not self.bridge.cancelRequested)
+        elif self.action == "install" and summary.active is not None:
             self.progress.setValue(round(1000 * summary.preparation_fraction))
             if summary.application_started:
                 self.next.setEnabled(False)
@@ -5278,6 +5461,8 @@ class InstallerWindow(OpaqueSurface):
             spotlight = self.t("Enabled" if self.choices["always_show_spotlight"] else "Disabled")
             context = " · ".join((self.t(self.choices["appearance"].capitalize()),
                                   self.t("Always show Spotlight search"), spotlight))
+            if self.review_version:
+                title = self.t("Software Update") + " · " + self.update_title()
             text = title + '\n' + context + '\n\n' + self.bridge.summary.text(self.t)
             if self.bridge.statusMessage:
                 text += '\n\n' + self.bridge.statusMessage
@@ -5301,7 +5486,8 @@ class InstallerWindow(OpaqueSurface):
 
     def page_done(self):
         skipped = self.bridge.summary.phases.get('apply', {}).get('state') == 'skipped'
-        title = self.t("{edition} files are installed" if skipped else "{edition} is ready").format(edition=self.edition)
+        edition = self.update_title() if self.review_version else self.edition
+        title = self.t("{edition} files are installed" if skipped else "{edition} is ready").format(edition=edition)
         if self.bridge.summary.warnings:
             title = "Installation completed with warnings"
         self.body.addWidget(self.label(title, heading=True))
@@ -5345,6 +5531,23 @@ class InstallerWindow(OpaqueSurface):
         self.full_output_toggle.setChecked(True)
 
     def previous(self):
+        if self.inline_review:
+            if self.page == "progress" or self.updating:
+                return
+            refresh_update = bool(self.review_version)
+            if self.page == "done":
+                self.load_settings_choices()
+                for panel, _, _ in self.immediate_forms.values():
+                    panel.deleteLater()
+                self.immediate_forms.clear()
+            self.set_inline_review(False)
+            self.reconfiguring = self.reinstall_requested = False
+            self.review_version = ""
+            self.page, _ = self.settings_history[self.settings_index]
+            self.render()
+            if refresh_update:
+                self.check_settings_updates()
+            return
         if self.material_install_path and self.page in MATERIAL_PAGES:
             self.page = self.material_install_path.pop()
             self.render()
@@ -5431,7 +5634,7 @@ class InstallerWindow(OpaqueSurface):
             self.close_after_personalization = True
             self.apply_personalization()
             event.ignore()
-        elif self.appearance_process is not None:
+        elif self.appearance_process is not None or (self.inline_review and self.updating):
             event.ignore()
         elif self.bridge.running and self.bridge.summary.application_started:
             event.ignore()
