@@ -324,7 +324,7 @@ int main(int argc, char **argv)
     require(selector->currentIndex() == 0, QStringLiteral("cancel retained preset"));
     control<QPushButton>(module.get(), QStringLiteral("resetPreset"))->click();
     require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == defaults["BlurStrength"].toDouble(), QStringLiteral("restore preset failed"));
-    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_WindowCornerRadius"))->value() == 13.5, QStringLiteral("preset reset corners"));
+    require(!module->widget()->findChild<QWidget *>(QStringLiteral("tabCorners")), QStringLiteral("obsolete corner controls visible"));
     module->save();
     config->reparseConfiguration();
     require(group.readEntry("WindowClasses", QString()) == QStringLiteral("preserved-app"), QStringLiteral("preset reset rules"));

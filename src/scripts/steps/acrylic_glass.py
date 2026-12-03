@@ -281,12 +281,6 @@ def _install_backing_tint() -> bool:
                     "BackingTint", str(_selected_material()["variant"]))
 
 
-_CORNER_DEFAULTS = (
-    ("WindowCornerRadius", "22"),
-    ("DockCornerRadius", "20"),
-    ("PopupCornerRadius", "6"),
-)
-
 def _edition_preset() -> dict[str, str]:
     # The KCM and installer apply the same complete material.
     preset = _selected_material()
@@ -310,15 +304,9 @@ def _install_material_preset() -> bool:
     return True
 
 
-def _install_corner_defaults() -> None:
-    """Seed missing radii without undoing the user's corner tuning (#89).
-
-    The current effect has only three radius controls: popups also cover
-    menus/tooltips, and normal windows cover dialogs and bottom corners.
-    Preserve even explicitly empty values; failed reads never authorize a
-    write. KConfig's cascade handles both user and system configuration.
-    """
-    _install_missing_defaults(_CORNER_DEFAULTS)
+def _install_rule_defaults() -> None:
+    _install_missing_defaults((("BlurDecorations", "true"),
+                               ("BlurMatching", "false"), ("BlurNonMatching", "true")))
 
 
 def _install_missing_defaults(defaults) -> None:
@@ -502,9 +490,7 @@ def install() -> None:
     shutil.copy2(SRC.parents[2] / "scripts/glass_surface_settings.py", helper)
     helper.chmod(0o755)
     material_applied = _install_material_preset()
-    _install_corner_defaults()
-    _install_missing_defaults((("BlurDecorations", "true"),
-                               ("BlurMatching", "false"), ("BlurNonMatching", "true")))
+    _install_rule_defaults()
     if not material_applied or not _install_backing_tint():
         fail(tr('Acrylic Glass material settings could not be applied'))
         return

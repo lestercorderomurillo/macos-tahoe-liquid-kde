@@ -262,12 +262,14 @@ class EmbeddedEditor(QWidget):
         self.body.setContentsMargins(0, 0, 0, 0)
         self.body.setSpacing(7)
         tabs = self.module.findChild(QTabWidget, "settingsTabs")
-        groups = (("presetGroup", "surfaceGroup", "gradientGroup"), ("opticsGroup",),
-                  ("groupCornerRadius",), ("groupForceBlurList", "groupMatchMode"))
-        for index, group_names in enumerate(groups):
+        groups = (("tabGlass", ("presetGroup", "surfaceGroup", "gradientGroup")),
+                  ("tabOptics", ("opticsGroup",)),
+                  ("tabWindowRules", ("groupForceBlurList", "groupMatchMode")))
+        for page_name, group_names in groups:
+            page = tabs.findChild(QWidget, page_name)
             group_column = self.body
-            if index:
-                caption = tabs.tabText(index)
+            if page_name != "tabGlass":
+                caption = tabs.tabText(tabs.indexOf(page))
                 disclosure = GlassButton("▸  " + caption)
                 disclosure.setCheckable(True)
                 disclosure.setAccessibleName(caption)
@@ -298,8 +300,8 @@ class EmbeddedEditor(QWidget):
                     self.add_row(card, group.title(), picker)
                 else:
                     self.form(card, group)
-            for control in tabs.widget(index).findChildren(QCheckBox):
-                if not any(group.isAncestorOf(control) for group in tabs.widget(index).findChildren(QGroupBox)):
+            for control in page.findChildren(QCheckBox):
+                if not any(group.isAncestorOf(control) for group in page.findChildren(QGroupBox)):
                     self.add_field(card, control.text(), control)
         readout_width = max(label.minimumWidth() for label in self.slider_readouts)
         for label in self.slider_readouts:

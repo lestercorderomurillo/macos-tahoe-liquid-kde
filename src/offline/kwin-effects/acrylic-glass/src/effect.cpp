@@ -1885,8 +1885,7 @@ void BlurEffect::blur(
     // frame. Recheck at draw time for opacity animations and buffer changes.
     if (w->isFullScreen() && !w->decoration() && !blurInfo.content.has_value()
         && data.opacity() == 1.0 && w->opacity() == 1.0
-        && !(mask & PAINT_WINDOW_TRANSFORMED) && !w->data(WindowForceBlurRole).toBool()
-        && !BlurConfig::roundCornersOfMaximizedWindows()) {
+        && !(mask & PAINT_WINDOW_TRANSFORMED) && !w->data(WindowForceBlurRole).toBool()) {
         const auto *surface = w->windowItem()->surfaceItem();
         if (surface && surface->opacity() == 1.0 && w->windowItem()->opacity() == 1.0
             && surface->mapToScene(surface->rect()) == w->frameGeometry()) {
@@ -2379,10 +2378,6 @@ void BlurEffect::blur(
     const float modulation = opacity * opacity * blurInfo.glassReveal;
 
     // 7. Resolve per-window corner radius
-    // KDecoration provides the client-declared corner radius; we override
-    // it with kcfg values keyed by window type (dock / popup / normal).
-    // Maximized full-screen apps keep sharp corners unless the user
-    // opts in via RoundCornersOfMaximizedWindows.
     const QMatrix4x4 colorMatrix = material.color;
 
     BorderRadius cornerRadius = w->window()->borderRadius();
@@ -2390,26 +2385,13 @@ void BlurEffect::blur(
     float bottomCornerRadius = 0.0;
 
     if (w->isDock()) {
-        topCornerRadius = BlurConfig::dockCornerRadius();
-        bottomCornerRadius = BlurConfig::dockCornerRadius();
+        topCornerRadius = bottomCornerRadius = 20.0f;
 
     } else if (w->isTooltip() || w->isPopupWindow() || w->isMenu() || w->isDropdownMenu() || w->isPopupMenu() || (w->isAppletPopup() || w->isNotification() || w->isCriticalNotification())) {
-        topCornerRadius = BlurConfig::popupCornerRadius();
-        bottomCornerRadius = BlurConfig::popupCornerRadius();
+        topCornerRadius = bottomCornerRadius = 6.0f;
 
-    } else {
-        // A window is "maximized" when its frame fills the maximize area of
-        // its own screen / desktop — checked live each frame (no cached
-        // state to lag a maximize/restore). isFullScreen() alone misses
-        // this, so without it a maximized window keeps rounded corners even
-        // when the user opted out via RoundCornersOfMaximizedWindows.
-        // Uses the per-window clientArea overload so multi-monitor setups
-        // resolve against the window's actual screen. Mirrors Better Blur.
-        const bool isMaximized = effects->clientArea(MaximizeArea, w).toRect() == w->frameGeometry().toRect();
-        if ((!w->isFullScreen() && !isMaximized) || BlurConfig::roundCornersOfMaximizedWindows()) {
-            topCornerRadius = BlurConfig::windowCornerRadius();
-            bottomCornerRadius = BlurConfig::windowCornerRadius();
-        }
+    } else if (!w->isFullScreen()) {
+        topCornerRadius = bottomCornerRadius = 22.0f;
     }
 
     QRectF surfaceRect = w->frameGeometry();
