@@ -506,6 +506,41 @@ class GlassButton(QPushButton):
         self.update()
 
 
+class ShortcutButton(GlassButton):
+    def __init__(self, host):
+        super().__init__(host.t("Edit…"))
+        self.host = host
+        self.sequence = QKeySequence()
+        self.clicked.connect(self.edit)
+
+    def keySequence(self):
+        return self.sequence
+
+    def setKeySequence(self, sequence):
+        self.sequence = sequence
+        self.setText(sequence.toString(QKeySequence.SequenceFormat.NativeText) or self.host.t("Edit…"))
+
+    def edit(self):
+        dialog = QDialog(self.host)
+        dialog.setWindowTitle(self.accessibleName())
+        layout = QVBoxLayout(dialog)
+        editor = QKeySequenceEdit(self.sequence, dialog)
+        editor.setClearButtonEnabled(True)
+        editor.setAccessibleName(self.accessibleName())
+        layout.addWidget(editor)
+        buttons = QDialogButtonBox(dialog)
+        buttons.addButton(GlassButton(self.host.t("Cancel")), QDialogButtonBox.ButtonRole.RejectRole)
+        save = GlassButton(self.host.t("Save"))
+        buttons.addButton(save, QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        editor.setFocus()
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.setKeySequence(editor.keySequence())
+        dialog.deleteLater()
+
+
 class DetailsButton(GlassButton):
     def sizeHint(self):
         return QSize(44, 30)
@@ -2342,7 +2377,7 @@ class InstallerWindow(OpaqueSurface):
                     if hasattr(obj, name):
                         getattr(obj, name).connect(changed)
 
-    def instance_form(self, kind, names, build):
+    def instance_form(self, kind, names, build, *, title=None):
         if not names:
             return
         picker = GlassComboBox()
@@ -2354,7 +2389,17 @@ class InstallerWindow(OpaqueSurface):
         target = QWidget()
         layout = QVBoxLayout(target)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(picker, alignment=Qt.AlignmentFlag.AlignRight)
+        if title is None:
+            layout.addWidget(picker, alignment=Qt.AlignmentFlag.AlignRight)
+        else:
+            header = QHBoxLayout()
+            header.setContentsMargins(12, 0, 0, 0)
+            heading = section_heading(self, self.t(title))
+            heading.setContentsMargins(0, 0, 0, 0)
+            header.addWidget(heading, 1)
+            header.addWidget(picker)
+            layout.setSpacing(9)
+            layout.addLayout(header)
         picker.setVisible(len(names) > 1 or kind == "bar_shortcuts")
         def show():
             if layout.count() > 1:
@@ -3212,6 +3257,7 @@ class InstallerWindow(OpaqueSurface):
             self.requested_glass_editor = False
 
         if self.page == "dock_bar":
+            self.body.setSpacing(26)
             self.page_widget_preferences((
                 ("dock", "Dock preferences"), ("trash", "Trash"), ("control_center", "Control Center"),
                 ("bar_shortcuts", "Widget shortcuts"), ("system_menu", "System menu"),
@@ -3372,7 +3418,7 @@ class InstallerWindow(OpaqueSurface):
             def build(identifier, kind=kind, title=title, widgets=widgets):
                 return self.widget_form(kind, title, identifier, widgets, text_fields)
             try:
-                self.instance_form(kind, names, build)
+                self.instance_form(kind, names, build, title=None if kind == "launcher" else title)
             except (ImportError, OSError, RuntimeError) as error:
                 self.unavailable_section(self.body, error)
 
@@ -3381,39 +3427,40 @@ class InstallerWindow(OpaqueSurface):
         from dock_apps import desktop_applications
         from plasmoid_settings import apply, CONTROL_CENTER_FIELDS, SHORTCUT_WIDGETS, TYPED_PREFERENCES
         launcher = kind == "launcher"
-        panel = QWidget() if launcher else self.option_card()
+        panel = QWidget()
         column = QVBoxLayout(panel)
-        if launcher:
-            column.setContentsMargins(0, 0, 0, 0)
-            column.setSpacing(SETTINGS_GROUP_GAP)
-        else:
-            column.setContentsMargins(12, 10, 12, 10)
-        if not launcher:
-            heading = self.label(title)
-            heading.setFont(relative_font(self, .78, QFont.Weight.Medium))
-            header = QHBoxLayout()
-            header.addWidget(heading, 1)
-            column.addLayout(header)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(SETTINGS_GROUP_GAP if launcher else 18)
+
+        def card():
+            surface = self.option_card()
+            layout = QVBoxLayout(surface)
+            layout.setContentsMargins(12, 8, 12, 8)
+            layout.setSpacing(4)
+            return surface, layout
+
+        def add_group(label):
+            section, form = card()
+            if launcher:
+                column.addWidget(titled_settings_card(self, self.t(label), section))
+            else:
+                heading = section_heading(self, self.t(label))
+                heading.setContentsMargins(12, 0, 0, 0)
+                group = QVBoxLayout()
+                group.setSpacing(9)
+                group.addWidget(heading)
+                group.addWidget(section)
+                column.addLayout(group)
+            return form
+
         controls = {}
         rows = {}
         displayed = {}
         typed = TYPED_PREFERENCES.get(kind)
         if typed is not None:
-            pages = ({"Appearance": dock_preferences.APPEARANCE, "Behavior": dock_preferences.BEHAVIOR}
-                     if kind == "dock" else typed.FORMS)
+            pages = dock_preferences.SETTINGS_GROUPS if kind == "dock" else typed.FORMS
             for label, labels in pages.items():
-                section = self.option_card() if launcher else QWidget()
-                if launcher:
-                    column.addWidget(titled_settings_card(self, self.t(label), section))
-                else:
-                    column.addWidget(section_heading(self, self.t(label)))
-                    column.addWidget(section)
-                form = QVBoxLayout(section)
-                if launcher:
-                    form.setContentsMargins(12, 8, 12, 8)
-                else:
-                    form.setContentsMargins(0, 6, 0, 0)
-                form.setSpacing(4)
+                form = add_group(label)
                 for key, text in labels.items():
                     row = QWidget()
                     row.setProperty("widgetPreferenceRow", True)
@@ -3531,55 +3578,60 @@ class InstallerWindow(OpaqueSurface):
                 controls["menuIconPreset"].currentIndexChanged.connect(update_custom_icon)
                 update_custom_icon()
         elif kind == "control_center":
-            grid = QGridLayout()
-            for index, (key, label) in enumerate(CONTROL_CENTER_FIELDS.items()):
-                checkbox = SettingsSwitch(self.t(label))
-                checkbox.setObjectName(key)
-                controls[key] = checkbox
-                grid.addWidget(checkbox, index // 2, index % 2)
-            column.addLayout(grid)
+            groups = {
+                "Network": ("showWifi", "showBluetooth", "showSettings", "showSharing"),
+                "Display": ("showDisplay", "showMirroring", "showDarkMode", "showScreenshot", "showOverview"),
+                "General": ("showAudio", "showMedia", "showBattery", "showFocus", "showNotifications"),
+            }
+            for label, keys in groups.items():
+                form = add_group(label)
+                for key in keys:
+                    checkbox = SettingsSwitch(self.t(CONTROL_CENTER_FIELDS[key]))
+                    checkbox.setMinimumHeight(32)
+                    checkbox.setObjectName(key)
+                    controls[key] = checkbox
+                    form.addWidget(checkbox)
         elif kind in text_fields:
-            grid = QGridLayout()
-            grid.setColumnStretch(0, 1)
-            grid.setColumnStretch(2, 2)
-            for row, (key, label, placeholder) in enumerate(text_fields[kind]):
+            form = add_group("Icons")
+            for key, label, placeholder in text_fields[kind]:
+                line = QHBoxLayout()
                 title_label = self.label(label)
                 field = QLineEdit()
                 field.setObjectName("widgetSettingField")
                 field.setAccessibleName(title_label.text())
                 field.setPlaceholderText(placeholder)
-                grid.addWidget(title_label, row, 0)
+                field.setFixedHeight(32)
+                line.addWidget(title_label, 1)
                 if key in ("iconAppStore", "emptyIcon", "fullIcon"):
                     preview = QLabel()
                     preview.setFixedSize(24, 24)
                     field.textChanged.connect(
                         lambda value, icon=preview, fallback=placeholder:
                         icon.setPixmap(QIcon.fromTheme(value or fallback).pixmap(20, 20)))
-                    grid.addWidget(preview, row, 1)
-                grid.addWidget(field, row, 2)
+                    line.addWidget(preview)
+                line.addWidget(field)
+                form.addLayout(line)
                 controls[key] = field
-            column.addLayout(grid)
-        buttons = QHBoxLayout()
+
         result = self.label("")
         result.setObjectName("detail")
         if kind in SHORTCUT_WIDGETS:
-            shortcut = LauncherShortcutEdit() if kind == "launcher" else QKeySequenceEdit()
+            shortcut = LauncherShortcutEdit() if launcher else ShortcutButton(self)
             shortcut.setObjectName("activationShortcut")
-            shortcut.setClearButtonEnabled(True)
+            if launcher:
+                shortcut.setClearButtonEnabled(True)
             shortcut.setAccessibleName(self.t("Activation shortcut"))
             shortcut_row = QHBoxLayout()
             shortcut_row.addWidget(self.label("Activation shortcut"), 1)
             shortcut_row.addWidget(shortcut)
             if launcher:
-                shortcut_card = self.option_card()
-                shortcut_layout = QVBoxLayout(shortcut_card)
-                shortcut_layout.setContentsMargins(12, 8, 12, 8)
+                shortcut_card, shortcut_layout = card()
                 shortcut_layout.addLayout(shortcut_row)
                 column.insertWidget(0, titled_settings_card(self, self.t(title), shortcut_card))
-            elif typed is not None:
-                column.insertLayout(1, shortcut_row)
             else:
-                column.addLayout(shortcut_row)
+                shortcut_card, shortcut_layout = card()
+                shortcut_layout.addLayout(shortcut_row)
+                column.insertWidget(0, shortcut_card)
             controls["activationShortcut"] = shortcut
         if kind == "trash":
             storage = GlassButton(self.t("Trash Settings…"))
@@ -3588,9 +3640,7 @@ class InstallerWindow(OpaqueSurface):
             if shell is not None:
                 storage.clicked.connect(lambda: subprocess.Popen(
                     [shell, "kcm_trash"], start_new_session=True))
-            buttons.addWidget(storage)
-        if buttons.count():
-            column.addLayout(buttons)
+            form.addWidget(storage, alignment=Qt.AlignmentFlag.AlignRight)
         result.hide()
         column.addWidget(result)
 
@@ -3614,7 +3664,7 @@ class InstallerWindow(OpaqueSurface):
             launcher_rows["customButtonImage"].setEnabled(fields["useCustomButtonImage"].isChecked())
 
         def field_value(field):
-            if isinstance(field, QKeySequenceEdit):
+            if isinstance(field, (QKeySequenceEdit, ShortcutButton)):
                 return field.keySequence().toString()
             if isinstance(field, QLineEdit):
                 return field.text()
@@ -3636,7 +3686,7 @@ class InstallerWindow(OpaqueSurface):
                                    and (key != "taskMaxWidth" or not saved.get("_vertical")))
             for key, field in fields.items():
                 value = saved.get(key, "")
-                if isinstance(field, QKeySequenceEdit):
+                if isinstance(field, (QKeySequenceEdit, ShortcutButton)):
                     field.setKeySequence(QKeySequence.fromString(value))
                 elif isinstance(field, QLineEdit):
                     field.setText(value)
