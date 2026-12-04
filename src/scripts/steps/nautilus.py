@@ -5,7 +5,9 @@ import subprocess
 from pathlib import Path
 from urllib.parse import quote
 
-from steps._helpers import HOME, fail, feat_enabled, have, kw_write, ok, offline, warn
+from steps._helpers import DATA_HOME, HOME, fail, feat_enabled, have, kw_write, ok, offline, warn
+import owned_assets
+from glass_surface_settings import atomic_write
 from utils import is_plasma_session, run_user
 
 NAUTILUS_DESKTOP = "org.gnome.Nautilus.desktop"
@@ -20,7 +22,7 @@ _XDG_SIDEBAR_ORDER = ("DESKTOP", "DOCUMENTS", "DOWNLOAD", "PICTURES", "VIDEOS", 
 
 
 def deps():
-    return ["nautilus"]
+    return ["nautilus", "nautilus-python"]
 
 
 def _set_default(desktop_id: str, mime: str) -> bool:
@@ -102,6 +104,11 @@ def _apply_overrides() -> None:
                 copied += 1
             except OSError:
                 pass
+    extension = src / "mactahoe_finder_material.py"
+    if extension.is_file():
+        target = DATA_HOME / "nautilus-python/extensions" / extension.name
+        owned_assets.install("nautilus-material", extension, target,
+                             lambda source, dest: atomic_write(dest, source.read_bytes()))
     if copied:
         ok(tr('Applied {copied} Nautilus override(s)', copied=copied))
 
@@ -158,6 +165,7 @@ def uninstall() -> None:
             ok(tr('Dolphin restored as default for folders'))
         _set_default(DOLPHIN_DESKTOP, MIME_SEARCH)
     nautilus_css = HOME / ".config/nautilus/gtk.css"
+    owned_assets.remove_owned("nautilus-material", DATA_HOME / "nautilus-python/extensions")
     if nautilus_css.is_file():
         try: nautilus_css.unlink()
         except OSError: pass

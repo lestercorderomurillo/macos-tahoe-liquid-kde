@@ -857,6 +857,14 @@ def test_package_installed_uses_pacman_q_on_arch(monkeypatch, reply, expected):
     assert distro.package_installed("cmake") is expected
 
 
+def test_opensuse_nautilus_extension_accepts_versioned_provider(monkeypatch):
+    _force_distro(monkeypatch, "opensuse")
+    monkeypatch.setattr(distro, "_run_query", lambda cmd: (
+        "python313-nautilus" if cmd == ["rpm", "-q", "--whatprovides", "python3-nautilus"] else None
+    ))
+    assert distro.package_installed(distro.package_for("nautilus-python"))
+
+
 # The four identities enter the same dpkg status parser. Verify dispatch
 # on each family member and every configured/unconfigured state on Debian.
 @pytest.mark.parametrize("distro_id,id_like,status,expected", [

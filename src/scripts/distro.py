@@ -622,6 +622,11 @@ _PACKAGE_MAP: dict[str, dict[str, str]] = {
         "centos":   "kf6-kconfig",
         "opensuse": "kf6-kconfig",
     },
+    "nautilus-python": {
+        "arch": "nautilus-python", "debian": "python3-nautilus", "ubuntu": "python3-nautilus",
+        "fedora": "nautilus-python", "centos": "nautilus-python", "rhel": "nautilus-python",
+        "opensuse": "python3-nautilus", "alpine": "nautilus-python", "void": "nautilus-python",
+    },
     "nautilus": {
         "arch":     "nautilus",
         "debian":   "nautilus",
@@ -1572,7 +1577,12 @@ def package_installed(pkg: str) -> bool:
     build_cmd = _package_version_query_builder()
     if build_cmd is None:
         return False
-    return _run_query(build_cmd(pkg)) is not None
+    command = build_cmd(pkg)
+    if command[0] == "rpm":
+        # Zypper also accepts capabilities, e.g. python3-nautilus provided
+        # by the distribution's current python3XY-nautilus package.
+        return _run_query(["rpm", "-q", "--whatprovides", pkg]) is not None
+    return _run_query(command) is not None
 
 
 def plasma_version_probe_cmds() -> tuple[list[str], ...]:

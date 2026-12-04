@@ -11,6 +11,25 @@ from __future__ import annotations
 from pathlib import Path
 
 
+def test_live_material_extension_installs_and_restores_previous_file(sandbox, monkeypatch):
+    from steps import nautilus
+
+    data = sandbox / ".local/share"
+    monkeypatch.setattr(nautilus, "HOME", sandbox)
+    monkeypatch.setattr(nautilus, "DATA_HOME", data)
+    monkeypatch.setattr(nautilus, "is_plasma_session", lambda: True)
+    monkeypatch.setattr(nautilus, "have", lambda _name: False)
+    target = data / "nautilus-python/extensions/mactahoe_finder_material.py"
+    target.parent.mkdir(parents=True)
+    target.write_text("# previous extension\n")
+    assert "nautilus-python" in nautilus.deps()
+    nautilus._apply_overrides()
+    nautilus._apply_overrides()
+    assert target.read_bytes() == nautilus.offline("nautilus", target.name).read_bytes()
+    nautilus.uninstall()
+    assert target.read_text() == "# previous extension\n"
+
+
 def _run_generate_bookmarks(
     tmp_path, monkeypatch, user_dirs_text
 ) -> Path:

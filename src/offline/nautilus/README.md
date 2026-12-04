@@ -8,6 +8,10 @@ Accepted files:
 | File         | Destination                         | Purpose                               |
 |--------------|-------------------------------------|---------------------------------------|
 | `gtk.css`    | `~/.config/nautilus/gtk.css`        | Nautilus-only CSS overrides (opt-in)  |
+| `mactahoe_finder_material.py` | `$XDG_DATA_HOME/nautilus-python/extensions/` | Refresh the Finder sidebar fill when its transparency changes in an open Files window. |
+
+Nautilus loads the extension at startup. After upgrading from an earlier
+installation, quit Files once and reopen it to enable live changes.
 
 Nautilus sidebar bookmarks are generated **dynamically** from
 `~/.config/user-dirs.dirs` at install time. The labels match the
