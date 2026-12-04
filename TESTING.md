@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.92.0** passed 61 focused tests covering glass presets, desktop widgets, guided upgrades and wizard navigation. The global menu applet built against Plasma 6.7.4. [Release evidence](release-evidence.json).
+**v0.92.0** passed 64 focused tests covering glass presets, desktop widgets, guided upgrades, wizard navigation, component hashes and Dock packaging. The global menu applet built against Plasma 6.7.4. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

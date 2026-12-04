@@ -252,6 +252,13 @@ def test_icon_uninstall_invalidates_receipt_even_without_payload(monkeypatch, tm
     assert not receipt.path.exists()
 
 
+def _write_dock_label_inputs(controls):
+    ui = controls / 'contents/ui'
+    ui.mkdir(parents=True, exist_ok=True)
+    for name in ('ControlPopupTile.qml', 'ControlTile.qml', 'GlassRim.qml', 'ControlStyle.js'):
+        (ui / name).write_text('original')
+
+
 def test_desktop_control_shared_views_and_native_regions_invalidate_satellites(tmp_path):
     scripts = tmp_path / 'src/scripts/steps'; scripts.mkdir(parents=True)
     (scripts / 'plasmoids.py').write_text('')
@@ -265,6 +272,7 @@ def test_desktop_control_shared_views_and_native_regions_invalidate_satellites(t
     native.mkdir(parents=True); (native / 'controlglass.cpp').write_text('original')
     menu = packages / 'org.kde.mac.tahoe.liquid.globalmenu'
     menu.mkdir(); (menu / 'AboutWindow.qml').write_text('original')
+    _write_dock_label_inputs(packages / names[0])
     first = component_manifest.snapshot(tmp_path)["components"]
     (packages / names[0] / 'view.qml').write_text('updated shared view')
     second = component_manifest.snapshot(tmp_path)["components"]
@@ -284,7 +292,7 @@ def test_shared_launcher_sources_invalidate_launcher_and_controls_only(tmp_path)
     widgets = root / 'src/offline/plasmoids'
     controls = widgets / 'org.kde.mac-tahoe-liquid-kde.controlcenter'
     menu = controls / 'contents/ui/MacOptionsMenu.qml'
-    menu.parent.mkdir(parents=True)
+    _write_dock_label_inputs(controls)
     menu.write_text('import QtQuick\nItem {}\n')
     for name in ('launcher', 'notifications', 'wifi', 'battery', 'trashcan'):
         folder = widgets / ('org.kde.mac-tahoe-liquid-kde.' + name)

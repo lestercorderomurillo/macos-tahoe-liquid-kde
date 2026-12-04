@@ -51,6 +51,7 @@ def _stub_sudo_helpers(monkeypatch):
 
 
 def test_install_copies_taskmanager_runtime_package(tmp_path, monkeypatch):
+    monkeypatch.setenv("FEAT_GLOBALMENU", "false")  # The standalone Dock installs the launcher.
     home = tmp_path / "home"
     src = tmp_path / "offline/plasmoids"
     dest = home / ".local/share/plasma/plasmoids"
