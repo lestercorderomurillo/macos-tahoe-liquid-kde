@@ -143,12 +143,14 @@ PlasmoidItem {
             anchors.fill: parent
             z: 1
             preferredRendererType: Shape.CurveRenderer
-            readonly property real inset: 16
+            readonly property real inset: 12
             readonly property real topInset: Math.max(inset, workAreaTop + 5)
+            // Ease the rim outward by at most half its width on any screen.
+            scale: 1 + (1 - opacity) * Math.min(0.012, inset / Math.max(1, width, height))
 
             ShapePath {
                 strokeWidth: -1
-                fillColor: "#66000000"
+                fillColor: "#38000000"
                 fillRule: ShapePath.OddEvenFill
                 PathRectangle { width: halo.width; height: halo.height }
                 PathRectangle {
@@ -162,12 +164,12 @@ PlasmoidItem {
 
             SequentialAnimation {
                 running: true
-                PauseAnimation { duration: 750 }
+                PauseAnimation { duration: 100 }
                 NumberAnimation {
                     target: halo
                     property: "opacity"
                     to: 0
-                    duration: 750
+                    duration: 460
                     easing.type: Easing.InOutQuad
                 }
                 ScriptAction { script: halo.destroy() }
