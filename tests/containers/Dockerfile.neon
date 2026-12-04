@@ -16,10 +16,10 @@ ENV PYTHONUNBUFFERED=1
 #
 # Noble's qt5-style-kvantum does not ship a Qt 6 style plugin. The installer
 # therefore builds the pinned, bundled Qt 6 engine instead of adding a PPA.
-# Neon build12 names the PyQt extensions with a suffix Noble's Python 3.12
-# cannot import. Exclude that build only, allowing corrected uploads to win.
+# Neon builds 12 and 14 name the PyQt extensions with a suffix Noble's
+# Python 3.12 cannot import. Allow later corrected uploads to win.
 RUN printf '%s\n' 'Package: python3-pyqt6 python3-pyqt6.*' \
-        'Pin: version 6.12.0-2+24.04+noble+release+build12' 'Pin-Priority: -1' \
+        'Pin: version 6.12.0-2+24.04+noble+release+build1[24]' 'Pin-Priority: -1' \
         > /etc/apt/preferences.d/pyqt6-noble
 
 # Retry the same signed archive at KDE's origin when the CDN is unavailable.
