@@ -155,13 +155,11 @@ GridView {
     }
 
     function focusCurrentItem(event, focusReason) {
-        currentItem.forceActiveFocus(focusReason)
+        if (currentItem) currentItem.forceActiveFocus(focusReason)
         event.accepted = true
     }
 
     Keys.onPressed: event => {
-        const targetX = currentItem ? currentItem.x : contentX
-        let targetY = currentItem ? currentItem.y : contentY
         let targetIndex = currentIndex
         // supports mirroring
         const atLeft = currentIndex % columns === (Qt.application.layoutDirection == Qt.RightToLeft ? columns - 1 : 0)
@@ -234,32 +232,21 @@ GridView {
                     focusCurrentItem(event, Qt.TabFocusReason)
                 } break
                 case Qt.Key_PageUp: if (!atTop) {
-                    targetY = targetY - height + 1
-                    targetIndex = indexAt(targetX, targetY)
-                    // TODO: Find a more efficient, but accurate way to do this
-                    while (targetIndex === -1) {
-                        targetY += 1
-                        targetIndex = indexAt(targetX, targetY)
-                    }
-                    currentIndex = Math.max(targetIndex, 0)
+                    const rows = Math.max(1, Math.floor(height / Math.max(1, cellHeight)))
+                    currentIndex = Math.max(0, currentIndex - rows * columns)
                     focusCurrentItem(event, Qt.BacktabFocusReason)
                 } break
                 case Qt.Key_PageDown: if (!atBottom) {
-                    targetY = targetY + height - 1
-                    targetIndex = indexAt(targetX, targetY)
-                    // TODO: Find a more efficient, but accurate way to do this
-                    while (targetIndex === -1) {
-                        targetY -= 1
-                        targetIndex = indexAt(targetX, targetY)
-                    }
-                    currentIndex = Math.min(targetIndex, count - 1)
+                    const rows = Math.max(1, Math.floor(height / Math.max(1, cellHeight)))
+                    currentIndex = Math.min(count - 1, currentIndex + rows * columns)
                     focusCurrentItem(event, Qt.TabFocusReason)
                 } break
                 case Qt.Key_Return:
                     /* Fall through*/
                 case Qt.Key_Enter:
-                    grid.currentItem.trigger();
-                    grid.currentItem.forceActiveFocus(Qt.ShortcutFocusReason);
+                    if (!currentItem) break;
+                    currentItem.forceActiveFocus(Qt.ShortcutFocusReason);
+                    currentItem.trigger();
                     event.accepted = true;
                     break;
             }

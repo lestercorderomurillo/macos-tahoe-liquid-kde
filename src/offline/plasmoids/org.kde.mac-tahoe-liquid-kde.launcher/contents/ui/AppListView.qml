@@ -121,14 +121,11 @@ ListView {
     }
 
     function focusCurrentItem(event, focusReason) {
-		currentItem.forceActiveFocus(focusReason)
+		if (currentItem) currentItem.forceActiveFocus(focusReason)
 		event.accepted = true
     }
 
     Keys.onPressed: event => {
-		const targetX = currentItem ? currentItem.x : contentX
-		let targetY = currentItem ? currentItem.y : contentY
-		let targetIndex = currentIndex
 		const atFirst = currentIndex === 0
 		const atLast = currentIndex === count - 1
 		if (count >= 1) {
@@ -136,7 +133,7 @@ ListView {
 			case Qt.Key_Up: if (!atFirst) {
 				decrementCurrentIndex()
 
-				if (currentItem.isSeparator) {
+				if (currentItem && currentItem.isSeparator) {
 					decrementCurrentIndex()
 				}
 
@@ -149,7 +146,7 @@ ListView {
 			case Qt.Key_Down: if (!atLast) {
 				incrementCurrentIndex()
 
-				if (currentItem.isSeparator) {
+				if (currentItem && currentItem.isSeparator) {
 					incrementCurrentIndex()
 				}
 
@@ -168,32 +165,21 @@ ListView {
 				focusCurrentItem(event, Qt.TabFocusReason)
 			} break
 			case Qt.Key_PageUp: if (!atFirst) {
-				targetY = targetY - height + 1
-				targetIndex = indexAt(targetX, targetY)
-				// TODO: Find a more efficient, but accurate way to do this
-				while (targetIndex === -1) {
-					targetY += 1
-					targetIndex = indexAt(targetX, targetY)
-				}
-				currentIndex = Math.max(targetIndex, 0)
+				const rows = Math.max(1, Math.floor(height / Math.max(1, currentItem ? currentItem.height : height)))
+				currentIndex = Math.max(0, currentIndex - rows)
 				focusCurrentItem(event, Qt.BacktabFocusReason)
 			} break
 			case Qt.Key_PageDown: if (!atLast) {
-				targetY = targetY + height - 1
-				targetIndex = indexAt(targetX, targetY)
-				// TODO: Find a more efficient, but accurate way to do this
-				while (targetIndex === -1) {
-					targetY -= 1
-					targetIndex = indexAt(targetX, targetY)
-				}
-				currentIndex = Math.min(targetIndex, count - 1)
+				const rows = Math.max(1, Math.floor(height / Math.max(1, currentItem ? currentItem.height : height)))
+				currentIndex = Math.min(count - 1, currentIndex + rows)
 				focusCurrentItem(event, Qt.TabFocusReason)
 			} break
 			case Qt.Key_Return:
 				/* Fall through*/
 			case Qt.Key_Enter:
-				listView.currentItem.trigger();
-				listView.currentItem.forceActiveFocus(Qt.ShortcutFocusReason);
+				if (!currentItem) break;
+				currentItem.forceActiveFocus(Qt.ShortcutFocusReason);
+				currentItem.trigger();
 				event.accepted = true;
 				break;
 			}

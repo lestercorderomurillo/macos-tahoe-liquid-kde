@@ -48,7 +48,9 @@ Item {
 	// QWindow.active also includes transient parents/siblings, such as the panel.
 	readonly property bool popupHasFocus: {
 		var window = searchPopup.focusWindow;
-		while (window) {
+		const visited = new Set();
+		while (window && !visited.has(window)) {
+			visited.add(window);
 			if (window === root || (searchPopup.visible && window === searchPopup)) {
 				return true;
 			}

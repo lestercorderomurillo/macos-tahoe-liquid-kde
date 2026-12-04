@@ -64,7 +64,14 @@ FocusScope {
             hoverEnabled: true
             onHoveredChanged: if (hovered) list.currentIndex = index
             onClicked: main.clipboard.copy(modelData.id)
-            Accessible.name: (modelData.kind === "image" ? i18n("Image") : modelData.text)
+            // History can contain a megabyte of text. Shape and tint only the preview.
+            readonly property string previewText: {
+                if (modelData.kind === "image") return i18n("Image");
+                const text = modelData.text;
+                const preview = text.slice(0, 512).replace(/\s+/g, " ");
+                return text.length > 512 ? preview.replace(/[\uD800-\uDBFF]$/, "") + "…" : preview;
+            }
+            Accessible.name: row.previewText
             background: Rectangle {
                 radius: 10
                 color: list.currentIndex === row.index ? main.contrastBgColor : "transparent"
@@ -93,7 +100,7 @@ FocusScope {
                     spacing: 2
                     Text {
                         Layout.fillWidth: true
-                        readonly property string sourceText: row.modelData.kind === "image" ? i18n("Image") + " · " + row.modelData.w + " × " + row.modelData.h : row.modelData.text.replace(/\s+/g, " ")
+                        readonly property string sourceText: row.modelData.kind === "image" ? i18n("Image") + " · " + row.modelData.w + " × " + row.modelData.h : row.previewText
                         readonly property var runs: main.labelRuns(this, sourceText)
                         readonly property var painted: runs ? main.labelPaint(this, sourceText, runs, row.background.color, main.textColor) : null
                         text: painted?.markup ?? sourceText

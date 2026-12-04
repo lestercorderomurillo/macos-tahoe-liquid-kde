@@ -1,27 +1,27 @@
 {
-  "version": "0.95.2",
+  "version": "0.95.3",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Recommended release from dev through fc80d382. Includes View and Recent Items menus, Finder opacity, widget blur, support-link removal, popup darkening and Dock refraction.",
+  "scope": "Launcher freeze fixes and five-second Plasma shell recovery.",
   "checks": [
     {
-      "command": "python3 src/scripts/component_manifest.py",
+      "command": "KDE neon guest, test_native_launcher_popup_presets (Tahoe Light, Golden Gate Dark): pointer menu toggles, Page Up/Down and event-loop responsiveness; both passed.",
       "result": "passed"
     },
     {
-      "command": "pytest tests/test_personalization_settings.py tests/test_installer_glass_step.py tests/test_acrylic_glass_conflicts.py tests/test_desktop_widgets.py tests/test_component_glass_surfaces.py (56 passed)",
+      "command": "KDE neon guest, test_clipboard_launcher_integration (Golden Gate Dark): a 100,000-character history item can be searched beyond its 512-character preview, pinned and copied through the launcher.",
       "result": "passed"
     },
     {
-      "command": "pytest tests/test_acrylic_glass_config.py tests/test_glass_presets.py tests/test_reserved_menu_icons.py (59 passed, including both GLSL profiles)",
+      "command": "Upgraded the installed theme switcher through steps.theme_switch.install/start_schedule in a disposable KDE neon Plasma session. After SIGSTOP/SIGCONT for 2.5 seconds the original shell answered. A sustained SIGSTOP replaced PID 1356 with 6550 after 5.38 seconds and the replacement answered org.kde.PlasmaShell.immutable.",
       "result": "passed"
     },
     {
-      "command": "Reviewed installed KDE neon Wayland evidence for the View menu, recent files, Finder opacity and widget blur, and the approved Dock before/after comparison.",
+      "command": "Two focused pytest cases covering privilege dropping in theme_switch passed; component_manifest.py and git diff --check passed.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer explicitly approved the v0.95.2 candidate shown in the Spanish changelog with its linked previews and requested recommended publication in both editions. Pending Siri and Spotlight work was excluded.",
-  "coverage_limits": "The release reuses the component previews and their recorded guest interactions. No new full desktop installation or upgrade was run for the combined release. Full distribution CI is tracked separately.",
-  "source_sha256": "b8b4fec39d02e5e9ffaf35008160014098f85202fcc3f4f383015ffb96e87757"
+  "approval": "The maintainer requested the freeze fixes, automatic shell recovery and paired publication.",
+  "coverage_limits": "The original incident had no stack trace. The frozen-shell recovery was exercised on systemd in KDE neon. The traditional-session fallback was not exercised. The launcher interaction checks used X11 in the guest. Full distribution CI runs independently.",
+  "source_sha256": "859a14494dae6d1ca616ba9e307904a8c0c039dc3f821adf0b6aa63701c34223"
 }
