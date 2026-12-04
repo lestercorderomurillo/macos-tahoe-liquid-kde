@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.93.0** passed 19 focused tests covering desktop widgets, Settings sidebar opacity and native glass configuration. Both Acrylic Glass backends built locally. The installed Photos widget was checked in Golden Gate on KDE neon in light and dark appearances. [Release evidence](release-evidence.json).
+**v0.93.1** passed 324 focused tests for Finder styling, installation and package selection. An open Files window followed sidebar transparency changes on Wayland with GTK 4.14 and on X11 with GTK 4.22. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

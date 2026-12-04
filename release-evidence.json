@@ -1,18 +1,10 @@
 {
-  "version": "0.93.0",
+  "version": "0.93.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Release the approved Photos placeholder, desktop focus halo and opaque-surface blur and Settings changes from dev.",
+  "scope": "Refresh the Finder sidebar when transparency changes while Files is open.",
   "checks": [
     {
-      "command": "python3 -m pytest -q tests/test_desktop_widgets.py tests/test_installer_wizard.py::test_settings_sidebar_tracks_finder_transparency (10 passed)",
-      "result": "passed"
-    },
-    {
-      "command": "python3 -m pytest -q tests/test_acrylic_glass_config.py (9 passed, including the two failing v0.92.0 matrix cases)",
-      "result": "passed"
-    },
-    {
-      "command": "cmake -S src/offline/kwin-effects/acrylic-glass -B <build> -DCMAKE_BUILD_TYPE=Release && cmake --build <build> -j6 (liquidglass, liquidglass_x11 and the configuration module built)",
+      "command": "python3 -m pytest -q tests/test_nautilus_step.py tests/test_nautilus_styles.py tests/test_distro_packages.py (324 passed)",
       "result": "passed"
     },
     {
@@ -20,12 +12,16 @@
       "result": "passed"
     },
     {
-      "command": "Checked the bundled Photos QML against its rebuild patch and compared 1,067 archive entries. On KDE neon Plasma 6.8.1 Wayland, the installed empty Photos caption measured 17.22:1 in both appearances against 1.53:1 in the original light state.",
+      "command": "Golden Gate KDE neon Wayland, Nautilus 46.4 and GTK 4.14.5. In light and dark appearances the open window changed at 0% and 50% and returned to the initial pixels at 80%.",
+      "result": "passed"
+    },
+    {
+      "command": "Isolated X11, Nautilus 50.2.2 and GTK 4.22. At 80%, 0% and 50% the same window sampled gray levels 157, 245 and 189 respectively.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the displayed Photos comparison from e7262161 and requested a recommended release of all current dev changes in both editions.",
-  "source_sha256": "adff0b1b95ca3a0d03af8f0ba6061bd6a11f51610e3f148c5ced62a697ff1aef",
-  "coverage_limits": "The focused Photos capture is from Golden Gate. The local native build checked both backend targets. Live rendering across the full SDK and backend matrix was not repeated for this release. Remote CI runs separately."
+  "approval": "The maintainer approved the Finder comparison and live transition from candidate a36847f0 and requested v0.93.1 as a recommended release.",
+  "source_sha256": "30c75ef750cd6e15f8ec27c45ba64caecb217a83aef84ecf80b5d2099a48fc8b",
+  "coverage_limits": "The reviewed Wayland captures belong to the Golden Gate edition. The X11 session covered modern GTK. An existing Files process needs a one-time restart after installation to load the extension."
 }
