@@ -102,3 +102,9 @@ Keep approved desktop photographs in the README and installer photographs in
 provenance. Include the first 12 SHA-256 hex characters in published screenshot
 filenames. Preserve unrelated photographs, manually maintained credits and
 license notices. Keep TESTING.md focused on the latest verified release.
+
+## Mistake dictionary
+
+| Mistake | What went wrong | Check before closing |
+| --- | --- | --- |
+| Drawing a literal droplet | The liquid slider handle had a pointed tip. | Inspect the rendered control for a smooth oval outline and a visible inner bubble. |

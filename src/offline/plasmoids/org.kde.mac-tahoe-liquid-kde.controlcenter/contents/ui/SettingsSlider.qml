@@ -2,13 +2,12 @@
 import QtQuick
 import QtQuick.Controls as Controls
 
-Controls.Slider {
+GlassSlider {
     id: control
     property string minimumLabel
     property string maximumLabel
     property string middleLabel
     property int marks: 10
-    readonly property bool dark: (Window.window ? Window.window.color : palette.window).hslLightness < 0.5
     readonly property color labelColor: dark ? "#eeeeee" : "#242424"
     implicitHeight: 38
     padding: 0
@@ -23,24 +22,24 @@ Controls.Slider {
             id: track
             y: control.topPadding + (control.availableHeight - height) / 2
             width: parent.width
-            height: 6
+            height: 5
             radius: 3
-            color: control.dark ? "#56565a" : "#dedede"
+            color: control.dark ? "#56565a" : "#bfbfc1"
             Rectangle {
-                readonly property real center: thumb.x - control.leftPadding + thumb.width / 2
+                readonly property real center: control.handle.x - control.leftPadding + control.handle.width / 2
                 x: control.mirrored ? track.width - width : 0
                 width: control.position === 0 ? 0 : control.position === 1 ? track.width
                        : control.mirrored ? track.width - center : center
                 height: parent.height
                 radius: 3
-                color: "#007aff"
+                color: "#198bdc"
             }
         }
         Repeater {
             model: control.marks
             Rectangle {
                 required property int index
-                x: thumb.width / 2 + index * (track.width - thumb.width) / (control.marks - 1) - 1
+                x: control.handle.width / 2 + index * (track.width - control.handle.width) / (control.marks - 1) - 1
                 y: track.y + track.height + 3
                 width: 2
                 height: 2
@@ -66,15 +65,5 @@ Controls.Slider {
                 }
             }
         }
-    }
-    handle: Rectangle {
-        id: thumb
-        width: 20
-        height: 16
-        radius: 8
-        x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
-        y: control.topPadding + (control.availableHeight - height) / 2
-        color: "white"
-        border.color: control.visualFocus ? "#007aff" : "#22000000"
     }
 }

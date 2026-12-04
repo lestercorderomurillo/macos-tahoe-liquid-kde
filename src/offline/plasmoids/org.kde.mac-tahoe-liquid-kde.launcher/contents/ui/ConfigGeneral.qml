@@ -179,7 +179,7 @@ KCM.SimpleKCM {
         panelOffset.visible = checked
       }
     }
-    Slider {
+    GlassSlider {
       id: screenOffset
       visible: Plasmoid.configuration.floating
       Kirigami.FormData.label: i18n("Offset Screen Edge (0 is Default):")
@@ -191,7 +191,7 @@ KCM.SimpleKCM {
           text: screenOffset.value
       }
     }
-    Slider {
+    GlassSlider {
       id: panelOffset
       visible: Plasmoid.configuration.floating
       Kirigami.FormData.label: i18n("Offset Panel (0 is Default):")

@@ -3196,18 +3196,6 @@ class InstallerWindow(OpaqueSurface):
             QPushButton[generalRow="true"]:hover {{ background: {hover}; }}
             QPushButton[generalRow="true"]:focus {{ border: 1px solid palette(highlight); }}
             QFrame#generalDivider {{ background: {separator}; }}
-            QSlider#materialBlend {{ border: none; background: transparent; }}
-            QSlider#materialBlend::groove:horizontal {{
-                height: 6px; border-radius: 3px; background: {separator};
-            }}
-            QSlider#materialBlend::sub-page:horizontal {{
-                border-radius: 3px; background: #007aff;
-            }}
-            QSlider#materialBlend::handle:horizontal {{
-                width: 19px; margin: -5px 0; border-radius: 8px;
-                border: 1px solid rgba(0,0,0,28); background: white;
-            }}
-            QSlider#materialBlend::handle:horizontal:focus {{ border: 1px solid #007aff; }}
             QWidget#acrylicGlassEditor QComboBox, QWidget#acrylicGlassEditor QAbstractSpinBox,
             QWidget#acrylicGlassEditor QPlainTextEdit, QWidget#acrylicGlassEditor QPushButton {{
                 background: {field_surface}; color: {foreground};

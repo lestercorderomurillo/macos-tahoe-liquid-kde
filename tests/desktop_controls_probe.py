@@ -607,13 +607,13 @@ for name, colour, inset, mask in trayCases:
 trayWindow.close()
 
 
-# The capsule is absent at rest and appears for hover, drag or keyboard focus.
+# The capsule remains visible for pointer and keyboard interaction.
 window = QQuickWindow(); window.setGeometry(0,0,260,100)
 glass = component('GlassSlider.qml', {'width':200, 'height':22, 'value':0.5})
 glass.setParentItem(window.contentItem()); glass.setX(30); glass.setY(30)
 thumb = child(glass, 'glassSliderHandle')
 window.show(); QTest.mouseMove(window,QPoint(250,90)); QTest.qWait(200)
-assert thumb.opacity() == 0
+assert thumb.opacity() == 1
 centre = thumb.x()+thumb.width()/2
 QTest.mouseMove(window,QPoint(130,41)); QTest.qWait(200)
 assert glass.property('hovered') and thumb.opacity() == 1
@@ -624,13 +624,13 @@ QTest.mouseMove(window,QPoint(190,41)); QTest.qWait(30)
 QTest.mouseRelease(window,Qt.MouseButton.LeftButton,pos=QPoint(190,41))
 assert glass.property('value') > 0.7
 QTest.mouseMove(window,QPoint(250,90)); QTest.qWait(200)
-assert thumb.opacity() == 0  # A mouse click must not leave a persistent knob.
+assert thumb.opacity() == 1
 glass.setFocus(False); glass.forceActiveFocus(Qt.FocusReason.TabFocusReason); QTest.qWait(200)
 value = glass.property('value')
 QTest.keyClick(window,Qt.Key.Key_Left)
 assert glass.property('value') < value and thumb.opacity() == 1
 glass.setProperty('enabled',False); QTest.qWait(200)
-assert thumb.opacity() == 0
+assert 0 < glass.opacity() < 1
 window.close()
 
 

@@ -220,6 +220,28 @@ def apply(materials: dict, data_home: Path, config_home: Path, state_home: Path)
                 if settings.is_file():
                     changes[finder / (finder_name + ".kvconfig")] = settings.read_bytes()
 
+        gtk = config_home / "gtk-4.0"
+        marker = b"\n/* Finder material */\n"
+        if "finder" in materials:
+            for mode in ("Light", "Dark"):
+                sheet = gtk / f"gtk-{mode}.css"
+                if not sheet.is_file() or b"@define-color finder_window_outline " not in sheet.read_bytes():
+                    continue
+                transparency = materials["finder"]["SurfaceTransparency" + mode]
+                alpha = format(1 - transparency / 100, ".8g")
+                rule = marker + ("window.nautilus-window .sidebar-pane:not(.end),\n"
+                                 "window.nautilus-window .sidebar-pane:not(.end):backdrop {\n"
+                                 f"  background-color: alpha(@window_bg_color, {alpha});\n"
+                                 "  background-image: none;\n}\n").encode()
+                changes[gtk / f"finder-material-{mode}.css"] = rule
+                changes[sheet] = baseline(sheet).split(marker)[0] + rule
+                legacy = gtk / "gtk-AdaptiveLegacy.css"
+                if legacy.is_file():
+                    source = baseline(legacy)
+                    dark = b"@define-color finder_window_outline transparent;" not in source
+                    if source.startswith(b"/* mac-tahoe-liquid-kde: adaptive legacy GTK 4 */") and dark == (mode == "Dark"):
+                        changes[legacy] = source.split(marker)[0] + rule
+
         chooser = config_home / "Kvantum/kvantum.kvconfig"
         if "finder" in materials and chooser.is_file():
             config = configparser.ConfigParser(interpolation=None, strict=False)

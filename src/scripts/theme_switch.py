@@ -1532,7 +1532,12 @@ def _apply_local_extras(mode: str, *, accent_assets: tuple[Path, ...] | None = N
                 src = gtk4_src / fn
                 if src.is_file():
                     try:
-                        shutil.copy2(src, gtk4_dest / fn)
+                        dest = gtk4_dest / fn
+                        shutil.copy2(src, dest)
+                        material = gtk4_dest / fn.replace("gtk-", "finder-material-")
+                        if material.is_file():
+                            with dest.open("ab") as out:
+                                out.write(material.read_bytes())
                     except OSError as exc:
                         print(tr('theme apply: gtk4 {fn} copy skipped: {exc}', fn=fn, exc=exc),
                               file=sys.stderr)
@@ -1548,7 +1553,9 @@ def _apply_local_extras(mode: str, *, accent_assets: tuple[Path, ...] | None = N
                     else:
                         adaptive = gtk4_dest / "gtk-AdaptiveLegacy.css"
                         adaptive.write_text(gtk4_legacy_adaptive_css(
-                            (gtk4_dest / "gtk-Light.css").read_text(encoding="utf-8"), mode),
+                            (gtk4_dest / "gtk-Light.css").read_text(encoding="utf-8").split("\n/* Finder material */\n")[0], mode)
+                            + ((gtk4_dest / f"finder-material-{mode.title()}.css").read_text(encoding="utf-8")
+                               if (gtk4_dest / f"finder-material-{mode.title()}.css").is_file() else ""),
                             encoding="utf-8")
                     target = adaptive.name
                     if gtk4_css.is_symlink() or gtk4_css.exists():

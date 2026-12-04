@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QLibraryInfo, QPointF, QRectF, QSignalBlocker, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QConicalGradient, QFont, QPainter, QPen, QRadialGradient
+from PyQt6.QtGui import QColor, QConicalGradient, QFont, QLinearGradient, QPainter, QPen, QRadialGradient
 from PyQt6.QtWidgets import (
     QBoxLayout, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
     QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton,
@@ -232,13 +232,14 @@ class MaterialSlider(QSlider):
 
 
 class SettingsSlider(MaterialSlider):
-    def __init__(self):
-        super().__init__(Qt.Orientation.Horizontal)
+    def __init__(self, orientation=Qt.Orientation.Horizontal, parent=None):
+        super().__init__(orientation, parent)
         self.setMinimumWidth(74)
+        self.setMinimumHeight(20)
         # Give Qt the same handle travel for pointer and keyboard input as the painting.
         self.setStyleSheet("""
             QSlider::groove:horizontal { height: 6px; background: transparent; }
-            QSlider::handle:horizontal { width: 20px; margin: -5px 0; background: transparent; }
+            QSlider::handle:horizontal { width: 30px; margin: -5px 0; background: transparent; }
         """)
 
     def paintEvent(self, event):
@@ -262,7 +263,7 @@ class SettingsSlider(MaterialSlider):
             else:
                 fill.setRight(handle.center().x())
         if self.sliderPosition() > self.minimum():
-            painter.setBrush(QColor("#007aff"))
+            painter.setBrush(QColor("#198bdc"))
             painter.drawRoundedRect(fill, 3, 3)
         ink = self.palette().windowText().color()
         ink.setAlpha(60)
@@ -271,9 +272,21 @@ class SettingsSlider(MaterialSlider):
         for index in range(count):
             x = handle.width() / 2 + index * (self.width() - handle.width()) / max(1, count - 1)
             painter.drawEllipse(QPointF(x, handle.center().y() + 8), 1, 1)
-        painter.setBrush(Qt.GlobalColor.white)
-        painter.setPen(QPen(QColor("#007aff") if self.hasFocus() else QColor(0, 0, 0, 32), 1))
-        painter.drawRoundedRect(handle.adjusted(.5, .5, -.5, -.5), 8, 8)
+        painter.translate(handle.center())
+        if self.hasFocus() or self.isSliderDown():
+            painter.scale(1.10, 1.10)
+        capsule = QRectF(-12.5, -8, 25, 16)
+        painter.setBrush(QColor(0, 0, 0, 24))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawRoundedRect(capsule.translated(0, 1.3), 8, 8)
+        surface = QLinearGradient(0, capsule.top(), 0, capsule.bottom())
+        body = QColor("#68686b" if dark else "#d9d9da")
+        surface.setColorAt(0, QColor("#e5e5e7" if dark else "#ffffff"))
+        surface.setColorAt(.10, body)
+        surface.setColorAt(.89, body)
+        surface.setColorAt(1, QColor("#bebec1" if dark else "#f8f8fa"))
+        painter.setBrush(surface)
+        painter.drawRoundedRect(capsule, 8, 8)
 
 
 class EmbeddedEditor(QWidget):

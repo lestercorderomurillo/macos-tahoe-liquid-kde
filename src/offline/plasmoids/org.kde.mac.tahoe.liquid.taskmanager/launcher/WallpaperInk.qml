@@ -24,19 +24,15 @@ PanelWallpaper {
         return panelSource.foregroundFor(rect, base, fill, settings.contrastProfiles[profileId], material, reference, item, run);
     }
     readonly property color foreground: {
-        if (!panelSource) return base;
-        const themeColor = panelPalette ? panelSource.baseForeground : base;
-        if (panelPalette) {
-            const text = profileId === "panel.menu" || profileId === "panel.clock";
-            return text && themeColor.hslLightness < 0.5 ? Qt.darker(themeColor, 4) : themeColor;
-        }
-        if (!settings.dynamicTinting) return themeColor;
+        if (active && panelPalette)
+            return (panelSource?.baseForeground ?? base).hslLightness < 0.5 ? "black" : "white";
+        if (!panelSource || !settings.dynamicTinting) return base;
         panelSource.revision;
         const profile = settings.contrastProfiles[profileId];
-        if (!profile) return themeColor;
+        if (!profile) return base;
         const group = profile.scope === "component" ? componentSurface : profile.scope === "bubble" ? surface : null;
         const rect = group ? AdaptiveContrast.surfaceBounds(group) : AdaptiveContrast.bounds(item);
         if (material) material.revision;
-        return panelSource.foregroundFor(rect, themeColor, fill, profile, material, group && !panelPalette ? groupReference : themeColor, item);
+        return panelSource.foregroundFor(rect, base, fill, profile, material, group ? groupReference : base, item);
     }
 }

@@ -1,49 +1,60 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import "ControlStyle.js" as Style
-import QtQuick.Controls as QQC
-import org.kde.kirigami as Kirigami
-QQC.Slider {
-    id: slider
-    readonly property color ink: Style.foreground(slider, Window.window, Kirigami.Theme.textColor)
+import QtQuick.Controls as Controls
+
+Controls.Slider {
+    id: control
+    readonly property bool dark: palette.window.hslLightness < 0.5
+    implicitWidth: 160
     implicitHeight: 22
+    padding: 0
     hoverEnabled: true
-    readonly property bool handleShown: enabled && (hovered || pressed || visualFocus)
-    leftPadding: 0
-    rightPadding: 0
+    opacity: enabled ? 1 : 0.45
     background: Rectangle {
-        x: slider.leftPadding
-        y: (slider.height - height) / 2
-        width: slider.availableWidth
-        height: 4
+        x: control.leftPadding
+        y: control.topPadding + (control.availableHeight - height) / 2
+        width: control.availableWidth
+        height: 5
         radius: height / 2
-        color: Qt.rgba(slider.ink.r, slider.ink.g, slider.ink.b, 0.2)
+        color: control.dark ? "#56565a" : "#bfbfc1"
         Rectangle {
-            width: slider.visualPosition * parent.width
+            readonly property real center: control.handle.x - control.leftPadding + control.handle.width / 2
+            width: control.position === 0 ? 0 : control.position === 1 ? parent.width
+                   : control.mirrored ? parent.width - center : center
+            x: control.mirrored ? parent.width - width : 0
             height: parent.height
             radius: parent.radius
-            color: slider.ink
-            opacity: slider.enabled ? 1 : 0.25
+            color: "#198bdc"
         }
     }
     handle: Item {
-        id: thumb
         objectName: "glassSliderHandle"
-        x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
-        y: (slider.height - height) / 2
-        // Keep pointer mapping fixed while the visual capsule appears.
-        width: 18
-        height: 14
-        opacity: slider.handleShown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 120 } }
-        Rectangle {
+        implicitWidth: 30
+        implicitHeight: 20
+        x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
+        y: control.topPadding + (control.availableHeight - height) / 2
+        Item {
             anchors.centerIn: parent
-            width: parent.width
-            height: parent.height
-            radius: height / 2
-            color: slider.ink
-            border.width: 0.5
-            border.color: Kirigami.Theme.backgroundColor
+            width: 25
+            height: 16
+            scale: control.activeFocus || control.pressed ? 1.10 : 1
+            Rectangle {
+                anchors.fill: parent
+                anchors.topMargin: 1
+                anchors.bottomMargin: -1
+                radius: height / 2
+                color: "#18000000"
+            }
+            Rectangle {
+                anchors.fill: parent
+                radius: height / 2
+                gradient: Gradient {
+                    GradientStop { position: 0; color: control.dark ? "#e5e5e7" : "#ffffff" }
+                    GradientStop { position: 0.10; color: control.dark ? "#68686b" : "#d9d9da" }
+                    GradientStop { position: 0.89; color: control.dark ? "#68686b" : "#d9d9da" }
+                    GradientStop { position: 1; color: control.dark ? "#bebec1" : "#f8f8fa" }
+                }
+            }
         }
     }
 }

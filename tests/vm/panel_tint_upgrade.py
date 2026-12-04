@@ -113,15 +113,12 @@ def measure(output, phase, state, mixed=False):
         value = run("kreadconfig6", "--file", "kdeglobals", "--group", "Colors:Window",
                     "--key", "ForegroundNormal")
         theme = QColor(*map(int, value.split(",")))
-        def themed(image, color):
-            delta = ImageChops.difference(image, Image.new("RGB", image.size, color.getRgb()[:3]))
+        endpoint = "black" if theme.lightnessF() < .5 else "white"
+        def themed(image):
+            delta = ImageChops.difference(image, Image.new("RGB", image.size, endpoint))
             r, g, b = delta.split()
-            return ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda d: 255 if d < 18 else 0)
-        ink = ImageChops.multiply(themed(first, theme), themed(second, theme))
-    text_ink = ink
-    if phase != "A" and theme.lightnessF() < .5:
-        dark_text = theme.darker(400)
-        text_ink = ImageChops.multiply(themed(first, dark_text), themed(second, dark_text))
+            return ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda d: 255 if d < 5 else 0)
+        ink = ImageChops.multiply(themed(first), themed(second))
     counts = {}
     for widget in layout["widgets"]:
         kind = widget["type"].split(".")[-1]
@@ -148,7 +145,7 @@ def measure(output, phase, state, mixed=False):
                                      for rgb in pair) for pair in pairs)
                     counts[f"indicator {name}"] = pixels / scale**2
                 label = "template indicator"
-            crop = (text_ink if label in {"menu labels", "digitalclock"} else ink).crop(bounds)
+            crop = ink.crop(bounds)
             counts[label] = crop.histogram()[255] / scale**2
     return counts
 

@@ -492,7 +492,7 @@ ColumnLayout {
                 }
             }
 
-            PlasmaComponents3.Slider {
+            GlassSlider {
                 id: slider
 
                 readonly property int displayValue: Math.round(value / to * 100)

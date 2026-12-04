@@ -6,10 +6,10 @@ from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QFormLayout, QGridLayout, QHBoxLayout, QToolButton, QWidget
 from material_templates import PARAMETERS, TITLES, anchor_values, component_gradients, initial, material
 from wizard_window import MATERIAL_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSample, SettingsSwitch
-from acrylic_glass_editor import GradientSwatch, MaterialSlider, create_acrylic_glass_editor
+from acrylic_glass_editor import GradientSwatch, SettingsSlider, create_acrylic_glass_editor
 
 
-class BlendSlider(MaterialSlider):
+class BlendSlider(SettingsSlider):
     """Preview freely while dragging and commit one material at release."""
     pointerFinished = pyqtSignal()
     dragging = False
