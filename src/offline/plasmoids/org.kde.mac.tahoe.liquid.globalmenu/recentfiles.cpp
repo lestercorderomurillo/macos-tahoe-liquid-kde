@@ -15,9 +15,11 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QLabel>
 #include <QMenu>
 #include <QPointer>
 #include <QStandardPaths>
+#include <QWidgetAction>
 #include <QXmlStreamReader>
 #include <QtConcurrentRun>
 #include <algorithm>
@@ -286,10 +288,27 @@ void populateRecentFiles(QThreadPool &pool, QMenu *menu, const KService::Ptr &se
 
 void populateRecentItems(QThreadPool &pool, QMenu *menu, TaskManager::TasksModel *tasks, const QString &activity)
 {
-    auto *applications = menu->addAction(i18n("Applications"));
-    applications->setEnabled(false);
+    // A text-only heading spans the row, independent of the application icon column.
+    const auto addHeading = [menu](const QString &text) {
+        auto *label = new QLabel(text, menu);
+        label->setTextFormat(Qt::PlainText);
+        label->setContentsMargins(9, 3, 9, 2);
+        label->setAttribute(Qt::WA_TransparentForMouseEvents);
+        QFont font = menu->font();
+        if (font.pointSizeF() > 0) font.setPointSizeF(font.pointSizeF() * 0.9);
+        else if (font.pixelSize() > 0) font.setPixelSize(qRound(font.pixelSize() * 0.9));
+        font.setWeight(QFont::DemiBold);
+        label->setFont(font);
+
+        auto *heading = new QWidgetAction(menu);
+        heading->setText(text);
+        heading->setDefaultWidget(label);
+        heading->setEnabled(false);
+        menu->addAction(heading);
+    };
+    addHeading(i18n("Applications"));
     auto *separator = menu->addSeparator();
-    menu->addAction(i18n("Recent Files"))->setEnabled(false);
+    addHeading(i18n("Recent Files"));
     const auto policy = historyPolicy();
     if (policy.mode == 2) {
         menu->menuAction()->setEnabled(false);
