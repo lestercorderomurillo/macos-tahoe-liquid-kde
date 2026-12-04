@@ -193,10 +193,6 @@ ColumnLayout {
                             label: "Liberapay",
                             url: "https://liberapay.com/luisbocanegra"
                         },
-                        {
-                            label: "Buy Me A Coffee",
-                            url: "https://buymeacoffee.com/luisbocanegra"
-                        },
                     ]
                     delegate: MenuItem {
                         required property var modelData

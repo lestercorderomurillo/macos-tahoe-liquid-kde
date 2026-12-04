@@ -32,6 +32,7 @@ To rebuild: merge the two branches onto upstream `master`, run
 `./package.sh -a`, unzip each `.plasmoid` into a directory named after its
 `KPlugin.Id`, apply `patch -p0 < calendar-providers.patch` from the unpacked widget directory,
 apply `patch -p1 < widget-blur-transition.patch` inside each desktop widget package that contains `contents/ui/components/LiquidGlass.qml`,
+apply `patch -p1 < widget-context-menu.patch` inside every widget package and remove its `contents/ui/icons/about/bmc-*.svg` assets,
 apply `patch -p1 < widget-desktop-focus.patch` in each desktop widget package containing `MacOSColors.qml`,
 apply `patch -p1 < widget-focus-variants.patch` from the unpacked widget directory,
 apply `patch -p0 < widget-font-weight.patch` from the unpacked widget directory,

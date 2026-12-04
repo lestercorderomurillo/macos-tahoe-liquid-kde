@@ -66,8 +66,8 @@
 @@ -41 +28,0 @@
 -        visible: actions.hasStyle
 @@ -164 +151 @@
--    readonly property var list: [separatorTop, glassToggle, pasteStyle, separatorBottom, support]
-+    readonly property var list: [separatorTop, pasteStyle, separatorBottom, support]
+-    readonly property var list: [separatorTop, glassToggle, pasteStyle]
++    readonly property var list: [separatorTop, pasteStyle]
 --- a/contents/ui/components/styleCodec.js
 +++ b/contents/ui/components/styleCodec.js
 @@ -6,2 +5,0 @@

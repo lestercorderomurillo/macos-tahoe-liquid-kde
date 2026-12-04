@@ -38,12 +38,6 @@ ColumnLayout {
                     backgroundColor: "#72a4f2"
                 },
                 {
-                    label: "Buy Me A Coffee",
-                    icon: Qt.resolvedUrl("../../icons/buymeacoffee.svg"),
-                    url: "https://buymeacoffee.com/luisbocanegra",
-                    backgroundColor: "#FF7F41"
-                },
-                {
                     label: "Liberapay",
                     icon: Qt.resolvedUrl("../../icons/liberapay.svg"),
                     url: "https://liberapay.com/luisbocanegra",

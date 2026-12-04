@@ -148,7 +148,6 @@ def weather_about(translate, parent):
     layout.addWidget(description)
     for label, url in (("Browse the widget collection", "https://github.com/jaxparrow07/liquidglass-kde-widgets"),
                        ("Get Nothing Widgets", "https://github.com/jaxparrow07/nothing-kde-widgets"),
-                       ("Buy me a coffee", "https://buymeacoffee.com/jaxparrow07"),
                        ("Website", "https://jackfaithweb.com"),
                        ("Reddit", "https://reddit.com/user/zinxyzcool")):
         link = QLabel(f'<a href="{url}">{translate(label)}</a>')

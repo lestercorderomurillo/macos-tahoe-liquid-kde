@@ -144,15 +144,14 @@ def stage_appearance(package, variant):
         else:
             literal = default
         source = re.sub(r"\bplasmoid\.configuration\." + key + r"\b", lambda _: literal, source)
-    main.write_text(source)
+    # The per-instance style controls are retired along with their paste action.
+    source = source.replace("    WidgetActions { id: commonActions }\n", "")
+    main.write_text(source.replace("].concat(commonActions.list)", "]"))
     config.write_text(re.sub(r'        <entry name="(' + "|".join(sorted(MATERIAL_KEYS))
                              + r')"[^>]*>.*?</entry>\n', "", text, flags=re.S))
     categories = contents / "config/config.qml"
     categories.write_text(re.sub(r'    ConfigCategory \{[^{}]*source: "config/ConfigAppearance.qml"[^{}]*\}\n',
                                  "", categories.read_text()))
-    actions = contents / "ui/components/WidgetActions.qml"
-    actions.write_text(actions.read_text().replace("[separatorTop, pasteStyle, separatorBottom, support]",
-                                                   "[separatorBottom, support]"))
 
     palette = contents / "ui/components/MacOSColors.qml"
     text = palette.read_text(encoding="utf-8")
@@ -339,7 +338,7 @@ def stage_configuration_route(package):
                             'color _dialColor: colors.foreground')
     main.write_text(text, encoding="utf-8")
     actions = CONTEXT_ACTIONS.get(variant, "timeAction")
-    anchor = f"    Plasmoid.contextualActions: [{actions}].concat(commonActions.list)"
+    anchor = f"    Plasmoid.contextualActions: [{actions}]"
     component_import = 'import "components"\n'
     if MARKER in text or any(text.count(value) != 1 for value in (anchor, component_import)):
         return
@@ -353,6 +352,5 @@ def stage_configuration_route(package):
     text = text.replace(anchor, f"""    // {MARKER}
     Settings.SettingsEntry {{ id: settingsEntry; widgetId: Plasmoid.id; section: "desktop_widget" }}
     Plasmoid.hasConfigurationInterface: !settingsEntry.available
-    Plasmoid.contextualActions: [{actions}, settingsEntry].concat(settingsEntry.available
-        ? [commonActions.separatorBottom, commonActions.support] : commonActions.list)""")
+    Plasmoid.contextualActions: [{actions}, settingsEntry]""")
     main.write_text(text, encoding="utf-8")
