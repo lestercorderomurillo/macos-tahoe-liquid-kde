@@ -73,7 +73,7 @@ def test_native_globalmenu_recovers_across_focus_and_service_changes(repo, tmp_p
     icons = tmp_path / "data/icons"
     icons.mkdir(parents=True)
     theme = "MacTahoeLiquidKde-Icons"
-    subprocess.run(["tar", "-xf", str(repo / "src/offline/icons" / (theme + ".tar.zst")),
+    subprocess.run(["tar", "--no-same-owner", "-xf", str(repo / "src/offline/icons" / (theme + ".tar.zst")),
                     "-C", str(icons), theme + "/index.theme",
                     theme + "/actions/16/document-open-recent.svg"], check=True)
     applications = tmp_path / "data" / "applications"
