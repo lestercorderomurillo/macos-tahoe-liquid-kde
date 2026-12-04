@@ -326,35 +326,16 @@ Zo maak je schijfruimte vrij met behoud van je Git-werkkopie en lokale wijziging
 <details>
 <summary><b>Verplichtingen</b></summary>
 
-Vervolgens wordt de werkplek, de bouwwerktuigen en de systeempakketten vereist.
+- Meld je aan bij KDE Plasma 6.6 of nieuwer met een account dat pakketten mag installeren met `sudo`.
+- Installeer Python 3.10 of nieuwer en PyQt6 om het grafische installatieprogramma te openen.
+- Maak verbinding met internet zodat het installatieprogramma ontbrekende pakketten en desgewenst het effect voor afgeronde hoeken kan downloaden.
 
-- KDE Plasma 6.6+
-- Python 3.10+ en PyQt6
-- `sudo`
-- Qt 6 ontwikkelingsinstrumenten
-- KDE en Qt 6 ontwikkelpakketten voor de gecompileerde plasmoïden en KWin-effecten
-- `cmake`, `g++`, en `pkg-config` wanneer gecompileerde functies worden geselecteerd
-- `dbus-send`
-- `systemctl` of `crontab` voor geplande functies
-
-**dinit:** de installateur detecteert dinit en maakt gebruik van cron-inscripties per gebruiker voor automatische licht-/donkeruitwisseling en OLED-verzorging. Een running cron daemon is vereist installatie `crontab` Alleen begint het niet. Op Artix/dinit bereiden:
+Gebruik je OpenRC of dinit, schakel dan cron in om automatisch tussen de lichte en donkere modus te wisselen of OLED-bescherming te gebruiken. Voer op Artix met dinit deze twee opdrachten één keer uit.
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-Automatische schakelaars werken om 06:00 en 18:00 uur tijdens het inloggen de cron backend heeft geen log-time ophalen. Handmatig licht/donker schakelen werkt onafhankelijk van cron. De bestaande screenshots van Artix bestrijken OpenRC.
-
-De activa zijn gebundeld. Ontbrekende afhankelijkheden en optionele KDE Rounded Corners vereisen internettoegang. Geverifieerde Rounded Corners updates verwijderen oudere gedownload bronnen en archieven. De herinstalling vervangt de beheerde assetbomen op hun plaats. Succesvolle kopieën verwijderen hun tijdelijke gegevens, en later kopieën schone onderbroken wegwerpstaging. Er worden back-ups van het herstel, back-ups van het browserprofiel en gebruikersvoorkeuren bewaard. Ontwikkelaars VM-afbeeldingen en opnamebundels zijn geen installatie-caches en worden nooit automatisch verwijderd.
-
-| Distro | Qt 6 Werktuigen | KDE Plasma 6 ontwikkelpakketten |
-|--------|------------|-----------------------------------|
-| Arch familie | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| Familie Fedora | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
-
-Op Fedora installeert de installateur Fedora  ⁇ s GTK 3 wereldwijde menu-exporteur, `unity-gtk3-module`, en laadt het bij login voor GTK 3 applicaties.
 
 </details>
 

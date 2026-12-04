@@ -323,33 +323,16 @@ cd macos-tahoe-liquid-kde
 <details>
 <summary><b>系统要求</b></summary>
 
-所需的桌面环境、构建工具和系统软件包。
+- 使用有权通过 `sudo` 安装软件包的账户登录 KDE Plasma 6.6 或更高版本。
+- 安装 Python 3.10 或更高版本以及 PyQt6，以便启动图形安装程序。
+- 连接互联网，以便安装程序下载缺少的软件包。如果选用圆角效果，安装程序也会下载该效果。
 
-- KDE Plasma 6.6+
-- Python 3.10+ 和 PyQt6
-- `sudo`
-- Qt 6 开发工具
-- 用于编译型 Plasma 组件和 KWin 特效的 KDE 与 Qt 6 开发包
-- `cmake`, `g++`，以及 `pkg-config`（选择编译功能时）
-- `dbus-send`
-- `systemctl` 或 `crontab`（用于计划功能）
-
-**dinit：**安装程序检测 dinit，并使用用户 cron 条目进行自动浅色/深色切换和 OLED 保护。需要运行中的 cron 守护进程；仅安装 `crontab` 不会启动它。在 Artix/dinit 上，使用以下命令准备：
+如果使用 OpenRC 或 dinit，并且需要自动切换浅色和深色主题或使用 OLED 保护功能，请启用 cron。在使用 dinit 的 Artix 系统上，只需执行一次以下两条命令。
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-自动切换在登录期间的 06:00 和 18:00 执行；cron 后端不会在登录时补执行。手动浅色/深色切换不依赖 cron。dinit 桌面验证尚未完成；现有 Artix 截图覆盖 OpenRC。
-
-资源已随附。缺失的依赖和可选的 KDE Rounded Corners 需要网络连接。经过验证的 Rounded Corners 更新会删除旧的下载源码和压缩包。重新安装会原位替换受管理的资源目录树；成功复制后会清除临时数据，后续复制会清理中断的一次性暂存数据。恢复备份、浏览器配置备份和用户偏好将保留。开发用虚拟机镜像和截图包不是安装程序缓存，绝不会自动删除。
-
-| 发行版 | Qt 6 工具 | KDE Plasma 6 开发包 |
-|--------|------------|-----------------------------------|
-| Arch 系列 | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| Fedora 系列 | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
 
 </details>
 

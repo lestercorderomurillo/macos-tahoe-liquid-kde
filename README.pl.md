@@ -326,35 +326,16 @@ Aby zwolnić miejsce na dysku i zachować kopię roboczą Git oraz zmiany lokaln
 <details>
 <summary><b>Wymogi</b></summary>
 
-Wymagane komputery stacjonarne, narzędzia do budowy i pakiety systemowe.
+- Zaloguj się do KDE Plasma 6.6 lub nowszej wersji na konto z uprawnieniami do instalowania pakietów przez `sudo`.
+- Zainstaluj Pythona w wersji 3.10 lub nowszej oraz PyQt6, aby uruchomić instalator graficzny.
+- Połącz się z internetem, aby instalator mógł pobrać brakujące pakiety oraz opcjonalny efekt zaokrąglonych narożników.
 
-- KDE Plasma 6.6+
-- Python 3.10+ i PyQt6
-- `sudo`
-- Qt 6 Narzędzia do rozwoju
-- Pakiety KDE i Qt 6 do opracowywania skompilowanych plasmoidów i efektów KWin
-- `cmake`, `g++`, oraz `pkg-config` w przypadku wyboru skompilowanych funkcji
-- `dbus-send`
-- `systemctl` lub `crontab` w przypadku funkcji zaplanowanych
-
-**dinit:** instalator wykrywa dynit i wykorzystuje wpisy cron na użytkownika do automatycznego przełączania światła/ciemności oraz obsługi OLED. Wymaga się bieżącego demona cron zainstalowanie `crontab` Sam to nie zaczyna. Na Artix/dinit przygotować z:
+Jeśli używasz OpenRC lub dinit, włącz usługę cron, aby korzystać z automatycznej zmiany jasnego i ciemnego motywu lub ochrony OLED. W systemie Artix z dinit wykonaj jednorazowo oba polecenia.
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-Automatyczne przełączniki działają o godzinie 06:00 i 18:00 podczas logowania cron backend nie ma czasu logowania. Manualne przełączanie światła / ciemności działa niezależnie od cron. istniejące zdjęcia ekranu Artix obejmują OpenRC.
-
-Aktywa są zestawione. Brakujące zależności i opcjonalne KDE Rounded Corners wymagają dostępu do Internetu. Aktualizacje Verified Rounded Corners usuwają starsze pobrane źródła i archiwa. Znowu zainstalowanie zastępuje zarządzane drzewa aktywów na miejscu Użytkownicy mogą wykorzystać te dane, a następnie wykorzystać te dane w sposób wyczerpujący. Zachowają się kopie zapasowe odzyskiwania, kopie zapasowe profilu przeglądarki oraz preferencje użytkownika. Obrazy VM i pakiety do przechwytywania programistów nie są pamiętnikami pamięci pobieranymi do instalacji i nigdy nie są usunięte automatycznie.
-
-| Distro | Qt 6 Narzędzia | Pakiety rozwoju KDE Plasma 6 |
-|--------|------------|-----------------------------------|
-| Rodzina Arch | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| Rodzina Fedora | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
-
-Na Fedora instalator instaluje globalny eksporter menu Fedora GTK 3, `unity-gtk3-module`, i załaduje go przy logowaniu dla aplikacji GTK 3.
 
 </details>
 

@@ -323,33 +323,16 @@ cd macos-tahoe-liquid-kde
 <details>
 <summary><b>Требования</b></summary>
 
-Необходимые рабочий стол, инструменты сборки и системные пакеты.
+- Войдите в сеанс KDE Plasma 6.6 или новее под учётной записью с правом установки пакетов через `sudo`.
+- Установите Python 3.10 или новее и PyQt6 для запуска графического установщика.
+- Подключитесь к интернету, чтобы установщик мог скачать недостающие пакеты и, по вашему выбору, эффект скругления углов.
 
-- KDE Plasma 6.6+
-- Python 3.10+ и PyQt6
-- `sudo`
-- Инструменты разработки Qt 6
-- Пакеты разработки KDE и Qt 6 для компилируемых плазмоидов и эффектов KWin
-- `cmake`, `g++` и `pkg-config`, если выбраны компилируемые функции
-- `dbus-send`
-- `systemctl` или `crontab` для функций по расписанию
-
-**dinit:** установщик распознаёт dinit и использует пользовательские задания cron для автоматической смены светлой и тёмной темы и защиты OLED. Нужна запущенная служба cron; установка одного `crontab` её не запускает. В Artix/dinit подготовьте систему так:
+Если вы используете OpenRC или dinit, включите службу cron для автоматической смены светлой и тёмной тем или защиты OLED. На Artix с dinit достаточно один раз выполнить обе команды.
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-Автоматическое переключение выполняется в 06:00 и 18:00, пока сеанс открыт; планировщик cron не догоняет пропущенные переключения при входе. Ручная смена светлой и тёмной темы работает независимо от cron. Проверка рабочего стола для dinit ещё не проведена; имеющиеся образы Artix покрывают OpenRC.
-
-Ресурсы входят в комплект. Для недостающих зависимостей и необязательного KDE Rounded Corners нужен доступ в интернет. Проверенные обновления Rounded Corners удаляют ранее скачанные исходники и архивы. Переустановка заменяет управляемые каталоги ресурсов на месте; успешные копии удаляют свои временные данные, а следующие копии убирают прерванные временные заготовки. Резервные копии для восстановления, копии профилей браузера и пользовательские настройки сохраняются. Образы ВМ для разработки и пакеты снимков не считаются кешем установщика и никогда не удаляются автоматически.
-
-| Дистрибутив | Инструменты Qt 6 | Пакеты разработки KDE Plasma 6 |
-|--------|------------|-----------------------------------|
-| Семейство Arch | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| Семейство Fedora | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
 
 </details>
 

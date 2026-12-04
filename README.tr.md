@@ -326,35 +326,16 @@ Git çalışma kopyanızı ve yerel değişikliklerinizi koruyarak diskte yer a�
 <details>
 <summary><b>Gereksinimler</b></summary>
 
-Gerekli masaüstü, araç ve sistem paketleri oluşturmak.
+- KDE Plasma 6.6 veya üzeri bir oturumda, `sudo` ile paket kurabilen bir hesap kullanın.
+- Grafik yükleyiciyi açmak için Python 3.10 veya üzerini ve PyQt6'yı kurun.
+- Yükleyicinin eksik paketleri ve seçerseniz yuvarlatılmış köşe efektini indirebilmesi için internete bağlanın.
 
-- KDE Plasma 6.6+
-- Python 3.10+ ve PyQt6
-- `sudo`
-- Qt 6 Geliştirme araçları
-- Toplanan plasmoidler ve KWin efektleri için KDE ve Qt 6 geliştirme paketleri
-- `cmake`, `g++`ve `pkg-config` oluşturulan özellikler seçilirken
-- `dbus-send`
-- `systemctl` veya `crontab` Geçici özellikler için
-
-**dinit:** yükleyici dinit'i tespit eder ve otomatik ışık/karanlık geçiş ve OLED bakımı için kullanıcı başına kron girişlerini kullanır. Çalışan bir cron demonu gereklidir kurulum `crontab` Tek başına başlamaz. Artix/dinit üzerinde hazırlayın:
+OpenRC veya dinit kullanıyorsanız açık ve koyu tema arasında otomatik geçiş ya da OLED koruması için cron hizmetini etkinleştirin. Artix üzerinde dinit kullanıyorsanız bu iki komutu bir kez çalıştırın.
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-Otomatik anahtarlar giriş yaparken 06:00 ve 18:00'de çalışır. cron arka uçunun giriş zamanı tespit edilmemektedir. Kılavuz ışık/karanlık anahtarı cron'dan bağımsız olarak çalışır. Dinit masaüstü niteliği bekleniyor mevcut Artix ekran görüntüleri OpenRC'yi kapsar.
-
-Varlıklar toplanmış. Kaybolan bağımlılıklar ve seçeneği KDE Yüklü Köşeleri internet erişimini gerektirir. Verified Rounded Corners güncellemeleri, daha eski indirilmiş kaynakları ve arşivleri kaldırır. Yeniden yerleştirme, yönetilen varlık ağaçlarını değiştirir. Başarılı kopyalar geçici verilerini kaldırır ve daha sonra kopyalar kesilmiş bir kullanım için kullanılabilir aşamalamaları temizler. Tekrarlama yedeklemeleri, tarayıcı profil yedeklemeleri ve kullanıcı tercihleri korunmaktadır. Geliştiriciler için VM görüntüleri ve yakalama paketleri, kurulum önbellekleri değildir ve asla otomatik olarak kaldırılmaz.
-
-| Distro | Qt 6 Araçlar | KDE Plasma 6 geliştirme paketleri |
-|--------|------------|-----------------------------------|
-| Ark ailesi | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| Fedora ailesi | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
-
-Fedora'da, yükleyici Fedora GTK 3 global menü ihracatçısını yükler. `unity-gtk3-module`, ve GTK 3 uygulamaları için giriş noktasında yükler.
 
 </details>
 
