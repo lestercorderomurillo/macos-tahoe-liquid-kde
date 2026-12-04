@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.95.0** adds per-application Recent Files and merges Finder’s File and Go commands into Files. KDE neon checks covered the Finder sidebar and the shared title-bar corner used by Kate and Dolphin. [Release evidence](release-evidence.json).
+**v0.95.1** closes Control Center before opening Overview. In a Golden Gate Wayland guest, Esc dismissed Overview and the Apple menu reopened on both test runs. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

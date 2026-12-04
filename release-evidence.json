@@ -1,31 +1,23 @@
 {
-  "version": "0.95.0",
+  "version": "0.95.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Application menus with per-app recent files, shared Finder File and Go commands, the streamlined Files sidebar, and matching KDE title-bar corners.",
+  "scope": "Close the Control Center popup before invoking KWin Overview.",
   "checks": [
     {
-      "command": "59 focused tests passed across the native global menu, installer dependencies, Nautilus, Aurorae controls and shadows, and localization. The Plasma 6.7.4 native test rebuilt the applet and exercised its model, popup and composition on a private X11 display and session bus.",
+      "command": "Using the installed Golden Gate Control Center in a disposable KDE neon Wayland guest, clicked Overview and checked KWin’s active effects and popup window state. The original popup retained focus after Esc. With the fix, two click/Esc cycles closed both Overview and the popup. The Apple menu opened and dismissed after each cycle.",
       "result": "passed"
     },
     {
-      "command": "Built the global menu with the Plasma 6.6.4 SDK, its native X11 libraries and supplemental X11 development headers. Installed and exercised the Plasma 6.8 applet in a disposable KDE neon Wayland guest with the Golden Gate panel. Reviewed the idle and active Finder menus and a Kate Recent Files submenu.",
+      "command": "Checked the installed widget SHA-256 against the tested candidate and verified that the restarted desktop shell enumerated both top panels.",
       "result": "passed"
     },
     {
-      "command": "Installed the Nautilus override in a KDE neon guest. Opened two windows, verified the sidebar cleanup in light and dark mode, invoked keyboard search and closed a window with the title-bar control.",
-      "result": "passed"
-    },
-    {
-      "command": "Reviewed the installed Kate and Dolphin frames in Golden Gate. Checked Kate at 150% and 200% scaling on Wayland and rendered the Aurorae decoration on X11. The diagonal fill regression failed on the old assets and passed for active and inactive top corners in both appearances.",
-      "result": "passed"
-    },
-    {
-      "command": "Verified the shared component manifest and the release diff.",
+      "command": "Regenerated and checked the Tahoe component manifest.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer reviewed the Finder and Kate previews in this session, approved the result and requested a Recommended release.",
-  "coverage_limits": "Visible desktop checks used the Golden Gate KDE neon guest. The X11 frame check covered Aurorae without the external rounded-corners effect. Per-app recent files depend on entries that applications report to KDE Activities or the desktop XBEL history. The sidebar customization requires nautilus-python.",
-  "source_sha256": "2ee98f4b6cff07dc2a7f38a0645b5347d4a4fe250b832b554910497788e6fc08"
+  "approval": "The maintainer requested the verified focus fix on the desktop and in the repository.",
+  "coverage_limits": "The before-and-after input sequence was exercised on Wayland in a KDE neon Plasma 6.8.1 guest. The updated widget was also installed and Plasma restarted on the maintainer’s Plasma 6.7.4 desktop. The original shell shutdown timeout could not be attributed to the focus bug.",
+  "source_sha256": "956c5cd8aae86a67d1a54ce5c31e672bb26bd1c787a496c836e689f1bb090000"
 }

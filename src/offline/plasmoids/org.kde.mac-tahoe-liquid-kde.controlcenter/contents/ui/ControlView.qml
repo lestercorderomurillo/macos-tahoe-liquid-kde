@@ -143,7 +143,14 @@ Item {
             id: overview
             visible: view.showControl("showOverview")
             Layout.fillWidth: false; Layout.preferredWidth: 63; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
-            contentItem: ControlAction { text: i18n("Overview"); symbol: "mac-stage-manager"; compact: true; symbolSize: 32; onClicked: commands.run("overview") }
+            contentItem: ControlAction {
+                text: i18n("Overview"); symbol: "mac-stage-manager"; compact: true; symbolSize: 32
+                onClicked: {
+                    // KWin can take input for Overview without deactivating the popup.
+                    view.Window.window.hide();
+                    commands.run("overview");
+                }
+            }
         }
         PopupTile {
             id: mirroring
