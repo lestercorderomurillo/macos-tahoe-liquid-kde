@@ -1,10 +1,18 @@
 {
-  "version": "0.91.10",
+  "version": "0.92.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Development promotion covering desktop widgets, glass controls, panel foregrounds, Files, Dock labels, launcher dragging, the optional lock screen and Spotlight.",
+  "scope": "Promote both development branches with live glass controls, desktop widget spacing, AI Assistance, guided glass effects and the desktop focus animation.",
   "checks": [
     {
-      "command": "python3 -m pytest -q tests/test_spotlight.py tests/test_desktop_widgets.py tests/test_installer_glass_step.py (34 passed)",
+      "command": "python3 -m pytest -q tests/test_glass_presets.py tests/test_desktop_widgets.py tests/test_installer_wizard.py::test_guided_upgrade_retains_choices_and_updates_edition_defaults tests/test_cli.py::test_wizard_update_preserves_layout_and_respects_file_manager tests/test_acrylic_glass_cmake.py::test_editions_install_their_visible_materials -k 'not native and not embedded' (59 passed)",
+      "result": "passed"
+    },
+    {
+      "command": "python3 -m pytest -q tests/test_installer_wizard.py::test_native_wizard_navigation_preserves_choices_and_waits_for_completion (2 passed, offscreen, isolated session)",
+      "result": "passed"
+    },
+    {
+      "command": "cmake -S src/offline/plasmoids/org.kde.mac.tahoe.liquid.globalmenu -B <scratch> -DTAHOE_BUILD_LAUNCHER_MODULE=OFF -DCMAKE_BUILD_TYPE=Release && cmake --build <scratch> -j4 (Plasma 6.7.4)",
       "result": "passed"
     },
     {
@@ -13,7 +21,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer confirmed the existing captures were already approved and requested publication of both dev branches.",
-  "source_sha256": "213b270fc2e3dc3507e54786bd24ade1401ea4854e04af069ea437b95ab7596e",
-  "coverage_limits": "Publication checks reused the approved visual review. No new desktop captures, multi-SDK rendering checks or full guest installation were run for this release."
+  "approval": "The maintainer approved both v0.92.0 editions for main and publication after being shown the desktop-focus clip, Tahoe and Golden Gate glass controls, widget spacing, Appearance page and AI Assistance previews for development sources 155b4055 and c0707eb.",
+  "source_sha256": "c372de941aba1c34e49839a9117464d9f717bec0bdc9d5bc7a6845ffd762cb45",
+  "coverage_limits": "The maintainer reviewed existing previews. Local release checks covered the 6.7.4 global menu build and offscreen wizard behavior. No new guest installation, X11/Wayland rendering comparison or 6.6/6.8 build was performed in this release run. Full remote CI runs separately."
 }
