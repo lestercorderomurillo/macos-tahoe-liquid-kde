@@ -326,35 +326,16 @@ cd macos-tahoe-liquid-kde
 <details>
 <summary><b>المتطلبات</b></summary>
 
-مطلوبة سطح المكتب، أدوات بناء و حزم النظام.
+- سجّل الدخول إلى KDE Plasma 6.6 أو أحدث بحساب يمكنه تثبيت الحزم باستخدام `sudo`.
+- ثبّت Python 3.10 أو أحدث مع PyQt6 لفتح المثبّت الرسومي.
+- اتصل بالإنترنت ليتمكن المثبّت من تنزيل الحزم الناقصة وتأثير الزوايا المستديرة إذا اخترته.
 
-- KDE Plasma 6.6+
-- Python 3.10+ و PyQt6
-- `sudo`
-- أدوات التطوير Qt 6
-- حزم تطوير KDE و Qt 6 للبلاسموايدات المجمعة و تأثيرات KWin
-- `cmake`, `g++`و `pkg-config` عند اختيار الميزات المجمعة
-- `dbus-send`
-- `systemctl` أو `crontab` بالنسبة للمواصفات المخطط لها
-
-**dinit:** يكتشف الجهاز التثبيت (dinit) ويستخدم إدخالات cron لكل مستخدم للتبديل التلقائي للضوء / الظلام والرعاية بالبيانات OLED. مطلوب ديمون التشغيل التثبيت `crontab` وحدها لا تبدأ على Artix/dinit، إعداده مع:
+إذا كنت تستخدم OpenRC أو dinit، ففعّل خدمة cron للتبديل التلقائي بين المظهرين الفاتح والداكن أو لتشغيل حماية OLED. على Artix مع dinit، نفّذ الأمرين التاليين مرة واحدة.
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-التبديلات الآلية تعمل في 06:00 و 18:00 أثناء تسجيل الدخول الخلفي cron لا يحتوي على وقت تسجيل الدخول. يعمل التبديل اليدوي للضوء والظلام بشكل مستقل عن cron. صور الشاشة القائمة على Artix تغطي OpenRC.
-
-الأصول مرتبطة تتطلب الاعتمادات المفقودة والزوايا المتديرة الاختيارية لـ KDE الوصول إلى الإنترنت. تحديثات Verified Rounded Corners تقوم بإزالة المصادر والأرشيفات القديمة التي تم تحميلها. إعادة التثبيت يستبدل أشجار الأصول المدارة في مكانها النسخة الناجحة إزالة بياناتها المؤقتة، والنسخة اللاحقة تنظيف المقاطعة القابلة للتخلص منها. يتم الاحتفاظ بنسخ احتياطية لاسترداد، ونسخ احتياطية لمصفحة المتصفح وتفضيلات المستخدم. الصور والحزم التقاط VM للمطورين ليست محفظات التثبيت ولا يتم إزالتها تلقائيًا.
-
-| المنتجات | أدوات Qt 6 | حزم تطوير KDE Plasma 6 |
-|--------|------------|-----------------------------------|
-| عائلة أرش | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| عائلة فيدورا | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
-
-على Fedora، يقوم الجهاز بتثبيت Fedora GTK 3 المصدر العالمي للقوائم `unity-gtk3-module`، ويحمله عند تسجيل الدخول لتطبيقات GTK 3
 
 </details>
 

@@ -326,35 +326,16 @@ Git की कार्यशील प्रति और अपने स्�
 <details>
 <summary><b>आवश्यकताएँ</b></summary>
 
-आवश्यक डेस्कटॉप, निर्माण उपकरण और सिस्टम पैकेज।
+- KDE Plasma 6.6 या इसके बाद के संस्करण में ऐसे खाते से लॉग इन करें जो `sudo` से पैकेज इंस्टॉल कर सके।
+- ग्राफ़िकल इंस्टॉलर खोलने के लिए Python 3.10 या इसके बाद का संस्करण और PyQt6 इंस्टॉल करें।
+- इंटरनेट से जुड़ें ताकि इंस्टॉलर ज़रूरी पैकेज डाउनलोड कर सके। अगर आप गोल कोनों वाला इफ़ेक्ट चुनते हैं, तो वह भी डाउनलोड होगा।
 
-- KDE Plasma 6.6+
-- पायथन 3.10+ और PyQt6
-- `sudo`
-- Qt 6 विकास उपकरण
-- कम्पाइल किए गए प्लाज्माइड्स और KWin प्रभावों के लिए KDE और Qt 6 विकास पैकेज
-- `cmake`, `g++`और `pkg-config` जब संकलित सुविधाओं को चुना जाता है
-- `dbus-send`
-- `systemctl` या `crontab` अनुसूचित सुविधाओं के लिए
-
-**dinit:** इंस्टॉलर डिनेट का पता लगाता है और स्वचालित प्रकाश/अंधेरा स्विचिंग और ओएलईडी देखभाल के लिए प्रति उपयोगकर्ता क्रॉन प्रविष्टियों का उपयोग करता है। एक चल रही cron डेमोन की आवश्यकता है स्थापित करना `crontab` अकेले इसे शुरू नहीं करता है। Artix/dinit पर इसे तैयार करेंः
+अगर आप OpenRC या dinit इस्तेमाल करते हैं, तो लाइट और डार्क थीम अपने आप बदलने या OLED सुरक्षा के लिए cron चालू करें। Artix पर dinit के साथ ये दोनों कमांड एक बार चलाएँ।
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-लॉग इन करते समय 06:00 और 18:00 पर स्वचालित स्विच चलते हैं क्रोन बैकेंड में लॉगिन समय की कोई पकड़ नहीं है। मैन्युअल प्रकाश/अंधेरा स्विचिंग क्रॉन से स्वतंत्र रूप से काम करता है. मौजूदा आर्टिक्स स्क्रीनशॉट ओपनआरसी को कवर करते हैं।
-
-संपत्ति बंडल की गई है। अनुपस्थित निर्भरताएं और वैकल्पिक KDE गोल कोनों के लिए इंटरनेट एक्सेस की आवश्यकता होती है। सत्यापित गोल कोनों अपडेट पुराने डाउनलोड किए गए स्रोतों और अभिलेखागार को हटा देता है। पुनर्स्थापना प्रबंधित संपत्ति के स्थानों को प्रतिस्थापित करती है सफल प्रतियां अपने अस्थायी डेटा को हटाने, और बाद में प्रतियां साफ बाधित disposable स्टेजिंग। पुनर्प्राप्ति बैकअप, ब्राउज़र प्रोफ़ाइल बैकअप और उपयोगकर्ता वरीयताओं को बनाए रखा जाता है। डेवलपर वीएम चित्र और कैप्चर बंडल इंस्टॉलर कैश नहीं हैं और कभी भी स्वचालित रूप से हटाए नहीं जाते हैं।
-
-| डिस्ट्रो | Qt 6 उपकरण | KDE प्लाज्मा 6 विकास पैकेज |
-|--------|------------|-----------------------------------|
-| आर्क परिवार | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| फेडोरा परिवार | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
-
-Fedora पर, इंस्टॉलर Fedora  ⁇ s GTK 3 वैश्विक मेनू निर्यातक स्थापित करता है, `unity-gtk3-module`, और GTK 3 अनुप्रयोगों के लिए लॉगिन पर लोड करता है.
 
 </details>
 

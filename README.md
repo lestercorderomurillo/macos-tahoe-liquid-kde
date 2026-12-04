@@ -326,46 +326,16 @@ To free disk space while keeping your Git checkout and local work:
 <details>
 <summary><b>Requirements</b></summary>
 
-Required desktop, build tools and system packages.
+- Sign in to KDE Plasma 6.6 or later with an account that can use `sudo` to install packages.
+- Install Python 3.10 or later and PyQt6 to open the graphical installer.
+- Connect to the internet so the installer can download missing packages and, if you select it, the Rounded Corners effect.
 
-- KDE Plasma 6.6+
-- Python 3.10+ and PyQt6
-- `sudo`
-- Qt 6 development tools
-- KDE and Qt 6 development packages for the compiled plasmoids and KWin effects
-- `cmake`, `g++`, and `pkg-config` when compiled features are selected
-- `dbus-send`
-- `systemctl` or `crontab` for scheduled features
-
-**dinit:** the installer detects dinit and uses per-user cron entries for
-automatic light/dark switching and OLED care. A running cron daemon is required;
-installing `crontab` alone does not start it. On Artix/dinit, prepare it with:
+If you use OpenRC or dinit, enable cron for automatic light/dark switching or OLED care. On Artix with dinit, run these two commands once.
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-Automatic switches run at 06:00 and 18:00 while logged in; the cron backend has
-no login-time catch-up. Manual light/dark switching works independently of cron.
-dinit desktop qualification is pending; the existing Artix screenshots cover OpenRC.
-
-Assets are bundled. Missing dependencies and optional KDE Rounded Corners require internet access.
-Verified Rounded Corners updates remove older downloaded sources and archives.
-Reinstalling replaces the managed asset trees in place; successful copies remove
-their temporary data, and later copies clean interrupted disposable staging.
-Recovery backups, browser-profile backups and user preferences are retained.
-Developer VM images and capture bundles are not installer caches and are never
-removed automatically.
-
-| Distro | Qt 6 tools | KDE Plasma 6 development packages |
-|--------|------------|-----------------------------------|
-| Arch family | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| Fedora family | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
-
-On Fedora, the installer installs Fedora’s GTK 3 global menu exporter,
-`unity-gtk3-module`, and loads it at login for GTK 3 applications.
 
 </details>
 

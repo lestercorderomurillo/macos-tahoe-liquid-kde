@@ -326,35 +326,16 @@ Per liberare spazio su disco conservando la copia Git e le modifiche locali:
 <details>
 <summary><b>Requisiti</b></summary>
 
-Requisiti desktop, strumenti di costruzione e pacchetti di sistema.
+- Accedi a KDE Plasma 6.6 o successivo con un account che possa installare pacchetti con `sudo`.
+- Installa Python 3.10 o successivo e PyQt6 per avviare il programma di installazione grafico.
+- Collegati a Internet per scaricare i pacchetti mancanti e, se lo scegli, l’effetto per gli angoli arrotondati.
 
-- KDE Plasma 6.6+
-- Python 3.10+ e PyQt6
-- `sudo`
-- Qt 6 strumenti di sviluppo
-- KDE e Qt 6 pacchetti di sviluppo per i plasmoidi compilati ed effetti KWin
-- `cmake`, `g++`, e `pkg-config` quando vengono selezionate le caratteristiche compilate
-- `dbus-send`
-- `systemctl` o `crontab` per le caratteristiche di programmazione
-
-**dinit:** l'impianto rileva il dinit e utilizza le voci cron per utente per l'interruzione automatica di luce/oscuro e la cura OLED. È necessario un cron daemon in esecuzione installazione `crontab` Solo non inizia. Su Artix/dinit, prepararlo con:
+Se usi OpenRC o dinit, attiva cron per programmare il cambio tra tema chiaro e scuro o la protezione OLED. Su Artix con dinit, esegui questi due comandi una sola volta.
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-I commutatori automatici funzionano alle 06:00 e alle 18:00 durante l'accesso il cron backend non ha tempo di accesso. La commutazione di luce/oscuro manuale funziona indipendentemente dal cron. le immagini di schermo Artix esistenti coprono OpenRC.
-
-I beni sono messi insieme. Le dipendenze mancanti e gli angoli arrotondati KDE opzionali richiedono l'accesso a Internet. Gli aggiornamenti di Verified Rounded Corners rimuovono le fonti e gli archivi scaricati più antichi. La reinstallazione sostituisce gli alberi di asset gestiti le copie di successo rimuovono i loro dati temporanei, e le copie successive ripulire interrotto staging usa e getta. I backup di recupero, i backup del profilo del browser e le preferenze dell'utente vengono conservati. Le immagini di sviluppatori VM e i bundle di cattura non sono cache di installazione e non vengono mai rimossi automaticamente.
-
-| Distribuzione | Qt 6 strumenti | KDE Plasma 6 pacchetti di sviluppo |
-|--------|------------|-----------------------------------|
-| Famiglia Arch | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| Famiglia Fedora | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
-
-Su Fedora, l'installator installa Fedora ⁇ s GTK 3 global menu exporter, `unity-gtk3-module`, e lo carica al login per le applicazioni GTK 3.
 
 </details>
 

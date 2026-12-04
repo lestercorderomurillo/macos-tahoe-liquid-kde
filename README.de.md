@@ -323,33 +323,16 @@ Speicherplatz freigeben und dabei Git-Arbeitskopie und lokale Arbeit erhalten:
 <details>
 <summary><b>Voraussetzungen</b></summary>
 
-Erforderlicher Desktop, Build-Werkzeuge und Systempakete.
+- Melde dich bei KDE Plasma 6.6 oder neuer mit einem Konto an, das Pakete mit `sudo` installieren darf.
+- Installiere Python 3.10 oder neuer und PyQt6, um das grafische Installationsprogramm zu öffnen.
+- Stelle eine Internetverbindung her, damit das Installationsprogramm fehlende Pakete und auf Wunsch den Effekt für abgerundete Ecken herunterladen kann.
 
-- KDE Plasma 6.6+
-- Python 3.10+ und PyQt6
-- `sudo`
-- Qt-6-Entwicklungswerkzeuge
-- KDE- und Qt-6-Entwicklungspakete für die kompilierten Plasmoids und KWin-Effekte
-- `cmake`, `g++` und `pkg-config` wenn kompilierte Funktionen ausgewählt sind
-- `dbus-send`
-- `systemctl` oder `crontab` für geplante Funktionen
-
-**dinit:** Das Installationsprogramm erkennt dinit und verwendet benutzerspezifische cron-Einträge für den automatischen Hell-/Dunkelwechsel und OLED-Schutz. Ein laufender cron-Dienst ist erforderlich; die Installation von `crontab` allein startet ihn nicht. Unter Artix/dinit vorbereiten mit:
+Wenn du OpenRC oder dinit verwendest, aktiviere cron für den automatischen Wechsel zwischen hellem und dunklem Design oder den OLED-Schutz. Führe unter Artix mit dinit einmal diese beiden Befehle aus.
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-Automatische Wechsel erfolgen bei angemeldeter Sitzung um 06:00 und 18:00 Uhr; das cron-Backend holt beim Anmelden keine verpassten Wechsel nach. Der manuelle Hell-/Dunkelwechsel funktioniert unabhängig von cron. Die Desktop-Prüfung für dinit steht aus; vorhandene Artix-Bilder decken OpenRC ab.
-
-Die Ressourcen werden mitgeliefert. Fehlende Abhängigkeiten und das optionale KDE Rounded Corners benötigen Internetzugang. Geprüfte Rounded-Corners-Aktualisierungen entfernen ältere heruntergeladene Quellen und Archive. Eine Neuinstallation ersetzt die verwalteten Ressourcenverzeichnisse an Ort und Stelle; erfolgreiche Kopien entfernen ihre temporären Daten, spätere Kopien bereinigen unterbrochene temporäre Bereitstellungen. Wiederherstellungssicherungen, Browserprofilsicherungen und Benutzereinstellungen bleiben erhalten. VM-Abbilder für die Entwicklung und Aufnahmepakete sind keine Installer-Caches und werden niemals automatisch entfernt.
-
-| Distribution | Qt-6-Werkzeuge | KDE-Plasma-6-Entwicklungspakete |
-|--------|------------|-----------------------------------|
-| Arch-Familie | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| Fedora-Familie | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
 
 </details>
 

@@ -326,35 +326,16 @@ Git の作業コピーとローカルの変更を残したままディスク容�
 <details>
 <summary><b>要求</b></summary>
 
-デスクトップ,ツールやシステムパッケージを構築する必要性
+- KDE Plasma 6.6 以降に、`sudo` でパッケージをインストールできるアカウントでログインしてください。
+- グラフィカルインストーラーを起動するには、Python 3.10 以降と PyQt6 をインストールしてください。
+- 不足しているパッケージをダウンロードできるよう、インターネットに接続してください。角を丸くする効果を選んだ場合は、その効果もダウンロードされます。
 
-- KDE Plasma 6.6+
-- Python 3.10+と PyQt6
-- `sudo`
-- Qt 6 開発ツール
-- 編成されたプラズモイドとKWin効果のための KDE と Qt 6 の開発パッケージ
-- `cmake`, `g++`及び `pkg-config` 構成された機能が選択される時
-- `dbus-send`
-- `systemctl` 及び `crontab` 予定されている特色について
-
-**dinit:** インストーラはdinitを検出し,自動ライト/ダークスイッチとOLEDケアのためにユーザーごとにクロンエントリを使用します. 実行するクロンデモンが必要です 設置 `crontab` 一人では始まらない Artix/dinit において,以下で準備する.
+OpenRC または dinit でライト・ダークテーマの自動切り替えや OLED 保護を使う場合は、cron を有効にしてください。Artix で dinit を使っている場合は、次の 2 つのコマンドを一度だけ実行してください。
 
 ```bash
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
-
-自動スイッチはログインしている間に 06:00と 18:00で動作します クロンのバックエンドはログイン時間追いつきがない. 手動のライト/ダークスイッチはクロンから独立して動作します 既存のArtixスクリーンショットは OpenRCをカバーしている.
-
-資産は束縛されています 欠落する依存関係とオプションのKDEラウンドコーナーにはインターネットアクセスが必要です. Verified Rounded Corners の更新は,古いダウンロードされたソースとアーカイブを削除します. 再インストールにより管理された資産木が置き換えられる 失敗したコピーは一時的なデータを削除し,後にコピーは断片された使い捨てステージをクリーンにします. 復元バックアップ,ブラウザプロフィールバックアップ,ユーザー選択が保存されます. 開発者VMの画像とキャプチャバンドルはインストーラキャッシュではなく,自動的に削除されません.
-
-| ダイストロ | Qt 6 道具 | KDE Plasma 6開発パッケージ |
-|--------|------------|-----------------------------------|
-| アーチ家族 | `pacman -S qt6-tools` | `pacman -S extra-cmake-modules plasma-workspace kdecoration libplasma libnotificationmanager libksysguard plasma-activities-stats` |
-| フェドラ家族 | `dnf install qt6-qttools-devel` | `dnf install extra-cmake-modules plasma-workspace-devel kdecoration-devel libplasma-devel knotifications-devel libksysguard-devel kf6-plasma-activities-devel` |
-| openSUSE Tumbleweed | `zypper install qt6-tools-devel` | `zypper install extra-cmake-modules plasma6-workspace-devel kdecoration-devel libKF6Plasma-devel libnotificationmanager6-devel libksysguard6-devel libKF6PlasmaActivitiesStats6-devel` |
-
-Fedoraでは,インストールがFedora ⁇ s GTK 3のグローバルメニューエクスポートをインストールします. `unity-gtk3-module`GTK 3 アプリケーションのログイン時に読み込みます
 
 </details>
 
