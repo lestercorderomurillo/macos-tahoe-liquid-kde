@@ -95,5 +95,6 @@ void ShellMenu::updateBackdrop(int pid, const QRect &frame, const QRect &bounds,
 void ShellMenu::initStyleOption(QStyleOptionMenuItem *option, const QAction *action) const
 {
     QMenu::initStyleOption(option, action);
+    if (action->property("tahoeTextOnlyRow").toBool()) option->maxIconWidth = 0;
     if (option->palette.color(QPalette::Window).lightnessF() <= .5) setWhiteInk(option->palette);
 }

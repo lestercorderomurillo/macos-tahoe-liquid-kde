@@ -151,6 +151,7 @@ QList<QUrl> availableDocuments(const FileTimes &times)
 void addDocument(QMenu *menu, const KService::Ptr &service, const QUrl &url)
 {
     auto *action = menu->addAction(url.fileName().replace(QLatin1Char('&'), QStringLiteral("&&")));
+    if (!service) action->setProperty("tahoeTextOnlyRow", true);
     action->setData(url);
     action->setToolTip(url.toLocalFile());
     QObject::connect(action, &QAction::triggered, menu, [service, url] {
@@ -290,13 +291,14 @@ void populateRecentItems(QThreadPool &pool, QMenu *menu, TaskManager::TasksModel
 {
     // A text-only heading spans the row, independent of the application icon column.
     const auto addHeading = [menu](const QString &text) {
+        constexpr qreal fontScale = 0.78;
         auto *label = new QLabel(text, menu);
         label->setTextFormat(Qt::PlainText);
         label->setContentsMargins(9, 3, 9, 2);
         label->setAttribute(Qt::WA_TransparentForMouseEvents);
         QFont font = menu->font();
-        if (font.pointSizeF() > 0) font.setPointSizeF(font.pointSizeF() * 0.9);
-        else if (font.pixelSize() > 0) font.setPixelSize(qRound(font.pixelSize() * 0.9));
+        if (font.pointSizeF() > 0) font.setPointSizeF(font.pointSizeF() * fontScale);
+        else if (font.pixelSize() > 0) font.setPixelSize(qMax(1, qRound(font.pixelSize() * fontScale)));
         font.setWeight(QFont::DemiBold);
         label->setFont(font);
 
