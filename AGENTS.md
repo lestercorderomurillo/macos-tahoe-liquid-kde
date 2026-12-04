@@ -29,7 +29,8 @@
 
 Tahoe owns the shared installer, desktop components, artwork and capture tools.
 Golden Gate owns its wrapper, edition defaults, upstream pin and documentation.
-Work in either checkout as the task requires. Apply shared policy to both guides.
+A task started in either checkout authorizes edits in both as needed. Apply
+shared policy to both guides.
 Keep these instructions in English and describe the current workflow. Link to the
 owning file for values and procedures that change.
 

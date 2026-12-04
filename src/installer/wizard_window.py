@@ -110,7 +110,7 @@ SECTIONS = {
     "dock_bar": SUMMARY_SECTIONS["dock_bar"],
     "windows": ("Windows", "windows", ("window_controls", "button_position", "shadows")),
     "applications": ("Applications", "apps", ("files", "firefox")),
-    "siri": ("Siri AI", "siri", ()),
+    "siri": ("AI Assistance", "siri", ()),
     "spotlight": ("Spotlight", "spotlight", ("launcher",)),
     "preferences": ("Preferences", "notification-options", ()),
     "startup": SUMMARY_SECTIONS["startup"],
@@ -140,7 +140,7 @@ MATERIAL_PAGES = {"material-editor": "Acrylic Glass"}
 GENERAL_GROUPS = (("updates", "language"), ("applications", "startup", "preferences"), ("restoration", "support"))
 GENERAL_PAGES = tuple(page for group in GENERAL_GROUPS for page in group)
 SIDEBAR_COLORS = {
-    "siri": "#168cf4", "spotlight": "#168cf4",
+    "siri": "url(#assistanceTile)", "spotlight": "#168cf4",
     "updates": "#168cf4", "language": "#168cf4", "restoration": "#168cf4",
     "wifi": "#168cf4", "bluetooth": "#168cf4", "sharing": "#168cf4", "battery": "#37bd57",
     "general": "#818187", "theme": "#44444a", "dock_bar": "#424248", "display": "#158cf3",
@@ -190,7 +190,11 @@ def settings_symbol_icon(symbol, size, color):
         glyph = source.split(">", 1)[1].rsplit("</svg>", 1)[0].replace("currentColor", "white")
     contour = "M12 .5C21.8 .5 23.5 .9 23.5 12S23.1 23.5 12 23.5 .5 23.1 .5 12 .9 .5 12 .5Z"
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 24 24">'
-           '<defs><linearGradient id="tileLight" x2="0" y2="1" gradientUnits="objectBoundingBox">'
+           '<defs><linearGradient id="assistanceTile" x1="0" y1="1" x2="1" y2="0">'
+           '<stop stop-color="#12b9d1"/><stop offset=".30" stop-color="#3977dc"/>'
+           '<stop offset=".53" stop-color="#8251cd"/><stop offset=".76" stop-color="#d13d98"/>'
+           '<stop offset="1" stop-color="#ff825f"/></linearGradient>'
+           '<linearGradient id="tileLight" x2="0" y2="1" gradientUnits="objectBoundingBox">'
            '<stop stop-color="white" stop-opacity=".17"/><stop offset="1" stop-color="black" '
            'stop-opacity=".08"/></linearGradient></defs>'
            f'<path fill="{color}" d="{contour}"/><path fill="url(#tileLight)" d="{contour}"/>'
