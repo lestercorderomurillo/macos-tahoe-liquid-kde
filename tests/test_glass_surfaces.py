@@ -116,10 +116,40 @@ def test_golden_gate_qt_menu_center_and_frame_follow_appearance(mode, tmp_path, 
         painter.end()
         fill = image.pixelColor(48, 48)
         expected = .01 if mode == "Dark" else .60
-        assert fill.alphaF() == pytest.approx(expected, abs=.005) and fill.red() == 255, element
+        assert fill.alphaF() == pytest.approx(expected, abs=.005), element
+        assert fill.red() == fill.green() == fill.blue() == (0 if mode == "Dark" else 255), element
     before = target.read_bytes()
     glass_surfaces.apply_kvantum_surface_defaults(target)
     assert target.read_bytes() == before
+
+
+@pytest.mark.parametrize("mode,opaque_color", [("", "#ffffff"), ("Dark", "#000000")])
+def test_menu_opacity_endpoints(mode, opaque_color, tmp_path, monkeypatch):
+    import glass_surface_settings
+    import glass_surfaces
+    svg = pytest.importorskip("PyQt6.QtSvg")
+    gui = pytest.importorskip("PyQt6.QtGui")
+    core = pytest.importorskip("PyQt6.QtCore")
+    monkeypatch.setattr(glass_surfaces, "default_wallpaper", lambda: "MacGoldenGate")
+    name = "mac-tahoe-liquid-kde" + mode
+    target = tmp_path / "config/Kvantum" / name / (name + ".svg")
+    target.parent.mkdir(parents=True)
+    shutil.copy2(ROOT.parent / "kvantum/mac-tahoe-liquid-kde" / target.name, target)
+    glass_surfaces.apply_kvantum_surface_defaults(target)
+    for transparency in (0, 100, 0):
+        glass_surface_settings.apply(
+            {"menus": {"SurfaceTransparencyLight": transparency, "SurfaceTransparencyDark": transparency}},
+            tmp_path / "data", tmp_path / "config", tmp_path / "state")
+        renderer = svg.QSvgRenderer(str(target))
+        image = gui.QImage(64, 64, gui.QImage.Format.Format_ARGB32)
+        image.fill(0)
+        painter = gui.QPainter(image)
+        renderer.render(painter, "menu-normal", core.QRectF(0, 0, 64, 64))
+        painter.end()
+        color = image.pixelColor(32, 32)
+        assert color.alpha() == (0 if transparency == 100 else 255)
+        if transparency == 0:
+            assert color.name() == opaque_color
 
 
 @pytest.mark.parametrize("mode", ["", "Dark"])
@@ -151,8 +181,6 @@ def test_golden_gate_menu_fix_preserves_other_surfaces(mode, tmp_path, monkeypat
     old = tmp_path / "previous.svg"
     glass_surfaces._write_svg(old, previous)
     glass_surfaces.apply_kvantum_surface_defaults(target)
-    if mode == "Dark":
-        assert target.read_bytes() == old.read_bytes()
     for element in ("window-normal", "dialog-normal", "tooltip-normal",
                     "toolbar-normal", "menuitem-separator"):
         rendered = []
