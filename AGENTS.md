@@ -86,8 +86,13 @@ the result and switch methods. Continuing that approach requires explicit approv
 
 ## Delivery
 
-When the user specifies `dev`, the destination is the `dev` branch in both
-Tahoe and Golden Gate. Commit each edition's changes in its owning repository.
+A feature request includes implementation, focused testing and a commit on
+`dev` in each affected repository. Once the checks pass, commit the feature
+without waiting for a separate commit request. Features accumulate on `dev`
+until the user requests a combined release.
+
+An explicit `dev` destination also applies to fixes, documentation and policy
+changes. Use the delivery rules below for other requests.
 
 | Change | Delivery |
 | --- | --- |
