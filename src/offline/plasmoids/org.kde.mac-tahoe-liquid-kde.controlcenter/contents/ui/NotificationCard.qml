@@ -7,7 +7,6 @@ import org.kde.kquickcontrolsaddons as KQuickAddons
 import org.kde.notificationmanager as Notifications
 import org.kde.plasma.extras as PlasmaExtras
 import QtQml.Models
-import org.kde.mac.tahoe.launcher as Native
 
 Item {
     id: row
@@ -28,7 +27,7 @@ Item {
     property bool compact: false
     property bool replying: false
     readonly property bool lightMode: Kirigami.Theme.textColor.r * 0.2126 + Kirigami.Theme.textColor.g * 0.7152 + Kirigami.Theme.textColor.b * 0.0722 < 0.5
-    property var backdrop: null
+    property color glassTint: "transparent"
     property color backdropColor: "transparent"
     property color surfaceColor: "transparent"
     function foregroundFor(item) {
@@ -198,9 +197,7 @@ Item {
         background: ControlTile {
             id: disc
             padding: 0
-            surfaceTint: dismiss.visible && dismiss.opacity > 0
-                ? Native.AdaptiveContrast.surfaceTint(row.backdrop, disc, "white", fillColor, "controlcenter.glass")
-                : "transparent"
+            surfaceTint: row.glassTint
             panelHighlight: false
             contentItem: Rectangle {
                 radius: disc.cornerRadius

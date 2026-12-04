@@ -68,7 +68,9 @@ void ShellMenu::reloadTinting()
         && profile.value(QStringLiteral("tintTarget")).toString() == QLatin1String("surface");
     setProperty("_mttkde_menu_target", m_dynamicTinting ? settings.target : 0.);
     setProperty("_mttkde_menu_sample_count", profile.value(QStringLiteral("sampleCount")).toInt(4));
-    setProperty("_mttkde_menu_maximum", settings.maximumShift / 255.);
+    const double strength = ContrastPreset::darkeningStrength(profile);
+    setProperty("_mttkde_menu_darkening", strength);
+    setProperty("_mttkde_menu_maximum", strength * settings.maximumShift / 255.);
     update();
 }
 

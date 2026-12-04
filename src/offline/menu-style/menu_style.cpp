@@ -157,7 +157,7 @@ public:
             // Keep the dark menu's existing material. Light menus already
             // carry their configured white fill in the Kvantum surface.
             QPainter overlay(&sample);
-            overlay.fillRect(sample.rect(), QColor(0, 0, 0, 25));
+            overlay.fillRect(sample.rect(), QColor(0, 0, 0, qRound(25 * widget->property("_mttkde_menu_darkening").toDouble())));
             overlay.end();
             fill = sample.pixelColor(0, 0);
         }

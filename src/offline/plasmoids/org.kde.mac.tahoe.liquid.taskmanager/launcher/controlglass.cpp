@@ -96,12 +96,12 @@ void PopupBackdrop::openingBackdrop(const QString &id, const QRect &bounds, cons
     Q_EMIT openingPrepared();
 }
 
-QColor PopupBackdrop::animatedSurfaceTint(QObject *item, QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile)
+QColor PopupBackdrop::animatedSurfaceTint(QObject *item, QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile, bool componentWide)
 {
     if (m_backdropGrid.isEmpty()) return Qt::transparent;
-    auto target = surfaceTint(bounds, foreground, fill, profile);
-    // The compositor supplies the immediate part on the live card pixels.
-    target = GlassInk::clientCardTint(target);
+    auto target = surfaceTint(bounds, foreground, fill, profile, componentWide);
+    // For locally tinted cards the compositor already supplies part of the correction.
+    if (!componentWide) target = GlassInk::clientCardTint(target);
     // Black source-over scales each channel of the existing glass equally.
     // A missing or readable sample leaves the card clear immediately.
     const auto animated = m_ink.color(item, target, target, true);
@@ -224,17 +224,29 @@ QColor PopupBackdrop::blendAdjacentLines(QQuickItem *item, int run, const Materi
     return ink;
 }
 
-QColor PopupBackdrop::surfaceTint(QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile) const
+QColor PopupBackdrop::surfaceTint(QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile, bool componentWide) const
 {
     if (m_backdropGrid.isEmpty() || profile.value(QStringLiteral("tintTarget")).toString() != QStringLiteral("surface")
         || profile.value(QStringLiteral("correction")).toString() != QStringLiteral("shift"))
         return Qt::transparent;
     const auto settings = ContrastPreset::settings(profile);
+    const double maximum = settings.maximumShift / 255.
+        * (GlassInk::familyOf(foreground) == GlassInk::Family::Light ? ContrastPreset::darkeningStrength(profile) : 1.);
     GlassInk::Samples samples;
+    QColor strongest = Qt::transparent;
     GlassInk::zonePoints(bounds.intersected(QRectF(m_sampleBounds)), profile.value(QStringLiteral("sampleCount")).toInt(4), [&](QPointF point) {
-        samples.add(GlassInk::composite(backdropAt(point), fill));
+        const auto surface = GlassInk::composite(backdropAt(point), fill);
+        if (componentWide) {
+            // One shared tint must also cover white labels over the lightest sampled area.
+            GlassInk::Samples zone;
+            zone.add(surface);
+            const auto tint = zone.surfaceTint(foreground, settings.target, maximum);
+            if (tint.alphaF() > strongest.alphaF()) strongest = tint;
+        } else {
+            samples.add(surface);
+        }
     });
-    return samples.surfaceTint(foreground, settings.target, settings.maximumShift / 255.);
+    return componentWide ? strongest : samples.surfaceTint(foreground, settings.target, maximum);
 }
 
 QColor PopupBackdrop::surfaceForeground(QObject *item, QRectF bounds, QColor reference, QColor base, QColor fill, const QJsonObject &profile, MaterialSample *material, QColor overlay, int run)

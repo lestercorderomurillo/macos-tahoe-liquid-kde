@@ -31,8 +31,8 @@ public:
     Q_INVOKABLE QColor frameFillAt(QPointF point, QColor fallback) const;
     Q_INVOKABLE void prepareOpening();
     Q_INVOKABLE bool cancelOpening();
-    Q_INVOKABLE QColor animatedSurfaceTint(QObject *item, QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile);
-    Q_INVOKABLE QColor surfaceTint(QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile) const;
+    Q_INVOKABLE QColor animatedSurfaceTint(QObject *item, QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile, bool componentWide = false);
+    Q_INVOKABLE QColor surfaceTint(QRectF bounds, QColor foreground, QColor fill, const QJsonObject &profile, bool componentWide = false) const;
     Q_INVOKABLE QColor surfaceForeground(QObject *item, QRectF bounds, QColor reference, QColor base, QColor fill, const QJsonObject &profile, MaterialSample *material, QColor overlay, int run = -1);
     Q_INVOKABLE QColor animatedLabelForeground(QObject *item, QPointF point, QSizeF radius, QColor base, QColor fill);
     Q_INVOKABLE QList<QColor> categorySamples(QPointF point, QSizeF radius, QRectF viewport, QColor fill, int count = 5, QColor overlay = Qt::transparent) const;

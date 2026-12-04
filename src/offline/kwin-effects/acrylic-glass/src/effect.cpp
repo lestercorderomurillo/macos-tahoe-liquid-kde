@@ -833,10 +833,11 @@ void BlurEffect::configureComponentMaterials()
     QJsonObject profiles = ContrastPreset::defaults();
     const auto saved = QJsonDocument::fromJson(group.readEntry("AdaptiveContrastPreset", QByteArray())).object();
     if (!saved.isEmpty()) ContrastPreset::resolve(saved, profiles);
-    const auto contrast = ContrastPreset::settings(profiles.value(QStringLiteral("controlcenter.glass")).toObject());
+    const auto profile = profiles.value(QStringLiteral("controlcenter.glass")).toObject();
+    const auto contrast = ContrastPreset::settings(profile);
     // Translate the white-label L* separation into a linear luminance threshold.
     m_cardContrast = QVector2D(std::pow((116. - 100. * contrast.target) / 116., 3.),
-                               0.7 * contrast.maximumShift / 255.);
+                               0.7 * ContrastPreset::darkeningStrength(profile) * contrast.maximumShift / 255.);
     const auto card = components.value(QStringLiteral("control-center")).toObject();
     m_cardTransmission = QVector2D(card.value(QStringLiteral("SurfaceTransparencyLight")).toDouble(82.) / 100.,
                                    card.value(QStringLiteral("SurfaceTransparencyDark")).toDouble(93.) / 100.);
@@ -2513,9 +2514,10 @@ void BlurEffect::blur(
     const bool plasma = resourceClass == QStringLiteral("plasmashell") || resourceClass == QStringLiteral("org.kde.plasmashell");
     const auto caption = w->caption();
     const bool notification = isProjectNotification(resourceClass, caption);
-    const bool predictedPopup = notification || (plasma && (usesControlCenterGlass(caption)
+    const bool componentTint = notification || (plasma && (caption == QStringLiteral("mttkde-control-center")
         || caption == QStringLiteral("mttkde-wifi") || caption == QStringLiteral("mttkde-bluetooth")
         || caption == QStringLiteral("mttkde-battery")));
+    const bool predictedPopup = componentTint || (plasma && usesControlCenterGlass(caption));
     const bool inPlace = qFuzzyIsNull(data.xTranslation()) && qFuzzyIsNull(data.yTranslation())
         && qFuzzyCompare(data.xScale(), 1.0) && qFuzzyCompare(data.yScale(), 1.0);
     const QRect sampleRect = backgroundRect.intersected(w->frameGeometry().toAlignedRect());
@@ -2527,7 +2529,9 @@ void BlurEffect::blur(
         && (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= settledInterval);
     const QByteArray naturalGrid = cardDue ? readBackdropGrid(renderTarget, viewport, sampleRect, 64) : QByteArray();
     QVector4D cardContrast;
-    if ((cardMenu || (predictedPopup && !blurInfo.clientShapes.isEmpty())) && BlurConfig::dynamicTinting() && !wobblySurface) {
+    // The status and notification popups apply one client tint across each component.
+    if (!componentTint && (cardMenu || (predictedPopup && !blurInfo.clientShapes.isEmpty()))
+        && BlurConfig::dynamicTinting() && !wobblySurface) {
         const bool light = w->window()->palette().color(QPalette::WindowText).lightnessF() < 0.5;
         const float transmission = light ? m_cardTransmission.x() : m_cardTransmission.y();
         // Use the darker possible fill in dark mode. The client knows its

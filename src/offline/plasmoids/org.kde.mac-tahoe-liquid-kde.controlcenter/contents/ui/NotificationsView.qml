@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as Notifications
+import org.kde.mac.tahoe.launcher as Native
 Page {
     id: view
     title: ""
@@ -40,6 +41,11 @@ Page {
         else areas.push({x:clear.mapToItem(view,0,0).x, y:clear.mapToItem(view,0,0).y, width:20, height:20, radius:10});
         return areas;
     }
+    // All visible history cards and their controls use the same backdrop reading.
+    readonly property color glassTint: standalone
+        ? Native.AdaptiveContrast.componentSurfaceTint(backdrop, view,
+              surfaces.find(area => area.fill !== undefined)?.fill ?? disc.fillColor)
+        : "transparent"
     property var history: nativeHistory
     Notifications.Settings { id: settings }
     Notifications.Notifications {
@@ -84,6 +90,7 @@ Page {
             background: ControlTile {
                 id: disc
                 padding: 0
+                surfaceTint: view.glassTint
                 materialComponent: view.standalone ? "notifications" : "control-center"
                 contentItem: Rectangle {
                     radius: disc.cornerRadius
@@ -142,7 +149,7 @@ Page {
                 height: visible ? card.implicitHeight + 6 : 0
                 NotificationStackSurface {
                     id: card
-                    backdrop: view.backdrop
+                    glassTint: view.glassTint
                     width: parent.width; height: implicitHeight
                     depth: entry.stacked ? Math.min(2, Math.max(1, Number(entry.model.groupChildrenCount || 2)-1)) : 0
                     contentItem: NotificationCard {
@@ -150,7 +157,7 @@ Page {
                         index: entry.index
                         history: view.history
                         previewHistory: details
-                        backdrop: view.backdrop
+                        glassTint: card.glassTint
                         backdropColor: view.backdropColor
                         surfaceColor: card.fillColor
                     }

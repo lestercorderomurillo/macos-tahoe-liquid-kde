@@ -101,7 +101,7 @@ def test_failed_build_does_not_disable_any_effect(monkeypatch):
     from steps import acrylic_glass as g
     monkeypatch.setattr(g, 'kw_write', lambda *args: pytest.fail('Build changed KWin configuration'))
     monkeypatch.setattr(g, 'qdbus_call', lambda *args: pytest.fail('Build changed live KWin'))
-    def failed_build(*args):
+    def failed_build(*args, **kwargs):
         raise RuntimeError('Compiler failed')
     monkeypatch.setattr(g, 'cmake_build', failed_build)
     with pytest.raises(RuntimeError, match='Compiler failed'):

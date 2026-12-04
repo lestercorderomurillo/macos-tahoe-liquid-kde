@@ -52,7 +52,10 @@ def main():
     assert len(applied) == 0 and applied.wait(3000)
     assert len(applied) == 1 and saved().getfloat("Brightness") == .8
 
-    contrast = {"version": 1, "extends": "default", "components": {"panel.menu": {"sampleCount": 3}}}
+    contrast = {"version": 1, "extends": "default", "components": {
+        "panel.menu": {"sampleCount": 3},
+        "controlcenter.glass": {"darkeningStrength": 0.25},
+    }}
     def edit_contrast(dialog):
         selector = dialog.findChild(QComboBox, "contrastPresetSelector")
         selector.setCurrentIndex(1)

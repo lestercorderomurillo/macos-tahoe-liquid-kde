@@ -67,8 +67,14 @@ Item {
     property var backdrop: null
     property real rimProgress: 1
     property real tileScale: 1
+    // Sample the visible controls together, excluding the window's transparent shadow margin.
+    readonly property color componentTint: {
+        const bounds = view.mapToItem(null, grid.x, grid.y, grid.width,
+                                      section === "" ? edit.y + edit.height - grid.y : detail.height);
+        return Native.AdaptiveContrast.componentSurfaceTint(backdrop, view, detail.fillColor, bounds);
+    }
     component PopupTile: ControlPopupTile {
-        backdrop: view.backdrop
+        surfaceTint: view.componentTint
         rimReveal: view.rimProgress
         scale: view.tileScale
     }

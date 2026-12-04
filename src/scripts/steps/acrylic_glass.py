@@ -151,7 +151,9 @@ def _plugin_dir() -> Path:
 def build() -> None:
     if not (SRC / "CMakeLists.txt").is_file():
         return
-    cmake_build(SRC, BUILD, "Acrylic Glass")
+    launcher = offline("plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher")
+    cmake_build(SRC, BUILD, "Acrylic Glass", extra_sources=(
+        launcher / "contrastpreset.h", launcher / "glassink.h"))
 
 
 # Exact plugin IDs only; unrelated effects (including Rounded Corners) stay enabled.

@@ -262,9 +262,20 @@ int main(int argc, char **argv)
     const auto darkTint = tintAt(QRectF(0,0,200,200));
     const auto brightTint = tintAt(QRectF(330,0,80,200));
     const auto mixedTint = tintAt(QRectF(250,0,150,150));
-    // The half-white fixture has L* 76.07. With the selected 28-point
-    // separation and 159-channel cap, it needs a 23-channel correction.
-    if (darkTint.alpha() || brightTint != QColor(0,0,0,159) || mixedTint.alpha() != 23) return 41;
+    const double strength = ContrastPreset::darkeningStrength(tintProfile);
+    if (darkTint.alpha() || brightTint.alpha() != qRound(159 * strength)
+        || mixedTint.alpha() != qRound(159 * (1. - (1. - GlassInk::lightnessFromLuminance(.5)) / .28) * strength)) return 41;
+    QObject componentOwner;
+    const auto sharedTint = glass.animatedSurfaceTint(&componentOwner, QRectF(250,0,150,150),
+                                                      Qt::white, Qt::transparent, tintProfile, true);
+    if (sharedTint.alpha() != brightTint.alpha()) return 47;
+    for (const double overrideStrength : {0., .25, 1.}) {
+        tintProfile.insert("darkeningStrength", overrideStrength);
+        if (glass.surfaceTint(QRectF(330,0,80,200), Qt::white, Qt::transparent, tintProfile, true).alpha()
+            != qRound(159 * overrideStrength)) return 48;
+    }
+    // Exercise the animation at full strength even if the shared default is zero.
+    tintProfile.insert("darkeningStrength", 1.);
     QObject tintOwner;
     const auto animated = [&](int x) {
         return glass.animatedSurfaceTint(&tintOwner, QRectF(x,0,60,150), Qt::white, Qt::transparent, tintProfile);

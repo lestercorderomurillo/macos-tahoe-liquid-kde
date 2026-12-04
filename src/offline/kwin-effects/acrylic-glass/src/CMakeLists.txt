@@ -56,6 +56,8 @@ file(GLOB_RECURSE identity_inputs CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/shaders/*" "${CMAKE_CURRENT_SOURCE_DIR}/metadata.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/presets.json" "${CMAKE_CURRENT_SOURCE_DIR}/*.kcfg" "${CMAKE_CURRENT_SOURCE_DIR}/*.kcfgc")
+set(contrast_source "${CMAKE_CURRENT_SOURCE_DIR}/../../../plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher")
+list(APPEND identity_inputs "${contrast_source}/contrastpreset.h" "${contrast_source}/glassink.h")
 list(SORT identity_inputs)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${identity_inputs})
 set(identity_contents "")

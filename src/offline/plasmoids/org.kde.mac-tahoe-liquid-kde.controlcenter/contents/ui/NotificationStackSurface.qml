@@ -8,7 +8,7 @@ Item {
     objectName: "notificationStackSurface"
     property bool panelHighlight: true
     property var backdrop: null
-    readonly property color glassTint: Native.AdaptiveContrast.surfaceTint(backdrop, surface, "white", fillColor, "controlcenter.glass")
+    property color glassTint: Native.AdaptiveContrast.componentSurfaceTint(backdrop, stack, fillColor)
     property int depth: 0
     property alias contentItem: surface.contentItem
     readonly property alias contrastMaterial: surface.contrastMaterial

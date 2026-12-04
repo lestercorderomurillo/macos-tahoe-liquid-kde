@@ -12,7 +12,7 @@ Item {
     readonly property var surfaces: [{x: surface.x, y: surface.y, width: surface.width, height: surface.height, radius: surface.cornerRadius, fill: surface.fillColor}]
     NotificationSurface {
         id: surface
-        surfaceTint: Native.AdaptiveContrast.surfaceTint(Window.window?.glass, surface, "white", fillColor, "controlcenter.glass")
+        surfaceTint: Native.AdaptiveContrast.componentSurfaceTint(Window.window?.glass, surface, fillColor)
         palette.windowText: "white"
         palette.text: "white"
         palette.buttonText: "white"

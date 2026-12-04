@@ -671,6 +671,27 @@ history=History()
 notifications=component('NotificationsView.qml',{'history':history})
 notifications.setWidth(344);notifications.setHeight(700);QTest.qWait(30)
 assert child(notifications,'notificationCard').width() == 316
+# History samples the whole viewport once and shares that correction with its cards and controls.
+historySampler = fake('''QtObject {
+    property bool window: true
+    property int backdropRevision: 0
+    function animatedSurfaceTint(owner, bounds, ink, fill, profile, componentWide) {
+        return componentWide && bounds.width === 344 && bounds.height === 700
+            ? Qt.rgba(0, 0, 0, backdropRevision ? 0 : 0.5) : "red";
+    }
+}''')
+notifications.setProperty('backdrop', historySampler)
+notifications.setProperty('standalone', True)
+stack = child(notifications, 'notificationStackSurface')
+dismiss = child(notifications, 'notificationDismiss').property('background')
+clear = child(notifications, 'clearHistory').property('background')
+for revision, alpha in ((0, 0.5), (1, 0.0)):
+    historySampler.setProperty('backdropRevision', revision)
+    QTest.qWait(20)
+    for item, key in ((stack, 'glassTint'), (clear, 'surfaceTint'), (dismiss, 'surfaceTint')):
+        tint = item.property(key)
+        assert tint.red() == 0 and abs(tint.alphaF() - alpha) < 0.005, tint
+notifications.setProperty('standalone', False)
 click(child(notifications,'notificationOpen'));assert history.calls[-1]==('open',0)
 click(child(notifications,'notificationAction'));assert history.calls[-1]==('action',0,'test-action')
 # The production notification popup uses the launcher's shared menu renderer.

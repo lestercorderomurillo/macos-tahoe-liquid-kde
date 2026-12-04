@@ -7,6 +7,14 @@
 namespace ContrastPreset {
 using namespace Qt::StringLiterals;
 
+// Shared by popup surfaces and dark shell menus, including nested menus.
+inline constexpr double defaultDarkeningStrength = 0.52;
+
+inline double darkeningStrength(const QJsonObject &profile)
+{
+    return profile.value(u"darkeningStrength"_s).toDouble(defaultDarkeningStrength);
+}
+
 inline QJsonObject defaults()
 {
     const auto entry = [](QString scope, int samples, QString correction = u"shift"_s) {
@@ -21,6 +29,7 @@ inline QJsonObject defaults()
     const auto tileFlip = entry(u"bubble"_s, 15, u"flip"_s);
     auto glass = entry(u"component"_s, 4);
     glass.insert(u"tintTarget"_s, u"surface"_s);
+    glass.insert(u"darkeningStrength"_s, defaultDarkeningStrength);
     glass.insert(u"targetSeparationLstar"_s, 28);
     glass.insert(u"maxChannelShift255"_s, 159); // Preserve translucency even over white.
     QJsonObject profiles{
@@ -67,6 +76,7 @@ inline QString resolve(const QJsonObject &document, QJsonObject &resolved)
             if (key == u"tintTarget") valid = value == profile.value(key);
             if (key == u"scope") valid = QStringList{u"letter"_s,u"line"_s,u"bubble"_s,u"component"_s}.contains(value.toString());
             if (key == u"correction") valid = value.toString() == u"shift" || value.toString() == u"flip";
+            if (key == u"darkeningStrength") valid = profile.contains(key) && value.isDouble() && value.toDouble() >= 0 && value.toDouble() <= 1;
             if (key == u"range") valid = profile.contains(key) && value.isDouble() && value.toDouble() >= 0 && value.toDouble() <= 8;
             if (key == u"sampleCount") valid = integer >= 1 && integer <= 256;
             if (key == u"targetSeparationLstar") valid = value.isDouble() && value.toDouble() >= 0 && value.toDouble() <= 100;
