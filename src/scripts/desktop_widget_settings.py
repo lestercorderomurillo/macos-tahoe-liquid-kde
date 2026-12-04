@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 from xml.etree import ElementTree
 
+from blur_kernel import BLUR_LEVELS
+
 PREFIX = "com.jaxparrow07.macoswidgets."
 MARKER = "Desktop Widget Settings integration"
 NAMES = {
@@ -41,7 +43,7 @@ CALENDAR_SOURCES = {
     "astronomicalevents": "Astronomical Events",
 }
 # These archived per-instance keys are retired. Install their packaged defaults
-# as material constants so even an old appletsrc cannot override the new style.
+# or the shared blur binding so an old appletsrc cannot override the material.
 MATERIAL_KEYS = {
     "appearance", "cornerRadius", "roundnessX10", "tintAlphaPct", "refractThickness",
     "refractIORx100", "refractScale", "chromaStrengthPct", "specStrengthPct", "blurAlgorithm",
@@ -135,6 +137,8 @@ def stage_appearance(package, variant):
         default = entry.findtext("{*}default")
         if key == "appearance":
             literal = "2"  # Follow system
+        elif key == "blurRadiusPx":
+            literal = "contrastSettings.applicationBlurStrength"
         elif entry.attrib["type"] == "String":
             literal = json.dumps(default)
         else:
@@ -168,6 +172,25 @@ def stage_appearance(package, variant):
     palette.write_text(text, encoding="utf-8")
 
 
+def stage_glass_blur(source):
+    """Use the application strength scale in both bundled Kawase pipelines."""
+    start = source.index("\n", source.index("readonly property bool _blurActive:"))
+    end = source.index("\n    }", source.index("readonly property int _blurIters:", start)) + len("\n    }")
+    source = source[:start] + f"""
+
+    readonly property var blurLevels: {json.dumps(BLUR_LEVELS)}
+    readonly property real blurIndex: blurRadius - 1
+    readonly property int lowerLevel: Math.max(0, Math.floor(blurIndex))
+    readonly property int upperLevel: Math.min(lowerLevel + 1, blurLevels.length - 1)
+    readonly property int _blurIters: _blurActive ? blurLevels[upperLevel][0] : 0
+    readonly property real tapOffset: blurLevels[lowerLevel][1] + (blurIndex - lowerLevel)
+                                      * (blurLevels[upperLevel][1] - blurLevels[lowerLevel][1])""" + source[end:]
+    # Only scale the Kawase taps. TextGlass also has a separate glyph mask blur.
+    start, end = source.index("id: down1"), source.index("id: gaussianDown")
+    passes = source[start:end].replace("0.5 /", "glass.tapOffset * 0.5 /")
+    return source[:start] + passes + source[end:]
+
+
 def stage_glass_text(package):
     """Adapt painted Text elements in the bundled widget, preserving each color binding."""
     ui = package / "contents/ui"
@@ -180,6 +203,7 @@ def stage_glass_text(package):
         if '"mttkde-widget-material"' in source:
             continue
         source = source.replace("Item {", 'Item {\n    objectName: "mttkde-widget-material"', 1)
+        source = stage_glass_blur(source)
         props = """
     // Explicit ShaderEffectSource sizes are physical texels. Supersample small
     // refractive surfaces and retain the native pixel density on large ones.

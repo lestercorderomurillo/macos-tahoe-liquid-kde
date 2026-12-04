@@ -21,8 +21,9 @@ Sources:
 
 The global “Dim widgets on desktop” preference defaults to Automatically. Widgets
 use Glass when an app has focus and Solid when the desktop has focus. Always
-keeps Glass and Never keeps Solid. The installer stages the packaged optics
-for each widget so legacy instance overrides no longer affect its material.
+keeps Glass and Never keeps Solid. In Glass mode, the widgets follow the
+application-window blur strength as you adjust the Liquid Glass slider in
+Appearance. The installer stages the other packaged optics for each widget.
 
 The widgets ship the same SF Pro faces as the theme's own fonts, plus the iOS
 faces they use for the clock styles.

@@ -28,6 +28,7 @@ class GlassSettingsStore : public QObject
     Q_OBJECT
 public:
     bool dynamicTinting = true;
+    qreal applicationBlurStrength = 3.75; // BlurStrength default in glass.kcfg
     QJsonObject profiles = ContrastPreset::defaults();
     QJsonObject materials;
     QJsonObject assets;
@@ -170,12 +171,16 @@ public Q_SLOTS:
             + QStringLiteral("/mac-tahoe-liquid-kde/glass-surfaces/assets.json"));
         QJsonObject paths;
         if (file.open(QIODevice::ReadOnly)) paths = QJsonDocument::fromJson(file.readAll()).object();
+        // The application-window material keeps its authoritative strength in the legacy key.
+        const auto strength = qBound(0.0, group.readEntry("BlurStrength", 3.75), 20.0);
         const bool tinting = group.readEntry("DynamicTinting", true);
         const auto savedPreset = group.readEntry("AdaptiveContrastPreset", QByteArray());
         auto resolved = profiles;
         ContrastPreset::resolve(savedPreset.isEmpty() ? ContrastPreset::empty()
             : QJsonDocument::fromJson(savedPreset).object(), resolved);
-        if (resolved == profiles && current == materials && paths == assets && dynamicTinting == tinting) return;
+        if (resolved == profiles && current == materials && paths == assets && dynamicTinting == tinting
+            && strength == applicationBlurStrength) return;
+        applicationBlurStrength = strength;
         profiles = resolved;
         dynamicTinting = tinting;
         materials = current;
@@ -199,6 +204,11 @@ protected:
         return false;
     }
 };
+
+qreal GlassSettings::applicationBlurStrength() const
+{
+    return GlassSettingsStore::instance()->applicationBlurStrength;
+}
 
 bool GlassSettings::dynamicTinting() const
 {

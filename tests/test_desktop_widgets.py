@@ -58,6 +58,7 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         assert 'section: "desktop_widget"' in updated
         assert "commonActions.support] : commonActions.list" in updated
         assert "plasmoid.configuration.appearance" not in updated
+        assert "blurRadius: contrastSettings.applicationBlurStrength" in updated
         palette = (package / "contents/ui/components/MacOSColors.qml").read_text()
         assert "color labelPrimary:    effectiveLight ?" in palette
         if variant == "weather":

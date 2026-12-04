@@ -1,6 +1,6 @@
 """Render the preview with Acrylic Glass's production OpenGL programs."""
 from ctypes import CFUNCTYPE, c_int, c_uint, c_float
-from math import ceil, floor
+from math import floor
 from pathlib import Path
 import random
 import re
@@ -12,6 +12,8 @@ from PyQt6.QtGui import (QColor, QImage, QMatrix4x4, QOffscreenSurface, QOpenGLC
 from PyQt6.QtOpenGL import (QOpenGLBuffer, QOpenGLFramebufferObject, QOpenGLShader,
                             QOpenGLShaderProgram, QOpenGLTexture, QOpenGLVertexArrayObject)
 
+from blur_kernel import blur_kernel
+
 SHADERS = Path(__file__).resolve().parents[1] / "offline/kwin-effects/acrylic-glass/src/shaders"
 
 
@@ -19,20 +21,6 @@ def shader_source(filename):
     source = (SHADERS / filename).read_text()
     return re.sub(r'^#include "(\w+\.glsl)"', lambda m: (SHADERS / m[1]).read_text(),
                   source, flags=re.MULTILINE)
-
-
-def blur_kernel(strength):
-    # BlurEffect::initBlurStrengthValues distributes 20 steps over five levels.
-    if strength <= 0:
-        return 0, 0.
-    levels = []
-    for level, (low, high) in enumerate(((.5, 1), (1, 1.5), (1, 2.5), (1.5, 4), (2.5, 5)), 1):
-        steps = min(20 - len(levels), ceil((high - low) / 7.5 * 20))
-        levels.extend((level, low + (high - low) * i / steps) for i in range(1, steps + 1))
-    at = min(strength, 20) - 1
-    lo = max(0, floor(at))
-    count, upper = levels[min(lo + 1, 19)]
-    return count, levels[lo][1] + (at - lo) * (upper - levels[lo][1])
 
 
 def color_matrix(values):
