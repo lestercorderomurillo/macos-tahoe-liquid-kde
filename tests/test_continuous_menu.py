@@ -40,7 +40,8 @@ def test_contour_and_content_inset(menu_plugin, tmp_path, repo, mode, scale):
     assert abs(report["reference_edge"] - 17) <= 2
     assert report["center"] == report["base_center"]
     assert report["light_shell"] == report["light_base"], "Light menus must retain the configured glass fill"
-    expected_dark_alpha = 25 + (255 - 25) * report["dark_base_alpha"] / 255
+    overlay_alpha = round(25 * 0.52)
+    expected_dark_alpha = overlay_alpha + (255 - overlay_alpha) * report["dark_base_alpha"] / 255
     assert report["dark_shell_alpha"] == pytest.approx(expected_dark_alpha, abs=1)
     assert report["fallback_same"], "Other Kvantum themes must retain their own geometry"
 
@@ -65,6 +66,7 @@ def probe():
     inset = [menu.actionGeometry(menu.actions()[0]).x(), menu.actionGeometry(menu.actions()[0]).y()]
     center, base_center = image.pixelColor(240, 140).rgba(), previous.pixelColor(240, 140).rgba()
     menu.setProperty("_mttkde_shell_menu", True)
+    menu.setProperty("_mttkde_menu_darkening", 0.52)
     def shell_and_base(window_color):
         palette = option.palette
         palette.setColor(QPalette.ColorRole.Window, window_color)

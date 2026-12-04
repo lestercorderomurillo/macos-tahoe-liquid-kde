@@ -68,6 +68,14 @@ def test_native_globalmenu_recovers_across_focus_and_service_changes(repo, tmp_p
                 "QT_QUICK_BACKEND": "software",
                 "QT_PLUGIN_PATH": str(plugin_dir),
                 "QML_IMPORT_PATH": str(plugin_dir)})
+    # The generic Qt platform theme has no desktop icon theme in this session.
+    # Stage the real action icon that the Tahoe Recent Items row requests.
+    icons = tmp_path / "data/icons"
+    icons.mkdir(parents=True)
+    theme = "MacTahoeLiquidKde-Icons"
+    subprocess.run(["tar", "-xf", str(repo / "src/offline/icons" / (theme + ".tar.zst")),
+                    "-C", str(icons), theme + "/index.theme",
+                    theme + "/actions/16/document-open-recent.svg"], check=True)
     applications = tmp_path / "data" / "applications"
     applications.mkdir(parents=True)
     programs = tmp_path / "programs"

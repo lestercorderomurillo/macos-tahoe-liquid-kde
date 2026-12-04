@@ -627,6 +627,10 @@ private Q_SLOTS:
     }
     void systemMenuIconPresets()
     {
+        const QString previousTheme = QIcon::themeName();
+        const auto restoreTheme = qScopeGuard([&] { QIcon::setThemeName(previousTheme); });
+        QIcon::setThemeName(QStringLiteral("MacTahoeLiquidKde-Icons"));
+        QVERIFY(!QIcon::fromTheme(QStringLiteral("document-open-recent")).pixmap(16, 16).isNull());
         QQuickWindow window;
         window.resize(400, 100);
         window.show();

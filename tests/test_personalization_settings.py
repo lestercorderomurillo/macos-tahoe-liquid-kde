@@ -125,6 +125,7 @@ def test_accent_failure_rolls_back_early_dock_change(sandbox, monkeypatch):
 def test_view_presets_preserve_edited_templates_and_finder_opacity(sandbox, monkeypatch):
     from material_templates import initial
 
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", "")
     original = initial("classic", False) | {"templates": {"Water": {"BlurStrength": 3.5}}}
     previous = installer_choices.defaults() | {"material_blend": original, "finder_opaque": False}
     monkeypatch.setattr(settings, "installed_choices", lambda: previous | theme_switch.personalization())
