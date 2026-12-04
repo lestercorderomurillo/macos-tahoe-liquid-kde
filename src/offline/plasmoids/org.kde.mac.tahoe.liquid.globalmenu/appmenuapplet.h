@@ -15,6 +15,7 @@
 
 class QQuickItem;
 class QMenu;
+class QWindow;
 
 /**
  * Global menu applet — the macOS-style menubar that sits at the top of
@@ -99,6 +100,8 @@ Q_SIGNALS:
     void aboutRequested();
     void systemSettingsRequested(bool update);
 
+    void desktopFocused(QQuickItem *wallpaper, qreal workAreaTop);
+
     /// Immutable information about the application whose menu was opened.
     void applicationAboutRequested(const QVariantMap &info);
 
@@ -152,6 +155,7 @@ private:
     QElapsedTimer m_storeCheck;
     int m_storeUpdates = 0;
     void refreshStoreBadge();
+    void highlightDesktops(QWindow *focusedWindow);
 
     /// Refcount tracking the number of live AppMenuApplet instances —
     /// used to lazy-init / tear down process-wide menu integration.

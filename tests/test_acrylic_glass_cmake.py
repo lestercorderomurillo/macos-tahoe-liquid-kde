@@ -213,6 +213,7 @@ def test_editions_install_their_visible_materials(monkeypatch):
     assert tahoe["MaterialPreset"] == "1"
     assert golden["MaterialPreset"] == "2"
     assert tahoe.keys() == golden.keys()
+    assert tahoe["BackdropBlurMix"] == golden["BackdropBlurMix"] == "true"
     assert tahoe["BlurStrength"] == "3.75"
     assert tahoe["MagnifyGlassStrength"] == "0.032"
     assert tahoe["DarkGradientOverlay"] == "false"

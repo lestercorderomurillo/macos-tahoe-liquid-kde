@@ -111,7 +111,8 @@ launcher_defaults.DEFAULTS_FILE.write_text(json.dumps({"wallpaper": sys.argv[2]}
 source = home / ".local/bin/mac-tahoe-theme-switch"
 source.parent.mkdir(parents=True, exist_ok=True)
 options = {"wallpaper": "keep", "launcher": "keep", "icons": "clear", "color": "red",
-           "glass_style": "official", "window_controls": "glassy", "reset_layout": False}
+           "glass_style": "official", "window_controls": "glassy", "reset_layout": False,
+           "acrylic_glass": False, "rounded_corners": False, "backdrop_blur_mix": False}
 source.write_text("INSTALLER_OPTIONS = " + repr(options) + "\\n")
 launcher_defaults.record_applied_edition(home, sys.argv[1])
 app = QApplication([])
@@ -119,6 +120,8 @@ window = InstallerWindow(_make_installer_bridge())
 window.advance()
 for key in ("wallpaper", "launcher", "icons", "color"):
     assert window.choices[key] == options[key]
+for key in ("acrylic_glass", "rounded_corners", "backdrop_blur_mix"):
+    assert window.choices[key] is True
 changed = sys.argv[1] == "MacGoldenGate" and sys.argv[2] == "MacTahoe"
 assert window.choices["reset_layout"]
 assert window.choices["glass_style"] == ("classic" if changed else "official")
@@ -606,14 +609,12 @@ class PageEvents(QObject):
         if event.type() == QEvent.Type.Hide:
             self.hidden += 1
         return False
-for page in ('appearance', 'icons', 'wallpaper', 'launcher', 'layout', 'effects',
+for page in ('appearance', 'icons', 'wallpaper', 'launcher', 'layout',
              'window_controls', 'button_position', 'shadows', 'fonts', 'firefox', 'files', 'boot', 'oled'):
     window.page = page; window.render(); app.processEvents(); app.processEvents()
     content = window.content
     observer = PageEvents(); content.installEventFilter(observer)
     controls = content.findChildren(ChoiceCard) + content.findChildren(RadioOption)
-    if page == 'effects':
-        controls += content.findChildren(CheckOption)
     if page == 'icons':
         controls += content.findChildren(QToolButton)
         controls += [content.findChild(QPushButton, 'color-green'), content.findChild(QPushButton, 'color-red')]
@@ -759,13 +760,11 @@ assert not state['gradient'] and not state['templates'] and not state.get('compo
 window.previous()
 window.advance(); window.previous(); app.processEvents()
 assert window.page == 'glass_style' and window.content.findChild(QSlider, 'materialBlend').value() == 50
-window.choices['acrylic_glass'] = False
 window.page = 'files'; window.render()
 window.advance(); app.processEvents()
-assert window.page == 'boot'
+assert window.page == 'glass_style'
 window.previous(); app.processEvents()
 assert window.page == 'files'
-window.choices['acrylic_glass'] = True
 window.select('files', 'keep')
 window.page = 'summary'; window.render(); app.processEvents()
 assert window.choices['files'] == 'keep'
@@ -789,15 +788,8 @@ visibility.setCurrentIndex(visibility.findData('dodgewindows'))
 assert window.choices['dock_visibility'] == 'dodgewindows'
 visibility.setCurrentIndex(visibility.findData(original_visibility))
 assert window.scroll.verticalScrollBar().maximum() == 0
-window.page = 'effects'; window.render(); app.processEvents()
-blur = window.content.findChild(SettingsSwitch, 'choice-backdrop_blur_mix')
-assert blur.isChecked()
-blur.click()
-assert window.choices['backdrop_blur_mix'] is False
-blur.click()
-assert not window.content.findChildren(ChoiceCard)
-assert [option.objectName() for option in window.content.findChildren(CheckOption)] == [
-    'choice-acrylic_glass', 'choice-rounded_corners']
+window.page = 'windows'; window.render(); app.processEvents()
+assert set(window.panel_frames) == {'glass_style'}
 window.page = 'shadows'; window.render(); app.processEvents()
 assert window.choices['shadows'] == 'medium'
 options = window.content.findChildren(ChoiceCard)
@@ -929,14 +921,9 @@ assert window.content.findChild(SettingsSwitch, 'choice-always_show_spotlight').
 assert window.content.findChild(QPushButton, 'optionPanelTitle') is None
 window.navigate_settings('theme')
 QTest.qWait(50)
-assert {'effects', 'glass_style'} <= set(window.panel_frames)
-from installer_choices import backdrop_blur_mix
-blur = window.content.findChild(SettingsSwitch, 'choice-backdrop_blur_mix')
-assert blur.isChecked() and backdrop_blur_mix()
-blur.click()
-assert not backdrop_blur_mix()
-blur.click()
-assert backdrop_blur_mix()
+assert 'glass_style' in window.panel_frames and 'effects' not in window.panel_frames
+for key in ('acrylic_glass', 'rounded_corners', 'backdrop_blur_mix'):
+    assert window.content.findChild(QObject, 'choice-' + key) is None
 bar = window.scroll.verticalScrollBar()
 assert bar.maximum() > 0
 assert window.scroll.horizontalScrollBar().maximum() == 0

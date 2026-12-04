@@ -291,7 +291,7 @@ def _edition_preset() -> dict[str, str]:
         components[name] = dict(values) | overrides
     return {key: str(value).lower() if isinstance(value, bool) else str(value)
             for key, value in values.items()} | {"ComponentMaterials": json.dumps(components, separators=(",", ":")),
-                "MaterialPreset": str(preset["value"])}
+                "BackdropBlurMix": "true", "MaterialPreset": str(preset["value"])}
 
 
 def _install_material_preset() -> bool:

@@ -21,6 +21,7 @@ import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.mac.tahoe.launcher as Native
 import org.kde.ksvg as KSvg
+import org.kde.kwindowsystem
 import plasma.applet.org.kde.mac.tahoe.liquid.globalmenu
 
 PlasmoidItem {
@@ -132,6 +133,56 @@ PlasmoidItem {
         }
     }
 
+    Component {
+        id: desktopFocusHalo
+
+        Shape {
+            id: halo
+            required property real workAreaTop
+            objectName: "mttkde-desktop-focus-halo"
+            anchors.fill: parent
+            z: 1
+            preferredRendererType: Shape.CurveRenderer
+            readonly property real inset: 16
+            readonly property real topInset: Math.max(inset, workAreaTop + 5)
+
+            ShapePath {
+                strokeWidth: -1
+                fillColor: "#66000000"
+                fillRule: ShapePath.OddEvenFill
+                PathRectangle { width: halo.width; height: halo.height }
+                PathRectangle {
+                    x: halo.inset
+                    y: halo.topInset
+                    width: Math.max(0, halo.width - 2 * halo.inset)
+                    height: Math.max(0, halo.height - halo.topInset - halo.inset)
+                    radius: 20
+                }
+            }
+
+            SequentialAnimation {
+                running: true
+                PauseAnimation { duration: 750 }
+                NumberAnimation {
+                    target: halo
+                    property: "opacity"
+                    to: 0
+                    duration: 750
+                    easing.type: Easing.InOutQuad
+                }
+                ScriptAction { script: halo.destroy() }
+            }
+
+            readonly property bool desktopActive: !!Window.window?.active || KWindowSystem.showingDesktop
+            onDesktopActiveChanged: {
+                if (!desktopActive) {
+                    visible = false
+                    destroy()
+                }
+            }
+        }
+    }
+
     AboutWindow {
         id: aboutWindow
         useSystemFont: Plasmoid.configuration.useSystemFont
@@ -144,6 +195,11 @@ PlasmoidItem {
     Connections {
         target: Plasmoid
         function onSystemSettingsRequested(update) { Native.SettingsRoute.open(update ? "general" : ""); }
+        function onDesktopFocused(wallpaper, workAreaTop) {
+            // Multiple menu bars may observe the same desktop window.
+            if (!wallpaper.children.some(child => child.visible && child.objectName === "mttkde-desktop-focus-halo"))
+                desktopFocusHalo.createObject(wallpaper, { workAreaTop })
+        }
         function onAboutRequested() {
             if (Native.ShellDialog)
                 Native.ShellDialog.prepare(aboutWindow);

@@ -9,7 +9,10 @@
 #include "systemmenustyle.h"
 #include "shellmenu.h"
 
+#include <Plasma/Containment>
+#include <Plasma/Corona>
 #include <KLocalizedString>
+#include <KWindowSystem>
 #include <KUser>
 #include <QAction>
 #include <QApplication>
@@ -169,7 +172,37 @@ void AppMenuApplet::resetApplicationMenu()
     setCurrentIndex(-1);
 }
 
-void AppMenuApplet::init() { }
+void AppMenuApplet::init()
+{
+    connect(qGuiApp, &QGuiApplication::focusWindowChanged, this, [this](QWindow *window) {
+        if (window) {
+            highlightDesktops(window);
+        }
+    });
+    connect(KWindowSystem::self(), &KWindowSystem::showingDesktopChanged, this, [this](bool showing) {
+        if (showing) {
+            highlightDesktops(nullptr);
+        }
+    });
+}
+
+void AppMenuApplet::highlightDesktops(QWindow *focusedWindow)
+{
+    auto *panel = containment();
+    if (!panel || !panel->corona() || panel->corona()->isEditMode()) {
+        return;
+    }
+    for (auto *desktop : panel->corona()->containments()) {
+        if (desktop->containmentType() != Plasma::Containment::Desktop || int(desktop->screen()) < 0) {
+            continue;
+        }
+        auto *wallpaper = desktop->property("wallpaperGraphicsObject").value<QQuickItem *>();
+        if (wallpaper && wallpaper->isVisible() && wallpaper->window()
+                && (!focusedWindow || wallpaper->window() == focusedWindow)) {
+            Q_EMIT desktopFocused(wallpaper, desktop->availableRelativeScreenRect().top());
+        }
+    }
+}
 
 // Property accessors
 

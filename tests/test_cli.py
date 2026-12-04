@@ -810,7 +810,6 @@ def test_wizard_update_preserves_layout_and_respects_file_manager(
     import installer_choices
     from steps import nautilus
 
-    monkeypatch.setattr(installer_choices, "save_backdrop_blur_mix", lambda enabled: True)
     selected = installer_choices.defaults() | {"reset_layout": reset, "files": file_manager}
     monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(selected))
     features = installer_choices.features(selected, cli_module.DEFAULT_FEATURES,

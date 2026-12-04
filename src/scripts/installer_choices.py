@@ -73,16 +73,6 @@ def dock_visibility() -> str:
     return value if value in ENUMS["dock_visibility"] else "none"
 
 
-def backdrop_blur_mix() -> bool:
-    return _appearance_kconfig("kwinrc").get("Effect-liquidglass", {}).get("BackdropBlurMix", "true").lower() == "true"
-
-
-def save_backdrop_blur_mix(enabled: bool) -> bool:
-    from utils import kw_write
-    return kw_write("--file", "kwinrc", "--group", "Effect-liquidglass", "--key",
-                    "BackdropBlurMix", "--type", "bool", str(enabled).lower())
-
-
 def widget_dimming() -> str:
     mode = _appearance_kconfig("mactahoewidgetsrc").get("Desktop", {}).get("DimMode", "auto")
     return mode if mode in ENUMS["widget_dimming"] else "auto"
@@ -109,7 +99,7 @@ def defaults() -> dict:
     return dict(
         material_blend={}, always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
         wallpaper_explicit=True, wallpaper_path="", launcher="tahoe", panel=True, dock=True, reset_layout=True,
-        backdrop_blur_mix=backdrop_blur_mix(), acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
+        backdrop_blur_mix=True, acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
         files="nautilus", nautilus_bookmarks=True, plymouth=True, glass_style="official" if edition == "golden" else "classic",
         oled_care=False, oled_interval=5, oled_max_shift=8,
@@ -152,6 +142,8 @@ def validate(value: object) -> dict:
         raise ValueError("Invalid wallpaper path")
     if result["wallpaper"] == "custom" and not os.path.isabs(path):
         raise ValueError("Choose a wallpaper file")
+    # Older wizard profiles could disable these built-in effects.
+    result.update(acrylic_glass=True, rounded_corners=True, backdrop_blur_mix=True)
     result["icon_appearance"] = icon_appearance(result)
     return result
 
@@ -170,7 +162,6 @@ def installed_choices() -> dict | None:
                     if not isinstance(stored, dict) or not stored:
                         return None
                     stored.pop("preserved_icon", None)
-                    stored["backdrop_blur_mix"] = backdrop_blur_mix()
                     stored["widget_dimming"] = widget_dimming()
                     stored["always_show_spotlight"] = always_show_spotlight()
                     return validate(stored)

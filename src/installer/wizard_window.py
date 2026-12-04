@@ -55,7 +55,6 @@ STEPS = (
     ("desktop_widgets", "Desktop widgets"),
     ("launcher", "Always show Spotlight search"),
     ("layout", "What would you like to add to your desktop?"),
-    ("effects", "Which effects would you like to enable?"),
     ("window_controls", "Which window controls would you like?"),
     ("button_position", "Where should the window buttons go?"),
     ("shadows", "Which window shadows would you like?"),
@@ -76,7 +75,7 @@ SUMMARY_SECTIONS = {
     "desktop": ("Desktop", "wallpaper", ("wallpaper", "desktop_widgets", "launcher")),
     "dock_bar": ("Dock", "dock", ("layout",)),
     "windows": ("Windows", "windows",
-                ("effects", "window_controls", "button_position", "shadows", "glass_style")),
+                ("window_controls", "button_position", "shadows", "glass_style")),
     "applications": ("Applications", "apps", ("files", "firefox")),
     "startup": ("Startup", "power", ("boot",)),
     "display": ("Display", "display", ("oled",)),
@@ -87,7 +86,7 @@ INSTALL_SECTIONS = {
     "desktop": ("Wallpaper", ("wallpaper",)),
     "widget_setup": ("Widgets", ("desktop_widgets",)),
     "dock_bar": (SUMMARY_SECTIONS["dock_bar"][0], SUMMARY_SECTIONS["dock_bar"][2]),
-    "windows": ("Effects", ("effects", "glass_style")),
+    "windows": ("Liquid Glass", ("glass_style",)),
     "window_details": ("Windows", ("window_controls", "button_position", "shadows")),
     "applications": ("Applications", ("launcher", "files", "firefox")),
     "startup": ("Startup", ("boot",)),
@@ -97,14 +96,14 @@ INSTALL_FLOW = ("welcome", *INSTALL_SECTIONS, "summary")
 PANEL_LABELS = {
     "appearance": "Theme", "icons": "Icons", "fonts": "Fonts",
     "wallpaper": "Wallpaper", "desktop_widgets": "Desktop widgets",
-    "launcher": "Launcher", "layout": "Dock and menu bar", "effects": "Effects",
+    "launcher": "Launcher", "layout": "Dock and menu bar",
     "window_controls": "Window controls", "button_position": "Window buttons",
     "shadows": "Window shadows", "files": "Files", "firefox": "Firefox",
     "glass_style": "Liquid Glass",
     "boot": "Boot animation", "oled": "OLED protection",
 }
 SECTIONS = {
-    "theme": ("Appearance", "appearance", ("appearance", "icons", "fonts", "effects")),
+    "theme": ("Appearance", "appearance", ("appearance", "icons", "fonts")),
     "desktop": ("Desktop", "wallpaper", ("wallpaper",)),
     "widgets": ("Widgets", "stage-manager", ("desktop_widgets",)),
     "dock_bar": SUMMARY_SECTIONS["dock_bar"],
@@ -2201,7 +2200,7 @@ class InstallerWindow(OpaqueSurface):
 
     def visible_steps(self):
         if self.page in PANEL_SECTIONS:
-            return [page for page, _ in STEPS if page != "glass_style" or self.show_glass_style()]
+            return [page for page, _ in STEPS]
         return INSTALL_FLOW
 
     def configure_window_mode(self):
@@ -2968,8 +2967,6 @@ class InstallerWindow(OpaqueSurface):
     def update_choice(self, key, value):
         self.choices[key] = value
         self.update_settings_review()
-        if key in ("files", "acrylic_glass") and "glass_style" in self.panel_frames:
-            self.panel_frames["glass_style"].setVisible(self.show_glass_style())
 
     def cards(self, key, items, *, columns=2, independent=False, compact=False, default_first=True,
               layout=None, fixed_width=None, preview_height_limit=None):
@@ -3450,8 +3447,6 @@ class InstallerWindow(OpaqueSurface):
                 section.setEnabled(False)
             self.body = original
             original.addWidget(section)
-        if "glass_style" in self.panel_frames:
-            self.panel_frames["glass_style"].setVisible(self.show_glass_style())
         if not self.settings_mode:
             return
         if self.requested_glass_editor:
@@ -4899,36 +4894,6 @@ class InstallerWindow(OpaqueSurface):
                 self.choices[key] = choices[key]
             self.render()
 
-    def page_effects(self):
-        from installer_choices import backdrop_blur_mix, save_backdrop_blur_mix
-        from utils import qdbus_call
-        row = self.body
-        if not self.settings_mode:
-            row = QHBoxLayout()
-            self.body.addLayout(row)
-        for key, label in (("acrylic_glass", "Transparency and blur"),
-                           ("rounded_corners", "Rounded corners")):
-            self.bind_choice(key, True, self.checkbox(key, label, row))
-
-        key = "backdrop_blur_mix"
-        toggle = SettingsSwitch(self.t("Blur behind Control Center tiles"))
-        toggle.setObjectName("choice-backdrop_blur_mix")
-        toggle.setChecked(backdrop_blur_mix() if self.settings_mode else self.choices[key])
-        self.body.addWidget(toggle)
-
-        def choose(enabled):
-            if self.settings_mode:
-                if not save_backdrop_blur_mix(enabled):
-                    toggle.setChecked(backdrop_blur_mix())
-                    QMessageBox.warning(self, self.t("Save failed"), toggle.text())
-                    return
-                qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "liquidglass")
-                if self.settings_baseline is not None:
-                    self.settings_baseline[key] = enabled
-            self.update_choice(key, enabled)
-
-        toggle.clicked.connect(choose)
-
     def page_window_controls(self):
         self.cards("window_controls", [
             (style, label, "", self.button_position_sample("left", style=style))
@@ -5141,8 +5106,8 @@ class InstallerWindow(OpaqueSurface):
                 "panel": "Top bar", "dock": "Dock", "reset_layout": "Reset Dock and panel customization",
                 "dock_apps": "Dock apps", "dock_appearance": "Dock appearance",
                 "dock_apps_source": "Dock apps", "dock_add_flathub": "Allow adding Flathub for my user if it is missing",
-                "desktop_widget_selection": "Widgets to install", "acrylic_glass": "Transparency and blur",
-                "rounded_corners": "Rounded corners", "plymouth": "Boot animation", "oled_care": "OLED protection",
+                "desktop_widget_selection": "Widgets to install",
+                "plymouth": "Boot animation", "oled_care": "OLED protection",
                 "oled_interval": "Interval (minutes)", "oled_max_shift": "Maximum shift (pixels)",
                 "nautilus_bookmarks": "Add folder shortcuts to the sidebar",
             }
@@ -5225,7 +5190,6 @@ class InstallerWindow(OpaqueSurface):
             desktop = self.t("Keep current layout")
         elif desktop:
             desktop = self.t("Reset layout") + ": " + desktop
-        effects = " + ".join(self.t(label) for key, label in (("acrylic_glass", "Glass"), ("rounded_corners", "Rounded corners")) if c[key])
         rows = (
             ("appearance", "Appearance", value("appearance"), "appearance"),
             ("icons", "Icons", value("icons"), "icons"),
@@ -5235,15 +5199,13 @@ class InstallerWindow(OpaqueSurface):
             ("launcher", "Spotlight", enabled("always_show_spotlight"), "launcher"),
             ("panel", "Desktop", desktop or self.t("Keep"), "layout"),
             ("dock_apps", "Dock apps", self.dock_app_summary() + (" · " + self.t("macOS-style Dock icons" if c["dock_appearance"] == "macos" else "Application icons") if not keep_layout and c["dock"] and c["dock_appearance"] not in ("auto", "keep") else ""), "layout"),
-            ("acrylic_glass", "Effects", effects or self.t("Disabled"), "effects"),
             ("window_controls", "Window controls", value("window_controls"), "window_controls"),
             ("button_position", "Window buttons", value("button_position"), "button_position"),
             ("shadows", "Window shadows", value("shadows"), "shadows"),
             ("fonts", "Fonts", self.t("Theme fonts" if c["fonts"] else "Keep"), "fonts"),
             ("firefox", "Firefox", enabled("firefox"), "firefox"),
             ("files", "Files", self.t("Keep my file manager") if c["files"] == "keep" else value("files"), "files"),
-            *((("glass_style", "Glass", glass_label, "glass_style"),)
-              if self.show_glass_style() else ()),
+            ("glass_style", "Glass", glass_label, "glass_style"),
             ("plymouth", "Boot", enabled("plymouth"), "boot"),
             ("oled_care", "OLED", enabled("oled_care"), "oled"),
         )
@@ -5619,9 +5581,6 @@ class InstallerWindow(OpaqueSurface):
             steps = self.visible_steps()
             self.page = steps[max(0, steps.index(self.page) - 1)]
         self.render()
-
-    def show_glass_style(self):
-        return self.choices["acrylic_glass"]
 
     def install_activated(self):
         return self.bridge.summary.phases.get("apply", {}).get("state") != "skipped"
