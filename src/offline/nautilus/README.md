@@ -8,11 +8,11 @@ Accepted files:
 | File         | Destination                         | Purpose                               |
 |--------------|-------------------------------------|---------------------------------------|
 | `gtk.css`    | `~/.config/nautilus/gtk.css`        | Nautilus-only CSS overrides (opt-in)  |
-| `mactahoe_finder_material.py` | `$XDG_DATA_HOME/nautilus-python/extensions/` | Refresh the Finder sidebar fill when its transparency changes in an open Files window. |
+| `mactahoe_finder_material.py` | `$XDG_DATA_HOME/nautilus-python/extensions/` | Hide the sidebar’s Files title and Search Everywhere button, and refresh its fill when transparency changes. |
 
 Nautilus loads the extension at startup. After upgrading from an earlier
-installation, quit Files once and reopen it to enable live changes.
-On Artix, live changes require the optional `nautilus-python` package.
+installation, quit Files once and reopen it to load the updated extension.
+On Artix, these sidebar customizations require the optional `nautilus-python` package.
 The installer requests it when an enabled repository supplies it. With only
 the base repositories, quit and reopen Files to apply a transparency change.
 

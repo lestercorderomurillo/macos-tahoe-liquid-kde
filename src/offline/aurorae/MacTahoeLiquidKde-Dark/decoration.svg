@@ -461,25 +461,26 @@
      y="-110"
      transform="rotate(90)"
      style="fill:#00ff29;fill-opacity:1;stroke:none;stroke-width:0.886144" />
+  <!-- Match the default 22 px Rounded Corners squircle in the title fill, rim and shadow. -->
   <g
      transform="matrix(-1,0,0,1,535,-121.0625)"
      id="decoration-topleft">
     <path
        id="path1019"
        style="fill:url(#radialGradient1306);fill-opacity:1;stroke:none;opacity:0"
-       d="M 40 65 L 40 116 L 81 116 L 81 110 C 81 96.704 91.704 86 105 86 L 110 86 L 110 65 L 40 65 z "
+       d="M 40 65 V 116 H 81 V 108 C 81 91.83 86.83 86 103 86 H 110 V 65 Z"
        transform="matrix(-1,0,0,1,535,115.0625)" />
     <path
        id="path1023"
        style="fill:#333333;fill-opacity:1;stroke:none;stroke-width:1"
-       d="M 430 201.0625 C 443.296 201.0625 454 211.7665 454 225.0625 L 454 231.0625 L 425 231.0625 L 425 201.0625 L 430 201.0625 z " />
+       d="m 432,201.0625 c 16.17,0 22,5.83 22,22 v 8 h -29 v -30 z" />
     <path
        id="path3"
        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1;opacity:0.12"
-       d="M 430 201.0625 C 443.296 201.0625 454 211.7665 454 225.0625 L 454 231.0625 L 453 231.0625 L 453 225.0625 C 453 212.3205 442.742 202.0625 430 202.0625 L 425 202.0625 L 425 201.0625 L 430 201.0625 z " />
+       d="m 432,201.0625 c 16.17,0 22,5.83 22,22 v 8 h -1 v -8 c 0,-15.43 -5.57,-21 -21,-21 h -7 v -1 z" />
     <path
        id="path5"
-       d="M 105 85 C 91.15 85 80 96.15 80 110 L 80 116 L 81 116 L 81 110 C 81 96.704 91.704 86 105 86 L 110 86 L 110 85 L 105 85 z "
+       d="M 103 85 C 86.09 85 80 91.09 80 108 V 116 H 81 V 108 C 81 91.83 86.83 86 103 86 H 110 V 85 Z"
        transform="matrix(-1,0,0,1,535,115.0625)"
        style="fill:#000000;opacity:0.12" />
   </g>
@@ -554,19 +555,19 @@
     <path
        id="rect6520-3-2-6"
        style="fill:url(#radialGradient969);fill-opacity:1;stroke:none;opacity:0"
-       d="m 400,59 v 51 h 41 V 109.93555 104 c 0,-13.296 10.704,-24 24,-24 h 5 V 59 Z" />
+       d="M 400 59 V 110 H 441 V 102 C 441 85.83 446.83 80 463 80 H 470 V 59 Z" />
     <path
        id="rect5073-4-9-6"
        style="fill:#242424;fill-opacity:1;stroke:none;stroke-width:1"
-       d="m 465,80 c -13.296,0 -24,10.704 -24,24 v 5.93555 0.0644 h 29 v -30 z" />
+       d="m 463,80 c -16.17,0 -22,5.83 -22,22 v 8 h 29 v -30 z" />
     <path
        id="path30"
-       d="m 465,79 c -13.85,0 -25,11.15 -25,25 v 6 h 1 v -6 c 0,-13.296 10.704,-24 24,-24 h 5 v -1 z"
+       d="m 463,79 c -16.91,0 -23,6.09 -23,23 v 8 h 1 v -8 c 0,-16.17 5.83,-22 22,-22 h 7 v -1 z"
        style="fill:#000000;opacity:0.12" />
     <path
        id="path32"
        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1;opacity:0.12"
-       d="M 465 80 C 451.704 80 441 90.704 441 104 L 441 105 C 441 91.704005 451.704 81 465 81 L 470 81 L 470 80 L 465 80 z " />
+       d="m 463,80 c -16.17,0 -22,5.83 -22,22 v 1 c 0,-16.17 5.83,-22 22,-22 h 7 v -1 z" />
   </g>
   <use
      x="0"

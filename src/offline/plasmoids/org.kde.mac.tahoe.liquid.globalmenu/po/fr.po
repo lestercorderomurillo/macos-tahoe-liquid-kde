@@ -202,6 +202,9 @@ msgstr "Indisponible"
 msgid "OS"
 msgstr "Système d’exploitation"
 
+msgid "Open Containing Folder"
+msgstr "Ouvrir le dossier contenant l’application"
+
 msgid "Personal Computer"
 msgstr "Ordinateur personnel"
 
@@ -210,6 +213,9 @@ msgstr "Identifiant du processus"
 
 msgid "Quarters"
 msgstr "Quarts"
+
+msgid "Recent Files"
+msgstr "Fichiers récents"
 
 msgid "Recents"
 msgstr "Récents"

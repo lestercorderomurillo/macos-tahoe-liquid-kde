@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.94.1** fixes a Plasma restart when opening the KDE wallpaper chooser with the theme active. The maintainer confirmed the fix on CachyOS Wayland. The installer built and installed the corrected style in a KDE neon guest, where the chooser opened without restarting the shell. [Release evidence](release-evidence.json).
+**v0.95.0** adds per-application Recent Files and merges Finder’s File and Go commands into Files. KDE neon checks covered the Finder sidebar and the shared title-bar corner used by Kate and Dolphin. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

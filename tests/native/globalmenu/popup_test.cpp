@@ -2,6 +2,7 @@
 #include "appmenuapplet.h"
 #include "appmenumodel.h"
 #include "dbusmenutypes_p.h"
+#include "recentfiles.h"
 #include <QApplication>
 #include <QDBusConnection>
 #include <QDBusInterface>
@@ -50,15 +51,24 @@ class DynamicExporter : public QObject
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "com.canonical.dbusmenu")
     int openings = 0;
+    QString fileCommand;
 public Q_SLOTS:
     uint GetLayout(int parent, int, const QStringList&, DBusMenuLayoutItem& layout)
     {
-        DBusMenuLayoutItem child {2, {{QStringLiteral("label"), QStringLiteral("Revision %1").arg(openings)}}, {}};
+        DBusMenuLayoutItem child {2, {{QStringLiteral("label"), fileCommand.isEmpty() ? QStringLiteral("Revision %1").arg(openings) : fileCommand}}, {}};
         DBusMenuLayoutItem file {
             1, {{QStringLiteral("label"), QStringLiteral("File")}, {QStringLiteral("children-display"), QStringLiteral("submenu")}}, {child}};
         DBusMenuLayoutItem edit {3, {{QStringLiteral("label"), QStringLiteral("Edit")},
             {QStringLiteral("children-display"), QStringLiteral("submenu")}},
             {{4, {{QStringLiteral("label"), QStringLiteral("Copy")}}, {}}}};
+        if (QCoreApplication::arguments().contains(QStringLiteral("--files"))) {
+            DBusMenuLayoutItem go{5, {{QStringLiteral("label"), QStringLiteral("_Go")},
+                                     {QStringLiteral("children-display"), QStringLiteral("submenu")}},
+                                  {{6, {{QStringLiteral("label"), QStringLiteral("Back")}}, {}},
+                                   {7, {{QStringLiteral("label"), QStringLiteral("_Home")}}, {}}}};
+            layout = parent == 1 ? file : parent == 5 ? go : DBusMenuLayoutItem{0, {}, {file, go}};
+            return openings + 1;
+        }
         layout = parent == 1 ? file : parent == 3 ? edit : DBusMenuLayoutItem {0, {}, {file, edit}};
         return openings + 1;
     }
@@ -69,6 +79,11 @@ public Q_SLOTS:
             Q_EMIT LayoutUpdated(openings + 1, 0);
         }
         return true;
+    }
+    void SetFileCommand(const QString &label)
+    {
+        fileCommand = label;
+        Q_EMIT LayoutUpdated(++openings, 1);
     }
     int Openings() { return openings; }
     void Event(int, const QString&, const QDBusVariant&, uint) { }
@@ -191,10 +206,14 @@ private Q_SLOTS:
             QVERIFY(popup);
             QList<QAction*> actions;
             for (auto *action : popup->actions()) if (!action->isSeparator()) actions << action;
-            QCOMPARE(actions.size(), 2);
+            QCOMPARE(actions.size(), 4);
             QCOMPARE(actions[0]->text(), QString("About Editor && <Notes>"));
-            QCOMPARE(actions[1]->text(), QString("Close Editor && <Notes>"));
-            QCOMPARE(actions[1]->isEnabled(), bool(state & 1));
+            QCOMPARE(actions[1]->text(), QString("Open Containing Folder"));
+            QVERIFY(actions[1]->isEnabled());
+            QCOMPARE(actions[2]->text(), QString("Recent Files"));
+            QCOMPARE(actions[3]->text(), QString("Close Editor && <Notes>"));
+            QVERIFY(popup->actions().at(3)->isSeparator());
+            QCOMPARE(actions[3]->isEnabled(), bool(state & 1));
             popup->hide();
             QMenu view;
             auto *native = view.addAction("Application view action");
@@ -250,6 +269,117 @@ private Q_SLOTS:
         QCOMPARE(requested.count(), count);
         QCOMPARE(about.count(), 1);
     }
+    void recentFilesUseTheSelectedApplicationsHistory()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto previous = qgetenv("XDG_DATA_HOME");
+        qputenv("XDG_DATA_HOME", directory.path().toUtf8());
+        const auto restore = qScopeGuard([&] {
+            if (previous.isNull()) qunsetenv("XDG_DATA_HOME");
+            else qputenv("XDG_DATA_HOME", previous);
+        });
+        const auto document = [&](const QString &name) {
+            return QUrl::fromLocalFile(directory.filePath(name));
+        };
+        for (const auto &name : {"Draft & notes.txt", "Older.txt", "Other.txt"}) {
+            QFile file(directory.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        // KIO and GTK can record different apps against the same document.
+        QFile history(directory.filePath("recently-used.xbel"));
+        QVERIFY(history.open(QIODevice::WriteOnly));
+        history.write("<xbel xmlns:b='http://www.freedesktop.org/standards/desktop-bookmarks'>");
+        const auto record = [&](const QString &name, const char *id, const char *stamp) {
+            history.write("<bookmark href='" + document(name).toEncoded(QUrl::EncodeReserved).replace("&", "&amp;")
+                          + "'><info><metadata owner='http://freedesktop.org'><b:applications>"
+                          "<b:application name='" + id + "' modified='" + stamp
+                          + "'/></b:applications></metadata></info></bookmark>");
+        };
+        record("Older.txt", "org.example.Editor", "2020-01-01T00:00:00Z");
+        record("Other.txt", "org.example.EditorPro", "2024-01-01T00:00:00Z");
+        record("Draft & notes.txt", "Editor", "2022-01-01T00:00:00Z");
+        record("Older.txt", "org.example.EditorPro", "2025-01-01T00:00:00Z");
+        record("Missing.txt", "Editor", "2025-01-01T00:00:00Z");
+        history.write("</xbel>");
+        history.close();
+
+        QMenu recent;
+        KService::Ptr service(new KService(QStringLiteral("Editor"), QStringLiteral("editor"), QString()));
+        populateRecentFiles(&recent, service, QStringLiteral("org.example.Editor"), {});
+        QTRY_COMPARE(recent.actions().size(), 2);
+        QVERIFY(recent.menuAction()->isEnabled());
+        QCOMPARE(recent.actions().first()->text(), QStringLiteral("Draft && notes.txt"));
+        QCOMPARE(recent.actions().first()->data().toUrl(), document("Draft & notes.txt"));
+        QCOMPARE(recent.actions().last()->data().toUrl(), document("Older.txt"));
+        QMenu unknown;
+        populateRecentFiles(&unknown, {}, {}, {});
+        QVERIFY(!unknown.menuAction()->isEnabled());
+    }
+
+    void filesSharesFinderCommands()
+    {
+        using Roles = TaskManager::AbstractTasksModel;
+        QStandardItemModel tasks(1, 1);
+        const auto task = tasks.index(0, 0);
+        tasks.setData(task, true, Roles::IsWindow);
+        tasks.setData(task, true, Roles::IsActive);
+        tasks.setData(task, true, Roles::IsClosable);
+        tasks.setData(task, QVariantList{101}, Roles::WinIdList);
+        tasks.setData(task, QStringLiteral("Files"), Roles::AppName);
+        tasks.setData(task, QStringLiteral("org.gnome.Nautilus"), Roles::AppId);
+        AppMenuModel model;
+        QTRY_VERIFY(model.tasksModel()->sourceModel());
+        model.tasksModel()->setSourceModel(&tasks);
+        Q_EMIT model.tasksModel()->activeTaskChanged();
+        QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
+        QCOMPARE(model.rowCount(), 5);
+        QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&File"));
+        QCOMPARE(model.index(2).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&Go"));
+        QQuickWindow window;
+        QQuickItem anchor(window.contentItem());
+        anchor.setSize({100, 24});
+        window.show();
+        AppMenuApplet applet(nullptr, KPluginMetaData(), {});
+        applet.setModel(&model);
+        applet.triggerWindowMenu(&anchor);
+        auto *popup = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+        QVERIFY(popup);
+        QCOMPARE(popup->actions().first()->text(), QStringLiteral("About Finder"));
+        QCOMPARE(popup->actions().last()->text(), QStringLiteral("Close Finder"));
+        QVERIFY(popup->actions().last()->isEnabled());
+        popup->hide();
+
+        QProcess exporter;
+        exporter.start(QCoreApplication::applicationFilePath(), {"--exporter", "--files"});
+        QVERIFY(exporter.waitForReadyRead());
+        model.updateApplicationMenu("org.mttkde.PopupTest", "/Menu");
+        QTRY_COMPARE(model.rowCount(), 4);
+        applet.trigger(&anchor, 0);
+        QTRY_COMPARE(popup->actions().size(), 2);
+        QTRY_VERIFY(popup->actions().first()->text().startsWith("Revision "));
+        QCOMPARE(popup->actions().last()->text(), QStringLiteral("New Finder Window"));
+        QDBusInterface remote("org.mttkde.PopupTest", "/Menu", "com.canonical.dbusmenu");
+        remote.call("SetFileCommand", "New Window");
+        QTRY_COMPARE(popup->actions().size(), 1);
+        QCOMPARE(popup->actions().first()->text(), QStringLiteral("New Window"));
+        remote.call("SetFileCommand", "New Tab");
+        QTRY_COMPARE(popup->actions().size(), 2);
+        QCOMPARE(popup->actions().first()->text(), QStringLiteral("New Tab"));
+        applet.trigger(&anchor, 1);
+        QTRY_COMPARE(popup->actions().size(), 8);
+        QCOMPARE(popup->actions().first()->text(), QStringLiteral("Back"));
+        QCOMPARE(popup->actions().at(1)->text(), QStringLiteral("&Home"));
+        for (auto *action : popup->actions()) QVERIFY(action->text() != QStringLiteral("Home"));
+        popup->hide();
+        exporter.terminate();
+        QVERIFY(exporter.waitForFinished());
+        tasks.setData(task, QStringLiteral("org.example.Other"), Roles::AppId);
+        Q_EMIT model.tasksModel()->activeTaskChanged();
+        QTRY_COMPARE(model.rowCount(), 3);
+        QCOMPARE(model.activeAppName(), QStringLiteral("Files"));
+    }
+
     void idleFinderTitleAndNavigation()
     {
         AppMenuModel model;
@@ -270,7 +400,10 @@ private Q_SLOTS:
         applet.triggerWindowMenu(&anchor);
         auto *popup = qobject_cast<QMenu*>(QApplication::activePopupWidget());
         QVERIFY(popup);
-        QCOMPARE(popup->actions(), QList<QAction*>{newWindow});
+        QCOMPARE(popup->actions().size(), 5);
+        QCOMPARE(popup->actions().first()->text(), QStringLiteral("About Finder"));
+        QCOMPARE(popup->actions().last()->text(), QStringLiteral("Close Finder"));
+        QVERIFY(!popup->actions().last()->isEnabled());
         QCOMPARE(applet.currentIndex(), -2);
         QTest::keyClick(popup, Qt::Key_Right);
         QCOMPARE(applet.currentIndex(), 0);
@@ -280,8 +413,15 @@ private Q_SLOTS:
         QCOMPARE(applet.currentIndex(), -3);
         QTest::keyClick(popup, Qt::Key_Right);
         QCOMPARE(applet.currentIndex(), -2);
-        QCOMPARE(popup->actions(), QList<QAction*>{newWindow});
-        popup->hide();
+        QCOMPARE(popup->actions().size(), 5);
+        QSignalSpy about(&applet, &AppMenuApplet::applicationAboutRequested);
+        QTest::keyClick(popup, Qt::Key_Down);
+        QTest::keyClick(popup, Qt::Key_Return);
+        QTRY_COMPARE(about.count(), 1);
+        const auto info = about.first().first().toMap();
+        QCOMPARE(info.value("name").toString(), QStringLiteral("Finder"));
+        QVERIFY(!info.contains("processId"));
+        QVERIFY(!info.contains("executable"));
         QCOMPARE(file->actions().first(), newWindow);
         model.setEnableGenericMenu(false);
         applet.triggerWindowMenu(&anchor);
@@ -304,7 +444,9 @@ private Q_SLOTS:
         QVERIFY(mimeApps.sync());
         AppMenuModel model;
         QTRY_COMPARE(model.activeAppName(), QStringLiteral("Finder"));
-        model.finderTitleMenu()->actions().first()->trigger();
+        auto *file = model.index(0).data(AppMenuModel::ActionRole).value<QAction*>()->menu();
+        QCOMPARE(file->actions().first()->text(), QStringLiteral("New Finder Window"));
+        file->actions().first()->trigger();
         QFileDialog *browser = nullptr;
         for (auto *widget : QApplication::topLevelWidgets()) {
             if ((browser = qobject_cast<QFileDialog*>(widget))) break;

@@ -3,11 +3,48 @@
 import json
 import re
 import shutil
+from configparser import ConfigParser
 from xml.etree import ElementTree as ET
 
 import pytest
 
 from window_shadows import LEVELS, aurorae_svg, gtk_css
+
+
+@pytest.mark.parametrize("mode", ["Light", "Dark"])
+def test_title_bar_fills_the_default_compositor_corner(repo, mode):
+    from PyQt6.QtCore import QByteArray, QRectF
+    from PyQt6.QtGui import QImage, QPainter
+    from PyQt6.QtSvg import QSvgRenderer
+    from rounded_corners_compat import CORNER_RADIUS
+
+    folder = repo / "src/offline/aurorae"
+    name = f"MacTahoeLiquidKde-{mode}"
+    svg = aurorae_svg((folder / name / "decoration.svg").read_text(), "none")
+    renderer = QSvgRenderer(QByteArray(svg.encode()))
+    config = ConfigParser()
+    config.read(folder / (name + "rc"))
+    layout = config["Layout"]
+    # On the diagonal the default shader blends circle and fourth-power
+    # superellipse distances. The opaque title fill must meet that contour.
+    diagonal_distance = 0.45 * 2**0.5 + 0.55 * 2**0.25
+    inset = CORNER_RADIUS * (1 - 1 / diagonal_distance)
+    scale = 4
+    for state in ("", "inactive-"):
+        for side in ("left", "right"):
+            element = f"decoration-{state}top{side}"
+            size = renderer.boundsOnElement(element).size().toSize() * scale
+            image = QImage(size, QImage.Format.Format_ARGB32_Premultiplied)
+            image.fill(0)
+            painter = QPainter(image)
+            renderer.render(painter, element, QRectF(image.rect()))
+            painter.end()
+            for offset, inside in [(inset - 1, False), (inset + 1, True)]:
+                x = int((layout.getint("Padding" + side) + offset) * scale)
+                if side == "right":
+                    x = image.width() - 1 - x
+                y = int((layout.getint("PaddingTop") + offset) * scale)
+                assert (image.pixelColor(x, y).alpha() > 200) == inside, (element, offset)
 
 
 @pytest.mark.parametrize("mode", ["Light", "Dark"])

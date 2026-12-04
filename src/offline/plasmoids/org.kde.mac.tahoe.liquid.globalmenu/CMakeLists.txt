@@ -15,13 +15,14 @@ include(ECMQtDeclareLoggingCategory)
 include(FeatureSummary)
 
 find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
-    Core Widgets Quick DBus
+    Core Widgets Quick DBus Concurrent
 )
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     WindowSystem I18n CoreAddons Config ColorScheme Service KIO
 )
 find_package(Plasma REQUIRED)
-find_package(PlasmaActivities)
+find_package(PlasmaActivities REQUIRED)
+find_package(PlasmaActivitiesStats REQUIRED)
 find_package(LibTaskManager REQUIRED)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -57,6 +58,7 @@ plasma_add_applet(org.kde.mac.tahoe.liquid.globalmenu
         qml/configSystemMenu.qml
         qml/SystemMenuSettingsLink.qml
     CPP_SOURCES
+        recentfiles.cpp
         appmenuapplet.cpp
         appmenumodel.cpp
         shellmenu.cpp
@@ -80,10 +82,13 @@ target_include_directories(org.kde.mac.tahoe.liquid.globalmenu PRIVATE
 
 target_link_libraries(org.kde.mac.tahoe.liquid.globalmenu PRIVATE
     Qt::Core
+    Qt::Concurrent
     Qt::Widgets
     Qt::Quick
     Qt::DBus
     Plasma::Plasma
+    Plasma::Activities
+    Plasma::ActivitiesStats
     KF6::WindowSystem
     KF6::I18n
     KF6::ColorScheme

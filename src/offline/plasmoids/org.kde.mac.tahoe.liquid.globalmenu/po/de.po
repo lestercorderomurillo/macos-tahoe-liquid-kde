@@ -202,6 +202,9 @@ msgstr "Nicht verfügbar"
 msgid "OS"
 msgstr "Betriebssystem"
 
+msgid "Open Containing Folder"
+msgstr "Übergeordneten Ordner öffnen"
+
 msgid "Personal Computer"
 msgstr "Personal Computer"
 
@@ -210,6 +213,9 @@ msgstr "Prozesskennung"
 
 msgid "Quarters"
 msgstr "Viertel"
+
+msgid "Recent Files"
+msgstr "Zuletzt verwendete Dateien"
 
 msgid "Recents"
 msgstr "Zuletzt benutzt"

@@ -206,6 +206,9 @@ msgstr "غير متوفّر"
 msgid "OS"
 msgstr "نظام التشغيل"
 
+msgid "Open Containing Folder"
+msgstr "افتح المجلد الحاوي"
+
 msgid "Personal Computer"
 msgstr "الكمبيوتر الشخصي"
 
@@ -214,6 +217,9 @@ msgstr "هوية العملية"
 
 msgid "Quarters"
 msgstr "الأرباع"
+
+msgid "Recent Files"
+msgstr "الملفات الحديثة"
 
 msgid "Recents"
 msgstr "الأخيرة"

@@ -8,6 +8,9 @@
 #include "appmenumodel.h"
 #include "systemmenustyle.h"
 #include "shellmenu.h"
+#include "recentfiles.h"
+
+#include <KIO/OpenFileManagerWindowJob>
 
 #include <Plasma/Containment>
 #include <Plasma/Corona>
@@ -481,22 +484,18 @@ void AppMenuApplet::triggerWindowMenu(QQuickItem* ctx)
 
     auto* tasks = appModel->tasksModel();
     const QPersistentModelIndex activeTask(tasks->activeTask());
-    if (!activeTask.isValid()) {
-        if (auto *menu = appModel->finderTitleMenu()) {
-            showMenu(ctx, menu, WINDOW_MENU_INDEX);
-        }
+    const bool idleFinder = !activeTask.isValid() && appModel->showingFinder();
+    if (!activeTask.isValid() && !idleFinder) {
         return;
     }
 
-    if (!m_windowMenu) {
-        m_windowMenu = std::make_unique<ShellMenu>();
-    }
-    m_windowMenu->clear();
+    // Replacing the source also retires the previous app's recent-file lookup.
+    m_windowMenu = std::make_unique<ShellMenu>();
 
     // Read metadata only. Never execute an application's binary or Exec entry
     // to discover its version, and never expose process command-line arguments.
     QVariantMap info;
-    info.insert(QStringLiteral("name"), activeTask.data(TaskManager::AbstractTasksModel::AppName));
+    info.insert(QStringLiteral("name"), appModel->activeAppName());
     info.insert(QStringLiteral("description"), activeTask.data(TaskManager::AbstractTasksModel::GenericName));
     info.insert(QStringLiteral("applicationId"), activeTask.data(TaskManager::AbstractTasksModel::AppId));
     info.insert(QStringLiteral("icon"), activeTask.data(Qt::DecorationRole));
@@ -505,8 +504,7 @@ void AppMenuApplet::triggerWindowMenu(QQuickItem* ctx)
         info.insert(QStringLiteral("processId"), QString::number(pid));
         info.insert(QStringLiteral("executable"), QFileInfo(QStringLiteral("/proc/%1/exe").arg(pid)).symLinkTarget());
     }
-    auto launcher = activeTask.data(TaskManager::AbstractTasksModel::LauncherUrlWithoutIcon).toUrl();
-    if (launcher.isEmpty()) launcher = activeTask.data(TaskManager::AbstractTasksModel::LauncherUrl).toUrl();
+    const auto launcher = appModel->activeLauncherUrl();
     QString desktopPath;
     if (launcher.isLocalFile()) {
         desktopPath = launcher.toLocalFile();
@@ -515,8 +513,21 @@ void AppMenuApplet::triggerWindowMenu(QQuickItem* ctx)
         if (!name.contains(QLatin1Char('/')) && name.endsWith(QLatin1String(".desktop")))
             desktopPath = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("applications/") + name);
     }
+    const QString appId = info.value(QStringLiteral("applicationId")).toString();
+    auto service = desktopPath.isEmpty() ? KService::Ptr() : KService::serviceByDesktopPath(desktopPath);
+    if (!service && !appId.isEmpty()) service = KService::serviceByStorageId(appId);
+    if (const auto override = appModel->windowClassOverride()) {
+        service = override;
+        desktopPath = service->entryPath();
+        info.insert(QStringLiteral("applicationId"), service->desktopEntryName());
+        info.insert(QStringLiteral("name"), service->name());
+        info.insert(QStringLiteral("description"), service->genericName());
+        info.insert(QStringLiteral("icon"), QIcon::fromTheme(service->icon()));
+    }
+    if (desktopPath.isEmpty() && service) desktopPath = service->entryPath();
     if (desktopPath.endsWith(QLatin1String(".desktop")) && QFileInfo(desktopPath).isFile()) {
         KDesktopFile desktop(desktopPath);
+        if (idleFinder) info.insert(QStringLiteral("applicationId"), QFileInfo(desktopPath).completeBaseName());
         info.insert(QStringLiteral("desktopFile"), desktopPath);
         if (info.value(QStringLiteral("name")).toString().isEmpty()) info.insert(QStringLiteral("name"), desktop.readName());
         if (info.value(QStringLiteral("description")).toString().isEmpty()) info.insert(QStringLiteral("description"), desktop.readGenericName());
@@ -528,16 +539,38 @@ void AppMenuApplet::triggerWindowMenu(QQuickItem* ctx)
     if (info.value(QStringLiteral("name")).toString().isEmpty())
         info.insert(QStringLiteral("name"), i18n("Application"));
     if (qvariant_cast<QIcon>(info.value(QStringLiteral("icon"))).isNull())
-        info.insert(QStringLiteral("icon"), QIcon::fromTheme(QStringLiteral("application-x-executable")));
+        info.insert(QStringLiteral("icon"), QIcon::fromTheme(idleFinder ? QStringLiteral("system-file-manager") : QStringLiteral("application-x-executable")));
 
     auto *aboutAction = m_windowMenu->addAction(i18n("About %1", QString(info.value(QStringLiteral("name")).toString()).replace(QLatin1Char('&'), QStringLiteral("&&"))));
-    connect(aboutAction, &QAction::triggered, this, [this, activeTask, info] {
-        if (!activeTask.isValid()) return;
+    connect(aboutAction, &QAction::triggered, this, [this, activeTask, idleFinder, info] {
+        if (!idleFinder && !activeTask.isValid()) return;
         // Release the popup grab before the independent About window opens.
         QTimer::singleShot(0, this, [this, info] { Q_EMIT applicationAboutRequested(info); });
     });
+    auto *folderAction = m_windowMenu->addAction(i18n("Open Containing Folder"));
+    QString revealPath;
+    for (const auto &candidate : {info.value(QStringLiteral("executable")).toString(), desktopPath}) {
+        const QFileInfo file(candidate);
+        const QFileInfo parent(file.absolutePath());
+        if (file.isFile() && parent.isReadable() && parent.isExecutable()) {
+            revealPath = file.absoluteFilePath();
+            break;
+        }
+    }
+    folderAction->setEnabled(!revealPath.isEmpty());
+    connect(folderAction, &QAction::triggered, this, [activeTask, idleFinder, revealPath] {
+        if ((idleFinder || activeTask.isValid()) && QFileInfo::exists(revealPath))
+            KIO::highlightInFileManager({QUrl::fromLocalFile(revealPath)});
+    });
+
+    auto *recent = new ShellMenu(m_windowMenu.get());
+    recent->setTitle(i18n("Recent Files"));
+    m_windowMenu->addMenu(recent);
+    populateRecentFiles(recent, service, info.value(QStringLiteral("applicationId")).toString(), m_activities.currentActivity());
+    m_windowMenu->addSeparator();
+
     auto* closeAction = m_windowMenu->addAction(i18n("Close %1", QString(info.value(QStringLiteral("name")).toString()).replace(QLatin1Char('&'), QStringLiteral("&&"))));
-    closeAction->setEnabled(tasks->data(activeTask, TaskManager::AbstractTasksModel::IsClosable).toBool());
+    closeAction->setEnabled(activeTask.data(TaskManager::AbstractTasksModel::IsClosable).toBool());
     connect(closeAction, &QAction::triggered, tasks, [tasks, activeTask]() {
         if (activeTask.isValid()) tasks->requestClose(activeTask);
     });

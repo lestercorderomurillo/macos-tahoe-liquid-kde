@@ -203,6 +203,9 @@ msgstr "Недоступно"
 msgid "OS"
 msgstr "ОС"
 
+msgid "Open Containing Folder"
+msgstr "Открыть папку приложения"
+
 msgid "Personal Computer"
 msgstr "Персональный компьютер"
 
@@ -211,6 +214,9 @@ msgstr "Идентификатор процесса"
 
 msgid "Quarters"
 msgstr "Четверти"
+
+msgid "Recent Files"
+msgstr "Недавние файлы"
 
 msgid "Recents"
 msgstr "Недавние"

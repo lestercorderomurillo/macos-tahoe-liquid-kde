@@ -93,6 +93,8 @@ def deps():
         "kf6-itemmodels-cmake:kitemmodels",
         # Plasma + plasma-workspace (provides LibTaskManager cmake config).
         "plasma-cmake:libplasma",
+        "plasma-activities-cmake:plasma-activities",
+        "plasma-activities-stats-cmake:plasma-activities-stats",
         "libtaskmanager-cmake:plasma-workspace",
     ] + global_menu_exporter_deps()
 

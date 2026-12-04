@@ -201,6 +201,9 @@ msgstr "利用できません"
 msgid "OS"
 msgstr "OS"
 
+msgid "Open Containing Folder"
+msgstr "含まれているフォルダーを開く"
+
 msgid "Personal Computer"
 msgstr "個人コンピュータ"
 
@@ -209,6 +212,9 @@ msgstr "プロセスID"
 
 msgid "Quarters"
 msgstr "4分の1"
+
+msgid "Recent Files"
+msgstr "最近使ったファイル"
 
 msgid "Recents"
 msgstr "最近の記事"

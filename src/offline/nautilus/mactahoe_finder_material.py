@@ -1,10 +1,38 @@
-"""Refresh the Finder sidebar material in already-open Nautilus windows."""
+"""Customize the Finder sidebar in Nautilus windows."""
 from pathlib import Path
 
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Nautilus
+
+
+def _descendants(widget):
+    child = widget.get_first_child()
+    while child is not None:
+        yield child
+        yield from _descendants(child)
+        child = child.get_next_sibling()
+
+
+def _configure_sidebar(application, window):
+    if window.__gtype__.name != "NautilusWindow":
+        return
+    split = window.get_template_child(window.__gtype__, "split_view")
+    if split is None or not split.find_property("sidebar"):
+        return
+    sidebar = split.get_property("sidebar")
+    if sidebar is None:
+        return
+    for button in _descendants(sidebar):
+        if isinstance(button, Gtk.ToggleButton) and button.get_action_name() == "slot.search-global":
+            header = button.get_ancestor(GObject.type_from_name("AdwHeaderBar"))
+            if header is not None:
+                button.set_visible(False)
+                title = header.get_property("title-widget")
+                if title is not None:
+                    title.set_visible(False)
+            return
 
 
 class FinderMaterial(GObject.GObject, Nautilus.ColumnProvider):
@@ -23,6 +51,11 @@ class FinderMaterial(GObject.GObject, Nautilus.ColumnProvider):
             Gio.FileMonitorFlags.WATCH_MOVES, None)
         self.monitor.connect("changed", self._changed)
         self._reload()
+        application = Gio.Application.get_default()
+        if isinstance(application, Gtk.Application):
+            application.connect_after("window-added", _configure_sidebar)
+            for window in application.get_windows():
+                _configure_sidebar(application, window)
 
     def get_columns(self):
         return []

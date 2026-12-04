@@ -202,6 +202,9 @@ msgstr "उपलब्ध नहीं है"
 msgid "OS"
 msgstr "ओएस"
 
+msgid "Open Containing Folder"
+msgstr "ऐप वाला फ़ोल्डर खोलें"
+
 msgid "Personal Computer"
 msgstr "व्यक्तिगत कंप्यूटर"
 
@@ -210,6 +213,9 @@ msgstr "प्रक्रिया आईडी"
 
 msgid "Quarters"
 msgstr "चौथाई भाग"
+
+msgid "Recent Files"
+msgstr "हाल की फ़ाइलें"
 
 msgid "Recents"
 msgstr "हालिया"

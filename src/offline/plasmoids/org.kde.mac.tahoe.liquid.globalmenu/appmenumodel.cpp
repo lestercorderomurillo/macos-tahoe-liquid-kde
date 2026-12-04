@@ -23,6 +23,7 @@
 #include <QDesktopServices>
 #include <QFileDialog>
 #include <KIO/ApplicationLauncherJob>
+#include <KIO/DesktopExecParser>
 #include <QGuiApplication>
 #include <QMenu>
 #include <QProcess>
@@ -178,7 +179,10 @@ AppMenuModel::AppMenuModel(QObject* parent)
             Q_UNUSED(topLeft)
             Q_UNUSED(bottomRight)
             if (roles.contains(TaskManager::AbstractTasksModel::ApplicationMenuObjectPath)
-                || roles.contains(TaskManager::AbstractTasksModel::ApplicationMenuServiceName) || roles.isEmpty()) {
+                || roles.contains(TaskManager::AbstractTasksModel::ApplicationMenuServiceName)
+                || roles.contains(TaskManager::AbstractTasksModel::AppId)
+                || roles.contains(TaskManager::AbstractTasksModel::LauncherUrlWithoutIcon)
+                || roles.contains(TaskManager::AbstractTasksModel::LauncherUrl) || roles.isEmpty()) {
                 onActiveWindowChanged();
             }
         });
@@ -308,12 +312,52 @@ AppMenuModel::~AppMenuModel()
 
 // Property accessors
 
+// A helper desktop entry can claim its main application's StartupWMClass.
+// Prefer the sibling launcher only when its Exec resolves to the running binary.
+KService::Ptr AppMenuModel::windowClassOverride() const
+{
+    const auto task = m_tasksModel->activeTask();
+    const auto pid = task.data(TaskManager::AbstractTasksModel::AppPid).toLongLong();
+    if (pid <= 0) return {};
+    const auto id = task.data(TaskManager::AbstractTasksModel::AppId).toString();
+    const QString binary = QFileInfo(QStringLiteral("/proc/%1/exe").arg(pid)).symLinkTarget();
+    const QString program = QFileInfo(binary).fileName();
+    if (program.isEmpty() || id.section(QLatin1Char('.'), -1) == program) return {};
+
+    const auto reported = KService::serviceByStorageId(id);
+    if (!reported || reported->property<QString>(QStringLiteral("StartupWMClass")) != program
+        || KIO::DesktopExecParser::executableName(reported->exec()) == program) return {};
+    const auto siblingId = id.left(id.lastIndexOf(QLatin1Char('.')) + 1) + program;
+    const auto sibling = KService::serviceByDesktopName(siblingId);
+    if (sibling) {
+        const QString command = KIO::DesktopExecParser::executablePath(sibling->exec());
+        if (QFileInfo(QStandardPaths::findExecutable(command)).canonicalFilePath() == binary) return sibling;
+    }
+    return {};
+}
+
+static bool isFilesWindow(const QModelIndex &task)
+{
+    using Roles = TaskManager::AbstractTasksModel;
+    const auto isNautilus = [](QString id) {
+        if (id.endsWith(QLatin1String(".desktop"))) id.chop(8);
+        return id.compare(QStringLiteral("org.gnome.Nautilus"), Qt::CaseInsensitive) == 0
+            || id.compare(QStringLiteral("nautilus"), Qt::CaseInsensitive) == 0;
+    };
+    if (isNautilus(task.data(Roles::AppId).toString())) return true;
+    auto launcher = task.data(Roles::LauncherUrlWithoutIcon).toUrl();
+    if (launcher.isEmpty()) launcher = task.data(Roles::LauncherUrl).toUrl();
+    return isNautilus(launcher.fileName());
+}
+
 QString AppMenuModel::activeAppName() const
 {
     const QModelIndex idx = m_tasksModel->activeTask();
     if (!idx.isValid())
         return showingFinder() ? i18n("Finder") : QString();
-    return m_tasksModel->data(idx, TaskManager::AbstractTasksModel::AppName).toString();
+    if (isFilesWindow(idx)) return i18n("Finder");
+    if (const auto service = windowClassOverride()) return service->name();
+    return idx.data(TaskManager::AbstractTasksModel::AppName).toString();
 }
 
 bool AppMenuModel::enableMenuSearch() const
@@ -408,10 +452,81 @@ QAction *AppMenuModel::applicationHelp() const
     return nullptr;
 }
 
+static QString menuLabel(const QAction *action)
+{
+    return QuickBarMenu::visibleMenuText(action->text()).trimmed().toCaseFolded();
+}
+
+static QAction *matchingFinderMenu(QMenu *root, const QAction *finderMenu)
+{
+    const auto label = menuLabel(finderMenu);
+    for (auto *action : root->actions()) {
+        if (!action->isVisible() || !action->menu()) continue;
+        const auto nativeLabel = menuLabel(action);
+        if (nativeLabel == label || nativeLabel == finderMenu->objectName()) return action;
+    }
+    return nullptr;
+}
+
+// Keep exporter-owned actions and their live enabled state. The importer
+// leaves local actions at the end when it reconciles subsequent D-Bus layouts.
+void AppMenuModel::mergeFinderActions()
+{
+    if (!m_menu || !m_importer || !m_finderMenu || m_menu != m_importer->menu()) return;
+    for (auto *heading : m_finderMenu->actions()) {
+        const auto additions = heading->menu()->actions();
+        auto *match = m_filesWindow && m_enableGenericMenu ? matchingFinderMenu(m_menu, heading) : nullptr;
+        for (auto *top : m_menu->actions()) {
+            auto *native = top->menu();
+            if (!native) continue;
+            const auto actions = native->actions();
+            if (top != match) {
+                for (auto *addition : additions)
+                    if (actions.contains(addition)) native->removeAction(addition);
+                continue;
+            }
+
+            QSet<QString> labels;
+            QList<QKeySequence> shortcuts;
+            for (auto *action : actions) {
+                if (additions.contains(action) || action->isSeparator()) continue;
+                // Exporters can update labels and visibility without sending a new layout.
+                const auto queued = Qt::ConnectionType(Qt::UniqueConnection | Qt::QueuedConnection);
+                connect(action, &QAction::changed, this, &AppMenuModel::mergeFinderActions, queued);
+                connect(action, &QObject::destroyed, this, &AppMenuModel::mergeFinderActions, queued);
+                if (!action->isVisible()) continue;
+                labels.insert(menuLabel(action));
+                shortcuts.append(action->shortcuts());
+            }
+            for (auto *addition : additions) {
+                const auto shortcut = addition->shortcut();
+                const bool present = labels.contains(menuLabel(addition))
+                    || (!shortcut.isEmpty() && shortcuts.contains(shortcut))
+                    || (shortcut == QKeySequence::New && labels.contains(QStringLiteral("new window")));
+                if (present && actions.contains(addition)) native->removeAction(addition);
+                if (!present && !actions.contains(addition)) native->addAction(addition);
+            }
+        }
+    }
+}
+
 QList<QAction *> AppMenuModel::presentationActions() const
 {
     auto actions = m_menu->actions();
     actions.removeOne(applicationHelp());
+    if (m_filesWindow && m_enableGenericMenu && m_finderMenu && !showingFinder()) {
+        for (auto *heading : m_finderMenu->actions()) {
+            if (matchingFinderMenu(m_menu, heading)) continue;
+            if (heading->objectName() == QStringLiteral("file")) {
+                actions.prepend(heading);
+            } else {
+                const auto window = std::find_if(actions.begin(), actions.end(), [](QAction *action) {
+                    return action->property("tahoeWindowMenu").toBool();
+                });
+                actions.insert(window, heading);
+            }
+        }
+    }
     actions.append(m_helpMenu->menuAction());
     return actions;
 }
@@ -426,6 +541,7 @@ void AppMenuModel::onMenuActionChanged()
 
 void AppMenuModel::update()
 {
+    if (m_filesWindow && m_enableGenericMenu) mergeFinderActions();
     beginResetModel();
     endResetModel();
     if (m_menuAvailable) setLoadingTitles({});
@@ -441,6 +557,13 @@ void AppMenuModel::onActiveWindowChanged()
         return;
     }
 
+    const bool filesWindow = isFilesWindow(activeTaskIndex);
+    if (filesWindow != m_filesWindow) {
+        m_filesWindow = filesWindow;
+        mergeFinderActions();
+        Q_EMIT modelNeedsUpdate();
+    }
+    if (m_enableGenericMenu && (filesWindow || !activeTaskIndex.isValid())) ensureFinderMenu();
     const QString objectPath = m_tasksModel->data(activeTaskIndex, TaskManager::AbstractTasksModel::ApplicationMenuObjectPath).toString();
     const QString serviceName = m_tasksModel->data(activeTaskIndex, TaskManager::AbstractTasksModel::ApplicationMenuServiceName).toString();
     updateApplicationMenu(serviceName, objectPath);
@@ -452,11 +575,6 @@ void AppMenuModel::onActiveWindowChanged()
 bool AppMenuModel::showingFinder() const
 {
     return m_finderMenu && m_menu == m_finderMenu.get();
-}
-
-QMenu *AppMenuModel::finderTitleMenu() const
-{
-    return showingFinder() ? m_finderTitleMenu.get() : nullptr;
 }
 
 namespace {
@@ -487,9 +605,8 @@ QString preferredFileManager()
         ? service->storageId() : QString();
 }
 
-void openFinderLocation(const QUrl &location, bool newWindow = false)
+void openFinderLocation(const QString &desktopId, const QUrl &location, bool newWindow = false)
 {
-    const auto desktopId = preferredFileManager();
     const bool nautilus = desktopId == QStringLiteral("org.gnome.Nautilus.desktop");
     const bool dolphin = desktopId == QStringLiteral("org.kde.dolphin.desktop");
     if (nautilus || dolphin) {
@@ -521,37 +638,61 @@ void openFinderLocation(const QUrl &location, bool newWindow = false)
 }
 }
 
+QUrl AppMenuModel::activeLauncherUrl() const
+{
+    const auto task = m_tasksModel->activeTask();
+    if (task.isValid()) {
+        const auto launcher = task.data(TaskManager::AbstractTasksModel::LauncherUrlWithoutIcon).toUrl();
+        return launcher.isEmpty() ? task.data(TaskManager::AbstractTasksModel::LauncherUrl).toUrl() : launcher;
+    }
+    if (showingFinder()) {
+        const auto desktopId = preferredFileManager();
+        if (!desktopId.isEmpty()) {
+            if (const auto service = KService::serviceByStorageId(desktopId))
+                return QUrl::fromLocalFile(service->entryPath());
+        }
+    }
+    return {};
+}
+
+void AppMenuModel::ensureFinderMenu()
+{
+    if (m_finderMenu) return;
+    m_finderMenu = std::make_unique<ShellMenu>();
+    m_finderMenu->setObjectName(QStringLiteral("tahoe-finder-menu"));
+    auto folder = [](QStandardPaths::StandardLocation location) {
+        return QUrl::fromLocalFile(QStandardPaths::writableLocation(location));
+    };
+    const auto destination = [this] {
+        return m_filesWindow ? QStringLiteral("org.gnome.Nautilus.desktop") : preferredFileManager();
+    };
+    auto *file = addPopupMenu(m_finderMenu.get(), i18n("&File"));
+    file->menuAction()->setObjectName(QStringLiteral("file"));
+    auto *window = file->addAction(i18n("New Finder Window"));
+    window->setShortcut(QKeySequence::New);
+    connect(window, &QAction::triggered, this, [destination, folder] {
+        openFinderLocation(destination(), folder(QStandardPaths::HomeLocation), true);
+    });
+    auto *go = addPopupMenu(m_finderMenu.get(), i18n("&Go"));
+    go->menuAction()->setObjectName(QStringLiteral("go"));
+    const QList<std::pair<QString, QUrl>> places = {
+        {i18n("Recents"), QUrl(QStringLiteral("recentlyused:/"))},
+        {i18n("Documents"), folder(QStandardPaths::DocumentsLocation)},
+        {i18n("Desktop"), folder(QStandardPaths::DesktopLocation)},
+        {i18n("Downloads"), folder(QStandardPaths::DownloadLocation)},
+        {i18n("Home"), folder(QStandardPaths::HomeLocation)},
+        {i18n("Network"), QUrl(QStringLiteral("remote:/"))},
+        {i18n("Trash"), QUrl(QStringLiteral("trash:/"))},
+    };
+    for (const auto &[label, url] : places) {
+        connect(go->addAction(label), &QAction::triggered, this, [destination, url] { openFinderLocation(destination(), url); });
+    }
+}
+
 void AppMenuModel::updateFinderMenu()
 {
     if (!m_enableGenericMenu) return;
-    if (!m_finderMenu) {
-        m_finderMenu = std::make_unique<ShellMenu>();
-        m_finderMenu->setObjectName(QStringLiteral("tahoe-finder-menu"));
-        auto folder = [](QStandardPaths::StandardLocation location) {
-            return QUrl::fromLocalFile(QStandardPaths::writableLocation(location));
-        };
-        auto *file = addPopupMenu(m_finderMenu.get(), i18n("&File"));
-        auto *window = file->addAction(i18n("New Finder Window"));
-        m_finderTitleMenu = std::make_unique<ShellMenu>();
-        m_finderTitleMenu->addAction(window);
-        window->setShortcut(QKeySequence::New);
-        connect(window, &QAction::triggered, this, [folder] {
-            openFinderLocation(folder(QStandardPaths::HomeLocation), true);
-        });
-        auto *go = addPopupMenu(m_finderMenu.get(), i18n("&Go"));
-        const QList<std::pair<QString, QUrl>> places = {
-            {i18n("Recents"), QUrl(QStringLiteral("recentlyused:/"))},
-            {i18n("Documents"), folder(QStandardPaths::DocumentsLocation)},
-            {i18n("Desktop"), folder(QStandardPaths::DesktopLocation)},
-            {i18n("Downloads"), folder(QStandardPaths::DownloadLocation)},
-            {i18n("Home"), folder(QStandardPaths::HomeLocation)},
-            {i18n("Network"), QUrl(QStringLiteral("remote:/"))},
-            {i18n("Trash"), QUrl(QStringLiteral("trash:/"))},
-        };
-        for (const auto &[label, url] : places) {
-            connect(go->addAction(label), &QAction::triggered, this, [url] { openFinderLocation(url); });
-        }
-    }
+    ensureFinderMenu();
     if (m_menu == m_finderMenu.get()) return;
     Q_EMIT menuSourceAboutToChange();
     m_menu = m_finderMenu.get();
@@ -576,6 +717,12 @@ QList<QAction*> AppMenuModel::flatActionList()
     }
     QSet<QMenu*> visited;
     QuickBarMenu::collectMenuActions(m_menu, ret, visited);
+    if (m_filesWindow && m_enableGenericMenu && m_finderMenu) {
+        for (auto *heading : m_finderMenu->actions()) {
+            if (!matchingFinderMenu(m_menu, heading))
+                QuickBarMenu::collectMenuActions(heading->menu(), ret, visited);
+        }
+    }
     return ret;
 }
 
@@ -678,6 +825,7 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
 
         connect(m_importer.get(), &DBusMenuImporter::menuUpdated, this, [=, this](QMenu* menu) {
             m_menu = m_importer->menu();
+            if (m_filesWindow && m_enableGenericMenu) mergeFinderActions();
             if (auto *native = applicationHelp(); native && native->menu() == menu) Q_EMIT helpContentsChanged();
             if (m_menu.isNull() || menu != m_menu) {
                 return;
@@ -718,7 +866,10 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
                 windowMenu = localWindow ? localWindow : addPopupMenu(m_menu.data(), windowLabel);
                 windowMenu->setProperty("tahoeLocalWindow", true);
             }
-            if (windowMenu) windowMenu->setProperty("tahoeWindowMenu", true);
+            if (windowMenu) {
+                windowMenu->setProperty("tahoeWindowMenu", true);
+                windowMenu->menuAction()->setProperty("tahoeWindowMenu", true);
+            }
 
             const auto actions = m_menu->actions();
             for (QAction* a : actions) {
@@ -759,6 +910,7 @@ void AppMenuModel::setEnableGenericMenu(bool enabled)
 {
     if (m_enableGenericMenu == enabled) return;
     m_enableGenericMenu = enabled;
+    if (m_filesWindow) mergeFinderActions();
     if (!enabled && showingFinder()) {
         Q_EMIT menuSourceAboutToChange();
         m_menu.clear();
@@ -837,6 +989,7 @@ void AppMenuModel::updateGenericMenu()
         addShortcut(i18n("Select &All"), QKeySequence::SelectAll);
         auto *view = addPopupMenu(m_genericMenu.get(), i18n("Window"));
         view->setProperty("tahoeWindowMenu", true);
+        view->menuAction()->setProperty("tahoeWindowMenu", true);
         refreshWindowActions(view);
     }
     m_menu = m_genericMenu.get();

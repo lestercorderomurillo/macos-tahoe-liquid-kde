@@ -6,6 +6,7 @@
 #pragma once
 
 #include <KWindowSystem>
+#include <KService>
 #include <Plasma/Containment>
 #include <QAbstractListModel>
 #include <QAction>
@@ -102,7 +103,9 @@ public:
     void updateApplicationMenu(const QString& serviceName, const QString& menuObjectPath);
 
     QString activeAppName() const;
-    QMenu *finderTitleMenu() const;
+    KService::Ptr windowClassOverride() const;
+    bool showingFinder() const;
+    QUrl activeLauncherUrl() const;
     bool enableGenericMenu() const;
     void setEnableGenericMenu(bool enabled);
     bool enableMenuSearch() const;
@@ -171,9 +174,10 @@ private:
     QPersistentModelIndex m_genericTarget;
     // Shown while no window is active, like the Finder menu on macOS (#159).
     std::unique_ptr<QMenu> m_finderMenu;
-    std::unique_ptr<QMenu> m_finderTitleMenu;
+    bool m_filesWindow = false;
+    void ensureFinderMenu();
+    void mergeFinderActions();
     void updateFinderMenu();
-    bool showingFinder() const;
     MenuShortcutSender *m_shortcutSender;
     quint64 m_shortcutGeneration = 0;
     void updateGenericMenu();

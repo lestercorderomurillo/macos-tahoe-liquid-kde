@@ -201,6 +201,9 @@ msgstr "不可用"
 msgid "OS"
 msgstr "操作系统"
 
+msgid "Open Containing Folder"
+msgstr "打开所在文件夹"
+
 msgid "Personal Computer"
 msgstr "个人电脑"
 
@@ -209,6 +212,9 @@ msgstr "进程 ID"
 
 msgid "Quarters"
 msgstr "四等分"
+
+msgid "Recent Files"
+msgstr "最近使用的文件"
 
 msgid "Recents"
 msgstr "最近的情况"

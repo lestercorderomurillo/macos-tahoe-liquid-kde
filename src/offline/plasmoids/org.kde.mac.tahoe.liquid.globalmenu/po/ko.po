@@ -201,6 +201,9 @@ msgstr "사용할 수 없음"
 msgid "OS"
 msgstr "OS"
 
+msgid "Open Containing Folder"
+msgstr "포함된 폴더 열기"
+
 msgid "Personal Computer"
 msgstr "개인 컴퓨터"
 
@@ -209,6 +212,9 @@ msgstr "프로세스 ID"
 
 msgid "Quarters"
 msgstr "사분면"
+
+msgid "Recent Files"
+msgstr "최근 파일"
 
 msgid "Recents"
 msgstr "최근"

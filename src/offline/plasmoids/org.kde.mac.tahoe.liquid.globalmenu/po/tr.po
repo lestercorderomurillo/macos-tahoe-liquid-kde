@@ -202,6 +202,9 @@ msgstr "Kullanılabilir Değil"
 msgid "OS"
 msgstr "OS"
 
+msgid "Open Containing Folder"
+msgstr "İçeren Klasörü Aç"
+
 msgid "Personal Computer"
 msgstr "Kişisel Bilgisayar"
 
@@ -210,6 +213,9 @@ msgstr "İşlem Kimliği"
 
 msgid "Quarters"
 msgstr "Çeyrekler"
+
+msgid "Recent Files"
+msgstr "Son Dosyalar"
 
 msgid "Recents"
 msgstr "Son zamanlarda"

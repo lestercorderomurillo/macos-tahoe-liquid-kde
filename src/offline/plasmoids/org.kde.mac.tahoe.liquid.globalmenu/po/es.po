@@ -202,6 +202,9 @@ msgstr "No disponible"
 msgid "OS"
 msgstr "SO"
 
+msgid "Open Containing Folder"
+msgstr "Abrir la carpeta contenedora"
+
 msgid "Personal Computer"
 msgstr "Computadora personal"
 
@@ -210,6 +213,9 @@ msgstr "ID del proceso"
 
 msgid "Quarters"
 msgstr "Cuartos"
+
+msgid "Recent Files"
+msgstr "Archivos recientes"
 
 msgid "Recents"
 msgstr "Recientes"

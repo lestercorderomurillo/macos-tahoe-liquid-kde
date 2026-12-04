@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <PlasmaActivities/Consumer>
+
 #include <QElapsedTimer>
 #include <KUser>
 #include <Plasma/Applet>
@@ -149,6 +151,7 @@ private:
     QPointer<QQuickItem> m_buttonGrid;
     QPointer<QAbstractItemModel> m_model;
 
+    KActivities::Consumer m_activities;
     std::unique_ptr<QMenu> m_windowMenu;
     QPointer<QMenu> m_systemMenu;
     QPointer<QAction> m_storeAction;
