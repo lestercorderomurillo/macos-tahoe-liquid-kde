@@ -34,4 +34,5 @@ apply `patch -p1 < widget-blur-transition.patch` inside each desktop widget pack
 apply `patch -p1 < widget-desktop-focus.patch` in each desktop widget package containing `MacOSColors.qml`,
 apply `patch -p1 < widget-focus-variants.patch` from the unpacked widget directory,
 apply `patch -p0 < widget-font-weight.patch` from the unpacked widget directory,
+apply `patch -p0 < photos-placeholder.patch` from the same directory,
 then `tar -cf - . | zstd -19 --long=27`.

@@ -63,6 +63,9 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         if variant == "weather":
             assert "weatherForeground: isGlass ? foreground" in palette
             assert "color: colors.weatherForeground" in updated.split("MacSpinner {", 1)[1]
+        if variant == "photos":
+            assert 'solidColor: root.currentPhoto === "" ? colors.solidBackground : colors.photosSolidBackground' in updated
+            assert "opacity: colors.isSolid ? 1.0 : colors.photosPlaceholderOpacity" in updated
         stage_configuration_route(package)
         assert main.read_text() == updated
 

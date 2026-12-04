@@ -1,0 +1,12 @@
+--- com.jaxparrow07.macoswidgets.photos/contents/ui/main.qml
++++ com.jaxparrow07.macoswidgets.photos/contents/ui/main.qml
+@@ -143,3 +143,3 @@
+             solidMode: colors.isSolid
+-            solidColor: colors.photosSolidBackground
++            solidColor: root.currentPhoto === "" ? colors.solidBackground : colors.photosSolidBackground
+         }
+@@ -240,3 +240,3 @@
+                 color: colors.foreground
+-                opacity: colors.photosPlaceholderOpacity
++                opacity: colors.isSolid ? 1.0 : colors.photosPlaceholderOpacity
+                 font.family: sfText.name
