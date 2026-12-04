@@ -201,7 +201,7 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
         return True
     monkeypatch.setattr(glass, "kw_write", write)
     assert glass._install_material_preset()
-    expected = _preset_values(2 if golden else 1) | independent
+    expected = _preset_values(2 if golden else 1) | independent | {"BackdropBlurMix": "true"}
     if existing == "clear":
         expected["MaterialOpacity"] = "0.55"  # Retired key is ignored, not rewritten.
     assert "MaterialOpacity" not in writes
@@ -278,6 +278,7 @@ def test_installer_frost_glass_values(monkeypatch, edition, style):
     preset = next(p for p in glass.GLASS_PRESETS if p["choice"] == style)
     expected = {k: str(v).lower() if isinstance(v, bool) else str(v) for k, v in preset["values"].items()}
     expected["MaterialPreset"] = str(preset["value"])
+    expected["BackdropBlurMix"] = "true"
     components = json.loads(saved.pop("ComponentMaterials"))
     assert components["dock"]["BlurStrength"] == {"classic": 3.75, "tinted": 8, "official": 4, "water": 1.5}[style]
     assert components["dock"]["DarkGradientOverlay"] is False
