@@ -6516,6 +6516,11 @@ row.expander.property #NautilusFileChooser .nautilus-grid-view child.activatable
 }
 
 .nautilus-window .sidebar-pane:backdrop:dir(ltr), .nautilus-window .sidebar-pane:backdrop:dir(ltr) banner > revealer > widget, .nautilus-window .sidebar-pane:backdrop.end:dir(rtl), .nautilus-window .sidebar-pane:backdrop.end:dir(rtl) banner > revealer > widget,
+.nautilus-window .sidebar-pane:backdrop:dir(rtl), .nautilus-window .sidebar-pane:backdrop:dir(rtl) banner > revealer > widget, .nautilus-window .sidebar-pane:backdrop.end:dir(ltr), .nautilus-window .sidebar-pane:backdrop.end:dir(ltr) banner > revealer > widget {
+  /* Keep the inset frame continuous with the inactive content pane. */
+  box-shadow: 0 0 0 6px @window_bg_color, 0 32px 0 6px @window_bg_color, 0 -32px 0 6px @window_bg_color;
+}
+
 #NautilusFileChooser .sidebar-pane:backdrop:dir(ltr),
 #NautilusFileChooser .sidebar-pane:backdrop:dir(ltr) banner > revealer > widget,
 #NautilusFileChooser .sidebar-pane:backdrop.end:dir(rtl),
@@ -6523,7 +6528,6 @@ row.expander.property #NautilusFileChooser .nautilus-grid-view child.activatable
   box-shadow: none;
 }
 
-.nautilus-window .sidebar-pane:backdrop:dir(rtl), .nautilus-window .sidebar-pane:backdrop:dir(rtl) banner > revealer > widget, .nautilus-window .sidebar-pane:backdrop.end:dir(ltr), .nautilus-window .sidebar-pane:backdrop.end:dir(ltr) banner > revealer > widget,
 #NautilusFileChooser .sidebar-pane:backdrop:dir(rtl),
 #NautilusFileChooser .sidebar-pane:backdrop:dir(rtl) banner > revealer > widget,
 #NautilusFileChooser .sidebar-pane:backdrop.end:dir(ltr),

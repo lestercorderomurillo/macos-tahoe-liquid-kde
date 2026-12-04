@@ -1,9 +1,26 @@
-"""Nautilus's ID-to-class migration must retain the shared toolbar styling."""
+"""Nautilus toolbar and sidebar styling across the installed GTK themes."""
 import re
 
 import pytest
 
 import theme_switch
+
+
+@pytest.mark.parametrize('mode', ['Light', 'Dark'])
+@pytest.mark.parametrize('filename', ['gtk.css', 'gtk-Light.css', 'gtk-Dark.css', 'gtk-dark.css'])
+def test_unfocused_sidebar_keeps_the_frame_around_its_inset(repo, mode, filename):
+    css = (repo / f'src/offline/gtk/MacTahoeLiquidKde-{mode}/gtk-4.0/{filename}').read_text()
+    rules = {selector.strip(): body
+             for group, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css)
+             for selector in group.split(',')}
+    for direction in ('ltr', 'rtl'):
+        base = '.nautilus-window .sidebar-pane'
+        active = rules[f'{base}:dir({direction})']
+        inactive = rules[f'{base}:backdrop:dir({direction})']
+        # The active surround and inactive surround meet different content fills.
+        for offset in ('0 0', '0 32px', '0 -32px'):
+            assert f'{offset} 0 6px @view_bg_color' in active
+            assert f'{offset} 0 6px @window_bg_color' in inactive
 
 
 @pytest.mark.parametrize('mode', ['Light', 'Dark'])
