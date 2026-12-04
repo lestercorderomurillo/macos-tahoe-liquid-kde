@@ -86,23 +86,46 @@ Loader {
                 return null;
             }
 
-            // ToolTipDialog adds its own frame padding to these dimensions.
+            // ToolTipDialog adds the frame's fixed margins even with the borders hidden.
             readonly property real capsuleHeight: Math.max(28, Math.ceil(label.implicitHeight) + 8)
-            implicitHeight: Math.max(1, capsuleHeight - (popup?.topPadding ?? 0) - (popup?.bottomPadding ?? 0))
+            implicitHeight: Math.max(1, capsuleHeight - (frame?.fixedMargins.top ?? 0) - (frame?.fixedMargins.bottom ?? 0))
             implicitWidth: Math.max(24, label.implicitWidth)
 
-            // Keep Plasma's hover timing, padding, shadow and rounded blur mask.
-            // Restore its painted frame and title when the window changes owner.
+            readonly property bool ownsVisibleFrame: !!popup?.visible && !!frame && tile.status === Loader.Ready
+
+            // Plasma reapplies its nine-slice shadow when positioning the popup.
+            // Its fixed corner tiles overlap inside a short capsule.
+            function hideFrameShadow() {
+                if (ownsVisibleFrame && popup?.borders)
+                    popup.borders = 0;
+            }
+            Connections {
+                target: capsule.popup
+                enabled: capsule.ownsVisibleFrame
+                function onBordersChanged() {
+                    if (capsule.popup?.borders)
+                        Qt.callLater(capsule.hideFrameShadow);
+                }
+            }
+            Binding {
+                target: capsule.popup
+                property: "borders"
+                when: capsule.ownsVisibleFrame
+                value: 0
+                delayed: true
+            }
+
+            // Restore the native frame and title when the shared tooltip changes owner.
             Binding {
                 target: capsule.frame
                 property: "opacity"
-                when: !!capsule.frame && tile.status === Loader.Ready
+                when: capsule.ownsVisibleFrame
                 value: 0
             }
             Binding {
                 target: capsule.popup
                 property: "title"
-                when: !!capsule.frame && tile.status === Loader.Ready
+                when: capsule.ownsVisibleFrame
                 value: "mttkde-dock-label"
             }
             Native.PopupBackdrop { id: sampler; window: capsule.popup }

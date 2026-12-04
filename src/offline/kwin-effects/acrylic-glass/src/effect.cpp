@@ -1069,7 +1069,15 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         data.content = content;
         data.frame = frame;
         data.clientShapes.clear();
-        if (!w->decoration() && content.has_value() && !frame.has_value()
+        const QString resource = w->window()->resourceClass();
+        if (content.has_value() && w->isTooltip() && w->caption() == QStringLiteral("mttkde-dock-label")
+            && (resource == QStringLiteral("plasmashell") || resource == QStringLiteral("org.kde.plasmashell"))) {
+            // ToolTipDelegate paints a full-window ControlPopupTile over Plasma's
+            // hidden FrameSvg. Its lens must follow that tile's half-height ends.
+            const QRect bounds = w->contentsRect().toRect();
+            data.content = Region(Rect(bounds));
+            data.clientShapes.append({bounds, 0.5f * std::min(bounds.width(), bounds.height())});
+        } else if (!w->decoration() && content.has_value() && !frame.has_value()
             && (w->isDock() || w->isTooltip() || w->isMenu() || w->isDropdownMenu()
                 || w->isPopupMenu() || (w->isAppletPopup() || w->isNotification() || w->isCriticalNotification()) || w->isPopupWindow())) {
             QRegion clientRegion;

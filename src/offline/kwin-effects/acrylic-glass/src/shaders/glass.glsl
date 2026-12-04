@@ -97,7 +97,9 @@ void main(void)
     vec2 outNorm = lgRoundedRectNormal(localPos, halfSize, cornerRadius);
     float inside = max(-d, 0.0);
 
-    float refrBand = max(refractionWidth * (dockSurface ? 1.25 : 1.0), 1.0);
+    // Fade the displacement before the nearest edge (and its normal) changes.
+    float reach = max(lgLensReach(localPos, halfSize, cornerRadius), 0.001);
+    float refrBand = min(max(refractionWidth * (dockSurface ? 1.25 : 1.0), 1.0), reach);
     float edgeT = smoothstep(-refrBand, 0.0, d);
     // Keep the Dock's refraction near the rim.
     // Both profiles leave the centre undistorted.
@@ -112,16 +114,19 @@ void main(void)
         float x = clamp(inside / refrBand, 0.0, 1.0);
         float cap = 1.0 - sqrt(max(1.0 - (1.0 - x) * (1.0 - x), 0.0));
         vec2 textureNormal = vec2(outNorm.x, -outNorm.y);
-        lensUV = clamp(backgroundUV - textureNormal * edgeLensDepth * cap / safeBackgroundSize, 0.0, 1.0);
-    } else if (magnifyGlassStrength > 0.0) {
+        float depth = edgeLensDepth * lgLensScale(edgeLensDepth, reach);
+        lensUV = clamp(backgroundUV - textureNormal * depth * cap / safeBackgroundSize, 0.0, 1.0);
+    } else if (magnifyGlassStrength > 0.0 && edgeQ > 0.0) {
         lensUV = dockSurface
-            ? lgDockLensUV(backgroundUV, outNorm, localPos, blurSize, safeBackgroundSize, magnifyGlassStrength, edgeQ)
-            : lgLensUV(backgroundUV, lensCenter, magnifyGlassStrength, edgeQ);
+            ? lgDockLensUV(backgroundUV, outNorm, localPos, blurSize, safeBackgroundSize, magnifyGlassStrength, edgeQ, refrBand)
+            : lgLensUV(backgroundUV, lensCenter, safeBackgroundSize, magnifyGlassStrength, edgeQ, refrBand);
     }
     vec2 texel = halfpixel * 2.0;
     vec3 col;
     if (offset > 0.0) {
         col = lgReconstructBlur(texUnit, texel, lensUV);
+    } else if (any(notEqual(lensUV, backgroundUV))) {
+        col = LG_SAMPLE(texUnit, lensUV).rgb;
     } else {
         // Pixel-exact passthrough: snap to texel center so GL_LINEAR returns
         // the underlying texel exactly instead of a sub-pixel bilinear blend.

@@ -348,6 +348,50 @@ int main(int argc, char **argv)
             }
         }
         texture.setData(QOpenGLTexture::RGBA, QOpenGLTexture::UInt8, backdrop.constBits());
+        // A Dock label uses the Control Center lens on a much shorter capsule.
+        // Green encodes the sampled backdrop row (two units per source pixel).
+        shader.setUniformValue("dockSurface", false);
+        shader.setUniformValue("blurSize", QVector2D(112, 32));
+        shader.setUniformValue("box", QVector4D(96, 64, 56, 16));
+        shader.setUniformValue("cornerRadius", QVector4D(16, 16, 16, 16));
+        for (const float blur : {0.f, 2.f}) {
+            shader.setUniformValue("offset", blur);
+            shader.setUniformValue("edgeLensDepth", 0.f);
+            shader.setUniformValue("magnifyGlassStrength", 0.f);
+            shader.setUniformValue("dockSurface", false);
+            const auto flat = render();
+            for (const auto &settings : {QVector2D(55, 24), QVector2D(120, 300)}) {
+                shader.setUniformValue("edgeLensDepth", settings.x());
+                shader.setUniformValue("refractionWidth", settings.y());
+                const auto lens = render();
+                for (const int x : {56, 72, 96, 135}) {
+                    const int a = qGreen(lens.pixel(x, 63));
+                    const int b = qGreen(lens.pixel(x, 64));
+                    require(std::abs(a - b) <= 3,
+                            QStringLiteral("Capsule lens jumps at its centre: %1 levels").arg(std::abs(a - b)));
+                }
+                const int rimShift = std::abs(qGreen(lens.pixel(96, 48)) - qGreen(flat.pixel(96, 48)));
+                require(rimShift > 8 && rimShift < 32,
+                        QStringLiteral("Capsule rim must refract without sampling the opposite half"));
+            }
+            shader.setUniformValue("edgeLensDepth", 0.f);
+            shader.setUniformValue("magnifyGlassStrength", .2f);
+            for (bool dock : {false, true}) {
+                shader.setUniformValue("dockSurface", dock);
+                const auto lens = render();
+                const int shift = qRed(lens.pixel(40, 64)) - qRed(flat.pixel(40, 64));
+                require(shift > 4 && shift <= 16,
+                        QStringLiteral("Refraction pulled %1 pixels through a 16-pixel rim").arg(shift));
+            }
+        }
+        shader.setUniformValue("edgeLensDepth", 0.f);
+        shader.setUniformValue("refractionWidth", 24.f);
+        shader.setUniformValue("magnifyGlassStrength", 0.f);
+        shader.setUniformValue("blurSize", QVector2D(width, height));
+        shader.setUniformValue("box", QVector4D(width/2, height/2, width/2, height/2));
+        shader.setUniformValue("cornerRadius", QVector4D(20, 20, 20, 20));
+        shader.setUniformValue("dockSurface", true);
+        shader.setUniformValue("offset", .35f);
         const auto flatDock = render().convertToFormat(QImage::Format_RGBA8888);
         shader.setUniformValue("magnifyGlassStrength", 0.02f);
         const auto bentDock = render().convertToFormat(QImage::Format_RGBA8888);

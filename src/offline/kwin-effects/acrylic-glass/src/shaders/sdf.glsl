@@ -14,11 +14,26 @@ float lgCornerLength(vec2 q)
     return mix(circle, squircle, cornerSquircle);
 }
 
-float lgRoundedRectDistance(vec2 p, vec2 halfSize, vec4 cornerRadius)
+float lgCornerRadiusAt(vec2 p, vec4 cornerRadius)
 {
-    float r = p.x > 0.0
+    return p.x > 0.0
         ? (p.y > 0.0 ? cornerRadius.y : cornerRadius.w)
         : (p.y > 0.0 ? cornerRadius.x : cornerRadius.z);
+}
+
+// Distance from the rim to the locus where two inward normals meet.
+// On a corner arc this is its radius. On a straight side the adjacent
+// side or the opposite side can meet the ray first.
+float lgLensReach(vec2 p, vec2 halfSize, vec4 cornerRadius)
+{
+    vec2 inset = halfSize - abs(p);
+    return min(min(halfSize.x, halfSize.y),
+               max(lgCornerRadiusAt(p, cornerRadius), max(inset.x, inset.y)));
+}
+
+float lgRoundedRectDistance(vec2 p, vec2 halfSize, vec4 cornerRadius)
+{
+    float r = lgCornerRadiusAt(p, cornerRadius);
     vec2 q = abs(p) - halfSize + r;
     return min(max(q.x, q.y), 0.0) + lgCornerLength(max(q, 0.0)) - r;
 }
@@ -33,9 +48,7 @@ float lgRoundedRectCoverage(float distance)
 
 vec2 lgRoundedRectNormal(vec2 p, vec2 halfSize, vec4 cornerRadius)
 {
-    float r = p.x > 0.0
-        ? (p.y > 0.0 ? cornerRadius.y : cornerRadius.w)
-        : (p.y > 0.0 ? cornerRadius.x : cornerRadius.z);
+    float r = lgCornerRadiusAt(p, cornerRadius);
     vec2 q = abs(p) - halfSize + r;
     vec2 qc = max(q, 0.0);
     float ql = length(qc);
