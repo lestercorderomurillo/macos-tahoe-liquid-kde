@@ -1,0 +1,205 @@
+"""Unit, typing, animation, and native build tests for Tahoe Spotlight Search."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+SPOTLIGHT_DIR = REPO / "src/offline/spotlight"
+SCRIPTS_DIR = REPO / "src/scripts"
+
+sys.path.insert(0, str(SPOTLIGHT_DIR))
+sys.path.insert(0, str(SCRIPTS_DIR))
+
+import backends  # noqa: E402
+
+
+# ---- 1. Calculator / Math Evaluator Tests ----
+
+@pytest.mark.parametrize(
+    ("expr", "expected"),
+    [
+        ("25*4", "100"),
+        ("2 + 2", "4"),
+        ("sqrt(144)", "12"),
+        ("2^10", "1024"),
+        ("10,5 * 2", "21"),
+        ("(15 + 5) / 4", "5"),
+        ("round(pi, 2)", "3.14"),
+    ],
+)
+def test_eval_math_valid(expr: str, expected: str) -> None:
+    assert backends.eval_math(expr) == expected
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "",
+        "firefox",
+        "12345",  # plain number with no operator should not trigger calc
+        "__import__('os').system('id')",
+        "open('/etc/passwd')",
+    ],
+)
+def test_eval_math_rejects_non_math_and_unsafe(expr: str) -> None:
+    assert backends.eval_math(expr) is None
+
+
+# ---- 2. AppIndex, File Categorization & System Actions Tests ----
+
+def test_app_index_parses_and_ranks_desktop_files(tmp_path: Path, monkeypatch) -> None:
+    apps_dir = tmp_path / ".local/share/applications"
+    apps_dir.mkdir(parents=True)
+    (apps_dir / "demo-browser.desktop").write_text(
+        "[Desktop Entry]\n"
+        "Type=Application\n"
+        "Name=Demo Browser\n"
+        "GenericName=Web Browser\n"
+        "Exec=demo-browser %U\n"
+        "Icon=web-browser\n"
+        "Categories=Network;WebBrowser;\n",
+        encoding="utf-8",
+    )
+    (apps_dir / "hidden-tool.desktop").write_text(
+        "[Desktop Entry]\n"
+        "Type=Application\n"
+        "Name=Hidden Tool\n"
+        "Exec=hidden\n"
+        "NoDisplay=true\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    idx = backends.AppIndex()
+    names = [a.name for a in idx.apps]
+    assert "Demo Browser" in names
+    assert "Hidden Tool" not in names
+
+    matches = idx.search("demo")
+    assert matches
+    assert matches[0][1].name == "Demo Browser"
+    assert matches[0][1].tahoe_category == "Internet"
+
+
+def test_file_category_classification() -> None:
+    assert backends._classify_ext(".pdf") == "Documents"
+    assert backends._classify_ext(".png") == "Images"
+    assert backends._classify_ext(".py") == "Code"
+    assert backends._classify_ext(".bin") == "Other"
+
+
+def test_system_actions_non_empty() -> None:
+    actions = backends.get_system_actions()
+    assert len(actions) >= 10
+    titles = {a.title for a in actions}
+    assert "System Settings" in titles
+    assert "Lock Screen" in titles
+
+
+# ---- 3. Real SVG Icon Integrity Tests ----
+
+def test_spotlight_svg_icons_valid_xml() -> None:
+    icons_dir = SPOTLIGHT_DIR / "icons"
+    for name in ("apps.svg", "files.svg", "actions.svg", "clipboard.svg"):
+        p = icons_dir / name
+        assert p.is_file(), f"Missing icon {p}"
+        root = ET.parse(p).getroot()
+        assert root.tag.endswith("svg")
+        assert root.attrib.get("viewBox") == "0 0 24 24"
+
+
+# ---- 4. Animation Physics & Interactive Typing Tests (PyQt6) ----
+
+_QAPP = None
+
+
+def _get_qapp():
+    global _QAPP
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PyQt6 import QtWidgets
+    _QAPP = QtWidgets.QApplication.instance() or QtWidgets.QApplication(["pytest"])
+    return _QAPP
+
+
+def test_animation_physics_opening_and_expand() -> None:
+    _get_qapp()
+    import spotlight_app
+
+    # Opening scale settles cleanly to 1.0 by 160ms (no text jitter!)
+    assert spotlight_app.ease_out_cubic(1.0) == 1.0
+    assert spotlight_app.spring_response(0.0, 14.0, 0.6) == 0.0
+    # Underdamped spring overshoots > 1.0 around pi / wd and settles near 1.0
+    assert spotlight_app.spring_response(0.28, 14.0, 0.58) > 1.0
+    assert abs(spotlight_app.spring_response(1.5, 14.0, 0.58) - 1.0) < 0.01
+
+
+def test_spotlight_typing_navigation_and_modes() -> None:
+    _get_qapp()
+    from PyQt6 import QtCore, QtGui
+    import spotlight_app
+
+    w = spotlight_app.TahoeSpotlightWidget(bg_image=None)
+    assert w.mode == "compact"
+    assert w.query == ""
+
+    def send_key(key, text="", mods=QtCore.Qt.KeyboardModifier.NoModifier):
+        ev = QtGui.QKeyEvent(QtCore.QEvent.Type.KeyPress, key, mods, text)
+        w.keyPressEvent(ev)
+
+    # 1. Typing "25*4" switches compact -> search and computes "= 100"
+    for ch in "25*4":
+        send_key(QtCore.Qt.Key.Key_A, ch)
+    assert w.mode == "search"
+    assert w.query == "25*4"
+    assert w.results and w.results[0].kind == "calc"
+    assert w.results[0].title == "= 100"
+
+    # 2. Backspace all the way to empty returns smoothly to compact pill
+    for _ in range(4):
+        send_key(QtCore.Qt.Key.Key_Backspace)
+    assert w.query == ""
+    assert w.mode == "compact"
+
+    # 3. Mode shortcuts Alt+1..4 switch modes cleanly
+    send_key(QtCore.Qt.Key.Key_1, "", QtCore.Qt.KeyboardModifier.AltModifier)
+    assert w.mode == "apps"
+    send_key(QtCore.Qt.Key.Key_Right)
+    if len(w.filtered_apps) > 1:
+        assert w.selected_idx == 1
+
+    send_key(QtCore.Qt.Key.Key_3, "", QtCore.Qt.KeyboardModifier.AltModifier)
+    assert w.mode == "actions"
+    send_key(QtCore.Qt.Key.Key_Down)
+    assert w.selected_idx == 1
+    send_key(QtCore.Qt.Key.Key_Up)
+    assert w.selected_idx == 0
+
+    # 4. Typing inside Actions filters the action list live
+    for ch in "lock":
+        send_key(QtCore.Qt.Key.Key_A, ch)
+    assert any("Lock" in a.title for a in w.filtered_actions)
+
+    # 5. Escape collapses back to compact pill, second Escape triggers close animation
+    send_key(QtCore.Qt.Key.Key_Escape)
+    assert w.mode == "compact"
+    assert w.query == ""
+    send_key(QtCore.Qt.Key.Key_Escape)
+    assert w.closing is True
+
+
+# ---- 5. Native C++ Blur Helper Compilation Test ----
+
+@pytest.mark.skipif(not shutil.which("g++"), reason="g++ not installed")
+def test_native_blur_helper_compiles(tmp_path: Path) -> None:
+    from steps import spotlight as spotlight_step
+
+    out_so = tmp_path / "libtahoe_blur.so"
+    assert spotlight_step._build_blur_helper(out_so) is True
+    assert out_so.is_file() and out_so.stat().st_size > 4096

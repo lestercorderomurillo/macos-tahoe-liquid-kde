@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#E6E9F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <mask id="cutFront">
+      <rect x="0" y="0" width="24" height="24" fill="white"/>
+      <path d="M5.6 7.4 H11.2 L15.6 11.8 V19.6 C15.6 20.6 14.8 21.4 13.8 21.4 H5.6 C4.6 21.4 3.8 20.6 3.8 19.6 V9.2 C3.8 8.2 4.6 7.4 5.6 7.4 Z" fill="black"/>
+    </mask>
+  </defs>
+  <g mask="url(#cutFront)">
+    <path d="M10.2 2.6 H15.8 L20.2 7.0 V14.8 C20.2 15.8 19.4 16.6 18.4 16.6 H10.2 C9.2 16.6 8.4 15.8 8.4 14.8 V4.4 C8.4 3.4 9.2 2.6 10.2 2.6 Z"/>
+    <polyline points="15.6,2.8 15.6,7.2 20.0,7.2"/>
+  </g>
+  <path d="M5.6 7.4 H11.2 L15.6 11.8 V19.6 C15.6 20.6 14.8 21.4 13.8 21.4 H5.6 C4.6 21.4 3.8 20.6 3.8 19.6 V9.2 C3.8 8.2 4.6 7.4 5.6 7.4 Z"/>
+  <polyline points="11.0,7.6 11.0,12.0 15.4,12.0"/>
+</svg>

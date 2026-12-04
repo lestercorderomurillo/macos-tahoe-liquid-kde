@@ -67,10 +67,12 @@
     "recipe/rounded_corners": "6af1c63686e455946e12053a40b8a7146483175724e87b6569dbbd04aabad0ce",
     "recipe/sddm": "df3c03909d415d61a38d5f9d9ee0fde25e9fc746f3fd8515c17fbe94f17c06b3",
     "recipe/sounds": "617ad2bb404ac1cb25d2d7df12691474a52d4892f19321d48e608fe32f4e2eb1",
+    "recipe/spotlight": "126b3a57627258fd209da4ad41304d505c6780e0043e46b0e7964d109883087a",
     "recipe/theme_switch": "46ade4caefc06fe8d9a053bc5ca1280e2fd54d977241de6946d2a02bcc1d8f9e",
     "recipe/wallpapers": "b2283638e0088f6ae4b099476e853809ad2dd83d22fa6de8dd702763afbe7238",
     "recipe/window_decorations": "cd7b349659e093aa36e4d00fbdd380c2df461f0ee585f09d98ed40408232707e",
     "sounds": "a9111353a404be973f410e108759dcb895459d394904c8a72e04544c4be5081a",
+    "spotlight": "c0550f40f619fdb32dddb0658758e91f0334d7cd37d58e403afe15d503db0e83",
     "wallpapers": "f0274cfe71936a4f3bb67322695f7fe0c0c94ced8cb2ca4b8fb0210e2c7d047d"
   },
   "schema": 1
