@@ -79,6 +79,10 @@ public:
     Q_INVOKABLE void key(int key) {
         if (auto *menu = menuWindow()) QTest::keyClick(menu, static_cast<Qt::Key>(key));
     }
+    Q_INVOKABLE void keyToView(QQuickItem *view, int key) {
+        view->forceActiveFocus();
+        QTest::keyClick(view->window(), static_cast<Qt::Key>(key));
+    }
     Q_INVOKABLE void choose(int index) {
         if (auto *menu = menuWindow()) {
             QMap<int, QVariantMap> rows;

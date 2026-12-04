@@ -1470,6 +1470,8 @@ def test_kwrite_drops_privs_bounds_timeout_no_sync(monkeypatch):
     bound, and never trigger the per-write os.sync() flush storm."""
     import theme_switch
 
+    monkeypatch.setenv("SUDO_UID", "1000")
+    monkeypatch.setenv("SUDO_GID", "1000")
     seen: dict = {}
 
     def fake_run(cmd, **kw):
@@ -1500,6 +1502,8 @@ def test_run_live_plasma_tool_drops_privs_and_keeps_timeout(monkeypatch):
     _kwrite without the child-side drop."""
     import theme_switch
 
+    monkeypatch.setenv("SUDO_UID", "1000")
+    monkeypatch.setenv("SUDO_GID", "1000")
     seen: dict = {}
 
     def fake_run(cmd, **kw):
