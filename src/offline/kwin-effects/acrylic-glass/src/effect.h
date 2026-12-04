@@ -334,7 +334,6 @@ private:
         int highlightWidthLocation;
         int highlightStrengthLocation;
         int darkGradientOverlayLocation;
-        int centerOpacityLocation;
         int dockSurfaceLocation;
         int cardContrastLocation;
         int backgroundSizeLocation;
@@ -424,7 +423,6 @@ private:
         float offset = 0;
         int expand = 0;
         int noise = 0;
-        float coverage = 1;
         QMatrix4x4 color;
         bool gradient = false;
         QVector4D top, topDark, center, centerDark, bottom, bottomDark;

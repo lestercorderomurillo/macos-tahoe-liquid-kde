@@ -26,9 +26,6 @@ msgstr "Разница между светлыми и тёмными тонам�
 msgid "All except matching windows"
 msgstr "Все, кроме подходящих окон"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "Доля размытого фона в центре. 1 сохраняет полное размытие; меньшие значения открывают больше чёткого фона."
-
 msgid "Appearance"
 msgstr "Внешний вид"
 
@@ -46,9 +43,6 @@ msgstr "Только прозрачность фона. 0% — непрозра�
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "Искривлять фон у края стекла. 0 отключает искажение."
-
-msgid "Blur coverage"
-msgstr "Охват размытия"
 
 msgid "Blur strength"
 msgstr "Сила размытия"
@@ -125,6 +119,9 @@ msgstr "Особый"
 msgid "Dark mode"
 msgstr "Тёмный режим"
 
+msgid "Dark transparency"
+msgstr "Прозрачность в тёмном режиме"
+
 msgid "Default"
 msgstr "По умолчанию"
 
@@ -175,6 +172,9 @@ msgstr "Недопустимая предустановка контраста: 
 
 msgid "Light mode"
 msgstr "Светлый режим"
+
+msgid "Light transparency"
+msgstr "Прозрачность в светлом режиме"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "Осветление или затемнение фона стекла. 1 сохраняет исходную яркость."
@@ -262,12 +262,6 @@ msgstr "Интенсивность верхнего оттенка"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "Сила верхнего оттенка для обоих режимов. 0 оставляет стекло без оттенка в этой точке."
-
-msgid "Transparency SVG (Dark)"
-msgstr "SVG прозрачности (тёмный)"
-
-msgid "Transparency SVG (Light)"
-msgstr "SVG прозрачности (светлый)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "Ширина яркого ободка вдоль края стекла."

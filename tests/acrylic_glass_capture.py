@@ -491,8 +491,8 @@ def run(plugin, output, scale, expected, backend, identity, renderer="software",
         "blurEnabled=false\nkwin4_effect_shapecornersEnabled=false\n"
         f"[Effect-liquidglass]\nBlurStrength=3.5\nBlurDecorations={str(decoration_blur).lower()}\nBackingTint={int(backing_tint)}\n"
         "BlurMatching=false\nNoiseStrength=0\nWindowCornerRadius=22\n"
-        # A retired opacity value must not suppress the rendered material.
-        "MaterialOpacity=0\n")
+        # Retired opacity and coverage overrides must not suppress the rendered material.
+        "MaterialOpacity=0\nBlurCoverage=0\n")
     if wobbly:
         with (output / "config/kwinrc").open("a") as config:
             config.write("[MouseBindings]\nCommandAllKey=Alt\nCommandAll1=Move\n")

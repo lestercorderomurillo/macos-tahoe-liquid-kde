@@ -727,7 +727,7 @@ assert window.content.findChild(GlassSample).isAncestorOf(slider)
 options = window.content.findChild(QPushButton, 'materialAdvanced')
 assert options.isVisible() and options.text() == window.t('Advanced settings')
 from PyQt6.QtCore import QTimer
-from PyQt6.QtWidgets import QTabWidget, QDoubleSpinBox
+from PyQt6.QtWidgets import QTabWidget
 options.click()
 assert window.page == 'material-editor' and not window.next.isVisible()
 component = window.content.findChild(QComboBox, 'materialComponent')
@@ -735,29 +735,30 @@ preset = window.content.findChild(QComboBox, 'materialPreset')
 preset.setCurrentIndex(1)
 component.setCurrentIndex(component.findData('dock'))
 toggle = window.content.findChild(SettingsSwitch)
-blur = window.content.findChild(QDoubleSpinBox, 'materialBlurStrength')
+blur = window.content.findChild(QSlider, 'materialBlurStrength')
 assert not toggle.isChecked()
 toggle.click()
-blur.setValue(9)
+blur.setValue(900)
 component.setCurrentIndex(component.findData('control-center'))
-assert not toggle.isChecked() and blur.value() != 9
+assert not toggle.isChecked() and blur.value() != 900
 component.setCurrentIndex(component.findData('dock'))
-assert toggle.isChecked() and blur.value() == 9
+assert toggle.isChecked() and blur.value() == 900
 preset.setCurrentIndex(0)
-assert blur.value() != 9
-window.content.findChild(QPushButton, 'materialSave').click()
+assert blur.value() != 900
+window.previous()
 assert window.page == 'glass_style'
 state = window.choices['material_blend']
 assert state['gradient'] == {'dock': {'DarkGradientOverlay': True}}
 assert state['component_templates'] == {'dock': {'Normal': {'BlurStrength': 9}}}
-from copy import deepcopy
-baseline = deepcopy(state)
 window.content.findChild(QPushButton, 'materialAdvanced').click()
-window.content.findChild(QDoubleSpinBox, 'materialBlurStrength').setValue(11)
-window.content.findChild(QPushButton, 'materialCancel').click()
-assert window.page == 'glass_style' and window.choices['material_blend'] == baseline
+window.content.findChild(QSlider, 'materialBlurStrength').setValue(1100)
+window.content.findChild(QPushButton, 'materialDefaults').click()
+assert window.page == 'material-editor'
+state = window.choices['material_blend']
+assert not state['gradient'] and not state['templates'] and not state.get('component_templates')
+window.previous()
 window.advance(); window.previous(); app.processEvents()
-assert window.page == 'glass_style' and window.content.findChild(QSlider, 'materialBlend').value() == 25
+assert window.page == 'glass_style' and window.content.findChild(QSlider, 'materialBlend').value() == 50
 window.choices['acrylic_glass'] = False
 window.page = 'files'; window.render()
 window.advance(); app.processEvents()

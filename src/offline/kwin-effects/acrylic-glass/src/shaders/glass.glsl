@@ -33,7 +33,6 @@ uniform float backdropCurve;       // falloff exponent
 uniform float backdropTopFade;     // fade below the top edge
 uniform float highlightWidth;
 uniform float highlightStrength;
-uniform float centerOpacity;
 uniform bool dockSurface;
 uniform vec4 cardContrast;
 uniform vec2 backgroundSize;
@@ -155,9 +154,6 @@ void main(void)
         vec3 tint = mix(start.rgb * start.a, end.rgb * end.a, t);
         surface.rgb = surface.rgb * (1.0 - tintAlpha) + tint;
     }
-    // Only the Dock reveals sharp backdrop through its centre. Applet popups
-    // need full blur coverage behind their thin client fills.
-    float coverage = mix(centerOpacity, 1.0, edgeQ);
     // Both passes share the settle curve. Blending a translucent tile over
     // an already revealing backdrop would apply that curve twice inside it.
     if (glassReveal < 1.0) {
@@ -167,5 +163,5 @@ void main(void)
         surface.rgb *= lgCardGain(texUnit, lensCenter, halfSize * 0.5 / safeBackgroundSize,
                                   colorMatrix, surface.rgb - (vec4(col, 1.0) * colorMatrix).rgb, cardContrast);
     }
-    LG_OUT = surface * (mask * opacity * coverage);
+    LG_OUT = surface * (mask * opacity);
 }

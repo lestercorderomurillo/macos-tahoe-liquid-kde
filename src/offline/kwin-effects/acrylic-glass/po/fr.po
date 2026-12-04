@@ -26,9 +26,6 @@ msgstr "Ajuste la différence entre les tons clairs et sombres. 1 conserve le co
 msgid "All except matching windows"
 msgstr "Toutes sauf les fenêtres correspondantes"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "Quantité d’arrière-plan flouté au centre. 1 conserve le flou complet ; les valeurs inférieures révèlent davantage l’arrière-plan net."
-
 msgid "Appearance"
 msgstr "Apparence"
 
@@ -46,9 +43,6 @@ msgstr "Transparence de l’arrière-plan uniquement. 0 % est opaque ; 100 % est
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "Déforme l’arrière-plan près du bord du verre. 0 désactive la distorsion."
-
-msgid "Blur coverage"
-msgstr "Couverture du flou"
 
 msgid "Blur strength"
 msgstr "Intensité du flou"
@@ -125,6 +119,9 @@ msgstr "Personnalisé"
 msgid "Dark mode"
 msgstr "Mode sombre"
 
+msgid "Dark transparency"
+msgstr "Transparence en mode sombre"
+
 msgid "Default"
 msgstr "Par défaut"
 
@@ -175,6 +172,9 @@ msgstr "Préréglage de contraste non valide : %1"
 
 msgid "Light mode"
 msgstr "Mode clair"
+
+msgid "Light transparency"
+msgstr "Transparence en mode clair"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "Éclaircit ou assombrit l’arrière-plan du verre. 1 conserve la luminosité d’origine."
@@ -262,12 +262,6 @@ msgstr "Intensité de la teinte supérieure"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "Intensité de la teinte supérieure dans les deux modes. 0 laisse le verre sans teinte à ce point."
-
-msgid "Transparency SVG (Dark)"
-msgstr "Transparence SVG (sombre)"
-
-msgid "Transparency SVG (Light)"
-msgstr "Transparence SVG (clair)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "Largeur du liseré lumineux le long du bord du verre."

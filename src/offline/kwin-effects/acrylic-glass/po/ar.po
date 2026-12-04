@@ -26,9 +26,6 @@ msgstr "تعديل الفرق بين الأصوات الخفيفة والظلم�
 msgid "All except matching windows"
 msgstr "كل شيء باستثناء النوافذ المتناسبة"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "كمية الخلفية المغمورة في المركز. 1 تبقي الغامضة بالكامل؛ وتظهر القيم الأقل خلفية أكثر وضوحاً."
-
 msgid "Appearance"
 msgstr "المظهر"
 
@@ -46,9 +43,6 @@ msgstr "الشفافية فقط في الخلفية. 0٪ غير شفاف؛ 100٪
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "إلتفّ الخلفية بالقرب من حافة الزجاج، 0 يعطّل التشوه"
-
-msgid "Blur coverage"
-msgstr "تغطية غامضة"
 
 msgid "Blur strength"
 msgstr "قوة الضباب"
@@ -125,6 +119,9 @@ msgstr "مخصّص"
 msgid "Dark mode"
 msgstr "وضع الظلام"
 
+msgid "Dark transparency"
+msgstr "شفافية الوضع الداكن"
+
 msgid "Default"
 msgstr "المبدئيّ"
 
@@ -175,6 +172,9 @@ msgstr "إعداد التباين المسبق غير صالح: %1"
 
 msgid "Light mode"
 msgstr "وضع الضوء"
+
+msgid "Light transparency"
+msgstr "شفافية الوضع الفاتح"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "إضاءة أو مظلمة خلفية الزجاج. 1 يحافظ على الوهاء الأصلي."
@@ -262,12 +262,6 @@ msgstr "أقصى قوة اللون"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "أقصى قوة اللون في كلا الحالتين. 0 يترك الزجاج غير ملون في هذه الموقفة."
-
-msgid "Transparency SVG (Dark)"
-msgstr "الشفافية SVG (ظلام)"
-
-msgid "Transparency SVG (Light)"
-msgstr "الشفافية SVG (الضوء)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "عرض الحافة المشرقة على طول حافة الزجاج"

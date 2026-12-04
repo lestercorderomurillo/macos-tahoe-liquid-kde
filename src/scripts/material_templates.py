@@ -10,7 +10,6 @@ PRESETS = json.loads((Path(__file__).resolve().parents[1] /
 TITLES = ("Water", "Normal", "Frosted")
 # Bounds and increments used by the native material editor.
 PARAMETERS = {
-    "BlurCoverage": ("Blur coverage", 0, 1, .01),
     "BlurStrength": ("Blur strength", 0, 20, .25),
     "MagnifyGlassStrength": ("Refraction", 0, .2, .001),
     "RefractionWidth": ("Refraction width (px)", 0, 300, 1),
@@ -57,10 +56,11 @@ def validate_templates(templates):
     if not isinstance(templates, dict) or set(templates) - set(TITLES):
         raise ValueError("Invalid glass templates")
     for overrides in templates.values():
-        if not isinstance(overrides, dict) or set(overrides) - PARAMETERS.keys():
+        if not isinstance(overrides, dict) or set(overrides) - PARAMETERS.keys() - {"BlurCoverage"}:
             raise ValueError("Invalid glass parameters")
         for key, value in overrides.items():
-            _, low, high, step = PARAMETERS[key]
+            # Older saves can include a centre coverage override.
+            low, high = (0, 1) if key == "BlurCoverage" else PARAMETERS[key][1:3]
             if type(value) not in (float, int) or not low <= value <= high or (key == "NoiseStrength" and int(value) != value):
                 raise ValueError("Invalid glass parameter value")
 
@@ -97,9 +97,11 @@ def anchor(state, index):
 def anchor_values(state, index, component):
     preset = anchor(state, index)
     title = TITLES[index]
-    return (preset["values"] | preset["components"].get(component, {}) |
-            state["templates"].get(title, {}) |
-            state.get("component_templates", {}).get(component, {}).get(title, {}))
+    values = (preset["values"] | preset["components"].get(component, {}) |
+              state["templates"].get(title, {}) |
+              state.get("component_templates", {}).get(component, {}).get(title, {}))
+    values.pop("BlurCoverage", None)
+    return values
 
 
 def interpolate(a, b, t):

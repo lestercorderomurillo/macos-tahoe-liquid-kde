@@ -51,7 +51,7 @@ int main(int argc,char **argv){
  if(!error->isHidden()){fprintf(stderr,"%s\n",qPrintable(error->text()));return 7;}
  if(argc==4){m->widget()->resize(620,760);m->widget()->show();app.processEvents();m->widget()->grab().save(QString::fromLocal8Bit(argv[3]));}
  QJsonObject observed;
- for(const auto &name : {"BlurStrength", "MagnifyGlassStrength", "BlurCoverage", "SurfaceTransparencyLight", "SurfaceTransparencyDark", "DarkGradientOverlay"}){
+ for(const auto &name : {"BlurStrength", "MagnifyGlassStrength", "SurfaceTransparencyLight", "SurfaceTransparencyDark", "DarkGradientOverlay"}){
   auto *w=m->widget()->findChild<QWidget*>(QStringLiteral("kcfg_")+QString::fromLatin1(name));
   if(auto *n=qobject_cast<QDoubleSpinBox*>(w))observed.insert(name,n->value());
   else if(auto *n=qobject_cast<QSpinBox*>(w))observed.insert(name,n->value());

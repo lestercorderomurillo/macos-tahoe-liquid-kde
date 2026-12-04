@@ -159,7 +159,7 @@ class GlassRenderer:
         self.glClear(0x4000)
         optics = {
             "backgroundSize": QVector2D(width, height), "halfpixel": QVector2D(.5/sw, .5/sh),
-            "offset": offset, "opacity": 1., "glassReveal": 1., "centerOpacity": float(v["BlurCoverage"]),
+            "offset": offset, "opacity": 1., "glassReveal": 1.,
             "rgbDriftStrength": v["RgbDriftStrength"] * scale,
             "magnifyGlassStrength": float(v["MagnifyGlassStrength"]),
             "refractionWidth": v["RefractionWidth"] * scale,
@@ -190,7 +190,7 @@ class GlassRenderer:
                 self.glEnable(0x0BE2)
                 self.glBlendFunc(1, 1)
                 draw(self.program("noise"), result, noise.textureId(), geometry | {
-                    "noiseTextureSize": QVector2D(256,256), "opacity": float(v["BlurCoverage"])},
+                    "noiseTextureSize": QVector2D(256,256), "opacity": 1.},
                     pixels=True, repeat=True)
         self.glDisable(0x0BE2)
         return result.toImage()

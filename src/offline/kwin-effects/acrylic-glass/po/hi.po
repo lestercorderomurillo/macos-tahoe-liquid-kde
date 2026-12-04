@@ -26,9 +26,6 @@ msgstr "प्रकाश और अंधेरे स्वरों के �
 msgid "All except matching windows"
 msgstr "सभी को छोड़कर जोड़ी खिड़कियों"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "केंद्र में धुंधली पृष्ठभूमि की मात्रा। 1 पूर्ण धुंधलापन बनाए रखता है; निम्न मानों से अधिक तेज पृष्ठभूमि दिखाई देती है।"
-
 msgid "Appearance"
 msgstr "दिखावट"
 
@@ -46,9 +43,6 @@ msgstr "केवल पृष्ठभूमि पारदर्शिता.
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "ग्लास किनारे के पास पृष्ठभूमि को झुकाएं। 0 विकृति को अक्षम करता है।"
-
-msgid "Blur coverage"
-msgstr "धुंधली कवरेज"
 
 msgid "Blur strength"
 msgstr "धुंधल शक्ति"
@@ -125,6 +119,9 @@ msgstr "कस्टम"
 msgid "Dark mode"
 msgstr "अंधेरे मोड"
 
+msgid "Dark transparency"
+msgstr "डार्क मोड में पारदर्शिता"
+
 msgid "Default"
 msgstr "पूर्वन्यस्त"
 
@@ -175,6 +172,9 @@ msgstr "अमान्य कंट्रास्ट प्रीसेट: %1
 
 msgid "Light mode"
 msgstr "प्रकाश मोड"
+
+msgid "Light transparency"
+msgstr "लाइट मोड में पारदर्शिता"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "ग्लास पृष्ठभूमि को हल्का या अंधा कर दें। 1 मूल चमक बनाए रखता है।"
@@ -262,12 +262,6 @@ msgstr "उच्चतम रंग शक्ति"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "दोनों मोड के लिए उच्चतम रंग शक्ति। 0 इस स्टॉप पर ग्लास को रंगहीन छोड़ देता है।"
-
-msgid "Transparency SVG (Dark)"
-msgstr "पारदर्शिता SVG (अंधेरा)"
-
-msgid "Transparency SVG (Light)"
-msgstr "पारदर्शिता SVG (प्रकाश)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "ग्लास किनारे के साथ उज्ज्वल रिम की चौड़ाई।"

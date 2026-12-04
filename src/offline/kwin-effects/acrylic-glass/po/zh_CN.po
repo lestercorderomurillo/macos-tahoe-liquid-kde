@@ -26,9 +26,6 @@ msgstr "调整光和暗色之间的差异. 1保持原始的对比度."
 msgid "All except matching windows"
 msgstr "除了相匹配的窗户外"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "控制中心区域的背景模糊程度。设为 1 时完全模糊，值越小，背景越清晰。"
-
 msgid "Appearance"
 msgstr "外观"
 
@@ -46,9 +43,6 @@ msgstr "只有背景透明度. 0%是不透明的,100%是透明的.文字,边界�
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "使玻璃边缘附近的背景产生折射。设为 0 可关闭变形效果。"
-
-msgid "Blur coverage"
-msgstr "模糊的覆盖"
 
 msgid "Blur strength"
 msgstr "模糊强度"
@@ -125,6 +119,9 @@ msgstr "所选文件"
 msgid "Dark mode"
 msgstr "黑暗模式"
 
+msgid "Dark transparency"
+msgstr "深色模式透明度"
+
 msgid "Default"
 msgstr "默认"
 
@@ -175,6 +172,9 @@ msgstr "无效的对比度预设：%1"
 
 msgid "Light mode"
 msgstr "灯光模式"
+
+msgid "Light transparency"
+msgstr "浅色模式透明度"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "玻璃背景的光线或暗色. 1保持原始亮度."
@@ -262,12 +262,6 @@ msgstr "最强的色彩强度"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "两种模式均具有最高色彩强度. 0 在此停止时,玻璃没有染色."
-
-msgid "Transparency SVG (Dark)"
-msgstr "透明度SVG (黑暗)"
-
-msgid "Transparency SVG (Light)"
-msgstr "透明度SVG (光)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "玻璃边缘的亮边框宽度."

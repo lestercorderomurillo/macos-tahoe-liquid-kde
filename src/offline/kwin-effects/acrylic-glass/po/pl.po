@@ -26,9 +26,6 @@ msgstr "Korygować różnicę między jasnymi a ciemnymi tonami. 1 zachowuje pie
 msgid "All except matching windows"
 msgstr "Wszystkie oprócz zestawionych okien"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "Ilość rozmytego tła w środku. 1 zachowuje pełną rozmycie; niższe wartości ujawniają bardziej ostry tło."
-
 msgid "Appearance"
 msgstr "Wygląd"
 
@@ -46,9 +43,6 @@ msgstr "Tylko przejrzystość tła. 0% jest nieprzezroczyste, 100% przejrzyste. 
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "Zmieniaj tło w pobliżu szklanej krawędzi. 0 wyłącza zakłócenia."
-
-msgid "Blur coverage"
-msgstr "Niejasne pokrycie"
 
 msgid "Blur strength"
 msgstr "Siła rozmycia"
@@ -125,6 +119,9 @@ msgstr "Własny"
 msgid "Dark mode"
 msgstr "Mód ciemny"
 
+msgid "Dark transparency"
+msgstr "Przezroczystość w trybie ciemnym"
+
 msgid "Default"
 msgstr "Domyślne"
 
@@ -175,6 +172,9 @@ msgstr "Nieprawidłowe ustawienie wstępne kontrastu: %1"
 
 msgid "Light mode"
 msgstr "Tryb światła"
+
+msgid "Light transparency"
+msgstr "Przezroczystość w trybie jasnym"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "Oświetlenie lub ciemność szklonego tła. 1 zachowuje pierwotną jasność."
@@ -262,12 +262,6 @@ msgstr "Górna moc odbicia"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "Najwyższa moc odbarwienia dla obu trybów. 0 pozostawia szkło nieodbarwione w tym miejscu."
-
-msgid "Transparency SVG (Dark)"
-msgstr "Środki w zakresie przejrzystości (SVG)"
-
-msgid "Transparency SVG (Light)"
-msgstr "Przejrzystość SVG / - Nie , nie ."
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "Szerokość jasnej obrzęków wzdłuż szklanej krawędzi."

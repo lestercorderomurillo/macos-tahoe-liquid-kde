@@ -390,7 +390,6 @@ Reinstall|Reinstalar|重新安装|Reinstalar|Neu installieren
 Review your reinstallation|Revisa la reinstalación|检查重新安装选项|Revise a reinstalação|Neuinstallation überprüfen
 My wallpapers|Mis fondos de pantalla|我的壁纸|Meus papéis de parede|Meine Hintergrundbilder
 Component|Componente|组件|Componente|Komponente
-Blur coverage|Cobertura del desenfoque|模糊覆盖范围|Cobertura do desfoque|Unschärfeabdeckung
 Water|Agua|水|Água|Wasser
 Normal|Normal|标准|Normal|Normal
 Frosted|Esmerilado|磨砂|Fosco|Mattglas

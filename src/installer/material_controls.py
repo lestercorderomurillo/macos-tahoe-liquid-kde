@@ -1,12 +1,12 @@
 """Material blend controls shared by the installer and installed Settings."""
 from copy import deepcopy
 
-from PyQt6.QtCore import QSignalBlocker, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QPainter, QPen
-from PyQt6.QtWidgets import QFormLayout, QGridLayout, QHBoxLayout, QToolButton, QWidget
+from PyQt6.QtCore import QSignalBlocker, Qt, pyqtSignal
+from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import QFormLayout, QGridLayout, QToolButton, QWidget
 from material_templates import PARAMETERS, TITLES, anchor_values, component_gradients, initial, material
-from wizard_window import MATERIAL_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassDoubleSpinBox, GlassSample, SettingsSwitch
-from acrylic_glass_editor import GradientSwatch, SettingsSlider, create_acrylic_glass_editor
+from wizard_window import MATERIAL_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassSample, SettingsSwitch
+from acrylic_glass_editor import GradientSwatch, MaterialEndpoint, MaterialValueSlider, SettingsSlider, create_acrylic_glass_editor
 
 
 class BlendSlider(SettingsSlider):
@@ -53,20 +53,9 @@ class MaterialBlendRow(QWidget):
             """)
             button.clicked.connect(lambda _, target=value: self.slider.setValue(target))
 
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        ink = self.palette().windowText().color()
-        ink.setAlpha(126)
-        for filled, left in ((False, 2), (True, self.width() - 19)):
-            back = QRectF(left, 8.5, 13, 10)
-            front = back.translated(3, 3)
-            painter.setBrush(ink if filled else Qt.BrushStyle.NoBrush)
-            painter.setPen(Qt.PenStyle.NoPen if filled else QPen(ink, 1.15))
-            painter.drawRoundedRect(back, 3, 3)
-            if filled:
-                painter.setPen(QPen(self.palette().window().color(), 1))
-            painter.drawRoundedRect(front, 4, 4)
+        for opaque, left in ((False, 1), (True, self.width() - 20)):
+            icon = MaterialEndpoint(opaque, self)
+            icon.move(left, 7)
 
 
 def material_controls(host, *, inline=False):
@@ -123,38 +112,19 @@ def material_page(host):
     if not host.settings_mode:
         host.body.addWidget(host.label(MATERIAL_PAGES[host.page], heading=True))
     if host.settings_mode and host.material_native is None:
-        host.material_native = create_acrylic_glass_editor(host, autosave=False,
-                                                          viewport=host.scroll.viewport())
-    native = host.material_native
-    if native is not None:
-        host.body.addWidget(native)
-        native.show()
+        host.material_native = create_acrylic_glass_editor(host)
+    if host.material_native is not None:
+        host.body.addWidget(host.material_native)
+        host.material_native.show()
     else:
         template_editor(host, state, golden)
 
-    def finish(save):
-        if save and native is not None and native.apply_button.isEnabled():
-            native.save()
-            if native.apply_button.isEnabled():
-                return
-        if save and host.material_edits:
-            host.select("material_blend", deepcopy(host.material_edits))
-        host.close_material_pages()
-
-    actions = QHBoxLayout()
-    actions.addStretch()
-    for label, save in (("Cancel", False), ("Save", True)):
-        button = GlassButton(host.t(label))
-        button.setObjectName("material" + label)
-        button.clicked.connect(lambda _, save=save: finish(save))
-        actions.addWidget(button)
-    host.body.addLayout(actions)
-
 
 def template_editor(host, state, golden):
-    # Setup runs before the KWin module is installed. Keep its draft local
-    # until Save, including when switching between components and anchors.
-    draft = host.material_edits
+    # Setup keeps the choices for installation. Installed Settings uses its
+    # existing debounced personalization worker when the KCM is unavailable.
+    draft = deepcopy(state)
+    draft["gradient"] = component_gradients(draft)
     selectors = host.option_card()
     host.body.addWidget(selectors)
     form = QFormLayout(selectors)
@@ -175,10 +145,12 @@ def template_editor(host, state, golden):
     form = QFormLayout(surface)
     fields = {}
     for name, (label, low, high, step) in PARAMETERS.items():
-        field = number(low, low, high, step)
-        field.setObjectName("material" + name)
+        decimals = 3 if step < .01 else 2
         if name == "NoiseStrength":
-            field.setDecimals(0)
+            decimals = 0
+        field = MaterialValueSlider(host, name, low, high, step, decimals)
+        field.slider.setObjectName("material" + name)
+        field.slider.setAccessibleName(host.t(label))
         form.addRow(host.label(label), field)
         fields[name] = field
     gradient = host.option_card()
@@ -186,10 +158,9 @@ def template_editor(host, state, golden):
     gradients = gradient_fields(host, gradient, material(state, golden=golden)["values"])
 
     def refresh():
-        current = draft or state
         key = component.currentData()
-        values = anchor_values(current, preset.currentIndex(), key)
-        blended = material(current, golden=golden)
+        values = anchor_values(draft, preset.currentIndex(), key)
+        blended = material(draft, golden=golden)
         gradient = blended["values"] if key == "general" else blended["components"][key]
         for name, field in (fields | gradients).items():
             with QSignalBlocker(field):
@@ -202,9 +173,6 @@ def template_editor(host, state, golden):
                     field.setValue(gradient[name] if name in gradients else values[name])
 
     def changed(name, field):
-        if not draft:
-            draft.update(deepcopy(state))
-            draft["gradient"] = component_gradients(draft)
         key = component.currentData()
         if name in gradients:
             edits = draft["gradient"].setdefault(key, {})
@@ -212,11 +180,24 @@ def template_editor(host, state, golden):
             scoped = draft.setdefault("component_templates", {}).setdefault(key, {})
             edits = scoped.setdefault(TITLES[preset.currentIndex()], {})
         edits[name] = read(field, name)
+        host.select("material_blend", deepcopy(draft))
+
+    def restore_defaults():
+        draft.clear()
+        draft.update(initial("official" if golden else "classic", golden))
+        host.select("material_blend", deepcopy(draft))
+        preset.setCurrentIndex(1)
+        refresh()
+
+    defaults = GlassButton(host.t("Reset to Defaults"))
+    defaults.setObjectName("materialDefaults")
+    defaults.clicked.connect(restore_defaults)
+    host.body.addWidget(defaults, alignment=Qt.AlignmentFlag.AlignRight)
 
     for name, field in (fields | gradients).items():
         signal = (field.toggled if isinstance(field, SettingsSwitch) else field.changed
                   if isinstance(field, GradientSwatch) else field.valueChanged)
-        signal.connect(lambda _, name=name, field=field: changed(name, field))
+        signal.connect(lambda *_, name=name, field=field: changed(name, field))
     preset.currentIndexChanged.connect(refresh)
     component.currentIndexChanged.connect(refresh)
     refresh()
@@ -236,14 +217,16 @@ def gradient_fields(host, surface, values):
         for col, suffix in enumerate(("Color", "DarkColor", "Opacity"), 1):
             key = f"Gradient{stop}{suffix}"
             if suffix == "Opacity":
-                control = number(values[key], 0, 1, .01)
+                control = MaterialValueSlider(host, key, 0, 1, .01, 2)
+                control.slider.setAccessibleName(host.t(stop) + " " + host.t("Opacity"))
             else:
                 label = host.t(stop) + " " + host.t("Dark" if col == 2 else "Light")
                 control = GradientSwatch(values[key], host, label)
             fields[key] = control
             grid.addWidget(control, r, col, Qt.AlignmentFlag.AlignCenter)
     grid.addWidget(host.label("Center position"), 5, 0, 1, 2)
-    fields["GradientCenterPosition"] = number(values["GradientCenterPosition"], 0, 1, .01)
+    fields["GradientCenterPosition"] = MaterialValueSlider(host, "GradientCenterPosition", 0, 1, .01, 2)
+    fields["GradientCenterPosition"].slider.setAccessibleName(host.t("Center position"))
     grid.addWidget(fields["GradientCenterPosition"], 5, 3, Qt.AlignmentFlag.AlignCenter)
     return fields
 
@@ -252,13 +235,3 @@ def read(field, key):
     if key == "DarkGradientOverlay":
         return field.isChecked()
     return field.color.name() if key.endswith("Color") else field.value()
-
-
-def number(value, low, high, step):
-    field = GlassDoubleSpinBox()
-    field.setFixedWidth(max(field.width(), field.fontMetrics().horizontalAdvance("000.000") + 45))
-    field.setDecimals(3 if step < .01 else 2)
-    field.setRange(low, high)
-    field.setSingleStep(step)
-    field.setValue(value)
-    return field

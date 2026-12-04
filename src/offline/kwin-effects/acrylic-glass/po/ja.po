@@ -26,9 +26,6 @@ msgstr "ライトとダークトーンの違いを調整する. 1 は元のコ�
 msgid "All except matching windows"
 msgstr "窓を合わせる以外は"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "1 は完全に模糊を保ち,より低い値はより鋭い背景を示します."
-
 msgid "Appearance"
 msgstr "外観"
 
@@ -46,9 +43,6 @@ msgstr "背景透明度のみ. 0%は不透明で,100%は透明です.テキス�
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "グラスの端に背景を曲がる 0 は歪みを無効にする"
-
-msgid "Blur coverage"
-msgstr "模糊な覆い"
 
 msgid "Blur strength"
 msgstr "模糊強度"
@@ -125,6 +119,9 @@ msgstr "カスタム"
 msgid "Dark mode"
 msgstr "ダークモード"
 
+msgid "Dark transparency"
+msgstr "ダークモードの透明度"
+
 msgid "Default"
 msgstr "デフォルト"
 
@@ -175,6 +172,9 @@ msgstr "コントラストのプリセットが無効です: %1"
 
 msgid "Light mode"
 msgstr "ライトモード"
+
+msgid "Light transparency"
+msgstr "ライトモードの透明度"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "グラス背景を明るくしたり暗くしたりする. 1 は元の輝きを維持します."
@@ -262,12 +262,6 @@ msgstr "最高の色濃度"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "この状態では,グラスは色が染めないまま 0 で残ります."
-
-msgid "Transparency SVG (Dark)"
-msgstr "透明性 SVG (ダーク)"
-
-msgid "Transparency SVG (Light)"
-msgstr "透明性 SVG (ライト)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "グラスの端に沿って明るいリムの幅."

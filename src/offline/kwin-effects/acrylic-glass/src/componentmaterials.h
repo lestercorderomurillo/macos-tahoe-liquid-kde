@@ -17,6 +17,7 @@ inline const QStringList components = {QStringLiteral("general"), QStringLiteral
 inline QJsonObject merge(QJsonObject base, const QJsonObject &overrides)
 {
     for (auto i = overrides.begin(); i != overrides.end(); ++i) base.insert(i.key(), i.value());
+    base.remove(QStringLiteral("BlurCoverage")); // Retired overrides in saved profiles.
     return base;
 }
 

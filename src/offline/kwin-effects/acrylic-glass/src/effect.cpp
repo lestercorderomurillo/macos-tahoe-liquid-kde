@@ -385,7 +385,6 @@ BlurEffect::BlurEffect()
         m_roundedOnscreenPass.highlightWidthLocation = m_roundedOnscreenPass.shader->uniformLocation("highlightWidth");
         m_roundedOnscreenPass.highlightStrengthLocation = m_roundedOnscreenPass.shader->uniformLocation("highlightStrength");
         m_roundedOnscreenPass.darkGradientOverlayLocation = m_roundedOnscreenPass.shader->uniformLocation("darkGradientOverlay");
-        m_roundedOnscreenPass.centerOpacityLocation = m_roundedOnscreenPass.shader->uniformLocation("centerOpacity");
         m_roundedOnscreenPass.cardContrastLocation = m_roundedOnscreenPass.shader->uniformLocation("cardContrast");
         m_roundedOnscreenPass.dockSurfaceLocation = m_roundedOnscreenPass.shader->uniformLocation("dockSurface");
         m_roundedOnscreenPass.backgroundSizeLocation = m_roundedOnscreenPass.shader->uniformLocation("backgroundSize");
@@ -900,7 +899,6 @@ void BlurEffect::configureComponentMaterials()
         if (material.optics.backdropFeather > 0)
             material.expand = std::max(material.expand, int(std::ceil(material.optics.backdropGap + material.optics.backdropFeather)));
         material.noise = int(n("NoiseStrength", 0, 0, 100));
-        material.coverage = n("BlurCoverage", 1, 0, 1);
         material.color = colorTransformMatrix(n("Saturation", 1.33, 0, 5), n("Contrast", 1, 0, 5), n("Brightness", 1, 0, 5));
         material.gradient = it.key() != QStringLiteral("panel") && v.value(QStringLiteral("DarkGradientOverlay")).toBool();
         const float darkGradientStrength = n("DarkGradientStrength", 1, 0, 1);
@@ -1903,7 +1901,6 @@ void BlurEffect::blur(
     const bool dockSurface = w->isDock();
     const auto &material = materialFor(w);
     const auto &optics = material.optics;
-    const float centerOpacity = material.coverage;
     // Sharp surfaces sample the full-resolution capture. The tile shadow is
     // procedural, so it has no use for a downsampled texture either.
     const float blurOffset = optics.surfaceBlur < 0.5f ? 0.0f : material.offset;
@@ -2619,7 +2616,6 @@ void BlurEffect::blur(
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.highlightStrengthLocation, optics.highlightStrength);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.darkGradientOverlayLocation,
             int(material.gradient));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.centerOpacityLocation, centerOpacity);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.dockSurfaceLocation, int(dockSurface));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cardContrastLocation,
             cardContrast.y() > 0 && (cardMenu || blurInfo.clientShapes[surfaceIndex].cornerRadius() > 0) ? cardContrast : QVector4D());
@@ -2672,7 +2668,7 @@ void BlurEffect::blur(
                 m_noisePass.shader->setUniform(m_noisePass.cornerRadiusLocation, nativeCornerRadius.toVector());
                 m_noisePass.shader->setUniform(m_noisePass.cornerSquircleLocation, cornerSquircle);
                 m_noisePass.shader->setUniform(m_noisePass.opacityLocation,
-                    modulation * centerOpacity * (dockSurface ? 0.25f : 1.0f));
+                    modulation * (dockSurface ? 0.25f : 1.0f));
                 noiseTexture->bind();
 
                 vbo->draw(GL_TRIANGLES, 6, vertexCount);

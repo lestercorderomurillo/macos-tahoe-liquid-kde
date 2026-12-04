@@ -21,6 +21,7 @@
 #include <QLabel>
 #include <QDBusMessage>
 #include <QSignalBlocker>
+#include <QTimer>
 
 #include "kwineffects_interface.h"
 #include <KConfigGroup>
@@ -86,21 +87,15 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     error->setWordWrap(true);
     error->hide();
     ui.presetGroupForm->addRow(error);
-    for (const auto &entry : {QStringLiteral("BlurCoverage"), QStringLiteral("SurfaceTransparencyLight"), QStringLiteral("SurfaceTransparencyDark")}) {
+    for (const auto &entry : {QStringLiteral("SurfaceTransparencyLight"), QStringLiteral("SurfaceTransparencyDark")}) {
         auto *number = new QDoubleSpinBox(widget());
         number->setObjectName(QStringLiteral("kcfg_") + entry);
         number->setDecimals(2);
-        if (entry == QStringLiteral("BlurCoverage")) {
-            number->setRange(0, 1);
-            number->setSingleStep(.01);
-            number->setToolTip(i18n("Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."));
-            ui.surfaceGroupForm->addRow(i18n("Blur coverage"), number);
-        } else {
-            number->setRange(0, 100);
-            number->setSuffix(QStringLiteral(" %"));
-            number->setToolTip(i18n("Background transparency only. 0% is opaque; 100% is transparent. Text, borders and icons stay intact."));
-            ui.surfaceGroupForm->addRow(entry.endsWith(QStringLiteral("Light")) ? i18n("Transparency SVG (Light)") : i18n("Transparency SVG (Dark)"), number);
-        }
+        number->setRange(0, 100);
+        number->setSuffix(QStringLiteral(" %"));
+        number->setSingleStep(.5);
+        number->setToolTip(i18n("Background transparency only. 0% is opaque; 100% is transparent. Text, borders and icons stay intact."));
+        ui.surfaceGroupForm->addRow(entry.endsWith(QStringLiteral("Light")) ? i18n("Light transparency") : i18n("Dark transparency"), number);
     }
     const auto keys = presetAt(0).value(QStringLiteral("values")).toObject().keys();
     for (const auto &key : keys) {
@@ -263,16 +258,28 @@ void LiquidGlassEffectConfig::editContrast()
         return preset;
     };
     auto custom = m_contrastPreset == ContrastPreset::empty() ? defaults() : m_contrastPreset;
-    const auto read = [&](QJsonObject &document) {
+    const bool live = parent() && parent()->property("liveGlassSettings").toBool();
+    auto *validation = new QLabel(&dialog);
+    validation->setWordWrap(true);
+    validation->hide();
+    layout->addWidget(validation);
+    const auto read = [&](QJsonObject &document, bool inlineError = false) {
         QJsonParseError error;
         const auto parsed = QJsonDocument::fromJson(edit->toPlainText().toUtf8(), &error);
         QJsonObject profiles;
         const QString problem = error.error == QJsonParseError::NoError
             ? ContrastPreset::resolve(parsed.object(), profiles) : error.errorString();
         if (!problem.isEmpty()) {
-            QMessageBox::warning(&dialog, dialog.windowTitle(), i18n("Invalid contrast preset: %1", problem));
+            const auto message = i18n("Invalid contrast preset: %1", problem);
+            if (inlineError) {
+                validation->setText(message);
+                validation->show();
+            } else {
+                QMessageBox::warning(&dialog, dialog.windowTitle(), message);
+            }
             return false;
         }
+        validation->hide();
         document = parsed.object();
         return true;
     };
@@ -288,7 +295,25 @@ void LiquidGlassEffectConfig::editContrast()
         }
         select(index);
     });
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    const auto commit = [&] {
+        QJsonObject preset = ContrastPreset::empty();
+        if (selector->currentIndex() && !read(preset, live)) return false;
+        validation->hide();
+        if (m_contrastPreset != preset) {
+            m_contrastPreset = preset;
+            setNeedsSave(true);
+        }
+        return true;
+    };
+    QTimer debounce;
+    if (live) {
+        debounce.setSingleShot(true);
+        debounce.setInterval(180);
+        connect(edit, &QPlainTextEdit::textChanged, &dialog, [&] { debounce.start(); });
+        connect(&debounce, &QTimer::timeout, &dialog, commit);
+    }
+    auto *buttons = new QDialogButtonBox(live ? QDialogButtonBox::Close
+                                              : QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
     layout->addWidget(buttons);
     auto *import = buttons->addButton(i18n("Import JSON…"), QDialogButtonBox::ActionRole);
     connect(import, &QPushButton::clicked, &dialog, [&] {
@@ -318,16 +343,11 @@ void LiquidGlassEffectConfig::editContrast()
     });
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     connect(buttons, &QDialogButtonBox::accepted, &dialog, [&] {
-        QJsonObject preset = ContrastPreset::empty();
-        if (selector->currentIndex() && !read(preset)) return;
-        if (m_contrastPreset != preset) {
-            m_contrastPreset = preset;
-            setNeedsSave(true);
-        }
-        dialog.accept();
+        if (commit()) dialog.accept();
     });
     dialog.resize(640, 480);
     dialog.exec();
+    if (debounce.isActive()) commit();
 }
 
 void LiquidGlassEffectConfig::load()
@@ -414,6 +434,7 @@ void LiquidGlassEffectConfig::save()
         loaded.waitForFinished();
         if (!loaded.isError() && loaded.value()) interface.reconfigureEffect(effect);
     }
+    setNeedsSave(false);
 }
 
 } // namespace KWin

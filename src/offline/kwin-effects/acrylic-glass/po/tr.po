@@ -26,9 +26,6 @@ msgstr "Işık ve karanlık tonlar arasındaki farkı ayarlayın. 1 orijinal kon
 msgid "All except matching windows"
 msgstr "- Düzleşen pencereler hariç ."
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "Merkezinde bulanık arka plan miktarı. 1 tam bulanık kalır; daha düşük değerler keskin bir arka plan ortaya çıkarır."
-
 msgid "Appearance"
 msgstr "Görünüm"
 
@@ -46,9 +43,6 @@ msgstr "Sadece arka plan şeffaflığı. 0% açık değil; 100% şeffaf. Metin, 
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "- Gezegenin arkasını cam kenarına doğru eğ."
-
-msgid "Blur coverage"
-msgstr "Kavşama"
 
 msgid "Blur strength"
 msgstr "Kafası bulanık"
@@ -125,6 +119,9 @@ msgstr "Özel"
 msgid "Dark mode"
 msgstr "Karanlık mod"
 
+msgid "Dark transparency"
+msgstr "Koyu mod saydamlığı"
+
 msgid "Default"
 msgstr "Öntanımlı"
 
@@ -175,6 +172,9 @@ msgstr "Geçersiz karşıtlık önayarı: %1"
 
 msgid "Light mode"
 msgstr "Işık modusu"
+
+msgid "Light transparency"
+msgstr "Açık mod saydamlığı"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "Cam arka planı aydınlatın veya karanlaştırın. 1 orijinal parlaklığı korur."
@@ -262,12 +262,6 @@ msgstr "En yüksek renk gücü"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "Her iki mod için de en yüksek renk gücü. 0 bu durakta camı boyamıyor."
-
-msgid "Transparency SVG (Dark)"
-msgstr "Şeffaflık SVG (Karanlık)"
-
-msgid "Transparency SVG (Light)"
-msgstr "Şeffaflık SVG (Işık)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "Cam kenarının boyunca parlak kenarın genişliği."

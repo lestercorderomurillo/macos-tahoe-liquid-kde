@@ -14,6 +14,18 @@ from steps import acrylic_glass as glass
 REPO = Path(__file__).resolve().parents[1]
 
 
+def test_retired_blur_coverage_does_not_change_old_materials():
+    from material_templates import initial, material, validate_material
+
+    state = initial("official", True)
+    state["templates"] = {"Normal": {"BlurStrength": 6}}
+    expected = material(state, golden=True)
+    state["templates"]["Normal"]["BlurCoverage"] = .25
+    state["component_templates"] = {"dock": {"Normal": {"BlurCoverage": 0}}}
+    validate_material(state)
+    assert material(state, golden=True) == expected
+
+
 @pytest.mark.parametrize("golden", [False, True])
 @pytest.mark.parametrize("toggle", [None, False, True])
 def test_custom_anchors_blend_across_both_intervals(golden, toggle):
@@ -132,6 +144,23 @@ def test_native_material_preset_controls(kcm_probe, tmp_path, saved_preset, save
         assert material.items() >= _preset_values(index).items()
         assert material["WindowCornerRadius"] == "13.5"
         assert material["WindowClasses"] == "preserved-app"
+
+
+def test_embedded_material_settings_apply_live(kcm_probe, tmp_path):
+    helper = tmp_path / "bin/mac-tahoe-glass-surfaces"
+    helper.parent.mkdir()
+    shutil.copy2(REPO / "src/scripts/glass_surface_settings.py", helper)
+    helper.chmod(0o755)
+    env = os.environ | {
+        "HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path / "config"),
+        "XDG_CONFIG_DIRS": str(tmp_path / "system"), "XDG_DATA_HOME": str(tmp_path / "data"),
+        "XDG_STATE_HOME": str(tmp_path / "state"), "QT_QPA_PLATFORM": "offscreen",
+        "PATH": str(helper.parent) + os.pathsep + os.environ["PATH"],
+        "MAC_TAHOE_NO_UPDATE_CHECK": "true",
+        "PYTHONPATH": os.pathsep.join(str(REPO / path) for path in ("src/scripts", "src/installer")),
+    }
+    subprocess.run(["dbus-run-session", "--", sys.executable, str(REPO / "tests/glass/live_settings.py"),
+                    str(kcm_probe / "kcm/kwin_liquidglass_config.so")], env=env, check=True, timeout=45)
 
 
 def _preset_values(preset_value):

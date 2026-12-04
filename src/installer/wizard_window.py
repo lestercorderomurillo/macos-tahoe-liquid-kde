@@ -2077,7 +2077,6 @@ class InstallerWindow(OpaqueSurface):
             shortcut.setKeys(keys)
             shortcut.activated.connect(lambda offset=direction: self.move_settings_history(offset))
             self.history_shortcuts.append(shortcut)
-        self.material_edits = {}
         self.material_native = None
         self.material_install_path = []
         self.settings_history = [("general", 0)] if section in GENERAL_PAGES else []
@@ -2232,16 +2231,16 @@ class InstallerWindow(OpaqueSurface):
             self.resize(900, 680)
         self.blur_timer.start(0)
 
-    def reset_material_editor(self):
-        self.material_edits.clear()
+    def leave_material_editor(self):
         if self.material_native is not None:
+            if not self.material_native.save():
+                return False
             self.material_native.hide()
             self.material_native.deleteLater()
             self.material_native = None
+        return True
 
     def open_material_page(self, page):
-        if self.page not in MATERIAL_PAGES:
-            self.reset_material_editor()
         if self.settings_mode:
             self.navigate_settings(page)
         elif self.page != page:
@@ -2249,27 +2248,13 @@ class InstallerWindow(OpaqueSurface):
             self.page = page
             self.render()
 
-    def close_material_pages(self):
-        self.reset_material_editor()
-        if self.settings_mode:
-            # Return to the Appearance entry that opened the editor. Completed
-            # or cancelled edits must not leave stale detail pages ahead of it.
-            index = self.settings_index
-            while index > 0 and self.settings_history[index][0] in MATERIAL_PAGES:
-                index -= 1
-            self.move_settings_history(index - self.settings_index)
-            del self.settings_history[self.settings_index + 1:]
-            self.settings_forward.setEnabled(False)
-        else:
-            self.page = self.material_install_path[0]
-            self.material_install_path.clear()
-            self.render()
-
     def navigate_settings(self, page):
         if self.inline_review or not self.settings_mode or (page not in SETTINGS_PAGES and page not in MATERIAL_PAGES):
             return
         if page == self.page:
             self.filter_settings()
+            return
+        if not self.leave_material_editor():
             return
         del self.settings_history[self.settings_index + 1:]
         self.settings_history.append((page, 0))
@@ -2280,6 +2265,8 @@ class InstallerWindow(OpaqueSurface):
     def move_settings_history(self, direction):
         index = self.settings_index + direction
         if self.settings_mode and not self.inline_review and 0 <= index < len(self.settings_history):
+            if not self.leave_material_editor():
+                return
             self.settings_index = index
             self.page, _ = self.settings_history[index]
             if self.search.text() and (self.page in MATERIAL_PAGES or self.section_buttons[self.page].isHidden()):
@@ -2812,6 +2799,8 @@ class InstallerWindow(OpaqueSurface):
         QTimer.singleShot(0, self.render)
 
     def flush_settings_forms(self):
+        if self.material_native is not None and not self.material_native.save():
+            return False
         for panel, dirty, save in self.immediate_forms.values():
             if dirty():
                 save()

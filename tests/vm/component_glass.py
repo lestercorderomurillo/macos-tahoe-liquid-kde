@@ -48,7 +48,7 @@ target_link_libraries(component-apply PRIVATE Qt6::Widgets KF6::KCMUtils KF6::Co
     executable = build / "build/component-apply"
     plugin = Path(run("qtpaths6", "--plugin-dir")) / "kwin/effects/configs/kwin_liquidglass_config.so"
     expected = {"BlurStrength": 5.0, "MagnifyGlassStrength": .1,
-                "BlurCoverage": .98, "SurfaceTransparencyLight": 98.5,
+                "SurfaceTransparencyLight": 98.5,
                 "SurfaceTransparencyDark": 98.5, "DarkGradientOverlay": False}
     edition_preset = 0 if args.edition == "tahoe" else 2
     records = []

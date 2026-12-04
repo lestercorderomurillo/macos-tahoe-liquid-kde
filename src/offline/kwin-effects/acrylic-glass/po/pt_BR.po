@@ -26,9 +26,6 @@ msgstr "Ajusta a diferença entre tons claros e escuros. 1 mantém o contraste o
 msgid "All except matching windows"
 msgstr "Todas exceto as janelas correspondentes"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "Quantidade de fundo desfocado no centro. 1 mantém o desfoque completo; valores menores revelam mais do fundo nítido."
-
 msgid "Appearance"
 msgstr "Aparência"
 
@@ -46,9 +43,6 @@ msgstr "Transparência apenas do fundo. 0% é opaco; 100% é transparente. Texto
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "Distorce o fundo próximo à borda do vidro. 0 desativa a distorção."
-
-msgid "Blur coverage"
-msgstr "Cobertura do desfoque"
 
 msgid "Blur strength"
 msgstr "Intensidade do desfoque"
@@ -125,6 +119,9 @@ msgstr "Arquivo escolhido"
 msgid "Dark mode"
 msgstr "Modo escuro"
 
+msgid "Dark transparency"
+msgstr "Transparência no modo escuro"
+
 msgid "Default"
 msgstr "Padrão"
 
@@ -175,6 +172,9 @@ msgstr "Predefinição de contraste inválida: %1"
 
 msgid "Light mode"
 msgstr "Modo claro"
+
+msgid "Light transparency"
+msgstr "Transparência no modo claro"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "Clareia ou escurece o fundo do vidro. 1 mantém o brilho original."
@@ -262,12 +262,6 @@ msgstr "Intensidade da tonalidade superior"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "Intensidade da tonalidade superior para ambos os modos. 0 deixa o vidro sem tonalidade neste ponto."
-
-msgid "Transparency SVG (Dark)"
-msgstr "Transparência SVG (escuro)"
-
-msgid "Transparency SVG (Light)"
-msgstr "Transparência SVG (claro)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "Largura do brilho ao longo da borda do vidro."

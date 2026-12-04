@@ -30,7 +30,7 @@ Disable the gradient for untinted glass.
 The Dock keeps its v0.62.0 optics independently of these controls: blur 5,
 RGB separation 12 with the existing 24% Dock attenuation, refraction 0.1,
 refraction width 18, highlight width 3.5 and strength 0.1, brightness 1,
-contrast 1, saturation 1 and 98% center coverage. Its gradient defaults off.
+contrast 1, saturation 1 and full center coverage. Its gradient defaults off.
 Control Center and notification history share these edge optics with full blur
 coverage, an 18% white light fill and a 12% white dark fill in all presets.
 Their gradient also defaults off; explicit component edits remain supported.
@@ -87,7 +87,7 @@ The lower 45% retains untinted blurred glass. Launcher text has a soft, low-opac
 halo: white behind dark text and black behind light text. The halo is centered
 and diffused rather than drawn as a hard outline. In light mode, category pills
 use a translucent white backing to separate dark labels from the upper gradient.
-The Dock and panels use a clearer surface without the gradient: a smooth blur, less grain and 98% centre
+The Dock and panels use a clearer surface without the gradient: a smooth blur, less grain and full centre
 coverage, with a mild angled refraction and a thin bright edge. Its compact
 Dual Kawase pyramid uses up to three levels, followed by a dense Gaussian
 finish. The finish samples adjacent texels instead of separating image copies.

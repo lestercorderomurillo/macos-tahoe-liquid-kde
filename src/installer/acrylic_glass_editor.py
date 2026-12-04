@@ -10,7 +10,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QLibraryInfo, QPointF, QRectF, QSignalBlocker, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QConicalGradient, QFont, QLinearGradient, QPainter, QPen, QRadialGradient
 from PyQt6.QtWidgets import (
-    QBoxLayout, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
+    QBoxLayout, QCheckBox, QColorDialog, QComboBox, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
     QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton,
     QRadioButton, QSlider, QSpinBox, QStyle, QStyleOptionSlider, QTabWidget, QVBoxLayout, QWidget,
 )
@@ -135,11 +135,6 @@ class GradientSwatch(ColorSwatch):
         brightness.setValue(self.color.value())
         brightness.setAccessibleName(QColorDialog.tr("&Value:").replace("&", "").rstrip(":"))
         body.addWidget(brightness)
-        limits = QHBoxLayout()
-        limits.addWidget(QLabel("0"))
-        limits.addStretch()
-        limits.addWidget(QLabel("255"))
-        body.addLayout(limits)
         row = QHBoxLayout()
         sample = ColorSwatch(self.color)
         sample.setFixedSize(43, 45)
@@ -154,19 +149,11 @@ class GradientSwatch(ColorSwatch):
         body.addLayout(row)
         preset_row = QHBoxLayout()
         body.addLayout(preset_row)
-        buttons = QDialogButtonBox()
-        accept = GlassButton(self.host.t("Save"))
-        accept.setDefault(True)
-        buttons.addButton(accept, QDialogButtonBox.ButtonRole.AcceptRole)
-        buttons.addButton(GlassButton(self.host.t("Cancel")), QDialogButtonBox.ButtonRole.RejectRole)
-        buttons.accepted.connect(dialog.accept)
-        buttons.rejected.connect(dialog.reject)
-        body.addWidget(buttons)
 
         def preview(color):
             sample.color = color
             sample.update()
-            accept.setEnabled(True)
+            self.choose(color)
 
         def select_color(color):
             wheel.set_color(color)
@@ -183,8 +170,6 @@ class GradientSwatch(ColorSwatch):
             color = QColor(text)
             if text.startswith("#") and len(text) == 7 and color.isValid():
                 select_color(color)
-            else:
-                accept.setEnabled(False)
 
         def preset(color):
             select_color(color)
@@ -200,15 +185,35 @@ class GradientSwatch(ColorSwatch):
         wheel.changed.connect(pick)
         brightness.valueChanged.connect(pick)
         hex_field.textEdited.connect(edit_hex)
-        if dialog.exec() == QDialog.DialogCode.Accepted and accept.isEnabled():
-            self.choose(sample.color)
+        dialog.exec()
         dialog.deleteLater()
 
     def choose(self, color):
-        if color.isValid():
+        if color.isValid() and color != self.color:
             self.color = color
             self.update()
             self.changed.emit(color)
+
+
+class MaterialEndpoint(QWidget):
+    """Overlapping surfaces show whether the rear surface is visible."""
+    def __init__(self, opaque, parent=None):
+        super().__init__(parent)
+        self.opaque = opaque
+        self.setFixedSize(20, 17)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        ink = self.palette().windowText().color()
+        ink.setAlpha(160)
+        back = QRectF(1.5, 1.5, 13, 10)
+        painter.setBrush(ink if self.opaque else Qt.BrushStyle.NoBrush)
+        painter.setPen(Qt.PenStyle.NoPen if self.opaque else QPen(ink, 1.15))
+        painter.drawRoundedRect(back, 3, 3)
+        if self.opaque:
+            painter.setPen(QPen(self.palette().window().color(), 1))
+        painter.drawRoundedRect(back.translated(3, 3), 4, 4)
 
 
 class MaterialSlider(QSlider):
@@ -289,18 +294,54 @@ class SettingsSlider(MaterialSlider):
         painter.drawRoundedRect(capsule, 8, 8)
 
 
+class MaterialValueSlider(QWidget):
+    valueChanged = pyqtSignal()
+
+    def __init__(self, host, key, low, high, step, decimals):
+        super().__init__()
+        self.scale = 10 ** decimals
+        self.slider = SettingsSlider()
+        self.slider.setFixedHeight(22)
+        self.slider.setRange(round(low * self.scale), round(high * self.scale))
+        self.slider.setSingleStep(round(step * self.scale))
+        self.slider.setPageStep(max(self.slider.singleStep(), (self.slider.maximum() - self.slider.minimum()) // 10))
+        self.slider.valueChanged.connect(self._value_changed)
+        self.setFocusProxy(self.slider)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(4)
+        row.addWidget(self.slider, 1)
+        if key in ("SurfaceTransparencyLight", "SurfaceTransparencyDark"):
+            for index, opaque, label in ((0, True, "Opaque"), (2, False, "Transparent")):
+                icon = MaterialEndpoint(opaque)
+                icon.setAccessibleName(host.t(label))
+                icon.setToolTip(icon.accessibleName())
+                row.insertWidget(index, icon)
+
+    def _value_changed(self):
+        self.slider.setAccessibleDescription(self.locale().toString(self.value()))
+        self.valueChanged.emit()
+
+    def value(self):
+        value = self.slider.value()
+        return value / self.scale if self.scale != 1 else value
+
+    def setValue(self, value):
+        self.slider.setValue(round(value * self.scale))
+
+
 class EmbeddedEditor(QWidget):
     applied = pyqtSignal()
 
-    def __init__(self, host, attach, *, autosave=True, viewport=None):
+    def __init__(self, host, attach):
         super().__init__(host)
         self.host = host
-        self.viewport = viewport if viewport is not None else host.scroll.viewport()
-        self.autosave = autosave
+        self.viewport = host.scroll.viewport()
         self.setObjectName("acrylicGlassEditor")
         # KWin owns preset profiles, validation and persistence. Only the Settings
         # controls below are presented; the module provides its loaded field model.
         self.module = QWidget(self)
+        self.module.setProperty("liveGlassSettings", True)
         self.module.hide()
         attach(sip.unwrapinstance(self.module))
         self.buttons = self.module.findChild(QDialogButtonBox, "glassEditorButtons")
@@ -311,7 +352,6 @@ class EmbeddedEditor(QWidget):
         self.save_timer.setInterval(180)
         self.save_timer.timeout.connect(self.save)
         self.bindings = []
-        self.slider_readouts = []
         self.action_rows = []
         self.body = QVBoxLayout(self)
         self.body.setContentsMargins(0, 0, 0, 0)
@@ -322,26 +362,12 @@ class EmbeddedEditor(QWidget):
                   ("tabWindowRules", ("groupForceBlurList", "groupMatchMode")))
         for page_name, group_names in groups:
             page = tabs.findChild(QWidget, page_name)
-            group_column = self.body
             if page_name != "tabGlass":
-                caption = tabs.tabText(tabs.indexOf(page))
-                disclosure = GlassButton("▸  " + caption)
-                disclosure.setCheckable(True)
-                disclosure.setAccessibleName(caption)
-                details = QWidget()
-                group_column = QVBoxLayout(details)
-                group_column.setContentsMargins(0, 0, 0, 0)
-                disclosure.toggled.connect(details.setVisible)
-                disclosure.toggled.connect(lambda open_, b=disclosure, t=caption: b.setText(("▾  " if open_ else "▸  ") + t))
-                self.body.addWidget(disclosure, alignment=Qt.AlignmentFlag.AlignLeft)
-                self.body.addWidget(details)
-                details.hide()
+                card = self.card(tabs.tabText(tabs.indexOf(page)))
             for name in group_names:
                 group = self.module.findChild(QGroupBox, name)
-                has_heading = len(group_names) > 1
-                if has_heading and group_column.count():
-                    group_column.addSpacing(SETTINGS_GROUP_GAP - group_column.spacing())
-                card = self.card(group_column, group.title() if has_heading else None)
+                if page_name == "tabGlass":
+                    card = self.card(group.title())
                 if name == "gradientGroup":
                     self.gradient(card, group)
                 elif name == "groupMatchMode":
@@ -350,6 +376,7 @@ class EmbeddedEditor(QWidget):
                     for opt in options:
                         picker.addItem(opt.text())
                     picker.activated.connect(lambda i, items=options: items[i].click())
+                    picker.activated.connect(self.schedule_save)
                     self.bindings.append(lambda p=picker, items=options: p.setCurrentIndex(
                         next((i for i, opt in enumerate(items) if opt.isChecked()), -1)))
                     self.add_row(card, group.title(), picker)
@@ -358,13 +385,12 @@ class EmbeddedEditor(QWidget):
             for control in page.findChildren(QCheckBox):
                 if not any(group.isAncestorOf(control) for group in page.findChildren(QGroupBox)):
                     self.add_field(card, control.text(), control)
-        readout_width = max(label.minimumWidth() for label in self.slider_readouts)
-        for label in self.slider_readouts:
-            label.setFixedWidth(readout_width)
         actions = QHBoxLayout()
         actions.addStretch()
-        for role in (QDialogButtonBox.StandardButton.Reset, QDialogButtonBox.StandardButton.RestoreDefaults):
-            self.action(actions, self.buttons.button(role))
+        defaults = GlassButton(host.t("Reset to Defaults"))
+        defaults.setObjectName("materialDefaults")
+        defaults.clicked.connect(self.restore_defaults)
+        actions.addWidget(defaults)
         self.body.addLayout(actions)
         self.error = QLabel()
         self.error.setWordWrap(True)
@@ -375,9 +401,23 @@ class EmbeddedEditor(QWidget):
         self.apply_button.installEventFilter(self)
         self.refresh()
 
-    def card(self, column, title=None):
+    def restore_defaults(self):
+        self.buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).click()
+        from material_templates import PRESETS
+        choice = "official" if self.host.edition == "Golden Gate" else "classic"
+        preset = next(p for p in PRESETS if p["choice"] == choice)
+        index = self.preset.findData(preset["value"])
+        if index >= 0 and self.preset.currentIndex() != index:
+            self.preset.setCurrentIndex(index)
+            self.preset.activated.emit(index)
+        self.refresh()
+        self.schedule_save()
+
+    def card(self, title):
+        if self.body.count():
+            self.body.addSpacing(SETTINGS_GROUP_GAP - self.body.spacing())
         frame = self.host.option_card()
-        column.addWidget(titled_settings_card(self.host, title, frame) if title else frame)
+        self.body.addWidget(titled_settings_card(self.host, self.host.t(title), frame))
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
         layout.setSpacing(4)
@@ -398,6 +438,7 @@ class EmbeddedEditor(QWidget):
         button = GlassButton(original.text().replace("&", ""))
         button.clicked.connect(original.click)
         button.clicked.connect(self.refresh)
+        button.clicked.connect(self.schedule_save)
         row.addWidget(button)
         self.bindings.append(lambda: button.setEnabled(original.isEnabled()))
 
@@ -422,10 +463,13 @@ class EmbeddedEditor(QWidget):
             if item.layout() or isinstance(field, QPushButton):
                 originals = [field] if field else [item.layout().itemAt(i).widget() for i in range(item.layout().count())]
                 for button in originals:
-                    if isinstance(button, QPushButton):
+                    if isinstance(button, QPushButton) and button.objectName() != "resetPreset":
                         self.action(actions, button)
-            elif field:
-                self.add_field(column, label.widget().text() if label else field.text(), field)
+            elif field and field.objectName() != "kcfg_BlurCoverage":
+                # Older installed modules still expose the retired field and old captions.
+                title = {"kcfg_SurfaceTransparencyLight": "Light transparency",
+                         "kcfg_SurfaceTransparencyDark": "Dark transparency"}.get(field.objectName())
+                self.add_field(column, title or (label.widget().text() if label else field.text()), field)
 
         if actions.count() > 1:
             column.addLayout(actions)
@@ -507,7 +551,7 @@ class EmbeddedEditor(QWidget):
         else:
             control = GradientSwatch(field.property("color"), self.host, field.accessibleName())
             control.changed.connect(lambda color: field.setProperty("color", color))
-            control.changed.connect(self.refresh)
+            control.changed.connect(self.schedule_save)
             def sync():
                 control.color = field.property("color")
                 control.update()
@@ -521,59 +565,36 @@ class EmbeddedEditor(QWidget):
         if isinstance(control, (SettingsSwitch, GlassComboBox)):
             signal = control.toggled if isinstance(control, SettingsSwitch) else control.activated
             signal.connect(self.refresh)
+            signal.connect(self.schedule_save)
         return control
 
     def number_slider(self, field):
-        container = QWidget()
-        row = QVBoxLayout(container)
-        row.setSpacing(0)
-        row.setContentsMargins(0, 0, 0, 0)
-        slider = SettingsSlider()
-        slider.setObjectName("glass-" + field.objectName().removeprefix("kcfg_"))
-        slider.setFixedHeight(22)
+        key = field.objectName().removeprefix("kcfg_")
         decimals = field.decimals() if isinstance(field, QDoubleSpinBox) else 0
-        scale = 10 ** decimals
-        slider.setRange(round(field.minimum() * scale), round(field.maximum() * scale))
-        slider.setSingleStep(round(field.singleStep() * scale))
-        slider.setPageStep(max(slider.singleStep(), (slider.maximum() - slider.minimum()) // 10))
-        readout = QLabel()
-        readout.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
-        maximum_text = field.locale().toString(float(field.maximum()), "f", decimals) + field.suffix()
-        readout.setMinimumWidth(readout.fontMetrics().horizontalAdvance(maximum_text))
-        self.slider_readouts.append(readout)
-        row.addWidget(slider)
-        captions = QHBoxLayout()
-        def endpoint(value):
-            return QLabel(field.locale().toString(float(value), "f", decimals) + field.suffix())
-        captions.addWidget(endpoint(field.minimum()))
-        captions.addStretch()
-        captions.addWidget(readout)
-        captions.addStretch()
-        captions.addWidget(endpoint(field.maximum()))
-        row.addLayout(captions)
-        container.setFocusProxy(slider)
-        container.setToolTip(field.toolTip())
-        slider.setAccessibleName(field.accessibleName())
+        control = MaterialValueSlider(self.host, key, field.minimum(), field.maximum(), field.singleStep(), decimals)
+        control.slider.setObjectName("glass-" + key)
+        control.slider.setAccessibleName(field.accessibleName())
+        if key not in ("SurfaceTransparencyLight", "SurfaceTransparencyDark"):
+            control.setToolTip(field.toolTip())
+
         def sync():
-            with QSignalBlocker(slider):
-                slider.setValue(round(field.value() * scale))
-            readout.setText(field.text())
-            slider.setAccessibleDescription(field.text())
-            container.setEnabled(field.isEnabled())
-        slider.valueChanged.connect(lambda value: field.setValue(value / scale if decimals else value))
+            with QSignalBlocker(control):
+                control.setValue(field.value())
+            control.slider.setAccessibleDescription(field.text())
+            control.setEnabled(field.isEnabled())
+
+        control.valueChanged.connect(lambda: field.setValue(control.value()))
         field.valueChanged.connect(sync)
-        slider.valueChanged.connect(self.schedule_save)
+        control.valueChanged.connect(self.schedule_save)
         self.bindings.append(sync)
-        return container
+        return control
 
     def refresh(self, *_):
         for update in self.bindings:
             update()
 
-        self.schedule_save()
-
     def schedule_save(self, *_):
-        if self.autosave and self.apply_button.isEnabled():
+        if self.apply_button.isEnabled():
             self.save_timer.start()
 
     def save(self):
@@ -585,6 +606,7 @@ class EmbeddedEditor(QWidget):
             self.error.setVisible(detail is not None and not detail.isHidden())
             if not self.apply_button.isEnabled():
                 self.applied.emit()
+        return not self.apply_button.isEnabled()
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.Type.Resize and obj is self.viewport:
@@ -596,6 +618,6 @@ class EmbeddedEditor(QWidget):
         return super().eventFilter(obj, event)
 
 
-def create_acrylic_glass_editor(parent, *, autosave=True, viewport=None):
+def create_acrylic_glass_editor(parent):
     loaded = _loaded_editor()
-    return EmbeddedEditor(parent, loaded[1], autosave=autosave, viewport=viewport) if loaded else None
+    return EmbeddedEditor(parent, loaded[1]) if loaded else None

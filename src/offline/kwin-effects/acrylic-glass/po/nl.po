@@ -26,9 +26,6 @@ msgstr "Pas het verschil tussen lichte en donkere tonen aan. 1 houdt het oorspro
 msgid "All except matching windows"
 msgstr "Alle behalve de gelijkmatige ramen"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "Hoeveel verdwijning in de achtergrond in het midden. 1 houdt de achtergrond volledig verdwijning; lagere waarden laten een scherpere achtergrond zien."
-
 msgid "Appearance"
 msgstr "Uiterlijk"
 
@@ -46,9 +43,6 @@ msgstr "Alleen achtergrond transparantie. 0% is ondoorzichtig, 100% transparant.
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "Buig de achtergrond bij de glasrand. 0 maakt vervorming onmogelijk."
-
-msgid "Blur coverage"
-msgstr "Onduidelijke dekking"
 
 msgid "Blur strength"
 msgstr "Vervoud"
@@ -125,6 +119,9 @@ msgstr "Aangepast"
 msgid "Dark mode"
 msgstr "Donkere modus"
 
+msgid "Dark transparency"
+msgstr "Transparantie in donkere modus"
+
 msgid "Default"
 msgstr "Standaard"
 
@@ -175,6 +172,9 @@ msgstr "Ongeldige contrastvoorinstelling: %1"
 
 msgid "Light mode"
 msgstr "Lichtmodus"
+
+msgid "Light transparency"
+msgstr "Transparantie in lichte modus"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "Verlicht of verduister de glazen achtergrond. 1 behoudt de oorspronkelijke helderheid."
@@ -262,12 +262,6 @@ msgstr "Top tintsterkte"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "De maximum tintsterkte voor beide modus. 0 laat het glas hier onberoken."
-
-msgid "Transparency SVG (Dark)"
-msgstr "Transparentie SVG - Ik ben niet zo ver ."
-
-msgid "Transparency SVG (Light)"
-msgstr "Transparency SVG (licht)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "Breedte van de heldere rand langs de glazen rand."

@@ -98,7 +98,6 @@ int main(int argc, char **argv)
         shader.setUniformValue("cornerSquircle", 0.0f);
         shader.setUniformValue("offset", 2.0f);
         shader.setUniformValue("opacity", 1.0f);
-        shader.setUniformValue("centerOpacity", 1.0f);
         shader.setUniformValue("dockSurface", false);
         shader.setUniformValue("backgroundSize", QVector2D(width, height));
         shader.setUniformValue("magnifyGlassStrength", 0.0f);
@@ -310,12 +309,6 @@ int main(int argc, char **argv)
         backdrop.fill(QColor(160, 160, 160));
         texture.setData(QOpenGLTexture::RGBA, QOpenGLTexture::UInt8, backdrop.constBits());
         shader.setUniformValue("offset", 2.0f);
-        // Full coverage remains the default; the new control also works on applets.
-        shader.setUniformValue("centerOpacity", 0.65f);
-        image = render();
-        require(std::abs(qAlpha(image.pixel(96,64)) - 166) <= 1,
-                QStringLiteral("Configured applet blur coverage was ignored"));
-        shader.setUniformValue("centerOpacity", 1.0f);
         image = render();
         require(qAlpha(image.pixel(96,64)) == 255,
                 QStringLiteral("Applet centre must retain full blur coverage"));
@@ -339,15 +332,14 @@ int main(int argc, char **argv)
         // Clear Dock glass must bend the backdrop across its bevel without
         // stretching it along the long axis or displacing the centre.
         shader.setUniformValue("dockSurface", true);
-        shader.setUniformValue("centerOpacity", 0.55f);
         shader.setUniformValue("highlightStrength", 0.0f);
         shader.setUniformValue("offset", 0.35f);
         image = render();
-        require(std::abs(qAlpha(image.pixel(96,64)) - 140) <= 1,
-                QStringLiteral("Dock centre must reveal more of the sharp backdrop"));
+        require(qAlpha(image.pixel(96,64)) == 255,
+                QStringLiteral("Dock centre must retain full blur coverage"));
         require(qAlpha(image.pixel(96,1)) > 250,
                 QStringLiteral("Dock bevel must retain refraction coverage"));
-        require(std::abs(qRed(image.pixel(96,64)) - 88) <= 1,
+        require(std::abs(qRed(image.pixel(96,64)) - 160) <= 1,
                 QStringLiteral("Dock output must remain premultiplied"));
         require(qAlpha(image.pixel(0,0)) == 0, QStringLiteral("Dock corner mask lost"));
         for (int y = 0; y < height; ++y) {
@@ -410,7 +402,6 @@ int main(int argc, char **argv)
         require(qAlpha(image.pixel(96,4)) == 0 && qRed(image.pixel(96,4)) == 0,
                 QStringLiteral("Dock must respect disabled material coverage"));
         shader.setUniformValue("dockSurface", false);
-        shader.setUniformValue("centerOpacity", 1.0f);
         shader.setUniformValue("opacity", 1.0f);
         shader.setUniformValue("magnifyGlassStrength", 0.0f);
         shader.setUniformValue("offset", 2.0f);

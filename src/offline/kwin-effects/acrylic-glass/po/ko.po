@@ -26,9 +26,6 @@ msgstr "빛과 어두운 음색의 차이를 조정해 1은 원래의 대조를 
 msgid "All except matching windows"
 msgstr "모두 일치하는 창문을 제외"
 
-msgid "Amount of blurred backdrop in the centre. 1 keeps full blur; lower values reveal more sharp background."
-msgstr "중앙에 흐릿한 배경의 양. 1은 완전히 흐릿하게 유지되며, 낮은 값은 더 날카로운 배경을 나타냅니다."
-
 msgid "Appearance"
 msgstr "모양"
 
@@ -46,9 +43,6 @@ msgstr "배경 투명성만. 0%는 불투명한, 100%는 투명성입니다. 텍
 
 msgid "Bend the background near the glass edge. 0 disables distortion."
 msgstr "유리 가장자리에 있는 배경을 구부러라 0은 왜곡을 해제한다."
-
-msgid "Blur coverage"
-msgstr "흐릿한 커버링"
 
 msgid "Blur strength"
 msgstr "미분성"
@@ -125,6 +119,9 @@ msgstr "사용자 정의"
 msgid "Dark mode"
 msgstr "어두운 모드"
 
+msgid "Dark transparency"
+msgstr "다크 모드 투명도"
+
 msgid "Default"
 msgstr "기본값"
 
@@ -175,6 +172,9 @@ msgstr "잘못된 대비 사전 설정: %1"
 
 msgid "Light mode"
 msgstr "빛 모드"
+
+msgid "Light transparency"
+msgstr "라이트 모드 투명도"
 
 msgid "Lighten or darken the glass background. 1 keeps the original brightness."
 msgstr "유리 배경을 밝게 하거나 어두워지게 합니다. 1은 원래의 밝기를 유지합니다."
@@ -262,12 +262,6 @@ msgstr "최고 색채 강도는"
 
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "두 모드 모두에서 최고 색채 강도는 0. 이 정지에서는 유리색이 남아 있습니다."
-
-msgid "Transparency SVG (Dark)"
-msgstr "투명성 SVG (다크)"
-
-msgid "Transparency SVG (Light)"
-msgstr "투명성 SVG (빛)"
 
 msgid "Width of the bright rim along the glass edge."
 msgstr "유리 가장자리의 밝은 테두리 너비입니다."
