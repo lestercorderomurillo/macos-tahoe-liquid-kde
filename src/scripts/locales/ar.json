@@ -79,7 +79,7 @@
   "&Paste": "\"الـ\"باسط",
   "&Redo": "(ريدو)",
   "&Undo": "ودون",
-  "&View": "&View",
+  "&View": "&عرض",
   "--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.": "--no-apply-theme: الملفات مثبتة ولكن Plasma تركها غير مُصابة، إعادة الركض مع --apply-theme ليتحول",
   "/etc/mkinitcpio.conf HOOKS line is missing 'plymouth' — add it after 'udev' (or 'systemd' on systemd-init) and BEFORE 'encrypt'/'filesystems', then run: sudo mkinitcpio -P": "/etc/mkinitcpio.conf HOOKS الخط مفقود 'plymouth' — إضافة بعد 'udev' (أو 'systemd' على systemd-init) و BEFORE 'encrypt'/'filesystems'ثم تشغيل: sudo المكنيات - ب",
   "0 sound events installed/reinstalled": "0 حوادث الصوت installed/reinstalled",
@@ -1865,5 +1865,8 @@
   "Side by Side": "جنبًا إلى جنب",
   "Top and Bottom": "أعلى وأسفل",
   "Four Quarters": "أربعة أرباع",
-  "Make Finder opaque": "جعل Finder معتمًا"
+  "Make Finder opaque": "جعل Finder معتمًا",
+  "Composition Mode": "وضع التركيب",
+  "Display Mode": "وضع العرض",
+  "Window Opacity": "عتامة النوافذ"
 }

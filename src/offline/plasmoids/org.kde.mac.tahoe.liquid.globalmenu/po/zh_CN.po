@@ -33,6 +33,9 @@ msgstr "重做(&R)"
 msgid "&Undo"
 msgstr "撤销(&U)"
 
+msgid "&View"
+msgstr "视图(&V)"
+
 msgid "1 update"
 msgstr "1 项更新"
 
@@ -66,6 +69,9 @@ msgstr "应用程序 ID"
 msgid "Arrange"
 msgstr "排列"
 
+msgid "Automatic"
+msgstr "自动"
+
 msgid "Bottom"
 msgstr "下方"
 
@@ -93,6 +99,9 @@ msgstr "关闭 %1"
 msgid "Commands"
 msgstr "命令"
 
+msgid "Composition Mode"
+msgstr "外观模式"
+
 msgid "Configure System Menu…"
 msgstr "配置系统菜单…"
 
@@ -117,11 +126,20 @@ msgstr "桌面"
 msgid "Desktop file"
 msgstr "桌面文件"
 
+msgid "Disabled"
+msgstr "已禁用"
+
+msgid "Display Mode"
+msgstr "显示模式"
+
 msgid "Documents"
 msgstr "文档"
 
 msgid "Downloads"
 msgstr "下载"
+
+msgid "Enabled"
+msgstr "已启用"
 
 msgid "Executable"
 msgstr "可执行文件"
@@ -155,6 +173,9 @@ msgstr "主页(H)"
 
 msgid "Left"
 msgstr "左侧"
+
+msgid "Light"
+msgstr "浅色"
 
 msgid "Location"
 msgstr "位置"
@@ -321,9 +342,16 @@ msgstr "查看系统设置"
 msgid "Window"
 msgstr "窗口"
 
+msgid "Window Opacity"
+msgstr "窗口不透明度"
+
 msgid "Zoom"
 msgstr "缩放"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "打开菜单"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "深色"

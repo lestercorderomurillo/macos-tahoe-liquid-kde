@@ -33,6 +33,9 @@ msgstr "&Redo"
 msgid "&Undo"
 msgstr "&Undo"
 
+msgid "&View"
+msgstr "보기(&V)"
+
 msgid "1 update"
 msgstr "업데이트 1개"
 
@@ -66,6 +69,9 @@ msgstr "응용 프로그램 ID"
 msgid "Arrange"
 msgstr "배치"
 
+msgid "Automatic"
+msgstr "자동"
+
 msgid "Bottom"
 msgstr "아래"
 
@@ -93,6 +99,9 @@ msgstr "%1 닫기"
 msgid "Commands"
 msgstr "명령"
 
+msgid "Composition Mode"
+msgstr "화면 구성 모드"
+
 msgid "Configure System Menu…"
 msgstr "시스템 메뉴를 구성…"
 
@@ -117,11 +126,20 @@ msgstr "바탕 화면"
 msgid "Desktop file"
 msgstr "데스크톱 파일"
 
+msgid "Disabled"
+msgstr "사용 안 함"
+
+msgid "Display Mode"
+msgstr "표시 모드"
+
 msgid "Documents"
 msgstr "문서"
 
 msgid "Downloads"
 msgstr "다운로드"
+
+msgid "Enabled"
+msgstr "사용함"
 
 msgid "Executable"
 msgstr "실행가능"
@@ -155,6 +173,9 @@ msgstr "홈(H)"
 
 msgid "Left"
 msgstr "왼쪽"
+
+msgid "Light"
+msgstr "밝게"
 
 msgid "Location"
 msgstr "위치"
@@ -321,9 +342,16 @@ msgstr "시스템 설정 열기"
 msgid "Window"
 msgstr "윈도우"
 
+msgid "Window Opacity"
+msgstr "창 불투명도"
+
 msgid "Zoom"
 msgstr "확대"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "메뉴 열기"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "어둡게"

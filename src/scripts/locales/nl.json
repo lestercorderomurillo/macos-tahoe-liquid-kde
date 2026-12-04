@@ -79,7 +79,7 @@
   "&Paste": "& Past",
   "&Redo": "&Redo",
   "&Undo": "&Undo",
-  "&View": "&View",
+  "&View": "&Beeld",
   "--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.": "--no-apply-theme: bestanden geïnstalleerd maar Plasma - Niet aangeraakt. --apply-theme om te wisselen.",
   "/etc/mkinitcpio.conf HOOKS line is missing 'plymouth' — add it after 'udev' (or 'systemd' on systemd-init) and BEFORE 'encrypt'/'filesystems', then run: sudo mkinitcpio -P": "/etc/mkinitcpio.conf HOOKS Lijn ontbreekt . 'plymouth' — voeg het later toe 'udev' (of 'systemd' op systemd-init) en BEFORE 'encrypt'/'filesystems', dan loopt: sudo -P",
   "0 sound events installed/reinstalled": "0 geluidsgebeurtenissen installed/reinstalled",
@@ -1865,5 +1865,8 @@
   "Side by Side": "Naast elkaar",
   "Top and Bottom": "Boven elkaar",
   "Four Quarters": "Vier kwarten",
-  "Make Finder opaque": "Maak Finder ondoorzichtig"
+  "Make Finder opaque": "Maak Finder ondoorzichtig",
+  "Composition Mode": "Compositiemodus",
+  "Display Mode": "Weergavemodus",
+  "Window Opacity": "Vensterdekking"
 }

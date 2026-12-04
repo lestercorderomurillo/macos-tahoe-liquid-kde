@@ -1865,5 +1865,8 @@
   "Side by Side": "Nebeneinander",
   "Top and Bottom": "Übereinander",
   "Four Quarters": "Vier Viertel",
-  "Make Finder opaque": "Finder undurchsichtig machen"
+  "Make Finder opaque": "Finder undurchsichtig machen",
+  "Composition Mode": "Darstellungsmodus",
+  "Display Mode": "Anzeigemodus",
+  "Window Opacity": "Fensterdeckkraft"
 }

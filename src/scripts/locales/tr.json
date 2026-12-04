@@ -79,7 +79,7 @@
   "&Paste": "&Paste",
   "&Redo": "&Redo",
   "&Undo": "&Undo",
-  "&View": "&View",
+  "&View": "&Görünüm",
   "--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.": "--no-apply-theme: dosyalar kuruldu, Plasma ayarları korundu. Temaya geçmek için --apply-theme ile yeniden çalıştırın.",
   "/etc/mkinitcpio.conf HOOKS line is missing 'plymouth' — add it after 'udev' (or 'systemd' on systemd-init) and BEFORE 'encrypt'/'filesystems', then run: sudo mkinitcpio -P": "/etc/mkinitcpio.conf HOOKS Hat eksik . 'plymouth' — sonra ekle 'udev' (veya 'systemd' - systemd-init) ve BEFORE 'encrypt'/'filesystems', sonra çalıştır: sudo -P",
   "0 sound events installed/reinstalled": "0 ses olayları installed/reinstalled",
@@ -1865,5 +1865,8 @@
   "Side by Side": "Yan yana",
   "Top and Bottom": "Alt alta",
   "Four Quarters": "Dört çeyrek",
-  "Make Finder opaque": "Finder’ı opak yap"
+  "Make Finder opaque": "Finder’ı opak yap",
+  "Composition Mode": "Birleştirme modu",
+  "Display Mode": "Görüntüleme modu",
+  "Window Opacity": "Pencere opaklığı"
 }

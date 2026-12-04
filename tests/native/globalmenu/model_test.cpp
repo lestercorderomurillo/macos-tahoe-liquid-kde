@@ -101,48 +101,48 @@ private Q_SLOTS:
         QTRY_VERIFY(model.tasksModel()->sourceModel());
         model.tasksModel()->setSourceModel(&tasks);
         Q_EMIT model.tasksModel()->activeTaskChanged();
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QString("&Edit"));
         auto actionAt = [&model](int row) {
             return model.index(row).data(AppMenuModel::ActionRole).value<QAction *>();
         };
-        QVERIFY(actionAt(1)->menu()->actions().first()->isEnabled());
+        QVERIFY(actionAt(2)->menu()->actions().first()->isEnabled());
         QPointer<QAction> oldAction = actionAt(0);
         model.setEnableGenericMenu(false);
-        QTRY_COMPARE(model.rowCount(), 1);
+        QTRY_COMPARE(model.rowCount(), 2);
         QVERIFY(oldAction.isNull());
         model.setEnableGenericMenu(true);
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         tasks.setData(first, service, Roles::ApplicationMenuServiceName);
         tasks.setData(first, path, Roles::ApplicationMenuObjectPath);
-        QTRY_COMPARE(model.rowCount(), 4);
+        QTRY_COMPARE(model.rowCount(), 5);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QString("File"));
         tasks.setData(first, false, Roles::IsActive);
         tasks.setData(second, true, Roles::IsActive);
         Q_EMIT model.tasksModel()->activeTaskChanged();
-        QTRY_COMPARE(model.rowCount(), 3);
-        QVERIFY(!actionAt(1)->menu()->actions().first()->isEnabled());
+        QTRY_COMPARE(model.rowCount(), 4);
+        QVERIFY(!actionAt(2)->menu()->actions().first()->isEnabled());
         setLabels({});
         tasks.setData(second, service, Roles::ApplicationMenuServiceName);
         tasks.setData(second, path, Roles::ApplicationMenuObjectPath);
         QVERIFY(QMetaObject::invokeMethod(&model, "onActiveWindowChanged"));
         QCOMPARE(model.rowCount(), 0);
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QString("&Edit"));
         model.setEnableGenericMenu(false);
-        QTRY_COMPARE(model.rowCount(), 1);
+        QTRY_COMPARE(model.rowCount(), 2);
         model.setEnableGenericMenu(true);
-        QTRY_COMPARE(model.rowCount(), 3);
-        setLabels({"File", "Edit"});
         QTRY_COMPARE(model.rowCount(), 4);
+        setLabels({"File", "Edit"});
+        QTRY_COMPARE(model.rowCount(), 5);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QString("File"));
         tasks.setData(second, QString(), Roles::ApplicationMenuServiceName);
         tasks.setData(second, QString(), Roles::ApplicationMenuObjectPath);
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus));
         tasks.removeRow(1);
         Q_EMIT model.tasksModel()->activeTaskChanged();
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
     }
     void fallbackShortcutRequiresTheOriginalWindow()
@@ -164,7 +164,7 @@ private Q_SLOTS:
         QTRY_VERIFY(model.tasksModel()->sourceModel());
         model.tasksModel()->setSourceModel(&tasks);
         Q_EMIT model.tasksModel()->activeTaskChanged();
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QLineEdit editor(QStringLiteral("Original document"));
         editor.show();
         auto *connection = xcb_connect(nullptr, nullptr);
@@ -220,12 +220,12 @@ private Q_SLOTS:
         model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus);
         model.setEnableMenuSearch(false);
         model.updateApplicationMenu(service, path);
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         model.setEnableMenuSearch(true);
-        QTRY_COMPARE(model.rowCount(), 3);
-        QCOMPARE(model.index(2).data(AppMenuModel::MenuRole).toString(), QString("&Help"));
+        QTRY_COMPARE(model.rowCount(), 4);
+        QCOMPARE(model.index(3).data(AppMenuModel::MenuRole).toString(), QString("&Help"));
         model.setEnableMenuSearch(false);
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
     }
     void localActionsSurviveExporterRefresh()
     {
@@ -249,7 +249,7 @@ private Q_SLOTS:
         AppMenuModel model;
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus));
         model.updateApplicationMenu(service, path);
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("File"));
         model.updateApplicationMenu(service, QStringLiteral("/Missing"));
         QCOMPARE(model.rowCount(), 0);
@@ -260,7 +260,7 @@ private Q_SLOTS:
         const auto titles = model.property("loadingTitles").toList();
         QVERIFY(!titles.isEmpty());
         QCOMPARE(titles.first().toMap().value(QStringLiteral("text")).toString(), QStringLiteral("File"));
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QTRY_VERIFY(model.property("loadingTitles").toList().isEmpty());
         model.updateApplicationMenu({}, {});
         QCOMPARE(model.rowCount(), 0);
@@ -271,12 +271,12 @@ private Q_SLOTS:
         AppMenuModel model;
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus));
         model.updateApplicationMenu(service, path);
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         exporter.terminate();
         QVERIFY(exporter.waitForFinished());
         QTRY_VERIFY(!model.menuAvailable());
         init();
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("File"));
     }
     void resumesAfterPanelReleasesFocus()
@@ -284,13 +284,13 @@ private Q_SLOTS:
         AppMenuModel model;
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus));
         model.updateApplicationMenu(service, path);
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         // The isolated offscreen session has no active application. A focus
         // update while the panel accepts input must retain the previous menu.
         QVERIFY(QMetaObject::invokeMethod(&model, "onActiveWindowChanged"));
-        QCOMPARE(model.rowCount(), 3);
+        QCOMPARE(model.rowCount(), 4);
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::ActiveStatus));
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
         QVERIFY(model.menuAvailable());
     }
@@ -322,18 +322,18 @@ private Q_SLOTS:
             Q_EMIT model.tasksModel()->activeTaskChanged();
         };
         activate(second, first);
-        QTRY_COMPARE(model.rowCount(), 4);
+        QTRY_COMPARE(model.rowCount(), 5);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("File"));
         activate(first, second);
         QTRY_COMPARE(model.rowCount(), 0);
         activate(second, first);
-        QTRY_COMPARE(model.rowCount(), 4);
+        QTRY_COMPARE(model.rowCount(), 5);
         tasks.setData(first, false, Roles::IsActive);
         Q_EMIT model.tasksModel()->activeTaskChanged();
         QTRY_VERIFY(!model.tasksModel()->activeTask().isValid());
-        QCOMPARE(model.rowCount(), 4);
+        QCOMPARE(model.rowCount(), 5);
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::ActiveStatus));
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
     }
     void x11ActiveApplicationWinsWhilePanelStillAcceptsInput()
@@ -371,14 +371,14 @@ private Q_SLOTS:
         model.setEnableGenericMenu(false);
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus));
         QTRY_VERIFY(model.tasksModel()->activeTask().isValid());
-        QCOMPARE(model.rowCount(), 1);
+        QCOMPARE(model.rowCount(), 2);
         setWindowProperty("_NET_ACTIVE_WINDOW", {xcb_window_t(first.winId())});
-        QTRY_COMPARE(model.rowCount(), 4);
+        QTRY_COMPARE(model.rowCount(), 5);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("File"));
         setWindowProperty("_NET_ACTIVE_WINDOW", {xcb_window_t(second.winId())});
-        QTRY_COMPARE(model.rowCount(), 1);
+        QTRY_COMPARE(model.rowCount(), 2);
         setWindowProperty("_NET_ACTIVE_WINDOW", {xcb_window_t(first.winId())});
-        QTRY_COMPARE(model.rowCount(), 4);
+        QTRY_COMPARE(model.rowCount(), 5);
         setWindowProperty("_NET_ACTIVE_WINDOW", {XCB_WINDOW_NONE});
         setWindowProperty("_NET_CLIENT_LIST", {});
         QTRY_VERIFY(!model.tasksModel()->activeTask().isValid());
@@ -390,13 +390,14 @@ private Q_SLOTS:
         QTRY_COMPARE(model.activeAppName(), QStringLiteral("Finder"));
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&File"));
         QCOMPARE(model.index(1).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&Go"));
-        QCOMPARE(model.index(2).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&Help"));
+        QCOMPARE(model.index(3).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&Help"));
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus));
         model.setEnableGenericMenu(false);
         QVERIFY(model.activeAppName().isEmpty());
-        QCOMPARE(model.rowCount(), 0);
+        QCOMPARE(model.rowCount(), 1);
+        QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&View"));
         model.setEnableGenericMenu(true);
-        QTRY_COMPARE(model.rowCount(), 3);
+        QTRY_COMPARE(model.rowCount(), 4);
         QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
     }
     void finderUsesThePreferredFileManager()
@@ -433,7 +434,7 @@ private Q_SLOTS:
         model.updateApplicationMenu(service, path);
         QTRY_VERIFY(!model.menuAvailable());
         setLabels({QStringLiteral("Tools")});
-        QTRY_COMPARE(model.rowCount(), model.tasksModel()->activeTask().isValid() ? 3 : 2);
+        QTRY_COMPARE(model.rowCount(), model.tasksModel()->activeTask().isValid() ? 4 : 3);
         QVERIFY(model.menuAvailable());
     }
 };

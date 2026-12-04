@@ -120,3 +120,23 @@ def test_accent_failure_rolls_back_early_dock_change(sandbox, monkeypatch):
         settings.apply({"color": "red"})
     assert calls == [("icons", "red"), ("palette", "red"), ("palette", "blue"), ("icons", "blue")]
     assert "color" not in theme_switch.personalization()
+
+
+def test_view_presets_preserve_edited_templates_and_finder_opacity(sandbox, monkeypatch):
+    from material_templates import initial
+
+    original = initial("classic", False) | {"templates": {"Water": {"BlurStrength": 3.5}}}
+    previous = installer_choices.defaults() | {"material_blend": original, "finder_opaque": False}
+    monkeypatch.setattr(settings, "installed_choices", lambda: previous | theme_switch.personalization())
+    monkeypatch.setattr(theme_switch, "detect_mode_by_system", lambda: "light")
+    calls = []
+    monkeypatch.setattr(settings, "apply_material", lambda **options: calls.append(options))
+    settings.apply({}, material_position=0)
+    settings.apply({"finder_opaque": True})
+    assert calls == [{"blend": True, "finder_opaque": False}, {"blend": False, "finder_opaque": True}]
+    assert theme_switch.personalization()["material_blend"] == original | {"position": 0}
+    assert settings.view_state()["material"] == "water"
+    assert settings.view_state()["opacity"] == "on"
+    settings.apply({}, material_position=50)
+    assert settings.view_state()["material"] == "glass"
+    assert theme_switch.personalization()["finder_opaque"] is True

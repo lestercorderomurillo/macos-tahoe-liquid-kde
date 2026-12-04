@@ -34,6 +34,9 @@ msgstr "&Rétablir"
 msgid "&Undo"
 msgstr "&Annuler"
 
+msgid "&View"
+msgstr "&Affichage"
+
 msgid "1 update"
 msgstr "1 mise à jour"
 
@@ -67,6 +70,9 @@ msgstr "Identifiant de l’application"
 msgid "Arrange"
 msgstr "Disposition"
 
+msgid "Automatic"
+msgstr "Automatique"
+
 msgid "Bottom"
 msgstr "Bas"
 
@@ -94,6 +100,9 @@ msgstr "Fermer %1"
 msgid "Commands"
 msgstr "Commandes"
 
+msgid "Composition Mode"
+msgstr "Mode de composition"
+
 msgid "Configure System Menu…"
 msgstr "Configurer le menu système…"
 
@@ -118,11 +127,20 @@ msgstr "Bureau"
 msgid "Desktop file"
 msgstr "Fichier desktop"
 
+msgid "Disabled"
+msgstr "Désactivé"
+
+msgid "Display Mode"
+msgstr "Mode d’affichage"
+
 msgid "Documents"
 msgstr "Documents"
 
 msgid "Downloads"
 msgstr "Téléchargements"
+
+msgid "Enabled"
+msgstr "Activé"
 
 msgid "Executable"
 msgstr "Exécutable"
@@ -156,6 +174,9 @@ msgstr "Dossier personnel"
 
 msgid "Left"
 msgstr "Gauche"
+
+msgid "Light"
+msgstr "Clair"
 
 msgid "Location"
 msgstr "Emplacement"
@@ -322,9 +343,16 @@ msgstr "Afficher les paramètres système"
 msgid "Window"
 msgstr "Fenêtre"
 
+msgid "Window Opacity"
+msgstr "Opacité des fenêtres"
+
 msgid "Zoom"
 msgstr "Zoom"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "Ouvrir un menu"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "Sombre"

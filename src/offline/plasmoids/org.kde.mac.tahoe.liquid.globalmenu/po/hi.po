@@ -34,6 +34,9 @@ msgstr "&Redo"
 msgid "&Undo"
 msgstr "&ndash;"
 
+msgid "&View"
+msgstr "दृश्य (&V)"
+
 msgid "1 update"
 msgstr "1 अपडेट"
 
@@ -67,6 +70,9 @@ msgstr "आवेदन आईडी"
 msgid "Arrange"
 msgstr "विन्यास"
 
+msgid "Automatic"
+msgstr "स्वचालित"
+
 msgid "Bottom"
 msgstr "निचला"
 
@@ -94,6 +100,9 @@ msgstr "बंद %1"
 msgid "Commands"
 msgstr "आदेश"
 
+msgid "Composition Mode"
+msgstr "संयोजन मोड"
+
 msgid "Configure System Menu…"
 msgstr "सिस्टम मेनू को कॉन्फ़िगर करें…"
 
@@ -118,11 +127,20 @@ msgstr "डेस्कटॉप"
 msgid "Desktop file"
 msgstr "डेस्कटॉप फ़ाइल"
 
+msgid "Disabled"
+msgstr "अक्षम"
+
+msgid "Display Mode"
+msgstr "प्रदर्शन मोड"
+
 msgid "Documents"
 msgstr "दस्तावेज"
 
 msgid "Downloads"
 msgstr "डाउनलोड"
+
+msgid "Enabled"
+msgstr "सक्रिय"
 
 msgid "Executable"
 msgstr "निष्पादित"
@@ -156,6 +174,9 @@ msgstr "घर (H)"
 
 msgid "Left"
 msgstr "बाएं"
+
+msgid "Light"
+msgstr "हल्का"
 
 msgid "Location"
 msgstr "स्थान"
@@ -322,9 +343,16 @@ msgstr "सिस्टम सेटिंग्स देखें"
 msgid "Window"
 msgstr "विंडो"
 
+msgid "Window Opacity"
+msgstr "विंडो अपारदर्शिता"
+
 msgid "Zoom"
 msgstr "ज़ूम"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "मेनू खोलें"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "गहरा"

@@ -79,7 +79,7 @@
   "&Paste": "&Paste",
   "&Redo": "&Redo",
   "&Undo": "&Undo",
-  "&View": "&View",
+  "&View": "보기(&V)",
   "--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.": "--no-apply-theme: 파일을 설치했지만 Plasma 설정은 변경하지 않았습니다. 테마를 적용하려면 --apply-theme 옵션으로 다시 실행하세요.",
   "/etc/mkinitcpio.conf HOOKS line is missing 'plymouth' — add it after 'udev' (or 'systemd' on systemd-init) and BEFORE 'encrypt'/'filesystems', then run: sudo mkinitcpio -P": "/etc/mkinitcpio.conf의 HOOKS에 'plymouth'가 없습니다. 'udev'(systemd-init에서는 'systemd') 뒤, 'encrypt' 및 'filesystems' 앞에 추가한 다음 sudo mkinitcpio -P를 실행하세요.",
   "0 sound events installed/reinstalled": "0 음향 현상 installed/reinstalled",
@@ -1865,5 +1865,8 @@
   "Side by Side": "좌우로 나란히",
   "Top and Bottom": "위아래로 나란히",
   "Four Quarters": "네 칸으로 배치",
-  "Make Finder opaque": "Finder를 불투명하게 표시"
+  "Make Finder opaque": "Finder를 불투명하게 표시",
+  "Composition Mode": "화면 구성 모드",
+  "Display Mode": "표시 모드",
+  "Window Opacity": "창 불투명도"
 }

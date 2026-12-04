@@ -35,6 +35,9 @@ msgstr "Пов&торить"
 msgid "&Undo"
 msgstr "&Отменить"
 
+msgid "&View"
+msgstr "&Вид"
+
 msgid "1 update"
 msgstr "1 обновление"
 
@@ -68,6 +71,9 @@ msgstr "Идентификатор приложения"
 msgid "Arrange"
 msgstr "Расположение"
 
+msgid "Automatic"
+msgstr "Автоматически"
+
 msgid "Bottom"
 msgstr "Снизу"
 
@@ -95,6 +101,9 @@ msgstr "Закрыть %1"
 msgid "Commands"
 msgstr "Команды"
 
+msgid "Composition Mode"
+msgstr "Режим оформления"
+
 msgid "Configure System Menu…"
 msgstr "Настроить системное меню…"
 
@@ -119,11 +128,20 @@ msgstr "Рабочий стол"
 msgid "Desktop file"
 msgstr "Файл .desktop"
 
+msgid "Disabled"
+msgstr "Отключено"
+
+msgid "Display Mode"
+msgstr "Режим отображения"
+
 msgid "Documents"
 msgstr "Документы"
 
 msgid "Downloads"
 msgstr "Загрузки"
+
+msgid "Enabled"
+msgstr "Включено"
 
 msgid "Executable"
 msgstr "Исполняемый файл"
@@ -157,6 +175,9 @@ msgstr "Домой"
 
 msgid "Left"
 msgstr "Слева"
+
+msgid "Light"
+msgstr "Светлый"
 
 msgid "Location"
 msgstr "Расположение"
@@ -323,9 +344,16 @@ msgstr "Открыть параметры системы"
 msgid "Window"
 msgstr "Окно"
 
+msgid "Window Opacity"
+msgstr "Непрозрачность окон"
+
 msgid "Zoom"
 msgstr "Масштаб"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "Открыть меню"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "Тёмный"

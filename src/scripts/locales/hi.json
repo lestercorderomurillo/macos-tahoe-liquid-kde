@@ -79,7 +79,7 @@
   "&Paste": "&Paste",
   "&Redo": "&Redo",
   "&Undo": "&ndash;",
-  "&View": "&View",
+  "&View": "दृश्य (&V)",
   "--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.": "--no-apply-theme: फ़ाइलें स्थापित लेकिन Plasma छूने के लिए छोड़ दिया गया. फिर से --apply-theme के साथ स्विच करने के लिए चलाएं.",
   "/etc/mkinitcpio.conf HOOKS line is missing 'plymouth' — add it after 'udev' (or 'systemd' on systemd-init) and BEFORE 'encrypt'/'filesystems', then run: sudo mkinitcpio -P": "/etc/mkinitcpio.conf HOOKS रेखा गायब है 'plymouth' — इसके बाद जोड़ें 'udev' (या 'systemd' पर systemd-init) तथा BEFORE 'encrypt'/'filesystems', फिर चलाएँः sudo मकिन्टिपियो -पी",
   "0 sound events installed/reinstalled": "0 ध्वनि घटनाएँ installed/reinstalled",
@@ -1865,5 +1865,8 @@
   "Side by Side": "अगल-बगल",
   "Top and Bottom": "ऊपर और नीचे",
   "Four Quarters": "चार चौथाई भाग",
-  "Make Finder opaque": "Finder को अपारदर्शी बनाएँ"
+  "Make Finder opaque": "Finder को अपारदर्शी बनाएँ",
+  "Composition Mode": "संयोजन मोड",
+  "Display Mode": "प्रदर्शन मोड",
+  "Window Opacity": "विंडो अपारदर्शिता"
 }

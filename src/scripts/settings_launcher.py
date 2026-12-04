@@ -40,9 +40,11 @@ def install(source):
             raise ValueError(f"Refusing to replace an unmanaged Settings launcher: {path}")
     command = shlex.join((sys.executable, str(launcher), "--mode=settings"))
     notifier = shlex.join((sys.executable, str(source / "src/scripts/release_updates.py")))
+    personalization = shlex.join((sys.executable, str(source / "src/scripts/personalization_settings.py")))
     script = (f"#!/bin/sh\n{BINARY_MARKER}\n"
               + "if [ \"$1\" = --available ]; then exec test -r " + shlex.quote(str(launcher)) + "; fi\n"
               + 'case "$1" in --watch-updates) exec ' + notifier + ' --watch;; --notify-updates) exec ' + notifier + ' --notify;; esac\n'
+              + 'case "$1" in --view-state|--view-material|--view-opacity) exec ' + personalization + ' "$@";; esac\n'
               + "exec " + command + ' "$@"\n')
     atomic_write(binary, script.encode())
     binary.chmod(0o755)

@@ -1865,5 +1865,8 @@
   "Side by Side": "Рядом",
   "Top and Bottom": "Друг над другом",
   "Four Quarters": "Четыре четверти",
-  "Make Finder opaque": "Сделать Finder непрозрачным"
+  "Make Finder opaque": "Сделать Finder непрозрачным",
+  "Composition Mode": "Режим оформления",
+  "Display Mode": "Режим отображения",
+  "Window Opacity": "Непрозрачность окон"
 }

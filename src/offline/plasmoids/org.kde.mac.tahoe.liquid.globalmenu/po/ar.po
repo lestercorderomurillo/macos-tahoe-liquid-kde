@@ -38,6 +38,9 @@ msgstr "(ريدو)"
 msgid "&Undo"
 msgstr "ودون"
 
+msgid "&View"
+msgstr "&عرض"
+
 msgid "1 update"
 msgstr "تحديث واحد"
 
@@ -71,6 +74,9 @@ msgstr "هوية الطلب"
 msgid "Arrange"
 msgstr "ترتيب"
 
+msgid "Automatic"
+msgstr "تلقائي"
+
 msgid "Bottom"
 msgstr "الأسفل"
 
@@ -98,6 +104,9 @@ msgstr "أغلق %1"
 msgid "Commands"
 msgstr "الأوامر"
 
+msgid "Composition Mode"
+msgstr "وضع التركيب"
+
 msgid "Configure System Menu…"
 msgstr "قائمة إعداد النظام…"
 
@@ -122,11 +131,20 @@ msgstr "سطح المكتب"
 msgid "Desktop file"
 msgstr "ملف سطح المكتب"
 
+msgid "Disabled"
+msgstr "معطّل"
+
+msgid "Display Mode"
+msgstr "وضع العرض"
+
 msgid "Documents"
 msgstr "المستندات"
 
 msgid "Downloads"
 msgstr "التنزيلات"
+
+msgid "Enabled"
+msgstr "ممكّن"
 
 msgid "Executable"
 msgstr "يمكن تنفيذها"
@@ -160,6 +178,9 @@ msgstr "المنزل"
 
 msgid "Left"
 msgstr "اليسار"
+
+msgid "Light"
+msgstr "فاتح"
 
 msgid "Location"
 msgstr "المكان"
@@ -326,9 +347,16 @@ msgstr "عرض إعدادات النظام"
 msgid "Window"
 msgstr "نافذة"
 
+msgid "Window Opacity"
+msgstr "عتامة النوافذ"
+
 msgid "Zoom"
 msgstr "زوم"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "افتح قائمة"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "داكن"

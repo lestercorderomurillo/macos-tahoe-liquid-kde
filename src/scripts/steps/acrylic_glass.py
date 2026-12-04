@@ -497,7 +497,7 @@ def install() -> None:
     helper.chmod(0o755)
     golden = default_wallpaper() == "MacGoldenGate"
     choices = selected() or installed_choices() or {}
-    opaque = choices.get("finder_opaque", True) if golden else None
+    opaque = choices.get("finder_opaque", golden)
     material_applied = (set_finder_opaque(opaque) and _install_material_preset())
     _install_rule_defaults()
     if not material_applied or not _install_backing_tint():

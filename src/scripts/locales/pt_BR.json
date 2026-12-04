@@ -1232,7 +1232,7 @@
   "&Paste": "Co&lar",
   "&Redo": "&Refazer",
   "&Undo": "&Desfazer",
-  "&View": "E&xibir",
+  "&View": "&Exibir",
   "Close Window": "Fechar janela",
   "Cu&t": "Recor&tar",
   "Search application menu actions": "Pesquisar ações do menu do aplicativo",
@@ -1865,5 +1865,8 @@
   "Side by Side": "Lado a lado",
   "Top and Bottom": "Acima e abaixo",
   "Four Quarters": "Quatro quartos",
-  "Make Finder opaque": "Tornar o Finder opaco"
+  "Make Finder opaque": "Tornar o Finder opaco",
+  "Composition Mode": "Modo de composição",
+  "Display Mode": "Modo de visualização",
+  "Window Opacity": "Opacidade das janelas"
 }

@@ -79,7 +79,7 @@
   "&Paste": "&Paste",
   "&Redo": "&Redo",
   "&Undo": "/Wybrany",
-  "&View": "&View",
+  "&View": "&Widok",
   "--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.": "--no-apply-theme: zainstalowane pliky ale Plasma Został nie dotknięty. --apply-theme - Zmienić się.",
   "/etc/mkinitcpio.conf HOOKS line is missing 'plymouth' — add it after 'udev' (or 'systemd' on systemd-init) and BEFORE 'encrypt'/'filesystems', then run: sudo mkinitcpio -P": "/etc/mkinitcpio.conf HOOKS Brakuje linii 'plymouth' — dodać po 'udev' (lub 'systemd' w systemd-init) oraz BEFORE 'encrypt'/'filesystems', a następnie uruchomić: sudo mkinitcpio -P",
   "0 sound events installed/reinstalled": "0 zdarzeń dźwiękowych installed/reinstalled",
@@ -1865,5 +1865,8 @@
   "Side by Side": "Obok siebie",
   "Top and Bottom": "Jedno nad drugim",
   "Four Quarters": "Cztery ćwiartki",
-  "Make Finder opaque": "Ustaw nieprzezroczyste tło Findera"
+  "Make Finder opaque": "Ustaw nieprzezroczyste tło Findera",
+  "Composition Mode": "Tryb kompozycji",
+  "Display Mode": "Tryb wyświetlania",
+  "Window Opacity": "Krycie okien"
 }

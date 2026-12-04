@@ -34,6 +34,9 @@ msgstr "&Redo"
 msgid "&Undo"
 msgstr "&Undo"
 
+msgid "&View"
+msgstr "&Beeld"
+
 msgid "1 update"
 msgstr "1 update"
 
@@ -67,6 +70,9 @@ msgstr "Applicatie-ID"
 msgid "Arrange"
 msgstr "Rangschikken"
 
+msgid "Automatic"
+msgstr "Automatisch"
+
 msgid "Bottom"
 msgstr "Onder"
 
@@ -94,6 +100,9 @@ msgstr "%1 sluiten"
 msgid "Commands"
 msgstr "Commando's"
 
+msgid "Composition Mode"
+msgstr "Compositiemodus"
+
 msgid "Configure System Menu…"
 msgstr "Configure systeem menu…"
 
@@ -118,11 +127,20 @@ msgstr "Bureaublad"
 msgid "Desktop file"
 msgstr "Desktopbestand"
 
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+msgid "Display Mode"
+msgstr "Weergavemodus"
+
 msgid "Documents"
 msgstr "Documenten"
 
 msgid "Downloads"
 msgstr "Downloads"
+
+msgid "Enabled"
+msgstr "Ingeschakeld"
 
 msgid "Executable"
 msgstr "Uitvoerbaar"
@@ -156,6 +174,9 @@ msgstr "Home"
 
 msgid "Left"
 msgstr "Links"
+
+msgid "Light"
+msgstr "Licht"
 
 msgid "Location"
 msgstr "Locatie"
@@ -322,9 +343,16 @@ msgstr "Systeeminstellingen bekijken"
 msgid "Window"
 msgstr "Venster"
 
+msgid "Window Opacity"
+msgstr "Vensterdekking"
+
 msgid "Zoom"
 msgstr "Zoom"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "Een menu openen"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "Donker"

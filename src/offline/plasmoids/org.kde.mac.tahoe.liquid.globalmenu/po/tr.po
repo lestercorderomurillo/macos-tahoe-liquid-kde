@@ -34,6 +34,9 @@ msgstr "&Redo"
 msgid "&Undo"
 msgstr "&Undo"
 
+msgid "&View"
+msgstr "&Görünüm"
+
 msgid "1 update"
 msgstr "1 güncelleme"
 
@@ -67,6 +70,9 @@ msgstr "Başvuru Kimliği"
 msgid "Arrange"
 msgstr "Düzen"
 
+msgid "Automatic"
+msgstr "Otomatik"
+
 msgid "Bottom"
 msgstr "Alt"
 
@@ -94,6 +100,9 @@ msgstr "Kapat: %1"
 msgid "Commands"
 msgstr "Komutlar"
 
+msgid "Composition Mode"
+msgstr "Birleştirme modu"
+
 msgid "Configure System Menu…"
 msgstr "Sistem Menüsünü Yapılandır…"
 
@@ -118,11 +127,20 @@ msgstr "Masaüstü"
 msgid "Desktop file"
 msgstr "Masaüstü dosyası"
 
+msgid "Disabled"
+msgstr "Devre dışı"
+
+msgid "Display Mode"
+msgstr "Görüntüleme modu"
+
 msgid "Documents"
 msgstr "Belgeler"
 
 msgid "Downloads"
 msgstr "İndirilenler"
+
+msgid "Enabled"
+msgstr "Etkin"
 
 msgid "Executable"
 msgstr "Yapabilir"
@@ -156,6 +174,9 @@ msgstr "Başlangıç"
 
 msgid "Left"
 msgstr "Sol"
+
+msgid "Light"
+msgstr "Açık"
 
 msgid "Location"
 msgstr "Konum"
@@ -322,9 +343,16 @@ msgstr "Sistem ayarlarını göster"
 msgid "Window"
 msgstr "Pencere"
 
+msgid "Window Opacity"
+msgstr "Pencere opaklığı"
+
 msgid "Zoom"
 msgstr "Zoom"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "Bir menü aç"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "Koyu"

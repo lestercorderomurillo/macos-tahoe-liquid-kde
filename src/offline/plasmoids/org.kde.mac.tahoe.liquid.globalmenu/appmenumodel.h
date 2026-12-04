@@ -132,6 +132,7 @@ Q_SIGNALS:
     void requestActivateIndex(int index);
     void bringToFocus(int index);
 
+    void viewContentsChanged();
     void helpContentsChanged();
     void menuSourceAboutToChange();
     void enableGenericMenuChanged();
@@ -182,6 +183,9 @@ private:
     quint64 m_shortcutGeneration = 0;
     void updateGenericMenu();
     void sendGenericShortcut(const QKeySequence &sequence, const QPersistentModelIndex &target);
+    std::unique_ptr<QMenu> m_viewMenu;
+    void createViewMenu();
+    QAction *applicationView() const;
     std::unique_ptr<QMenu> m_helpMenu;
     std::unique_ptr<QMenu> m_compactMenu;
     QPointer<QMenu> m_menu;

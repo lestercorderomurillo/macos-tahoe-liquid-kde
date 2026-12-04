@@ -141,6 +141,11 @@ AppMenuApplet::~AppMenuApplet()
 
 // Adapted from QuickBar's owned-proxy/borrowed-menu lifecycle, preserving
 // Tahoe's AboutToShow refresh and its persistent Wayland popup grab.
+static bool isSharedMenu(const QMenu *menu)
+{
+    return menu->objectName() == QStringLiteral("globalHelpMenu") || menu->objectName() == QStringLiteral("globalViewMenu");
+}
+
 void AppMenuApplet::restoreBorrowedActions()
 {
     if (!m_ownsCurrentMenu || !m_currentMenu) {
@@ -156,7 +161,7 @@ void AppMenuApplet::restoreBorrowedActions()
             m_sourceMenu->addAction(action);
         }
     }
-    if (m_sourceMenu && m_sourceMenu->objectName() != QStringLiteral("globalHelpMenu")) {
+    if (m_sourceMenu && !isSharedMenu(m_sourceMenu)) {
         menuAction->setMenu(m_sourceMenu);
     }
 }
@@ -386,7 +391,7 @@ void AppMenuApplet::showMenu(QQuickItem* ctx, QMenu* actionMenu, int idx)
         // Keep the application style and palette live on this popup, just as
         // on its cascading QMenus. Only the system menu has a custom row style.
         QStyle *popupStyle = actionMenu == m_systemMenu ? actionMenu->style() : nullptr;
-        if (actionMenu->objectName() == QStringLiteral("globalHelpMenu")) {
+        if (isSharedMenu(actionMenu)) {
             // Plasma can keep its startup style after the theme is installed.
             // Load the project's native menu renderer for this popup as well.
             if (!QApplication::style()->name().startsWith(QStringLiteral("MacTahoe"), Qt::CaseInsensitive)) {
@@ -411,8 +416,8 @@ void AppMenuApplet::showMenu(QQuickItem* ctx, QMenu* actionMenu, int idx)
             m_currentMenu->addAction(action);
         }
         // Only imported menus need to redirect D-Bus updates to the borrowed popup.
-        // Help owns its persistent title action and populates the displayed popup itself.
-        if (actionMenu->objectName() != QStringLiteral("globalHelpMenu"))
+        // Shared menus retain their title actions and populate the displayed popup directly.
+        if (!isSharedMenu(actionMenu))
             menuAction->setMenu(m_currentMenu);
         // Keep one popup and Wayland grab across Apple, app name and File/Edit.
         // Notify the imported menu on every selection so its D-Bus

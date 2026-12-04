@@ -34,6 +34,9 @@ msgstr "&Redo"
 msgid "&Undo"
 msgstr "Yendo"
 
+msgid "&View"
+msgstr "&Vista"
+
 msgid "1 update"
 msgstr "1 actualización"
 
@@ -67,6 +70,9 @@ msgstr "ID de la aplicación"
 msgid "Arrange"
 msgstr "Disposición"
 
+msgid "Automatic"
+msgstr "Automático"
+
 msgid "Bottom"
 msgstr "Inferior"
 
@@ -94,6 +100,9 @@ msgstr "Cerrar %1"
 msgid "Commands"
 msgstr "Órdenes"
 
+msgid "Composition Mode"
+msgstr "Modo de composición"
+
 msgid "Configure System Menu…"
 msgstr "Configurar menú del sistema…"
 
@@ -118,11 +127,20 @@ msgstr "Escritorio"
 msgid "Desktop file"
 msgstr "Archivo de escritorio"
 
+msgid "Disabled"
+msgstr "Desactivado"
+
+msgid "Display Mode"
+msgstr "Modo de visualización"
+
 msgid "Documents"
 msgstr "Documentos"
 
 msgid "Downloads"
 msgstr "Descargas"
+
+msgid "Enabled"
+msgstr "Activado"
 
 msgid "Executable"
 msgstr "Ejecutable"
@@ -156,6 +174,9 @@ msgstr "Inicio"
 
 msgid "Left"
 msgstr "Izquierda"
+
+msgid "Light"
+msgstr "Claro"
 
 msgid "Location"
 msgstr "Ubicación"
@@ -322,9 +343,16 @@ msgstr "Ver los ajustes del sistema"
 msgid "Window"
 msgstr "Ventana"
 
+msgid "Window Opacity"
+msgstr "Opacidad en ventanas"
+
 msgid "Zoom"
 msgstr "Zoom"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "Abrir un menú"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "Oscuro"

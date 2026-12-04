@@ -239,11 +239,33 @@ def apply_material(*, blend, finder_opaque):
             subprocess.Popen([str(helper), "--reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def apply(changes):
-    if not changes or not set(changes) <= LIVE_KEYS:
+def material_blend(options):
+    from material_templates import initial
+    return options["material_blend"] or initial(options["glass_style"], switch.default_wallpaper() == "MacGoldenGate")
+
+
+VIEW_POSITIONS = {"water": 0, "glass": 50, "frosted": 100}
+
+
+def view_state():
+    from installer_choices import saved_appearance
+    options = installed_choices() or validate(defaults() | switch.personalization())
+    position = material_blend(options)["position"]
+    appearance = saved_appearance() or options["appearance"]
+    group = switch._appearance_kconfig("kwinrc").get("Effect-liquidglass", {})
+    opaque = group.get("FinderOpaque", str(options["finder_opaque"])).lower() == "true"
+    return {"appearance": "auto" if appearance == "native-auto" else appearance,
+            "material": next((name for name, value in VIEW_POSITIONS.items() if value == position), ""),
+            "opacity": "on" if opaque else "off"}
+
+
+def apply(changes, *, material_position=None):
+    if (not changes and material_position is None) or not set(changes) <= LIVE_KEYS:
         raise ValueError("Invalid installer choices")
     with switch._theme_transition_lock():
-        previous = installed_choices() or defaults()
+        previous = installed_choices() or validate(defaults() | switch.personalization())
+        if material_position is not None:
+            changes = changes | {"material_blend": material_blend(previous) | {"position": material_position}}
         if changes.get("icons") in ("clear", "glass") and previous["icons"] in switch.FIXED_ICON_STYLES:
             changes = {"icon_appearance": "auto"} | changes
         options = validate(previous | changes)
@@ -273,12 +295,11 @@ def apply(changes):
                 raise
         if "material_blend" in changes or "finder_opaque" in changes:
             blend = "material_blend" in changes
-            golden = switch.default_wallpaper() == "MacGoldenGate"
             try:
-                apply_material(blend=blend, finder_opaque=options["finder_opaque"] if golden else None)
+                apply_material(blend=blend, finder_opaque=options["finder_opaque"])
             except (OSError, RuntimeError, ValueError):
                 os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(previous)
-                apply_material(blend=blend, finder_opaque=previous["finder_opaque"] if golden else None)
+                apply_material(blend=blend, finder_opaque=previous["finder_opaque"])
                 raise
         if "button_position" in changes:
             apply_button_position(options)
@@ -295,6 +316,13 @@ def apply(changes):
 
 if __name__ == "__main__":
     try:
-        apply(json.loads(sys.argv[1]))
+        if sys.argv[1:] == ["--view-state"]:
+            print(json.dumps(view_state()))
+        elif len(sys.argv) == 3 and sys.argv[1] == "--view-material":
+            apply({}, material_position=VIEW_POSITIONS[sys.argv[2]])
+        elif len(sys.argv) == 3 and sys.argv[1] == "--view-opacity":
+            apply({"finder_opaque": {"on": True, "off": False}[sys.argv[2]]})
+        else:
+            apply(json.loads(sys.argv[1]))
     except Exception as exc:
         sys.exit(str(exc) or type(exc).__name__)

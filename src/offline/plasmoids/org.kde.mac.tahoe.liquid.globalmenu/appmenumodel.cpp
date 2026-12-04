@@ -11,7 +11,9 @@
 #include <QTimer>
 #include <QTemporaryFile>
 #include <QDir>
+#include <QActionGroup>
 #include <QJsonArray>
+#include <QJsonObject>
 #include <QJsonDocument>
 #include <QDBusInterface>
 #include <QDBusReply>
@@ -302,6 +304,7 @@ AppMenuModel::AppMenuModel(QObject* parent)
         });
         m_compactMenu = std::make_unique<ShellMenu>();
     }
+    createViewMenu();
     onActiveWindowChanged();
 }
 
@@ -452,6 +455,92 @@ QAction *AppMenuModel::applicationHelp() const
     return nullptr;
 }
 
+QAction *AppMenuModel::applicationView() const
+{
+    if (!m_menu) return nullptr;
+    const QStringList titles{m_viewMenu->title(), i18nd("kxmlgui6", "&View"), QStringLiteral("View")};
+    for (auto *action : m_menu->actions()) {
+        if (!action->isVisible()) continue;
+        const auto label = QuickBarMenu::visibleMenuText(action->text()).trimmed();
+        for (const auto &title : titles) {
+            if (label.compare(QuickBarMenu::visibleMenuText(title), Qt::CaseInsensitive) == 0) return action;
+        }
+    }
+    return nullptr;
+}
+
+void AppMenuModel::createViewMenu()
+{
+    m_viewMenu = std::make_unique<ShellMenu>();
+    auto *view = m_viewMenu.get();
+    view->setTitle(i18n("&View"));
+    view->setObjectName(QStringLiteral("globalViewMenu"));
+    auto *separator = view->addSeparator();
+    const QString bin = QDir::homePath() + QStringLiteral("/.local/bin/");
+    const QString settings = bin + QStringLiteral("mac-tahoe-settings");
+    auto addChoices = [view, settings, bin](const QString &title, const QString &key,
+                                            const QList<QPair<QString, QString>> &choices) {
+        auto *menu = addPopupMenu(view, title);
+        auto *group = new QActionGroup(menu);
+        group->setObjectName(key);
+        for (const auto &[label, value] : choices) {
+            auto *action = menu->addAction(label);
+            group->addAction(action);
+            action->setCheckable(true);
+            action->setData(value);
+            QObject::connect(action, &QAction::triggered, menu, [settings, bin, key, value] {
+                if (key == QStringLiteral("appearance"))
+                    QProcess::startDetached(bin + QStringLiteral("mac-tahoe-theme-switch"), {value});
+                else
+                    QProcess::startDetached(settings, {QStringLiteral("--view-") + key, value});
+            });
+        }
+    };
+    addChoices(i18n("Composition Mode"), QStringLiteral("appearance"), {
+        {i18n("Automatic"), QStringLiteral("auto")}, {i18n("Light"), QStringLiteral("light")},
+        {i18nc("composition mode", "Dark"), QStringLiteral("dark")}});
+    addChoices(i18n("Display Mode"), QStringLiteral("material"), {
+        {QStringLiteral("Water"), QStringLiteral("water")}, {QStringLiteral("Glass"), QStringLiteral("glass")},
+        {QStringLiteral("Frosted"), QStringLiteral("frosted")}});
+    addChoices(i18n("Window Opacity"), QStringLiteral("opacity"), {
+        {i18n("Enabled"), QStringLiteral("on")}, {i18n("Disabled"), QStringLiteral("off")}});
+
+    const auto refresh = [this, separator] {
+        // In full view the applet lends these actions to its persistent popup.
+        // In compact view the submenu displays them directly.
+        for (auto *object : separator->associatedObjects()) {
+            auto *popup = qobject_cast<QMenu *>(object);
+            if (!popup) continue;
+            auto *native = applicationView();
+            QList<QAction *> entries;
+            if (native) entries = native->menu() && native->isEnabled() ? native->menu()->actions() : QList<QAction *>{native};
+            const auto current = popup->actions();
+            const auto old = current.mid(0, current.indexOf(separator));
+            if (entries == old) continue;
+            for (auto *action : old) popup->removeAction(action);
+            popup->insertActions(separator, entries);
+        }
+    };
+    auto *reader = new QProcess(view);
+    connect(reader, &QProcess::finished, view, [reader, view](int status) {
+        const auto state = QJsonDocument::fromJson(reader->readAllStandardOutput()).object();
+        if (status || state.isEmpty()) return;
+        for (auto *group : view->findChildren<QActionGroup *>()) {
+            const auto selected = state.value(group->objectName()).toString();
+            for (auto *action : group->actions()) action->setChecked(action->data().toString() == selected);
+        }
+    });
+    connect(view, &QMenu::aboutToShow, this, [this, settings, reader, refresh] {
+        if (auto *native = applicationView(); native && native->menu()) Q_EMIT native->menu()->aboutToShow();
+        refresh();
+        if (reader->state() == QProcess::NotRunning) reader->start(settings, {QStringLiteral("--view-state")});
+    });
+    connect(view, &QMenu::aboutToHide, this, [this] {
+        if (auto *native = applicationView(); native && native->menu()) Q_EMIT native->menu()->aboutToHide();
+    });
+    connect(this, &AppMenuModel::viewContentsChanged, view, refresh);
+}
+
 static QString menuLabel(const QAction *action)
 {
     return QuickBarMenu::visibleMenuText(action->text()).trimmed().toCaseFolded();
@@ -512,6 +601,7 @@ void AppMenuModel::mergeFinderActions()
 
 QList<QAction *> AppMenuModel::presentationActions() const
 {
+    if (m_menu == m_finderMenu.get() && !m_enableGenericMenu) return {m_viewMenu->menuAction()};
     auto actions = m_menu->actions();
     actions.removeOne(applicationHelp());
     if (m_filesWindow && m_enableGenericMenu && m_finderMenu && !showingFinder()) {
@@ -526,6 +616,15 @@ QList<QAction *> AppMenuModel::presentationActions() const
                 actions.insert(window, heading);
             }
         }
+    }
+    auto *view = m_viewMenu->menuAction();
+    if (auto *native = applicationView()) {
+        actions.replace(actions.indexOf(native), view);
+    } else {
+        const auto window = std::find_if(actions.begin(), actions.end(), [](QAction *action) {
+            return action->property("tahoeWindowMenu").toBool();
+        });
+        actions.insert(window, view);
     }
     actions.append(m_helpMenu->menuAction());
     return actions;
@@ -574,7 +673,7 @@ void AppMenuModel::onActiveWindowChanged()
 
 bool AppMenuModel::showingFinder() const
 {
-    return m_finderMenu && m_menu == m_finderMenu.get();
+    return m_enableGenericMenu && m_finderMenu && m_menu == m_finderMenu.get();
 }
 
 namespace {
@@ -691,7 +790,6 @@ void AppMenuModel::ensureFinderMenu()
 
 void AppMenuModel::updateFinderMenu()
 {
-    if (!m_enableGenericMenu) return;
     ensureFinderMenu();
     if (m_menu == m_finderMenu.get()) return;
     Q_EMIT menuSourceAboutToChange();
@@ -826,6 +924,7 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
         connect(m_importer.get(), &DBusMenuImporter::menuUpdated, this, [=, this](QMenu* menu) {
             m_menu = m_importer->menu();
             if (m_filesWindow && m_enableGenericMenu) mergeFinderActions();
+            if (auto *native = applicationView(); native && native->menu() == menu) Q_EMIT viewContentsChanged();
             if (auto *native = applicationHelp(); native && native->menu() == menu) Q_EMIT helpContentsChanged();
             if (m_menu.isNull() || menu != m_menu) {
                 return;
@@ -892,6 +991,7 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
                 return;
             }
             const auto actions = presentationActions();
+            if (action == applicationView()) action = m_viewMenu->menuAction();
             if (action == applicationHelp()) action = m_helpMenu->menuAction();
             auto it = std::find(actions.begin(), actions.end(), action);
             if (it != actions.end()) {
@@ -911,7 +1011,7 @@ void AppMenuModel::setEnableGenericMenu(bool enabled)
     if (m_enableGenericMenu == enabled) return;
     m_enableGenericMenu = enabled;
     if (m_filesWindow) mergeFinderActions();
-    if (!enabled && showingFinder()) {
+    if (m_finderMenu && m_menu == m_finderMenu.get()) {
         Q_EMIT menuSourceAboutToChange();
         m_menu.clear();
         setMenuAvailable(false);
@@ -926,7 +1026,7 @@ void AppMenuModel::setEnableGenericMenu(bool enabled)
         ++m_shortcutGeneration;
         setMenuAvailable(false);
     }
-    if (enabled && !m_menu && m_serviceName.isEmpty() && !m_tasksModel->activeTask().isValid()) {
+    if (!m_menu && m_serviceName.isEmpty() && !m_tasksModel->activeTask().isValid()) {
         updateFinderMenu();
         Q_EMIT activeAppNameChanged();
     } else {

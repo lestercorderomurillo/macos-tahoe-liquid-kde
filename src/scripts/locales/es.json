@@ -79,7 +79,7 @@
   "&Paste": "Y el pasado",
   "&Redo": "&Redo",
   "&Undo": "Yendo",
-  "&View": "&View",
+  "&View": "&Vista",
   "--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.": "--no-apply-theme: archivos instalados pero Plasma No se ha tocado. --apply-theme para cambiar.",
   "/etc/mkinitcpio.conf HOOKS line is missing 'plymouth' — add it after 'udev' (or 'systemd' on systemd-init) and BEFORE 'encrypt'/'filesystems', then run: sudo mkinitcpio -P": "/etc/mkinitcpio.conf HOOKS La línea está faltando 'plymouth' — añadir después 'udev' (o 'systemd' en el systemd-init) y BEFORE 'encrypt'/'filesystems', luego ejecutar: sudo -P de la Comisión",
   "0 sound events installed/reinstalled": "0 eventos sonoros installed/reinstalled",
@@ -397,7 +397,7 @@
   "DBus session bus not reachable — DBUS_SESSION_BUS_ADDRESS is unset and $XDG_RUNTIME_DIR/bus doesn't exist. Live theme apply will fail; log out, log back in, then re-run.": "Autobús de sesión del DBus no alcanzable — DBUS_SESSION_BUS_ADDRESS está desestablecido y $XDG_RUNTIME_DIR/bus No existe. La aplicación de tema en vivo fallará; logar fuera, volver a iniciar sesión, entonces re-run.",
   "DBus session bus reachable ({value1})": "Autobús de sesión DBus accesible ({value1})",
   "DBus session bus reachable via XDG_RUNTIME_DIR/bus": "Autobús de sesión DBus accesible a través del XDG_RUNTIME_DIR/bus",
-  "Dark": "Oscura",
+  "Dark": "Oscuro",
   "Dark Mode": "Modo oscuro",
   "Dark mode": "Modo oscuro",
   "Default": "Predeterminada",
@@ -1865,5 +1865,8 @@
   "Side by Side": "Lado a lado",
   "Top and Bottom": "Arriba y abajo",
   "Four Quarters": "Cuatro cuartos",
-  "Make Finder opaque": "Hacer que Finder sea opaco"
+  "Make Finder opaque": "Hacer que Finder sea opaco",
+  "Composition Mode": "Modo de composición",
+  "Display Mode": "Modo de visualización",
+  "Window Opacity": "Opacidad en ventanas"
 }

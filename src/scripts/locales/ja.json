@@ -79,7 +79,7 @@
   "&Paste": "パースト",
   "&Redo": "ローディ",
   "&Undo": "元に戻す(&U)",
-  "&View": "&View",
+  "&View": "表示(&V)",
   "--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.": "--no-apply-theme:ファイルがインストールされているが Plasma 傷つきずに残った --apply-theme 切り替える",
   "/etc/mkinitcpio.conf HOOKS line is missing 'plymouth' — add it after 'udev' (or 'systemd' on systemd-init) and BEFORE 'encrypt'/'filesystems', then run: sudo mkinitcpio -P": "/etc/mkinitcpio.conf の HOOKS に 'plymouth' がありません。'udev'（systemd-init では 'systemd'）の後、'encrypt' と 'filesystems' の前に追加してから sudo mkinitcpio -P を実行してください。",
   "0 sound events installed/reinstalled": "0 音響事件 installed/reinstalled",
@@ -1865,5 +1865,8 @@
   "Side by Side": "左右に並べる",
   "Top and Bottom": "上下に並べる",
   "Four Quarters": "4分割",
-  "Make Finder opaque": "Finder を不透明にする"
+  "Make Finder opaque": "Finder を不透明にする",
+  "Composition Mode": "外観モード",
+  "Display Mode": "表示モード",
+  "Window Opacity": "ウィンドウの不透明度"
 }

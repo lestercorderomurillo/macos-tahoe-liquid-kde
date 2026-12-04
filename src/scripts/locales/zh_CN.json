@@ -79,7 +79,7 @@
   "&Paste": "粘贴(&P)",
   "&Redo": "重做(&R)",
   "&Undo": "撤销(&U)",
-  "&View": "查看",
+  "&View": "视图(&V)",
   "--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.": "--no-apply-theme：文件已安装，Plasma 配置未更改。要切换到新主题，请使用 --apply-theme 重新运行。",
   "/etc/mkinitcpio.conf HOOKS line is missing 'plymouth' — add it after 'udev' (or 'systemd' on systemd-init) and BEFORE 'encrypt'/'filesystems', then run: sudo mkinitcpio -P": "/etc/mkinitcpio.conf 的 HOOKS 行中缺少 'plymouth'。请将它添加到 'udev'（使用 systemd-init 时为 'systemd'）之后、'encrypt' 和 'filesystems' 之前，然后运行 sudo mkinitcpio -P。",
   "0 sound events installed/reinstalled": "0 声音事件 installed/reinstalled",
@@ -1865,5 +1865,8 @@
   "Side by Side": "左右并排",
   "Top and Bottom": "上下排列",
   "Four Quarters": "四格排列",
-  "Make Finder opaque": "使 Finder 不透明"
+  "Make Finder opaque": "使 Finder 不透明",
+  "Composition Mode": "外观模式",
+  "Display Mode": "显示模式",
+  "Window Opacity": "窗口不透明度"
 }

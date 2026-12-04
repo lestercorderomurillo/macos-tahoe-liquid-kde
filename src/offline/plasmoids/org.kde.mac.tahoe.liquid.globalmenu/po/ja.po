@@ -33,6 +33,9 @@ msgstr "ローディ"
 msgid "&Undo"
 msgstr "元に戻す(&U)"
 
+msgid "&View"
+msgstr "表示(&V)"
+
 msgid "1 update"
 msgstr "1件のアップデート"
 
@@ -66,6 +69,9 @@ msgstr "申請 ID"
 msgid "Arrange"
 msgstr "配置"
 
+msgid "Automatic"
+msgstr "自動"
+
 msgid "Bottom"
 msgstr "下"
 
@@ -93,6 +99,9 @@ msgstr "閉じる %1"
 msgid "Commands"
 msgstr "コマンド"
 
+msgid "Composition Mode"
+msgstr "外観モード"
+
 msgid "Configure System Menu…"
 msgstr "システムメニューを設定する…"
 
@@ -117,11 +126,20 @@ msgstr "デスクトップ"
 msgid "Desktop file"
 msgstr "デスクトップファイル"
 
+msgid "Disabled"
+msgstr "無効"
+
+msgid "Display Mode"
+msgstr "表示モード"
+
 msgid "Documents"
 msgstr "ドキュメント"
 
 msgid "Downloads"
 msgstr "ダウンロード"
+
+msgid "Enabled"
+msgstr "有効"
 
 msgid "Executable"
 msgstr "実行可能"
@@ -155,6 +173,9 @@ msgstr "ホーム(H)"
 
 msgid "Left"
 msgstr "左"
+
+msgid "Light"
+msgstr "ライト"
 
 msgid "Location"
 msgstr "場所"
@@ -321,9 +342,16 @@ msgstr "システム設定を開く"
 msgid "Window"
 msgstr "ウインドウ"
 
+msgid "Window Opacity"
+msgstr "ウィンドウの不透明度"
+
 msgid "Zoom"
 msgstr "拡大する"
 
 msgctxt "@info:usagetip"
 msgid "Open a menu"
 msgstr "メニューを開く"
+
+msgctxt "composition mode"
+msgid "Dark"
+msgstr "ダーク"
