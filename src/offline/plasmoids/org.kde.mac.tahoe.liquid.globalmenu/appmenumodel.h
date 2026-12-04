@@ -104,6 +104,7 @@ public:
 
     QString activeAppName() const;
     KService::Ptr windowClassOverride() const;
+    static KService::Ptr windowClassOverride(const QModelIndex &task);
     bool showingFinder() const;
     QUrl activeLauncherUrl() const;
     bool enableGenericMenu() const;

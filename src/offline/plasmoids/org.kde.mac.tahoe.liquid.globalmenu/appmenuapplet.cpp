@@ -571,7 +571,7 @@ void AppMenuApplet::triggerWindowMenu(QQuickItem* ctx)
     auto *recent = new ShellMenu(m_windowMenu.get());
     recent->setTitle(i18n("Recent Files"));
     m_windowMenu->addMenu(recent);
-    populateRecentFiles(recent, service, info.value(QStringLiteral("applicationId")).toString(), m_activities.currentActivity());
+    populateRecentFiles(m_historyPool, recent, service, info.value(QStringLiteral("applicationId")).toString(), m_activities.currentActivity());
     m_windowMenu->addSeparator();
 
     auto* closeAction = m_windowMenu->addAction(i18n("Close %1", QString(info.value(QStringLiteral("name")).toString()).replace(QLatin1Char('&'), QStringLiteral("&&"))));
@@ -764,6 +764,21 @@ void AppMenuApplet::triggerSystemMenu(QQuickItem* ctx)
         }
     }
 
+    menu->addSeparator();
+
+    m_recentItemsMenu = std::make_unique<ShellMenu>();
+    auto *recent = m_recentItemsMenu.get();
+    recent->setTitle(i18n("Recent Items"));
+    if (preset == SystemMenuStyle::Preset::Tahoe)
+        recent->setIcon(QIcon::fromTheme(QStringLiteral("document-open-recent")));
+    menu->addMenu(recent);
+    auto loadHistory = [this, recent] {
+        if (!recent->isEmpty()) return;
+        auto *appModel = qobject_cast<AppMenuModel *>(m_model.data());
+        populateRecentItems(m_historyPool, recent, appModel ? appModel->tasksModel() : nullptr, m_activities.currentActivity());
+    };
+    connect(recent->menuAction(), &QAction::hovered, recent, loadHistory);
+    connect(recent, &QMenu::aboutToShow, recent, loadHistory);
     menu->addSeparator();
 
     menu->addAction(icon("iconForceQuit", QStringLiteral("dialog-cancel")), i18n("Force Quit…"),

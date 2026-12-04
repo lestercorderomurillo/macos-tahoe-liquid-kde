@@ -319,7 +319,11 @@ AppMenuModel::~AppMenuModel()
 // Prefer the sibling launcher only when its Exec resolves to the running binary.
 KService::Ptr AppMenuModel::windowClassOverride() const
 {
-    const auto task = m_tasksModel->activeTask();
+    return windowClassOverride(m_tasksModel->activeTask());
+}
+
+KService::Ptr AppMenuModel::windowClassOverride(const QModelIndex &task)
+{
     const auto pid = task.data(TaskManager::AbstractTasksModel::AppPid).toLongLong();
     if (pid <= 0) return {};
     const auto id = task.data(TaskManager::AbstractTasksModel::AppId).toString();

@@ -306,16 +306,56 @@ private Q_SLOTS:
         history.write("</xbel>");
         history.close();
 
+        QThreadPool pool;
         QMenu recent;
         KService::Ptr service(new KService(QStringLiteral("Editor"), QStringLiteral("editor"), QString()));
-        populateRecentFiles(&recent, service, QStringLiteral("org.example.Editor"), {});
+        populateRecentFiles(pool, &recent, service, QStringLiteral("org.example.Editor"), {});
         QTRY_COMPARE(recent.actions().size(), 2);
         QVERIFY(recent.menuAction()->isEnabled());
         QCOMPARE(recent.actions().first()->text(), QStringLiteral("Draft && notes.txt"));
         QCOMPARE(recent.actions().first()->data().toUrl(), document("Draft & notes.txt"));
         QCOMPARE(recent.actions().last()->data().toUrl(), document("Older.txt"));
+        QMenu combined;
+        populateRecentItems(pool, &combined, nullptr, {});
+        QTRY_VERIFY(combined.actions().last()->data().toUrl() == document("Draft & notes.txt"));
+        const auto entries = combined.actions();
+        QCOMPARE(entries.first()->text(), QStringLiteral("Applications"));
+        QVERIFY(!entries.first()->isEnabled());
+        const int files = entries.size() - 4;
+        QVERIFY(files >= 2);
+        QVERIFY(entries.at(files - 1)->isSeparator());
+        QCOMPARE(entries.at(files)->text(), QStringLiteral("Recent Files"));
+        QVERIFY(!entries.at(files)->isEnabled());
+        QCOMPARE(entries.at(files + 1)->data().toUrl(), document("Older.txt"));
+        QCOMPARE(entries.at(files + 2)->data().toUrl(), document("Other.txt"));
+        // Navigate through the Apple menu itself. The headers cannot receive
+        // keyboard selection, and reopening starts a fresh history lookup.
+        QQuickWindow window;
+        window.resize(400, 100);
+        QQuickItem anchor(window.contentItem());
+        window.show();
+        AppMenuApplet applet(nullptr, KPluginMetaData(), {});
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            applet.triggerSystemMenu(&anchor);
+            auto *root = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            QVERIFY(root);
+            QAction *recentItems = nullptr;
+            for (auto *action : root->actions())
+                if (action->text() == QStringLiteral("Recent Items")) recentItems = action;
+            QVERIFY(recentItems && recentItems->menu());
+            root->setActiveAction(recentItems);
+            QTest::keyClick(root, Qt::Key_Right);
+            auto *submenu = recentItems->menu();
+            QTRY_VERIFY(submenu->isVisible());
+            QTRY_VERIFY(submenu->actions().last()->data().toUrl() == document("Draft & notes.txt"));
+            QTest::keyClick(submenu, Qt::Key_Down);
+            QVERIFY(submenu->activeAction() && submenu->activeAction()->isEnabled());
+            QTest::keyClick(submenu, Qt::Key_Left);
+            QTRY_VERIFY(!submenu->isVisible());
+            root->hide();
+        }
         QMenu unknown;
-        populateRecentFiles(&unknown, {}, {}, {});
+        populateRecentFiles(pool, &unknown, {}, {}, {});
         QVERIFY(!unknown.menuAction()->isEnabled());
     }
 

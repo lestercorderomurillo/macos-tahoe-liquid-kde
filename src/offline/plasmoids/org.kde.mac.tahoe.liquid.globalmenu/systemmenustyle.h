@@ -128,7 +128,7 @@ public:
         const QString shortcut = shortcutSymbols(item->text.section(QLatin1Char('\t'), 1));
         const qreal shortcutWidth = shortcut.isEmpty() ? 0 : metrics.horizontalAdvance(shortcut) + (isBadge(shortcut) ? 40 : 24) * scale;
         const int width = qCeil(metrics.horizontalAdvance(label) + shortcutWidth
-                               + (item->icon.isNull() ? 24 : 46) * scale);
+                               + ((item->icon.isNull() ? 24 : 46) + (item->menuItemType == QStyleOptionMenuItem::SubMenu ? 18 : 0)) * scale);
         // QMenu adds its native shortcut column after measuring every row.
         // We already measured the compact symbols, so cancel that extra width.
         int nativeShortcutWidth = 0;
@@ -196,7 +196,18 @@ public:
         }
         const int shortcutWidth = qCeil(QFontMetricsF(hintFont).horizontalAdvance(shortcut))
             + (badge ? qRound(12 * scale) : 0);
-        const int trailing = qRound(12 * scale) + (shortcut.isEmpty() ? 0 : shortcutWidth + qRound(24 * scale));
+        const bool submenu = item->menuItemType == QStyleOptionMenuItem::SubMenu;
+        if (submenu) {
+            const bool rtl = item->direction == Qt::RightToLeft;
+            const qreal x = rtl ? rect.left() + 15 * scale : rect.right() - 15 * scale;
+            const qreal y = rect.center().y();
+            const qreal dx = (rtl ? -1.5 : 1.5) * scale;
+            painter->setPen(QPen(foreground, 1.5 * scale, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawPolyline(QPolygonF{QPointF(x - dx, y - 3 * scale), QPointF(x + dx, y),
+                                            QPointF(x - dx, y + 3 * scale)});
+        }
+        const int trailing = qRound((submenu ? 30 : 12) * scale) + (shortcut.isEmpty() ? 0 : shortcutWidth + qRound(24 * scale));
         const QRect textRect = visualRect(item->direction, item->rect,
             item->rect.adjusted(qRound((item->icon.isNull() ? 12 : 34) * scale), 0, -trailing, 0));
         painter->setFont(item->font);

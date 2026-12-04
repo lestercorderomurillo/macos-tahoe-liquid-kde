@@ -67,6 +67,9 @@ msgstr "Toepassing"
 msgid "Application ID"
 msgstr "Applicatie-ID"
 
+msgid "Applications"
+msgstr "Programma's"
+
 msgid "Arrange"
 msgstr "Rangschikken"
 
@@ -237,6 +240,9 @@ msgstr "Kwarten"
 
 msgid "Recent Files"
 msgstr "Recente bestanden"
+
+msgid "Recent Items"
+msgstr "Recente onderdelen"
 
 msgid "Recents"
 msgstr "Recente"

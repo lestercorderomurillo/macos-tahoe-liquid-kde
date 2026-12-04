@@ -13,6 +13,7 @@
 #include <QAbstractItemModel>
 #include <QPointer>
 #include <QUrl>
+#include <QThreadPool>
 #include <memory>
 
 class QQuickItem;
@@ -154,6 +155,8 @@ private:
     KActivities::Consumer m_activities;
     std::unique_ptr<QMenu> m_windowMenu;
     QPointer<QMenu> m_systemMenu;
+    std::unique_ptr<QMenu> m_recentItemsMenu;
+    QThreadPool m_historyPool;
     QPointer<QAction> m_storeAction;
     QElapsedTimer m_storeCheck;
     int m_storeUpdates = 0;

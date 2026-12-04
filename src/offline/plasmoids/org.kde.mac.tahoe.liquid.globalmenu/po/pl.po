@@ -68,6 +68,9 @@ msgstr "Program"
 msgid "Application ID"
 msgstr "Identyfikacja aplikacji"
 
+msgid "Applications"
+msgstr "Aplikacje"
+
 msgid "Arrange"
 msgstr "Układ"
 
@@ -238,6 +241,9 @@ msgstr "Ćwiartki"
 
 msgid "Recent Files"
 msgstr "Ostatnie pliki"
+
+msgid "Recent Items"
+msgstr "Ostatnie rzeczy"
 
 msgid "Recents"
 msgstr "Ostatnie"

@@ -67,6 +67,9 @@ msgstr "Uygulama"
 msgid "Application ID"
 msgstr "Başvuru Kimliği"
 
+msgid "Applications"
+msgstr "Uygulamalar"
+
 msgid "Arrange"
 msgstr "Düzen"
 
@@ -237,6 +240,9 @@ msgstr "Çeyrekler"
 
 msgid "Recent Files"
 msgstr "Son Dosyalar"
+
+msgid "Recent Items"
+msgstr "Son Kullanılan Öğeler"
 
 msgid "Recents"
 msgstr "Son zamanlarda"

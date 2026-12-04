@@ -67,6 +67,9 @@ msgstr "Application"
 msgid "Application ID"
 msgstr "Identifiant de l’application"
 
+msgid "Applications"
+msgstr "Applications"
+
 msgid "Arrange"
 msgstr "Disposition"
 
@@ -237,6 +240,9 @@ msgstr "Quarts"
 
 msgid "Recent Files"
 msgstr "Fichiers récents"
+
+msgid "Recent Items"
+msgstr "Éléments récents"
 
 msgid "Recents"
 msgstr "Récents"

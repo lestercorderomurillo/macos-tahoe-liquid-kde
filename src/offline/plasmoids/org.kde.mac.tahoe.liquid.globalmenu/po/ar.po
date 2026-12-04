@@ -71,6 +71,9 @@ msgstr "التطبيق"
 msgid "Application ID"
 msgstr "هوية الطلب"
 
+msgid "Applications"
+msgstr "التطبيقات"
+
 msgid "Arrange"
 msgstr "ترتيب"
 
@@ -241,6 +244,9 @@ msgstr "الأرباع"
 
 msgid "Recent Files"
 msgstr "الملفات الحديثة"
+
+msgid "Recent Items"
+msgstr "العناصر الأخيرة"
 
 msgid "Recents"
 msgstr "الأخيرة"

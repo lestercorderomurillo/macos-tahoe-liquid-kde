@@ -66,6 +66,9 @@ msgstr "앱"
 msgid "Application ID"
 msgstr "응용 프로그램 ID"
 
+msgid "Applications"
+msgstr "앱"
+
 msgid "Arrange"
 msgstr "배치"
 
@@ -236,6 +239,9 @@ msgstr "사분면"
 
 msgid "Recent Files"
 msgstr "최근 파일"
+
+msgid "Recent Items"
+msgstr "최근 사용 항목"
 
 msgid "Recents"
 msgstr "최근"

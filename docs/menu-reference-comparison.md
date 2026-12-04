@@ -25,7 +25,7 @@ The symbol contours are copied from the Apple font already bundled by the projec
 with the source font hash and glyph IDs recorded in `systemmenusymbols.json`.
 Tahoe also uses the reference stop octagon, low-bar Sleep circle, left-pointing
 Restart triangle, power switch, padlock and user-circle symbols. The existing
-App Store symbol is retained. Recent Items remains absent from this project.
+App Store symbol is retained. Recent Items groups applications and recent files in a cascading menu.
 
 ## Real references
 

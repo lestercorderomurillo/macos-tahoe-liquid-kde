@@ -67,6 +67,9 @@ msgstr "अनुप्रयोग (A)"
 msgid "Application ID"
 msgstr "आवेदन आईडी"
 
+msgid "Applications"
+msgstr "अनुप्रयोग"
+
 msgid "Arrange"
 msgstr "विन्यास"
 
@@ -237,6 +240,9 @@ msgstr "चौथाई भाग"
 
 msgid "Recent Files"
 msgstr "हाल की फ़ाइलें"
+
+msgid "Recent Items"
+msgstr "हालिया आइटम"
 
 msgid "Recents"
 msgstr "हालिया"

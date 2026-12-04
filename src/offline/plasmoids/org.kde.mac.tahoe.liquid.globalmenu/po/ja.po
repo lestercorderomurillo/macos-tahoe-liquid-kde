@@ -66,6 +66,9 @@ msgstr "アプリケーション(A)"
 msgid "Application ID"
 msgstr "申請 ID"
 
+msgid "Applications"
+msgstr "アプリケーション"
+
 msgid "Arrange"
 msgstr "配置"
 
@@ -236,6 +239,9 @@ msgstr "4分の1"
 
 msgid "Recent Files"
 msgstr "最近使ったファイル"
+
+msgid "Recent Items"
+msgstr "最近使った項目"
 
 msgid "Recents"
 msgstr "最近の記事"

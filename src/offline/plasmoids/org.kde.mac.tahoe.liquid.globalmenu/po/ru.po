@@ -68,6 +68,9 @@ msgstr "Приложение"
 msgid "Application ID"
 msgstr "Идентификатор приложения"
 
+msgid "Applications"
+msgstr "Приложения"
+
 msgid "Arrange"
 msgstr "Расположение"
 
@@ -238,6 +241,9 @@ msgstr "Четверти"
 
 msgid "Recent Files"
 msgstr "Недавние файлы"
+
+msgid "Recent Items"
+msgstr "Недавние объекты"
 
 msgid "Recents"
 msgstr "Недавние"

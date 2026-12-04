@@ -4,5 +4,9 @@
 #include <KService>
 
 class QMenu;
+class QThreadPool;
 
-void populateRecentFiles(QMenu *menu, const KService::Ptr &service, const QString &appId, const QString &activity);
+void populateRecentFiles(QThreadPool &pool, QMenu *menu, const KService::Ptr &service, const QString &appId, const QString &activity);
+
+namespace TaskManager { class TasksModel; }
+void populateRecentItems(QThreadPool &pool, QMenu *menu, TaskManager::TasksModel *tasks, const QString &activity);
