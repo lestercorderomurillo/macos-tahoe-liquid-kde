@@ -31,6 +31,12 @@ Timer {
                 verify(main.clipboard.entries.length === 3, "history loaded");
                 verify(!main.detachedSearch, "history shares its search surface");
                 verify(!appList.visible && !searchList.visible, "applications hidden in history mode");
+                main.searchText = "end marker";
+                verify(clipboardView.entries.length === 1, "search includes text beyond the preview");
+                const history = clipboardView.children.find(child => child.objectName === "clipboardHistory");
+                history.forceLayout();
+                verify(history.currentItem.previewText.length <= 513 &&
+                       history.currentItem.previewText.endsWith("…"), "long clipboard preview is bounded");
                 main.searchText = "second";
             } else if (phase === 2) {
                 verify(main.searchText === "second" && clipboardView.entries.length === 1,

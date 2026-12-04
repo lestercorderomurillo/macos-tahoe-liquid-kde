@@ -12,7 +12,7 @@ try:
         if iface.isValid(): break
         time.sleep(.1)
     assert iface.isValid()
-    for text in ('Clipboard reference comparison', 'Searchable second entry', '<b>Literal clipboard text</b>'):
+    for text in ('Clipboard reference comparison' + ('x' * 100_000) + ' end marker', 'Searchable second entry', '<b>Literal clipboard text</b>'):
         iface.call('addText', text, False)
     sys.exit(subprocess.call(sys.argv[2:]))
 finally:

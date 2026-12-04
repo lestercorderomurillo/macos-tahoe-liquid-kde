@@ -161,6 +161,18 @@ Timer {
         LauncherInteraction.key(Qt.Key_Down);
         LauncherInteraction.key(Qt.Key_Return);
         verify(!plasmoid.configuration.showAllAppsInList, "menu keyboard Grid action works");
+        for (const index of [2, 1, 2, 1]) {
+            LauncherInteraction.click(button);
+            LauncherInteraction.choose(index);
+            verify(plasmoid.configuration.showAllAppsInList === (index === 2) && root.visible,
+                   "clicking an option switches the open launcher");
+            const view = appList.viewItem;
+            view.currentIndex = 0;
+            LauncherInteraction.keyToView(view, Qt.Key_PageDown);
+            verify(view.currentIndex > 0 && view.currentIndex < view.count, "Page Down moves within the new view");
+            LauncherInteraction.keyToView(view, Qt.Key_PageUp);
+            verify(view.currentIndex === 0, "Page Up returns to the first row");
+        }
         LauncherInteraction.click(button);
         verify(search.menuOpen, "ellipsis reopens the options");
         LauncherInteraction.click(search.textField);

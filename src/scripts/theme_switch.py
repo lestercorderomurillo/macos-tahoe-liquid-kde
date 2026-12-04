@@ -202,7 +202,8 @@ def _run_user(cmd: list[str], *, timeout: int,
     if _APPEARANCE_GUARD is not None and not observe:
         _APPEARANCE_GUARD.check()
     kwargs: dict = {"check": False, "timeout": timeout, "env": env,
-                    "preexec_fn": _drop_privs_in_child}
+                    "preexec_fn": _drop_privs_in_child if os.environ.get("SUDO_UID")
+                    and os.environ.get("SUDO_GID") else None}
     if capture:
         kwargs.update(capture_output=True, text=True)
     else:
@@ -2360,6 +2361,85 @@ def reconcile_appearance() -> bool:
         return True
 
 
+def _shell_bus_value(method, name):
+    reply = subprocess.run(
+        ["dbus-send", "--session", "--print-reply=literal", "--dest=org.freedesktop.DBus",
+         "/org/freedesktop/DBus", "org.freedesktop.DBus." + method, "string:" + name],
+        capture_output=True, text=True, timeout=2)
+    return reply.stdout.strip() if reply.returncode == 0 else ""
+
+
+def _recover_shell(owner):
+    """Recover only the shell that answered before the timeout, in this session."""
+    pid_text = _shell_bus_value("GetConnectionUnixProcessID", owner).removeprefix("uint32 ").strip()
+    if not pid_text.isdecimal():
+        return
+    pid = int(pid_text)
+    fd = os.pidfd_open(pid)
+    try:
+        proc = _PROC_ROOT / str(pid)
+        if (proc.stat().st_uid != os.getuid() or (proc / "comm").read_text().strip() != "plasmashell"
+                or _shell_bus_value("GetNameOwner", "org.kde.plasmashell") != owner):
+            return
+        # The service manager owns shutdown and respawn on managed desktops.
+        unit = "plasma-plasmashell.service"
+        ctl = ["systemctl", "--user"]
+        if shutil.which("systemctl"):
+            state = subprocess.run([*ctl, "show", unit, "-p", "MainPID", "-p", "ActiveState"],
+                                   capture_output=True, text=True, timeout=2)
+            if f"MainPID={pid}" in state.stdout.splitlines():
+                if "ActiveState=active" not in state.stdout.splitlines():
+                    return
+                job = subprocess.run([*ctl, "--job-mode=fail", "--no-block", "try-restart", unit],
+                                     capture_output=True, timeout=2)
+                if job.returncode == 0:
+                    signal.pidfd_send_signal(fd, signal.SIGKILL)
+                return
+            if state.returncode and Path("/run/systemd/system").is_dir():
+                return
+        # Traditional Plasma sessions have no user unit to start the replacement.
+        shell = shutil.which("plasmashell")
+        if shell:
+            signal.pidfd_send_signal(fd, signal.SIGKILL)
+            subprocess.Popen([shell, "--replace"], start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    finally:
+        os.close(fd)
+
+
+def _watch_plasma():
+    # Probe an actual UI-thread method. A bus daemon ping can succeed during a freeze.
+    owner = ""
+    armed = False
+    first_seen = 0.0
+    while True:
+        try:
+            if not owner:
+                owner = _shell_bus_value("GetNameOwner", "org.kde.plasmashell")
+                first_seen = time.monotonic()
+            if owner:
+                command = ["dbus-send", "--session", "--print-reply", "--dest=" + owner,
+                           "/PlasmaShell", "org.kde.PlasmaShell.immutable"]
+                try:
+                    reply = subprocess.run(command, capture_output=True, timeout=5)
+                except subprocess.TimeoutExpired:
+                    if armed or time.monotonic() - first_seen >= 30:
+                        # Confirm the UI is still hung after waking or a scheduling delay.
+                        try:
+                            subprocess.run(command, capture_output=True, timeout=0.25)
+                        except subprocess.TimeoutExpired:
+                            _recover_shell(owner)
+                            time.sleep(30)
+                        owner, armed = "", False
+                else:
+                    armed = reply.returncode == 0
+                    if not armed:
+                        owner = ""
+        except (OSError, subprocess.SubprocessError):
+            owner, armed = "", False
+        time.sleep(1)
+
+
 def watch_system() -> int:
     """One follower per desktop, independent of systemd/OpenRC/dinit."""
     path = _theme_transition_lock_path().with_name("mac-tahoe-appearance-watch.lock")
@@ -2369,6 +2449,8 @@ def watch_system() -> int:
             fcntl.flock(singleton, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return 0
+        if os.getuid() == os.geteuid() != 0 and shutil.which("dbus-send"):
+            threading.Thread(target=_watch_plasma, name="plasma-watchdog", daemon=True).start()
         while True:
             try:
                 reconcile_appearance()
