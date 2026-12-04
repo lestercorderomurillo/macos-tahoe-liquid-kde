@@ -268,16 +268,6 @@ Başlangıçta temaya uygun bir açılış ekranı görünür.
 
 <br>
 
-### Uyarlanabilir Kontrast
-
-Metin rengi arka plana uyum sağlayarak etiketlerin okunaklı kalmasını sağlar.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Uyarlanabilir Kontrast · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Özellikler](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Görünüm:** Masaüstü, uygulamalar, simgeler ve pencere dekorasyonları için otomatik olarak değiştirilen ve monitörlük duvar kağıtları ile birlikte koordinasyonlu ışık ve karanlık temeler. [Uygulama özel pencerelerin dekorasyonu ayarları](docs/app-window-decorations.md)

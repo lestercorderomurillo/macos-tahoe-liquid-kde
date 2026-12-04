@@ -268,16 +268,6 @@ A themed splash screen appears at startup.
 
 <br>
 
-### Adaptive Contrast
-
-Wi-Fi, Bluetooth, Battery, notification banners, Notification Center and Control Center keep their labels white in both editions. They sample the backdrop and darken the glass as needed. Control Center shades its tiles together.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Adaptive Contrast · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Features](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Appearance:** Coordinated light and dark themes for the desktop, apps, icons and window decorations, with automatic switching and per-monitor wallpapers. [App-specific window decoration settings](docs/app-window-decorations.md)

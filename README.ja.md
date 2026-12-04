@@ -268,16 +268,6 @@ Finder 風のウィンドウでファイルを閲覧できます。
 
 <br>
 
-### 適応コントラスト
-
-背景に合わせて文字色が変わり、ラベルが読みやすくなります。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="適応コントラスト · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![特徴](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **顔:** デスクトップ,アプリ,アイコン,ウィンドウ装飾のための調整された光と暗いテーマ,自動切り替えとモニターごとに壁紙. [アプリの特定で窓飾り設定](docs/app-window-decorations.md)

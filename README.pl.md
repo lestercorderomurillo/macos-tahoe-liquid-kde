@@ -268,16 +268,6 @@ Podczas uruchamiania pojawia się ekran zgodny z motywem.
 
 <br>
 
-### Kontrast adaptacyjny
-
-Kolor tekstu dostosowuje się do tła, by etykiety pozostały czytelne.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Kontrast adaptacyjny · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Części](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Wygląd:** Koordynowane tematy światła i ciemności dla komputera, aplikacji, ikon i dekoracji okna, z automatycznym przełączeniem i tapetami monitorów. [Ustawienia dekoracji okna dla aplikacji](docs/app-window-decorations.md)

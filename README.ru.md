@@ -265,16 +265,6 @@
 
 <br>
 
-### Адаптивный контраст
-
-Цвет текста подстраивается под фон, чтобы надписи оставались разборчивыми.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Адаптивный контраст · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Возможности](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Оформление:** согласованные светлые и тёмные темы для рабочего стола, приложений, значков и оформления окон, с автоматическим переключением и отдельными обоями для каждого монитора.

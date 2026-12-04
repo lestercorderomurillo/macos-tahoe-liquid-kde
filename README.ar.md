@@ -268,16 +268,6 @@
 
 <br>
 
-### التباين التكيفي
-
-يتكيف لون النص مع الخلفية لتبقى التسميات مقروءة.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="التباين التكيفي · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![الميزات](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **مظهر:** مواضيع خفيفة ومظلمة منسقة للمكتب، والتطبيقات، والعلامات، وتزيين النوافذ، مع التبديل الآلي ورق خلفية لكل جهاز. [إعدادات تزيين النوافذ الخاصة بالتطبيق](docs/app-window-decorations.md)

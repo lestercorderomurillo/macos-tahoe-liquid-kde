@@ -265,16 +265,6 @@ Beim Start erscheint ein zum Design passender Bildschirm.
 
 <br>
 
-### Adaptiver Kontrast
-
-Die Textfarbe passt sich dem Hintergrund an, damit Beschriftungen lesbar bleiben.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Adaptiver Kontrast · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Funktionen](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Erscheinungsbild:** Abgestimmte helle und dunkle Designs für Desktop, Anwendungen, Symbole und Fensterdekorationen, mit automatischem Wechsel und eigenen Hintergrundbildern pro Monitor.

@@ -265,16 +265,6 @@ Uma tela que combina com o tema aparece na inicialização.
 
 <br>
 
-### Contraste adaptativo
-
-A cor do texto se adapta ao fundo para manter os rótulos legíveis.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Contraste adaptativo · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Recursos](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Aparência:** Temas claros e escuros coordenados para a área de trabalho, aplicativos, ícones e decorações de janelas, com alternância automática e papéis de parede por monitor.

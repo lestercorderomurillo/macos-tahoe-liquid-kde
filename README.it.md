@@ -268,16 +268,6 @@ All’avvio appare una schermata coordinata con il tema.
 
 <br>
 
-### Contrasto adattivo
-
-Il colore del testo si adatta allo sfondo per mantenere leggibili le etichette.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Contrasto adattivo · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Caratteristiche](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Apparizione:** Tematiche di luce e scura coordinate per desktop, app, icone e decorazioni delle finestre, con commutazione automatica e wallpaper per monitor. [Impostazioni specifiche per la decorazione delle finestre](docs/app-window-decorations.md)

@@ -265,16 +265,6 @@ Al arrancar, aparece una pantalla de bienvenida a juego con el tema.
 
 <br>
 
-### Contraste adaptativo
-
-El texto se ajusta al fondo para que las etiquetas sigan siendo legibles.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Contraste adaptativo · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Funciones](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Apariencia:** Temas claros y oscuros coordinados en el escritorio, las aplicaciones, los iconos y las decoraciones de ventanas, con cambio automático y fondos por monitor.

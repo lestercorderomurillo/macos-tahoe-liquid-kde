@@ -265,16 +265,6 @@ Tahoe 和 Golden Gate 的代码贡献者及问题报告者：
 
 <br>
 
-### 自适应对比度
-
-文字颜色会随背景调整，让标签保持清晰。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="自适应对比度 · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![功能](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **外观：**桌面、应用、图标和窗口装饰采用统一的浅色与深色主题，支持自动切换和为每台显示器单独设置壁纸。

@@ -268,16 +268,6 @@ Bij het opstarten verschijnt een scherm dat past bij het thema.
 
 <br>
 
-### Adaptief contrast
-
-De tekstkleur past zich aan de achtergrond aan zodat labels leesbaar blijven.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Adaptief contrast · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Features](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Uiterlijk:** Gecoördineerde licht- en donkere thema's voor de desktop, apps, icoons en vensterdekoratie, met automatische schakeling en behangpapers per monitor. [App-specifieke ingestelde vensterdekoratie](docs/app-window-decorations.md)

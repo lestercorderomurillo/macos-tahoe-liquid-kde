@@ -268,16 +268,6 @@ Finder जैसी विंडो में अपनी फ़ाइलें
 
 <br>
 
-### अनुकूली कंट्रास्ट
-
-पृष्ठभूमि के अनुसार अक्षरों का रंग बदलता है ताकि लेबल पढ़ने में आसान रहें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="अनुकूली कंट्रास्ट · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![विशेषताएं](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **उपस्थिति:** डेस्कटॉप, ऐप्स, आइकन और विंडो सजावट के लिए समन्वयित प्रकाश और अंधेरे विषयों, स्वचालित स्विचिंग और प्रति मॉनिटर वॉलपेपर के साथ। [एप्लिकेशन विशिष्ट विंडो सजावट सेटिंग्स](docs/app-window-decorations.md)

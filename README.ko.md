@@ -268,16 +268,6 @@ Finder 스타일의 창에서 파일을 탐색할 수 있습니다.
 
 <br>
 
-### 적응형 대비
-
-글자색이 배경에 맞춰 바뀌어 레이블을 읽기 쉽습니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="적응형 대비 · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![특징](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **외모:** 자동 스위치 및 모니터 벽화로 데스크톱, 앱, 아이콘 및 창 장식용 조율된 빛과 어두운 테마 [응용 프로그램별 창 창 장식 설정](docs/app-window-decorations.md)

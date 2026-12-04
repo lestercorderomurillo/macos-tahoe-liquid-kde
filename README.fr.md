@@ -265,16 +265,6 @@ Un écran assorti au thème s’affiche au démarrage.
 
 <br>
 
-### Contraste adaptatif
-
-La couleur du texte s’adapte au fond pour garder les libellés lisibles.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-adaptive-contrast-off-on-442477246a8a.png" alt="Contraste adaptatif · Tahoe · OFF / ON" width="900">
-</p>
-
-<br>
-
 ![Fonctionnalités](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Apparence :** Thèmes clairs et sombres coordonnés pour le bureau, les applications, les icônes et les décorations de fenêtres, avec basculement automatique et fonds d’écran par moniteur.
