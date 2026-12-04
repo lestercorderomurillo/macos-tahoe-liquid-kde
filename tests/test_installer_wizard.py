@@ -12,6 +12,57 @@ import pytest
 import installer_choices as choices
 
 
+def test_settings_sidebar_tracks_finder_transparency(repo, sandbox):
+    script = """
+import json, os
+from pathlib import Path
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication
+from installer_ui import _make_installer_bridge
+from wizard_window import InstallerWindow
+
+config = Path(os.environ['XDG_CONFIG_HOME'])
+def save(light, dark):
+    values = dict(SurfaceTransparencyLight=light, SurfaceTransparencyDark=dark)
+    pending = config / 'kwinrc.new'
+    pending.write_text('[Effect-liquidglass]\\nComponentMaterials=' + json.dumps({'finder': values}) + '\\n')
+    pending.replace(config / 'kwinrc')
+
+save(0, 100)
+app = QApplication([])
+window = InstallerWindow(_make_installer_bridge(), mode='settings', section='general')
+window.show()
+def alpha():
+    app.processEvents()
+    rect = window.sidebar.geometry()
+    image = window.grab().toImage()
+    return image.pixelColor(rect.center().x(), rect.bottom() - 8).alpha()
+
+(config / 'kdeglobals').write_text('[Colors:Window]\\nBackgroundNormal=245,245,245\\n')
+window.refresh_desktop_scheme()
+assert alpha() == 255, alpha()
+assert window.blur_region.isEmpty()
+save(50, 100)
+QTest.qWait(450)
+assert abs(alpha() - 128) <= 1, alpha()
+assert not window.blur_region.isEmpty()
+(config / 'kdeglobals').write_text('[Colors:Window]\\nBackgroundNormal=42,42,42\\n')
+window.refresh_desktop_scheme()
+assert alpha() == 0, alpha()
+save(100, 0)
+QTest.qWait(450)
+assert alpha() == 255, alpha()
+assert window.blur_region.isEmpty()
+window.close()
+from PyQt6 import sip
+sip.delete(window)
+sip.delete(app)
+"""
+    env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "MAC_TAHOE_NO_UPDATE_CHECK": "true",
+                        "PYTHONPATH": os.pathsep.join(str(repo / "src" / name) for name in ("installer", "scripts"))}
+    subprocess.run([sys.executable, "-c", script], cwd=repo, env=env, check=True, timeout=30)
+
+
 @pytest.mark.parametrize('edition', ['MacTahoe', 'MacGoldenGate'])
 @pytest.mark.parametrize('mode', ['light', 'dark'])
 def test_native_dock_apps_dialog_paints_and_preserves_transaction(repo, tmp_path, edition, mode):

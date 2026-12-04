@@ -65,7 +65,7 @@ def test_native_material_follows_source_edition_across_reinstalls(tmp_path, firs
         assert material == expected | {
             "MaterialPreset": str(editions[edition]), "WindowCornerRadius": "13.5",
             "DockCornerRadius": "0", "PopupCornerRadius": "", "WindowClasses": "custom-app",
-            "BlurMatching": "true", "BlurNonMatching": "false",
+            "BlurMatching": "true", "BlurNonMatching": "false", "BackdropBlurMix": "true",
         }
         assert saved["Plugins"]["otherEffectEnabled"] == "true"
         if previous is not None and previous[0] == edition:

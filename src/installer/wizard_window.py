@@ -2150,6 +2150,7 @@ class InstallerWindow(OpaqueSurface):
         self.frame_edge = WizardFrame(self)
         self.frame_edge.setGeometry(self.rect())
         self.resize_border = ResizeBorder(self)
+        self.sidebar_opaque = False
         self.backdrop_blurred = False
         self.blur_region = QRegion()
         self.blur_timer = QTimer(self)
@@ -2162,12 +2163,14 @@ class InstallerWindow(OpaqueSurface):
         self.desktop_config = Path(config) / "kdeglobals"
         from theme_switch import _appearance_state_path
         self.appearance_state = _appearance_state_path()
-        if self.desktop_config.is_file() or self.appearance_state.parent.is_dir():
+        if Path(config).is_dir() or self.appearance_state.parent.is_dir():
             self.config_timer = QTimer(self)
             self.config_timer.setSingleShot(True)
             self.config_timer.setInterval(150)
             self.config_timer.timeout.connect(self.refresh_desktop_scheme)
             self.config_timer.timeout.connect(self.refresh_settings_appearance)
+            if self.settings_mode:
+                self.config_timer.timeout.connect(self.refresh_sidebar_material)
             dirs = [str(path) for path in (Path(config), self.appearance_state.parent) if path.is_dir()]
             self.config_watcher = QFileSystemWatcher(dirs, self)
             self.config_watcher.directoryChanged.connect(lambda _: self.config_timer.start())
@@ -2643,7 +2646,7 @@ class InstallerWindow(OpaqueSurface):
         if window is None or not self.isVisible():
             return
         region = QRegion()
-        if self.settings_mode:
+        if self.settings_mode and not self.sidebar_opaque:
             path = QPainterPath()
             path.addRoundedRect(QRectF(self.sidebar.geometry()), 18, 18)
             region = QRegion(path.toFillPolygon().toPolygon())
@@ -2661,18 +2664,33 @@ class InstallerWindow(OpaqueSurface):
             self.blur_timer.start(120)
 
     def refresh_sidebar_material(self):
-        light = self.palette().window().color().lightnessF() > .5
+        light = self.control_palette.window().color().lightnessF() > .5
         channel = 245 if light else 42
-        # Finder keeps the GTK window tint even when the compositor handles
-        # blur independently of KWindowEffects availability.
+        from theme_switch import _appearance_kconfig
+        group = _appearance_kconfig("kwinrc").get("Effect-liquidglass", {})
+        key = "SurfaceTransparencyLight" if light else "SurfaceTransparencyDark"
+        # KWin classifies Settings with Finder. Its window paints the tint,
+        # while KWin blurs the pixels behind it.
+        try:
+            transparency = json.loads(group.get("ComponentMaterials", "{}"))["finder"][key]
+        except (ValueError, TypeError, KeyError):
+            transparency = None
         alpha = 140
+        if type(transparency) in (int, float) and 0 <= transparency <= 100:
+            alpha = round(255 * (1 - transparency / 100))
         rim = "rgba(255, 255, 255, 235)" if light else "rgba(255, 255, 255, 15)"
-        self.sidebar.setStyleSheet(f"""
+        style = f"""
             QFrame#settingsSidebar {{
                 background: rgba({channel}, {channel}, {channel}, {alpha});
                 border: 1px solid {rim}; border-radius: 18px;
             }}
-        """)
+        """
+        opaque = alpha == 255
+        if opaque != self.sidebar_opaque:
+            self.sidebar_opaque = opaque
+            self.blur_timer.start(0)
+        if style != self.sidebar.styleSheet():
+            self.sidebar.setStyleSheet(style)
 
     def refresh_desktop_scheme(self):
         settings = QSettings(str(self.desktop_config), QSettings.Format.IniFormat)

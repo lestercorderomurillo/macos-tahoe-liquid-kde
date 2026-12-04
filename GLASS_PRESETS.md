@@ -10,7 +10,7 @@ Select a preset, then a component: general windows, Finder, menus, other Plasma 
 
 Transparency, rounded corners and blur behind Control Center tiles are enabled in every guided installation.
 
-Blur covers the entire glass surface. **Light transparency** and **Dark transparency** adjust the background fill from opaque (0%) to transparent (100%). Text, icons and borders keep their opacity.
+Blur covers the entire glass surface. **Light transparency** and **Dark transparency** adjust the background fill from opaque (0%) to transparent (100%). Text, icons and borders keep their opacity. The Settings sidebar uses the Finder transparency for the current appearance. At 0%, the fill is opaque and Acrylic Glass skips blur behind that material.
 
 Liquid KDE Settings applies changes after a brief pause and reloads the affected surfaces. Switching appearance keeps each component’s optics and uses the fill for that appearance.
 

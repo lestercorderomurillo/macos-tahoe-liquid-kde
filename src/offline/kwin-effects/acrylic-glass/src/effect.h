@@ -418,6 +418,8 @@ private:
     QVector4D m_gradientBottomDark;
 
     struct ComponentMaterial {
+        bool opaqueLight = false;
+        bool opaqueDark = false;
         SurfaceOptics optics;
         size_t iterations = 1;
         float offset = 0;

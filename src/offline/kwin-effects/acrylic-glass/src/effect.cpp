@@ -112,6 +112,7 @@ QString BlurEffect::debug(const QString &parameter) const
                 if (&i.value() == &material) { component = i.key(); break; }
             windows.append(QJsonObject{{QStringLiteral("caption"), w->caption()},
                 {QStringLiteral("component"), component},
+                {QStringLiteral("hasBlurRegion"), !blurRegion(w).isEmpty()},
                 {QStringLiteral("width"), w->frameGeometry().width()},
                 {QStringLiteral("height"), w->frameGeometry().height()}});
         }
@@ -869,6 +870,8 @@ void BlurEffect::configureComponentMaterials()
     for (auto it = components.begin(); it != components.end(); ++it) {
         const auto v = it.value().toObject();
         ComponentMaterial material;
+        material.opaqueLight = v.value(QStringLiteral("SurfaceTransparencyLight")).toDouble(-1) == 0;
+        material.opaqueDark = v.value(QStringLiteral("SurfaceTransparencyDark")).toDouble(-1) == 0;
         const auto n = [&](const char *key, double fallback, double lo, double hi) {
             return float(GlassMaterials::number(v, key, fallback, lo, hi));
         };
@@ -1046,6 +1049,18 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
     }
 
     // Commit (or evict).
+    const auto &material = materialFor(w);
+    const bool dark = w->window()->palette().color(QPalette::Window).lightnessF() < 0.5;
+    if (dark ? material.opaqueDark : material.opaqueLight) {
+        content.reset();
+        // A server decoration can still expose the backdrop outside an opaque client.
+        if (frame && w->decoration()) {
+            *frame -= w->contentsRect().toRect();
+        }
+        if (!w->decoration() || (frame && frame->isEmpty())) {
+            frame.reset();
+        }
+    }
     if (content.has_value() || frame.has_value()) {
         BlurEffectData& data = m_windows[w];
         data.content = content;
@@ -1118,6 +1133,10 @@ void BlurEffect::slotWindowAdded(EffectWindow* w)
         internal->installEventFilter(this);
     }
 
+    const auto refreshMaterial = [this, w] { updateBlurRegion(w); };
+    connect(w->window(), &Window::paletteChanged, this, refreshMaterial);
+    connect(w->window(), &Window::windowClassChanged, this, refreshMaterial);
+    connect(w->window(), &Window::captionChanged, this, refreshMaterial);
     setupDecorationConnections(w);
     connect(w, &EffectWindow::windowDecorationChanged, this, [this, w]() {
         setupDecorationConnections(w);
@@ -1409,6 +1428,27 @@ Region BlurEffect::blurRegion(EffectWindow* w) const
 
 // Per-frame entry points
 
+// Client opacity is independent of the blur request. Check it each frame
+// because buffers and compositor fades can change without a new request.
+static bool opaqueClientCoversFrame(EffectWindow *w, int mask)
+{
+    if (w->opacity() != 1.0 || (mask & (Effect::PAINT_WINDOW_TRANSFORMED | Effect::PAINT_SCREEN_TRANSFORMED))
+        || w->data(WindowForceBlurRole).toBool()) {
+        return false;
+    }
+    const auto *item = w->windowItem();
+    const auto *surface = item ? item->surfaceItem() : nullptr;
+    if (!surface || !surface->isVisible() || surface->opacity() != 1.0 || item->opacity() != 1.0
+        || surface->mapToScene(surface->rect()) != w->frameGeometry()) {
+        return false;
+    }
+    const auto opaque = surface->opaque();
+    for (const auto &rect : opaque.rects()) {
+        if (QRectF(rect).contains(QRectF(surface->rect()))) return true;
+    }
+    return false;
+}
+
 /// Reset per-frame accumulators and remember which view we're painting
 /// so prePaintWindow / blur can attribute their dirty regions correctly.
 void BlurEffect::prePaintScreen(ScreenPrePaintData& data ACRYLIC_GLASS_PRESENT_TIME_PARAM)
@@ -1454,6 +1494,17 @@ void BlurEffect::prePaintWindow(RenderView* view, EffectWindow* w, WindowPrePain
     advanceWobblyShape(view, w ACRYLIC_GLASS_PRESENT_TIME_ARG);
 #endif
 
+    Region region = blurRegion(w);
+    if (!region.isEmpty() && !(data.mask & PAINT_WINDOW_TRANSLUCENT) && opaqueClientCoversFrame(w, data.mask)) {
+        region = Region();
+    }
+#if ACRYLIC_GLASS_SCENE_DAMAGE
+    const auto entry = m_windows.find(w);
+    if (entry != m_windows.end() && entry->second.backgroundEffect) {
+        entry->second.backgroundEffect->setEffectBoundingRect(RectF(region.boundingRect()));
+    }
+#endif
+
 #if ACRYLIC_GLASS_WAYLAND_BACKGROUND_EFFECT_V1
     // On KWin 6.7+ the ext_background_effect_v1 machinery owns the
     // dirty/opaque bookkeeping, so no manual pass is needed. The
@@ -1463,15 +1514,15 @@ void BlurEffect::prePaintWindow(RenderView* view, EffectWindow* w, WindowPrePain
 #if !defined(GLASS_X11)
     Q_UNUSED(view)
 #endif
-    if (!blurRegion(w).isEmpty()) {
+    if (!region.isEmpty()) {
         data.setTranslucent();
     }
 #else
     // 1. The visible blur area for this window, mapped to device px.
 #if defined(GLASS_X11)
-    const Region blurArea = QRectF(blurRegion(w).boundingRect()).translated(w->pos()).toAlignedRect();
+    const Region blurArea = QRectF(region.boundingRect()).translated(w->pos()).toAlignedRect();
 #else
-    const Region blurArea = view->mapToDeviceCoordinatesAligned(QRectF(blurRegion(w).boundingRect()).translated(w->pos()));
+    const Region blurArea = view->mapToDeviceCoordinatesAligned(QRectF(region.boundingRect()).translated(w->pos()));
 #endif
 
     if (!blurArea.isEmpty()) {
@@ -1857,6 +1908,9 @@ void BlurEffect::blur(
         return;
     }
 
+    if (data.opacity() == 1.0 && opaqueClientCoversFrame(w, mask)) {
+        return;
+    }
     if (w->caption() == QStringLiteral("mttkde-control-center")) {
         // The first scaled tile regions arrive with the opening frame.
         constexpr int glassRevealRole = 0x4d54475a;
@@ -1878,21 +1932,6 @@ void BlurEffect::blur(
         if (blurInfo.glassReveal == 0.0f) return;
     }
 
-    // Decoration blur may synthesize a frame even for a fullscreen game.
-    // Skip its capture and shaders only when the client covers the entire
-    // frame. Recheck at draw time for opacity animations and buffer changes.
-    if (w->isFullScreen() && !w->decoration() && !blurInfo.content.has_value()
-        && data.opacity() == 1.0 && w->opacity() == 1.0
-        && !(mask & PAINT_WINDOW_TRANSFORMED) && !w->data(WindowForceBlurRole).toBool()) {
-        const auto *surface = w->windowItem()->surfaceItem();
-        if (surface && surface->opacity() == 1.0 && w->windowItem()->opacity() == 1.0
-            && surface->mapToScene(surface->rect()) == w->frameGeometry()) {
-            const auto opaque = surface->opaque();
-            for (const auto &rect : opaque.rects()) {
-                if (QRectF(rect).contains(QRectF(surface->rect()))) return;
-            }
-        }
-    }
     BlurRenderData& renderInfo = blurInfo.render[m_currentView];
 
     // A single downsample with widely spaced finish taps splits backdrop
