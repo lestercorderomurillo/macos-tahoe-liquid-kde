@@ -17,6 +17,7 @@
     "kwin-effects/dock-flush": "3e859ec82212f0b8800c874b439df6f1746dba5a772c3febb8b93e47e2c12914",
     "kwin-scripts": "8cd5f94664f24d8f0d0755f81f9fd1b697657f92c590c6c103691f6691383410",
     "layouts": "e7c8f7193ea1e4a5712a8cbb851b944a0e8bb6f212cbb2c8103f1f332d455fa4",
+    "lockscreen": "05a5f960f49ce264aab6c4e25e652de21e302002c58729b0ab22d46f8e64bd78",
     "look-and-feel": "e1ce3c6728bb10f430ec822315a4f60b86fde777c7d0736a5e7b54c1731b32ef",
     "mac-tahoe-liquid-kde-oled.service": "3d620c34d98abb8013936a55818c955298e90d170ae7d36ae6a6e0f7f6858fb6",
     "mac-tahoe-liquid-kde-oled.timer": "7037f6169fc6c9b2eeae3fb3b61996a630a80a72a8cd8decae5d4ad0826ee095",
