@@ -499,6 +499,13 @@ def system_lib_dir() -> Path:
     return parent
 
 
+def nautilus_python_available() -> bool:
+    """Artix can supply the extension loader through an enabled extra repository."""
+    if "artix" in (current_distro(), *distro_id_like()):
+        return _run_query(["pacman", "-Si", "nautilus-python"]) is not None
+    return True
+
+
 def global_menu_exporter_deps() -> list[str]:
     """GTK's optional exporter is not packaged in every supported family."""
     family = {current_distro(), *_compatibility_parents()}

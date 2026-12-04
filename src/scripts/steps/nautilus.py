@@ -1,3 +1,4 @@
+from distro import nautilus_python_available
 from localization import tr
 import re
 import shutil
@@ -22,7 +23,10 @@ _XDG_SIDEBAR_ORDER = ("DESKTOP", "DOCUMENTS", "DOWNLOAD", "PICTURES", "VIDEOS", 
 
 
 def deps():
-    return ["nautilus", "nautilus-python"]
+    dependencies = ["nautilus"]
+    if nautilus_python_available():
+        dependencies.append("nautilus-python")
+    return dependencies
 
 
 def _set_default(desktop_id: str, mime: str) -> bool:

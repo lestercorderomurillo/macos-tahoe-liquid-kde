@@ -12,6 +12,9 @@ Accepted files:
 
 Nautilus loads the extension at startup. After upgrading from an earlier
 installation, quit Files once and reopen it to enable live changes.
+On Artix, live changes require the optional `nautilus-python` package.
+The installer requests it when an enabled repository supplies it. With only
+the base repositories, quit and reopen Files to apply a transparency change.
 
 Nautilus sidebar bookmarks are generated **dynamically** from
 `~/.config/user-dirs.dirs` at install time. The labels match the

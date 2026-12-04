@@ -11,6 +11,30 @@ from __future__ import annotations
 from pathlib import Path
 
 
+def test_finder_dependencies_follow_enabled_artix_repositories(monkeypatch):
+    import distro
+    from steps import nautilus
+
+    monkeypatch.setattr(distro, "current_distro", lambda: "artix")
+    monkeypatch.setattr(distro, "distro_id_like", lambda: ())
+    queries = []
+
+    def unavailable(command):
+        queries.append(command)
+        return None
+
+    monkeypatch.setattr(distro, "_run_query", unavailable)
+    assert nautilus.deps() == ["nautilus"]
+    assert queries == [["pacman", "-Si", "nautilus-python"]]
+    monkeypatch.setattr(distro, "_run_query", lambda command: "nautilus-python")
+    assert nautilus.deps() == ["nautilus", "nautilus-python"]
+
+    monkeypatch.setattr(distro, "current_distro", lambda: "arch")
+    monkeypatch.setattr(distro, "_run_query", unavailable)
+    assert nautilus.deps() == ["nautilus", "nautilus-python"]
+    assert len(queries) == 1
+
+
 def test_live_material_extension_installs_and_restores_previous_file(sandbox, monkeypatch):
     from steps import nautilus
 
@@ -22,7 +46,6 @@ def test_live_material_extension_installs_and_restores_previous_file(sandbox, mo
     target = data / "nautilus-python/extensions/mactahoe_finder_material.py"
     target.parent.mkdir(parents=True)
     target.write_text("# previous extension\n")
-    assert "nautilus-python" in nautilus.deps()
     nautilus._apply_overrides()
     nautilus._apply_overrides()
     assert target.read_bytes() == nautilus.offline("nautilus", target.name).read_bytes()
