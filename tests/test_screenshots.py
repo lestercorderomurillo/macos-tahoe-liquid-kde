@@ -147,7 +147,7 @@ for mode, foreground in [('white', 255), ('black', 0), ('white', 255)]:
     fill = surface.property('color')
     clear = sys.argv[2] == 'MacGoldenGate'
     secondary = window.property('secondaryTextColor')
-    assert fill.red() == fill.green() == fill.blue() == (255 if clear else foreground)
+    assert fill.red() == fill.green() == fill.blue() == foreground
     expected_alpha = (.01 if foreground == 0 else .60) if clear else (.48 if foreground == 0 else .55)
     assert abs(fill.alphaF() - expected_alpha) < .005, (sys.argv[2], mode, fill.getRgbF())
     assert abs(secondary.alphaF() - (.90 if clear and foreground == 255 else .85)) < .005

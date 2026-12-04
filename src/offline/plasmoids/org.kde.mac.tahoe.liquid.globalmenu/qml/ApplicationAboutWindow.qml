@@ -87,18 +87,11 @@ Window {
         Component.onCompleted: clearSurface = hasElement("hint-clear-surface")
     }
 
-    // The SVG hint identifies Golden Gate, not a permanently clear fill.
-    // Its light surface must back dark text even over a black glass backdrop.
-    Rectangle {
+    AboutSurface {
         id: glass
-        objectName: "aboutGlassSurface"
-        anchors.fill: parent
-        radius: 22
-        color: popupSurface.clearSurface ? Qt.rgba(1, 1, 1, root.isDarkTheme ? 0.01 : 0.60)
-            : root.isDarkTheme ? Qt.rgba(0, 0, 0, 0.48) : Qt.rgba(1, 1, 1, 0.55)
-        AboutKeyline { objectName: "aboutKeyline"; anchors.fill: parent; radius: glass.radius }
-
-        layer.enabled: true
+        darkAppearance: root.isDarkTheme
+        clearSurface: popupSurface.clearSurface
+        settings: glassSettings
 
         // Let the compositor move the frameless window on Wayland and X11.
         MouseArea {

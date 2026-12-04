@@ -220,7 +220,7 @@ def test_editions_install_their_visible_materials(monkeypatch):
     assert float(golden["BlurStrength"]) == 4.0
     assert golden["MagnifyGlassStrength"] == "0.032"
     assert float(golden["RgbDriftStrength"]) == 8.0
-    assert golden["DarkGradientOverlay"] == "true"
+    assert golden["DarkGradientOverlay"] == "false"
     assert golden["GradientCenterPosition"] == "0.56"
     assert golden["GradientTopColor"] == "#cecece"
     assert golden["GradientTopDarkColor"] == "#000000"

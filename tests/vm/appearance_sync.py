@@ -48,7 +48,7 @@ try:
     qml_ok=all((int(q['background'][1:3],16)<128)==dark and (int(q['text'][1:3],16)>128)==dark for q in qml)
     about=json.loads(Path.home().joinpath('appearance-probe/about.json').read_text())
     expected_alpha=(.01 if dark else .60) if args.edition=='golden-gate' else (.48 if dark else .55)
-    about_ok=all(a['dark']==dark and abs(a['surface'][3]-expected_alpha)<.01 for a in about)
+    about_ok=all(a['dark']==dark and all(c == (0 if dark else 1) for c in a['surface'][:3]) and abs(a['surface'][3]-expected_alpha)<.01 for a in about)
     gtk_ok=all(g['background'] is not None and ((sum(g['background'][:3])/3<.5)==dark) and g['foreground'] is not None and ((sum(g['foreground'][:3])/3>.5)==dark) for g in gtk)
     browser_dark = browser.script("return matchMedia('(prefers-color-scheme: dark)').matches;") if browser else dark
     menu_ok=all(abs(p[k]['alpha']/255-expected_alpha)<.02 and ((p[k]['text']>128)==dark) and p[k]['red']==(0 if dark and args.edition=='tahoe' else 255) for k in ('ordinary','system'))

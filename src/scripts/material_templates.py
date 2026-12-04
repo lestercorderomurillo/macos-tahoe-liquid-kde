@@ -130,7 +130,7 @@ def material(state, *, golden):
             result = {key: interpolate(value, b[key], fraction) for key, value in a.items()}
         result["NoiseStrength"] = round(result["NoiseStrength"])
         result["DarkGradientOverlay"] = edition["components"].get(component, {}).get(
-            "DarkGradientOverlay", golden)
+            "DarkGradientOverlay", edition["values"]["DarkGradientOverlay"])
         return result | gradients.get(component, {})
     return selected | {"values": values("general"), "components": {
         component: values(component) for component in pair[0]["components"].keys() | pair[1]["components"].keys()}}

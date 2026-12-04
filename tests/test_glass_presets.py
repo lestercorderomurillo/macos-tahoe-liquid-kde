@@ -42,7 +42,7 @@ def test_custom_anchors_blend_across_both_intervals(golden, toggle):
         state["position"] = position
         validate_material(state)
         result = material(state, golden=golden)
-        assert result["values"]["DarkGradientOverlay"] is (golden if toggle is None else toggle)
+        assert result["values"]["DarkGradientOverlay"] is (False if toggle is None else toggle)
         assert result["values"]["GradientCenterPosition"] == .3
         baseline = material(state | {"gradient": {}}, golden=golden)
         # A legacy flat edit belongs to application windows.

@@ -68,6 +68,13 @@ failure or unverified claim.
 | Native rendering | Build against affected Plasma 6.6, 6.7 and 6.8 SDK branches. Verify loading and rendered behavior on the affected backend, including isolated X11 and Wayland when both share the change. |
 | Visible UI | Use the [visual identity guide](skills/lester-skills/macos-visual-identity/SKILL.md) and the approved reference for that edition. Capture the installed candidate in a prepared KDE neon overlay. A matching frame is sufficient for a static visual claim. Record transitions for motion or live state changes. |
 
+When the user reports a visual fix still fails on their desktop and explicitly
+asks for a host check, reproduce the reported state on that desktop. Verify the
+affected window through the user's entry point and observe it respond to the
+reported action. Distinguish a separately launched candidate from the installed
+desktop component in the result. Host changes still require authorization for the
+specific destination.
+
 For panel contrast, measure the menu icon, labels, tray templates, status controls
 and clock against the selected pure black or white foreground on a common backdrop
 in both appearances. Check that multicolor indicators retain their artwork.
