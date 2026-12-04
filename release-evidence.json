@@ -1,23 +1,27 @@
 {
-  "version": "0.95.1",
+  "version": "0.95.2",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Close the Control Center popup before invoking KWin Overview.",
+  "scope": "Recommended release from dev through fc80d382. Includes View and Recent Items menus, Finder opacity, widget blur, support-link removal, popup darkening and Dock refraction.",
   "checks": [
     {
-      "command": "Using the installed Golden Gate Control Center in a disposable KDE neon Wayland guest, clicked Overview and checked KWin’s active effects and popup window state. The original popup retained focus after Esc. With the fix, two click/Esc cycles closed both Overview and the popup. The Apple menu opened and dismissed after each cycle.",
+      "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
     },
     {
-      "command": "Checked the installed widget SHA-256 against the tested candidate and verified that the restarted desktop shell enumerated both top panels.",
+      "command": "pytest tests/test_personalization_settings.py tests/test_installer_glass_step.py tests/test_acrylic_glass_conflicts.py tests/test_desktop_widgets.py tests/test_component_glass_surfaces.py (56 passed)",
       "result": "passed"
     },
     {
-      "command": "Regenerated and checked the Tahoe component manifest.",
+      "command": "pytest tests/test_acrylic_glass_config.py tests/test_glass_presets.py tests/test_reserved_menu_icons.py (59 passed, including both GLSL profiles)",
+      "result": "passed"
+    },
+    {
+      "command": "Reviewed installed KDE neon Wayland evidence for the View menu, recent files, Finder opacity and widget blur, and the approved Dock before/after comparison.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested the verified focus fix on the desktop and in the repository.",
-  "coverage_limits": "The before-and-after input sequence was exercised on Wayland in a KDE neon Plasma 6.8.1 guest. The updated widget was also installed and Plasma restarted on the maintainer’s Plasma 6.7.4 desktop. The original shell shutdown timeout could not be attributed to the focus bug.",
-  "source_sha256": "956c5cd8aae86a67d1a54ce5c31e672bb26bd1c787a496c836e689f1bb090000"
+  "approval": "The maintainer explicitly approved the v0.95.2 candidate shown in the Spanish changelog with its linked previews and requested recommended publication in both editions. Pending Siri and Spotlight work was excluded.",
+  "coverage_limits": "The release reuses the component previews and their recorded guest interactions. No new full desktop installation or upgrade was run for the combined release. Full distribution CI is tracked separately.",
+  "source_sha256": "b8b4fec39d02e5e9ffaf35008160014098f85202fcc3f4f383015ffb96e87757"
 }
