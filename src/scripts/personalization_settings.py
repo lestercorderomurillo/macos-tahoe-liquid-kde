@@ -16,7 +16,7 @@ import theme_switch as switch
 
 WALLPAPER = ("wallpaper", "wallpaper_path", "wallpaper_explicit")
 ICONS = ("icons", "icon_appearance", "color")
-GROUPS = (WALLPAPER, ICONS, ("material_blend",), ("button_position",), ("dock_visibility",))
+GROUPS = (WALLPAPER, ICONS, ("material_blend", "finder_opaque"), ("button_position",), ("dock_visibility",))
 LIVE_KEYS = frozenset(key for group in GROUPS for key in group)
 
 
@@ -195,14 +195,38 @@ def save_preferences(saved):
     atomic_write(switch.personalization_file(), json.dumps(saved).encode())
 
 
-def apply_material():
+def apply_material(*, blend, finder_opaque):
     from steps import acrylic_glass
     from glass_surface_settings import apply as apply_surfaces
-    if not acrylic_glass._install_material_preset() or not acrylic_glass._install_backing_tint():
+    group = switch._appearance_kconfig("kwinrc").get("Effect-liquidglass", {})
+    if blend:
+        if not acrylic_glass._install_material_preset() or not acrylic_glass._install_backing_tint():
+            raise RuntimeError("Save failed")
+        materials = json.loads(acrylic_glass._edition_preset()["ComponentMaterials"])
+    elif group.get("ComponentMaterials"):
+        # Keep live Advanced settings, including edits to other components.
+        materials = json.loads(group["ComponentMaterials"])
+        if "FinderOpaque" not in group and group.get("MaterialPreset") == "2":
+            # Settings can open before an upgrade has reapplied the preset.
+            # Only replace the exact zeroed optics from the old Official preset.
+            finder = materials.get("finder", {})
+            retired = ("HighlightWidth", "MagnifyGlassStrength", "RefractionWidth", "RgbDriftStrength",
+                       "SurfaceTransparencyDark", "SurfaceTransparencyLight", "BlurStrength",
+                       "Brightness", "Contrast", "HighlightStrength", "Saturation")
+            if all(finder.get(key) == 0 for key in retired):
+                official = next(p for p in acrylic_glass.GLASS_PRESETS if p["choice"] == "official")
+                restored = official["values"] | official["components"]["finder"]
+                finder.update({key: restored[key] for key in retired})
+                if not acrylic_glass.kw_write("--file", "kwinrc", "--group", "Effect-liquidglass",
+                                              "--key", "ComponentMaterials", json.dumps(materials, separators=(",", ":"))):
+                    raise RuntimeError("Save failed")
+    else:
+        materials = json.loads(acrylic_glass._edition_preset()["ComponentMaterials"])
+    if not acrylic_glass.set_finder_opaque(finder_opaque):
         raise RuntimeError("Save failed")
-    changes = apply_surfaces(json.loads(acrylic_glass._edition_preset()["ComponentMaterials"]),
-                             acrylic_glass.DATA_HOME, switch._xdg_config(),
-                             Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state"))
+    changes = apply_surfaces(materials, acrylic_glass.DATA_HOME, switch._xdg_config(),
+                             Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state"),
+                             finder_opaque=finder_opaque)
     switch._run_user(["dbus-send", "--session", "--type=signal", "/org/kde/MacTahoe/Glass",
                       "org.kde.MacTahoe.Glass.changed"], timeout=5).check_returncode()
     for effect in ("liquidglass", "liquidglass_x11"):
@@ -247,12 +271,14 @@ def apply(changes):
                     finally:
                         apply_icons(previous, mode, legacy=legacy)
                 raise
-        if "material_blend" in changes:
+        if "material_blend" in changes or "finder_opaque" in changes:
+            blend = "material_blend" in changes
+            golden = switch.default_wallpaper() == "MacGoldenGate"
             try:
-                apply_material()
+                apply_material(blend=blend, finder_opaque=options["finder_opaque"] if golden else None)
             except (OSError, RuntimeError, ValueError):
                 os.environ["MTTKDE_WIZARD_OPTIONS"] = json.dumps(previous)
-                apply_material()
+                apply_material(blend=blend, finder_opaque=previous["finder_opaque"] if golden else None)
                 raise
         if "button_position" in changes:
             apply_button_position(options)

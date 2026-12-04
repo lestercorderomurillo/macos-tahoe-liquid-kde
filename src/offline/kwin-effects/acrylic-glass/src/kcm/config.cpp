@@ -382,7 +382,14 @@ void LiquidGlassEffectConfig::save()
     QString helper = QStandardPaths::findExecutable(QStringLiteral("mac-tahoe-glass-surfaces"));
     if (helper.isEmpty()) helper = QDir::homePath() + QStringLiteral("/.local/bin/mac-tahoe-glass-surfaces");
     QProcess apply;
-    apply.start(helper, {QStringLiteral("--apply")});
+    QStringList arguments{QStringLiteral("--apply")};
+    const KConfig current(BlurConfig::self()->config()->name());
+    const KConfigGroup effectGroup(&current, QStringLiteral("Effect-liquidglass"));
+    if (effectGroup.hasKey("FinderOpaque")) {
+        arguments << (effectGroup.readEntry("FinderOpaque", false) ? QStringLiteral("--finder-opaque")
+                                                                   : QStringLiteral("--no-finder-opaque"));
+    }
+    apply.start(helper, arguments);
     bool applied = apply.waitForStarted(3000);
     if (applied) {
         apply.write(QJsonDocument(m_materials).toJson(QJsonDocument::Compact));

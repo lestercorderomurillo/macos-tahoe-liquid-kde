@@ -867,11 +867,13 @@ void BlurEffect::configureComponentMaterials()
     effects->makeOpenGLContextCurrent();
     m_noisePass.textures.clear();
     m_componentMaterials.clear();
+    const bool finderOpaque = group.readEntry("FinderOpaque", false);
     for (auto it = components.begin(); it != components.end(); ++it) {
         const auto v = it.value().toObject();
         ComponentMaterial material;
-        material.opaqueLight = v.value(QStringLiteral("SurfaceTransparencyLight")).toDouble(-1) == 0;
-        material.opaqueDark = v.value(QStringLiteral("SurfaceTransparencyDark")).toDouble(-1) == 0;
+        const bool opaque = finderOpaque && it.key() == QStringLiteral("finder");
+        material.opaqueLight = opaque || v.value(QStringLiteral("SurfaceTransparencyLight")).toDouble(-1) == 0;
+        material.opaqueDark = opaque || v.value(QStringLiteral("SurfaceTransparencyDark")).toDouble(-1) == 0;
         const auto n = [&](const char *key, double fallback, double lo, double hi) {
             return float(GlassMaterials::number(v, key, fallback, lo, hi));
         };

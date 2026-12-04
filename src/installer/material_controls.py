@@ -74,6 +74,12 @@ def material_controls(host, *, inline=False):
     options.clicked.connect(lambda: host.open_material_page("material-editor"))
     row.addWidget(options, 1, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom)
     row.addWidget(preview, 0, 1, 2, 1, Qt.AlignmentFlag.AlignBottom)
+    if host.settings_mode and golden:
+        opaque = SettingsSwitch(host.t("Make Finder opaque"))
+        opaque.setObjectName("choice-finder_opaque")
+        opaque.setChecked(host.choices["finder_opaque"])
+        opaque.toggled.connect(lambda enabled: host.select("finder_opaque", enabled))
+        row.addWidget(opaque, 2, 0, 1, 2)
     host.body.addWidget(section)
     blend_row = MaterialBlendRow(preview, [host.t(title) for title in TITLES])
     slider = blend_row.slider

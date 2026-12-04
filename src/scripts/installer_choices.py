@@ -97,7 +97,7 @@ def save_spotlight(enabled: bool) -> bool:
 def defaults() -> dict:
     edition = "golden" if edition_name() == "MacGoldenGate" else "tahoe"
     return dict(
-        material_blend={}, always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
+        finder_opaque=edition == "golden", material_blend={}, always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
         wallpaper_explicit=True, wallpaper_path="", launcher="tahoe", panel=True, dock=True, reset_layout=True,
         backdrop_blur_mix=True, acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",

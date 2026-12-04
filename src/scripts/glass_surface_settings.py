@@ -137,8 +137,11 @@ def atomic_write(path: Path, data: bytes) -> None:
             os.unlink(temporary)
 
 
-def apply(materials: dict, data_home: Path, config_home: Path, state_home: Path) -> list[Path]:
+def apply(materials: dict, data_home: Path, config_home: Path, state_home: Path, *, finder_opaque: bool | None = None) -> list[Path]:
     materials = validate(materials)
+    if finder_opaque and "finder" in materials:
+        materials = materials | {"finder": materials["finder"] | {
+            "SurfaceTransparencyLight": 0, "SurfaceTransparencyDark": 0}}
     state = state_home / "mac-tahoe-liquid-kde/glass-surfaces"
     state.mkdir(parents=True, exist_ok=True)
     with (state / "apply.lock").open("a") as lock:
@@ -225,15 +228,23 @@ def apply(materials: dict, data_home: Path, config_home: Path, state_home: Path)
         if "finder" in materials:
             for mode in ("Light", "Dark"):
                 sheet = gtk / f"gtk-{mode}.css"
-                if not sheet.is_file() or b"@define-color finder_window_outline " not in sheet.read_bytes():
-                    continue
                 transparency = materials["finder"]["SurfaceTransparency" + mode]
                 alpha = format(1 - transparency / 100, ".8g")
-                rule = marker + ("window.nautilus-window .sidebar-pane:not(.end),\n"
+                rule = marker
+                if finder_opaque is not None:
+                    # The GTK backdrop normally paints a solid layer behind the sidebar.
+                    background = "@window_bg_color" if finder_opaque else "transparent"
+                    rule += (f"window.nautilus-window, window.nautilus-window:backdrop {{ "
+                             f"background-color: {background}; }}\n").encode()
+                rule += ("window.nautilus-window .sidebar-pane:not(.end),\n"
                                  "window.nautilus-window .sidebar-pane:not(.end):backdrop {\n"
                                  f"  background-color: alpha(@window_bg_color, {alpha});\n"
                                  "  background-image: none;\n}\n").encode()
+                # First install generates the rules before the theme switcher
+                # copies the GTK stylesheets and activates the chosen appearance.
                 changes[gtk / f"finder-material-{mode}.css"] = rule
+                if not sheet.is_file() or b"@define-color finder_window_outline " not in sheet.read_bytes():
+                    continue
                 changes[sheet] = baseline(sheet).split(marker)[0] + rule
                 legacy = gtk / "gtk-AdaptiveLegacy.css"
                 if legacy.is_file():
@@ -371,6 +382,7 @@ def main() -> int:
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--apply", action="store_true")
     action.add_argument("--reload", action="store_true")
+    parser.add_argument("--finder-opaque", action=argparse.BooleanOptionalAction)
     args = parser.parse_args()
     home = Path.home()
     try:
@@ -384,7 +396,7 @@ def main() -> int:
         materials = json.load(sys.stdin)
         changed = apply(materials, Path(os.environ.get("XDG_DATA_HOME", home / ".local/share")),
                         Path(os.environ.get("XDG_CONFIG_HOME", home / ".config")),
-                        Path(os.environ.get("XDG_STATE_HOME", home / ".local/state")))
+                        Path(os.environ.get("XDG_STATE_HOME", home / ".local/state")), finder_opaque=args.finder_opaque)
         print(json.dumps({"changed": [str(path) for path in changed]}))
     except (OSError, ValueError, ET.ParseError) as error:
         print(str(error), file=sys.stderr)

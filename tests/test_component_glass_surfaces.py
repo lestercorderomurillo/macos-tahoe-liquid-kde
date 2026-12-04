@@ -52,6 +52,20 @@ def test_component_apply_is_independent_repeatable_and_reversible(installed):
     assert 'Other=other-app' in (config / 'Kvantum/kvantum.kvconfig').read_text()
 
 
+def test_finder_opacity_masks_both_appearances_and_preserves_the_material(installed):
+    data, config, state, materials = installed
+    gtk = config / "gtk-4.0"
+    materials["finder"].update(SurfaceTransparencyLight=65, SurfaceTransparencyDark=70)
+    original = copy.deepcopy(materials)
+    for enabled in (True, False, True):
+        surfaces.apply(materials, data, config, state, finder_opaque=enabled)
+        for mode, alpha in (("Light", "0.35"), ("Dark", "0.3")):
+            css = (gtk / f"finder-material-{mode}.css").read_text()
+            assert ("background-color: @window_bg_color;" if enabled else "background-color: transparent;") in css
+            assert f"alpha(@window_bg_color, {'1' if enabled else alpha})" in css
+        assert materials == original
+
+
 def test_svg_clone_keeps_use_position_and_shared_border():
     source = b'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><rect id="paint" width="30" height="30" fill="#fff" opacity="0.55"/></defs><use id="center" x="40" y="50" transform="scale(2)" xlink:href="#paint"/><use id="border" xlink:href="#paint"/></svg>'''
     root = surfaces._read_svg(surfaces.patch_svg(source, ('center',), 80))

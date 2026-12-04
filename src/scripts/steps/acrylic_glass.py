@@ -294,6 +294,11 @@ def _edition_preset() -> dict[str, str]:
                 "BackdropBlurMix": "true", "MaterialPreset": str(preset["value"])}
 
 
+def set_finder_opaque(enabled: bool | None) -> bool:
+    return kw_write("--file", "kwinrc", "--group", "Effect-liquidglass",
+                    "--key", "FinderOpaque", "--delete" if enabled is None else str(enabled).lower())
+
+
 def _install_material_preset() -> bool:
     # Installing an edition explicitly reapplies its optics. Write the selector
     # last so a failed material write cannot announce the new preset.
@@ -490,7 +495,10 @@ def install() -> None:
     helper.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(SRC.parents[2] / "scripts/glass_surface_settings.py", helper)
     helper.chmod(0o755)
-    material_applied = _install_material_preset()
+    golden = default_wallpaper() == "MacGoldenGate"
+    choices = selected() or installed_choices() or {}
+    opaque = choices.get("finder_opaque", True) if golden else None
+    material_applied = (set_finder_opaque(opaque) and _install_material_preset())
     _install_rule_defaults()
     if not material_applied or not _install_backing_tint():
         fail(tr('Acrylic Glass material settings could not be applied'))
@@ -500,7 +508,7 @@ def install() -> None:
         apply_surfaces(json.loads(_edition_preset()["ComponentMaterials"]),
                        Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")),
                        Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")),
-                       Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")))
+                       Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")), finder_opaque=opaque)
     except (OSError, ValueError) as error:
         fail(str(error))
         return

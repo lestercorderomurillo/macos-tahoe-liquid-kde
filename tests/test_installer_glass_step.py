@@ -14,7 +14,7 @@ def test_glass_slider_selects_and_blends_complete_presets(repo, tmp_path, editio
 import hashlib, json, sys
 from pathlib import Path
 sys.path[:0] = ['src/scripts', 'src/installer']
-from PyQt6.QtWidgets import QApplication, QPushButton, QSlider
+from PyQt6.QtWidgets import QApplication, QCheckBox, QPushButton, QSlider
 from PyQt6.QtGui import QColor, QPalette, QImage
 from installer_ui import _make_installer_bridge
 from material_templates import material
@@ -36,6 +36,7 @@ bridge.__class__.editionName = property(lambda _: sys.argv[1])
 window = InstallerWindow(bridge)
 window.choices['appearance'] = sys.argv[2]
 window.page = 'glass_style'; window.render(); window.show(); app.processEvents()
+assert window.content.findChild(QCheckBox, 'choice-finder_opaque') is None
 normal = 4 if sys.argv[1] == 'MacGoldenGate' else 3.75
 assert installer_choices.validate({'glass_style': 'tinted'})['glass_style'] == 'tinted'
 acrylic_glass.selected = lambda: window.choices

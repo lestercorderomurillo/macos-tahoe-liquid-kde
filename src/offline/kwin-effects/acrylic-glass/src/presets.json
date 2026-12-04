@@ -408,17 +408,12 @@
         "GradientCenterPosition": 0.65,
         "GradientTopColor": "#ffffff",
         "GradientTopOpacity": 1,
-        "HighlightWidth": 0,
-        "MagnifyGlassStrength": 0,
-        "RefractionWidth": 0,
-        "RgbDriftStrength": 0,
-        "SurfaceTransparencyDark": 0,
-        "SurfaceTransparencyLight": 0,
-        "BlurStrength": 0,
-        "Brightness": 0,
-        "Contrast": 0,
-        "HighlightStrength": 0,
-        "Saturation": 0
+        "HighlightWidth": 20,
+        "MagnifyGlassStrength": 0.024,
+        "RefractionWidth": 45,
+        "RgbDriftStrength": 7.5,
+        "SurfaceTransparencyDark": 65,
+        "SurfaceTransparencyLight": 65
       },
       "menus": {
         "BlurStrength": 4.62,

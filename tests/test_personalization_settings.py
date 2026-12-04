@@ -36,6 +36,46 @@ def test_saved_choices_survive_reopen_and_scheduled_switch(sandbox, monkeypatch,
     assert theme_switch.personalization()["wallpaper"] == "landscape"
 
 
+def test_finder_opacity_survives_settings_reopen(sandbox, monkeypatch):
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", "")
+    binary = Path.home() / ".local/bin/mac-tahoe-theme-switch"
+    binary.parent.mkdir(parents=True, exist_ok=True)
+    binary.write_text("INSTALLER_OPTIONS = {'glass_style': 'official'}\n")
+    monkeypatch.setattr(theme_switch, "default_wallpaper", lambda: "MacGoldenGate")
+    monkeypatch.setattr(theme_switch, "detect_mode_by_system", lambda: "light")
+    calls = []
+    monkeypatch.setattr(settings, "apply_material", lambda **kwargs: calls.append(kwargs))
+    for enabled in (False, True):
+        settings.apply({"finder_opaque": enabled})
+        assert installer_choices.installed_choices()["finder_opaque"] is enabled
+        assert calls[-1] == {"blend": False, "finder_opaque": enabled}
+
+
+@pytest.mark.parametrize("custom_blur", [0, 3])
+def test_opacity_only_migrates_the_old_official_finder(sandbox, monkeypatch, custom_blur):
+    from subprocess import CompletedProcess
+    from steps import acrylic_glass
+
+    finder = dict.fromkeys(("HighlightWidth", "MagnifyGlassStrength", "RefractionWidth", "RgbDriftStrength",
+                            "SurfaceTransparencyDark", "SurfaceTransparencyLight", "BlurStrength", "Brightness",
+                            "Contrast", "HighlightStrength", "Saturation"), 0)
+    finder.update(BlurStrength=custom_blur, GradientCenterPosition=.31)
+    materials = {"finder": finder, "dock": {"SurfaceTransparencyDark": 87, "SurfaceTransparencyLight": 72}}
+    group = {"MaterialPreset": "2", "ComponentMaterials": json.dumps(materials)}
+    monkeypatch.setattr(theme_switch, "_appearance_kconfig", lambda _: {"Effect-liquidglass": group})
+    monkeypatch.setattr(acrylic_glass, "kw_write", lambda *args: group.update({args[-2]: args[-1]}) or True)
+    monkeypatch.setattr(acrylic_glass, "DATA_HOME", sandbox / ".local/share")
+    monkeypatch.setattr(acrylic_glass, "_loaded_effects", lambda: ())
+    monkeypatch.setattr(theme_switch, "_run_user", lambda *args, **kwargs: CompletedProcess([], 0))
+    settings.apply_material(blend=False, finder_opaque=False)
+    saved = json.loads(group["ComponentMaterials"])
+    assert saved["dock"] == materials["dock"]
+    assert saved["finder"]["GradientCenterPosition"] == .31
+    assert saved["finder"]["BlurStrength"] == (custom_blur or 4)
+    for key in ("SurfaceTransparencyDark", "SurfaceTransparencyLight"):
+        assert saved["finder"][key] == (0 if custom_blur else 65)
+
+
 def test_failed_wallpaper_preserves_previous_choice(sandbox, monkeypatch):
     monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", "")
     monkeypatch.setattr(theme_switch, "detect_mode_by_system", lambda: "light")

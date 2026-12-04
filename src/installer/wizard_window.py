@@ -1870,6 +1870,7 @@ class InstallerWindow(OpaqueSurface):
                 # material and window buttons follow the incoming edition on a switch.
                 outgoing_golden = self.defaults["wallpaper"] == "tahoe"
                 outgoing_defaults = {
+                    "finder_opaque": outgoing_golden,
                     "glass_style": "official" if outgoing_golden else "classic",
                     "window_controls": "glassy" if outgoing_golden else "flat",
                 }
@@ -2678,6 +2679,8 @@ class InstallerWindow(OpaqueSurface):
         alpha = 140
         if type(transparency) in (int, float) and 0 <= transparency <= 100:
             alpha = round(255 * (1 - transparency / 100))
+        if group.get("FinderOpaque", "false").lower() == "true":
+            alpha = 255
         rim = "rgba(255, 255, 255, 235)" if light else "rgba(255, 255, 255, 15)"
         style = f"""
             QFrame#settingsSidebar {{
