@@ -53,7 +53,7 @@ int main(int argc, char **argv)
     QFile input(QString::fromLocal8Bit(argv[2]));
     require(input.open(QIODevice::ReadOnly), QStringLiteral("presets unreadable"));
     const auto presets = QJsonDocument::fromJson(input.readAll()).array();
-    auto defaults = presets.at(0).toObject().value(QStringLiteral("values")).toObject();
+    auto defaults = presets.at(1).toObject().value(QStringLiteral("values")).toObject();
     defaults.insert(QStringLiteral("BlurDecorations"), true);
     auto config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
     KConfigGroup group(config, QStringLiteral("Effect-liquidglass"));
@@ -150,12 +150,12 @@ int main(int argc, char **argv)
         module->load();
     }
     auto *selector = control<QComboBox>(module.get(), QStringLiteral("kcfg_MaterialPreset"));
-    require(selector->count() == 4, QStringLiteral("exactly four appearances"));
-    require(selector->itemText(0) == QStringLiteral("Tahoe (Clear)") && selector->itemText(1) == QStringLiteral("Tahoe (Frosted)")
-            && selector->itemText(2) == QStringLiteral("Golden Gate (Official)") && selector->itemText(3) == QStringLiteral("Water"),
-            QStringLiteral("Golden Gate clear must not be offered"));
-    require(selector->currentIndex() == (savedPreset == QStringLiteral("3") ? 3 : savedPreset == QStringLiteral("2") ? 2 : savedTint),
-            QStringLiteral("saved preset identity changed"));
+    require(selector->count() == 3 && selector->itemText(0) == QStringLiteral("Water")
+            && selector->itemText(1) == QStringLiteral("Normal") && selector->itemText(2) == QStringLiteral("Frosted"),
+            QStringLiteral("material menu must match the slider"));
+    const int expected = savedPreset == QStringLiteral("3") ? 0
+        : savedPreset == QStringLiteral("1") && savedTint ? 2 : 1;
+    require(selector->currentIndex() == expected, QStringLiteral("saved preset identity changed"));
     require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value()
                 == (savedPreset == QStringLiteral("absent") ? defaults["BlurStrength"].toDouble() : 6.25),
             QStringLiteral("loading changed saved optics"));
@@ -186,15 +186,13 @@ int main(int argc, char **argv)
     require(!module->widget()->findChild<QWidget *>(QStringLiteral("kcfg_BackgroundOpacity")), QStringLiteral("flat background opacity must be removed"));
     require(control<QSpinBox>(module.get(), QStringLiteral("kcfg_BackingTint"))->isHidden(),
             QStringLiteral("legacy preset identity must not expose a background toggle"));
-    for (int i : {1, 2, 3, 0}) {
+    control<QPushButton>(module.get(), QStringLiteral("resetPreset"))->click();
+    for (int i : {0, 2, 1}) {
         selector->setCurrentIndex(i);
         selector->activated(i);
-        control<QPushButton>(module.get(), QStringLiteral("resetPreset"))->click();
         auto values = presets.at(i).toObject().value(QStringLiteral("values")).toObject();
         verifyControls(values);
         require(control<QSpinBox>(module.get(), QStringLiteral("kcfg_BackingTint"))->value() == presets.at(i).toObject()["variant"].toInt(), QStringLiteral("preset background state"));
-        control<QPushButton>(module.get(), QStringLiteral("resetPreset"))->click();
-        verifyControls(values);
         module->save();
         config->reparseConfiguration();
         require(group.readEntry("MaterialPreset", -1) == presets.at(i).toObject()["value"].toInt(),
@@ -226,25 +224,27 @@ int main(int argc, char **argv)
         const auto preset = presets.at(presetIndex).toObject();
         const auto controls = preset["components"].toObject()["control-center"].toObject();
         const auto id = preset["id"].toString();
-        const double expectedSaturation = (id == QStringLiteral("tahoe") || id == QStringLiteral("golden-gate")) ? 1.05 : 1.0;
+        const double expectedSaturation = (id == QStringLiteral("normal")) ? 1.05 : 1.0;
         require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_Saturation"))->value() == expectedSaturation,
                 QStringLiteral("Control Center saturation differs from the reviewed preset: ") + id);
         require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_SurfaceTransparencyLight"))->value() == controls["SurfaceTransparencyLight"].toDouble()
                 && control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_SurfaceTransparencyDark"))->value() == controls["SurfaceTransparencyDark"].toDouble(),
                 QStringLiteral("Control Center must retain clear fills in every preset"));
         components->setCurrentIndex(components->findData(QStringLiteral("dock")));
-        require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == presets.at(presetIndex).toObject()["values"].toObject()["BlurStrength"].toDouble(),
+        const auto dock = preset["components"].toObject()["dock"].toObject();
+        const double dockBlur = dock["BlurStrength"].toDouble(preset["values"].toObject()["BlurStrength"].toDouble());
+        require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == dockBlur,
                 QStringLiteral("Dock default blur changed"));
         require(!control<QCheckBox>(module.get(), QStringLiteral("kcfg_DarkGradientOverlay"))->isChecked(),
                 QStringLiteral("Dock default gradient must be off"));
     }
-    selector->setCurrentIndex(0);
-    selector->activated(0);
+    selector->setCurrentIndex(1);
+    selector->activated(1);
     control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->setValue(7.5);
     control<QCheckBox>(module.get(), QStringLiteral("kcfg_DarkGradientOverlay"))->setChecked(true);
     control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_SurfaceTransparencyLight"))->setValue(72.5);
     components->setCurrentIndex(components->findData(QStringLiteral("apps")));
-    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 5.75,
+    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 6,
             QStringLiteral("Dock settings leaked into Apps"));
     control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->setValue(3.25);
     auto *pasteValues = control<QPushButton>(module.get(), QStringLiteral("pasteComponentValues"));
@@ -275,13 +275,13 @@ int main(int argc, char **argv)
             QStringLiteral("Cancel retained component edit"));
     components->setCurrentIndex(0);
     selector = control<QComboBox>(module.get(), QStringLiteral("kcfg_MaterialPreset"));
-    selector->setCurrentIndex(1);
-    selector->activated(1);
+    selector->setCurrentIndex(2);
+    selector->activated(2);
     components->setCurrentIndex(components->findData(QStringLiteral("dock")));
     require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 8,
             QStringLiteral("Dock override leaked across presets"));
-    selector->setCurrentIndex(0);
-    selector->activated(0);
+    selector->setCurrentIndex(1);
+    selector->activated(1);
     require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 7.5,
             QStringLiteral("Switching preset discarded its component edits"));
     components->setCurrentIndex(0);
@@ -317,11 +317,11 @@ int main(int argc, char **argv)
     require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 8.25, QStringLiteral("reopening resets overrides"));
     require(control<QPushButton>(module.get(), QStringLiteral("kcfg_GradientTopColor"))->property("color").value<QColor>() == QColor("#265a81"), QStringLiteral("custom color lost"));
     selector = control<QComboBox>(module.get(), QStringLiteral("kcfg_MaterialPreset"));
-    selector->setCurrentIndex(1);
-    selector->activated(1);
+    selector->setCurrentIndex(2);
+    selector->activated(2);
     module->load(); // Cancel discards pending preset changes.
     require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 8.25, QStringLiteral("cancel failed"));
-    require(selector->currentIndex() == 0, QStringLiteral("cancel retained preset"));
+    require(selector->currentIndex() == 1, QStringLiteral("cancel retained preset"));
     control<QPushButton>(module.get(), QStringLiteral("resetPreset"))->click();
     require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == defaults["BlurStrength"].toDouble(), QStringLiteral("restore preset failed"));
     require(!module->widget()->findChild<QWidget *>(QStringLiteral("tabCorners")), QStringLiteral("obsolete corner controls visible"));

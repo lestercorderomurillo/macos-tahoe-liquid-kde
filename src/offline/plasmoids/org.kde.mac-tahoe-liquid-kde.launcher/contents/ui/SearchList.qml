@@ -1,51 +1,24 @@
 import QtQuick
+import org.kde.mac.tahoe.launcher as Native
 import org.kde.plasma.extras as PlasmaExtras
-import QtQuick.Controls
-import org.kde.kirigami as Kirigami
 
 AppListView {
-	id: searchList
-
-	Loader {
-		anchors.fill: parent
-		width: searchList.width - (Kirigami.Units.gridUnit * 4)
-
-		active: searchList.count === 0
-		visible: active
-		asynchronous: true
-
-		sourceComponent: PlasmaExtras.PlaceholderMessage {
-			id: emptyHint
-
-			iconName: "edit-none"
-			opacity: 0
-			text: i18nc("@info:status", "No matches")
-
-			Connections {
-				target: runnerModel
-				function onQueryFinished() {
-					showAnimation.restart()
-				}
-			}
-
-			NumberAnimation {
-				id: showAnimation
-				duration: Kirigami.Units.longDuration
-				easing.type: Easing.OutCubic
-				property: "opacity"
-				target: emptyHint
-				to: 1
-			}
-		}
-	}
-
-	Connections {
-		target: runnerModel
-		function onQueryChanged() { 
-			searchList.model = runnerModel.modelForRow(0) 
-			searchList.blockingHoverFocus = true
-			searchList.interceptedPosition = null
-			searchList.currentIndex = 0
-		}
-	}
+    id: searchList
+    model: Native.SpotlightModel { id: matches }
+    Connections {
+        target: main
+        function onSearchTextChanged() {
+            const text = main.clipboardMode ? "" : main.searchText;
+            matches.search(text, text ? Native.SpotlightModel.Applications : Native.SpotlightModel.Everywhere);
+            searchList.blockingHoverFocus = true;
+            searchList.interceptedPosition = null;
+        }
+    }
+    onCountChanged: currentIndex = count ? 0 : -1
+    PlasmaExtras.PlaceholderMessage {
+        anchors.centerIn: parent
+        visible: !searchList.count
+        text: i18nc("@info:status", "No matches")
+        iconName: "edit-none"
+    }
 }

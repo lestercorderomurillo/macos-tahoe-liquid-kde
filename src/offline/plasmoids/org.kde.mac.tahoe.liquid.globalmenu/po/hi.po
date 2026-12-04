@@ -163,6 +163,9 @@ msgstr "बल छोड़ना…"
 msgid "Four Quarters"
 msgstr "चार चौथाई भाग"
 
+msgid "Frosted"
+msgstr "धुंधला काँच"
+
 msgid "Graphics"
 msgstr "ग्राफिक्स"
 
@@ -219,6 +222,9 @@ msgstr "नेटवर्क"
 
 msgid "New Finder Window"
 msgstr "नया Finder खिड़की"
+
+msgid "Normal"
+msgstr "सामान्य"
 
 msgid "Not Available"
 msgstr "उपलब्ध नहीं है"
@@ -345,6 +351,9 @@ msgstr "वितरण की सिस्टम सेटिंग्स द�
 
 msgid "View System Settings"
 msgstr "सिस्टम सेटिंग्स देखें"
+
+msgid "Water"
+msgstr "पानी"
 
 msgid "Window"
 msgstr "विंडो"

@@ -27,6 +27,9 @@ public:
     void save() override;
     void defaults() override;
 
+private Q_SLOTS:
+    void reloadIfClean();
+
 private:
     QJsonObject m_contrastPreset;
     void editContrast();
@@ -42,7 +45,8 @@ private:
     QJsonObject m_materials;
     QJsonObject m_profiles;
     QJsonObject m_copiedValues;
-    int m_activePresetIndex = 0;
+    int m_activePresetIndex = 1;
+    int m_position = 50;
     QMap<QString, QWidget *> m_controls;
     bool m_loading = false;
     int m_componentIndex = 0;

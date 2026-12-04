@@ -401,10 +401,14 @@ class EmbeddedEditor(QWidget):
         self.apply_button.installEventFilter(self)
         self.refresh()
 
+    def reload_profiles(self):
+        # KCM's Reset button reloads persisted settings, even when locally clean.
+        self.buttons.button(QDialogButtonBox.StandardButton.Reset).clicked.emit(False)
+
     def restore_defaults(self):
         self.buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).click()
         from material_templates import PRESETS
-        choice = "official" if self.host.edition == "Golden Gate" else "classic"
+        choice = "normal"
         preset = next(p for p in PRESETS if p["choice"] == choice)
         index = self.preset.findData(preset["value"])
         if index >= 0 and self.preset.currentIndex() != index:
@@ -435,7 +439,8 @@ class EmbeddedEditor(QWidget):
         column.addLayout(row)
 
     def action(self, row, original):
-        button = GlassButton(original.text().replace("&", ""))
+        button = GlassButton(self.host.t("Reset all three profiles") if original.objectName() == "resetPreset"
+                             else original.text().replace("&", ""))
         button.clicked.connect(original.click)
         button.clicked.connect(self.refresh)
         button.clicked.connect(self.schedule_save)
@@ -463,7 +468,7 @@ class EmbeddedEditor(QWidget):
             if item.layout() or isinstance(field, QPushButton):
                 originals = [field] if field else [item.layout().itemAt(i).widget() for i in range(item.layout().count())]
                 for button in originals:
-                    if isinstance(button, QPushButton) and button.objectName() != "resetPreset":
+                    if isinstance(button, QPushButton):
                         self.action(actions, button)
             elif field and field.objectName() != "kcfg_BlurCoverage":
                 # Older installed modules still expose the retired field and old captions.
@@ -531,7 +536,7 @@ class EmbeddedEditor(QWidget):
         elif isinstance(field, QComboBox):
             control = GlassComboBox()
             for i in range(field.count()):
-                control.addItem(field.itemText(i), field.itemData(i))
+                control.addItem(self.host.t(field.itemText(i)) if field is self.preset else field.itemText(i), field.itemData(i))
             def activate(index):
                 field.setCurrentIndex(index)
                 field.activated.emit(index)
@@ -620,4 +625,11 @@ class EmbeddedEditor(QWidget):
 
 def create_acrylic_glass_editor(parent):
     loaded = _loaded_editor()
-    return EmbeddedEditor(parent, loaded[1]) if loaded else None
+    if not loaded:
+        return None
+    editor = EmbeddedEditor(parent, loaded[1])
+    # During an upgrade KWin can still have the four-profile module installed.
+    if editor.preset.count() != 3:
+        editor.deleteLater()
+        return None
+    return editor

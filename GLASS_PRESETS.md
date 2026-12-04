@@ -6,7 +6,7 @@ The Dock retains v0.62.0 optics in every view. These are independent community t
 
 ## Component settings
 
-Select a preset, then a component: general windows, Finder, menus, other Plasma popups, Apps + Clipboard, search, Control Center, About, Dock or menu bar. Every component has the same optical controls. Each preset retains its own component edits. In Liquid KDE Settings, **Reset to Defaults** restores all three settings sections to the edition defaults.
+Both editions install **Normal**. The slider and the Display Mode menu select **Water**, **Normal** and **Frosted**. Normal uses the optics previously called Golden Gate (Official). Advanced settings save edits separately for each profile and component. **Reset all three profiles** restores the factory values and selects Normal.
 
 Transparency, rounded corners and blur behind Control Center tiles are enabled in every guided installation.
 
@@ -14,7 +14,13 @@ Blur covers the entire glass surface. **Light transparency** and **Dark transpar
 
 Liquid KDE Settings applies changes after a brief pause and reloads the affected surfaces. Switching appearance keeps each component’s optics and uses the fill for that appearance.
 
-## Tahoe (Clear)
+Spotlight offers an AI Assistance switch in both editions. It starts off in Tahoe and on in Golden Gate. An explicit choice applies in either edition. Ask AI currently shows a work-in-progress response.
+
+## Historical release photographs
+
+The captions and tables below describe the release pictured.
+
+### Tahoe (Clear)
 
 | Light mode | Dark mode |
 | --- | --- |
@@ -45,7 +51,7 @@ Liquid KDE Settings applies changes after a brief pause and reloads the affected
 | `GradientBottomDarkColor` | `#000000` |
 | `BlurDecorations` | `True` |
 
-## Tahoe (Frosted)
+### Tahoe (Frosted)
 
 | Light mode | Dark mode |
 | --- | --- |
@@ -76,7 +82,7 @@ Liquid KDE Settings applies changes after a brief pause and reloads the affected
 | `GradientBottomDarkColor` | `#000000` |
 | `BlurDecorations` | `True` |
 
-## Golden Gate (Official)
+### Golden Gate (Official)
 
 | Light mode | Dark mode |
 | --- | --- |

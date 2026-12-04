@@ -503,6 +503,7 @@ def run(plugin, output, scale, expected, backend, identity, renderer="software",
         preset = next(item for item in presets if item["id"] == material)
         with (output / "config/kwinrc").open("a") as config:
             config.write("[Effect-liquidglass]\n")
+            config.write(f'MaterialPreset={preset["value"]}\nBackingTint={preset["variant"]}\n')
             for key, value in preset["values"].items():
                 config.write(f"{key}={str(value).lower() if isinstance(value, bool) else value}\n")
     if application == "nautilus":
@@ -751,7 +752,7 @@ if __name__ == "__main__":
     parser.add_argument("--screenshot-api", choices=("spectacle", "dbus"), default="spectacle")
     parser.add_argument("--conflict-effect", choices=("blur", "glass", "glass_x11", "forceblur", "forceblur_x11", "better_blur_dx", "better_blur_dx_woapi"), default="blur")
     parser.add_argument("--application", choices=("synthetic", "nautilus"), default="synthetic")
-    parser.add_argument("--material", choices=("tahoe", "golden-gate"))
+    parser.add_argument("--material", choices=("water", "normal", "frosted"))
     parser.add_argument("--wobbly", action="store_true", help="Exercise moving glass in isolated X11; requires xdotool and xprop")
     parser.add_argument("--damage", action="store_true", help="Compare a partial backdrop update against a full repaint")
     parser.add_argument("--renderer", choices=("software", "hardware"), default="software")

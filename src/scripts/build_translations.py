@@ -62,7 +62,9 @@ def widget_messages(widget: Path) -> dict[tuple[str | None, str], str | None]:
 
 def kcm_messages() -> dict[tuple[None, str], None]:
     ui = ROOT / "offline/kwin-effects/acrylic-glass/src/kcm/config.ui"
-    return {(None, node.text): None for node in ET.parse(ui).iter("string")
+    presets = json.loads((ui.parent.parent / "presets.json").read_text())
+    titles = {(None, preset["title"]): None for preset in presets}
+    return titles | {(None, node.text): None for node in ET.parse(ui).iter("string")
             if node.text and node.get("notr") != "true"} | widget_messages(ui.parent)
 
 

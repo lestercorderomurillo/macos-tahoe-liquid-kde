@@ -162,6 +162,9 @@ msgstr "强制退出…"
 msgid "Four Quarters"
 msgstr "四格排列"
 
+msgid "Frosted"
+msgstr "磨砂"
+
 msgid "Graphics"
 msgstr "图形"
 
@@ -218,6 +221,9 @@ msgstr "网络"
 
 msgid "New Finder Window"
 msgstr "新型 Finder 窗户"
+
+msgid "Normal"
+msgstr "标准"
 
 msgid "Not Available"
 msgstr "不可用"
@@ -344,6 +350,9 @@ msgstr "查看发行版系统设置"
 
 msgid "View System Settings"
 msgstr "查看系统设置"
+
+msgid "Water"
+msgstr "水"
 
 msgid "Window"
 msgstr "窗口"

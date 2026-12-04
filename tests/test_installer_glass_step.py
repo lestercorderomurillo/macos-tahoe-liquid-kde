@@ -17,7 +17,7 @@ sys.path[:0] = ['src/scripts', 'src/installer']
 from PyQt6.QtWidgets import QApplication, QCheckBox, QPushButton, QSlider
 from PyQt6.QtGui import QColor, QPalette, QImage
 from installer_ui import _make_installer_bridge
-from material_templates import material
+from material_templates import PRESETS, material
 import installer_choices, cli
 from steps import acrylic_glass
 from wizard_window import GlassSample, InstallerWindow, ChoiceCard, ASSETS, ASSET_FILES, picture
@@ -37,13 +37,13 @@ window = InstallerWindow(bridge)
 window.choices['appearance'] = sys.argv[2]
 window.page = 'glass_style'; window.render(); window.show(); app.processEvents()
 assert window.content.findChild(QCheckBox, 'choice-finder_opaque') is None
-normal = 4 if sys.argv[1] == 'MacGoldenGate' else 3.75
-assert installer_choices.validate({'glass_style': 'tinted'})['glass_style'] == 'tinted'
+water, normal, frosted = (preset["values"]["BlurStrength"] for preset in PRESETS)
+assert installer_choices.validate({'glass_style': 'tinted'})['glass_style'] == 'frosted'
 acrylic_glass.selected = lambda: window.choices
 toolbar_frames = []
-for position, blur, variant in [(0, 1.5, '0'), (25, (1.5+normal)/2, None),
-                                (50, normal, '1' if normal == 4 else '0'),
-                                (75, (normal+8)/2, None), (100, 8, '1')]:
+for position, blur, variant in [(0, water, '0'), (25, (water+normal)/2, None),
+                                (50, normal, '1'),
+                                (75, (normal+frosted)/2, None), (100, frosted, '1')]:
     slider = window.content.findChild(QSlider, 'materialBlend')
     slider.setValue(position)
     sample = window.content.findChild(GlassSample)
@@ -52,11 +52,11 @@ for position, blur, variant in [(0, 1.5, '0'), (25, (1.5+normal)/2, None),
     assert options.text() == window.t('Advanced settings')
     assert options.x() == 0 and options.geometry().bottom() == sample.geometry().bottom()
     assert options.geometry().right() < sample.geometry().left()
-    expected = material(window.choices['material_blend'], golden=normal == 4)
+    expected = material(window.choices['material_blend'])
     assert sample.values == expected['components']['control-center']
     toolbar_frames.append(sample.grab().toImage().copy(122, 12, 146, 22))
     values = acrylic_glass._edition_preset()
-    assert float(values['BlurStrength']) == blur
+    assert abs(float(values['BlurStrength']) - blur) < 1e-10
     if variant is not None:
         writes = []
         acrylic_glass.kw_write = lambda *args: writes.append(args) or True

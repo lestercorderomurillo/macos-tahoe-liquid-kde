@@ -1,4 +1,4 @@
-"""Editable edition-specific material anchors shared by Settings and setup."""
+"""Editable material profiles shared by Settings and setup."""
 import json
 import re
 from pathlib import Path
@@ -7,7 +7,8 @@ from glass_surface_settings import COMPONENTS
 
 PRESETS = json.loads((Path(__file__).resolve().parents[1] /
     "offline/kwin-effects/acrylic-glass/src/presets.json").read_text())
-TITLES = ("Water", "Normal", "Frosted")
+TITLES = tuple(p["title"] for p in PRESETS)
+LEGACY_STYLES = {"classic": "normal", "official": "normal", "tinted": "frosted"}
 # Bounds and increments used by the native material editor.
 PARAMETERS = {
     "BlurStrength": ("Blur strength", 0, 20, .25),
@@ -26,10 +27,10 @@ PARAMETERS = {
 GRADIENT_KEYS = tuple(key for key in PRESETS[0]["values"] if key.startswith("Gradient"))
 
 
-def initial(style, golden):
-    normal = style if style in ("official", "classic") else ("official" if golden else "classic")
-    return {"position": {"water": 0, "tinted": 100}.get(style, 50), "normal": normal,
-            "templates": {}, "gradient": {}}
+def initial(style="normal", golden=None):
+    choice = LEGACY_STYLES.get(style, style)
+    preset = next(p for p in PRESETS if p["choice"] == choice)
+    return {"position": preset["position"], "normal": "normal", "templates": {}, "gradient": {}}
 
 
 def validate_material(state):
@@ -37,7 +38,7 @@ def validate_material(state):
         return
     if (not isinstance(state, dict) or set(state) - {"component_templates"} != {"position", "normal", "templates", "gradient"}
             or type(state["position"]) is not int or not 0 <= state["position"] <= 100
-            or state["normal"] not in ("official", "classic")):
+            or state["normal"] not in ("normal", "official", "classic")):
         raise ValueError("Invalid glass blend")
     validate_templates(state["templates"])
     scoped = state.get("component_templates", {})
@@ -56,9 +57,12 @@ def validate_templates(templates):
     if not isinstance(templates, dict) or set(templates) - set(TITLES):
         raise ValueError("Invalid glass templates")
     for overrides in templates.values():
-        if not isinstance(overrides, dict) or set(overrides) - PARAMETERS.keys() - {"BlurCoverage"}:
+        if not isinstance(overrides, dict) or set(overrides) - PARAMETERS.keys() - {"BlurCoverage", "DarkGradientOverlay", *GRADIENT_KEYS}:
             raise ValueError("Invalid glass parameters")
         for key, value in overrides.items():
+            if key in GRADIENT_KEYS or key == "DarkGradientOverlay":
+                validate_gradient({key: value})
+                continue
             # Older saves can include a centre coverage override.
             low, high = (0, 1) if key == "BlurCoverage" else PARAMETERS[key][1:3]
             if type(value) not in (float, int) or not low <= value <= high or (key == "NoiseStrength" and int(value) != value):
@@ -89,19 +93,68 @@ def validate_gradient(gradient):
             raise ValueError("Invalid gradient value")
 
 
-def anchor(state, index):
-    choice = ("water", state["normal"], "tinted")[index]
-    return next(p for p in PRESETS if p["choice"] == choice)
-
-
 def anchor_values(state, index, component):
-    preset = anchor(state, index)
+    preset = PRESETS[index]
     title = TITLES[index]
     values = (preset["values"] | preset["components"].get(component, {}) |
               state["templates"].get(title, {}) |
               state.get("component_templates", {}).get(component, {}).get(title, {}))
     values.pop("BlurCoverage", None)
     return values
+
+
+def profile_key(preset):
+    return f'{preset["value"]}:{preset["variant"]}'
+
+
+def profiles_from_blend(state):
+    gradients = component_gradients(state)
+    return {profile_key(preset): {
+        key: anchor_values(state, index, key) | gradients.get(key, {}) for key in COMPONENTS
+    } for index, preset in enumerate(PRESETS)}
+
+
+def live_blend(options):
+    """Recover the same profiles the native editor saved, including a manual blend."""
+    from theme_switch import _appearance_kconfig
+    group = _appearance_kconfig("kwinrc").get("Effect-liquidglass", {})
+    previous = options.get("material_blend") or initial(options.get("glass_style", "normal"))
+    if "ComponentMaterialProfiles" not in group:
+        return previous
+    try:
+        profiles = json.loads(group["ComponentMaterialProfiles"])
+        if not isinstance(profiles, dict):
+            return previous
+        # Earlier native editors stored the two editions' centre profiles separately.
+        legacy_profiles = {}
+        if "MaterialBlendPosition" not in group:
+            legacy_profiles = profiles_from_blend(previous)
+            active = group.get("MaterialPreset", "2"), group.get("BackingTint", "0")
+            if "1:0" in profiles and (active == ("1", "0") or "2:1" not in profiles):
+                profiles["2:1"] = profiles["1:0"]
+        state = initial()
+        position = previous["position"]
+        if "MaterialBlendPosition" not in group and position in (0, 50, 100):
+            position = {("3", "0"): 0, ("1", "1"): 100}.get(active, 50)
+        state["position"] = int(group.get("MaterialBlendPosition", position))
+        scoped = {}
+        for index, preset in enumerate(PRESETS):
+            key = profile_key(preset)
+            saved = profiles.get(key, legacy_profiles.get(key, {}))
+            for component in COMPONENTS:
+                baseline = anchor_values(state, index, component)
+                values = saved.get(component, {})
+                edits = {key: value for key, value in values.items()
+                         if key in {*PARAMETERS, *GRADIENT_KEYS, "DarkGradientOverlay"}
+                         and baseline.get(key) != value}
+                if edits:
+                    scoped.setdefault(component, {})[preset["title"]] = edits
+        if scoped:
+            state["component_templates"] = scoped
+        validate_material(state)
+        return state
+    except (AttributeError, TypeError, ValueError):
+        return previous
 
 
 def interpolate(a, b, t):
@@ -113,12 +166,10 @@ def interpolate(a, b, t):
     return a if t < .5 else b
 
 
-def material(state, *, golden):
-    # The gradient switch follows the edition until the user chooses a value.
-    edition = next(p for p in PRESETS if p["choice"] == ("official" if golden else "classic"))
+def material(state, *, golden=None):
     left = min(state["position"] // 50, 1)
     fraction = state["position"] / 50 - left
-    pair = [anchor(state, i) for i in (left, left + 1)]
+    pair = PRESETS[left:left + 2]
     selected = pair[int(fraction >= .5)]
     gradients = component_gradients(state)
     def values(component):
@@ -127,10 +178,9 @@ def material(state, *, golden):
         if fraction in (0, 1):
             result = dict(sides[int(fraction)])
         else:
-            result = {key: interpolate(value, b[key], fraction) for key, value in a.items()}
+            result = {key: interpolate(a.get(key, value), b.get(key, value), fraction)
+                      for key, value in (a | b).items()}
         result["NoiseStrength"] = round(result["NoiseStrength"])
-        result["DarkGradientOverlay"] = edition["components"].get(component, {}).get(
-            "DarkGradientOverlay", edition["values"]["DarkGradientOverlay"])
         return result | gradients.get(component, {})
     return selected | {"values": values("general"), "components": {
-        component: values(component) for component in pair[0]["components"].keys() | pair[1]["components"].keys()}}
+        component: values(component) for component in COMPONENTS if component != "general"}}

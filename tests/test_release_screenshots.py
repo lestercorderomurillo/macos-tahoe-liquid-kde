@@ -81,8 +81,8 @@ def capture(tmp_path, monkeypatch):
     source = repo / 'src/offline/kwin-effects/acrylic-glass/src'
     source.mkdir(parents=True)
     (source / 'effect.cpp').write_text('release source\n')
-    write_json(source / 'presets.json', [{'value': i, 'values': {'BlurStrength': 5},
-                'tinted_values': {'BlurStrength': 12}} for i in (1, 2, 3)])
+    write_json(source / 'presets.json', [{'value': i, 'position': pos, 'values': {'BlurStrength': 5},
+                'tinted_values': {'BlurStrength': 12}} for i, pos in ((3, 0), (2, 50), (1, 100))])
     profile = repo / 'src/scripts/release_capture_profile.json'
     profile.parent.mkdir(parents=True)
     write_json(profile.parent / 'defaults.json', {'wallpaper': 'MacTahoe', 'launcher_preset': 1})
@@ -582,7 +582,7 @@ def test_version_reader_only_invalidates_visible_version_frames(capture):
 def test_export_sizes_preserve_installer_text_and_limit_document_images(capture):
     from PIL import Image
     repo, _, bundle, manifest = capture
-    for case in ('finder', 'glass-tahoe-clear', 'installer-welcome'):
+    for case in ('finder', 'glass-normal', 'installer-welcome'):
         name = 'tahoe-light-' + case
         path = bundle / 'frames' / (name + '.png')
         Image.new('RGB', (3840, 2160), '#abcdef').save(path)
@@ -591,7 +591,7 @@ def test_export_sizes_preserve_installer_text_and_limit_document_images(capture)
     shots.stage(repo, 'tahoe', bundle, manifest)
     out = repo / 'src/screenshots'
     records = json.loads((out / 'release-capture.json').read_text())['images']
-    for prefix, size in [('finder_v4-', (2560, 1440)), ('glass-tahoe-clear_v4-', (1280, 720)),
+    for prefix, size in [('finder_v4-', (2560, 1440)), ('glass-normal_v4-', (1280, 720)),
                          ('installer-welcome_v4-', (1696, 1256))]:
         name = next(n for n in records if n.startswith(prefix))
         with Image.open(out / name) as image:

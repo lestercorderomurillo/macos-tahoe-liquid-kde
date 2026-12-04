@@ -44,7 +44,7 @@
           <item row="1" column="1">
            <widget class="QPushButton" name="resetPreset">
             <property name="text">
-             <string>Restore this preset</string>
+             <string>Reset all three profiles</string>
             </property>
            </widget>
           </item>

@@ -13,7 +13,7 @@ from accent_colors import COLORS
 from launcher_defaults import edition_name
 from theme_switch import icon_appearance, WALLPAPER_PAIRS as WALLPAPERS, _appearance_kconfig, _named_mode, _read_appearance_state
 
-from material_templates import PRESETS as GLASS_PRESETS, validate_material
+from material_templates import LEGACY_STYLES, PRESETS as GLASS_PRESETS, validate_material
 
 ENUMS = {
     "appearance": ("auto", "light", "dark"),
@@ -84,24 +84,37 @@ def save_widget_dimming(mode: str) -> bool:
         "--file", "mactahoewidgetsrc", "--group", "Desktop", "--key", "DimMode", mode)
 
 
+def smart_search_enabled() -> bool:
+    search = _appearance_kconfig("mactahoelauncherrc").get("Search", {})
+    return search.get("SmartSearchEnabled", str(edition_name() == "MacGoldenGate")).lower() == "true"
+
+
+def save_smart_search(enabled: bool) -> bool:
+    from utils import kw_write
+    return kw_write("--file", "mactahoelauncherrc", "--group", "Search", "--key",
+                    "SmartSearchEnabled", "--type", "bool", str(enabled).lower())
+
+
 def always_show_spotlight() -> bool:
-    return _appearance_kconfig("mactahoelauncherrc").get("Search", {}).get("AlwaysShowSpotlight", "").lower() == "true"
+    return smart_search_enabled()
 
 
 def save_spotlight(enabled: bool) -> bool:
-    from utils import kw_write
-    return kw_write("--file", "mactahoelauncherrc", "--group", "Search", "--key",
-                    "AlwaysShowSpotlight", "--type", "bool", str(enabled).lower())
+    # An installation using its suggested value should still follow the incoming
+    # edition on a later switch. An explicitly saved toggle always takes priority.
+    if enabled == (edition_name() == "MacGoldenGate") and "SmartSearchEnabled" not in _appearance_kconfig("mactahoelauncherrc").get("Search", {}):
+        return True
+    return save_smart_search(enabled)
 
 
 def defaults() -> dict:
     edition = "golden" if edition_name() == "MacGoldenGate" else "tahoe"
     return dict(
-        finder_opaque=edition == "golden", material_blend={}, always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
+        finder_opaque=True, material_blend={}, always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
         wallpaper_explicit=True, wallpaper_path="", launcher="tahoe", panel=True, dock=True, reset_layout=True,
         backdrop_blur_mix=True, acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
-        files="nautilus", nautilus_bookmarks=True, plymouth=True, glass_style="official" if edition == "golden" else "classic",
+        files="nautilus", nautilus_bookmarks=True, plymouth=True, glass_style="normal",
         oled_care=False, oled_interval=5, oled_max_shift=8,
         desktop_widgets=True, widget_dimming=widget_dimming(), desktop_widget_selection=["calendar", "clock-analog", "photos"],
         dock_visibility=dock_visibility(), dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
@@ -116,6 +129,8 @@ def validate(value: object) -> dict:
     result = defaults() | {"appearance_explicit": "appearance" in value} | value
     if result["launcher"] == "golden":
         result["launcher"] = "tahoe"
+    if isinstance(result["glass_style"], str):
+        result["glass_style"] = LEGACY_STYLES.get(result["glass_style"], result["glass_style"])
     for key, allowed in ENUMS.items():
         if result[key] not in allowed:
             raise ValueError(f"Invalid choice: {key}")
@@ -164,7 +179,10 @@ def installed_choices() -> dict | None:
                     stored.pop("preserved_icon", None)
                     stored["widget_dimming"] = widget_dimming()
                     stored["always_show_spotlight"] = always_show_spotlight()
-                    return validate(stored)
+                    from material_templates import live_blend
+                    options = validate(stored)
+                    options["material_blend"] = live_blend(options)
+                    return options
     except (OSError, SyntaxError, ValueError, TypeError):
         return None
     return None

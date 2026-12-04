@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <QPolygonF>
 #include "inkpixels.h"
 #include "inktransition.h"
 #include "glassink.h"
@@ -93,6 +94,7 @@ public:
     void setSurfaces(const QVariantList &surfaces);
     // glassOnly skips surfaces marked {glass: false}: they take pointer input
     // but no glass, so a control overlapping a card cannot merge with its shape.
+    Q_INVOKABLE static QPolygonF cornerOutline(qreal width, qreal height, qreal extent, qreal power);
     static QRegion regionFor(const QVariantList &surfaces, bool glassOnly = true);
 Q_SIGNALS:
     void surfacesChanged();

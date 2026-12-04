@@ -195,7 +195,7 @@ def test_acrylic_glass_installs_the_effect_default_blur(monkeypatch, tmp_path, c
     entry = config.find(".//{*}entry[@name='BlurStrength']/{*}default")
     assert entry is not None
     default = entry.text
-    assert default == "3.75"
+    assert default == "4"
     blur_writes = [args for args in writes if "BlurStrength" in args]
     assert blur_writes == [("--file", "kwinrc", "--group", "Effect-liquidglass",
                            "--key", "BlurStrength", "4" if edition == "MacGoldenGate" else default)]
@@ -210,11 +210,11 @@ def test_editions_install_their_visible_materials(monkeypatch):
     golden = glass._edition_preset()
     monkeypatch.setattr(glass, "default_wallpaper", lambda: "MacTahoe")
     tahoe = glass._edition_preset()
-    assert tahoe["MaterialPreset"] == "1"
+    assert tahoe["MaterialPreset"] == "2"
     assert golden["MaterialPreset"] == "2"
-    assert tahoe.keys() == golden.keys()
+    assert tahoe == golden
     assert tahoe["BackdropBlurMix"] == golden["BackdropBlurMix"] == "true"
-    assert tahoe["BlurStrength"] == "3.75"
+    assert tahoe["BlurStrength"] == "4"
     assert tahoe["MagnifyGlassStrength"] == "0.032"
     assert tahoe["DarkGradientOverlay"] == "false"
     assert float(golden["BlurStrength"]) == 4.0

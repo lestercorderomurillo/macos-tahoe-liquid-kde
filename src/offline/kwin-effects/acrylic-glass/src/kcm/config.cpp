@@ -48,11 +48,10 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     int row = 0;
     for (const auto &entry : presets) {
         const int value = entry.toObject().value(QStringLiteral("value")).toInt();
-        ui.kcfg_MaterialPreset->addItem(entry.toObject().value(QStringLiteral("title")).toString(), value);
+        const auto title = entry.toObject().value(QStringLiteral("title")).toString().toUtf8();
+        ui.kcfg_MaterialPreset->addItem(i18n(title.constData()), value);
         ui.kcfg_MaterialPreset->setItemData(row++, entry.toObject().value(QStringLiteral("variant")).toInt(), Qt::UserRole + 1);
     }
-    connect(ui.kcfg_BackingTint, &QSpinBox::valueChanged,
-            ui.kcfg_MaterialPreset, &PresetComboBox::setBackingTint);
     m_componentSelector = new QComboBox(widget());
     m_componentSelector->setObjectName(QStringLiteral("componentSelector"));
     const QStringList labels = {i18n("Application windows"), i18n("Finder"), i18n("Menus / Shell"),
@@ -78,6 +77,7 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     });
     connect(paste, &QPushButton::clicked, this, [this] {
         if (m_materials.value(component()) == m_copiedValues) return;
+        m_position = presetAt(m_activePresetIndex).value(QStringLiteral("position")).toInt();
         m_materials[component()] = m_copiedValues;
         showComponent();
         setNeedsSave(true);
@@ -112,7 +112,12 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     for (auto it = m_controls.begin(); it != m_controls.end(); ++it) {
         auto *control = it.value();
         control->setObjectName(QStringLiteral("kcfg_") + it.key());
-        const auto changed = [this] { if (!m_loading) { captureComponent(); setNeedsSave(true); } };
+        const auto changed = [this] {
+            if (m_loading) return;
+            m_position = presetAt(m_activePresetIndex).value(QStringLiteral("position")).toInt();
+            captureComponent();
+            setNeedsSave(true);
+        };
         if (auto *number = qobject_cast<QDoubleSpinBox *>(control)) connect(number, &QDoubleSpinBox::valueChanged, this, changed);
         else if (auto *integer = qobject_cast<QSpinBox *>(control)) connect(integer, &QSpinBox::valueChanged, this, changed);
         else if (auto *toggle = qobject_cast<QCheckBox *>(control)) connect(toggle, &QCheckBox::toggled, this, changed);
@@ -120,15 +125,14 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     }
     connect(m_componentSelector, &QComboBox::currentIndexChanged, this, &LiquidGlassEffectConfig::selectComponent);
 
-    // Presets retain their own component edits. Only Restore resets a preset;
-    // switching selection and Cancel remain purely in-memory operations.
+    // Keep each profile’s edits in memory until Apply.
     connect(ui.kcfg_MaterialPreset, &QComboBox::activated, this, &LiquidGlassEffectConfig::applyPreset);
     connect(ui.resetPreset, &QPushButton::clicked, this, [this] {
-        const int index = ui.kcfg_MaterialPreset->currentIndex();
-        m_materials = GlassMaterials::defaults(presetAt(index), index != 0);
-        m_profiles[profileKey(index)] = m_materials;
-        showComponent();
-        setNeedsSave(true);
+        m_profiles = {};
+        m_materials = {};
+        const int normal = ui.kcfg_MaterialPreset->findData(2);
+        ui.kcfg_MaterialPreset->setCurrentIndex(normal);
+        applyPreset(normal);
     });
     const auto updateGradient = [this](bool enabled) {
         ui.kcfg_GradientTopColor->setEnabled(enabled);
@@ -145,6 +149,9 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     connect(ui.kcfg_DarkGradientOverlay, &QCheckBox::toggled, this, updateGradient);
     updateGradient(ui.kcfg_DarkGradientOverlay->isChecked());
 
+    QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/org/kde/MacTahoe/Glass"),
+        QStringLiteral("org.kde.MacTahoe.Glass"), QStringLiteral("changed"), this, SLOT(reloadIfClean()));
+
     // Keep the filtering mode deterministic even if older configs had both unset.
     if (!ui.kcfg_BlurMatching->isChecked() && !ui.kcfg_BlurNonMatching->isChecked()) {
         ui.kcfg_BlurNonMatching->setChecked(true);
@@ -159,8 +166,9 @@ void LiquidGlassEffectConfig::applyPreset(int index)
     const auto preset = presetAt(index);
     const int variant = preset.value(QStringLiteral("variant")).toInt();
     captureComponent();
-    if (!m_materials.isEmpty()) m_profiles[profileKey(m_activePresetIndex)] = m_materials;
+    if (m_position % 50 == 0 && !m_materials.isEmpty()) m_profiles[profileKey(m_activePresetIndex)] = m_materials;
     m_activePresetIndex = index;
+    m_position = preset.value(QStringLiteral("position")).toInt();
     ui.kcfg_BackingTint->setValue(variant);
     m_materials = GlassMaterials::defaults(preset, variant != 0);
     const auto saved = m_profiles.value(profileKey(index)).toObject();
@@ -350,17 +358,29 @@ void LiquidGlassEffectConfig::editContrast()
     if (debounce.isActive()) commit();
 }
 
+void LiquidGlassEffectConfig::reloadIfClean()
+{
+    if (!needsSave()) load();
+}
+
 void LiquidGlassEffectConfig::load()
 {
+    BlurConfig::self()->config()->reparseConfiguration();
     KCModule::load();
     const KConfigGroup group(BlurConfig::self()->config(), QStringLiteral("Effect-liquidglass"));
-    const int index = ui.kcfg_MaterialPreset->currentIndex();
+    const int index = ui.kcfg_MaterialPreset->findData(GlassMaterials::selectedPreset(group));
+    ui.kcfg_MaterialPreset->setCurrentIndex(index);
+    m_position = group.readEntry("MaterialBlendPosition", presetAt(index).value(QStringLiteral("position")).toInt());
     const auto saved = QJsonDocument::fromJson(group.readEntry("AdaptiveContrastPreset", QByteArray())).object();
     QJsonObject resolved;
     m_contrastPreset = ContrastPreset::resolve(saved, resolved).isEmpty() ? saved : ContrastPreset::empty();
     m_activePresetIndex = index;
     m_profiles = QJsonDocument::fromJson(group.readEntry("ComponentMaterialProfiles", QString()).toUtf8()).object();
-    m_materials = GlassMaterials::read(group, presetAt(index), index != 0, presetAt(0).value(QStringLiteral("values")).toObject());
+    if (m_profiles.contains(QStringLiteral("1:0")) && (!m_profiles.contains(QStringLiteral("2:1"))
+        || (group.readEntry("MaterialPreset", 2) == 1 && group.readEntry("BackingTint", 0) == 0)))
+        m_profiles[QStringLiteral("2:1")] = m_profiles.value(QStringLiteral("1:0"));
+    m_profiles.remove(QStringLiteral("1:0"));
+    m_materials = GlassMaterials::read(group, presetAt(index), index != 0, presetAt(index).value(QStringLiteral("values")).toObject());
     showComponent();
     setNeedsSave(false);
 }
@@ -419,7 +439,9 @@ void LiquidGlassEffectConfig::save()
         else if (it.value().isDouble()) group.writeEntry(it.key(), it.value().toDouble());
         else group.writeEntry(it.key(), QColor(it.value().toString()));
     }
-    m_profiles[profileKey(m_activePresetIndex)] = m_materials;
+    if (m_position % 50 == 0) m_profiles[profileKey(m_activePresetIndex)] = m_materials;
+    group.writeEntry("MaterialBlendPosition", m_position);
+    group.writeEntry("BackingTint", presetAt(m_activePresetIndex).value(QStringLiteral("variant")).toInt());
     group.writeEntry("ComponentMaterialProfiles", QString::fromUtf8(QJsonDocument(m_profiles).toJson(QJsonDocument::Compact)));
     group.writeEntry("ComponentMaterials", QString::fromUtf8(QJsonDocument(m_materials).toJson(QJsonDocument::Compact)));
     group.sync();

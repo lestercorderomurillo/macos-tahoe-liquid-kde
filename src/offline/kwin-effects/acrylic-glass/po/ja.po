@@ -104,12 +104,6 @@ msgstr "コントロールセンター"
 msgid "Copy values"
 msgstr "コピー値"
 
-msgid "Corner Radius (px)"
-msgstr "角半径 (px)"
-
-msgid "Corners"
-msgstr "角"
-
 msgid "Could not apply background transparency: %1"
 msgstr "背景透明性適用できない: %1"
 
@@ -128,9 +122,6 @@ msgstr "デフォルト"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Launcher"
-
 msgid "Enable gradient"
 msgstr "格レーデントを有効にする"
 
@@ -148,6 +139,9 @@ msgstr "調節"
 
 msgid "Force Blur List"
 msgstr "フォース・ブラウリスト"
+
+msgid "Frosted"
+msgstr "すりガラス"
 
 msgid "Glass"
 msgstr "グラス"
@@ -185,6 +179,9 @@ msgstr "対応モード"
 msgid "Menus / Shell"
 msgstr "メニュー / シェル"
 
+msgid "Normal"
+msgstr "標準"
+
 msgid "One window class or resource name per line."
 msgstr "列ごとに 1 つのウィンドウクラスまたはリソース名"
 
@@ -200,9 +197,6 @@ msgstr "粘着値"
 msgid "Plasma widget popups"
 msgstr "Plasma ワイドウィジェットポップアップ"
 
-msgid "Popups"
-msgstr "ポップアップ"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "位置は上から下へ (0) から下まで (1). 0.5 は表面の半分を下り."
 
@@ -215,11 +209,8 @@ msgstr "逆転"
 msgid "Refraction width (px)"
 msgstr "逆転幅 (px)"
 
-msgid "Restore this preset"
-msgstr "このプリセットを復元する"
-
-msgid "Round maximized windows"
-msgstr "丸い最大限窓"
+msgid "Reset all three profiles"
+msgstr "3つのプロファイルをリセット"
 
 msgid "Saturation"
 msgstr "飽和性"
@@ -242,9 +233,6 @@ msgstr "表面"
 msgid "Tint strength"
 msgstr "染色強度"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "ツール提示,メニュー,ダイアログとアップレットポップアップ"
-
 msgid "Top color"
 msgstr "上層色"
 
@@ -263,6 +251,9 @@ msgstr "最高の色濃度"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "この状態では,グラスは色が染めないまま 0 で残ります."
 
+msgid "Water"
+msgstr "ウォーター"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "グラスの端に沿って明るいリムの幅."
 
@@ -271,9 +262,6 @@ msgstr "折りと色分別が現れる端帯の幅"
 
 msgid "Window Rules"
 msgstr "窓のルール"
-
-msgid "Windows"
-msgstr "ウィンドウ"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "例:\norg.kde.dolphin\nFirefox"

@@ -12,6 +12,18 @@ import pytest
 import installer_choices as choices
 
 
+@pytest.mark.parametrize("edition, default", [("MacTahoe", False), ("MacGoldenGate", True)])
+def test_spotlight_ai_default_and_override(monkeypatch, edition, default):
+    search = {"AlwaysShowSpotlight": str(not default).lower()}
+    monkeypatch.setattr(choices, "edition_name", lambda: edition)
+    monkeypatch.setattr(choices, "_appearance_kconfig", lambda name: {"Search": search})
+    assert choices.smart_search_enabled() is default
+    assert choices.save_spotlight(default) and "SmartSearchEnabled" not in search
+    for enabled in (True, False):
+        search["SmartSearchEnabled"] = str(enabled).lower()
+        assert choices.smart_search_enabled() is enabled
+
+
 def test_settings_sidebar_tracks_finder_transparency(repo, sandbox):
     script = """
 import json, os
@@ -175,7 +187,7 @@ for key in ("acrylic_glass", "rounded_corners", "backdrop_blur_mix"):
     assert window.choices[key] is True
 changed = sys.argv[1] == "MacGoldenGate" and sys.argv[2] == "MacTahoe"
 assert window.choices["reset_layout"]
-assert window.choices["glass_style"] == ("classic" if changed else "official")
+assert window.choices["glass_style"] == "normal"
 assert window.choices["window_controls"] == ("flat" if changed else "glassy")
 """
     env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "MAC_TAHOE_NO_UPDATE_CHECK": "true",
@@ -800,8 +812,8 @@ assert blur.value() != 900
 window.previous()
 assert window.page == 'glass_style'
 state = window.choices['material_blend']
-assert state['gradient'] == {'dock': {'DarkGradientOverlay': True}}
-assert state['component_templates'] == {'dock': {'Normal': {'BlurStrength': 9}}}
+assert not state['gradient']
+assert state['component_templates'] == {'dock': {'Normal': {'BlurStrength': 9, 'DarkGradientOverlay': True}}}
 window.content.findChild(QPushButton, 'materialAdvanced').click()
 window.content.findChild(QSlider, 'materialBlurStrength').setValue(1100)
 window.content.findChild(QPushButton, 'materialDefaults').click()

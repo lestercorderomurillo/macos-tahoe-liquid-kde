@@ -13,6 +13,7 @@ import tempfile
 from glass_surface_settings import atomic_write
 from installer_choices import installed_choices, validate, defaults
 import theme_switch as switch
+from material_templates import PRESETS, live_blend
 
 WALLPAPER = ("wallpaper", "wallpaper_path", "wallpaper_explicit")
 ICONS = ("icons", "icon_appearance", "color")
@@ -214,7 +215,7 @@ def apply_material(*, blend, finder_opaque):
                        "SurfaceTransparencyDark", "SurfaceTransparencyLight", "BlurStrength",
                        "Brightness", "Contrast", "HighlightStrength", "Saturation")
             if all(finder.get(key) == 0 for key in retired):
-                official = next(p for p in acrylic_glass.GLASS_PRESETS if p["choice"] == "official")
+                official = next(p for p in acrylic_glass.GLASS_PRESETS if p["choice"] == "normal")
                 restored = official["values"] | official["components"]["finder"]
                 finder.update({key: restored[key] for key in retired})
                 if not acrylic_glass.kw_write("--file", "kwinrc", "--group", "Effect-liquidglass",
@@ -240,11 +241,10 @@ def apply_material(*, blend, finder_opaque):
 
 
 def material_blend(options):
-    from material_templates import initial
-    return options["material_blend"] or initial(options["glass_style"], switch.default_wallpaper() == "MacGoldenGate")
+    return live_blend(options)
 
 
-VIEW_POSITIONS = {"water": 0, "glass": 50, "frosted": 100}
+VIEW_POSITIONS = {p["choice"]: p["position"] for p in PRESETS}
 
 
 def view_state():
@@ -319,7 +319,7 @@ if __name__ == "__main__":
         if sys.argv[1:] == ["--view-state"]:
             print(json.dumps(view_state()))
         elif len(sys.argv) == 3 and sys.argv[1] == "--view-material":
-            apply({}, material_position=VIEW_POSITIONS[sys.argv[2]])
+            apply({}, material_position=VIEW_POSITIONS["normal" if sys.argv[2] == "glass" else sys.argv[2]])
         elif len(sys.argv) == 3 and sys.argv[1] == "--view-opacity":
             apply({"finder_opaque": {"on": True, "off": False}[sys.argv[2]]})
         else:

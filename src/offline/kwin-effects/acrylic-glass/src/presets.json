@@ -1,14 +1,14 @@
 [
   {
-    "id": "tahoe",
-    "choice": "classic",
-    "title": "Tahoe (Clear)",
-    "value": 1,
+    "id": "water",
+    "choice": "water",
+    "title": "Water",
+    "value": 3,
     "variant": 0,
-    "photo": "tahoe-clear",
+    "photo": "water",
     "values": {
       "BlurDecorations": true,
-      "BlurStrength": 3.75,
+      "BlurStrength": 1.68,
       "Brightness": 1.1,
       "Contrast": 1,
       "DarkGradientOverlay": false,
@@ -24,196 +24,41 @@
       "GradientTopOpacity": 0,
       "HighlightStrength": 0.1,
       "HighlightWidth": 16,
-      "MagnifyGlassStrength": 0.032,
+      "MagnifyGlassStrength": 0.004,
       "NoiseStrength": 0,
-      "RefractionWidth": 64,
-      "RgbDriftStrength": 8,
+      "RefractionWidth": 37.5,
+      "RgbDriftStrength": 1.0,
       "Saturation": 1.13,
-      "SurfaceTransparencyDark": 24,
-      "SurfaceTransparencyLight": 24
+      "SurfaceTransparencyDark": 37,
+      "SurfaceTransparencyLight": 37.19
     },
     "components": {
       "about": {
-        "BlurStrength": 4.25,
+        "BlurStrength": 2.61,
         "Brightness": 0.95,
+        "DarkGradientOverlay": true,
         "GradientBottomColor": "#ffffff",
         "GradientCenterColor": "#ffffff",
         "GradientCenterPosition": 0.3,
         "GradientTopColor": "#ffffff",
+        "GradientTopOpacity": 0.46,
         "HighlightWidth": 20,
-        "MagnifyGlassStrength": 0.024,
-        "RefractionWidth": 45,
-        "RgbDriftStrength": 7.5,
-        "SurfaceTransparencyDark": 97,
-        "SurfaceTransparencyLight": 78
+        "MagnifyGlassStrength": 0.2,
+        "RefractionWidth": 38.32,
+        "RgbDriftStrength": 6.79,
+        "SurfaceTransparencyDark": 99,
+        "SurfaceTransparencyLight": 91
       },
       "apps": {
-        "BlurStrength": 5.75,
+        "BlurStrength": 1.5,
         "DarkGradientStrength": 0.23,
         "GradientCenterPosition": 0.55,
         "GradientTopColor": "#ffffff",
         "HighlightWidth": 12,
-        "MagnifyGlassStrength": 0.025,
-        "RefractionWidth": 45,
-        "SurfaceTransparencyDark": 95,
-        "SurfaceTransparencyLight": 85
-      },
-      "control-center": {
-        "BackdropCurve": 1.1,
-        "BackdropFeather": 170.0,
-        "BackdropGap": 0.0,
-        "BackdropShadow": 0.07,
-        "BackdropTopFade": 16.0,
-        "BlurStrength": 3.5,
-        "Brightness": 0.97,
-        "Contrast": 1.0,
-        "DarkGradientOverlay": false,
-        "EdgeLensDepth": 55.0,
-        "GradientBottomColor": "#cecece",
-        "GradientBottomOpacity": 0.0,
-        "GradientCenterColor": "#cecece",
-        "GradientCenterOpacity": 0.35,
-        "GradientCenterPosition": 0.56,
-        "GradientTopColor": "#cecece",
-        "GradientTopOpacity": 0.5,
-        "HighlightStrength": 0.12,
-        "HighlightWidth": 2.0,
-        "MagnifyGlassStrength": 0.0,
-        "NoiseStrength": 0,
-        "RefractionWidth": 24,
-        "RgbDriftStrength": 0.0,
-        "Saturation": 1.05,
-        "SurfaceBlur": 1,
-        "SurfaceTransparencyDark": 93.0,
-        "SurfaceTransparencyLight": 82.0
-      },
-      "dock": {
-        "Brightness": 1,
-        "HighlightStrength": 0.04,
-        "HighlightWidth": 1,
-        "MagnifyGlassStrength": 0.1,
-        "RefractionWidth": 18,
-        "RgbDriftStrength": 1.88,
-        "Saturation": 1,
-        "SurfaceTransparencyDark": 97.5,
-        "SurfaceTransparencyLight": 97.5
-      },
-      "finder": {
-        "GradientBottomColor": "#ffffff",
-        "GradientCenterColor": "#ffffff",
-        "GradientCenterPosition": 0.65,
-        "GradientTopColor": "#ffffff",
-        "HighlightWidth": 20,
-        "MagnifyGlassStrength": 0.024,
-        "RefractionWidth": 45,
-        "RgbDriftStrength": 7.5,
-        "SurfaceTransparencyDark": 64,
-        "SurfaceTransparencyLight": 64
-      },
-      "menus": {
-        "BlurStrength": 2.75,
-        "SurfaceTransparencyDark": 98,
-        "SurfaceTransparencyLight": 39
-      },
-      "panel": {
-        "BlurStrength": 4.75,
-        "Brightness": 1,
-        "HighlightWidth": 3.5,
-        "MagnifyGlassStrength": 0.1,
-        "RefractionWidth": 18,
-        "RgbDriftStrength": 2.88,
-        "Saturation": 1.33,
-        "SurfaceTransparencyDark": 97.5,
-        "SurfaceTransparencyLight": 97.5
-      },
-      "popups": {
-        "BlurStrength": 5.75,
-        "SurfaceTransparencyDark": 47,
-        "SurfaceTransparencyLight": 37
-      },
-      "search": {
-        "DarkGradientStrength": 1,
-        "GradientBottomColor": "#725e3c",
-        "GradientBottomDarkColor": "#725e3c",
-        "GradientCenterColor": "#33291c",
-        "GradientCenterDarkColor": "#33291c",
-        "GradientCenterPosition": 0.6,
-        "GradientTopColor": "#060606",
-        "GradientTopDarkColor": "#060606",
-        "HighlightWidth": 12,
-        "MagnifyGlassStrength": 0.025,
-        "RefractionWidth": 45,
-        "SurfaceTransparencyDark": 97,
-        "SurfaceTransparencyLight": 97
-      }
-    },
-    "dark_shell_menu": {
-      "BlurStrength": 8.75,
-      "Saturation": 0.7,
-      "RgbDriftStrength": 2.0
-    },
-    "other_status_panels": {
-      "RefractionWidth": 22.0
-    }
-  },
-  {
-    "id": "frosted",
-    "choice": "tinted",
-    "title": "Tahoe (Frosted)",
-    "value": 1,
-    "variant": 1,
-    "photo": "tahoe-frosted",
-    "values": {
-      "BlurDecorations": true,
-      "BlurStrength": 8,
-      "Brightness": 1.1,
-      "Contrast": 1,
-      "DarkGradientOverlay": false,
-      "GradientBottomColor": "#cecece",
-      "GradientBottomDarkColor": "#000000",
-      "GradientBottomOpacity": 0,
-      "GradientCenterColor": "#cecece",
-      "GradientCenterDarkColor": "#000000",
-      "GradientCenterOpacity": 0,
-      "GradientCenterPosition": 0.56,
-      "GradientTopColor": "#cecece",
-      "GradientTopDarkColor": "#000000",
-      "GradientTopOpacity": 0,
-      "HighlightStrength": 0.1,
-      "HighlightWidth": 16,
-      "MagnifyGlassStrength": 0.032,
-      "NoiseStrength": 0,
-      "RefractionWidth": 64,
-      "RgbDriftStrength": 8,
-      "Saturation": 1.13,
-      "SurfaceTransparencyDark": 24,
-      "SurfaceTransparencyLight": 24
-    },
-    "components": {
-      "about": {
-        "BlurStrength": 9.0,
-        "Brightness": 0.95,
-        "GradientBottomColor": "#ffffff",
-        "GradientCenterColor": "#ffffff",
-        "GradientCenterPosition": 0.3,
-        "GradientTopColor": "#ffffff",
-        "HighlightWidth": 20,
-        "MagnifyGlassStrength": 0.024,
-        "RefractionWidth": 45,
-        "RgbDriftStrength": 7.5,
-        "SurfaceTransparencyDark": 97,
-        "SurfaceTransparencyLight": 78
-      },
-      "apps": {
-        "BlurStrength": 12,
-        "DarkGradientStrength": 0.23,
-        "GradientCenterPosition": 0.55,
-        "GradientTopColor": "#ffffff",
-        "HighlightWidth": 12,
-        "MagnifyGlassStrength": 0.025,
-        "RefractionWidth": 45,
-        "SurfaceTransparencyDark": 95,
-        "SurfaceTransparencyLight": 85
+        "MagnifyGlassStrength": 0.065,
+        "RefractionWidth": 40,
+        "SurfaceTransparencyDark": 99,
+        "SurfaceTransparencyLight": 98
       },
       "control-center": {
         "BackdropCurve": 1.1,
@@ -221,64 +66,73 @@
         "BackdropGap": 0,
         "BackdropShadow": 0.07,
         "BackdropTopFade": 16,
-        "BlurStrength": 7.0,
+        "BlurStrength": 1.85,
         "Brightness": 0.97,
         "EdgeLensDepth": 55,
         "HighlightStrength": 0.12,
         "HighlightWidth": 2,
-        "MagnifyGlassStrength": 0,
-        "RefractionWidth": 24,
-        "RgbDriftStrength": 0,
+        "MagnifyGlassStrength": 0.144,
+        "RefractionWidth": 10.6,
+        "RgbDriftStrength": 0.27,
         "Saturation": 1,
         "SurfaceBlur": 1,
-        "SurfaceTransparencyDark": 92,
-        "SurfaceTransparencyLight": 81
+        "SurfaceTransparencyDark": 99,
+        "SurfaceTransparencyLight": 94
       },
       "dock": {
+        "BlurStrength": 0.22,
         "Brightness": 1,
         "HighlightStrength": 0.04,
         "HighlightWidth": 1,
-        "MagnifyGlassStrength": 0.1,
-        "RefractionWidth": 18,
-        "RgbDriftStrength": 1.88,
+        "MagnifyGlassStrength": 0.185,
+        "RefractionWidth": 13.04,
+        "RgbDriftStrength": 4.08,
         "Saturation": 1,
-        "SurfaceTransparencyDark": 97.5,
-        "SurfaceTransparencyLight": 97.5
+        "SurfaceTransparencyDark": 99,
+        "SurfaceTransparencyLight": 99
       },
       "finder": {
+        "BlurStrength": 2.34,
+        "DarkGradientOverlay": true,
         "GradientBottomColor": "#ffffff",
         "GradientCenterColor": "#ffffff",
-        "GradientCenterPosition": 0.65,
+        "GradientCenterOpacity": 0.28,
+        "GradientCenterPosition": 1,
         "GradientTopColor": "#ffffff",
+        "GradientTopOpacity": 0.78,
         "HighlightWidth": 20,
-        "MagnifyGlassStrength": 0.024,
-        "RefractionWidth": 45,
-        "RgbDriftStrength": 7.5,
-        "SurfaceTransparencyDark": 64,
-        "SurfaceTransparencyLight": 64
+        "MagnifyGlassStrength": 0.018,
+        "RefractionWidth": 40,
+        "SurfaceTransparencyDark": 77,
+        "SurfaceTransparencyLight": 77
       },
       "menus": {
-        "BlurStrength": 6,
-        "SurfaceTransparencyDark": 98,
-        "SurfaceTransparencyLight": 39
+        "BlurStrength": 0.98,
+        "MagnifyGlassStrength": 0.029,
+        "RefractionWidth": 40,
+        "RgbDriftStrength": 0,
+        "SurfaceTransparencyDark": 100,
+        "SurfaceTransparencyLight": 47.5
       },
       "panel": {
-        "BlurStrength": 10,
+        "BlurStrength": 0,
         "Brightness": 1,
         "HighlightWidth": 3.5,
-        "MagnifyGlassStrength": 0.1,
-        "RefractionWidth": 18,
-        "RgbDriftStrength": 2.88,
+        "MagnifyGlassStrength": 0.065,
+        "RefractionWidth": 40,
         "Saturation": 1.33,
-        "SurfaceTransparencyDark": 97.5,
-        "SurfaceTransparencyLight": 97.5
+        "SurfaceTransparencyDark": 99,
+        "SurfaceTransparencyLight": 99
       },
       "popups": {
-        "BlurStrength": 12,
-        "SurfaceTransparencyDark": 47,
-        "SurfaceTransparencyLight": 37
+        "BlurStrength": 2.88,
+        "MagnifyGlassStrength": 0.065,
+        "RefractionWidth": 40,
+        "SurfaceTransparencyDark": 60,
+        "SurfaceTransparencyLight": 50
       },
       "search": {
+        "BlurStrength": 1.5,
         "DarkGradientStrength": 1,
         "GradientBottomColor": "#725e3c",
         "GradientBottomDarkColor": "#725e3c",
@@ -288,25 +142,21 @@
         "GradientTopColor": "#060606",
         "GradientTopDarkColor": "#060606",
         "HighlightWidth": 12,
-        "MagnifyGlassStrength": 0.025,
-        "RefractionWidth": 45,
-        "SurfaceTransparencyDark": 97,
-        "SurfaceTransparencyLight": 97
+        "MagnifyGlassStrength": 0.065,
+        "RefractionWidth": 40,
+        "SurfaceTransparencyDark": 99,
+        "SurfaceTransparencyLight": 99
       }
     },
     "dark_shell_menu": {
-      "BlurStrength": 18,
-      "Saturation": 0.7,
-      "RgbDriftStrength": 2.0
+      "Saturation": 0.7
     },
-    "other_status_panels": {
-      "RefractionWidth": 22
-    }
+    "position": 0
   },
   {
-    "id": "golden-gate",
-    "choice": "official",
-    "title": "Golden Gate (Official)",
+    "id": "normal",
+    "choice": "normal",
+    "title": "Normal",
     "value": 2,
     "variant": 1,
     "photo": "golden-gate-official",
@@ -467,18 +317,19 @@
     },
     "other_status_panels": {
       "RefractionWidth": 22.0
-    }
+    },
+    "position": 50
   },
   {
-    "id": "water",
-    "choice": "water",
-    "title": "Water",
-    "value": 3,
-    "variant": 0,
-    "photo": "water",
+    "id": "frosted",
+    "choice": "frosted",
+    "title": "Frosted",
+    "value": 1,
+    "variant": 1,
+    "photo": "tahoe-frosted",
     "values": {
       "BlurDecorations": true,
-      "BlurStrength": 1.5,
+      "BlurStrength": 8,
       "Brightness": 1.1,
       "Contrast": 1,
       "DarkGradientOverlay": false,
@@ -494,32 +345,39 @@
       "GradientTopOpacity": 0,
       "HighlightStrength": 0.1,
       "HighlightWidth": 16,
-      "MagnifyGlassStrength": 0.065,
+      "MagnifyGlassStrength": 0.032,
       "NoiseStrength": 0,
-      "RefractionWidth": 40,
-      "RgbDriftStrength": 1.0,
+      "RefractionWidth": 64,
+      "RgbDriftStrength": 8,
       "Saturation": 1.13,
-      "SurfaceTransparencyDark": 37,
-      "SurfaceTransparencyLight": 37
+      "SurfaceTransparencyDark": 24,
+      "SurfaceTransparencyLight": 24
     },
     "components": {
       "about": {
+        "BlurStrength": 9.0,
         "Brightness": 0.95,
         "GradientBottomColor": "#ffffff",
         "GradientCenterColor": "#ffffff",
         "GradientCenterPosition": 0.3,
         "GradientTopColor": "#ffffff",
         "HighlightWidth": 20,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 91
+        "MagnifyGlassStrength": 0.024,
+        "RefractionWidth": 45,
+        "RgbDriftStrength": 7.5,
+        "SurfaceTransparencyDark": 97,
+        "SurfaceTransparencyLight": 78
       },
       "apps": {
+        "BlurStrength": 12,
         "DarkGradientStrength": 0.23,
         "GradientCenterPosition": 0.55,
         "GradientTopColor": "#ffffff",
         "HighlightWidth": 12,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 98
+        "MagnifyGlassStrength": 0.025,
+        "RefractionWidth": 45,
+        "SurfaceTransparencyDark": 95,
+        "SurfaceTransparencyLight": 85
       },
       "control-center": {
         "BackdropCurve": 1.1,
@@ -527,24 +385,29 @@
         "BackdropGap": 0,
         "BackdropShadow": 0.07,
         "BackdropTopFade": 16,
+        "BlurStrength": 7.0,
         "Brightness": 0.97,
         "EdgeLensDepth": 55,
         "HighlightStrength": 0.12,
         "HighlightWidth": 2,
+        "MagnifyGlassStrength": 0,
         "RefractionWidth": 24,
         "RgbDriftStrength": 0,
         "Saturation": 1,
         "SurfaceBlur": 1,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 94
+        "SurfaceTransparencyDark": 92,
+        "SurfaceTransparencyLight": 81
       },
       "dock": {
         "Brightness": 1,
         "HighlightStrength": 0.04,
         "HighlightWidth": 1,
+        "MagnifyGlassStrength": 0.1,
+        "RefractionWidth": 18,
+        "RgbDriftStrength": 1.88,
         "Saturation": 1,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 99
+        "SurfaceTransparencyDark": 97.5,
+        "SurfaceTransparencyLight": 97.5
       },
       "finder": {
         "GradientBottomColor": "#ffffff",
@@ -552,23 +415,32 @@
         "GradientCenterPosition": 0.65,
         "GradientTopColor": "#ffffff",
         "HighlightWidth": 20,
-        "SurfaceTransparencyDark": 77,
-        "SurfaceTransparencyLight": 77
+        "MagnifyGlassStrength": 0.024,
+        "RefractionWidth": 45,
+        "RgbDriftStrength": 7.5,
+        "SurfaceTransparencyDark": 64,
+        "SurfaceTransparencyLight": 64
       },
       "menus": {
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 52
+        "BlurStrength": 6,
+        "SurfaceTransparencyDark": 98,
+        "SurfaceTransparencyLight": 39
       },
       "panel": {
+        "BlurStrength": 10,
         "Brightness": 1,
         "HighlightWidth": 3.5,
+        "MagnifyGlassStrength": 0.1,
+        "RefractionWidth": 18,
+        "RgbDriftStrength": 2.88,
         "Saturation": 1.33,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 99
+        "SurfaceTransparencyDark": 97.5,
+        "SurfaceTransparencyLight": 97.5
       },
       "popups": {
-        "SurfaceTransparencyDark": 60,
-        "SurfaceTransparencyLight": 50
+        "BlurStrength": 12,
+        "SurfaceTransparencyDark": 47,
+        "SurfaceTransparencyLight": 37
       },
       "search": {
         "DarkGradientStrength": 1,
@@ -580,18 +452,20 @@
         "GradientTopColor": "#060606",
         "GradientTopDarkColor": "#060606",
         "HighlightWidth": 12,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 99
+        "MagnifyGlassStrength": 0.025,
+        "RefractionWidth": 45,
+        "SurfaceTransparencyDark": 97,
+        "SurfaceTransparencyLight": 97
       }
     },
     "dark_shell_menu": {
-      "BlurStrength": 1.5,
+      "BlurStrength": 18,
       "Saturation": 0.7,
       "RgbDriftStrength": 2.0
     },
     "other_status_panels": {
-      "RefractionWidth": 40,
-      "RgbDriftStrength": 1.0
-    }
+      "RefractionWidth": 22
+    },
+    "position": 100
   }
 ]

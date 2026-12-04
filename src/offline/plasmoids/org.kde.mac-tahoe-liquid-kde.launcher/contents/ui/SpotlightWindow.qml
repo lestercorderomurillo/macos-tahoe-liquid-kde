@@ -1,0 +1,455 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import QtQuick
+import QtQuick.Shapes
+import QtQuick.Controls as Controls
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.core as PlasmaCore
+import org.kde.mac.tahoe.launcher as Native
+
+PlasmaCore.Dialog {
+    id: popup
+    title: "mttkde-spotlight"
+    type: PlasmaCore.Dialog.AppletPopup
+    flags: Qt.WindowStaysOnTopHint
+    location: PlasmaCore.Types.Floating
+    backgroundHints: PlasmaCore.Dialog.NoBackground
+    hideOnWindowDeactivate: true
+
+    property bool smartSearch: false
+    property bool choosing: false
+    property int modeIndex: -1
+    onChoosingChanged: modeIndex = -1
+    property int scope: Native.SpotlightModel.Everywhere
+    property string question: ""
+    property string lastQuestion: ""
+    property url previewUrl: ""
+    readonly property bool previewing: previewUrl.toString().length > 0
+    readonly property bool chat: question.length > 0
+    readonly property bool dark: smartSearch || field.Kirigami.Theme.backgroundColor.hslLightness < 0.5
+    readonly property color ink: dark ? "#f7f7f8" : "#22272d"
+    readonly property var modes: [i18n("Applications"), i18n("Files"), i18n("Actions"), i18n("Clipboard")]
+    readonly property var icons: [Qt.resolvedUrl("icons/AppsIcon.svg"), Qt.resolvedUrl("icons/files.svg"),
+                                  Qt.resolvedUrl("icons/actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
+    readonly property int barHeight: smartSearch ? 86 : 56
+    readonly property size previewSize: smartSearch ? Qt.size(816, 621) : Qt.size(637, 620)
+    property real surfaceWidth: Math.min(kicker.screenGeometry.width - 32, previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
+    Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    property real modeProgress: modeButtons ? 1 : 0
+    Behavior on modeProgress { enabled: popup.visible; NumberAnimation { duration: 240; easing.type: Easing.InOutCubic } }
+    readonly property bool modeMenu: choosing && smartSearch && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
+    readonly property bool modeButtons: choosing && !smartSearch && !input.text && scope === Native.SpotlightModel.Everywhere
+    readonly property bool hasResults: !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
+    readonly property bool fileGrid: scope === Native.SpotlightModel.Files && !input.text.trim()
+    property bool showAllMatches: false
+    readonly property bool questionOnly: smartSearch && !chat && !showAllMatches && scope === Native.SpotlightModel.Everywhere
+        && input.text.trim() !== "" && list.count === 1 && list.itemAtIndex(0)?.webResult === true
+    readonly property bool offerResults: (questionOnly || inlineAnswer) && !chat
+    readonly property bool inlineAnswer: smartSearch && !showAllMatches && matches.calculation !== ""
+    readonly property int filterHeight: filters.visible ? 31 : 0
+    readonly property int browseHeight: Math.max(80, Math.min(490, kicker.screenGeometry.height - barHeight - 40))
+    readonly property int listHeight: (smartSearch || (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions)))
+        ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
+    readonly property int bodyHeight: previewing ? Math.min(previewSize.height, kicker.screenGeometry.height - 32) - barHeight : chat ? Math.min(600, kicker.screenGeometry.height - 32) - barHeight - 11 : questionOnly ? 0 : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : hasResults ? listHeight : 0
+    readonly property int gap: smartSearch && bodyHeight && !previewing ? 11 : 0
+    readonly property Native.GlassSettings optics: Native.GlassSettings { component: "search" }
+    readonly property Native.ControlGlass glass: Native.ControlGlass {
+        window: popup
+        surfaces: {
+            let regions = [{x: 0, y: field.y, width: field.width, height: field.height, radius: field.radius, power: field.power}];
+            if (popup.modeProgress > 0)
+                for (let i = 0; i < 4; i++) {
+                    const button = buttons.itemAt(i);
+                    if (button) regions.push({x: button.x, y: 0, width: button.width, height: popup.barHeight, radius: popup.barHeight / 2});
+                }
+            if (popup.previewing) return [{x: 0, y: 0, width: canvas.width, height: canvas.height, radius: previewPane.radius, power: previewPane.power}];
+            if (offerResults) regions.push({x: showResults.x, y: showResults.y, width: showResults.width, height: showResults.height, radius: showResults.height / 2});
+            if (body.visible) regions.push({x: 0, y: body.y, width: body.width, height: body.height, radius: body.radius, power: body.power});
+            return regions;
+        }
+    }
+    function position() {
+        const s = kicker.screenGeometry;
+        x = Math.round(s.x + (s.width - surfaceWidth) / 2);
+        y = Math.round(Math.max(s.y + 12, Math.min(s.y + s.height * 0.30, s.y + s.height - height - 16)));
+    }
+    function openSearch(smart) {
+        smartSearch = smart;
+        previewUrl = "";
+        question = "";
+        showAllMatches = false;
+        scope = Native.SpotlightModel.Everywhere;
+        input.clear();
+        choosing = false;
+        position();
+        visible = true;
+        requestActivate();
+        Qt.callLater(() => { position(); input.forceActiveFocus(); });
+    }
+    function choose(index) {
+        choosing = false;
+        input.clear();
+        if (index === 0 || index === 3) { kicker.browseFromSpotlight(index === 3); return; }
+        scope = index === 1 ? Native.SpotlightModel.Files : Native.SpotlightModel.Actions;
+        input.forceActiveFocus();
+    }
+    function ask() {
+        if (!smartSearch || !input.text.trim()) return;
+        question = input.text.trim();
+        lastQuestion = question;
+        choosing = false;
+        input.clear();
+        input.forceActiveFocus();
+    }
+    function updateSearch() {
+        matches.search(visible && !chat ? input.text : "", visible && !chat ? scope : Native.SpotlightModel.Everywhere);
+    }
+    onScopeChanged: if (input) updateSearch()
+    onVisibleChanged: if (!visible) matches.search("", Native.SpotlightModel.Everywhere)
+    onWidthChanged: if (visible) position()
+    onHeightChanged: if (visible) position()
+
+    mainItem: FocusScope {
+        id: canvas
+        width: popup.surfaceWidth
+        height: popup.barHeight + popup.gap + popup.bodyHeight + (popup.offerResults ? showResults.topGap + showResults.height : 0)
+        Native.SpotlightModel { id: matches }
+        component GlassPane: Shape {
+            id: pane
+            preferredRendererType: Shape.CurveRenderer
+            property real power: popup.smartSearch ? 2.35 : capsule ? 2.1 : 3.3
+            property color rim: popup.dark ? "#30ffffff" : "#42737982"
+            property bool capsule: false
+            readonly property real savedOpacity: popup.dark ? popup.optics.darkOpacity : popup.optics.lightOpacity
+            readonly property real fillOpacity: savedOpacity >= 0 ? savedOpacity : popup.smartSearch ? (capsule ? 0.94 : 0.76) : 0.67
+            property real radius: popup.smartSearch ? (capsule ? 48 : 38) : capsule ? 29 : 38
+            ShapePath {
+                strokeWidth: 1
+                strokeColor: pane.rim
+                joinStyle: ShapePath.RoundJoin
+                fillGradient: LinearGradient {
+                    x1: 0; y1: 0; x2: 0; y2: pane.height
+                    GradientStop { position: 0; color: popup.dark ? Qt.rgba(0.035, 0.035, 0.038, Math.min(1, pane.fillOpacity + 0.14)) : Qt.rgba(1, 1, 1, pane.fillOpacity) }
+                    GradientStop { position: 1; color: popup.dark ? Qt.rgba(0.14, 0.14, 0.15, pane.fillOpacity) : Qt.rgba(0.94, 0.97, 1, pane.fillOpacity) }
+                }
+                PathPolyline { path: popup.glass.cornerOutline(pane.width, pane.height, pane.radius, pane.power) }
+            }
+        }
+
+        GlassPane {
+            id: field
+            visible: !popup.previewing
+            capsule: popup.smartSearch || !popup.hasResults
+            width: canvas.width - (popup.barHeight + 8) * 4 * popup.modeProgress
+            y: popup.chat ? canvas.height - popup.barHeight : 0
+            height: !popup.smartSearch && popup.hasResults ? popup.barHeight + popup.bodyHeight : popup.barHeight
+
+        }
+        Repeater {
+            id: buttons
+            model: 4
+            GlassPane {
+                required property int index
+                x: field.width - popup.barHeight + (index + 1) * (popup.barHeight + 8) * popup.modeProgress
+                width: popup.barHeight; height: width
+                visible: popup.modeProgress > 0
+                opacity: popup.modeProgress
+                capsule: true
+                power: 2
+                rim: popup.modeIndex === index ? field.Kirigami.Theme.highlightColor : popup.dark ? "#30ffffff" : "#42737982"
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: index === 0 ? 37 : 29; height: width
+                    source: popup.icons[index]
+                    isMask: true; color: popup.ink
+                }
+                MouseArea { anchors.fill: parent; onClicked: popup.choose(index) }
+                Accessible.role: Accessible.Button
+                Accessible.name: popup.modes[index]
+                Accessible.onPressAction: popup.choose(index)
+            }
+        }
+        GlassPane {
+            id: body
+            visible: !popup.previewing && popup.bodyHeight > 0 && popup.smartSearch
+            y: popup.chat ? 0 : popup.barHeight + popup.gap
+            width: canvas.width
+            height: popup.bodyHeight
+            radius: 38
+        }
+        Item {
+            id: inputRow
+            opacity: popup.previewing ? 0 : 1
+            y: field.y
+            width: field.width; height: popup.barHeight
+            HoverHandler {
+                onHoveredChanged: if (hovered && !popup.smartSearch && !input.text) popup.choosing = true
+            }
+            Kirigami.Icon {
+                id: leading
+                visible: !popup.smartSearch || popup.scope !== Native.SpotlightModel.Everywhere
+                anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : 15
+                anchors.verticalCenter: parent.verticalCenter
+                width: popup.scope === Native.SpotlightModel.Everywhere ? 34 : 29; height: width
+                source: popup.scope === Native.SpotlightModel.Files ? popup.icons[1]
+                        : popup.scope === Native.SpotlightModel.Actions ? popup.icons[2] : "search"
+                color: popup.ink; isMask: true
+            }
+            Controls.TextField {
+                id: input
+                anchors.fill: parent
+                leftPadding: leading.visible ? (popup.smartSearch ? 72 : 60) : 38
+                rightPadding: popup.smartSearch ? 70 : 16
+                topPadding: 0; bottomPadding: 0
+                background: null
+                color: popup.ink
+                placeholderTextColor: popup.dark ? "#bbbcc0" : "#555d65"
+                placeholderText: popup.chat ? i18n("Ask a follow-up")
+                    : popup.scope === Native.SpotlightModel.Files ? popup.modes[1]
+                    : popup.scope === Native.SpotlightModel.Actions ? popup.modes[2]
+                    : popup.smartSearch ? i18n("Search or Ask") : i18n("Spotlight Search")
+                Component { id: illuminatedCaret; SearchCursor { field: input } }
+                Binding { target: input; property: "cursorDelegate"; when: popup.smartSearch; value: illuminatedCaret }
+                font.family: "SF Pro Display"
+                font.pixelSize: popup.smartSearch ? 18 : 25
+                selectByMouse: true
+                verticalAlignment: TextInput.AlignVCenter
+                onTextChanged: { popup.showAllMatches = false; popup.choosing = false; popup.updateSearch(); }
+                TapHandler { onTapped: if (!input.text && !popup.chat) popup.choosing = true }
+                Keys.onPressed: event => {
+                    const n = event.key - Qt.Key_1;
+                    if (popup.previewing && (event.key === Qt.Key_Escape || event.key === Qt.Key_Space)) popup.previewUrl = "";
+                    else if ((event.key === Qt.Key_Space && (list.keyboardSelection || popup.fileGrid))
+                             || (event.key === Qt.Key_Y && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)))) {
+                        const url = matches.fileAt(popup.fileGrid ? files.currentIndex : list.currentIndex);
+                        if (!url.toString()) return;
+                        popup.previewUrl = url;
+                    } else if (n >= 0 && n < 4 && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) popup.choose(n);
+                    else if (popup.choosing && [Qt.Key_Left, Qt.Key_Up, Qt.Key_Right, Qt.Key_Down, Qt.Key_Tab].includes(event.key)) {
+                        const backwards = [Qt.Key_Left, Qt.Key_Up].includes(event.key);
+                        popup.modeIndex = (popup.modeIndex + (backwards ? -1 : 1) + 4) % 4;
+                    } else if (popup.choosing && popup.modeIndex >= 0 && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) popup.choose(popup.modeIndex);
+                    else if (event.key === Qt.Key_Escape) {
+                        if (popup.chat) { popup.question = ""; input.clear(); }
+                        else if (input.text.length) input.clear();
+                        else if (popup.scope !== Native.SpotlightModel.Everywhere) popup.scope = Native.SpotlightModel.Everywhere;
+                        else if (popup.choosing) popup.choosing = false;
+                        else popup.visible = false;
+                    } else if ((event.key === Qt.Key_Right || event.key === Qt.Key_Down) && !input.text && popup.scope === Native.SpotlightModel.Everywhere && !popup.chat) popup.choosing = true;
+                    else if (event.key === Qt.Key_Down) { popup.showAllMatches = true; if (popup.fileGrid) files.moveCurrentIndexDown(); else list.incrementCurrentIndex(); list.keyboardSelection = true; }
+                    else if (event.key === Qt.Key_Up) { if (popup.fileGrid) files.moveCurrentIndexUp(); else list.decrementCurrentIndex(); list.keyboardSelection = true; }
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        if (popup.smartSearch && popup.scope === Native.SpotlightModel.Everywhere
+                            && (popup.chat || (!list.keyboardSelection && (list.count === 0 || list.currentItem?.webResult)))) popup.ask();
+                        else if (matches.activate(list.currentIndex)) popup.visible = false;
+                    } else return;
+                    event.accepted = true;
+                }
+            }
+            Kirigami.Icon {
+                visible: popup.smartSearch && popup.scope === Native.SpotlightModel.Everywhere
+                anchors.right: parent.right; anchors.rightMargin: 32
+                anchors.verticalCenter: parent.verticalCenter
+                width: 28; height: width
+                source: input.text ? "go-up-symbolic" : "audio-input-microphone-symbolic"
+                color: popup.ink; opacity: .72; isMask: true
+                TapHandler { onTapped: if (input.text) popup.ask(); else popup.choosing = !popup.choosing }
+            }
+        }
+        Column {
+            y: body.y + 10; x: 8
+            width: canvas.width - 16
+            visible: popup.modeMenu
+            Controls.ItemDelegate {
+                visible: popup.lastQuestion.length > 0
+                width: parent.width; height: visible ? 62 : 0
+                leftPadding: 24
+                rightPadding: 24
+                text: popup.lastQuestion
+                contentItem: Item {
+                    Kirigami.Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 24; height: width
+                        source: Qt.resolvedUrl("icons/conversation.svg")
+                        isMask: true; color: popup.ink
+                    }
+                    Column {
+                        x: 49; width: parent.width - x; anchors.verticalCenter: parent.verticalCenter
+                        spacing: 3
+                        Text { width: parent.width; text: popup.lastQuestion; font.pixelSize: 16; color: popup.ink; elide: Text.ElideRight }
+                        Text { width: parent.width; text: i18n("Work in progress."); font.pixelSize: 15; color: popup.ink; opacity: .65; elide: Text.ElideRight }
+                    }
+                }
+                onClicked: { popup.question = popup.lastQuestion; popup.choosing = false; input.forceActiveFocus(); }
+            }
+            Repeater {
+                model: popup.modes
+                Controls.ItemDelegate {
+                    required property int index
+                    required property string modelData
+                    width: parent.width; height: 50
+                    leftPadding: 20
+                    rightPadding: 58
+                    background: Rectangle { radius: 10; color: parent.hovered || popup.modeIndex === index ? "#28ffffff" : "transparent" }
+                    contentItem: Row {
+                        spacing: 21
+                        Item {
+                            width: 32; height: parent.height
+                            Kirigami.Icon {
+                                anchors.centerIn: parent
+                                width: index === 0 ? 36 : 27; height: width
+                                source: popup.icons[index]; color: popup.ink; isMask: true
+                            }
+                        }
+                        Text { width: Math.max(0, parent.width - 53); text: modelData; color: popup.ink; height: parent.height; font.pixelSize: 16; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+                    }
+                    Text { anchors.right: parent.right; anchors.rightMargin: 28; anchors.verticalCenter: parent.verticalCenter; color: "#bbbcc0"; text: "⌘" + (index + 1) }
+                    onClicked: popup.choose(index)
+                }
+            }
+        }
+        ListView {
+            id: filters
+            x: 12; y: popup.barHeight + popup.gap + 5; width: canvas.width - 24; height: 26
+            visible: !popup.previewing && popup.hasResults && !popup.inlineAnswer && matches.filters.length > 0 && popup.scope !== Native.SpotlightModel.Actions
+            orientation: ListView.Horizontal; spacing: 6; clip: true
+            model: matches.filters
+            delegate: Controls.AbstractButton {
+                required property string modelData
+                width: Math.max(64, label.implicitWidth + 20); height: 23
+                background: Rectangle { radius: 6; color: matches.selectedFilter === modelData ? "#80438be6" : popup.dark ? "#28ffffff" : "#6affffff" }
+                contentItem: Text { id: label; text: modelData; color: popup.ink; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.pixelSize: 12 }
+                onClicked: { matches.selectedFilter = matches.selectedFilter === modelData ? "" : modelData; input.forceActiveFocus(); }
+            }
+        }
+        GridView {
+            id: files
+            visible: !popup.previewing && popup.fileGrid
+            y: popup.barHeight + popup.gap + popup.filterHeight + 8; x: 12
+            width: canvas.width - 24
+            height: Math.max(0, popup.bodyHeight - popup.filterHeight - 16)
+            cellWidth: width / (popup.smartSearch ? 4 : 5)
+            cellHeight: 100; clip: true
+            model: popup.fileGrid ? matches : null
+            header: Text { text: i18n("Recents"); height: 25; color: popup.ink; font.bold: true; leftPadding: 4 }
+            delegate: Controls.AbstractButton {
+                id: tile
+                required property var model
+                required property url url
+                required property int index
+                width: files.cellWidth; height: files.cellHeight
+                contentItem: Column {
+                    spacing: 4
+                    Item {
+                        anchors.horizontalCenter: parent.horizontalCenter; width: 54; height: width
+                        Native.FilePreview { id: thumbnail; anchors.fill: parent; source: tile.url }
+                        Kirigami.Icon { anchors.fill: parent; visible: !thumbnail.ready; source: tile.model.decoration }
+                    }
+                    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tile.model.display; color: popup.ink; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight; font.pixelSize: 12 }
+                }
+                onClicked: if (matches.activate(index)) popup.visible = false
+                // The canvas outlives the result delegate while another app reads the drop.
+                DragHandler { target: null; onActiveChanged: if (active) dragHelper.startDrag(canvas, tile.url, tile.model.decoration) }
+            }
+        }
+        Controls.AbstractButton {
+            id: showResults
+            visible: popup.offerResults
+            anchors.horizontalCenter: parent.horizontalCenter
+            readonly property int topGap: 12
+            y: popup.barHeight + popup.gap + popup.bodyHeight + topGap; width: 150; height: 43
+            background: Rectangle { radius: height / 2; color: "#bc242429"; border.color: "#32ffffff" }
+            contentItem: Text { text: i18n("Show Results"); color: "#eeeeef"; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+            onClicked: { popup.showAllMatches = true; input.forceActiveFocus(); }
+        }
+        Controls.AbstractButton {
+            x: 20; y: body.y; width: canvas.width - 40; height: body.height
+            visible: popup.inlineAnswer
+            background: Rectangle { radius: 12; color: "#26ffffff" }
+            contentItem: Column {
+                leftPadding: 12; topPadding: 4
+                Text { text: input.text + " ="; color: popup.ink; opacity: .65; font.pixelSize: 11 }
+                Text { text: matches.calculation; color: popup.ink; font.pixelSize: 16 }
+            }
+            onClicked: if (matches.activate(0)) popup.visible = false
+        }
+        ListView {
+            id: list
+            visible: !popup.previewing && popup.hasResults && !popup.fileGrid && !popup.inlineAnswer && !popup.questionOnly
+            y: popup.barHeight + popup.gap + popup.filterHeight + 8; x: 8
+            width: canvas.width - 16
+            height: Math.max(0, popup.bodyHeight - popup.filterHeight - 16)
+            model: matches
+            clip: true
+            property bool keyboardSelection: false
+            onCountChanged: { currentIndex = count ? 0 : -1; keyboardSelection = false; }
+            section.property: popup.scope === Native.SpotlightModel.Actions && !input.text ? "description" : ""
+            section.delegate: Text {
+                required property string section
+                width: list.width; height: 30
+                leftPadding: 8; color: popup.ink; text: section
+                font.bold: true; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter
+            }
+            delegate: Controls.ItemDelegate {
+                id: row
+                required property int index
+                required property var model
+                required property string decoration
+                required property string description
+                required property string group
+                required property url url
+                required property bool webResult
+                required property bool fileResult
+                readonly property bool classicCalculation: !popup.smartSearch && matches.calculation !== ""
+                width: list.width
+                height: classicCalculation ? (index === 0 ? 64 : 56) : 42
+                background: Rectangle { radius: 9; color: row.ListView.isCurrentItem ? popup.dark ? "#38ffffff" : "#18000000" : "transparent" }
+                contentItem: Row {
+                    spacing: 12
+                    Kirigami.Icon { width: 26; height: parent.height; source: row.decoration }
+                    Column {
+                        width: parent.width - 48
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text { text: row.model.display; width: parent.width; color: popup.ink; elide: Text.ElideRight; font.pixelSize: 15 }
+                        Text { text: row.description || row.group; width: parent.width; color: popup.ink; opacity: .65; elide: Text.ElideMiddle; font.pixelSize: 11 }
+                    }
+                }
+                onClicked: if (matches.activate(index)) popup.visible = false
+                DragHandler {
+                    target: null
+                    enabled: row.url.toString().length > 0
+                    onActiveChanged: if (active) dragHelper.startDrag(canvas, row.url, row.decoration)
+                }
+            }
+            Text {
+                anchors.centerIn: parent; visible: !list.count && popup.hasResults
+                text: i18n("No matches"); color: popup.ink; opacity: .65
+            }
+        }
+        Column {
+            visible: popup.chat
+            x: 28; y: 24; width: canvas.width - 56; spacing: 24
+            Text { width: parent.width; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: popup.question; color: popup.ink; font.pixelSize: 20; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight }
+            Text { text: i18n("Work in progress."); color: popup.ink; font.pixelSize: 17 }
+        }
+        GlassPane {
+            id: previewPane
+            visible: popup.previewing
+            anchors.fill: parent
+            radius: 16
+            MouseArea { anchors.fill: parent }
+            Text {
+                x: 18; y: 12; width: parent.width - 68; height: 26
+                text: decodeURIComponent(popup.previewUrl.toString().split("/").pop())
+                color: popup.ink; font.bold: true; elide: Text.ElideMiddle
+            }
+            Controls.ToolButton { anchors.right: parent.right; anchors.rightMargin: 12; text: "×"; Accessible.name: i18n("Close"); onClicked: popup.previewUrl = "" }
+            Native.FilePreview { id: preview; x: 16; y: 42; width: parent.width - 32; height: parent.height - 58; source: popup.previewUrl }
+            Controls.ScrollView {
+                visible: preview.textPreview.length > 0
+                anchors.fill: preview
+                Controls.TextArea { text: preview.textPreview; textFormat: TextEdit.PlainText; readOnly: true; wrapMode: TextEdit.Wrap; color: popup.ink; background: null }
+            }
+            Text { visible: !preview.ready && !preview.textPreview; anchors.centerIn: parent; text: i18n("Preview unavailable"); color: popup.ink }
+        }
+    }
+}

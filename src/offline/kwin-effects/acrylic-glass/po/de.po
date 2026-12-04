@@ -104,12 +104,6 @@ msgstr "Kontrollzentrum"
 msgid "Copy values"
 msgstr "Werte kopieren"
 
-msgid "Corner Radius (px)"
-msgstr "Eckenradius (px)"
-
-msgid "Corners"
-msgstr "Ecken"
-
 msgid "Could not apply background transparency: %1"
 msgstr "Hintergrundtransparenz konnte nicht angewendet werden: %1"
 
@@ -128,9 +122,6 @@ msgstr "Standard"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Anwendungsstarter"
-
 msgid "Enable gradient"
 msgstr "Farbverlauf aktivieren"
 
@@ -148,6 +139,9 @@ msgstr "Feinabstimmung"
 
 msgid "Force Blur List"
 msgstr "Liste für erzwungene Unschärfe"
+
+msgid "Frosted"
+msgstr "Mattglas"
 
 msgid "Glass"
 msgstr "Glas"
@@ -185,6 +179,9 @@ msgstr "Abgleichmodus"
 msgid "Menus / Shell"
 msgstr "Menüs / Shell"
 
+msgid "Normal"
+msgstr "Normal"
+
 msgid "One window class or resource name per line."
 msgstr "Eine Fensterklasse oder ein Ressourcenname pro Zeile."
 
@@ -200,9 +197,6 @@ msgstr "Werte einfügen"
 msgid "Plasma widget popups"
 msgstr "Popups von Plasma-Miniprogrammen"
 
-msgid "Popups"
-msgstr "Einblendfenster"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Position von oben (0) nach unten (1). 0.5 liegt auf halber Höhe der Oberfläche."
 
@@ -215,11 +209,8 @@ msgstr "Lichtbrechung"
 msgid "Refraction width (px)"
 msgstr "Brechungsbreite (px)"
 
-msgid "Restore this preset"
-msgstr "Diese Vorgabe wiederherstellen"
-
-msgid "Round maximized windows"
-msgstr "Maximierte Fenster abrunden"
+msgid "Reset all three profiles"
+msgstr "Alle drei Profile zurücksetzen"
 
 msgid "Saturation"
 msgstr "Sättigung"
@@ -242,9 +233,6 @@ msgstr "Oberfläche"
 msgid "Tint strength"
 msgstr "Tönungsstärke"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "Kurzinfos, Menüs, Dialoge und Plasmoid-Einblendfenster."
-
 msgid "Top color"
 msgstr "Obere Farbe"
 
@@ -263,6 +251,9 @@ msgstr "Obere Tönungsstärke"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "Obere Tönungsstärke für beide Modi. Bei 0 bleibt das Glas an diesem Punkt ungetönt."
 
+msgid "Water"
+msgstr "Wasser"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "Breite des hellen Saums am Glasrand."
 
@@ -271,9 +262,6 @@ msgstr "Breite des Randbereichs, in dem Lichtbrechung und Farbaufspaltung ersche
 
 msgid "Window Rules"
 msgstr "Fensterregeln"
-
-msgid "Windows"
-msgstr "Fenster"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "Beispiele:\\norg.kde.dolphin\\nfirefox"

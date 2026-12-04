@@ -264,36 +264,36 @@ def _restore_conflicting_blurs() -> None:
         warn(tr("Could not restore competing blur settings: {exc}", exc=exc))
 
 
-def _selected_material():
+def _selected_blend():
+    from material_templates import initial
     choices = selected() or installed_choices() or {}
-    golden = default_wallpaper() == "MacGoldenGate"
-    style = "official" if golden else "classic"
-    if choices and choices.get("material_blend"):
-        from material_templates import material
-        return material(choices["material_blend"], golden=golden)
-    if choices and choices["files"] == "nautilus":
-        style = choices["glass_style"]
-    return next(preset for preset in GLASS_PRESETS if preset["choice"] == style)
+    return choices.get("material_blend") or initial(choices.get("glass_style", "normal"))
+
+
+def _selected_material():
+    from material_templates import material
+    return material(_selected_blend())
 
 
 def _install_backing_tint() -> bool:
-    choices = selected() or installed_choices() or {}
-    if not choices.get("material_blend") and (not choices or choices["files"] != "nautilus") and default_wallpaper() != "MacGoldenGate":
-        return True
     return kw_write("--file", "kwinrc", "--group", "Effect-liquidglass", "--key",
                     "BackingTint", str(_selected_material()["variant"]))
 
 
 def _edition_preset() -> dict[str, str]:
     # The KCM and installer apply the same complete material.
-    preset = _selected_material()
+    from material_templates import material, profiles_from_blend
+    state = _selected_blend()
+    preset = material(state)
     values = preset["values"]
     components = {"general": dict(values)}
     for name, overrides in preset.get("components", {}).items():
         components[name] = dict(values) | overrides
     return {key: str(value).lower() if isinstance(value, bool) else str(value)
             for key, value in values.items()} | {"ComponentMaterials": json.dumps(components, separators=(",", ":")),
-                "BackdropBlurMix": "true", "MaterialPreset": str(preset["value"])}
+                "ComponentMaterialProfiles": json.dumps(profiles_from_blend(state), separators=(",", ":")),
+                "MaterialBlendPosition": str(state["position"]), "BackdropBlurMix": "true",
+                "MaterialPreset": str(preset["value"])}
 
 
 def set_finder_opaque(enabled: bool | None) -> bool:
@@ -497,9 +497,8 @@ def install() -> None:
     helper.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(SRC.parents[2] / "scripts/glass_surface_settings.py", helper)
     helper.chmod(0o755)
-    golden = default_wallpaper() == "MacGoldenGate"
     choices = selected() or installed_choices() or {}
-    opaque = choices.get("finder_opaque", golden)
+    opaque = choices.get("finder_opaque", True)
     material_applied = (set_finder_opaque(opaque) and _install_material_preset())
     _install_rule_defaults()
     if not material_applied or not _install_backing_tint():

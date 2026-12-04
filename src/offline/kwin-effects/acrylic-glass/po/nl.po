@@ -104,12 +104,6 @@ msgstr "Centrum van controle"
 msgid "Copy values"
 msgstr "Kopiewaarden"
 
-msgid "Corner Radius (px)"
-msgstr "Hoekradius (px)"
-
-msgid "Corners"
-msgstr "Hoeken"
-
 msgid "Could not apply background transparency: %1"
 msgstr "Niet in staat was om achtergrondtransparantie toe te passen: %1"
 
@@ -128,9 +122,6 @@ msgstr "Standaard"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Launcher"
-
 msgid "Enable gradient"
 msgstr "Gradiënt in staat stellen"
 
@@ -148,6 +139,9 @@ msgstr "Goed afstemmen"
 
 msgid "Force Blur List"
 msgstr "Vervuld lijst"
+
+msgid "Frosted"
+msgstr "Matglas"
 
 msgid "Glass"
 msgstr "Glas"
@@ -185,6 +179,9 @@ msgstr "Matchmodus"
 msgid "Menus / Shell"
 msgstr "Menus / Shell"
 
+msgid "Normal"
+msgstr "Normaal"
+
 msgid "One window class or resource name per line."
 msgstr "Eén vensterklasse of bronnaam per rij."
 
@@ -200,9 +197,6 @@ msgstr "Paste-waarden"
 msgid "Plasma widget popups"
 msgstr "Plasma Widget popups"
 
-msgid "Popups"
-msgstr "Pop-ups"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Positie van bovenaan (0) naar beneden (1). 0,5 ligt halverwege het oppervlak."
 
@@ -215,11 +209,8 @@ msgstr "Refractie"
 msgid "Refraction width (px)"
 msgstr "Breedte van de afbrekingen (px)"
 
-msgid "Restore this preset"
-msgstr "Herstel deze voorinstelling"
-
-msgid "Round maximized windows"
-msgstr "Ronde maximale ramen"
+msgid "Reset all three profiles"
+msgstr "Alle drie de profielen herstellen"
 
 msgid "Saturation"
 msgstr "Verzadiging"
@@ -242,9 +233,6 @@ msgstr "Oppervlakte"
 msgid "Tint strength"
 msgstr "Tintsterkte"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "Tools, menuen, dialoogvensters en popups van applets."
-
 msgid "Top color"
 msgstr "Topkleur"
 
@@ -263,6 +251,9 @@ msgstr "Top tintsterkte"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "De maximum tintsterkte voor beide modus. 0 laat het glas hier onberoken."
 
+msgid "Water"
+msgstr "Water"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "Breedte van de heldere rand langs de glazen rand."
 
@@ -271,9 +262,6 @@ msgstr "Breedte van de randband waar breuk en kleurseparatie voorkomen."
 
 msgid "Window Rules"
 msgstr "Vensterregels"
-
-msgid "Windows"
-msgstr "Vensters"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "Voorbeelden:\norg.kde.dolphin\nFirefox"

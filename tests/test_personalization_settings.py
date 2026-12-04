@@ -139,5 +139,5 @@ def test_view_presets_preserve_edited_templates_and_finder_opacity(sandbox, monk
     assert settings.view_state()["material"] == "water"
     assert settings.view_state()["opacity"] == "on"
     settings.apply({}, material_position=50)
-    assert settings.view_state()["material"] == "glass"
+    assert settings.view_state()["material"] == "normal"
     assert theme_switch.personalization()["finder_opaque"] is True

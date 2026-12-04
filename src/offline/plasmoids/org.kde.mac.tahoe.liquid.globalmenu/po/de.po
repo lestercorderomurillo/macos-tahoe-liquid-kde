@@ -163,6 +163,9 @@ msgstr "Sofort beenden…"
 msgid "Four Quarters"
 msgstr "Vier Viertel"
 
+msgid "Frosted"
+msgstr "Mattglas"
+
 msgid "Graphics"
 msgstr "Grafik"
 
@@ -219,6 +222,9 @@ msgstr "Netzwerk"
 
 msgid "New Finder Window"
 msgstr "Neues Finder-Fenster"
+
+msgid "Normal"
+msgstr "Normal"
 
 msgid "Not Available"
 msgstr "Nicht verfügbar"
@@ -345,6 +351,9 @@ msgstr "Systemeinstellungen der Distribution anzeigen"
 
 msgid "View System Settings"
 msgstr "Systemeinstellungen anzeigen"
+
+msgid "Water"
+msgstr "Wasser"
 
 msgid "Window"
 msgstr "Fenster"

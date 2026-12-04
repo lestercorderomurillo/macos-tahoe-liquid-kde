@@ -236,8 +236,6 @@ def test_native_launcher_popup_presets(repo, tmp_path, monkeypatch, launcher_pop
     launcher_defaults.apply_launcher_default(package)
     ui = package / "contents/ui"
     entry = ui / "main.qml"
-    entry.write_text(entry.read_text().replace(
-        "mergeResults: true", 'mergeResults: true\n        runners: ["services"]', 1))
     if not clipboard_daemon:
         entry.write_text(entry.read_text().replace(
             "readonly property bool usesAppsPin: NativeLauncher.DockMetrics",

@@ -95,6 +95,25 @@ def main():
     assert applied.wait(3000)
     assert json.loads(saved()["AdaptiveContrastPreset"])["components"] == {}
     assert rules.toPlainText() != "two" and saved().getfloat("Brightness") != .8
+    from installer_choices import defaults
+    from material_templates import live_blend, material
+    selector = editor.findChild(QComboBox, "glass-MaterialPreset")
+    assert [selector.itemText(i) for i in range(selector.count())] == ["Water", "Normal", "Frosted"]
+    brightness = editor.findChild(QSlider, "glass-Brightness")
+    for index, position in enumerate((0, 50, 100)):
+        selector.setCurrentIndex(index)
+        selector.activated.emit(index)
+        brightness.setValue(84 + index)
+        assert editor.save()
+        state = live_blend(defaults())
+        assert state["position"] == position
+        assert material(state)["values"]["Brightness"] == (84 + index) / 100
+    rules.setPlainText("keep-my-rule")
+    editor.module.findChild(QPushButton, "resetPreset").click()
+    assert editor.save()
+    state = live_blend(defaults())
+    assert state["position"] == 50 and not state.get("component_templates")
+    assert rules.toPlainText() == "keep-my-rule"
     rules.setPlainText("final")
     assert window.close() and saved()["WindowClasses"] == "final"
 

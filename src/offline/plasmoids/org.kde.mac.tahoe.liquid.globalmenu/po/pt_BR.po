@@ -163,6 +163,9 @@ msgstr "Forçar encerramento…"
 msgid "Four Quarters"
 msgstr "Quatro quartos"
 
+msgid "Frosted"
+msgstr "Fosco"
+
 msgid "Graphics"
 msgstr "Gráficos"
 
@@ -219,6 +222,9 @@ msgstr "Rede"
 
 msgid "New Finder Window"
 msgstr "Nova Janela do Finder"
+
+msgid "Normal"
+msgstr "Normal"
 
 msgid "Not Available"
 msgstr "Indisponível"
@@ -345,6 +351,9 @@ msgstr "Ver configurações do sistema da distribuição"
 
 msgid "View System Settings"
 msgstr "Ver configurações do sistema"
+
+msgid "Water"
+msgstr "Água"
 
 msgid "Window"
 msgstr "Janela"

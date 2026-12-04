@@ -163,6 +163,9 @@ msgstr "Uscita forzata…"
 msgid "Four Quarters"
 msgstr "Quattro quarti"
 
+msgid "Frosted"
+msgstr "Satinato"
+
 msgid "Graphics"
 msgstr "Grafica"
 
@@ -219,6 +222,9 @@ msgstr "Rete"
 
 msgid "New Finder Window"
 msgstr "Nuova finestra del Finder"
+
+msgid "Normal"
+msgstr "Normale"
 
 msgid "Not Available"
 msgstr "Non disponibile"
@@ -345,6 +351,9 @@ msgstr "Mostra le impostazioni di sistema della distribuzione"
 
 msgid "View System Settings"
 msgstr "Mostra le impostazioni di sistema"
+
+msgid "Water"
+msgstr "Acqua"
 
 msgid "Window"
 msgstr "Finestra"

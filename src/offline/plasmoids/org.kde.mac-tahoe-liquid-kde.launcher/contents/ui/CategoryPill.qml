@@ -6,15 +6,14 @@ Item {
     property alias text: label.text
     required property font labelFont
     implicitWidth: label.implicitWidth
-    implicitHeight: label.implicitHeight
+    implicitHeight: Math.max(main.categoryHeight, label.implicitHeight + 4)
 
     required property Item viewport
     readonly property color textInk: main.categoryForeground(pill, viewport, samples)
     property bool selected: false
     readonly property color baseFill: main.isDarkTheme
             ? Qt.rgba(1, 1, 1, selected ? 0.12 : 0.06)
-            : Qt.rgba(1, 1, 1, main.goldenGateLight
-                ? (selected ? 0.68 : 0.52) : (selected ? 0.62 : 0.46))
+            : Qt.rgba(1, 1, 1, selected ? 0.68 : 0.52)
     readonly property var samples: main.categorySamples(label, viewport, main.layerOver(baseFill, Qt.rgba(feedback.color.r, feedback.color.g, feedback.color.b, feedback.visible ? feedback.opacity : 0)))
     readonly property bool hovered: pointer.containsMouse
     readonly property bool pressed: pointer.pressed
@@ -23,8 +22,6 @@ Item {
     Text {
         id: label
         anchors.fill: parent
-        topPadding: 6
-        bottomPadding: topPadding
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font: pill.labelFont
@@ -37,7 +34,7 @@ Item {
         anchors.fill: parent
         z: -1
         color: pill.baseFill
-        radius: 11
+        radius: Math.min(height / 2, 8)
         border.width: main.tahoeStyle ? 1 : 0
         border.color: Qt.rgba(1, 1, 1, pill.selected ? 0.18 : 0.08)
 

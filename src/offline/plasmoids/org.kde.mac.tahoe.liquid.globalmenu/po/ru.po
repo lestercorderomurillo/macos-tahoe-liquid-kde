@@ -164,6 +164,9 @@ msgstr "Завершить принудительно…"
 msgid "Four Quarters"
 msgstr "Четыре четверти"
 
+msgid "Frosted"
+msgstr "Матовое стекло"
+
 msgid "Graphics"
 msgstr "Графика"
 
@@ -220,6 +223,9 @@ msgstr "Сеть"
 
 msgid "New Finder Window"
 msgstr "Новое окно Finder"
+
+msgid "Normal"
+msgstr "Обычный"
 
 msgid "Not Available"
 msgstr "Недоступно"
@@ -346,6 +352,9 @@ msgstr "Открыть параметры системы дистрибутив�
 
 msgid "View System Settings"
 msgstr "Открыть параметры системы"
+
+msgid "Water"
+msgstr "Вода"
 
 msgid "Window"
 msgstr "Окно"

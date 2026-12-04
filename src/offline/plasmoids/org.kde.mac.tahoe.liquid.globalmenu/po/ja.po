@@ -162,6 +162,9 @@ msgstr "強制退出…"
 msgid "Four Quarters"
 msgstr "4分割"
 
+msgid "Frosted"
+msgstr "すりガラス"
+
 msgid "Graphics"
 msgstr "グラフィックス"
 
@@ -218,6 +221,9 @@ msgstr "ネットワーク"
 
 msgid "New Finder Window"
 msgstr "新しい Finder 窓"
+
+msgid "Normal"
+msgstr "標準"
 
 msgid "Not Available"
 msgstr "利用できません"
@@ -344,6 +350,9 @@ msgstr "ディストリビューションのシステム設定を開く"
 
 msgid "View System Settings"
 msgstr "システム設定を開く"
+
+msgid "Water"
+msgstr "ウォーター"
 
 msgid "Window"
 msgstr "ウインドウ"

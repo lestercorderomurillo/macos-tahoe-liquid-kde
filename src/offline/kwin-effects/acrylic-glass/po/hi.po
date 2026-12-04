@@ -104,12 +104,6 @@ msgstr "नियंत्रण केंद्र"
 msgid "Copy values"
 msgstr "कॉपी मान"
 
-msgid "Corner Radius (px)"
-msgstr "कोण त्रिज्या (px)"
-
-msgid "Corners"
-msgstr "कोने"
-
 msgid "Could not apply background transparency: %1"
 msgstr "पृष्ठभूमि पारदर्शिता लागू नहीं कर सकाः %1"
 
@@ -128,9 +122,6 @@ msgstr "पूर्वन्यस्त"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Launcher"
-
 msgid "Enable gradient"
 msgstr "ग्रेडिएंट सक्षम करें"
 
@@ -148,6 +139,9 @@ msgstr "ठीक से ट्यूनिंग"
 
 msgid "Force Blur List"
 msgstr "बल धुंध सूची"
+
+msgid "Frosted"
+msgstr "धुंधला काँच"
 
 msgid "Glass"
 msgstr "ग्लास"
@@ -185,6 +179,9 @@ msgstr "मैच मोड"
 msgid "Menus / Shell"
 msgstr "मेनू / शेल"
 
+msgid "Normal"
+msgstr "सामान्य"
+
 msgid "One window class or resource name per line."
 msgstr "प्रति पंक्ति एक विंडो वर्ग या संसाधन नाम।"
 
@@ -200,9 +197,6 @@ msgstr "पेस्ट मान"
 msgid "Plasma widget popups"
 msgstr "Plasma विगेट पॉपअप"
 
-msgid "Popups"
-msgstr "पपअप"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "ऊपर से नीचे तक की स्थिति (0) (1) 0.5 सतह के बीच में है।"
 
@@ -215,11 +209,8 @@ msgstr "प्रतिरोध"
 msgid "Refraction width (px)"
 msgstr "विघटन चौड़ाई (px)"
 
-msgid "Restore this preset"
-msgstr "इस पूर्वनिर्धारित को पुनर्स्थापित करें"
-
-msgid "Round maximized windows"
-msgstr "गोल अधिकतम खिड़कियां"
+msgid "Reset all three profiles"
+msgstr "तीनों प्रोफ़ाइल रीसेट करें"
 
 msgid "Saturation"
 msgstr "संतृप्ति"
@@ -242,9 +233,6 @@ msgstr "सतह"
 msgid "Tint strength"
 msgstr "टिन ताकत"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "उपकरण युक्तियाँ, मेनू, संवाद और एपलेट पॉपअप।"
-
 msgid "Top color"
 msgstr "शीर्ष रंग"
 
@@ -263,6 +251,9 @@ msgstr "उच्चतम रंग शक्ति"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "दोनों मोड के लिए उच्चतम रंग शक्ति। 0 इस स्टॉप पर ग्लास को रंगहीन छोड़ देता है।"
 
+msgid "Water"
+msgstr "पानी"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "ग्लास किनारे के साथ उज्ज्वल रिम की चौड़ाई।"
 
@@ -271,9 +262,6 @@ msgstr "किनारे के बैंड की चौड़ाई जह�
 
 msgid "Window Rules"
 msgstr "खिड़की नियम"
-
-msgid "Windows"
-msgstr "विंडोज़"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "उदाहरण:\norg.kde.dolphin\nफ़ायरफ़ॉक्स"

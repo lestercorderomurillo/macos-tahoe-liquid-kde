@@ -7,12 +7,12 @@ Item {
 
     property alias model: categorySwitcher.model
     property alias currentIndex: categorySwitcher.currentIndex
-    implicitHeight: Math.ceil(categoryFont.height) + 12
+    implicitHeight: Math.max(main.categoryHeight, Math.ceil(categoryFont.height) + 4)
 
     FontMetrics {
         id: categoryFont
         font.family: Kirigami.Theme.defaultFont.family
-        font.pointSize: main.appTextSize * 1.28
+        font.pointSize: main.appTextSize * 1.1
     }
 
     signal categorySwitched(int index)
@@ -20,14 +20,7 @@ Item {
     ListView {
         id: categorySwitcher
         spacing: 8
-        // Share spare space between the labels. Long translations scroll at their natural width.
-        readonly property real pillPadding: {
-            if (!model || !model.length) return 10;
-            let labelsWidth = 0;
-            for (const category of model)
-                labelsWidth += Math.ceil(categoryFont.advanceWidth(category.name));
-            return Math.max(10, (width - labelsWidth - spacing * (model.length - 1)) / (2 * model.length));
-        }
+        readonly property real pillPadding: main.detachedSearch ? 10 : 8
         orientation: ListView.Horizontal
         interactive: contentWidth > width
         boundsBehavior: Flickable.StopAtBounds
@@ -74,10 +67,19 @@ Item {
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: (event) => {
-                if (event.angleDelta.x !== 0) {
-                    categorySwitcher.flick(event.angleDelta.x * 15, 0);
-                } else if (event.angleDelta.y !== 0) {
-                    categorySwitcher.flick(event.angleDelta.y * 15, 0);
+                if (!categorySwitcher.interactive) {
+                    event.accepted = false;
+                    return;
+                }
+                const pixels = event.pixelDelta.x || event.pixelDelta.y;
+                if (pixels) {
+                    categorySwitcher.cancelFlick();
+                    const start = categorySwitcher.originX;
+                    categorySwitcher.contentX = Math.max(start, Math.min(
+                        start + categorySwitcher.contentWidth - categorySwitcher.width,
+                        categorySwitcher.contentX - pixels));
+                } else {
+                    categorySwitcher.flick((event.angleDelta.x || event.angleDelta.y) * 15, 0);
                 }
             }
         }

@@ -10,11 +10,17 @@ PlasmaCore.Dialog {
 	id: root
 	title: "mttkde-apps"
 	property bool floatingSearch: false
+    property bool smartSearch: false
+    property bool fromSpotlight: false
+    readonly property bool goldenGateEdition: main.goldenGateEdition
+    function openBrowser(clipboard) {
+        main.showClipboard(clipboard);
+    }
 	property Item dockAnchor
 	readonly property NativeGlass.GlassSettings glassSettings: NativeGlass.GlassSettings {
 		component: "apps"
 		window: root
-		frameSource: main.goldenGateEdition ? "dialogs/launcher-apps" : ""
+		frameSource: main.smartSurface ? "dialogs/launcher-smart-apps" : "dialogs/launcher-apps"
 	}
 
 	objectName: "popupWindow"
@@ -68,16 +74,16 @@ PlasmaCore.Dialog {
 			default: return 64
 		}
 	}
-	readonly property int iconSize: Math.min(cellSizeWidth, Math.round(configuredIconSize * 85 / 64))
+	readonly property int iconSize: Math.min(cellSizeWidth, Math.round(configuredIconSize * 70 / 64))
 	readonly property int columns: Math.max(1, Math.min(8, Plasmoid.configuration.numberColumns))
 	// Compress the column pitch when the preferred grid would exceed the available screen.
 	readonly property int cellSizeWidth: {
-		const pitch = Math.round(configuredIconSize * 140 / 64);
+		const pitch = Math.round(configuredIconSize * 115 / 64);
 		const available = kicker.screenGeometry.width - gridFramePadding;
 		return available > 0 ? Math.max(1, Math.min(pitch, Math.floor(available / columns))) : pitch;
 	}
-	readonly property int gridFramePadding: 48
-	readonly property int cellSizeHeight: Math.round(configuredIconSize * 128 / 64)
+	readonly property int gridFramePadding: 39
+	readonly property int cellSizeHeight: Math.round(configuredIconSize * 102 / 64)
 	property int rows: Math.max(1, Math.min(8, plasmoid.configuration.numberOfRows))
 	
 	property bool openingSearchFocus: false
@@ -88,6 +94,7 @@ PlasmaCore.Dialog {
 		openingSearchFocus = visible;
 		if (!visible) {
 			main.closeSearchPopup();
+            fromSpotlight = false;
 			reset();
 		} else {
 			syncSize();
@@ -180,10 +187,14 @@ PlasmaCore.Dialog {
 	FocusScope {
 		id: fs
 		focus: true
-		// The reference frame is 1028 logical pixels wide at the default seven columns.
-		implicitWidth: root.cellSizeWidth * root.columns + root.gridFramePadding - root.margins.left - root.margins.right
-		implicitHeight: main.inlineSearchHeight + main.categoryHeight + main.gridTopSpacing
-				+ root.cellSizeHeight * root.rows + 37 - root.margins.top - root.margins.bottom
+		// The seven-column reference frame is 844 logical pixels wide.
+		implicitWidth: main.clipboardMode ? Math.min(main.detachedSearch ? 520 : 640, kicker.screenGeometry.width - 32) - root.margins.left - root.margins.right
+            : root.cellSizeWidth * root.columns + root.gridFramePadding - root.margins.left - root.margins.right
+		implicitHeight: main.clipboardMode ? (main.detachedSearch ? Math.min(490, kicker.screenGeometry.height - main.searchPopupHeight - 40) - root.margins.top - root.margins.bottom : main.inlineSearchHeight + 30 + Math.max(68, Math.min(8, main.clipboard.entries.length) * Math.round(main.textSize * 5.2)))
+            // Four regular rows plus a glimpse of the next row. Keep window size
+            // independent of the first tile's position under each edition's header.
+            : root.rows * root.cellSizeHeight + Math.round(root.configuredIconSize / 2)
+                + (main.detachedSearch ? 80 : 137) - root.margins.top - root.margins.bottom
 		// Let Dialog follow the content size. Equal, changing min/max hints
 		// can leave Wayland constrained to the previous preset's configure.
 		width: implicitWidth

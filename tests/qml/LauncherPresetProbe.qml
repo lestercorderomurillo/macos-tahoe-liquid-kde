@@ -57,14 +57,16 @@ Timer {
             const label = findCategoryLabel(delegate);
             verify(label !== null, "category label available: " + i);
             const pill = label.parent;
-            const alpha = expectedDark ? (pill.selected ? 0.12 : 0.06)
-                : expectedGoldenGate ? (pill.selected ? 0.68 : 0.52)
-                : (pill.selected ? 0.62 : 0.46);
+            const alpha = main.isDarkTheme ? (pill.selected ? 0.12 : 0.06)
+                : (pill.selected ? 0.68 : 0.52);
             verify(Math.abs(pill.testBackground.color.a - alpha) < 0.005,
-                   "category opacity follows edition and mode");
+                   "category opacity follows its surface");
             const tahoe = main.tahoeStyle;
             verify(pill.testBackground.border.width === (tahoe ? 1 : 0),
                    "Tahoe glass edge follows preset 1 in either edition");
+            verify(view.spacing === 8 && pill.height >= main.categoryHeight,
+                   "category spacing and minimum height follow the active layout");
+            verify(pill.testBackground.radius === 8, "category tabs have eight-pixel rounded corners");
             const position = pill.mapToItem(view, 0, 0);
             verify(position.y >= 0 && position.y + pill.height <= view.height + 0.01,
                    "category pill fits its clipped viewport: " + position.y + " + " + pill.height + " <= " + view.height);
@@ -185,17 +187,17 @@ Timer {
         verify(icon.Kirigami.Theme.textColor === search.textField.color, "options icon follows the search foreground");
     }
     function verifySearchContrast(search) {
-        const stronger = expectedGoldenGate && (!expectedDark || main.detachedSearch);
+        const stronger = !expectedDark || main.smartSurface;
         const tahoe = main.tahoeStyle;
-        verify(search.textField.placeholderText === (tahoe ? "Applications" : "Apps"),
+        verify(search.textField.placeholderText === "Applications",
                "reference heading follows the selected preset");
         verify(search.testMenuButton.testButton.contentItem.opacity === (tahoe ? 0 : 1),
                "reference ellipsis replaces only the Tahoe symbol");
         verify(main.goldenGateEdition === expectedGoldenGate, "staged edition survives preset changes");
-        verify(main.isDarkTheme === expectedDark, "expected appearance mode");
+        verify(main.isDarkTheme === (expectedDark || main.smartSurface), "expected surface appearance");
         verify(Math.abs(search.textField.placeholderTextColor.a - (stronger ? 1 : 0.85)) < 0.005,
                "search placeholder contrast follows edition and mode");
-        const foreground = expectedGoldenGate && main.detachedSearch ? Qt.rgba(1, 1, 1, 1) : main.textColor;
+        const foreground = search.textColor;
         verify(search.textField.color === foreground, "search text follows its glass surface");
         verify(!search.textField.layer.enabled, "search text renders without a shadow layer");
     }
@@ -214,6 +216,7 @@ Timer {
                 verify(plasmoid.status === PlasmaCore.Types.HiddenStatus, "opening Apps keeps the backing applet hidden");
                 verify(searchBar.textField.activeFocus, "opening focuses the search input");
                 verify(!main.detachedSearch || searchPopup.visible, "opening shows the capsule");
+                verify(!main.detachedSearch || searchPopup.height === 86, "the detached search field keeps its resting height");
                 kicker.toggleDockApps();
                 verify(!root.visible, "a second activation closes the same popup");
                 kicker.testAppsPin = false;
@@ -222,6 +225,7 @@ Timer {
             case 0:
                 root.title = "Launcher app role probe";
                 searchPopup.title = "Launcher search role probe";
+                root.floatingSearch = false;
                 plasmoid.configuration.launcherPreset = legacyPreset;
                 plasmoid.configuration.launcherPosition = 2;
                 root.visible = true;
@@ -238,7 +242,8 @@ Timer {
                            "Tahoe favorites occupy one row above apps");
                     verify(appList.viewItem.contentY <= appList.viewItem.headerItem.y,
                            "Tahoe initial viewport includes its favorites row");
-                    verify(root.cellSizeHeight < root.cellSizeWidth, "Tahoe uses shorter row pitch");
+                    verify(root.cellSizeHeight === Math.round(root.configuredIconSize * 102 / 64),
+                           "Apps scales the measured row pitch with the configured icon size");
                     verify(appList.testCategories.testView.count === appList.slicedCategories.length,
                            "Tahoe capsules show Favorites and app categories");
                     const favorites = appList.slicedCategories[0];
@@ -271,7 +276,7 @@ Timer {
                        "popup preserves the active theme's exact foreground");
                 verify(!searchPopup.visible, "inline search has no second popup");
                 verify(main.inlineSearchHeight === 40,
-                       "Tahoe reference header preserves Golden Gate geometry");
+                       "integrated Apps uses its compact header");
                 verify(searchBar.textField.font.pointSize === main.textSize * 2,
                        "reference search hierarchy follows preset 1");
                 verify(searchBar.parent === inlineSearchSlot, "inline field parent");
@@ -283,15 +288,15 @@ Timer {
                 // Exercise native geometry feedback before changing presets.
                 root.width += 80;
                 root.height += 60;
-                searchBar.textField.text = "terminal";
-                verify(runnerModel.query === "terminal", "search reaches runner");
+                searchBar.textField.text = "Launcher Probe";
                 plasmoid.configuration.launcherPreset = 2;
                 break;
             case 2:
                 verifyPopupSize();
                 verify(root.width === inlineWidth && root.height === inlineHeight, "late resize restored");
+                verify(searchList.count === 9, "native application search returns the nine seeded desktop entries");
                 verify(root.visible && !searchPopup.visible, "legacy preset keeps a single window");
-                verify(searchBar.textField.text === "terminal", "legacy preset preserves inline query");
+                verify(searchBar.textField.text === "Launcher Probe", "legacy preset preserves inline query");
                 searchBar.textField.clear();
                 plasmoid.configuration.numberColumns = 6;
                 break;

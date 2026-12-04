@@ -338,6 +338,29 @@ QColor PopupBackdrop::profileGroupForeground(QObject *item, QColor base, const Q
     return m_ink.color(item, base, m_history.tone(samples, base, settings, item), settings.mode == GlassInk::Correction::Flip);
 }
 
+// Sample one continuous corner and reflect it around the four edges. The
+// scene graph and the compositor/input region use exactly the same vertices.
+QPolygonF ControlGlass::cornerOutline(qreal width, qreal height, qreal extent, qreal power)
+{
+    if (width <= 0 || height <= 0 || extent <= 0 || !std::isfinite(power) || power < 2 || power > 4)
+        return {};
+    const qreal rx = std::min(extent, width / 2);
+    const qreal ry = std::min(extent, height / 2);
+    constexpr int steps = 20;
+    QPolygonF result(4 * (steps + 1));
+    for (int i = 0; i <= steps; ++i) {
+        const qreal angle = (std::acos(-1.) / 2) * i / steps;
+        const qreal x = rx * (1 - std::pow(std::cos(angle), 2 / power));
+        const qreal y = ry * (1 - std::pow(std::sin(angle), 2 / power));
+        result[i] = {x, y};
+        result[2 * steps + 1 - i] = {width - x, y};
+        result[2 * steps + 2 + i] = {width - x, height - y};
+        result[4 * steps + 3 - i] = {x, height - y};
+    }
+    result.append(result.constFirst());
+    return result;
+}
+
 QRegion ControlGlass::regionFor(const QVariantList &surfaces, bool glassOnly)
 {
     QRegion result;
@@ -352,6 +375,11 @@ QRegion ControlGlass::regionFor(const QVariantList &surfaces, bool glassOnly)
         if (!std::isfinite(rect.x()) || !std::isfinite(rect.y())
             || !std::isfinite(rect.width()) || !std::isfinite(rect.height())
             || !std::isfinite(radius) || rect.isEmpty()) {
+            continue;
+        }
+        if (surface.contains(QStringLiteral("power"))) {
+            auto outline = cornerOutline(rect.width(), rect.height(), radius, surface.value(QStringLiteral("power")).toReal());
+            result |= QRegion(outline.translated(rect.topLeft()).toPolygon());
             continue;
         }
         QPainterPath path;

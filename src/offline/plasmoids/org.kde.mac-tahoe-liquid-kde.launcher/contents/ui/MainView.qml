@@ -15,7 +15,8 @@ Item {
 	id: main
 	readonly property QtObject iconThemeWatcher: Tahoe.IconThemeWatcher {}
 	readonly property bool goldenGateEdition: false
-	readonly property bool goldenGateLight: goldenGateEdition && !isDarkTheme
+	readonly property bool smartSurface: detachedSearch && root.smartSearch
+	readonly property bool lightSurface: !isDarkTheme
 	property bool clipboardMode: false
     property real clipboardProgress: clipboardMode ? 1 : 0
     Behavior on clipboardProgress {
@@ -37,14 +38,13 @@ Item {
     property string searchText: ""
 	readonly property bool searching: searchText !== ""
 	readonly property var searchBar: detachedSearch ? detachedSearchBar : inlineSearchBar
-	onSearchTextChanged: runnerModel.query = clipboardMode ? "" : searchText
 	readonly property bool detachedSearch: root.floatingSearch
 	readonly property bool tahoeStyle: true // Both entry points use the current Apps grid.
-	readonly property real inlineSearchHeight: 40
+	readonly property real inlineSearchHeight: clipboardMode ? 56 : 40
 	readonly property real searchPopupHeight: searchPopup.height
-	readonly property real searchPopupGap: Kirigami.Units.gridUnit * 0.75
-	readonly property real categoryHeight: 30
-	readonly property real gridTopSpacing: 15
+	readonly property real searchPopupGap: 11
+	readonly property real categoryHeight: detachedSearch ? 26 : 24
+	readonly property real gridTopSpacing: detachedSearch ? 31 : 14
 	// QWindow.active also includes transient parents/siblings, such as the panel.
 	readonly property bool popupHasFocus: {
 		var window = searchPopup.focusWindow;
@@ -114,8 +114,8 @@ Item {
 		}
 		// PopupPlasmaWindow stays open by default. Its hideOnWindowDeactivate
 		// property only exists in Plasma 6.7+; our focus group handles dismissal.
-		readonly property int requestedWidth: Math.round(root.width * 0.617)
-		readonly property int requestedHeight: Math.round(Kirigami.Units.iconSizes.huge * 1.625)
+		readonly property int requestedWidth: Math.min(520, root.width)
+		readonly property int requestedHeight: 86
 		function syncSize() {
 			width = requestedWidth;
 			height = requestedHeight;
@@ -123,6 +123,7 @@ Item {
 		width: requestedWidth
 		height: requestedHeight
 		onRequestedWidthChanged: Qt.callLater(syncSize)
+		onRequestedHeightChanged: Qt.callLater(syncSize)
 		onWidthChanged: if (width !== requestedWidth) Qt.callLater(syncSize)
 		onHeightChanged: if (height !== requestedHeight) Qt.callLater(syncSize)
 
@@ -148,7 +149,7 @@ Item {
     Tahoe.GlassSettings { id: searchMaterial; component: "search" }
     function materialFill(settings) {
         const saved = isDarkTheme ? settings.darkOpacity : settings.lightOpacity;
-        const alpha = saved >= 0 ? saved : isDarkTheme ? (goldenGateEdition ? 0.12 : 0.48) : 0.55;
+        const alpha = saved >= 0 ? saved : isDarkTheme ? (smartSurface ? 0.66 : 0.12) : 0.55;
         const tint = isDarkTheme ? 0 : 1;
         return Qt.rgba(tint, tint, tint, alpha);
     }
@@ -213,7 +214,7 @@ Item {
         return Tahoe.AdaptiveContrast.resolve(sampler, item, fallback, materialFill(settings),
             field ? "launcher.search" : "launcher.label", field ?? item, sampler.window.contentItem, fallback, sampleX, textWidth, overlay, null, -1, field || detached ? null : main.scrollingContent);
     }
-	readonly property color textColor: glassPalette.Kirigami.Theme.textColor
+	readonly property color textColor: smartSurface ? "#f7f7f8" : glassPalette.Kirigami.Theme.textColor
 	readonly property string textFont: Kirigami.Theme.defaultFont.family
 	readonly property real textSize: Kirigami.Theme.defaultFont.pointSize
 	readonly property real appTextSize: textSize
@@ -222,7 +223,7 @@ Item {
 	readonly property color highlightedTextColor: Kirigami.Theme.highlightedTextColor
 	readonly property bool isTop: plasmoid.location == PlasmaCore.Types.TopEdge & plasmoid.configuration.launcherPosition != 2 & !plasmoid.configuration.floating
 
-	property bool isDarkTheme: ColorType.isDark(bgColor)
+	property bool isDarkTheme: smartSurface || ColorType.isDark(bgColor)
 	property color contrastBgColor: isDarkTheme ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.1)
 	property color dimmedTextColor: Qt.rgba(textColor.r, textColor.g, textColor.b, 0.85)
 
@@ -231,6 +232,7 @@ Item {
 		appList.reset()
 	}
 	function reset(){
+        clipboardMode = false;
 		searchBar.textField.clear()
 		appList.reset()
 	}
@@ -263,10 +265,11 @@ Item {
 		Rectangle {
 			visible: !main.detachedSearch
 			Layout.fillWidth: true
-			Layout.rightMargin: fs.innerPadding
-			Layout.topMargin: 6
-			Layout.bottomMargin: 6
-			height: 1.5
+			Layout.leftMargin: main.clipboardMode ? 0 : 5
+			Layout.rightMargin: fs.innerPadding + (main.clipboardMode ? 0 : 5)
+			Layout.topMargin: main.clipboardMode ? 6 : 8
+			Layout.bottomMargin: main.clipboardMode ? 6 : 10
+			height: main.clipboardMode ? 1.5 : 1
 			color: main.contrastBgColor
 		}
 

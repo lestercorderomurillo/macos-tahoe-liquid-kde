@@ -13,10 +13,12 @@ PROFILE = ROOT / 'src/scripts/release_capture_profile.json'
 EDITIONS = {'tahoe': ('MacTahoe', 1, 'v4'), 'golden-gate': ('MacGoldenGate', 2, 'v1')}
 INSTALLER_PAGES = ('welcome', 'appearance', 'icons', 'wallpaper', 'launcher', 'layout',
                    'window_controls', 'button_position', 'shadows', 'fonts', 'firefox', 'files', 'glass_style', 'boot', 'oled', 'summary')
-MATERIAL_CASES = {'glass-tahoe-clear': (1, 0), 'glass-tahoe-frosted': (1, 1),
-                  'glass-golden-gate-official': (2, 1), 'glass-water': (3, 0)}
-CASES = tuple(MATERIAL_CASES) + ('launcher', 'dock', 'menu', 'context', 'finder', 'showcase', 'about') + tuple(
+MATERIAL_CASES = {'glass-water': (3, 0), 'glass-normal': (2, 1), 'glass-frosted': (1, 1)}
+HISTORICAL_MATERIAL_CASES = {'glass-tahoe-clear': (1, 0), 'glass-tahoe-frosted': (1, 1),
+                             'glass-golden-gate-official': (2, 1), 'glass-water': (3, 0)}
+OTHER_CASES = ('launcher', 'dock', 'menu', 'context', 'finder', 'showcase', 'about') + tuple(
     'installer-' + page for page in INSTALLER_PAGES)
+CASES = tuple(MATERIAL_CASES) + OTHER_CASES
 MODES = ('light', 'dark')
 RECIPE_FILES = ('release_capture.py', 'release_capture_guest.py', 'release_capture_profile.json',
                 'release_screenshots.py', 'screenshot_checks.py', 'release_capture_wizard.py')
@@ -497,9 +499,9 @@ UNINSTALL_RECEIPT_0661_NONVISUAL = {'component-hashes.json': ('44c4e637bba59ae8d
 LOCALIZATION_0661_BASE = '3031de3ca1bacb1946912fe8f4ae31cfa21896e0'
 LOCALIZATION_0661_NONVISUAL = {'component-hashes.json': ('e502763567576894a4824e9f0b21566c867b0f95', '3450d2ee5dce9349a29cd78f7b890532f2f390af'), 'src/scripts/localization.py': ('161bccdf7b0e19ee9672b8acd089ff31c95d1162', '80274062e6ec691cedf49e53542d1c1820c2e16e'), 'src/scripts/locales/de.json': ('d584ebd081bab39bafe2a2cdaa8e83fe902eb22c', '486109e60fe24cdc6c224e50e13009929f22014a'), 'src/scripts/locales/pt_BR.json': ('e1648d53338a6967d16aea5b14c6da895a44fafe', '1d1c031addc817a3fc39c7979d43d29422225d68')}
 
-def affected_frames(repo: Path, source: str, target: str) -> set[str]:
+def affected_frames(repo: Path, source: str, target: str, *, capture_cases=CASES) -> set[str]:
     """Conservative dependencies: unknown changes invalidate every frame."""
-    all_frames = expected_frames()
+    all_frames = expected_frames(capture_cases)
     if visual_tree(repo, source) == visual_tree(repo, target):
         return set()
     # Compose reviewed transitions without rewriting historical frame origins.
@@ -509,7 +511,8 @@ def affected_frames(repo: Path, source: str, target: str) -> set[str]:
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
             for a, b in ((source, base), (base, target))
         ):
-            return affected_frames(repo, source, base) | affected_frames(repo, base, target)
+            return (affected_frames(repo, source, base, capture_cases=capture_cases)
+                    | affected_frames(repo, base, target, capture_cases=capture_cases))
     changed = set(git(repo, 'diff', '--name-only', source, target).splitlines())
     ignored = set()
     affected = set()
@@ -651,7 +654,7 @@ def affected_frames(repo: Path, source: str, target: str) -> set[str]:
             methods = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
             if methods - {'_edition_preset', '_install_backing_tint'}:
                 return all_frames
-            cases([case for case in CASES if not case.startswith('installer-')])
+            cases([case for case in capture_cases if not case.startswith('installer-')])
         elif path == 'src/scripts/glass_surfaces.py':
             before, after = (_scoped_python(repo, ref, path) for ref in (source, target))
             methods = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
@@ -690,7 +693,7 @@ def frame_origin(manifest: dict, frame: dict) -> tuple[str, str, str]:
             frame.get('source_version', manifest['version']))
 
 
-def verify_frame_origins(repo: Path, manifest: dict, target: str) -> None:
+def verify_frame_origins(repo: Path, manifest: dict, target: str, *, capture_cases=CASES) -> None:
     require(runtime_tree(repo, manifest['source_commit']) == manifest['source_tree'],
             'Inconsistent capture source tree')
     cache = {}
@@ -701,7 +704,7 @@ def verify_frame_origins(repo: Path, manifest: dict, target: str) -> None:
             require(git(repo, 'show', source + ':VERSION') == version, 'Frame source version mismatch')
             require(subprocess.run(['git', '-C', str(repo), 'merge-base', '--is-ancestor', source, target],
                                    capture_output=True).returncode == 0, 'Frame source is not an ancestor')
-            cache[source] = (tree, version, affected_frames(repo, source, target))
+            cache[source] = (tree, version, affected_frames(repo, source, target, capture_cases=capture_cases))
         require(cache[source][:2] == (tree, version), 'Inconsistent frame origin')
         require(name not in cache[source][2], 'Affected frame needs recapture: ' + name)
 
@@ -715,8 +718,8 @@ def verify_visual_source(repo: Path, source: str, target: str, source_tree: str)
             'Visual release source changed after capture; recapture required')
 
 
-def material_values(presets: list[dict], case: str) -> dict:
-    material, variant = MATERIAL_CASES[case]
+def material_values(presets: list[dict], case: str, materials=MATERIAL_CASES) -> dict:
+    material, variant = materials[case]
     preset = next(p for p in presets if (p['value'], p.get('variant', variant)) == (material, variant))
     values = dict(preset['values'])
     if variant:
@@ -729,8 +732,8 @@ def material_values(presets: list[dict], case: str) -> dict:
     return result
 
 
-def expected_frames() -> set[str]:
-    return {f'{edition}-{mode}-{case}' for edition in EDITIONS for mode in MODES for case in CASES} | {'boot', 'shutdown'}
+def expected_frames(cases=CASES) -> set[str]:
+    return {f'{edition}-{mode}-{case}' for edition in EDITIONS for mode in MODES for case in cases} | {'boot', 'shutdown'}
 
 
 def blob(repo: Path, ref: str, path: str) -> bytes:
@@ -1022,14 +1025,17 @@ def verify_committed(repo: Path, ref: str, *, tahoe: Path | None = None) -> dict
     assets_entry = git(source_repo, 'ls-tree', target, '--', 'src/installer/assets/sources.json')
     if assets_entry and git(source_repo, 'ls-tree', target, '--', 'component-hashes.json'):
         verify_installer_file_previews(source_repo, target)
+    presets = json.loads(blob(source_repo, source, 'src/offline/kwin-effects/acrylic-glass/src/presets.json'))
+    materials = MATERIAL_CASES if all('position' in preset for preset in presets) else HISTORICAL_MATERIAL_CASES
+    cases = tuple(materials) + OTHER_CASES
     if record.get('schema') == 2:
-        verify_frame_origins(source_repo, record['capture_manifest'], target)
+        verify_frame_origins(source_repo, record['capture_manifest'], target, capture_cases=cases)
     else:
         verify_visual_source(source_repo, source, target, record['source_tree'])
     require(capture_version == git(source_repo, 'show', source + ':VERSION'),
             'Capture version differs from its original source')
     manifest = record['capture_manifest']
-    require(set(manifest['frames']) == expected_frames(), 'Incomplete release capture')
+    require(set(manifest['frames']) == expected_frames(cases), 'Incomplete release capture')
     require(manifest['version'] == capture_version and manifest['source_commit'] == source and
             manifest['source_tree'] == record['source_tree'], 'Inconsistent capture provenance')
     profile_bytes = blob(source_repo, target, 'src/scripts/release_capture_profile.json')
@@ -1049,10 +1055,9 @@ def verify_committed(repo: Path, ref: str, *, tahoe: Path | None = None) -> dict
         if name.endswith('-dock') and git(source_repo, 'ls-tree', target, '--',
                 'src/offline/plasmoids/org.kde.mac.tahoe.liquid.taskmanager/contents/ui/DockRoles.js'):
             require(frame.get('dock_appearance') == 'macos', f'Unverified Dock artwork option: {name}')
-        case = next((c for c in MATERIAL_CASES if name.endswith('-' + c)), None)
+        case = next((c for c in materials if name.endswith('-' + c)), None)
         if case:
-            presets = json.loads(blob(source_repo, source, 'src/offline/kwin-effects/acrylic-glass/src/presets.json'))
-            require(frame.get('material_values') == material_values(presets, case), f'Wrong glass material: {name}')
+            require(frame.get('material_values') == material_values(presets, case, materials), f'Wrong glass material: {name}')
             verify_desktop_window(case, frame['windows'])
         if name.endswith(('-finder', '-showcase', '-about')):
             verify_desktop_window(name.rsplit('-', 1)[1], frame['windows'])
@@ -1062,7 +1067,7 @@ def verify_committed(repo: Path, ref: str, *, tahoe: Path | None = None) -> dict
         required.update(re.findall(r'src/screenshots/([\w.-]+\.(?:png|webp))', blob(repo, ref, name).decode()))
     required -= STATIC_ART
     require(required <= record['images'].keys(), 'Missing release screenshots')
-    expected = {image_name(edition, m, c) for m in MODES for c in CASES}
+    expected = {image_name(edition, m, c) for m in MODES for c in cases}
     expected.update(f'boot{s}_{EDITIONS[edition][2]}.png' for s in ('', '_shutdown'))
     expected.update(f'desktop_about_{mode}_4k.png' for mode in MODES)
     require(expected <= {original_image_name(name) for name in record['images']}, 'Missing release screenshots')

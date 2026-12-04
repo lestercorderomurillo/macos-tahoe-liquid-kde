@@ -104,12 +104,6 @@ msgstr "Centro di controllo"
 msgid "Copy values"
 msgstr "Copia valori"
 
-msgid "Corner Radius (px)"
-msgstr "Raggio degli angoli (px)"
-
-msgid "Corners"
-msgstr "Angoli"
-
 msgid "Could not apply background transparency: %1"
 msgstr "Non è possibile applicare la trasparenza dello sfondo: %1"
 
@@ -128,9 +122,6 @@ msgstr "Predefinito"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Launcher"
-
 msgid "Enable gradient"
 msgstr "Attiva la sfumatura"
 
@@ -148,6 +139,9 @@ msgstr "Regolazioni avanzate"
 
 msgid "Force Blur List"
 msgstr "Elenco delle finestre con sfocatura forzata"
+
+msgid "Frosted"
+msgstr "Satinato"
 
 msgid "Glass"
 msgstr "Vetro"
@@ -185,6 +179,9 @@ msgstr "Modalità di corrispondenza"
 msgid "Menus / Shell"
 msgstr "Menu / Shell"
 
+msgid "Normal"
+msgstr "Normale"
+
 msgid "One window class or resource name per line."
 msgstr "Una classe di finestra o un nome di risorsa per riga."
 
@@ -200,9 +197,6 @@ msgstr "Incolla valori"
 msgid "Plasma widget popups"
 msgstr "Finestre a comparsa degli oggetti di Plasma"
 
-msgid "Popups"
-msgstr "Finestre a comparsa"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Posizione dall’alto (0) al basso (1). Il valore 0,5 indica la metà della superficie."
 
@@ -215,11 +209,8 @@ msgstr "Rifrazione"
 msgid "Refraction width (px)"
 msgstr "Larghezza di rifrazione (px)"
 
-msgid "Restore this preset"
-msgstr "Ripristina questa preimpostazione"
-
-msgid "Round maximized windows"
-msgstr "Arrotonda gli angoli delle finestre massimizzate"
+msgid "Reset all three profiles"
+msgstr "Ripristina tutti e tre i profili"
 
 msgid "Saturation"
 msgstr "Saturazione"
@@ -242,9 +233,6 @@ msgstr "Superficie"
 msgid "Tint strength"
 msgstr "Intensità della tinta"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "Suggerimenti, menu, finestre di dialogo e finestre a comparsa degli oggetti."
-
 msgid "Top color"
 msgstr "Colore superiore"
 
@@ -263,6 +251,9 @@ msgstr "Intensità della tinta superiore"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "Intensità della tinta superiore in entrambe le modalità. Con 0 il vetro rimane incolore in questo punto."
 
+msgid "Water"
+msgstr "Acqua"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "Larghezza del riflesso luminoso lungo il bordo del vetro."
 
@@ -271,9 +262,6 @@ msgstr "Larghezza della fascia lungo il bordo in cui si vedono la rifrazione e l
 
 msgid "Window Rules"
 msgstr "Regole delle finestre"
-
-msgid "Windows"
-msgstr "Finestre"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "Esempi:\norg.kde.dolphin\nfirefox"

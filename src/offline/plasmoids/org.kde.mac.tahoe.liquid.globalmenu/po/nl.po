@@ -163,6 +163,9 @@ msgstr "Geforceerd stoppen…"
 msgid "Four Quarters"
 msgstr "Vier kwarten"
 
+msgid "Frosted"
+msgstr "Matglas"
+
 msgid "Graphics"
 msgstr "Illustraties"
 
@@ -219,6 +222,9 @@ msgstr "Netwerk"
 
 msgid "New Finder Window"
 msgstr "Nieuw Findervenster"
+
+msgid "Normal"
+msgstr "Normaal"
 
 msgid "Not Available"
 msgstr "Niet beschikbaar"
@@ -345,6 +351,9 @@ msgstr "Systeeminstellingen van de distributie bekijken"
 
 msgid "View System Settings"
 msgstr "Systeeminstellingen bekijken"
+
+msgid "Water"
+msgstr "Water"
 
 msgid "Window"
 msgstr "Venster"

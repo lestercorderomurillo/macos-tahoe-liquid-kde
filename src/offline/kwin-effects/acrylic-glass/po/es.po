@@ -104,12 +104,6 @@ msgstr "Centro de control"
 msgid "Copy values"
 msgstr "Valores de copia"
 
-msgid "Corner Radius (px)"
-msgstr "Radius de esquina (px)"
-
-msgid "Corners"
-msgstr "Las esquinas"
-
 msgid "Could not apply background transparency: %1"
 msgstr "No se puede aplicar la transparencia de fondo: %1"
 
@@ -128,9 +122,6 @@ msgstr "Predeterminada"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Launcher"
-
 msgid "Enable gradient"
 msgstr "Habilitar el gradiente"
 
@@ -148,6 +139,9 @@ msgstr "Arreglo fino"
 
 msgid "Force Blur List"
 msgstr "Lista de la fuerza borrosa"
+
+msgid "Frosted"
+msgstr "Esmerilado"
 
 msgid "Glass"
 msgstr "Cristal"
@@ -185,6 +179,9 @@ msgstr "Modo de coincidencia"
 msgid "Menus / Shell"
 msgstr "Menús / concha"
 
+msgid "Normal"
+msgstr "Normal"
+
 msgid "One window class or resource name per line."
 msgstr "Una clase de ventana o nombre de recurso por línea."
 
@@ -200,9 +197,6 @@ msgstr "Valores de paste"
 msgid "Plasma widget popups"
 msgstr "Plasma Widget popups"
 
-msgid "Popups"
-msgstr "Ventanas emergentes"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Posición desde arriba (0) hasta abajo (1). 0,5 está a mitad de la superficie."
 
@@ -215,11 +209,8 @@ msgstr "Refracción"
 msgid "Refraction width (px)"
 msgstr "Ancho de refracción (px)"
 
-msgid "Restore this preset"
-msgstr "Restaurar este preset"
-
-msgid "Round maximized windows"
-msgstr "Ventanas redondas con máxima capacidad"
+msgid "Reset all three profiles"
+msgstr "Restablecer los tres perfiles"
 
 msgid "Saturation"
 msgstr "Saturación"
@@ -242,9 +233,6 @@ msgstr "Superficie"
 msgid "Tint strength"
 msgstr "Duración de la tinta"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "Tipos de herramientas, menús, cuadros de diálogo y popups de aplicaciones."
-
 msgid "Top color"
 msgstr "El color superior"
 
@@ -263,6 +251,9 @@ msgstr "La resistencia máxima al tintoreo"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "La resistencia máxima al color en ambos modos. 0 deja el vidrio sin color en esta parada."
 
+msgid "Water"
+msgstr "Agua"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "Ancho del borde brillante a lo largo del borde de vidrio."
 
@@ -271,9 +262,6 @@ msgstr "Ancho de la banda de borde donde aparecen la refracción y la separació
 
 msgid "Window Rules"
 msgstr "Reglas de las ventanas"
-
-msgid "Windows"
-msgstr "Ventanas"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "ejemplos:\norg.kde.dolphin\nFirefox"

@@ -67,6 +67,11 @@ def test_gradient_targets_only_selected_component(monkeypatch, golden):
         after = glass._edition_preset()
         assert json.loads(after.pop("ComponentMaterials")) == expected
         baseline.pop("ComponentMaterials")
+        before_profiles = json.loads(baseline.pop("ComponentMaterialProfiles"))
+        after_profiles = json.loads(after.pop("ComponentMaterialProfiles"))
+        for profile, components in after_profiles.items():
+            assert {k: v for k, v in components.items() if k != "dock"} == {
+                k: v for k, v in before_profiles[profile].items() if k != "dock"}
         assert after == baseline
 
 
@@ -85,9 +90,14 @@ def test_component_anchor_survives_install_with_legacy_templates(monkeypatch, go
         state["component_templates"] = {"dock": {"Normal": {"BlurStrength": 12}}}
         validate_material(state)
         after = glass._edition_preset()
-        expected["dock"]["BlurStrength"] += 4 * weight
+        expected["dock"]["BlurStrength"] = pytest.approx(expected["dock"]["BlurStrength"] + 4 * weight)
         assert json.loads(after.pop("ComponentMaterials")) == expected
         baseline.pop("ComponentMaterials")
+        before_profiles = json.loads(baseline.pop("ComponentMaterialProfiles"))
+        after_profiles = json.loads(after.pop("ComponentMaterialProfiles"))
+        for profile, components in after_profiles.items():
+            assert {k: v for k, v in components.items() if k != "dock"} == {
+                k: v for k, v in before_profiles[profile].items() if k != "dock"}
         assert after == baseline
 
 
@@ -130,7 +140,7 @@ def test_native_material_preset_controls(kcm_probe, tmp_path, saved_preset, save
     # Installing another edition must replace this sparse KCM configuration.
     config = tmp_path / "config/kwinrc"
     env["PYTHONPATH"] = str(REPO / "src/scripts")
-    for edition, index in (("MacGoldenGate", 2), ("MacTahoe", 1)):
+    for edition, index in (("MacGoldenGate", 2), ("MacTahoe", 2)):
         result = subprocess.run([sys.executable, "-c",
                                  "from steps import acrylic_glass as g; "
                                  f"g.default_wallpaper = lambda: {edition!r}; "
@@ -201,24 +211,28 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
         return True
     monkeypatch.setattr(glass, "kw_write", write)
     assert glass._install_material_preset()
-    expected = _preset_values(2 if golden else 1) | independent | {"BackdropBlurMix": "true"}
+    expected = _preset_values(2) | independent | {"BackdropBlurMix": "true"}
     if existing == "clear":
         expected["MaterialOpacity"] = "0.55"  # Retired key is ignored, not rewritten.
     assert "MaterialOpacity" not in writes
+    assert set(json.loads(saved.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
+    assert saved.pop("MaterialBlendPosition") == "50"
     components = json.loads(saved.pop("ComponentMaterials"))
-    assert components["dock"]["BlurStrength"] == (4 if golden else 3.75)
+    assert components["dock"]["BlurStrength"] == 4
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == (6 if golden else 5.75)
+    assert components["apps"]["BlurStrength"] == 6
     assert saved == expected
     assert writes[-1] == "MaterialPreset"
     writes.clear()
     assert glass._install_material_preset()
+    assert set(json.loads(saved.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
+    assert saved.pop("MaterialBlendPosition") == "50"
     components = json.loads(saved.pop("ComponentMaterials"))
-    assert components["dock"]["BlurStrength"] == (4 if golden else 3.75)
+    assert components["dock"]["BlurStrength"] == 4
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == (6 if golden else 5.75)
+    assert components["apps"]["BlurStrength"] == 6
     assert saved == expected
 
 
@@ -268,7 +282,7 @@ def test_native_glass_shader_pixels(kcm_probe, tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
-@pytest.mark.parametrize("style", ["classic", "tinted", "official", "water"])
+@pytest.mark.parametrize("style", ["normal", "frosted", "water"])
 def test_installer_frost_glass_values(monkeypatch, edition, style):
     monkeypatch.setattr(glass, "default_wallpaper", lambda: edition)
     monkeypatch.setattr(glass, "selected", lambda: {"files": "nautilus", "glass_style": style})
@@ -279,12 +293,14 @@ def test_installer_frost_glass_values(monkeypatch, edition, style):
     expected = {k: str(v).lower() if isinstance(v, bool) else str(v) for k, v in preset["values"].items()}
     expected["MaterialPreset"] = str(preset["value"])
     expected["BackdropBlurMix"] = "true"
+    assert set(json.loads(saved.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
+    assert saved.pop("MaterialBlendPosition") == str(preset["position"])
     components = json.loads(saved.pop("ComponentMaterials"))
-    assert components["dock"]["BlurStrength"] == {"classic": 3.75, "tinted": 8, "official": 4, "water": 1.5}[style]
+    assert components["dock"]["BlurStrength"] == {"frosted": 8, "normal": 4, "water": .22}[style]
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == {"classic": 5.75, "tinted": 12, "official": 6, "water": 1.5}[style]
-    if style == "official":
+    assert components["apps"]["BlurStrength"] == {"frosted": 12, "normal": 6, "water": 1.5}[style]
+    if style == "normal":
         assert components["apps"]["SurfaceTransparencyLight"] == 86
         assert components["apps"]["SurfaceTransparencyDark"] == 96
         search = components["search"]

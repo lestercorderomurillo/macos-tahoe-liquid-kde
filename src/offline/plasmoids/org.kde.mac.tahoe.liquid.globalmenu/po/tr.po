@@ -163,6 +163,9 @@ msgstr "İptal Et…"
 msgid "Four Quarters"
 msgstr "Dört çeyrek"
 
+msgid "Frosted"
+msgstr "Buzlu cam"
+
 msgid "Graphics"
 msgstr "Grafikler"
 
@@ -219,6 +222,9 @@ msgstr "Ağ"
 
 msgid "New Finder Window"
 msgstr "Yeni Finder Pencere"
+
+msgid "Normal"
+msgstr "Normal"
 
 msgid "Not Available"
 msgstr "Kullanılabilir Değil"
@@ -345,6 +351,9 @@ msgstr "Dağıtımın sistem ayarlarını göster"
 
 msgid "View System Settings"
 msgstr "Sistem ayarlarını göster"
+
+msgid "Water"
+msgstr "Su"
 
 msgid "Window"
 msgstr "Pencere"

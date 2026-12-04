@@ -281,7 +281,7 @@ uses KWin's raw Wayland screenshot API when Spectacle cannot capture; it
 requires python-dbus and relaxes screenshot authorization only in the spawned
 private compositor. Never apply that environment setting to a desktop session.
 
-Use `--application nautilus --material tahoe` (or `golden-gate`) to launch
+Use `--application nautilus --material normal` (or `water` or `frosted`) to launch
 real Nautilus with privately staged bundled GTK assets. Synthetic captures
 remain the default. `--damage` compares a partial synthetic backdrop update
 with a full repaint; a passing pre-fix control makes the regression claim

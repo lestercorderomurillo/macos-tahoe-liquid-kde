@@ -1,6 +1,8 @@
 """Edition-specific client fills; compositor gradients remain material-owned."""
 
+from copy import deepcopy
 import gzip
+import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -39,12 +41,12 @@ def surface_nodes(root: ET.Element, ids: tuple[str, ...]):
 
 
 def set_surface_fill(root: ET.Element, ids: tuple[str, ...], opacity: str,
-                     color: str | None = None) -> None:
+                     color: str | None = None, *, source_opacities=(.48, .55)) -> None:
     for node in surface_nodes(root, ids):
         style = dict(part.split(":", 1) for part in node.get("style", "").split(";") if ":" in part)
         fill = style.get("fill", node.get("fill"))
         alpha = style.get("opacity", node.get("opacity", "1"))
-        if fill not in ("#000000", "#ffffff") or float(alpha) not in (.48, .55):
+        if fill not in ("#000000", "#ffffff") or float(alpha) not in source_opacities:
             continue
         if "opacity" in style:
             style["opacity"] = opacity
@@ -105,10 +107,46 @@ def _apps_frame(root: ET.Element) -> None:
                 })
 
 
+def _search_corners(root: ET.Element) -> None:
+    """Replace the four circular quadrants in the detached field and its hit mask."""
+    tiles = {node.get("id"): node for node in root.iter()}
+    # Construct the contours in the original tile coordinates so the
+    # gradient and the separately transformed rim follow the same curve.
+    def contour(inset, origin, direction):
+        radius = 48 - inset
+        def point(x, y):
+            return f"{origin[0] + direction[0] * x:.3f} {origin[1] + direction[1] * y:.3f}"
+        arc = []
+        for step in range(21):
+            angle = math.pi * step / 40
+            arc.append(point(48 - radius * math.sin(angle) ** (2 / 2.35),
+                             48 - radius * math.cos(angle) ** (2 / 2.35)))
+        return "M" + " L".join([point(52, inset), *arc, point(inset, 52), point(52, 52)]) + " Z"
+
+    rim = contour(0, (0, 0), (1, 1)) + " " + contour(.75, (0, 0), (1, 1))
+    for corner, origin, direction in (
+            ("topleft", (0, 0), (1, 1)), ("topright", (124, 0), (-1, 1)),
+            ("bottomleft", (0, 105), (1, -1)), ("bottomright", (124, 105), (-1, -1))):
+        path = contour(0, origin, direction)
+        fill, gradient, border = tiles[corner]
+        for layer in (fill, gradient, tiles["mask-" + corner]):
+            layer.set("d", path)
+        border.set("d", rim)
+        border.set("fill-rule", "evenodd")
+
+    # KSvg paints the full nine-slice borders even in a shorter popup.
+    # A pair of 42 px tiles leaves a 2 px centre in the 86 px field.
+    for side in ("top", "bottom", "left", "right", "topleft", "topright", "bottomleft", "bottomright"):
+        for prefix in ("", "mask-"):
+            tile = tiles[prefix + side]
+            transform = tile.get("transform", "")
+            scale = f"scale({42 / 52})"
+            if not transform.startswith(scale):
+                tile.set("transform", f"{scale} {transform}".strip())
+
+
 def apply_plasma_surface_defaults(theme: Path) -> None:
     """Apply to a staged copy of the bundled theme, never user configuration."""
-    if default_wallpaper() != "MacGoldenGate":
-        return
     # Balance the client tint while leaving the compositor material unchanged.
     light = theme.name.endswith("-Light")
     opacity = "0.55" if light else "0.12"
@@ -116,7 +154,11 @@ def apply_plasma_surface_defaults(theme: Path) -> None:
     for name in PLASMA_SURFACES:
         path = theme / name
         root = ET.fromstring(gzip.decompress(path.read_bytes()))
-        set_surface_fill(root, _TILES, opacity, color)
+        if name == "dialogs/launcher-search.svgz":
+            set_surface_fill(root, _TILES, "0.82", "#000000")
+            _search_corners(root)
+        else:
+            set_surface_fill(root, _TILES, opacity, color)
         if name == "dialogs/background.svgz" and not any(
                 node.get("id") == "hint-clear-surface" for node in root):
             ET.SubElement(root, f"{{{_SVG}}}rect", {
@@ -126,11 +168,12 @@ def apply_plasma_surface_defaults(theme: Path) -> None:
         if name == "dialogs/background.svgz":
             _apps_frame(root)
             _write_svg(path.with_name("launcher-apps.svgz"), root)
+            smart = deepcopy(root)
+            set_surface_fill(smart, _TILES, "0.66", "#101114", source_opacities=(float(opacity),))
+            _write_svg(path.with_name("launcher-smart-apps.svgz"), smart)
 
 
 def apply_kvantum_surface_defaults(path: Path) -> None:
-    if default_wallpaper() != "MacGoldenGate":
-        return
     root = ET.parse(path).getroot()
     # The shadow frame also references the menu's surface tiles.
     ids = tuple(node.get("id") for node in root.iter()

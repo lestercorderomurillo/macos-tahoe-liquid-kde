@@ -1870,8 +1870,6 @@ class InstallerWindow(OpaqueSurface):
                 # material and window buttons follow the incoming edition on a switch.
                 outgoing_golden = self.defaults["wallpaper"] == "tahoe"
                 outgoing_defaults = {
-                    "finder_opaque": outgoing_golden,
-                    "glass_style": "official" if outgoing_golden else "classic",
                     "window_controls": "glassy" if outgoing_golden else "flat",
                 }
                 for key, value in saved.items():
@@ -1886,7 +1884,7 @@ class InstallerWindow(OpaqueSurface):
                 self.defaults["launcher"] = "keep"
             from theme_switch import personalization
             for key, value in personalization().items():
-                if key in LIVE_KEYS:
+                if key in LIVE_KEYS and not (key == "material_blend" and saved):
                     self.defaults[key] = value
             from installer_choices import saved_appearance
             preference = saved_appearance()
@@ -2172,6 +2170,7 @@ class InstallerWindow(OpaqueSurface):
             self.config_timer.timeout.connect(self.refresh_settings_appearance)
             if self.settings_mode:
                 self.config_timer.timeout.connect(self.refresh_sidebar_material)
+                self.config_timer.timeout.connect(self.refresh_material_choice)
             dirs = [str(path) for path in (Path(config), self.appearance_state.parent) if path.is_dir()]
             self.config_watcher = QFileSystemWatcher(dirs, self)
             self.config_watcher.directoryChanged.connect(lambda _: self.config_timer.start())
@@ -2352,6 +2351,25 @@ class InstallerWindow(OpaqueSurface):
             selection = "dark" if self.palette().window().color().lightnessF() <= .5 else "light"
         self.choices["appearance"] = selection
 
+    def refresh_material_choice(self):
+        from material_templates import live_blend
+        if self.personalization_process or self.personalization_queue:
+            return
+        editor = self.material_native
+        if editor and editor.apply_button.isEnabled():
+            return
+        current = live_blend(self.choices)
+        if current == self.choices["material_blend"]:
+            return
+        self.choices["material_blend"] = self.personalization_baseline["material_blend"] = current
+        if self.settings_baseline is not None:
+            self.settings_baseline["material_blend"] = current
+        if editor:
+            editor.reload_profiles()
+            editor.refresh()
+        elif self.page in ("theme", "windows", "material-editor"):
+            self.render()
+
     def refresh_settings_appearance(self):
         if self.settings_mode and self.appearance_process is None:
             before = self.choices["appearance"]
@@ -2409,6 +2427,8 @@ class InstallerWindow(OpaqueSurface):
             self.choices["desktop_widget_selection"] = list(dict.fromkeys(
                 self.choices["desktop_widget_selection"] + active_desktop_widgets()))
         self.choices.update(reset_layout=False, wallpaper_explicit=False, appearance_explicit=False)
+        from material_templates import live_blend
+        self.choices["material_blend"] = live_blend(self.choices)
         self.sync_appearance_choice()
         self.settings_baseline = dict(self.choices) if saved is not None or self.existing_install else None
         self.personalization_baseline = {key: self.choices[key] for key in LIVE_KEYS}
@@ -3412,6 +3432,10 @@ class InstallerWindow(OpaqueSurface):
         panels = SECTIONS[self.page][2] if self.settings_mode else INSTALL_SECTIONS[self.page][1]
         original = self.body
         original.setSpacing(SETTINGS_GROUP_GAP if self.settings_mode else 7 if compact else 17)
+        if self.settings_mode and self.page == "siri":
+            switch = self.spotlight_switch("AI Assistance")
+            original.addWidget(switch)
+            return
         if self.settings_mode and self.page == "dock_bar":
             self.page_dock_settings()
             return
@@ -4724,20 +4748,18 @@ class InstallerWindow(OpaqueSurface):
         switch.clicked.connect(lambda keep: self.select(key, "keep" if keep else theme_value()))
         return switch
 
-    def page_launcher(self):
-        from installer_choices import always_show_spotlight, save_spotlight
+    def spotlight_switch(self, label):
+        from installer_choices import smart_search_enabled, save_smart_search
         key = "always_show_spotlight"
-        toggle = SettingsSwitch(self.t("Always show smart Spotlight") if self.settings_mode
-                                else self.t("Always show Spotlight search"))
+        toggle = SettingsSwitch(self.t(label))
         toggle.setObjectName("choice-always_show_spotlight")
-        value = always_show_spotlight() if self.settings_mode else self.choices[key]
+        value = smart_search_enabled() if self.settings_mode else self.choices[key]
         toggle.setChecked(value)
-        self.body.addWidget(toggle)
 
         def choose(enabled):
             if self.settings_mode:
-                if not save_spotlight(enabled):
-                    toggle.setChecked(always_show_spotlight())
+                if not save_smart_search(enabled):
+                    toggle.setChecked(smart_search_enabled())
                     QMessageBox.warning(self, self.t("Save failed"), self.t("Could not save the Spotlight search preference."))
                     return
                 if self.settings_baseline is not None:
@@ -4745,6 +4767,11 @@ class InstallerWindow(OpaqueSurface):
             self.update_choice(key, enabled)
 
         toggle.clicked.connect(choose)
+        return toggle
+
+    def page_launcher(self):
+        toggle = self.spotlight_switch("Always show smart Spotlight" if self.settings_mode else "Always show Spotlight search")
+        self.body.addWidget(toggle)
         if self.settings_mode:
             return
         previews = QHBoxLayout()

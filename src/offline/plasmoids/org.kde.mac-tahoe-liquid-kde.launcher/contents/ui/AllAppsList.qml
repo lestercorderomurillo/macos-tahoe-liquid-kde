@@ -151,9 +151,8 @@ ColumnLayout {
 		id: categorySwitcher
 
 		Layout.fillWidth: true
-		Layout.topMargin: main.detachedSearch ? 8 : 0
-		Layout.leftMargin: 12
-		Layout.rightMargin: fs.innerPadding + 12
+		Layout.topMargin: main.detachedSearch ? 11 : 0
+		Layout.leftMargin: 5
 		Layout.preferredHeight: visible ? Math.max(main.categoryHeight, implicitHeight) : 0
 		Layout.minimumHeight: Layout.preferredHeight
 		model: main.tahoeStyle ? slicedCategories : appsCategoriesList
@@ -167,12 +166,12 @@ ColumnLayout {
 	// Separator below the tabs, mirroring the one above them in
 	// MainView so the capsule row sits between two lines.
 	Rectangle {
-		visible: !main.detachedSearch && !main.tahoeStyle
+		visible: !main.detachedSearch
 		Layout.fillWidth: true
-		Layout.rightMargin: fs.innerPadding
-		Layout.topMargin: 6
-		Layout.bottomMargin: 6
-		height: 1.5
+		Layout.leftMargin: 5
+		Layout.rightMargin: fs.innerPadding + 5
+		Layout.topMargin: 10
+		height: 1
 		color: main.contrastBgColor
 	}
 
@@ -207,7 +206,8 @@ ColumnLayout {
 		AppGridView {
 			id: grid
 			anchors.fill: parent
-			anchors.leftMargin: main.detachedSearch || main.tahoeStyle ? 0 : fs.innerPadding / 2
+			anchors.leftMargin: 5
+			anchors.rightMargin: fs.innerPadding
 			
 			model: currentModel
 			canMoveWithKeyboard: true

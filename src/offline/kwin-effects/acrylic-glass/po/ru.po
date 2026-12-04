@@ -104,12 +104,6 @@ msgstr "Пункт управления"
 msgid "Copy values"
 msgstr "Копировать значения"
 
-msgid "Corner Radius (px)"
-msgstr "Радиус углов (пикс.)"
-
-msgid "Corners"
-msgstr "Углы"
-
 msgid "Could not apply background transparency: %1"
 msgstr "Не удалось применить прозрачность фона: %1"
 
@@ -128,9 +122,6 @@ msgstr "По умолчанию"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/меню запуска"
-
 msgid "Enable gradient"
 msgstr "Включить градиент"
 
@@ -148,6 +139,9 @@ msgstr "Тонкая настройка"
 
 msgid "Force Blur List"
 msgstr "Список принудительного размытия"
+
+msgid "Frosted"
+msgstr "Матовое стекло"
 
 msgid "Glass"
 msgstr "Стекло"
@@ -185,6 +179,9 @@ msgstr "Режим сопоставления"
 msgid "Menus / Shell"
 msgstr "Меню / оболочка"
 
+msgid "Normal"
+msgstr "Обычный"
+
 msgid "One window class or resource name per line."
 msgstr "Один класс окна или имя ресурса на строку."
 
@@ -200,9 +197,6 @@ msgstr "Вставить значения"
 msgid "Plasma widget popups"
 msgstr "Всплывающие окна виджетов Plasma"
 
-msgid "Popups"
-msgstr "Всплывающие окна"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Положение сверху (0) вниз (1). 0.5 — середина поверхности."
 
@@ -215,11 +209,8 @@ msgstr "Преломление"
 msgid "Refraction width (px)"
 msgstr "Ширина преломления (px)"
 
-msgid "Restore this preset"
-msgstr "Восстановить этот пресет"
-
-msgid "Round maximized windows"
-msgstr "Скруглять развёрнутые окна"
+msgid "Reset all three profiles"
+msgstr "Сбросить все три профиля"
 
 msgid "Saturation"
 msgstr "Насыщенность"
@@ -242,9 +233,6 @@ msgstr "Поверхность"
 msgid "Tint strength"
 msgstr "Сила оттенка"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "Всплывающие подсказки, меню, диалоги и окна виджетов."
-
 msgid "Top color"
 msgstr "Верхний цвет"
 
@@ -263,6 +251,9 @@ msgstr "Интенсивность верхнего оттенка"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "Сила верхнего оттенка для обоих режимов. 0 оставляет стекло без оттенка в этой точке."
 
+msgid "Water"
+msgstr "Вода"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "Ширина яркого ободка вдоль края стекла."
 
@@ -271,9 +262,6 @@ msgstr "Ширина полосы у края, где видны преломл�
 
 msgid "Window Rules"
 msgstr "Правила окон"
-
-msgid "Windows"
-msgstr "Окна"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "примеры:\norg.kde.dolphin\nfirefox"

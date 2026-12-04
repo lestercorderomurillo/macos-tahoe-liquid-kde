@@ -26,7 +26,7 @@ T.ItemDelegate {
 	bottomPadding: compact ? 5 : 8
 	topPadding: compact ? 5 : 8
 
-	property bool isDraging: false
+	property bool dragStarted: false
 
 	signal aboutToShowActionMenu(variant actionMenu)
 
@@ -50,7 +50,11 @@ T.ItemDelegate {
 		if (close) { root.toggle(); }
 	}
 	function trigger() {
-		triggerModel.trigger(index, "", null);
+		if (typeof triggerModel.activate === "function") {
+            if (!triggerModel.activate(index)) return;
+        } else {
+            triggerModel.trigger(index, "", null);
+        }
 		root.toggle()
 	}
 
@@ -142,7 +146,7 @@ T.ItemDelegate {
 				}
 			} else { trigger(); }
 		}
-		onReleased: { isDraging = false; }
+		onReleased: dragStarted = false
 
 		onEntered: {
 			// - When the movedWithKeyboard condition is broken, we do not want to
@@ -162,9 +166,12 @@ T.ItemDelegate {
 			// built into QQuickListView::setCurrentIndex() already
 			listView.currentIndex = index
 		}
-		onPositionChanged: {
-			isDraging = pressed
-			if (pressed){
+		property point pressPoint
+		onPressed: mouse => { pressPoint = Qt.point(mouse.x, mouse.y); dragStarted = false }
+		onPositionChanged: mouse => {
+			if (pressedButtons === Qt.LeftButton && !dragStarted
+			        && dragHelper.isDrag(pressPoint.x, pressPoint.y, mouse.x, mouse.y)) {
+				dragStarted = true
 				if ("pluginName" in model) {
 					dragHelper.startDrag(kicker, model.url, model.decoration, "text/x-plasmoidservicename", model.pluginName);
 				} else {

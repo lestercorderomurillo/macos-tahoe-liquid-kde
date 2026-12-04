@@ -14,6 +14,14 @@ inline const QStringList components = {QStringLiteral("general"), QStringLiteral
     QStringLiteral("menus"), QStringLiteral("popups"), QStringLiteral("apps"), QStringLiteral("search"),
     QStringLiteral("control-center"), QStringLiteral("about"), QStringLiteral("dock"), QStringLiteral("panel")};
 
+inline int selectedPreset(const KConfigGroup &group)
+{
+    const int id = group.readEntry("MaterialPreset", 2);
+    // Classic was the old Tahoe centre. Frosted shared its ID with tint set.
+    if (id == 1 && group.readEntry("BackingTint", 0) == 0) return 2;
+    return id >= 1 && id <= 3 ? id : 2;
+}
+
 inline QJsonObject merge(QJsonObject base, const QJsonObject &overrides)
 {
     for (auto i = overrides.begin(); i != overrides.end(); ++i) base.insert(i.key(), i.value());
@@ -71,6 +79,11 @@ inline double number(const QJsonObject &v, const char *key, double fallback, dou
     return std::isfinite(value) ? qBound(lo, value, hi) : fallback;
 }
 
+inline bool isSearch(const QString &caption)
+{
+    return caption == QStringLiteral("mttkde-search") || caption == QStringLiteral("mttkde-spotlight");
+}
+
 inline bool isControlPanel(const QString &caption)
 {
     return usesControlCenterGlass(caption) || caption == QStringLiteral("mttkde-launcher-options")
@@ -85,7 +98,7 @@ inline QString classify(const QString &resource, const QString &caption, bool do
     if (name == QStringLiteral("plasmashell") || name == QStringLiteral("org.kde.plasmashell")) {
         if (isControlPanel(caption) || caption == QStringLiteral("mttkde-notifications") || caption == QStringLiteral("mttkde-notification-center")) return QStringLiteral("control-center");
         if (caption == QStringLiteral("mttkde-apps")) return QStringLiteral("apps");
-        if (caption == QStringLiteral("mttkde-search")) return QStringLiteral("search");
+        if (isSearch(caption)) return QStringLiteral("search");
         if (caption == aboutTitle || caption == QStringLiteral("About This Computer")) return QStringLiteral("about");
     }
     if (name == QStringLiteral("mac-tahoe-clipboard") && caption == QStringLiteral("Clipboard")) return QStringLiteral("apps");

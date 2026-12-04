@@ -104,12 +104,6 @@ msgstr "控制中心"
 msgid "Copy values"
 msgstr "复制值"
 
-msgid "Corner Radius (px)"
-msgstr "角射线 (px)"
-
-msgid "Corners"
-msgstr "角落"
-
 msgid "Could not apply background transparency: %1"
 msgstr "无法应用背景透明度: %1"
 
@@ -128,9 +122,6 @@ msgstr "默认"
 msgid "Dock"
 msgstr "程序坞"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Launcher"
-
 msgid "Enable gradient"
 msgstr "启用梯度"
 
@@ -148,6 +139,9 @@ msgstr "精细调节"
 
 msgid "Force Blur List"
 msgstr "强力模糊列表"
+
+msgid "Frosted"
+msgstr "磨砂"
 
 msgid "Glass"
 msgstr "玻璃"
@@ -185,6 +179,9 @@ msgstr "匹配模式"
 msgid "Menus / Shell"
 msgstr "菜单与桌面外壳"
 
+msgid "Normal"
+msgstr "标准"
+
 msgid "One window class or resource name per line."
 msgstr "每行一个窗口类或资源名称."
 
@@ -200,9 +197,6 @@ msgstr "粘贴值"
 msgid "Plasma widget popups"
 msgstr "Plasma 插件弹出"
 
-msgid "Popups"
-msgstr "弹窗通知"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "从上部 (0) 到下部 (1) 的位置."
 
@@ -215,11 +209,8 @@ msgstr "折射"
 msgid "Refraction width (px)"
 msgstr "折射宽度（像素）"
 
-msgid "Restore this preset"
-msgstr "恢复这个设置"
-
-msgid "Round maximized windows"
-msgstr "圆形最大化窗户"
+msgid "Reset all three profiles"
+msgstr "重置全部三个配置文件"
 
 msgid "Saturation"
 msgstr "饱和度"
@@ -242,9 +233,6 @@ msgstr "表面"
 msgid "Tint strength"
 msgstr "着色强度"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "工具提示、菜单、对话框和小部件弹窗。"
-
 msgid "Top color"
 msgstr "顶级颜色"
 
@@ -263,6 +251,9 @@ msgstr "最强的色彩强度"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "两种模式均具有最高色彩强度. 0 在此停止时,玻璃没有染色."
 
+msgid "Water"
+msgstr "水"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "玻璃边缘的亮边框宽度."
 
@@ -271,9 +262,6 @@ msgstr "边缘带宽,出现折射和颜色分离."
 
 msgid "Window Rules"
 msgstr "窗口规则"
-
-msgid "Windows"
-msgstr "窗口"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "示例：\norg.kde.dolphin\nfirefox"

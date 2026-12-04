@@ -821,15 +821,15 @@ void BlurEffect::configureComponentMaterials()
 {
     const KConfigGroup group(BlurConfig::self()->config(), QStringLiteral("Effect-liquidglass"));
     const auto presets = QJsonDocument::fromJson(materialPresetsJson).array();
-    auto preset = presets.first().toObject();
+    auto preset = presets.at(1).toObject();
     for (const auto &entry : presets) {
         const auto candidate = entry.toObject();
-        if (candidate.value(QStringLiteral("value")).toInt() == BlurConfig::materialPreset()) {
+        if (candidate.value(QStringLiteral("value")).toInt() == GlassMaterials::selectedPreset(group)) {
             preset = candidate;
-            if (candidate.value(QStringLiteral("variant")).toInt() == BlurConfig::backingTint()) break;
+            break;
         }
     }
-    auto components = GlassMaterials::read(group, preset, BlurConfig::backingTint() != 0, presets.at(0).toObject().value(QStringLiteral("values")).toObject());
+    auto components = GlassMaterials::read(group, preset, BlurConfig::backingTint() != 0, preset.value(QStringLiteral("values")).toObject());
     QJsonObject profiles = ContrastPreset::defaults();
     const auto saved = QJsonDocument::fromJson(group.readEntry("AdaptiveContrastPreset", QByteArray())).object();
     if (!saved.isEmpty()) ContrastPreset::resolve(saved, profiles);
@@ -2739,7 +2739,7 @@ void BlurEffect::blur(
     // own pixels. The existing blur/material passes and saved optics are unchanged.
     // Native QMenus are xdg_popups on Wayland and have no client title.
     const bool namedPopup = GlassMaterials::isControlPanel(w->caption()) || w->caption() == QStringLiteral("mttkde-apps")
-        || w->caption() == QStringLiteral("mttkde-search") || w->caption() == QStringLiteral("mttkde-options");
+        || GlassMaterials::isSearch(w->caption()) || w->caption() == QStringLiteral("mttkde-options");
     const bool shellMenu = plasma && !namedPopup && !notification && (w->isPopupMenu() || w->isDropdownMenu() || w->isMenu()
         || (w->isPopupWindow() && !w->isAppletPopup() && !w->isTooltip()));
     const bool aboutApp = (!m_aboutAppPrefix.isEmpty() || !m_aboutAppSuffix.isEmpty())

@@ -17,9 +17,15 @@ class LauncherApplications : public QObject {
     QML_ELEMENT
     QML_SINGLETON
 public:
-    Q_INVOKABLE bool alwaysShowSpotlight() const {
+    Q_INVOKABLE bool smartSearchEnabled(bool editionDefault) const {
         const KConfig config(QStringLiteral("mactahoelauncherrc"), KConfig::SimpleConfig);
-        return KConfigGroup(&config, QStringLiteral("Search")).readEntry("AlwaysShowSpotlight", false);
+        return KConfigGroup(&config, QStringLiteral("Search")).readEntry("SmartSearchEnabled", editionDefault);
+    }
+
+    Q_INVOKABLE bool detachedSearchEnabled(bool editionDefault) const {
+        const KConfig config(QStringLiteral("mactahoelauncherrc"), KConfig::SimpleConfig);
+        const KConfigGroup search(&config, QStringLiteral("Search"));
+        return search.readEntry("SmartSearchEnabled", search.readEntry("AlwaysShowSpotlight", editionDefault));
     }
 
     Q_INVOKABLE void registerSearchShortcut(QQuickItem *launcher, const QString &label) {

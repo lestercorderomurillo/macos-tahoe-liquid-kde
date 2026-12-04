@@ -504,8 +504,8 @@ void AppMenuModel::createViewMenu()
         {i18n("Automatic"), QStringLiteral("auto")}, {i18n("Light"), QStringLiteral("light")},
         {i18nc("composition mode", "Dark"), QStringLiteral("dark")}});
     addChoices(i18n("Display Mode"), QStringLiteral("material"), {
-        {QStringLiteral("Water"), QStringLiteral("water")}, {QStringLiteral("Glass"), QStringLiteral("glass")},
-        {QStringLiteral("Frosted"), QStringLiteral("frosted")}});
+        {i18n("Water"), QStringLiteral("water")}, {i18n("Normal"), QStringLiteral("normal")},
+        {i18n("Frosted"), QStringLiteral("frosted")}});
     addChoices(i18n("Window Opacity"), QStringLiteral("opacity"), {
         {i18n("Enabled"), QStringLiteral("on")}, {i18n("Disabled"), QStringLiteral("off")}});
 

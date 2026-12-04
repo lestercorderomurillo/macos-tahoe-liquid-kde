@@ -164,6 +164,9 @@ msgstr "Zwolnienie z pracy…"
 msgid "Four Quarters"
 msgstr "Cztery ćwiartki"
 
+msgid "Frosted"
+msgstr "Matowe szkło"
+
 msgid "Graphics"
 msgstr "Grafika"
 
@@ -220,6 +223,9 @@ msgstr "Sieć"
 
 msgid "New Finder Window"
 msgstr "Nowy Finder Okno"
+
+msgid "Normal"
+msgstr "Normalny"
 
 msgid "Not Available"
 msgstr "Niedostępne"
@@ -346,6 +352,9 @@ msgstr "Pokaż ustawienia systemowe dystrybucji"
 
 msgid "View System Settings"
 msgstr "Pokaż ustawienia systemowe"
+
+msgid "Water"
+msgstr "Woda"
 
 msgid "Window"
 msgstr "Okno"

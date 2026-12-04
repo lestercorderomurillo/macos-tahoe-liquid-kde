@@ -104,12 +104,6 @@ msgstr "제어 센터"
 msgid "Copy values"
 msgstr "복사 값"
 
-msgid "Corner Radius (px)"
-msgstr "각 반경 (px)"
-
-msgid "Corners"
-msgstr "코너"
-
 msgid "Could not apply background transparency: %1"
 msgstr "배경 투명성을 적용할 수 없었습니다: %1"
 
@@ -128,9 +122,6 @@ msgstr "기본값"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Launcher"
-
 msgid "Enable gradient"
 msgstr "가속도를 허용"
 
@@ -148,6 +139,9 @@ msgstr "정렬"
 
 msgid "Force Blur List"
 msgstr "힘의 흐릿한 목록"
+
+msgid "Frosted"
+msgstr "반투명 유리"
 
 msgid "Glass"
 msgstr "유리"
@@ -185,6 +179,9 @@ msgstr "일치 모드"
 msgid "Menus / Shell"
 msgstr "메뉴 / 셸"
 
+msgid "Normal"
+msgstr "기본"
+
 msgid "One window class or resource name per line."
 msgstr "각 라인에 한 개의 창 클래스 또는 리소스 이름"
 
@@ -200,9 +197,6 @@ msgstr "붙여진 값"
 msgid "Plasma widget popups"
 msgstr "Plasma 위젯 팝업"
 
-msgid "Popups"
-msgstr "팝업"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "위 (0)에서 아래 (1) 까지의 위치 0.5은 표면 하위 반으로 내려갑니다."
 
@@ -215,11 +209,8 @@ msgstr "반항"
 msgid "Refraction width (px)"
 msgstr "굴절 너비 (px)"
 
-msgid "Restore this preset"
-msgstr "이 미리 설정된 것을 복원"
-
-msgid "Round maximized windows"
-msgstr "둥근 최대화 창"
+msgid "Reset all three profiles"
+msgstr "프로필 세 개 모두 초기화"
 
 msgid "Saturation"
 msgstr "포화"
@@ -242,9 +233,6 @@ msgstr "표면"
 msgid "Tint strength"
 msgstr "색조 강도"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "도구 팁, 메뉴, 대화 상자 및 애플릿 popups."
-
 msgid "Top color"
 msgstr "상위 색상"
 
@@ -263,6 +251,9 @@ msgstr "최고 색채 강도는"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "두 모드 모두에서 최고 색채 강도는 0. 이 정지에서는 유리색이 남아 있습니다."
 
+msgid "Water"
+msgstr "물"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "유리 가장자리의 밝은 테두리 너비입니다."
 
@@ -271,9 +262,6 @@ msgstr "굴절과 색분리가 나타나는 가장자리 반지의 너비"
 
 msgid "Window Rules"
 msgstr "창 규칙"
-
-msgid "Windows"
-msgstr "창"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "예를 들어:\norg.kde.dolphin\n파이어폭스"

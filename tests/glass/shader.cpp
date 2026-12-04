@@ -464,22 +464,22 @@ int main(int argc, char **argv)
             return 0.2126 * linear(color.redF()) + 0.7152 * linear(color.greenF())
                 + 0.0722 * linear(color.blueF());
         };
-        QJsonObject golden;
+        QJsonObject normal;
         for (const auto &entry : QJsonDocument::fromJson(read(root + "/../presets.json")).array()) {
-            if (entry.toObject()["id"] == "golden-gate") golden = entry.toObject()["values"].toObject();
+            if (entry.toObject()["id"] == "normal") normal = entry.toObject()["values"].toObject();
         }
-        require(!golden.isEmpty(), QStringLiteral("Golden Gate preset missing"));
-        const float contrast = golden["Contrast"].toDouble();
+        require(!normal.isEmpty(), QStringLiteral("Normal preset missing"));
+        const float contrast = normal["Contrast"].toDouble();
         const float shift = (1 - contrast) / 2;
         shader.setUniformValue("colorMatrix", QMatrix4x4(
             contrast,0,0,0, 0,contrast,0,0, 0,0,contrast,0, shift,shift,shift,1));
         shader.setUniformValue("highlightStrength", 0.0f);
-        shader.setUniformValue("gradientCenterPosition", float(golden["GradientCenterPosition"].toDouble()));
+        shader.setUniformValue("gradientCenterPosition", float(normal["GradientCenterPosition"].toDouble()));
         for (const QString end : {QStringLiteral("Top"), QStringLiteral("Center"), QStringLiteral("Bottom")}) {
-            const QColor color(golden["Gradient" + end + "Color"].toString());
+            const QColor color(normal["Gradient" + end + "Color"].toString());
             const auto uniform = end == "Top" ? "gradientTop" : end == "Center" ? "gradientCenter" : "gradientBottom";
             shader.setUniformValue(uniform, QVector4D(color.redF(), color.greenF(), color.blueF(),
-                                                      golden["Gradient" + end + "Opacity"].toDouble()));
+                                                      normal["Gradient" + end + "Opacity"].toDouble()));
         }
         for (const QString background : {QStringLiteral("black"), QStringLiteral("white"),
                                          QStringLiteral("images"), QStringLiteral("images_dark")}) {
@@ -494,22 +494,22 @@ int main(int argc, char **argv)
             texture.setData(QOpenGLTexture::RGBA, QOpenGLTexture::UInt8, backdrop.constBits());
             for (const QString mode : {QStringLiteral("Light"), QStringLiteral("Dark")}) {
                 for (const QString end : {QStringLiteral("Top"), QStringLiteral("Center"), QStringLiteral("Bottom")}) {
-                    const QColor color(golden["Gradient" + end + (mode == "Dark" ? "DarkColor" : "Color")].toString());
+                    const QColor color(normal["Gradient" + end + (mode == "Dark" ? "DarkColor" : "Color")].toString());
                     const auto uniform = end == "Top" ? "gradientTop" : end == "Center" ? "gradientCenter" : "gradientBottom";
                     shader.setUniformValue(uniform, QVector4D(color.redF(), color.greenF(), color.blueF(),
-                                                              golden["Gradient" + end + "Opacity"].toDouble()));
+                                                              normal["Gradient" + end + "Opacity"].toDouble()));
                 }
                 shader.setUniformValue("darkGradientOverlay", true);
                 const auto tinted = render();
                 shader.setUniformValue("darkGradientOverlay", false);
                 const auto untinted = render();
-                const double topAlpha = golden["GradientTopOpacity"].toDouble();
+                const double topAlpha = normal["GradientTopOpacity"].toDouble();
                 const double expectedTop = (mode == "Light" ? 206 : 0) * topAlpha
                     + qRed(untinted.pixel(96, 0)) * (1 - topAlpha);
                 require(std::abs(qRed(tinted.pixel(96, 0)) - expectedTop) <= 2,
-                        QStringLiteral("Golden Gate top tint does not follow appearance"));
+                        QStringLiteral("Normal top tint does not follow appearance"));
                 require(std::abs(qRed(tinted.pixel(96, 127)) - qRed(untinted.pixel(96, 127))) <= 1,
-                        QStringLiteral("Golden Gate bottom must remain untinted"));
+                        QStringLiteral("Normal bottom must remain untinted"));
                 for (const QString name : {QStringLiteral("background"), QStringLiteral("launcher-search")}) {
                     QSvgRenderer renderer(QString::fromLocal8Bit(argv[2]) + "/MacTahoeLiquidKde-" + mode
                                           + "/dialogs/" + name + ".svgz");
@@ -522,17 +522,21 @@ int main(int argc, char **argv)
                     };
                     const auto actual = composite(tinted);
                     const auto control = composite(untinted);
-                    if (mode == "Light") {
+                    const bool smartCapsule = name == "launcher-search";
+                    if (mode == "Light" || smartCapsule) {
+                        const double ink = luminance(smartCapsule ? QColor("#f7f7f8") : foreground);
                         for (int y = 1; y < height - 1; ++y) {
-                            require((luminance(actual.pixelColor(96, y)) + 0.05)
-                                        / (luminance(foreground) + 0.05) >= 4.5,
-                                    name + " " + background + ": light foreground lost contrast over glass");
+                            const double fill = luminance(actual.pixelColor(96, y));
+                            require((std::max(fill, ink) + 0.05) / (std::min(fill, ink) + 0.05) >= 4.5,
+                                    name + " " + background + ": foreground lost contrast over glass");
                         }
                     }
                     if (background == "white") {
-                        require(qRed(actual.pixel(96, 12)) + 8 <= qRed(control.pixel(96, 12)),
+                        // The dark capsule transmits 18% of the tinted backdrop.
+                        const int visibleTint = smartCapsule ? 3 : 8;
+                        require(qRed(actual.pixel(96, 12)) + visibleTint <= qRed(control.pixel(96, 12)),
                                 mode + " " + name + ": upper tint hidden by client fill");
-                        require(qRed(actual.pixel(96, 12)) + 8 <= qRed(actual.pixel(96, 115)),
+                        require(qRed(actual.pixel(96, 12)) + visibleTint <= qRed(actual.pixel(96, 115)),
                                 mode + " " + name + ": top/bottom gradient lost");
                     }
 

@@ -104,12 +104,6 @@ msgstr "مركز التحكم"
 msgid "Copy values"
 msgstr "قيم النسخ"
 
-msgid "Corner Radius (px)"
-msgstr "نصف قطر الزاوية (px)"
-
-msgid "Corners"
-msgstr "الزوايا"
-
 msgid "Could not apply background transparency: %1"
 msgstr "لم يتمكن من تطبيق الشفافية الخلفية: %1"
 
@@ -128,9 +122,6 @@ msgstr "المبدئيّ"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Launcher"
-
 msgid "Enable gradient"
 msgstr "تمكين التراجع"
 
@@ -148,6 +139,9 @@ msgstr "التنسيق الجيد"
 
 msgid "Force Blur List"
 msgstr "قائمة ضبابية"
+
+msgid "Frosted"
+msgstr "مصنفر"
 
 msgid "Glass"
 msgstr "الزجاج"
@@ -185,6 +179,9 @@ msgstr "وضع المقابلة"
 msgid "Menus / Shell"
 msgstr "القوائم / الغلاف"
 
+msgid "Normal"
+msgstr "عادي"
+
 msgid "One window class or resource name per line."
 msgstr "فئة واحدة من النوافذ أو اسم الموارد لكل سطر."
 
@@ -200,9 +197,6 @@ msgstr "قيم التثبيت"
 msgid "Plasma widget popups"
 msgstr "Plasma الوسائط المتفشلة"
 
-msgid "Popups"
-msgstr "المنبثقات"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "الموقف من أعلى (0) إلى أسفل (1). 0.5 هو نصف الطريق إلى أسفل السطح."
 
@@ -215,11 +209,8 @@ msgstr "الرد"
 msgid "Refraction width (px)"
 msgstr "عرض الانكسار (px)"
 
-msgid "Restore this preset"
-msgstr "استعادة هذا الإعداد المسبق"
-
-msgid "Round maximized windows"
-msgstr "النوافذ المستديرة المكثفة"
+msgid "Reset all three profiles"
+msgstr "إعادة تعيين ملفات التعريف الثلاثة"
 
 msgid "Saturation"
 msgstr "التشبية"
@@ -242,9 +233,6 @@ msgstr "السطح"
 msgid "Tint strength"
 msgstr "قوة اللون"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "نصائح الأدوات والقوائم، وقوائم الحوار والبوابات المفتوحة."
-
 msgid "Top color"
 msgstr "اللون العلوي"
 
@@ -263,6 +251,9 @@ msgstr "أقصى قوة اللون"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "أقصى قوة اللون في كلا الحالتين. 0 يترك الزجاج غير ملون في هذه الموقفة."
 
+msgid "Water"
+msgstr "ماء"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "عرض الحافة المشرقة على طول حافة الزجاج"
 
@@ -271,9 +262,6 @@ msgstr "عرض النطاق الحدودي حيث تظهر الانكسار وا
 
 msgid "Window Rules"
 msgstr "قواعد النافذة"
-
-msgid "Windows"
-msgstr "النوافذ"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "أمثلة:\norg.kde.dolphin\nفايرفوكس"

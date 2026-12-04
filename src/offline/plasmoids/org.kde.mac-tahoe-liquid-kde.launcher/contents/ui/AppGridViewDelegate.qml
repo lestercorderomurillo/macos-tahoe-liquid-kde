@@ -20,15 +20,15 @@ Item {
 	signal actionTriggered(string actionId, variant actionArgument)
 	signal aboutToShowActionMenu(variant actionMenu)
 
-	property bool isDraging: false
+	property bool dragStarted: false
 	property bool highlighted: false
 	property bool pooled: false
 
 	GridView.onPooled: {
 		pooled = true;
 		highlighted = false;
-		if (isDraging && kicker.dragSource === gridDelegate) kicker.resetDragSource();
-		isDraging = false;
+		if (dragStarted && kicker.dragSource === gridDelegate) kicker.resetDragSource();
+		dragStarted = false;
 		if (actionMenu.opened) actionMenu.menu.close();
 		appBackdrop.forgetForeground(appname);
 	}
@@ -113,7 +113,7 @@ Item {
 			top: appicon.bottom
 			left: parent.left
 			right: parent.right
-			topMargin: Kirigami.Units.largeSpacing * (main.detachedSearch || main.tahoeStyle ? 0.5 : 1.2)
+			topMargin: main.tahoeStyle ? 3 : Kirigami.Units.largeSpacing * 1.2
 			leftMargin: Kirigami.Units.smallSpacing
 			rightMargin: Kirigami.Units.smallSpacing
 		}
@@ -181,7 +181,7 @@ Item {
 				}
 			} else { trigger(); }
 		}
-		onReleased: { isDraging: false }
+		onReleased: dragStarted = false
 		onEntered: {
 			// - When the movedWithKeyboard condition is broken, we do not want to
 			//   select the hovered item without moving the mouse.
@@ -204,14 +204,17 @@ Item {
 
 		onExited: { highlighted = false; }
 
-		onPositionChanged: {
-			isDraging = pressed
-			if (pressed){
+		property point pressPoint
+		onPressed: mouse => { pressPoint = Qt.point(mouse.x, mouse.y); dragStarted = false }
+		onPositionChanged: mouse => {
+			if (pressedButtons === Qt.LeftButton && !dragStarted
+			        && dragHelper.isDrag(pressPoint.x, pressPoint.y, mouse.x, mouse.y)) {
+				dragStarted = true
 				if ("pluginName" in model) {
 					dragHelper.startDrag(kicker, model.url, model.decoration, "text/x-plasmoidservicename", model.pluginName);
 				} else {
 					kicker.dragSource = gridDelegate;
-					dragHelper.startDrag(kicker, model.url, model.icon);
+					dragHelper.startDrag(kicker, model.url, model.decoration);
 				}
 			}
 		}

@@ -167,6 +167,9 @@ msgstr "الإقلاع القسري…"
 msgid "Four Quarters"
 msgstr "أربعة أرباع"
 
+msgid "Frosted"
+msgstr "مصنفر"
+
 msgid "Graphics"
 msgstr "الرسوميات"
 
@@ -223,6 +226,9 @@ msgstr "الشّبكة"
 
 msgid "New Finder Window"
 msgstr "جديدة Finder نافذة"
+
+msgid "Normal"
+msgstr "عادي"
 
 msgid "Not Available"
 msgstr "غير متوفّر"
@@ -349,6 +355,9 @@ msgstr "عرض إعدادات النظام الخاصة بالتوزيعة"
 
 msgid "View System Settings"
 msgstr "عرض إعدادات النظام"
+
+msgid "Water"
+msgstr "ماء"
 
 msgid "Window"
 msgstr "نافذة"

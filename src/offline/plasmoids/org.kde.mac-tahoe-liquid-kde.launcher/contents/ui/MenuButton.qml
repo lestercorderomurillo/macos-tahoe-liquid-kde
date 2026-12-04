@@ -40,7 +40,7 @@ Item {
         Row {
             visible: main.tahoeStyle
             anchors.centerIn: parent
-            spacing: 2.1
+            spacing: main.detachedSearch && !main.clipboardMode ? 4 : 2.1
             Repeater {
                 model: 3
                 Rectangle {
@@ -57,7 +57,7 @@ Item {
                 width: main.tahoeStyle ? 22 : parent.width
                 height: main.tahoeStyle ? 22 : parent.height
                 color: button.down || (main.tahoeStyle && button.hovered) ? main.contrastBgColor : "transparent"
-                border.width: main.tahoeStyle ? 1.25 : 0
+                border.width: main.tahoeStyle && (!main.detachedSearch || main.clipboardMode) ? 1.25 : 0
                 border.color: Qt.rgba(foregroundColor.r, foregroundColor.g, foregroundColor.b, 0.85)
                 Behavior on color { ColorAnimation { duration: main.tahoeStyle ? 100 : 0 } }
                 radius: height / 2

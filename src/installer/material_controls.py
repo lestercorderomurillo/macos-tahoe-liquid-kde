@@ -3,8 +3,8 @@ from copy import deepcopy
 
 from PyQt6.QtCore import QSignalBlocker, Qt, pyqtSignal
 from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import QFormLayout, QGridLayout, QToolButton, QWidget
-from material_templates import PARAMETERS, TITLES, anchor_values, component_gradients, initial, material
+from PyQt6.QtWidgets import QFormLayout, QGridLayout, QToolButton, QVBoxLayout, QWidget
+from material_templates import PARAMETERS, TITLES, anchor_values, component_gradients, initial, live_blend, material
 from wizard_window import MATERIAL_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassSample, SettingsSwitch
 from acrylic_glass_editor import GradientSwatch, MaterialEndpoint, MaterialValueSlider, SettingsSlider, create_acrylic_glass_editor
 
@@ -59,22 +59,28 @@ class MaterialBlendRow(QWidget):
 
 
 def material_controls(host, *, inline=False):
-    golden = host.edition == "Golden Gate"
-    state = host.choices["material_blend"] or initial(host.choices["glass_style"], golden)
+    state = host.choices["material_blend"] or initial(host.choices["glass_style"])
+    if host.settings_mode and not host.personalization_queue and host.personalization_process is None:
+        state = live_blend(host.choices)
+        host.choices["material_blend"] = state
     preview = GlassSample(host)
     section = QWidget()
     row = QGridLayout(section)
     row.setContentsMargins(0, 0, 0, 0)
     row.setColumnStretch(0, 1)
     if inline:
-        row.addWidget(host.label("Liquid Glass"), 0, 0, Qt.AlignmentFlag.AlignTop)
+        description = QVBoxLayout()
+        description.addWidget(host.label("Liquid Glass"))
+        description.addWidget(host.label("Liquid Glass is experimental. Thank you for your patience as we improve it in future releases."))
+        description.addStretch()
+        row.addLayout(description, 0, 0)
     options = GlassButton(host.t("Advanced settings"))
     options.setObjectName("materialAdvanced")
     options.setCursor(Qt.CursorShape.PointingHandCursor)
     options.clicked.connect(lambda: host.open_material_page("material-editor"))
     row.addWidget(options, 1, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom)
     row.addWidget(preview, 0, 1, 2, 1, Qt.AlignmentFlag.AlignBottom)
-    if host.settings_mode and golden:
+    if host.settings_mode:
         opaque = SettingsSwitch(host.t("Make Finder opaque"))
         opaque.setObjectName("choice-finder_opaque")
         opaque.setChecked(host.choices["finder_opaque"])
@@ -89,7 +95,7 @@ def material_controls(host, *, inline=False):
     slider.setPageStep(50)
 
     def display(position):
-        blended = material(state | {"position": position}, golden=golden)
+        blended = material(state | {"position": position})
         preview.values = blended["components"]["control-center"]
         preview.update()
         title = host.t(TITLES[position // 50]) if position % 50 == 0 else ""
@@ -113,8 +119,7 @@ def material_controls(host, *, inline=False):
 
 
 def material_page(host):
-    golden = host.edition == "Golden Gate"
-    state = host.choices["material_blend"] or initial(host.choices["glass_style"], golden)
+    state = host.choices["material_blend"] or initial(host.choices["glass_style"])
     if not host.settings_mode:
         host.body.addWidget(host.label(MATERIAL_PAGES[host.page], heading=True))
     if host.settings_mode and host.material_native is None:
@@ -123,10 +128,10 @@ def material_page(host):
         host.body.addWidget(host.material_native)
         host.material_native.show()
     else:
-        template_editor(host, state, golden)
+        template_editor(host, state)
 
 
-def template_editor(host, state, golden):
+def template_editor(host, state):
     # Setup keeps the choices for installation. Installed Settings uses its
     # existing debounced personalization worker when the KCM is unavailable.
     draft = deepcopy(state)
@@ -161,13 +166,12 @@ def template_editor(host, state, golden):
         fields[name] = field
     gradient = host.option_card()
     host.body.addWidget(gradient)
-    gradients = gradient_fields(host, gradient, material(state, golden=golden)["values"])
+    gradients = gradient_fields(host, gradient, material(state)["values"])
 
     def refresh():
         key = component.currentData()
         values = anchor_values(draft, preset.currentIndex(), key)
-        blended = material(draft, golden=golden)
-        gradient = blended["values"] if key == "general" else blended["components"][key]
+        gradient = values | draft["gradient"].get(key, {})
         for name, field in (fields | gradients).items():
             with QSignalBlocker(field):
                 if isinstance(field, GradientSwatch):
@@ -180,22 +184,23 @@ def template_editor(host, state, golden):
 
     def changed(name, field):
         key = component.currentData()
-        if name in gradients:
-            edits = draft["gradient"].setdefault(key, {})
-        else:
-            scoped = draft.setdefault("component_templates", {}).setdefault(key, {})
-            edits = scoped.setdefault(TITLES[preset.currentIndex()], {})
+        scoped = draft.setdefault("component_templates", {}).setdefault(key, {})
+        edits = scoped.setdefault(TITLES[preset.currentIndex()], {})
+        if name in draft["gradient"].get(key, {}):
+            legacy = draft["gradient"][key].pop(name)
+            for title in TITLES:
+                scoped.setdefault(title, {}).setdefault(name, legacy)
         edits[name] = read(field, name)
         host.select("material_blend", deepcopy(draft))
 
     def restore_defaults():
         draft.clear()
-        draft.update(initial("official" if golden else "classic", golden))
+        draft.update(initial())
         host.select("material_blend", deepcopy(draft))
         preset.setCurrentIndex(1)
         refresh()
 
-    defaults = GlassButton(host.t("Reset to Defaults"))
+    defaults = GlassButton(host.t("Reset all three profiles"))
     defaults.setObjectName("materialDefaults")
     defaults.clicked.connect(restore_defaults)
     host.body.addWidget(defaults, alignment=Qt.AlignmentFlag.AlignRight)
@@ -204,6 +209,12 @@ def template_editor(host, state, golden):
         signal = (field.toggled if isinstance(field, SettingsSwitch) else field.changed
                   if isinstance(field, GradientSwatch) else field.valueChanged)
         signal.connect(lambda *_, name=name, field=field: changed(name, field))
+    def select_profile(index):
+        draft["position"] = index * 50
+        host.select("material_blend", deepcopy(draft))
+        refresh()
+
+    preset.activated.connect(select_profile)
     preset.currentIndexChanged.connect(refresh)
     component.currentIndexChanged.connect(refresh)
     refresh()

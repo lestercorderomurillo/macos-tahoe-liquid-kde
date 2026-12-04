@@ -10,12 +10,13 @@ ROOT = Path(__file__).resolve().parents[1] / "src/offline/plasma-theme"
 
 
 @pytest.mark.parametrize("mode", ["Light", "Dark"])
-def test_golden_gate_client_fill_follows_appearance(mode, tmp_path, monkeypatch):
+@pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
+def test_client_fill_follows_appearance(mode, tmp_path, monkeypatch, edition):
     import glass_surfaces
     svg = pytest.importorskip("PyQt6.QtSvg")
     gui = pytest.importorskip("PyQt6.QtGui")
     core = pytest.importorskip("PyQt6.QtCore")
-    monkeypatch.setattr(glass_surfaces, "default_wallpaper", lambda: "MacGoldenGate")
+    monkeypatch.setattr(glass_surfaces, "default_wallpaper", lambda: edition)
     theme = tmp_path / f"MacTahoeLiquidKde-{mode}"
     shutil.copytree(ROOT / f"MacTahoeLiquidKde-{mode}", theme)
     glass_surfaces.apply_plasma_surface_defaults(theme)
@@ -28,13 +29,21 @@ def test_golden_gate_client_fill_follows_appearance(mode, tmp_path, monkeypatch)
         renderer.render(painter, "center", core.QRectF(0, 0, 64, 64))
         painter.end()
         fill = image.pixelColor(32, 32)
-        expected = .55 if mode == "Light" else .12
+        capsule = name == "dialogs/launcher-search.svgz"
+        expected = .82 if capsule else .55 if mode == "Light" else .12
         assert fill.alphaF() == pytest.approx(expected, abs=.005)
-        assert fill.red() == (255 if mode == "Light" else 0)
+        assert fill.red() == (255 if mode == "Light" and not capsule else 0)
         # Alpha-derived blur masks and shadows must survive edition staging.
         for element in ("mask-center", "mask-topleft", "shadow-top", "shadow-topleft"):
             assert original.elementExists(element) == renderer.elementExists(element)
             if not original.elementExists(element):
+                continue
+            if name == "dialogs/launcher-search.svgz" and element == "mask-topleft":
+                import gzip
+                from xml.etree import ElementTree
+                frame = ElementTree.fromstring(gzip.decompress((theme / name).read_bytes()))
+                tile = frame.find(".//*[@id='topleft']")
+                assert tile[0].get("d") == frame.find(".//*[@id='mask-topleft']").get("d")
                 continue
             rendered = []
             for source in (original, renderer):
@@ -75,7 +84,8 @@ def test_golden_gate_light_plasma_text_is_readable(tmp_path, monkeypatch, backdr
 
     for name in glass_surfaces.PLASMA_SURFACES:
         group = "Colors:Tooltip" if name == "widgets/tooltip.svgz" else "Colors:Window"
-        foreground = gui.QColor(*map(int, scheme[group]["ForegroundNormal"].split(",")))
+        foreground = (gui.QColor("#f7f7f8") if name == "dialogs/launcher-search.svgz" else
+                      gui.QColor(*map(int, scheme[group]["ForegroundNormal"].split(","))))
         image = gui.QImage(64, 64, gui.QImage.Format.Format_ARGB32)
         image.fill(gui.QColor(backdrop))
         painter = gui.QPainter(image)
@@ -85,24 +95,14 @@ def test_golden_gate_light_plasma_text_is_readable(tmp_path, monkeypatch, backdr
         assert (b + .05) / (a + .05) >= 4.5, name
 
 
-@pytest.mark.parametrize("mode", ["Light", "Dark"])
-def test_tahoe_plasma_surfaces_remain_byte_identical(mode, tmp_path, monkeypatch):
-    import glass_surfaces
-    monkeypatch.setattr(glass_surfaces, "default_wallpaper", lambda: "MacTahoe")
-    theme = tmp_path / f"MacTahoeLiquidKde-{mode}"
-    shutil.copytree(ROOT / theme.name, theme)
-    before = {path: path.read_bytes() for path in theme.rglob("*.svgz")}
-    glass_surfaces.apply_plasma_surface_defaults(theme)
-    assert all(path.read_bytes() == data for path, data in before.items())
-
-
 @pytest.mark.parametrize("mode", ["", "Dark"])
-def test_golden_gate_qt_menu_center_and_frame_follow_appearance(mode, tmp_path, monkeypatch):
+@pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
+def test_qt_menu_center_and_frame_follow_appearance(mode, tmp_path, monkeypatch, edition):
     import glass_surfaces
     svg = pytest.importorskip("PyQt6.QtSvg")
     gui = pytest.importorskip("PyQt6.QtGui")
     core = pytest.importorskip("PyQt6.QtCore")
-    monkeypatch.setattr(glass_surfaces, "default_wallpaper", lambda: "MacGoldenGate")
+    monkeypatch.setattr(glass_surfaces, "default_wallpaper", lambda: edition)
     source = ROOT.parent / "kvantum/mac-tahoe-liquid-kde" / f"mac-tahoe-liquid-kde{mode}.svg"
     target = tmp_path / source.name
     shutil.copy2(source, target)
@@ -150,18 +150,6 @@ def test_menu_opacity_endpoints(mode, opaque_color, tmp_path, monkeypatch):
         assert color.alpha() == (0 if transparency == 100 else 255)
         if transparency == 0:
             assert color.name() == opaque_color
-
-
-@pytest.mark.parametrize("mode", ["", "Dark"])
-def test_tahoe_qt_surfaces_remain_byte_identical(mode, tmp_path, monkeypatch):
-    import glass_surfaces
-    monkeypatch.setattr(glass_surfaces, "default_wallpaper", lambda: "MacTahoe")
-    source = ROOT.parent / "kvantum/mac-tahoe-liquid-kde" / f"mac-tahoe-liquid-kde{mode}.svg"
-    target = tmp_path / source.name
-    shutil.copy2(source, target)
-    before = target.read_bytes()
-    glass_surfaces.apply_kvantum_surface_defaults(target)
-    assert target.read_bytes() == before
 
 
 @pytest.mark.parametrize("mode", ["", "Dark"])

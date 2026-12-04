@@ -104,12 +104,6 @@ msgstr "Kontrol Merkezi"
 msgid "Copy values"
 msgstr "Kopya değerleri"
 
-msgid "Corner Radius (px)"
-msgstr "Köşe Radius (px)"
-
-msgid "Corners"
-msgstr "Köşeler"
-
 msgid "Could not apply background transparency: %1"
 msgstr "Arka plan şeffaflığı uygulanamadı: %1"
 
@@ -128,9 +122,6 @@ msgstr "Öntanımlı"
 msgid "Dock"
 msgstr "Dock"
 
-msgid "Dock/Launcher"
-msgstr "Dock/Launcher"
-
 msgid "Enable gradient"
 msgstr "Geziyi etkinleştir"
 
@@ -148,6 +139,9 @@ msgstr "Güzel ayarlama"
 
 msgid "Force Blur List"
 msgstr "Güçlü Çamurlu Listesi"
+
+msgid "Frosted"
+msgstr "Buzlu cam"
 
 msgid "Glass"
 msgstr "Cam"
@@ -185,6 +179,9 @@ msgstr "Uyum Mode"
 msgid "Menus / Shell"
 msgstr "Menüler / Şekle"
 
+msgid "Normal"
+msgstr "Normal"
+
 msgid "One window class or resource name per line."
 msgstr "Satır başına bir pencere sınıfı veya kaynak adı."
 
@@ -200,9 +197,6 @@ msgstr "Yapıştır değerleri"
 msgid "Plasma widget popups"
 msgstr "Plasma Widget popups"
 
-msgid "Popups"
-msgstr "Açılır Pencereler"
-
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Yukarıdan (0) aşağıya olan konum (1). 0.5 yüzeyin yarısında."
 
@@ -215,11 +209,8 @@ msgstr "Geri çekilme"
 msgid "Refraction width (px)"
 msgstr "Çekim genişliği (px)"
 
-msgid "Restore this preset"
-msgstr "Bu ön ayarı geri yükle"
-
-msgid "Round maximized windows"
-msgstr "Dört maksimum pencereler"
+msgid "Reset all three profiles"
+msgstr "Üç profili de sıfırla"
 
 msgid "Saturation"
 msgstr "Doymak"
@@ -242,9 +233,6 @@ msgstr "Üstü"
 msgid "Tint strength"
 msgstr "Tint gücü"
 
-msgid "Tooltips, menus, dialogs and applet popups."
-msgstr "Araç ipucu, menüler, iletişim pencereleri ve pop-up applet."
-
 msgid "Top color"
 msgstr "Üst renk"
 
@@ -263,6 +251,9 @@ msgstr "En yüksek renk gücü"
 msgid "Top tint strength for both modes. 0 leaves the glass untinted at this stop."
 msgstr "Her iki mod için de en yüksek renk gücü. 0 bu durakta camı boyamıyor."
 
+msgid "Water"
+msgstr "Su"
+
 msgid "Width of the bright rim along the glass edge."
 msgstr "Cam kenarının boyunca parlak kenarın genişliği."
 
@@ -271,9 +262,6 @@ msgstr "Çekim ve renk ayrımı göründüğü kenar bantın genişliği."
 
 msgid "Window Rules"
 msgstr "Pencere Kuralları"
-
-msgid "Windows"
-msgstr "Pencereler"
 
 msgid "examples:\norg.kde.dolphin\nfirefox"
 msgstr "Örnekler:\norg.kde.dolphin\nFirefox"
