@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.93.1** passed 324 focused tests for Finder styling, installation and package selection. An open Files window followed sidebar transparency changes on Wayland with GTK 4.14 and on X11 with GTK 4.22. [Release evidence](release-evidence.json).
+**v0.94.0** fixes the dark About window and updates the Golden Gate (Official) glass preset. The maintainer confirmed the installed menu on CachyOS Wayland. All ten material settings groups written in the KDE neon guest matched the selected profile. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

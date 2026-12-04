@@ -1,27 +1,31 @@
 {
-  "version": "0.93.1",
+  "version": "0.94.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Refresh the Finder sidebar when transparency changes while Files is open.",
+  "scope": "Correct dark About surfaces in both editions and ship the maintainer’s current Golden Gate (Official) material profile.",
   "checks": [
     {
-      "command": "python3 -m pytest -q tests/test_nautilus_step.py tests/test_nautilus_styles.py tests/test_distro_packages.py (324 passed)",
+      "command": "Eight About appearance cases passed across two editions, two initial appearances and two Qt control styles.",
+      "result": "passed"
+    },
+    {
+      "command": "48 glass preset tests and five focused installer and material checks passed.",
+      "result": "passed"
+    },
+    {
+      "command": "Built the shared menu on CachyOS and KDE neon. The CachyOS Wayland window painted white at 0% dark transparency before the fix. With the fix it painted black at 0%, black with alpha 153 at 40% and transparent at 100% in the same window. The panel loaded the rebuilt plugin and opened About after its restart.",
+      "result": "passed"
+    },
+    {
+      "command": "The active Official profile matched both installer selection paths and all ten component groups read back from kwinrc after the KDE neon guest installer material step.",
       "result": "passed"
     },
     {
       "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
-    },
-    {
-      "command": "Golden Gate KDE neon Wayland, Nautilus 46.4 and GTK 4.14.5. In light and dark appearances the open window changed at 0% and 50% and returned to the initial pixels at 80%.",
-      "result": "passed"
-    },
-    {
-      "command": "Isolated X11, Nautilus 50.2.2 and GTK 4.22. At 80%, 0% and 50% the same window sampled gray levels 157, 245 and 189 respectively.",
-      "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the Finder comparison and live transition from candidate a36847f0 and requested v0.93.1 as a recommended release.",
-  "source_sha256": "30c75ef750cd6e15f8ec27c45ba64caecb217a83aef84ecf80b5d2099a48fc8b",
-  "coverage_limits": "The reviewed Wayland captures belong to the Golden Gate edition. The X11 session covered modern GTK. An existing Files process needs a one-time restart after installation to load the extension."
+  "approval": "The maintainer confirmed the installed About fix on their desktop and requested recommended v0.94 with their current Golden Gate Official settings.",
+  "source_sha256": "4a962f44e8f8f219a377a7ca9dacb3d708fdc52b25b41700be64e741dcc9a495",
+  "coverage_limits": "The slider measurements used a copy of the desktop settings on the real CachyOS Wayland display. The maintainer separately confirmed the installed panel. Validation covered the material installation step and saved choices, not a full distribution reinstall."
 }
