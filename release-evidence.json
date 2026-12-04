@@ -1,14 +1,19 @@
 {
-  "version": "0.91.9",
+  "version": "0.91.10",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Global desktop widget dimming, removal of per-widget material controls and legacy optics overrides.",
+  "scope": "Development promotion covering desktop widgets, glass controls, panel foregrounds, Files, Dock labels, launcher dragging, the optional lock screen and Spotlight.",
   "checks": [
     {
-      "command": "pytest -q tests/test_desktop_widgets.py (9 passed)",
+      "command": "python3 -m pytest -q tests/test_spotlight.py tests/test_desktop_widgets.py tests/test_installer_glass_step.py (34 passed)",
+      "result": "passed"
+    },
+    {
+      "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer explicitly approved the captured installer selector and requested paired publication.",
-  "source_sha256": "84b09b2739369dea4819284700fee0b82c11eb093bd8fd95a5a3f1194df702c0"
+  "approval": "The maintainer confirmed the existing captures were already approved and requested publication of both dev branches.",
+  "source_sha256": "213b270fc2e3dc3507e54786bd24ade1401ea4854e04af069ea437b95ab7596e",
+  "coverage_limits": "Publication checks reused the approved visual review. No new desktop captures, multi-SDK rendering checks or full guest installation were run for this release."
 }
