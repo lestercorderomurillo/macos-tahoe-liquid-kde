@@ -27,7 +27,8 @@ let
       kservice kwidgetsaddons kwindowsystem kcolorscheme libplasma plasma-activities
       plasma-activities-stats libksysguard plasma-workspace kwin kdecoration ]
       ++ [ pkgs.libepoxy pkgs.libdrm pkgs.wayland pkgs.libxkbcommon
-           pkgs.libGL pkgs.vulkan-headers pkgs.vulkan-loader pkgs.libx11 pkgs.libxcb pkgs.libxtst ];
+           pkgs.libGL pkgs.vulkan-headers pkgs.vulkan-loader pkgs.libx11 pkgs.libxcb pkgs.libxtst ]
+      ++ lib.optional (name == "menu-style") pkgs.exiv2;
     dontWrapQtApps = true;
     cmakeFlags = [ "-DCMAKE_BUILD_TYPE=Release" ];
   } // extra);

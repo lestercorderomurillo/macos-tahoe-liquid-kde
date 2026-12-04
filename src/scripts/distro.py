@@ -1061,6 +1061,15 @@ _PACKAGE_MAP: dict[str, dict[str, str]] = {
         "centos":   "kf6-kwidgetsaddons-devel",
         "opensuse": "kf6-kwidgetsaddons-devel",
     },
+    "exiv2-dev": {
+        "arch":     "exiv2",
+        "debian":   "libexiv2-dev",
+        "ubuntu":   "libexiv2-dev",
+        "fedora":   "exiv2-devel",
+        "rhel":     "exiv2-devel",
+        "centos":   "exiv2-devel",
+        "opensuse": "libexiv2-devel",
+    },
     "kf6-windowsystem-cmake": {
         "arch":     "kwindowsystem",
         "debian":   "libkf6windowsystem-dev",

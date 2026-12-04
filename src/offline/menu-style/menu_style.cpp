@@ -13,9 +13,27 @@
 #include <QStylePlugin>
 #include <QWindow>
 #include <KWindowEffects>
+#include <exiv2/xmp_exiv2.hpp>
 #include <cmath>
 
 namespace {
+void initializeWallpaperMetadata()
+{
+    const QString executable = QCoreApplication::applicationFilePath();
+    if (!executable.endsWith(QStringLiteral("/plasmashell"))
+        && !executable.endsWith(QStringLiteral("/systemsettings"))
+        && !executable.endsWith(QStringLiteral("/kcmshell6"))) {
+        return;
+    }
+
+    // The KDE image wallpaper starts parallel metadata readers when its picker
+    // opens. Exiv2 requires XMP startup on one thread before the first read.
+    // Its lifetime belongs to the process, including across live style changes.
+    static const bool initialized = Exiv2::XmpParser::initialize();
+    if (!initialized)
+        qWarning("Could not initialize XMP for KDE wallpaper previews");
+}
+
 // Fit to the outer contours of the real 2x macOS 26/27 Finder menus.
 // Keep the corner extent independent of the 5px content inset.
 QPainterPath contour(const QRectF &rect)
@@ -184,6 +202,7 @@ public:
         if (key.compare("MacTahoe", Qt::CaseInsensitive) != 0
             && key.compare("MacTahoeLight", Qt::CaseInsensitive) != 0
             && key.compare("MacTahoeDark", Qt::CaseInsensitive) != 0) return nullptr;
+        initializeWallpaperMetadata();
         auto *base = QStyleFactory::create("kvantum");
         return base ? new MenuStyle(base) : nullptr;
     }

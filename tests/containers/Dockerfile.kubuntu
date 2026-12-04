@@ -17,7 +17,7 @@ RUN apt-get update && \
         libkf6coreaddons-dev libkf6crash-dev libkf6globalaccel-dev \
         libsodium-dev libkf6guiaddons-dev libkf6i18n-dev libkf6itemmodels-dev \
         libkf6kcmutils-dev libkf6kio-dev libkf6notifications-dev \
-        libkf6service-dev libkf6widgetsaddons-dev libkf6windowsystem-dev \
+        libkf6service-dev libkf6widgetsaddons-dev libkf6windowsystem-dev libexiv2-dev \
         libplasma-dev libplasmaactivities-dev libplasmaactivitiesstats-dev \
         libksysguard-dev plasma-workspace plasma-nm plasma-pa powerdevil qml6-module-org-kde-bluezqt plasma-workspace-dev \
         kwin-dev kwin-x11 kwin-x11-dev libkdecorations3-dev \

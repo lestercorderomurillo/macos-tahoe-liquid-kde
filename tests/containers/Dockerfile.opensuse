@@ -47,7 +47,7 @@ RUN for i in 1 2 3; do \
         kf6-kcrash-devel kf6-kglobalaccel-devel libsodium-devel kf6-kguiaddons-devel \
         kf6-ki18n-devel kf6-kio-devel kf6-kcmutils-devel \
         kf6-knotifications-devel kf6-kservice-devel \
-        kf6-kwidgetsaddons-devel kf6-kwindowsystem-devel \
+        kf6-kwidgetsaddons-devel kf6-kwindowsystem-devel libexiv2-devel \
         kf6-kitemmodels-devel \
         libplasma6-devel plasma6-activities-devel \
         plasma6-activities-stats-devel libksysguard6-devel \

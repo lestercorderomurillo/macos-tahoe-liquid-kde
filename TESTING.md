@@ -1,6 +1,6 @@
 # Installer testing
 
-**v0.94.0** fixes the dark About window and updates the Golden Gate (Official) glass preset. The maintainer confirmed the installed menu on CachyOS Wayland. All ten material settings groups written in the KDE neon guest matched the selected profile. [Release evidence](release-evidence.json).
+**v0.94.1** fixes a Plasma restart when opening the KDE wallpaper chooser with the theme active. The maintainer confirmed the fix on CachyOS Wayland. The installer built and installed the corrected style in a KDE neon guest, where the chooser opened without restarting the shell. [Release evidence](release-evidence.json).
 
 [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

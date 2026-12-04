@@ -127,7 +127,8 @@ def _bundled_engine_required() -> bool:
 
 def deps():
     dependencies = ["qmake6:qt6-base", "cmake", "make", "g++:gcc",
-                    "kf6-windowsystem-cmake:kwindowsystem"]
+                    "kf6-windowsystem-cmake:kwindowsystem",
+                    "pkg-config:pkgconf", "exiv2-dev:exiv2"]
     if _bundled_engine_required():
         return [
             "qmake6:qt6-base",
@@ -136,6 +137,8 @@ def deps():
             "make",
             "g++:gcc",
             "kf6-windowsystem-cmake:kwindowsystem",
+            "pkg-config:pkgconf",
+            "exiv2-dev:exiv2",
             "x11-cmake:libx11",
             "xext-cmake:libxext",
         ]
