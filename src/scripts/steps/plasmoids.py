@@ -438,6 +438,68 @@ def _run_widget_script(script: str) -> dict:
     return json.loads(result.stdout)
 
 
+# Plasma's desktop containment snaps applets to 16 logical pixel cells. Its
+# scripting API creates them in containment coordinates and reads them in scene coordinates.
+_WIDGET_GRID = """
+    const desk = Array.from(desktopsForActivity(currentActivity())).find(d => d.screen === 0);
+    if (!desk) throw new Error("Primary desktop is unavailable");
+    const area = screenGeometry(0);
+    const gap = 16;
+    const snap = value => Math.round(value / gap) * gap;
+    const requested = Math.min(208, Math.max(160, Math.floor((area.height - 188) / 3)));
+    const size = snap(requested);
+    const reserved = panels().filter(p => p.screen === 0 && p.hiding === "none");
+    const inset = edge => Math.max(0, ...reserved.filter(p => p.location === edge).map(p => p.height));
+    const left = inset("left"), top = inset("top");
+    const widgets = desk.widgets();
+"""
+
+
+def _previous_widget_selection() -> list[str]:
+    history = WIDGETS_STATE.with_suffix(".selection.json")
+    if history.exists():
+        return json.loads(history.read_text())
+    if WIDGETS_STATE.with_suffix(".placed.json").exists():
+        return [PREFIX + name for name in ("calendar", "clock-analog", "timer")]
+    return []
+
+
+def migrate_widget_spacing() -> None:
+    """Realign an intact installer column once, just before the normal shell restart."""
+    placed = WIDGETS_STATE.with_suffix(".placed.json")
+    marker = WIDGETS_STATE.with_suffix(".spacing-v1")
+    if marker.exists() or not placed.exists() or not selected().get("desktop_widgets"):
+        return
+    owned = json.loads(placed.read_text())
+    previous = _previous_widget_selection()
+    script = """
+        const key = "ItemGeometries-" + area.width + "x" + area.height;
+        const fallback = area.width > area.height ? "ItemGeometriesHorizontal" : "ItemGeometriesVertical";
+        const saved = desk.readConfig(key, "");
+        const rows = saved.split(";").filter(Boolean);
+        // Old receipts record IDs and types, but no geometry. Only the complete,
+        // unmodified column at one of the two shipped offsets proves the old layout.
+        const column = previous.map(name => widgets.find(w => w.type === name && owned[w.id] === name));
+        if (!column.length || widgets.length !== column.length || rows.length !== column.length ||
+            column.some(w => !w) || ![28, 76].some(origin => column.every((w, i) => {
+                const y = snap(origin + i * (requested + 20));
+                const r = w.geometry;
+                return rows.includes("Applet-" + w.id + ":48," + y + "," + size + "," + size + ",0") &&
+                       r.x === left + 48 && r.y === top + y && r.width === size && r.height === size;
+            }))) return;
+        const aligned = column.map((w, i) =>
+            "Applet-" + w.id + ":" + [gap, gap + i * (size + gap), size, size, 0].join(",") + ";"
+        ).join("");
+        desk.writeConfig(key, aligned);
+        if (desk.readConfig(fallback, "") === saved) desk.writeConfig(fallback, aligned);
+        desk.reloadConfig();
+    """
+    _run_widget_script("(function() {" + _WIDGET_GRID +
+                       "const owned = " + json.dumps(owned) + ", previous = " + json.dumps(previous) + ";" +
+                       script + "})(); print('{}');")
+    atomic_write(marker, b"1\n")
+
+
 def place_desktop_widgets() -> None:
     """Place the illustrated starter set once, after Plasma loads the packages."""
     choices = selected()
@@ -447,62 +509,62 @@ def place_desktop_widgets() -> None:
     names = [PREFIX + name for name in choices["desktop_widget_selection"]]
     history = WIDGETS_STATE.with_suffix(".selection.json")
     existing = json.loads(placement.read_text()) if placement.exists() else {}
-    previous = (json.loads(history.read_text()) if history.exists() else
-                [PREFIX + name for name in ("calendar", "clock-analog", "timer")] if placement.exists() else [])
+    previous = _previous_widget_selection()
     pending = [name for name in names if name not in previous]
     if not pending:
         if names != previous:
             atomic_write(history, json.dumps(names).encode())
         return
     script = """
-    (function () {
         const names = NAMES;
-        const desk = Array.from(desktopsForActivity(currentActivity())).find(d => d.screen === 0);
-        if (!desk || !names.every(name => knownWidgetTypes.includes(name))) {
+        if (!names.every(name => knownWidgetTypes.includes(name))) {
             throw new Error("Desktop widgets are unavailable");
         }
-        const area = screenGeometry(0);
-        const size = Math.min(208, Math.max(160, Math.floor((area.height - 188) / 3)));
-        const step = size + 20;
-        // Plasma adds the top panel inset to desktop applet coordinates.
-        const top = 28;
-        let x = 48;
-        let y = top;
+        const step = size + gap;
+        const right = area.width - left - inset("right") - gap;
+        const bottom = area.height - top - inset("bottom") - gap;
+        const occupied = widgets.map(w => {
+            const r = w.geometry;
+            return {x: r.x - left, y: r.y - top, width: r.width, height: r.height};
+        });
         const placed = {};
-        const widgets = desk.widgets();
         for (const name of names) {
             if (widgets.some(w => w.type === name)) continue;
-            while (x + size <= area.width - 48) {
-                if (y + size > area.height - 72) {
-                    x += step;
-                    y = top;
-                    continue;
+            let added = false;
+            for (let x = gap; !added && x + size <= right; x += step) {
+                for (let y = gap; y + size <= bottom; y += step) {
+                    if (occupied.some(r => r.x < x + size && x < r.x + r.width &&
+                                           r.y < y + size && y < r.y + r.height)) continue;
+                    const widget = desk.addWidget(name, x, y, size, size);
+                    if (!widget || !widget.id) {
+                        print(JSON.stringify({placed, failed: name}));
+                        return;
+                    }
+                    placed[widget.id] = name;
+                    occupied.push({x, y, width: size, height: size});
+                    added = true;
+                    break;
                 }
-                const occupied = widgets.some(w => {
-                    const r = w.geometry;
-                    return r.x < x + size && x < r.x + r.width &&
-                           r.y < y + size && y < r.y + r.height;
-                });
-                if (!occupied) break;
-                y += step;
             }
-            if (x + size > area.width - 48) break;
-            const widget = desk.addWidget(name, x, y, size, size);
-            if (widget) placed[widget.id] = name;
-            y += step;
         }
-        print(JSON.stringify(placed));
-    })();
+        print(JSON.stringify({placed}));
     """.replace("NAMES", json.dumps(pending))
-    placed = _run_widget_script(script)
+    script = "(function () {" + _WIDGET_GRID + script + "})();"
+    result = _run_widget_script(script)
     placement.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write(placement, json.dumps(existing | placed).encode("utf-8"))
+    atomic_write(placement, json.dumps(existing | result["placed"]).encode("utf-8"))
+    if "failed" in result:
+        completed = set(previous + pending[:pending.index(result["failed"])])
+        atomic_write(history, json.dumps([name for name in names if name in completed]).encode())
+        raise RuntimeError(f"Could not add {result['failed']}")
     atomic_write(history, json.dumps(names).encode())
+    atomic_write(WIDGETS_STATE.with_suffix(".spacing-v1"), b"1\n")
 
 
 def _remove_placed_desktop_widgets(keep=frozenset()) -> None:
     placement = WIDGETS_STATE.with_suffix(".placed.json")
     if not keep:
+        WIDGETS_STATE.with_suffix(".spacing-v1").unlink(missing_ok=True)
         WIDGETS_STATE.with_suffix(".selection.json").unlink(missing_ok=True)
     try:
         placed = json.loads(placement.read_text(encoding="utf-8"))

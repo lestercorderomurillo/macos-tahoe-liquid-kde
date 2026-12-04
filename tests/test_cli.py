@@ -829,6 +829,8 @@ def test_wizard_update_preserves_layout_and_respects_file_manager(
     assert cli_module._run_install_body(features) == 0
     # Force the retry condition: preservation must skip both layout passes.
     assert phases.count(("layout", "install")) == (2 if layout_runs else 0)
+    assert phases.index(("plasmoids", "migrate_widget_spacing")) < phases.index(("apply", "restart_plasma"))
+    assert phases.index(("apply", "restart_plasma")) < phases.index(("plasmoids", "place_desktop_widgets"))
     if layout_runs:
         assert phases.index(("apply", "restart_plasma")) < phases.index(("layout", "install"))
     else:

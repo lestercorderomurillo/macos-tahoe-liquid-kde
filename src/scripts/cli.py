@@ -1293,6 +1293,10 @@ def _run_install_steps(feat: dict[str, object]) -> int:
 
         # Replace the shell before any layout script creates applets. A shell
         # still mapping the previous native plugins can crash during teardown.
+        if feat.get("plasmoids", True) and step_exists("plasmoids"):
+            if not run_phase("plasmoids", "migrate_widget_spacing"):
+                progress_event("phase", id="apply", state="failed")
+                return 1
         _flush_icon_cache_signal()
         step('Restarting Plasma')
         note(tr('Restarts Plasma shell to load all changes'))
