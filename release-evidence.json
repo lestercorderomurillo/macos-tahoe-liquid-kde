@@ -1,10 +1,14 @@
 {
-  "version": "0.98.0",
+  "version": "0.98.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Share the Control Center material with widget popups, reorganize and align Appearance, remove the experimental notice, and include the Dock and Display settings changes while retaining the solid-white slider.",
+  "scope": "Consolidate installed Settings and corresponding installer layouts for General, Appearance, Desktop & Dock, Wallpaper, Calendar, Sound, Wi-Fi and local AI Assistance. Route Settings launches to the existing window.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_glass_presets.py tests/test_localization.py",
+      "command": "bash -c 'set -eu\nmkdir -p \"$TMPDIR/tmp\"\nexport PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 QT_QPA_PLATFORM=offscreen QT_NO_XDG_DESKTOP_PORTAL=1\nexport MESA_SHADER_CACHE_DIR=\"$XDG_CACHE_HOME/mesa_shader_cache\"\nexec bwrap --ro-bind / / --bind \"$TMPDIR\" \"$TMPDIR\" --bind \"$TMPDIR/tmp\" /tmp --proc /proc --dev-bind /dev /dev --unshare-net --unshare-pid --die-with-parent -- \"$@\"\n' release-check python3 -B -m pytest -q --tb=short -p no:cacheprovider tests/test_installer_wizard.py tests/test_desktop_widgets.py tests/test_installer_glass_step.py tests/test_settings_instance.py tests/test_multilanguage.py",
+      "result": "passed"
+    },
+    {
+      "command": "bash -c 'set -eu\nmkdir -p \"$TMPDIR/tmp\"\nexport PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 QT_QPA_PLATFORM=offscreen QT_NO_XDG_DESKTOP_PORTAL=1\nexport MESA_SHADER_CACHE_DIR=\"$XDG_CACHE_HOME/mesa_shader_cache\"\nexec bwrap --ro-bind / / --bind \"$TMPDIR\" \"$TMPDIR\" --bind \"$TMPDIR/tmp\" /tmp --proc /proc --dev-bind /dev /dev --unshare-net --unshare-pid --die-with-parent -- \"$@\"\n' release-check python3 -B -m pytest -q --tb=short -p no:cacheprovider tests/test_local_assistant.py tests/test_desktop_controls.py tests/test_wifi_menu_dividers.py",
       "result": "passed"
     },
     {
@@ -13,7 +17,7 @@
     }
   ],
   "captures": [],
-  "approval": "Maintainer explicitly authorized Recommended v0.98.0 for Tahoe and Golden Gate with the four recovered changes and pending branch updates on 2026-12-04.",
-  "coverage_limits": "168 focused Tahoe tests and 23 additional glass-surface and native settings tests passed. The Acrylic Glass effect and KCM built with KWin 6.7.4 for Wayland and X11. A disposable KDE neon Plasma 6.8.1 Wayland guest installed and loaded the candidate in Tahoe. Focused Wayland captures of both editions exercised the Appearance layout and white slider on light and dark surfaces. The reference guest reported a stale or customized GTK 4 legacy stylesheet during the full appearance-transition capture. Golden Gate staging used the candidate Tahoe source and edition defaults. The full distribution matrix runs independently.",
-  "source_sha256": "b589be5265c3c85e9282d7b806b7afe725809e2c04e7df9c969fd6ad2f0a8495"
+  "approval": "After reviewing the Settings previews, the maintainer requested \u201crelease version .98.x como recomendada\u201d on 2026-12-04. Publish the next 0.98.x release as Recommended for both editions.",
+  "coverage_limits": "Reviewed local installed Golden Gate previews in KDE neon Plasma 6.8.1 Wayland, including General in light English and dark Spanish. Previously verified single-window activation on Wayland and nested X11, live PipeWire gain and level in an isolated guest, and native Spotlight with a local test endpoint. Wi-Fi active-SSID behavior uses simulated network state. The local assistant integration exercises a test endpoint and does not measure model quality. Full distro CI runs independently.",
+  "source_sha256": "cefea0609dbabc0983fe6ce2d402ef59a6d69bd85414cbc1546f2130e8b47bab"
 }
