@@ -1,10 +1,10 @@
 {
-  "version": "0.96.0",
+  "version": "0.97.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Spotlight, shared Water, Normal and Frosted profiles, native launcher and Files fixes, paired release tooling",
+  "scope": "Reduce Acrylic Glass to six choices and link the top panel with the context-menu material.",
   "checks": [
     {
-      "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_glass_surfaces.py tests/test_nautilus_styles.py tests/test_multilanguage.py tests/test_acrylic_glass_conflicts.py tests/test_release_evidence.py",
+      "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_installer_wizard.py::test_native_wizard_navigation_preserves_choices_and_waits_for_completion[MacTahoe]",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer reviewed the candidate and explicitly approved paired publication. KDE neon preview hashes: installed Golden Gate Spotlight 8d8ad628b985, Tahoe glass installer eb696850241b, Golden Gate glass installer 1e7282fec112.",
-  "coverage_limits": "KDE neon Plasma 6.8.1: installed Golden Gate Wayland Spotlight shortcut and calculator, four isolated X11 launcher cases, two Clipboard cases, eight About cases, and eleven native glass probes. Launcher and glass modules also built against Plasma 6.7.4. The installed desktop smoke test covered Golden Gate Dark. Full distribution CI runs independently.",
-  "source_sha256": "06d29c0aab17585b3970acde1f48bf8de2827f55b7a8a6cd019dcdc43bf23e85"
+  "approval": "The maintainer requested experimental publication after reviewing the six-option candidate shown from KDE neon (preview SHA-256 prefix 989379c9efe6).",
+  "coverage_limits": "The editor selector and grouped saves were exercised in a disposable KDE neon Plasma 6.8.1 session. Golden Gate staging and its edition defaults were verified. The compositor renderer is unchanged.",
+  "source_sha256": "723b9dafaa730f4d87166f3765303575fa54cb1772bec71f53462164102fff1f"
 }
