@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ru\nLanguage: ru\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-msgid "About This Computer"
-msgstr "Об этом компьютере"
-
 msgid "Adaptive Contrast"
 msgstr "Адаптивный контраст"
 
@@ -31,9 +28,6 @@ msgstr "Внешний вид"
 
 msgid "Application windows"
 msgstr "Окна приложений"
-
-msgid "Apps + Clipboard"
-msgstr "Приложения + буфер обмена"
 
 msgid "Background gradient"
 msgstr "Градиент фона"
@@ -98,9 +92,6 @@ msgstr "Компонент"
 msgid "Contrast"
 msgstr "Контраст"
 
-msgid "Control Center"
-msgstr "Пункт управления"
-
 msgid "Copy values"
 msgstr "Копировать значения"
 
@@ -164,6 +155,9 @@ msgstr "Интенсивность подсветки края. 0 отключа
 msgid "Invalid contrast preset: %1"
 msgstr "Недопустимая предустановка контраста: %1"
 
+msgid "Launcher"
+msgstr "Меню запуска"
+
 msgid "Light mode"
 msgstr "Светлый режим"
 
@@ -176,8 +170,8 @@ msgstr "Осветление или затемнение фона стекла. 
 msgid "Match Mode"
 msgstr "Режим сопоставления"
 
-msgid "Menus / Shell"
-msgstr "Меню / оболочка"
+msgid "Menus and top panel"
+msgstr "Меню и верхняя панель"
 
 msgid "Normal"
 msgstr "Обычный"
@@ -193,9 +187,6 @@ msgstr "Оптика"
 
 msgid "Paste values"
 msgstr "Вставить значения"
-
-msgid "Plasma widget popups"
-msgstr "Всплывающие окна виджетов Plasma"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Положение сверху (0) вниз (1). 0.5 — середина поверхности."
@@ -215,9 +206,6 @@ msgstr "Сбросить все три профиля"
 msgid "Saturation"
 msgstr "Насыщенность"
 
-msgid "Search capsule"
-msgstr "Капсула поиска"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Разделение красного, зелёного и синего у края стекла. 0 отключает цветную кайму."
 
@@ -230,6 +218,9 @@ msgstr "Смягчает фон за стеклом. При 0 фон остаё�
 msgid "Surface"
 msgstr "Поверхность"
 
+msgid "System popups"
+msgstr "Всплывающие окна системы"
+
 msgid "Tint strength"
 msgstr "Сила оттенка"
 
@@ -241,9 +232,6 @@ msgstr "Верхний цвет в тёмном режиме."
 
 msgid "Top color in light mode."
 msgstr "Верхний цвет в светлом режиме."
-
-msgid "Top panel"
-msgstr "Верхняя панель"
 
 msgid "Top tint strength"
 msgstr "Интенсивность верхнего оттенка"

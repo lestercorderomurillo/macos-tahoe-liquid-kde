@@ -212,9 +212,13 @@ int main(int argc, char **argv)
         require(control<QSpinBox>(module.get(), QStringLiteral("kcfg_BackingTint"))->value() == presets.at(i).toObject()["variant"].toInt(),
                 QStringLiteral("appearance or reopening lost the backing tint"));
     }
-    // Components share controls, but edits and restoration stay independent.
+    // Groups share individual edits within a profile.
     auto *components = control<QComboBox>(module.get(), QStringLiteral("componentSelector"));
-    require(components->count() == 10, QStringLiteral("missing component controls"));
+    const QStringList groups{QStringLiteral("general"), QStringLiteral("finder"), QStringLiteral("menus"),
+        QStringLiteral("control-center"), QStringLiteral("apps"), QStringLiteral("dock")};
+    require(components->count() == groups.size(), QStringLiteral("expected six material groups"));
+    for (int i = 0; i < groups.size(); ++i)
+        require(components->itemData(i).toString() == groups.at(i), QStringLiteral("incorrect material group order"));
     for (int presetIndex = 0; presetIndex < selector->count(); ++presetIndex) {
         selector->setCurrentIndex(presetIndex);
         selector->activated(presetIndex);
@@ -252,6 +256,9 @@ int main(int argc, char **argv)
     control<QPushButton>(module.get(), QStringLiteral("copyComponentValues"))->click();
     components->setCurrentIndex(components->findData(QStringLiteral("finder")));
     pasteValues->click();
+    components->setCurrentIndex(components->findData(QStringLiteral("menus")));
+    control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_SurfaceTransparencyLight"))->setValue(47);
+    control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_SurfaceTransparencyDark"))->setValue(63);
     module->save();
     module.reset();
     module = open();
@@ -260,6 +267,18 @@ int main(int argc, char **argv)
     require(savedComponents.value("apps").toObject().value("BlurStrength").toDouble() == 3.25
         && savedComponents.value("finder") == savedComponents.value("apps"),
         QStringLiteral("Paste must persist every copied component value"));
+    require(savedComponents.value("search").toObject().value("BlurStrength").toDouble() == 3.25,
+            QStringLiteral("Launcher edit did not reach Spotlight"));
+    const auto menu = savedComponents.value("menus").toObject();
+    const auto panel = savedComponents.value("panel").toObject();
+    require(menu.value("SurfaceTransparencyLight").toDouble() == 47
+        && panel.value("SurfaceTransparencyLight").toDouble() == 47
+        && menu.value("SurfaceTransparencyDark").toDouble() == 63
+        && panel.value("SurfaceTransparencyDark").toDouble() == 63,
+        QStringLiteral("Menus and the top panel must share the edited transparency"));
+    require(panel.value("BlurStrength") == presets.at(1).toObject().value("components").toObject()
+        .value("panel").toObject().value("BlurStrength"),
+        QStringLiteral("Editing menu transparency changed the panel's blur"));
     components = control<QComboBox>(module.get(), QStringLiteral("componentSelector"));
     components->setCurrentIndex(components->findData(QStringLiteral("dock")));
     require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 7.5

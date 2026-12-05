@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ja\nLanguage: ja\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=(0);\n"
 
-msgid "About This Computer"
-msgstr "このコンピュータについて"
-
 msgid "Adaptive Contrast"
 msgstr "適応する対照"
 
@@ -31,9 +28,6 @@ msgstr "外観"
 
 msgid "Application windows"
 msgstr "アプリケーションウィンドウ"
-
-msgid "Apps + Clipboard"
-msgstr "アプリ + クリップボード"
 
 msgid "Background gradient"
 msgstr "背景梯度"
@@ -98,9 +92,6 @@ msgstr "構成要素"
 msgid "Contrast"
 msgstr "コントラスト"
 
-msgid "Control Center"
-msgstr "コントロールセンター"
-
 msgid "Copy values"
 msgstr "コピー値"
 
@@ -164,6 +155,9 @@ msgstr "極点の強度で 0 が遮断されます"
 msgid "Invalid contrast preset: %1"
 msgstr "コントラストのプリセットが無効です: %1"
 
+msgid "Launcher"
+msgstr "打ち上げ機"
+
 msgid "Light mode"
 msgstr "ライトモード"
 
@@ -176,8 +170,8 @@ msgstr "グラス背景を明るくしたり暗くしたりする. 1 は元の�
 msgid "Match Mode"
 msgstr "対応モード"
 
-msgid "Menus / Shell"
-msgstr "メニュー / シェル"
+msgid "Menus and top panel"
+msgstr "メニューとトップバー"
 
 msgid "Normal"
 msgstr "標準"
@@ -193,9 +187,6 @@ msgstr "光学"
 
 msgid "Paste values"
 msgstr "粘着値"
-
-msgid "Plasma widget popups"
-msgstr "Plasma ワイドウィジェットポップアップ"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "位置は上から下へ (0) から下まで (1). 0.5 は表面の半分を下り."
@@ -215,9 +206,6 @@ msgstr "3つのプロファイルをリセット"
 msgid "Saturation"
 msgstr "飽和性"
 
-msgid "Search capsule"
-msgstr "検索カプセル"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "緑と青をグラスの端に分離する 0は色の辺を無効にする"
 
@@ -230,6 +218,9 @@ msgstr "グラスの裏側を柔らかくする. 0 は背景を鋭くします."
 msgid "Surface"
 msgstr "表面"
 
+msgid "System popups"
+msgstr "システムのポップアップ"
+
 msgid "Tint strength"
 msgstr "染色強度"
 
@@ -241,9 +232,6 @@ msgstr "暗黒モードでトップカラー"
 
 msgid "Top color in light mode."
 msgstr "ライトモードで最高色"
-
-msgid "Top panel"
-msgstr "上部パネル"
 
 msgid "Top tint strength"
 msgstr "最高の色濃度"

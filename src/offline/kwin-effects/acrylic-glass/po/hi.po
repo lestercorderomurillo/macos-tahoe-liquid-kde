@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: hi\nLanguage: hi\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "About This Computer"
-msgstr "इस कंप्यूटर के बारे में"
-
 msgid "Adaptive Contrast"
 msgstr "अनुकूलनात्मक विपरीत"
 
@@ -31,9 +28,6 @@ msgstr "दिखावट"
 
 msgid "Application windows"
 msgstr "अनुप्रयोग विंडो"
-
-msgid "Apps + Clipboard"
-msgstr "ऐप्स + क्लिपबोर्ड"
 
 msgid "Background gradient"
 msgstr "पृष्ठभूमि ग्रेडिएंट"
@@ -98,9 +92,6 @@ msgstr "घटक"
 msgid "Contrast"
 msgstr "कंट्रास्ट"
 
-msgid "Control Center"
-msgstr "नियंत्रण केंद्र"
-
 msgid "Copy values"
 msgstr "कॉपी मान"
 
@@ -164,6 +155,9 @@ msgstr "किनारे हाइलाइट की तीव्रता. 0
 msgid "Invalid contrast preset: %1"
 msgstr "अमान्य कंट्रास्ट प्रीसेट: %1"
 
+msgid "Launcher"
+msgstr "प्रक्षेपण"
+
 msgid "Light mode"
 msgstr "प्रकाश मोड"
 
@@ -176,8 +170,8 @@ msgstr "ग्लास पृष्ठभूमि को हल्का य�
 msgid "Match Mode"
 msgstr "मैच मोड"
 
-msgid "Menus / Shell"
-msgstr "मेनू / शेल"
+msgid "Menus and top panel"
+msgstr "मेनू और ऊपरी पट्टी"
 
 msgid "Normal"
 msgstr "सामान्य"
@@ -193,9 +187,6 @@ msgstr "ऑप्टिक्स"
 
 msgid "Paste values"
 msgstr "पेस्ट मान"
-
-msgid "Plasma widget popups"
-msgstr "Plasma विगेट पॉपअप"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "ऊपर से नीचे तक की स्थिति (0) (1) 0.5 सतह के बीच में है।"
@@ -215,9 +206,6 @@ msgstr "तीनों प्रोफ़ाइल रीसेट करें
 msgid "Saturation"
 msgstr "संतृप्ति"
 
-msgid "Search capsule"
-msgstr "खोज कैप्सूल"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "ग्लास के किनारे के पास लाल, हरे और नीले रंग को अलग करें। 0 रंग किनारों को निष्क्रिय करता है।"
 
@@ -230,6 +218,9 @@ msgstr "ग्लास के पीछे पृष्ठभूमि को �
 msgid "Surface"
 msgstr "सतह"
 
+msgid "System popups"
+msgstr "सिस्टम पॉप-अप"
+
 msgid "Tint strength"
 msgstr "टिन ताकत"
 
@@ -241,9 +232,6 @@ msgstr "अंधेरे मोड में शीर्ष रंग।"
 
 msgid "Top color in light mode."
 msgstr "प्रकाश मोड में शीर्ष रंग।"
-
-msgid "Top panel"
-msgstr "शीर्ष पैनल"
 
 msgid "Top tint strength"
 msgstr "उच्चतम रंग शक्ति"

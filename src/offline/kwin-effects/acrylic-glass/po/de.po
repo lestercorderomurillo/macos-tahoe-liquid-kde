@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: de\nLanguage: de\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "About This Computer"
-msgstr "Über diesen Computer"
-
 msgid "Adaptive Contrast"
 msgstr "Adaptiver Kontrast"
 
@@ -31,9 +28,6 @@ msgstr "Erscheinungsbild"
 
 msgid "Application windows"
 msgstr "Anwendungsfenster"
-
-msgid "Apps + Clipboard"
-msgstr "Apps + Zwischenablage"
 
 msgid "Background gradient"
 msgstr "Hintergrundverlauf"
@@ -98,9 +92,6 @@ msgstr "Komponente"
 msgid "Contrast"
 msgstr "Kontrast"
 
-msgid "Control Center"
-msgstr "Kontrollzentrum"
-
 msgid "Copy values"
 msgstr "Werte kopieren"
 
@@ -164,6 +155,9 @@ msgstr "Stärke des Glanzlichts am Rand. 0 deaktiviert es."
 msgid "Invalid contrast preset: %1"
 msgstr "Ungültige Kontrastvoreinstellung: %1"
 
+msgid "Launcher"
+msgstr "Starter"
+
 msgid "Light mode"
 msgstr "Heller Modus"
 
@@ -176,8 +170,8 @@ msgstr "Hellt den Glashintergrund auf oder dunkelt ihn ab. 1 behält die ursprü
 msgid "Match Mode"
 msgstr "Abgleichmodus"
 
-msgid "Menus / Shell"
-msgstr "Menüs / Shell"
+msgid "Menus and top panel"
+msgstr "Menüs und obere Leiste"
 
 msgid "Normal"
 msgstr "Normal"
@@ -193,9 +187,6 @@ msgstr "Optik"
 
 msgid "Paste values"
 msgstr "Werte einfügen"
-
-msgid "Plasma widget popups"
-msgstr "Popups von Plasma-Miniprogrammen"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Position von oben (0) nach unten (1). 0.5 liegt auf halber Höhe der Oberfläche."
@@ -215,9 +206,6 @@ msgstr "Alle drei Profile zurücksetzen"
 msgid "Saturation"
 msgstr "Sättigung"
 
-msgid "Search capsule"
-msgstr "Suchkapsel"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Trennt Rot, Grün und Blau am Glasrand. 0 deaktiviert Farbsäume."
 
@@ -230,6 +218,9 @@ msgstr "Zeichnet den Hintergrund hinter dem Glas weich. Bei 0 bleibt der Hinterg
 msgid "Surface"
 msgstr "Oberfläche"
 
+msgid "System popups"
+msgstr "System-Popups"
+
 msgid "Tint strength"
 msgstr "Tönungsstärke"
 
@@ -241,9 +232,6 @@ msgstr "Obere Farbe im dunklen Modus."
 
 msgid "Top color in light mode."
 msgstr "Obere Farbe im hellen Modus."
-
-msgid "Top panel"
-msgstr "Obere Kontrollleiste"
 
 msgid "Top tint strength"
 msgstr "Obere Tönungsstärke"

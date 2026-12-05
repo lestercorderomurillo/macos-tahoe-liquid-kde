@@ -5,8 +5,18 @@ from PyQt6.QtCore import QSignalBlocker, Qt, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QFormLayout, QGridLayout, QToolButton, QVBoxLayout, QWidget
 from material_templates import PARAMETERS, TITLES, anchor_values, component_gradients, initial, live_blend, material
-from wizard_window import MATERIAL_COMPONENTS, MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassSample, SettingsSwitch
+from wizard_window import MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassSample, SettingsSwitch
 from acrylic_glass_editor import GradientSwatch, MaterialEndpoint, MaterialValueSlider, SettingsSlider, create_acrylic_glass_editor
+
+
+MATERIAL_GROUPS = (
+    ("Application windows", ("general", "about")),
+    ("Finder", ("finder",)),
+    ("Menus and top panel", ("menus", "panel")),
+    ("System popups", ("control-center", "popups")),
+    ("Launcher", ("apps", "search")),
+    ("Dock", ("dock",)),
+)
 
 
 class BlendSlider(SettingsSlider):
@@ -141,8 +151,8 @@ def template_editor(host, state):
     form = QFormLayout(selectors)
     component = GlassComboBox()
     component.setObjectName("materialComponent")
-    for key, label in MATERIAL_COMPONENTS.items():
-        component.addItem(host.t(label), key)
+    for label, members in MATERIAL_GROUPS:
+        component.addItem(host.t(label), members[0])
     form.addRow(host.label("Component"), component)
     preset = GlassComboBox()
     preset.setObjectName("materialPreset")
@@ -183,14 +193,15 @@ def template_editor(host, state):
                     field.setValue(gradient[name] if name in gradients else values[name])
 
     def changed(name, field):
-        key = component.currentData()
-        scoped = draft.setdefault("component_templates", {}).setdefault(key, {})
-        edits = scoped.setdefault(TITLES[preset.currentIndex()], {})
-        if name in draft["gradient"].get(key, {}):
-            legacy = draft["gradient"][key].pop(name)
-            for title in TITLES:
-                scoped.setdefault(title, {}).setdefault(name, legacy)
-        edits[name] = read(field, name)
+        value = read(field, name)
+        title = TITLES[preset.currentIndex()]
+        for key in MATERIAL_GROUPS[component.currentIndex()][1]:
+            scoped = draft.setdefault("component_templates", {}).setdefault(key, {})
+            if name in draft["gradient"].get(key, {}):
+                legacy = draft["gradient"][key].pop(name)
+                for profile in TITLES:
+                    scoped.setdefault(profile, {}).setdefault(name, legacy)
+            scoped.setdefault(title, {})[name] = value
         host.select("material_blend", deepcopy(draft))
 
     def restore_defaults():

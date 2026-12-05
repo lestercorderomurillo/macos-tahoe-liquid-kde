@@ -28,7 +28,7 @@ Center position runs from 0 (top) to 1 (bottom). Colors follow each window's
 palette. The retired uniform background and opacity controls are gone.
 Disable the gradient for untinted glass.
 
-Application windows, Finder, menus, popups, Apps and Clipboard, search, Control Center, About, the Dock and the panel keep their own optics within each profile. The slider blends the neighboring profiles between their marked positions. The installed editor and the View menu share these values. The [profile definitions](../src/offline/kwin-effects/acrylic-glass/src/presets.json) contain the component defaults.
+The selector groups surfaces into **Application windows**, **Finder**, **Menus and top panel**, **System popups**, **Launcher** and **Dock**. Menus and top panel covers right-click menus and the bar itself. System popups includes Control Center. Launcher covers Apps, Clipboard and Spotlight. An edit applies that setting to every surface in the selected group and profile. Each surface retains its other values, including any previous customizations. The [profile definitions](../src/offline/kwin-effects/acrylic-glass/src/presets.json) contain the surface defaults.
 
 ## Visual references
 

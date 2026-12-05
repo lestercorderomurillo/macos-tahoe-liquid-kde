@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ko\nLanguage: ko\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=(0);\n"
 
-msgid "About This Computer"
-msgstr "이 컴퓨터 에 관한 것"
-
 msgid "Adaptive Contrast"
 msgstr "적응적 인 대조"
 
@@ -31,9 +28,6 @@ msgstr "모양"
 
 msgid "Application windows"
 msgstr "응용 프로그램 창"
-
-msgid "Apps + Clipboard"
-msgstr "앱 + 클리프보드"
 
 msgid "Background gradient"
 msgstr "배경 기하급수"
@@ -98,9 +92,6 @@ msgstr "구성 요소"
 msgid "Contrast"
 msgstr "명암"
 
-msgid "Control Center"
-msgstr "제어 센터"
-
 msgid "Copy values"
 msgstr "복사 값"
 
@@ -164,6 +155,9 @@ msgstr "가장자리의 강도가 강조됩니다. 0는 그것을 비활성화�
 msgid "Invalid contrast preset: %1"
 msgstr "잘못된 대비 사전 설정: %1"
 
+msgid "Launcher"
+msgstr "발사기"
+
 msgid "Light mode"
 msgstr "빛 모드"
 
@@ -176,8 +170,8 @@ msgstr "유리 배경을 밝게 하거나 어두워지게 합니다. 1은 원래
 msgid "Match Mode"
 msgstr "일치 모드"
 
-msgid "Menus / Shell"
-msgstr "메뉴 / 셸"
+msgid "Menus and top panel"
+msgstr "메뉴 및 상단 패널"
 
 msgid "Normal"
 msgstr "기본"
@@ -193,9 +187,6 @@ msgstr "광학"
 
 msgid "Paste values"
 msgstr "붙여진 값"
-
-msgid "Plasma widget popups"
-msgstr "Plasma 위젯 팝업"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "위 (0)에서 아래 (1) 까지의 위치 0.5은 표면 하위 반으로 내려갑니다."
@@ -215,9 +206,6 @@ msgstr "프로필 세 개 모두 초기화"
 msgid "Saturation"
 msgstr "포화"
 
-msgid "Search capsule"
-msgstr "검색 캡슐"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "유리 가장자리에 빨간색, 녹색, 파란색을 분리합니다. 0은 색상 변수를 비활성화합니다."
 
@@ -230,6 +218,9 @@ msgstr "유리 뒤에 있는 배경을 부드럽게 해라. 0은 배경이 날�
 msgid "Surface"
 msgstr "표면"
 
+msgid "System popups"
+msgstr "시스템 팝업"
+
 msgid "Tint strength"
 msgstr "색조 강도"
 
@@ -241,9 +232,6 @@ msgstr "어두운 모드에서 최고 색상."
 
 msgid "Top color in light mode."
 msgstr "빛 모드에서 최고 색상"
-
-msgid "Top panel"
-msgstr "상위 패널"
 
 msgid "Top tint strength"
 msgstr "최고 색채 강도는"

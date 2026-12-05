@@ -34,10 +34,8 @@ private:
     QJsonObject m_contrastPreset;
     void editContrast();
     void applyPreset(int index);
-    void selectComponent(int index);
-    void captureComponent();
     void showComponent();
-    QJsonObject controls() const;
+    bool editGroup(const QJsonObject &values);
     QJsonObject presetAt(int index) const;
     QString component() const;
     QString profileKey(int index) const;
@@ -49,7 +47,6 @@ private:
     int m_position = 50;
     QMap<QString, QWidget *> m_controls;
     bool m_loading = false;
-    int m_componentIndex = 0;
     ::Ui::GlassEffectConfig ui;
 };
 

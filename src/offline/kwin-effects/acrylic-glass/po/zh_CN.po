@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: zh_CN\nLanguage: zh_CN\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=(0);\n"
 
-msgid "About This Computer"
-msgstr "关于本机"
-
 msgid "Adaptive Contrast"
 msgstr "适应性对比"
 
@@ -31,9 +28,6 @@ msgstr "外观"
 
 msgid "Application windows"
 msgstr "应用程序窗口"
-
-msgid "Apps + Clipboard"
-msgstr "应用程序+剪辑板"
 
 msgid "Background gradient"
 msgstr "背景梯度"
@@ -98,9 +92,6 @@ msgstr "组件"
 msgid "Contrast"
 msgstr "对比度"
 
-msgid "Control Center"
-msgstr "控制中心"
-
 msgid "Copy values"
 msgstr "复制值"
 
@@ -164,6 +155,9 @@ msgstr "边缘亮度. 0 关闭它."
 msgid "Invalid contrast preset: %1"
 msgstr "无效的对比度预设：%1"
 
+msgid "Launcher"
+msgstr "启动器"
+
 msgid "Light mode"
 msgstr "灯光模式"
 
@@ -176,8 +170,8 @@ msgstr "玻璃背景的光线或暗色. 1保持原始亮度."
 msgid "Match Mode"
 msgstr "匹配模式"
 
-msgid "Menus / Shell"
-msgstr "菜单与桌面外壳"
+msgid "Menus and top panel"
+msgstr "菜单和顶部面板"
 
 msgid "Normal"
 msgstr "标准"
@@ -193,9 +187,6 @@ msgstr "视觉"
 
 msgid "Paste values"
 msgstr "粘贴值"
-
-msgid "Plasma widget popups"
-msgstr "Plasma 插件弹出"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "从上部 (0) 到下部 (1) 的位置."
@@ -215,9 +206,6 @@ msgstr "重置全部三个配置文件"
 msgid "Saturation"
 msgstr "饱和度"
 
-msgid "Search capsule"
-msgstr "搜索囊"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "隔离红色,绿色和蓝色,在玻璃边缘附近."
 
@@ -230,6 +218,9 @@ msgstr "玻璃后面的背景要软化."
 msgid "Surface"
 msgstr "表面"
 
+msgid "System popups"
+msgstr "系统弹窗"
+
 msgid "Tint strength"
 msgstr "着色强度"
 
@@ -241,9 +232,6 @@ msgstr "黑色模式的顶级颜色."
 
 msgid "Top color in light mode."
 msgstr "亮色模式的顶级颜色."
-
-msgid "Top panel"
-msgstr "上面板"
 
 msgid "Top tint strength"
 msgstr "最强的色彩强度"

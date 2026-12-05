@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ar\nLanguage: ar\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
 
-msgid "About This Computer"
-msgstr "عن هذا الكمبيوتر"
-
 msgid "Adaptive Contrast"
 msgstr "التباين المتكيف"
 
@@ -31,9 +28,6 @@ msgstr "المظهر"
 
 msgid "Application windows"
 msgstr "نوافذ التطبيقات"
-
-msgid "Apps + Clipboard"
-msgstr "التطبيقات + المقطع"
 
 msgid "Background gradient"
 msgstr "تراجع الخلفية"
@@ -98,9 +92,6 @@ msgstr "المكون"
 msgid "Contrast"
 msgstr "التباين"
 
-msgid "Control Center"
-msgstr "مركز التحكم"
-
 msgid "Copy values"
 msgstr "قيم النسخ"
 
@@ -164,6 +155,9 @@ msgstr "كثافة الجهاز الضخم، 0 يمنعها"
 msgid "Invalid contrast preset: %1"
 msgstr "إعداد التباين المسبق غير صالح: %1"
 
+msgid "Launcher"
+msgstr "القاذف"
+
 msgid "Light mode"
 msgstr "وضع الضوء"
 
@@ -176,8 +170,8 @@ msgstr "إضاءة أو مظلمة خلفية الزجاج. 1 يحافظ على 
 msgid "Match Mode"
 msgstr "وضع المقابلة"
 
-msgid "Menus / Shell"
-msgstr "القوائم / الغلاف"
+msgid "Menus and top panel"
+msgstr "القوائم والشريط العلوي"
 
 msgid "Normal"
 msgstr "عادي"
@@ -193,9 +187,6 @@ msgstr "البصرية"
 
 msgid "Paste values"
 msgstr "قيم التثبيت"
-
-msgid "Plasma widget popups"
-msgstr "Plasma الوسائط المتفشلة"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "الموقف من أعلى (0) إلى أسفل (1). 0.5 هو نصف الطريق إلى أسفل السطح."
@@ -215,9 +206,6 @@ msgstr "إعادة تعيين ملفات التعريف الثلاثة"
 msgid "Saturation"
 msgstr "التشبية"
 
-msgid "Search capsule"
-msgstr "كبسول البحث"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "إفصاح الأحمر والخضراء والأزرق بالقرب من حافة الزجاج 0 يمنع الحوافز اللونية"
 
@@ -230,6 +218,9 @@ msgstr "أضعف الخلفية خلف الزجاج، 0 يترك الخلفية 
 msgid "Surface"
 msgstr "السطح"
 
+msgid "System popups"
+msgstr "نوافذ النظام المنبثقة"
+
 msgid "Tint strength"
 msgstr "قوة اللون"
 
@@ -241,9 +232,6 @@ msgstr "ألوان عالية في وضع مظلم"
 
 msgid "Top color in light mode."
 msgstr "اللون العلوي في وضع الضوء"
-
-msgid "Top panel"
-msgstr "اللوحة العليا"
 
 msgid "Top tint strength"
 msgstr "أقصى قوة اللون"

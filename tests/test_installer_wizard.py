@@ -796,6 +796,9 @@ options.click()
 assert window.page == 'material-editor' and not window.next.isVisible()
 component = window.content.findChild(QComboBox, 'materialComponent')
 preset = window.content.findChild(QComboBox, 'materialPreset')
+assert [component.itemData(i) for i in range(component.count())] == [
+    'general', 'finder', 'menus', 'control-center', 'apps', 'dock',
+]
 preset.setCurrentIndex(1)
 component.setCurrentIndex(component.findData('dock'))
 toggle = window.content.findChild(SettingsSwitch)
@@ -815,7 +818,14 @@ state = window.choices['material_blend']
 assert not state['gradient']
 assert state['component_templates'] == {'dock': {'Normal': {'BlurStrength': 9, 'DarkGradientOverlay': True}}}
 window.content.findChild(QPushButton, 'materialAdvanced').click()
-window.content.findChild(QSlider, 'materialBlurStrength').setValue(1100)
+component = window.content.findChild(QComboBox, 'materialComponent')
+component.setCurrentIndex(component.findData('menus'))
+preset = window.content.findChild(QComboBox, 'materialPreset')
+preset.setCurrentIndex(1)
+window.content.findChild(QSlider, 'materialSurfaceTransparencyLight').setValue(4700)
+state = window.choices['material_blend']
+expected = {'Normal': {'SurfaceTransparencyLight': 47}}
+assert state['component_templates']['menus'] == state['component_templates']['panel'] == expected
 window.content.findChild(QPushButton, 'materialDefaults').click()
 assert window.page == 'material-editor'
 state = window.choices['material_blend']

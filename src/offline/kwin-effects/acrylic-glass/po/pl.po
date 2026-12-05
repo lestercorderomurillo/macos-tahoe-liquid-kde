@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: pl\nLanguage: pl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
-msgid "About This Computer"
-msgstr "O tym komputerze"
-
 msgid "Adaptive Contrast"
 msgstr "Adapcyjny kontrast"
 
@@ -31,9 +28,6 @@ msgstr "Wygląd"
 
 msgid "Application windows"
 msgstr "Okna aplikacji"
-
-msgid "Apps + Clipboard"
-msgstr "Aplikacje + płytka"
 
 msgid "Background gradient"
 msgstr "Gradycja tła"
@@ -98,9 +92,6 @@ msgstr "Komponent"
 msgid "Contrast"
 msgstr "Kontrast"
 
-msgid "Control Center"
-msgstr "Centrum sterowania"
-
 msgid "Copy values"
 msgstr "Wartości kopii"
 
@@ -164,6 +155,9 @@ msgstr "Intensywność obróżniania. 0 go wyłącza."
 msgid "Invalid contrast preset: %1"
 msgstr "Nieprawidłowe ustawienie wstępne kontrastu: %1"
 
+msgid "Launcher"
+msgstr "Wyrzut"
+
 msgid "Light mode"
 msgstr "Tryb światła"
 
@@ -176,8 +170,8 @@ msgstr "Oświetlenie lub ciemność szklonego tła. 1 zachowuje pierwotną jasno
 msgid "Match Mode"
 msgstr "Tryb dopasowania"
 
-msgid "Menus / Shell"
-msgstr "Menu / Płytka"
+msgid "Menus and top panel"
+msgstr "Menu i górny panel"
 
 msgid "Normal"
 msgstr "Normalny"
@@ -193,9 +187,6 @@ msgstr "Optyka"
 
 msgid "Paste values"
 msgstr "Wartości pastowe"
-
-msgid "Plasma widget popups"
-msgstr "Okna podręczne elementów Plazmy"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Pozycja od góry (0) do dolnej (1). 0,5 znajduje się w połowie powierzchni."
@@ -215,9 +206,6 @@ msgstr "Przywróć domyślne ustawienia trzech profili"
 msgid "Saturation"
 msgstr "Zasycenie"
 
-msgid "Search capsule"
-msgstr "Kapsuła wyszukiwania"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Oddziel czerwony, zielony i niebieski w pobliżu szklanej krawędzi. 0 wyłącza kolorystyczne krawędzie."
 
@@ -230,6 +218,9 @@ msgstr "Zmień tło za szkłem. 0 pozostawia ostrą tło."
 msgid "Surface"
 msgstr "Powierzchnia"
 
+msgid "System popups"
+msgstr "Wyskakujące okna systemowe"
+
 msgid "Tint strength"
 msgstr "Siła odcienia"
 
@@ -241,9 +232,6 @@ msgstr "Najwyższy kolor w ciemnym trybie."
 
 msgid "Top color in light mode."
 msgstr "Najwyższy kolor w trybie światła."
-
-msgid "Top panel"
-msgstr "Górny panel"
 
 msgid "Top tint strength"
 msgstr "Górna moc odbicia"

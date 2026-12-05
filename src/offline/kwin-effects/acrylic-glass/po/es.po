@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: es\nLanguage: es\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "About This Computer"
-msgstr "Acerca de este equipo"
-
 msgid "Adaptive Contrast"
 msgstr "Contraste adaptativo"
 
@@ -31,9 +28,6 @@ msgstr "Apariencia"
 
 msgid "Application windows"
 msgstr "Ventanas de aplicaciones"
-
-msgid "Apps + Clipboard"
-msgstr "Aplicaciones + tablero de grabación"
 
 msgid "Background gradient"
 msgstr "Gradiente de fondo"
@@ -98,9 +92,6 @@ msgstr "Componente"
 msgid "Contrast"
 msgstr "Contraste"
 
-msgid "Control Center"
-msgstr "Centro de control"
-
 msgid "Copy values"
 msgstr "Valores de copia"
 
@@ -164,6 +155,9 @@ msgstr "La intensidad del punto de inflexión. 0 lo desactiva."
 msgid "Invalid contrast preset: %1"
 msgstr "Preajuste de contraste no válido: %1"
 
+msgid "Launcher"
+msgstr "Launcher"
+
 msgid "Light mode"
 msgstr "Modo de luz"
 
@@ -176,8 +170,8 @@ msgstr "Ilumina o oscurece el fondo de vidrio. 1 mantiene el brillo original."
 msgid "Match Mode"
 msgstr "Modo de coincidencia"
 
-msgid "Menus / Shell"
-msgstr "Menús / concha"
+msgid "Menus and top panel"
+msgstr "Menús y barra superior"
 
 msgid "Normal"
 msgstr "Normal"
@@ -193,9 +187,6 @@ msgstr "Optica"
 
 msgid "Paste values"
 msgstr "Valores de paste"
-
-msgid "Plasma widget popups"
-msgstr "Plasma Widget popups"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Posición desde arriba (0) hasta abajo (1). 0,5 está a mitad de la superficie."
@@ -215,9 +206,6 @@ msgstr "Restablecer los tres perfiles"
 msgid "Saturation"
 msgstr "Saturación"
 
-msgid "Search capsule"
-msgstr "Capsula de búsqueda"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Separar rojo, verde y azul cerca del borde de vidrio. 0 desactiva los bordes de color."
 
@@ -230,6 +218,9 @@ msgstr "Suaviza el fondo detrás del vidrio. 0 deja el fondo nítido."
 msgid "Surface"
 msgstr "Superficie"
 
+msgid "System popups"
+msgstr "Ventanas emergentes del sistema"
+
 msgid "Tint strength"
 msgstr "Duración de la tinta"
 
@@ -241,9 +232,6 @@ msgstr "El color superior en modo oscuro."
 
 msgid "Top color in light mode."
 msgstr "El color superior en modo de luz."
-
-msgid "Top panel"
-msgstr "Panel superior"
 
 msgid "Top tint strength"
 msgstr "La resistencia máxima al tintoreo"

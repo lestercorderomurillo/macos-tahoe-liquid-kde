@@ -130,11 +130,6 @@ SIDEBAR_ORDER = (
     "general", "theme", "dock_bar", "display", "desktop", "widgets", "windows",
     "siri", "spotlight", "notifications", "volume",
 )
-MATERIAL_COMPONENTS = {
-    "general": "Application windows", "finder": "Finder", "menus": "Menus / Shell",
-    "popups": "Plasma widget popups", "apps": "Apps + Clipboard", "search": "Search capsule",
-    "control-center": "Control Center", "about": "About This Computer", "dock": "Dock", "panel": "Top panel",
-}
 MATERIAL_PAGES = {"material-editor": "Acrylic Glass"}
 GENERAL_GROUPS = (("updates", "language"), ("applications", "startup", "preferences"), ("restoration", "support"))
 GENERAL_PAGES = tuple(page for group in GENERAL_GROUPS for page in group)

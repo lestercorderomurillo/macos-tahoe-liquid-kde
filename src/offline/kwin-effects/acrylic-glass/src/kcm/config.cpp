@@ -54,11 +54,16 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     }
     m_componentSelector = new QComboBox(widget());
     m_componentSelector->setObjectName(QStringLiteral("componentSelector"));
-    const QStringList labels = {i18n("Application windows"), i18n("Finder"), i18n("Menus / Shell"),
-        i18n("Plasma widget popups"), i18n("Apps + Clipboard"), i18n("Search capsule"),
-        i18n("Control Center"), i18n("About This Computer"), i18n("Dock"), i18n("Top panel")};
-    for (int i = 0; i < GlassMaterials::components.size(); ++i)
-        m_componentSelector->addItem(labels.at(i), GlassMaterials::components.at(i));
+    const auto addGroup = [this](const QString &label, const QStringList &members) {
+        m_componentSelector->addItem(label, members.first());
+        m_componentSelector->setItemData(m_componentSelector->count() - 1, members, Qt::UserRole + 1);
+    };
+    addGroup(i18n("Application windows"), {QStringLiteral("general"), QStringLiteral("about")});
+    addGroup(i18n("Finder"), {QStringLiteral("finder")});
+    addGroup(i18n("Menus and top panel"), {QStringLiteral("menus"), QStringLiteral("panel")});
+    addGroup(i18n("System popups"), {QStringLiteral("control-center"), QStringLiteral("popups")});
+    addGroup(i18n("Launcher"), {QStringLiteral("apps"), QStringLiteral("search")});
+    addGroup(i18n("Dock"), {QStringLiteral("dock")});
     ui.presetGroupForm->addRow(i18n("Component"), m_componentSelector);
     auto *rowLayout = new QHBoxLayout;
     rowLayout->addStretch();
@@ -71,14 +76,12 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     rowLayout->addWidget(paste);
     ui.presetGroupForm->addRow(rowLayout);
     connect(copy, &QPushButton::clicked, this, [this, paste] {
-        captureComponent();
         m_copiedValues = m_materials.value(component()).toObject();
         paste->setEnabled(!m_copiedValues.isEmpty());
     });
     connect(paste, &QPushButton::clicked, this, [this] {
-        if (m_materials.value(component()) == m_copiedValues) return;
+        if (!editGroup(m_copiedValues)) return;
         m_position = presetAt(m_activePresetIndex).value(QStringLiteral("position")).toInt();
-        m_materials[component()] = m_copiedValues;
         showComponent();
         setNeedsSave(true);
     });
@@ -112,18 +115,22 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     for (auto it = m_controls.begin(); it != m_controls.end(); ++it) {
         auto *control = it.value();
         control->setObjectName(QStringLiteral("kcfg_") + it.key());
-        const auto changed = [this] {
+        const auto changed = [this, key = it.key()](const QJsonValue &value) {
             if (m_loading) return;
+            if (!editGroup({{key, value}})) return;
             m_position = presetAt(m_activePresetIndex).value(QStringLiteral("position")).toInt();
-            captureComponent();
             setNeedsSave(true);
         };
-        if (auto *number = qobject_cast<QDoubleSpinBox *>(control)) connect(number, &QDoubleSpinBox::valueChanged, this, changed);
-        else if (auto *integer = qobject_cast<QSpinBox *>(control)) connect(integer, &QSpinBox::valueChanged, this, changed);
-        else if (auto *toggle = qobject_cast<QCheckBox *>(control)) connect(toggle, &QCheckBox::toggled, this, changed);
-        else if (auto *color = qobject_cast<GradientColorButton *>(control)) connect(color, &GradientColorButton::colorChanged, this, changed);
+        if (auto *number = qobject_cast<QDoubleSpinBox *>(control))
+            connect(number, &QDoubleSpinBox::valueChanged, this, [changed](double value) { changed(value); });
+        else if (auto *integer = qobject_cast<QSpinBox *>(control))
+            connect(integer, &QSpinBox::valueChanged, this, [changed](int value) { changed(value); });
+        else if (auto *toggle = qobject_cast<QCheckBox *>(control))
+            connect(toggle, &QCheckBox::toggled, this, [changed](bool value) { changed(value); });
+        else if (auto *color = qobject_cast<GradientColorButton *>(control))
+            connect(color, &GradientColorButton::colorChanged, this, [changed](const QColor &value) { changed(value.name()); });
     }
-    connect(m_componentSelector, &QComboBox::currentIndexChanged, this, &LiquidGlassEffectConfig::selectComponent);
+    connect(m_componentSelector, &QComboBox::currentIndexChanged, this, &LiquidGlassEffectConfig::showComponent);
 
     // Keep each profile’s edits in memory until Apply.
     connect(ui.kcfg_MaterialPreset, &QComboBox::activated, this, &LiquidGlassEffectConfig::applyPreset);
@@ -165,7 +172,6 @@ void LiquidGlassEffectConfig::applyPreset(int index)
     if (index < 0 || index >= ui.kcfg_MaterialPreset->count()) return;
     const auto preset = presetAt(index);
     const int variant = preset.value(QStringLiteral("variant")).toInt();
-    captureComponent();
     if (m_position % 50 == 0 && !m_materials.isEmpty()) m_profiles[profileKey(m_activePresetIndex)] = m_materials;
     m_activePresetIndex = index;
     m_position = preset.value(QStringLiteral("position")).toInt();
@@ -192,25 +198,23 @@ QString LiquidGlassEffectConfig::profileKey(int index) const
 
 QString LiquidGlassEffectConfig::component() const
 {
-    return m_componentSelector->itemData(m_componentIndex).toString();
+    return m_componentSelector->currentData().toString();
 }
 
-QJsonObject LiquidGlassEffectConfig::controls() const
+bool LiquidGlassEffectConfig::editGroup(const QJsonObject &values)
 {
-    QJsonObject values;
-    for (auto it = m_controls.begin(); it != m_controls.end(); ++it) {
-        if (auto *number = qobject_cast<QDoubleSpinBox *>(it.value())) values[it.key()] = number->value();
-        else if (auto *integer = qobject_cast<QSpinBox *>(it.value())) values[it.key()] = integer->value();
-        else if (auto *toggle = qobject_cast<QCheckBox *>(it.value())) values[it.key()] = toggle->isChecked();
-        else if (auto *color = qobject_cast<GradientColorButton *>(it.value())) values[it.key()] = color->color().name(QColor::HexRgb);
+    if (m_materials.isEmpty()) return false;
+    bool changed = false;
+    const auto members = m_componentSelector->currentData(Qt::UserRole + 1).toStringList();
+    for (const auto &member : members) {
+        const auto previous = m_materials.value(member).toObject();
+        const auto edited = GlassMaterials::merge(previous, values);
+        if (edited != previous) {
+            m_materials[member] = edited;
+            changed = true;
+        }
     }
-    return values;
-}
-
-void LiquidGlassEffectConfig::captureComponent()
-{
-    if (!m_loading && !m_materials.isEmpty())
-        m_materials[component()] = GlassMaterials::merge(m_materials.value(component()).toObject(), controls());
+    return changed;
 }
 
 void LiquidGlassEffectConfig::showComponent()
@@ -225,13 +229,6 @@ void LiquidGlassEffectConfig::showComponent()
         else if (auto *color = qobject_cast<GradientColorButton *>(it.value())) color->setColor(QColor(value.toString()));
     }
     m_loading = false;
-}
-
-void LiquidGlassEffectConfig::selectComponent(int index)
-{
-    captureComponent();
-    m_componentIndex = index;
-    showComponent();
 }
 
 void LiquidGlassEffectConfig::editContrast()
@@ -396,7 +393,6 @@ void LiquidGlassEffectConfig::defaults()
 
 void LiquidGlassEffectConfig::save()
 {
-    captureComponent();
     auto *error = widget()->findChild<QLabel *>(QStringLiteral("applyError"));
     error->hide();
     QString helper = QStandardPaths::findExecutable(QStringLiteral("mac-tahoe-glass-surfaces"));

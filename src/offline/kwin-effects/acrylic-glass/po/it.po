@@ -2,9 +2,6 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: it\nLanguage: it\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "About This Computer"
-msgstr "Informazioni su questo computer"
-
 msgid "Adaptive Contrast"
 msgstr "Contrasto adattivo"
 
@@ -31,9 +28,6 @@ msgstr "Aspetto"
 
 msgid "Application windows"
 msgstr "Finestre delle applicazioni"
-
-msgid "Apps + Clipboard"
-msgstr "Applicazioni e appunti"
 
 msgid "Background gradient"
 msgstr "Sfumatura dello sfondo"
@@ -98,9 +92,6 @@ msgstr "Componente"
 msgid "Contrast"
 msgstr "Contrasto"
 
-msgid "Control Center"
-msgstr "Centro di controllo"
-
 msgid "Copy values"
 msgstr "Copia valori"
 
@@ -164,6 +155,9 @@ msgstr "Intensità del riflesso sul bordo. Il valore 0 lo disattiva."
 msgid "Invalid contrast preset: %1"
 msgstr "Preimpostazione del contrasto non valida: %1"
 
+msgid "Launcher"
+msgstr "Menu delle applicazioni"
+
 msgid "Light mode"
 msgstr "Modalità chiara"
 
@@ -176,8 +170,8 @@ msgstr "Schiarisce o scurisce lo sfondo del vetro. Il valore 1 mantiene la lumin
 msgid "Match Mode"
 msgstr "Modalità di corrispondenza"
 
-msgid "Menus / Shell"
-msgstr "Menu / Shell"
+msgid "Menus and top panel"
+msgstr "Menu e barra superiore"
 
 msgid "Normal"
 msgstr "Normale"
@@ -193,9 +187,6 @@ msgstr "Ottica"
 
 msgid "Paste values"
 msgstr "Incolla valori"
-
-msgid "Plasma widget popups"
-msgstr "Finestre a comparsa degli oggetti di Plasma"
 
 msgid "Position from top (0) to bottom (1). 0.5 is halfway down the surface."
 msgstr "Posizione dall’alto (0) al basso (1). Il valore 0,5 indica la metà della superficie."
@@ -215,9 +206,6 @@ msgstr "Ripristina tutti e tre i profili"
 msgid "Saturation"
 msgstr "Saturazione"
 
-msgid "Search capsule"
-msgstr "Campo di ricerca"
-
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Separa rosso, verde e blu vicino al bordo del vetro. Con 0 le frange colorate sono disattivate."
 
@@ -230,6 +218,9 @@ msgstr "Sfoca lo sfondo dietro il vetro. Con 0 lo sfondo resta nitido."
 msgid "Surface"
 msgstr "Superficie"
 
+msgid "System popups"
+msgstr "Finestre a comparsa di sistema"
+
 msgid "Tint strength"
 msgstr "Intensità della tinta"
 
@@ -241,9 +232,6 @@ msgstr "Colore superiore in modalità scura."
 
 msgid "Top color in light mode."
 msgstr "Colore superiore in modalità chiara."
-
-msgid "Top panel"
-msgstr "Pannello superiore"
 
 msgid "Top tint strength"
 msgstr "Intensità della tinta superiore"
