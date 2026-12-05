@@ -1,19 +1,23 @@
 {
-  "version": "0.97.1",
+  "version": "0.97.2",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Refresh the Water, Normal, and Frosted Acrylic Glass templates from the maintainer-approved configuration. Upgrade and reinstall replace all three pre-revision templates while keeping the selected blend position.",
+  "scope": "Use a solid white thumb in light and dark appearance for Liquid Glass settings, the Control Center, launcher configuration and the Dock volume tooltip.",
   "checks": [
     {
-      "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_acrylic_glass_config.py::test_native_material_follows_source_edition_across_reinstalls tests/test_glass_presets.py::test_installer_frost_glass_values",
+      "command": "124 passed: tests/test_installer_wizard.py, tests/test_glass_presets.py and tests/test_plasmoid_settings.py.",
       "result": "passed"
     },
     {
       "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
+    },
+    {
+      "command": "Rendered the approved slider in the Control Center and Dock on KDE neon; verified solid white in Appearance in light and dark mode.",
+      "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer approved publishing the read-back settings as 0.97.1 Recommended and confirmed continuation. All 30 bundled material records matched the approved local profiles.",
-  "coverage_limits": "KDE neon Plasma 6.8.1 Wayland guest with Golden Gate defaults verified the Acrylic Glass upgrade and Settings reinstall from seeded 0.97.0 materials, read back every profile, and confirmed KWin loaded the effect. Native KCM controls and the isolated shader probe passed. Full desktop installation and other session and distribution combinations were not repeated locally.",
-  "source_sha256": "834581728301962b0a5799f70f9a10078f1b82306745834adca5657fa63b2ce7"
+  "approval": "Maintainer approved the solid-white slider preview and requested publication for both editions in the Recommended channel on 2026-12-04.",
+  "coverage_limits": "Focused tests and a KDE neon Plasma 6.8.1 Wayland overlay. The candidate Control Center brightness and volume, Dock volume and both editions' Appearance slider were rendered. Launcher slider code and Golden Gate source staging were exercised. Full distro CI runs separately.",
+  "source_sha256": "762c22f6d92a11766f3e50fe0f5ba3700270a438b4b02c58a1a6e7933c95cc0a"
 }
