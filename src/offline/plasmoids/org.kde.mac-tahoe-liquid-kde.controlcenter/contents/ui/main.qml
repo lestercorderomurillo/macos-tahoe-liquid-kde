@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -16,14 +17,41 @@ PlasmoidItem {
     }
     preferredRepresentation: fullRepresentation
     compactRepresentation: null
-    fullRepresentation: PanelButton {
-        wallpaperTint: Plasmoid.location === PlasmaCore.Types.TopEdge
-        symbol: Qt.resolvedUrl("controlcenter.svg")
-        label: i18n("Control Center")
-        selected: popup.visible
-        onClicked: popup.toggle()
+    ControlCommands { id: commands }
+    fullRepresentation: RowLayout {
+        property alias controlCenterButton: controlCenter
+        spacing: 0
+        PanelButton {
+            id: spotlight
+            visible: root.inMenuBar
+            wallpaperTint: root.inMenuBar
+            symbol: Qt.resolvedUrl("symbols/mttkde-control-search.svg")
+            label: i18n("Spotlight")
+            onClicked: {
+                spotlightTip.hideImmediately();
+                commands.run("spotlight");
+            }
+            PlasmaCore.ToolTipArea {
+                id: spotlightTip
+                anchors.fill: parent
+                mainText: spotlight.label
+            }
+        }
+        PanelButton {
+            id: controlCenter
+            wallpaperTint: Plasmoid.location === PlasmaCore.Types.TopEdge
+            symbol: Qt.resolvedUrl("controlcenter.svg")
+            label: i18n("Control Center")
+            selected: popup.visible
+            onClicked: popup.toggle()
+            PlasmaCore.ToolTipArea {
+                anchors.fill: parent
+                active: !popup.visible
+                mainText: controlCenter.label
+            }
+        }
     }
-    toolTipMainText: popup.visible ? "" : i18n("Control Center")
+    toolTipMainText: ""
     toolTipSubText: ""
     Connections { target: Plasmoid; function onActivated() { popup.toggle(); } }
     // Keep the menu bar the same on every screen: tray icons and widget settings.
@@ -96,7 +124,7 @@ PlasmoidItem {
         // The transparent shadow margin must not let the pointer reach windows below.
         inputOnGlassOnly: false
         visible: false
-        visualParent: root
+        visualParent: root.fullRepresentationItem?.controlCenterButton ?? root
         // An edge location also asks KWin to slide the entire window.
         location: PlasmaCore.Types.Floating
         surfaces: controls.surfaces

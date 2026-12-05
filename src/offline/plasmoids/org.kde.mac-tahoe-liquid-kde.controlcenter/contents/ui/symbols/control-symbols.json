@@ -130,6 +130,12 @@
       "source": "bundled Apple font; unchanged contours, uniform scale and translation",
       "sha256": "fb24b82b915d17899629dd054bd8dd0c7322f5173af879acacd10d1df4966b66"
     },
+    "search": {
+      "symbol": "magnifyingglass",
+      "glyph": "uni1002AB.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "e416572b81efe03fa8f4c17635cd6fdecf9c25035d13bb30bdc6a8965f86f410"
+    },
     "notification-close": {
       "symbol": "multiply",
       "glyph": "multiply",

@@ -37,6 +37,7 @@ GLYPHS = {
     'next': ('forward.fill', '10028C', 24),
     'music': ('music.note', '100469', 20),
     'bell': ('bell', '1002D9', 20),
+    'search': ('magnifyingglass', '1002AB', 22),
     'notification-close': ('multiply', 'multiply', 9),
     'notification-options': ('chevron.down', '100188', 16),
     'settings': ('gear', '10035F', 22),
