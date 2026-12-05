@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.mac.tahoe.launcher as Native
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "MenuBarSync.js" as MenuBarSync
@@ -50,6 +51,23 @@ PlasmoidItem {
                 mainText: controlCenter.label
             }
         }
+        PanelButton {
+            id: assistance
+            visible: root.inMenuBar && !!root.searchLauncher
+            symbol: Qt.resolvedUrl("ai-assistance.svg")
+            templateIcon: false
+            iconSize: 18
+            label: i18nd("plasma_applet_org.kde.mac-tahoe-liquid-kde.launcher", "Search or Ask")
+            onClicked: {
+                assistanceTip.hideImmediately();
+                root.searchLauncher?.openFloatingSearch(true);
+            }
+            PlasmaCore.ToolTipArea {
+                id: assistanceTip
+                anchors.fill: parent
+                mainText: assistance.label
+            }
+        }
     }
     toolTipMainText: ""
     toolTipSubText: ""
@@ -57,6 +75,7 @@ PlasmoidItem {
     // Keep the menu bar the same on every screen: tray icons and widget settings.
     property var menuBar: null
     readonly property bool inMenuBar: Plasmoid.location === PlasmaCore.Types.TopEdge && !!Plasmoid.containment
+    readonly property var searchLauncher: Native.DockMetrics.cells.find(cell => cell.applet?.openFloatingSearch)?.applet
     function joinMenuBar() {
         if (menuBar) MenuBarSync.unregister(menuBar);
         menuBar = inMenuBar ? MenuBarSync.register(Plasmoid.containment) : null;

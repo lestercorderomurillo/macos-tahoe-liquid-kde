@@ -9,6 +9,7 @@ Item {
     property string symbol
     property string label
     property bool wallpaperTint: false
+    property bool templateIcon: true
     property bool selected: false
     signal clicked()
     property real iconSize: 16
@@ -38,7 +39,7 @@ Item {
         roundToIconSize: false
         height: width
         source: Style.symbol(button.symbol)
-        isMask: true
+        isMask: button.templateIcon
         color: ink.foreground
     }
     MouseArea {

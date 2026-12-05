@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- The waveform and palette come from the AI Assistance tile in Settings. -->
+  <defs>
+    <linearGradient id="assistance" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop stop-color="#12b9d1"/>
+      <stop offset=".30" stop-color="#3977dc"/>
+      <stop offset=".53" stop-color="#8251cd"/>
+      <stop offset=".76" stop-color="#d13d98"/>
+      <stop offset="1" stop-color="#ff825f"/>
+    </linearGradient>
+  </defs>
+  <circle cx="12" cy="12" r="11.5" fill="url(#assistance)"/>
+  <path d="M4.5 12q3.5-5 7.5 0t7.5 0M4.5 12q3.5 5 7.5 0t7.5 0"
+        fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

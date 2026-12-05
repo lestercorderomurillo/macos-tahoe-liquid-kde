@@ -58,15 +58,19 @@ PlasmoidItem {
         toggleAppsWindow(anchor, detached);
     }
     function toggleFloatingSearch() {
-        ensureAppsWindow();
-        if (!spotlightWindow) spotlightWindow = spotlightComponent.createObject(kicker);
-        if (!spotlightWindow || !appsWindow) return;
-        if (spotlightWindow.visible) {
+        if (spotlightWindow?.visible) {
             spotlightWindow.visible = false;
             return;
         }
+        openFloatingSearch();
+    }
+    function openFloatingSearch(smartSearch) {
+        ensureAppsWindow();
+        if (!spotlightWindow) spotlightWindow = spotlightComponent.createObject(kicker);
+        if (!spotlightWindow || !appsWindow) return;
         appsWindow.visible = false;
-        spotlightWindow.openSearch(NativeLauncher.LauncherApplications.smartSearchEnabled(appsWindow.goldenGateEdition));
+        spotlightWindow.openSearch(smartSearch ??
+            NativeLauncher.LauncherApplications.smartSearchEnabled(appsWindow.goldenGateEdition));
     }
     function browseFromSpotlight(clipboard) {
         const detached = spotlightWindow.smartSearch;
