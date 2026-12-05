@@ -1,8 +1,8 @@
 # Installer testing
 
-**v0.95.2** was checked against the approved appearance previews and the focused material, widget, Finder, shader and reserved-icon regressions. [Release evidence](release-evidence.json).
+**v0.96.0** was checked against the approved Spotlight and glass previews and the focused launcher, Clipboard, About, Files and native glass checks. [Release evidence](release-evidence.json).
 
-[Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
+The photographs below retain their original capture provenance. [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
 ## Settings
 
