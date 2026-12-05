@@ -50,7 +50,7 @@ PlasmoidItem {
             wallpaperTint: Plasmoid.location === PlasmaCore.Types.TopEdge
             symbol: Qt.resolvedUrl("controlcenter.svg")
             label: i18n("Control Center")
-            selected: popup.visible
+            selected: popup.visible && !popup.closing
             onClicked: popup.toggle()
             PlasmaCore.ToolTipArea {
                 anchors.fill: parent

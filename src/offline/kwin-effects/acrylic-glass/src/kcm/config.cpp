@@ -64,7 +64,8 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
         m_componentSelector->addItem(label, members.first());
         m_componentSelector->setItemData(m_componentSelector->count() - 1, members, Qt::UserRole + 1);
     };
-    addGroup(i18n("Application windows"), {QStringLiteral("general"), QStringLiteral("about")});
+    addGroup(i18n("Application windows"), {QStringLiteral("general")});
+    addGroup(i18n("About This Computer"), {QStringLiteral("about")});
     addGroup(i18n("Finder"), {QStringLiteral("finder")});
     addGroup(i18n("Menus and top panel"), {QStringLiteral("menus"), QStringLiteral("panel")});
     addGroup(i18n("System popups"), {QStringLiteral("control-center"), QStringLiteral("popups")});

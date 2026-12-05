@@ -6,32 +6,32 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QtQuick.Controls as QQC
 import "ControlStyle.js" as Style
 import QtQuick.Layouts
 import org.kde.mac.tahoe.launcher as Native
 import org.kde.kirigami as Kirigami
-Item {
+QQC.AbstractButton {
     id: button
     property string symbol
     property string label
     property bool wallpaperTint: false
     property bool templateIcon: true
     property bool selected: false
-    signal clicked()
     property real iconSize: 16
     implicitWidth: Style.panelButtonWidth
     implicitHeight: implicitWidth
     Layout.minimumWidth: implicitWidth
     Layout.fillHeight: true
     activeFocusOnTab: true
+    background: null
+    contentItem: null
     Accessible.name: label
-    Accessible.role: Accessible.Button
-    Accessible.onPressAction: clicked()
-    Keys.onSpacePressed: clicked()
     Keys.onReturnPressed: clicked()
+    HoverHandler { id: pointer }
     PanelCapsule {
-        pressed: pointer.pressed
-        visible: pressed || pointer.containsMouse || button.selected || button.activeFocus
+        pressed: button.pressed
+        visible: pressed || pointer.hovered || button.selected || button.visualFocus
     }
     Native.WallpaperInk {
         id: ink
@@ -47,11 +47,5 @@ Item {
         source: Style.symbol(button.symbol)
         isMask: button.templateIcon
         color: ink.foreground
-    }
-    MouseArea {
-        id: pointer
-        anchors.fill: parent
-        hoverEnabled: true
-        onClicked: button.clicked()
     }
 }
