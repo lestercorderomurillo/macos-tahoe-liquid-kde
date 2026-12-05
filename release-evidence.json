@@ -1,10 +1,10 @@
 {
-  "version": "0.97.0",
+  "version": "0.97.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Reduce Acrylic Glass to six choices and link the top panel with the context-menu material.",
+  "scope": "Refresh the Water, Normal, and Frosted Acrylic Glass templates from the maintainer-approved configuration. Upgrade and reinstall replace all three pre-revision templates while keeping the selected blend position.",
   "checks": [
     {
-      "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_installer_wizard.py::test_native_wizard_navigation_preserves_choices_and_waits_for_completion[MacTahoe]",
+      "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_acrylic_glass_config.py::test_native_material_follows_source_edition_across_reinstalls tests/test_glass_presets.py::test_installer_frost_glass_values",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested experimental publication after reviewing the six-option candidate shown from KDE neon (preview SHA-256 prefix 989379c9efe6).",
-  "coverage_limits": "The editor selector and grouped saves were exercised in a disposable KDE neon Plasma 6.8.1 session. Golden Gate staging and its edition defaults were verified. The compositor renderer is unchanged.",
-  "source_sha256": "723b9dafaa730f4d87166f3765303575fa54cb1772bec71f53462164102fff1f"
+  "approval": "Maintainer approved publishing the read-back settings as 0.97.1 Recommended and confirmed continuation. All 30 bundled material records matched the approved local profiles.",
+  "coverage_limits": "KDE neon Plasma 6.8.1 Wayland guest with Golden Gate defaults verified the Acrylic Glass upgrade and Settings reinstall from seeded 0.97.0 materials, read back every profile, and confirmed KWin loaded the effect. Native KCM controls and the isolated shader probe passed. Full desktop installation and other session and distribution combinations were not repeated locally.",
+  "source_sha256": "834581728301962b0a5799f70f9a10078f1b82306745834adca5657fa63b2ce7"
 }
