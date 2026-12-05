@@ -144,6 +144,20 @@ SIDEBAR_COLORS = {
     "startup": "#77777e", "preferences": "#77777e", "support": "#288cc9",
 }
 SECTION_ALIASES = {**MERGED, "appearance": "theme", "acrylic_glass": "theme", "weather_panel": "widgets", "desktop_widget": "widgets"}
+
+
+def settings_section(section, widget):
+    if section == "dock_bar" and widget is not None:
+        from plasmoid_settings import instances
+
+        try:
+            if widget in instances("launcher"):
+                return "preferences"
+        except RuntimeError:
+            pass
+    return SECTION_ALIASES.get(section, section)
+
+
 PANEL_SECTIONS = {panel: section for section, (_, _, panels) in SUMMARY_SECTIONS.items() for panel in panels}
 PANEL_STEPS = {panel: step for step, (_, panels) in INSTALL_SECTIONS.items() for panel in panels}
 
@@ -1871,21 +1885,11 @@ class InstallerWindow(OpaqueSurface):
         self.asset_edition = "golden-gate" if self.edition == "Golden Gate" else "tahoe"
         self.settings_mode = mode == "settings"
         self.settings_menus = SettingsMenus(self)
-        self.requested_widget = widget
-        self.requested_weather_panel = self.settings_mode and section == "weather_panel"
-        self.requested_desktop_widget = self.settings_mode and section == "desktop_widget"
-        self.requested_glass_editor = self.settings_mode and section == "acrylic_glass"
         self.dock_tab = 0
-        self.audio_tab = int(section == "microphone")
-        section = SECTION_ALIASES.get(section, section)
-        if self.settings_mode and section == "dock_bar" and widget is not None:
-            from plasmoid_settings import instances
-
-            try:
-                if widget in instances("launcher"):
-                    section = "preferences"
-            except RuntimeError:
-                pass
+        self.audio_tab = 0
+        self.set_settings_request(section, widget)
+        if self.settings_mode:
+            section = settings_section(section, widget)
         self.page = section if self.settings_mode else "uninstall" if uninstall else "welcome"
         self.requested_install_panel = None
         self.panel_frames = {}
@@ -2218,17 +2222,36 @@ class InstallerWindow(OpaqueSurface):
             self.page = page
             self.render()
 
-    def navigate_settings(self, page):
-        if self.inline_review or not self.settings_mode or (page not in SETTINGS_PAGES and page not in MATERIAL_PAGES):
+    def set_settings_request(self, section, widget):
+        self.requested_widget = widget
+        self.requested_weather_panel = self.settings_mode and section == "weather_panel"
+        self.requested_desktop_widget = self.settings_mode and section == "desktop_widget"
+        self.requested_glass_editor = self.settings_mode and section == "acrylic_glass"
+        if section in ("microphone", "volume"):
+            self.audio_tab = int(section == "microphone")
+
+    def navigate_settings(self, page, *, widget=None, deep_link=False):
+        if self.inline_review or not self.settings_mode:
             return
-        if page == self.page:
+        section = page
+        if deep_link:
+            page = settings_section(section, widget)
+        if page not in SETTINGS_PAGES and page not in MATERIAL_PAGES:
+            return
+        same_page = page == self.page
+        reveal = deep_link and (widget is not None or section in (
+            "acrylic_glass", "weather_panel", "desktop_widget", "volume", "microphone"))
+        if same_page and not reveal:
             self.filter_settings()
             return
         if not self.leave_material_editor():
             return
-        del self.settings_history[self.settings_index + 1:]
-        self.settings_history.append((page, 0))
-        self.settings_index += 1
+        if deep_link:
+            self.set_settings_request(section, widget)
+        if not same_page:
+            del self.settings_history[self.settings_index + 1:]
+            self.settings_history.append((page, 0))
+            self.settings_index += 1
         self.page = page
         self.render()
 

@@ -54,7 +54,7 @@ def install(source):
     quoted = quoted.replace("$", "\\$").replace("`", "\\`").replace("%", "%%")
     content = ("[Desktop Entry]\nType=Application\nName=Liquid KDE Settings\n"
                "Name[es]=Ajustes de Liquid KDE\nIcon=preferences-system\n"
-               f'Exec="{quoted}"\nTryExec={binary}\nCategories=Settings;DesktopSettings;\n{DESKTOP_MARKER}\n')
+               f'Exec="{quoted}"\nTryExec={binary}\nStartupNotify=true\nCategories=Settings;DesktopSettings;\n{DESKTOP_MARKER}\n')
     atomic_write(desktop, content.encode())
     startup = ("[Desktop Entry]\nType=Application\nName=Liquid KDE Update Notifications\n"
                f'Exec="{quoted}" --watch-updates\nOnlyShowIn=KDE;\nNoDisplay=true\n{DESKTOP_MARKER}\n')

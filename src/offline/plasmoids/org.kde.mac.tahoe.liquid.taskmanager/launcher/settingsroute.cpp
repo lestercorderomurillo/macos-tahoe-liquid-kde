@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "settingsroute.h"
 
+#include <KWaylandExtras>
+#include <KWindowSystem>
+#include <kwindowsystem_version.h>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFuture>
+#include <QGuiApplication>
 #include <QProcess>
+#include <QTimer>
 #include <QVariant>
 
 namespace {
@@ -54,30 +60,70 @@ void SettingsRoute::open(const QString &section, int widgetId)
 
     // Run the applications asynchronously so an executable that starts and
     // immediately exits with an error also triggers the fallback.
-    const auto launch = [this](const QString &command, const QStringList &args, auto failed) {
-        auto *process = new QProcess(this);
-        process->setProcessChannelMode(QProcess::ForwardedErrorChannel);
-        process->setStandardOutputFile(QProcess::nullDevice());
-        connect(process, &QProcess::errorOccurred, process, [process, failed](QProcess::ProcessError error) {
-            if (error == QProcess::FailedToStart) {
-                failed(process->program() + QStringLiteral(": ") + process->errorString());
+    const auto start = [this, program, arguments](const QString &token) {
+        const auto launch = [this, token](const QString &command, const QStringList &args, auto failed) {
+            auto *process = new QProcess(this);
+            if (!token.isEmpty()) {
+                auto environment = QProcessEnvironment::systemEnvironment();
+                environment.insert(QStringLiteral("XDG_ACTIVATION_TOKEN"), token);
+                process->setProcessEnvironment(environment);
+            }
+            process->setProcessChannelMode(QProcess::ForwardedErrorChannel);
+            process->setStandardOutputFile(QProcess::nullDevice());
+            connect(process, &QProcess::errorOccurred, process, [process, failed](QProcess::ProcessError error) {
+                if (error == QProcess::FailedToStart) {
+                    failed(process->program() + QStringLiteral(": ") + process->errorString());
+                    process->deleteLater();
+                }
+            });
+            connect(process, &QProcess::finished, process, [process, failed](int code, QProcess::ExitStatus status) {
+                if (code || status != QProcess::NormalExit) {
+                    failed(process->program() + QStringLiteral(" (%1)").arg(code));
+                }
                 process->deleteLater();
-            }
-        });
-        connect(process, &QProcess::finished, process, [process, failed](int code, QProcess::ExitStatus status) {
-            if (code || status != QProcess::NormalExit) {
-                failed(process->program() + QStringLiteral(" (%1)").arg(code));
-            }
-            process->deleteLater();
-        });
-        process->start(command, args);
+            });
+            process->start(command, args);
+        };
+        const auto system = [launch](const QString &) {
+            launch(QStringLiteral("systemsettings"), {}, reportFailure);
+        };
+        if (program.isEmpty()) {
+            system({});
+        } else {
+            launch(program, arguments, system);
+        }
     };
-    const auto system = [launch](const QString &) {
-        launch(QStringLiteral("systemsettings"), {}, reportFailure);
-    };
-    if (program.isEmpty()) {
-        system({});
-    } else {
-        launch(program, arguments, system);
+
+    auto *sourceWindow = QGuiApplication::focusWindow();
+    if (!KWindowSystem::isPlatformWayland() || !sourceWindow) {
+        start({});
+        return;
     }
+
+    // A panel click owns the Wayland input serial, even when Settings is
+    // already running. Forward its token with this particular launch.
+    const auto appId = program.isEmpty() ? QStringLiteral("systemsettings")
+                                         : QStringLiteral("org.kde.mac-tahoe-liquid-kde.settings");
+    const auto serial = KWaylandExtras::lastInputSerial(sourceWindow);
+    auto *timer = new QTimer(this);
+    const auto finish = [timer, start](const QString &token) {
+        if (timer->isActive()) {
+            timer->stop();
+            timer->deleteLater();
+            start(token);
+        }
+    };
+    connect(timer, &QTimer::timeout, timer, [finish] { finish({}); });
+    timer->start(1000);
+#if KWINDOWSYSTEM_VERSION >= QT_VERSION_CHECK(6, 19, 0)
+    KWaylandExtras::xdgActivationToken(sourceWindow, serial, appId).then(timer, finish);
+#else
+    connect(KWaylandExtras::self(), &KWaylandExtras::xdgActivationTokenArrived, timer,
+            [serial, finish](int received, const QString &token) {
+                if (quint32(received) == serial) {
+                    finish(token);
+                }
+            });
+    KWaylandExtras::requestXdgActivationToken(sourceWindow, serial, appId);
+#endif
 }

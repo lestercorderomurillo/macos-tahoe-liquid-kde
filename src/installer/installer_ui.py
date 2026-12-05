@@ -901,9 +901,9 @@ def _make_installer_bridge():
     return InstallerBridge()
 
 
-def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance", widget=None) -> int:
+def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widget=None) -> int:
     try:
-        from PyQt6.QtCore import QLoggingCategory, QTimer
+        from PyQt6.QtCore import QLoggingCategory, Qt, QTimer
         from PyQt6.QtGui import QIcon
         from PyQt6.QtWidgets import QApplication
         from settings_launcher import DESKTOP_ENTRY
@@ -914,7 +914,19 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance
     QLoggingCategory.setFilterRules("qt.text.font.db.info=false")
     os.environ.setdefault("QT_NO_XDG_DESKTOP_PORTAL", "1")
     app = QApplication.instance() or QApplication(sys.argv[:1])
+    instance = None
     if mode == "settings":
+        from settings_instance import SettingsInstance, activate_window
+
+        instance = SettingsInstance(app)
+        try:
+            if not instance.claim(section, widget):
+                instance.close()
+                return 0
+        except RuntimeError as error:
+            instance.close()
+            print(error, file=sys.stderr)
+            return 1
         desktop_id = DESKTOP_ENTRY.removesuffix(".desktop")
         icon_name = "preferences-system"
     else:
@@ -927,10 +939,14 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance
     app.setQuitOnLastWindowClosed(False)
     bridge = _make_installer_bridge()
     bridge.settings_updates = mode == "settings"
-    window = InstallerWindow(bridge, uninstall=uninstall, mode=mode, section=section, widget=widget)
+    window = InstallerWindow(bridge, uninstall=uninstall, mode=mode, section=section or "appearance", widget=widget)
     bridge.setParent(window)
     app._installer_bridge = bridge
     app._installer_window = window
+    if instance is not None:
+        instance.requested.connect(lambda *request: activate_window(window, *request),
+                                   Qt.ConnectionType.QueuedConnection)
+        app.aboutToQuit.connect(instance.close)
     window.show()
     review_version = os.environ.pop("MAC_TAHOE_REVIEW_UPDATE", None)
     if mode == "install":
@@ -968,6 +984,8 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance
         result = app.exec()
     finally:
         signal.signal(signal.SIGINT, prev_sigint)
+        if instance is not None:
+            instance.close()
 
     if result == 0 and window.reopen_settings_section is not None:
         os.execv(sys.executable, [sys.executable, str(REPO_ROOT / "installer"),
@@ -975,7 +993,7 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section="appearance
     return result
 
 
-def launch_preview(uninstall=False, *, mode="install", section="appearance", widget=None) -> int:
+def launch_preview(uninstall=False, *, mode="install", section=None, widget=None) -> int:
     if mode == "settings":
         rc = _launch_preview_pyqt(mode=mode, section=section, widget=widget)
     else:
@@ -1038,7 +1056,6 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--section", choices=("appearance", "general", "updates", "language", "restoration", "theme", "desktop", "widgets", "preferences", "dock_bar", "windows",
                                              "acrylic_glass", "weather_panel", "desktop_widget", "applications", "startup",
                                              "display", "siri", "spotlight", "support", *control_pages),
-                        default="appearance",
                         help="Section to open in settings mode.")
     parser.add_argument("--widget", type=int, help="Open settings for a Plasma widget instance.")
     parser.add_argument("--wizard-options", help=argparse.SUPPRESS)
