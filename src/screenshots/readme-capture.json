@@ -4835,5 +4835,195 @@
         "changed_pixels_before_gif_encoding": 0
       }
     }
+  },
+  "desktop_showcase": {
+    "edition": "tahoe",
+    "source_commit": "066d68a0f18e181f1b5069cb2868448846cfab02",
+    "path": "previews/tahoe-showcase-88d9e4b3e249.gif",
+    "sha256": "88d9e4b3e24981bd97114dfa0d83910c17664d18c13b4f46d498cb8c91dde415",
+    "size": [
+      1280,
+      720
+    ],
+    "frames": 3374,
+    "fps": 24,
+    "capture_environment": "KDE neon Plasma 6.8.1 Wayland guest, 1920×1080 at 125%, QEMU scanout",
+    "appearance": "light",
+    "wallpaper": "MacTahoe",
+    "glass_profile": "Normal",
+    "new_footage": [
+      {
+        "frames": 536,
+        "median_frame_gap_ms": 41.6,
+        "maximum_frame_gap_ms": 45.5,
+        "scenes": [
+          {
+            "time": 0.6666666666666666,
+            "title": "Alt+Space"
+          },
+          {
+            "time": 1.5,
+            "title": "Spotlight modes"
+          },
+          {
+            "time": 2.75,
+            "title": "Applications"
+          },
+          {
+            "time": 4.583333333333333,
+            "title": ""
+          },
+          {
+            "time": 5.208333333333333,
+            "title": "Spotlight in the menu bar"
+          },
+          {
+            "time": 6.208333333333333,
+            "title": "Files"
+          },
+          {
+            "time": 7.958333333333333,
+            "title": ""
+          },
+          {
+            "time": 8.583333333333334,
+            "title": "Alt+Space"
+          },
+          {
+            "time": 9.375,
+            "title": "Actions"
+          },
+          {
+            "time": 11.0,
+            "title": ""
+          },
+          {
+            "time": 11.666666666666666,
+            "title": "Search or Ask"
+          },
+          {
+            "time": 12.875,
+            "title": "Search or Ask"
+          },
+          {
+            "time": 13.0,
+            "title": "Search or Ask"
+          },
+          {
+            "time": 13.166666666666666,
+            "title": "Search or Ask"
+          },
+          {
+            "time": 14.375,
+            "title": ""
+          },
+          {
+            "time": 15.0,
+            "title": "Control Center"
+          },
+          {
+            "time": 16.333333333333332,
+            "title": "Edit Controls"
+          },
+          {
+            "time": 18.333333333333332,
+            "title": ""
+          },
+          {
+            "time": 19.0,
+            "title": "Help"
+          },
+          {
+            "time": 20.208333333333332,
+            "title": "Search Help"
+          },
+          {
+            "time": 20.375,
+            "title": "Search Help"
+          },
+          {
+            "time": 20.5,
+            "title": "Search Help"
+          },
+          {
+            "time": 21.833333333333332,
+            "title": ""
+          }
+        ]
+      },
+      {
+        "frames": 378,
+        "median_frame_gap_ms": 41.6,
+        "maximum_frame_gap_ms": 45.9,
+        "scenes": [
+          {
+            "time": 0.625,
+            "title": "Plasma system menu"
+          },
+          {
+            "time": 2.4166666666666665,
+            "title": ""
+          },
+          {
+            "time": 3.0,
+            "title": "Wi-Fi"
+          },
+          {
+            "time": 4.833333333333333,
+            "title": ""
+          },
+          {
+            "time": 5.416666666666667,
+            "title": "Battery"
+          },
+          {
+            "time": 7.125,
+            "title": ""
+          },
+          {
+            "time": 7.708333333333333,
+            "title": "Calendar"
+          },
+          {
+            "time": 9.416666666666666,
+            "title": ""
+          },
+          {
+            "time": 10.0,
+            "title": "Notifications"
+          },
+          {
+            "time": 11.833333333333334,
+            "title": ""
+          },
+          {
+            "time": 12.416666666666666,
+            "title": "Bluetooth"
+          },
+          {
+            "time": 13.333333333333334,
+            "title": "Bluetooth"
+          },
+          {
+            "time": 15.208333333333334,
+            "title": ""
+          }
+        ]
+      }
+    ],
+    "historical_footage": [
+      {
+        "path": "previews/tahoe-showcase-3e747b753eb0.gif",
+        "sha256": "3e747b753eb0a9520cb6ab64999b0d45b58e39bbbdf54894e9b796584cf6cf2d"
+      },
+      {
+        "path": "previews/tahoe-finder-light-dark-21d755ca3c50.gif",
+        "sha256": "21d755ca3c501096b8935a906247b5c0fd98a831de6161ba9578359ce112745f"
+      },
+      {
+        "path": "previews/tahoe-apps-clipboard-5238c80b84ec.gif",
+        "sha256": "5238c80b84ec3992d10ac755171be5e2324e5ba6f4015d52a0ecb7137b31dcb3"
+      }
+    ]
   }
 }
