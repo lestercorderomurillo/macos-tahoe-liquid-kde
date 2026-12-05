@@ -1,4 +1,5 @@
-# v0.96.0
+# v0.99.2
+
 <!--
   COPYRIGHT AND PROVENANCE NOTICE
   Canonical source: https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde
@@ -7,6 +8,11 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+- The installer and Settings group wallpaper choices into **macOS**, **My wallpapers**, and **Scenery**.
+- The picker hides identical images and older Tahoe and Ventura packages already represented by bundled wallpapers.
+- Horizontal scrollbars appear on hover and stay visible for about 800 ms after scrolling.
+
+## v0.96.0
 
 - Spotlight opens in its own window and can find applications, files and actions. It includes file previews, a calculator and access to Apps and Clipboard.
 - AI Assistance is off by default in Tahoe and on by default in Golden Gate. Both editions honor an explicit choice. Ask AI currently displays a work-in-progress response.
