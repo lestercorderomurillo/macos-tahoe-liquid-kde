@@ -95,6 +95,7 @@ INSTALL_SECTIONS = {
 INSTALL_FLOW = ("welcome", *INSTALL_SECTIONS, "summary")
 PANEL_LABELS = {
     "appearance": "Theme", "icons": "Icons", "fonts": "Fonts",
+    "theme_choices": "Theme", "appearance_switches": "Appearance",
     "wallpaper": "Wallpaper", "desktop_widgets": "Desktop widgets",
     "launcher": "Launcher", "layout": "Dock and menu bar",
     "window_controls": "Window controls", "button_position": "Window buttons",
@@ -103,7 +104,7 @@ PANEL_LABELS = {
     "boot": "Boot animation", "oled": "OLED protection",
 }
 SECTIONS = {
-    "theme": ("Appearance", "appearance", ("appearance", "icons", "fonts")),
+    "theme": ("Appearance", "appearance", ("appearance", "theme_choices", "appearance_switches")),
     "desktop": ("Desktop", "wallpaper", ("wallpaper",)),
     "widgets": ("Widgets", "stage-manager", ("desktop_widgets",)),
     "dock_bar": SUMMARY_SECTIONS["dock_bar"],
@@ -2291,7 +2292,8 @@ class InstallerWindow(OpaqueSurface):
             elif page == "support":
                 terms += ("Report a bug", "Advanced options", "GitHub")
             elif page == "theme":
-                terms += ("Light", "Dark", "Auto", "Icon appearance", "Icon color palette", "Tinted")
+                terms += ("Light", "Dark", "Auto", "Icons", "Icon appearance", "Icon color palette", "Tinted",
+                          "Fonts", "Keep my icons", "Make Finder opaque")
             elif page == "preferences":
                 from launcher_preferences import FORMS as launcher_forms
 
@@ -3462,8 +3464,8 @@ class InstallerWindow(OpaqueSurface):
             layout = QVBoxLayout(section)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.setSpacing(6)
-            untitled = ("appearance", "fonts", "launcher") if self.settings_mode else ("icons", "fonts")
-            caption = "Screen Configuration" if self.settings_mode and panel == "oled" else "Theme" if panel == "icons" else PANEL_LABELS[panel]
+            untitled = ("appearance", "appearance_switches", "launcher") if self.settings_mode else ("icons", "fonts")
+            caption = "Screen Configuration" if self.settings_mode and panel == "oled" else PANEL_LABELS[panel]
             if not self.settings_mode and panel not in untitled and len(panels) > 1:
                 title = self.label(caption)
                 desktop_title = panel in ("wallpaper", "desktop_widgets")
@@ -3489,7 +3491,8 @@ class InstallerWindow(OpaqueSurface):
                 if not self.settings_mode:
                     raise
                 self.unavailable_section(self.body, error)
-            if self.settings_mode and self.settings_baseline is None and panel not in ("appearance", "glass_style", "launcher"):
+            if (self.settings_mode and self.settings_baseline is None
+                    and panel not in ("appearance", "appearance_switches", "glass_style", "launcher")):
                 section.setEnabled(False)
             self.body = original
             original.addWidget(section)
@@ -4295,6 +4298,21 @@ class InstallerWindow(OpaqueSurface):
             for mode, title in (("auto", "Auto"), ("light", "Light"), ("dark", "Dark"))
         ], columns=3, compact=True, default_first=False, layout=layout, preview_height_limit=131)
 
+    def page_theme_choices(self):
+        self.page_icons()
+        self.separator()
+        self.page_fonts()
+
+    def page_appearance_switches(self):
+        self.keep_icons = self.keep_switch("icons", "Keep my icons", lambda: self.theme_icon_style)
+        self.body.addWidget(self.keep_icons)
+        if "icon_appearance" in self.choice_widgets:
+            self.refresh_icon_controls()
+        else:
+            self.keep_icons.setEnabled(False)
+        self.separator()
+        self.settings_switch("finder_opaque", "Make Finder opaque")
+
     def icon_sample(self, style):
         tone = FIXED_ICON_STYLES.get(style, self.choices["icon_appearance"]
                                    if style == self.choices["icons"] else "auto")
@@ -4348,12 +4366,9 @@ class InstallerWindow(OpaqueSurface):
         rows.addLayout(styles, 0, 1, 1, 2, right)
 
         option_layout = QHBoxLayout if self.settings_mode else QVBoxLayout
-        if self.settings_mode:
-            self.keep_icons = self.keep_switch("icons", "Keep my icons", lambda: self.theme_icon_style)
-            rows.addWidget(self.keep_icons, 1, 0, 1, 3)
-        else:
+        if not self.settings_mode:
             source = option_layout()
-            source.setSpacing(12 if self.settings_mode else 0)
+            source.setSpacing(0)
             sources = QButtonGroup(self.content)
             self.groups.append(sources)
             self.keep_icons = RadioOption(self.t("Keep my icons"))
@@ -4401,15 +4416,12 @@ class InstallerWindow(OpaqueSurface):
             color_row.addWidget(color_label, 1)
             color_row.addLayout(colors)
             self.body.addLayout(color_row)
-            style_frame = self.option_card()
-            self.panel_frames["icons"].layout().addWidget(style_frame)
-            style_box = QVBoxLayout(style_frame)
-            style_box.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
-            style_box.addLayout(rows)
+            self.separator()
         else:
             rows.addLayout(colors, 3, 1, 1, 2, right)
-            self.body.addLayout(rows)
-        self.refresh_icon_controls()
+        self.body.addLayout(rows)
+        if not self.settings_mode:
+            self.refresh_icon_controls()
 
     def refresh_icon_controls(self):
         using_theme = self.choices["icons"] != "keep"
@@ -4422,7 +4434,7 @@ class InstallerWindow(OpaqueSurface):
             pending_style = pending.get("icons")
             pending_mode = pending.get("icon_appearance")
             swapping = pending_style is not None or pending_mode is not None
-            self.keep_icons.setEnabled(not swapping)
+            self.keep_icons.setEnabled(self.settings_baseline is not None and not swapping)
             for color, button in self.color_buttons.items():
                 button.setEnabled(not swapping)
                 button.pending_spinner.setVisible(not swapping and color == pending.get("color")
