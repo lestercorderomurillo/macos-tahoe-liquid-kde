@@ -1,19 +1,19 @@
 {
-  "version": "0.99.4",
+  "version": "0.99.5",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Restore background blur in About This Computer and application About dialogs.",
+  "scope": "Clear stuck panel button highlights, use the approved Siri icon, and give About its own Acrylic Glass selector and saved Frosted template values.",
   "checks": [
     {
-      "command": "Focused About QML checks on the released candidate runtime source (14 passed).",
+      "command": "Focused Qt probe for menu-bar button click, release and keyboard activation.",
       "result": "passed"
     },
     {
-      "command": "Observed the fixed About dialogs submit rounded client blur requests on KDE neon Wayland.",
+      "command": "Rendered the new Siri icon with the three panel controls in a KDE neon Wayland guest.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer confirmed the fixed appearance in the preview, approved merging, and explicitly requested a recommended release.",
-  "coverage_limits": "Reused the recorded focused About checks and the maintainer visual approval. No local tests were repeated for this release. Full CI runs separately.",
-  "source_sha256": "817942748c156e0187db6936f96aea10cb7a26518e1dfc51a94bfca2d8a97e75"
+  "approval": "The maintainer installed the independent About selector, requested the saved Frosted values, and selected Approve and release on the rendered Siri preview before requesting a quick recommended release.",
+  "coverage_limits": "Reused the focused panel-button probe, rendered Siri preview and the prior installation of the About selector on the maintainer\u2019s PC. The full Plasma panel and all distro jobs run separately from the release.",
+  "source_sha256": "a35fcc49ffaccc79181590f99da5d068c850829d3833dd6f8e7c2490c220a09b"
 }
