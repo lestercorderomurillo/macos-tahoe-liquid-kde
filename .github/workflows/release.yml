@@ -16,11 +16,39 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Start the Tahoe source download before checkout
+        run: |
+          archive="$RUNNER_TEMP/tahoe-$GITHUB_SHA.tar.gz"
+          (
+            if curl --fail --location --silent --show-error --max-time 120 \
+              --output "$archive.part" \
+              "https://codeload.github.com/lestercorderomurillo/macos-tahoe-liquid-kde/tar.gz/$GITHUB_SHA" \
+              && mv "$archive.part" "$archive"; then
+              exit 0
+            fi
+            touch "$archive.failed"
+          ) </dev/null > "$archive.log" 2>&1 &
       - uses: actions/checkout@v5
       - name: Verify evidence and prepare release assets
         run: |
           set -euo pipefail
-          python3 .github/scripts/release_archive.py "$RUNNER_TEMP/tahoe-source.json" &
+          (
+            manifest="$RUNNER_TEMP/tahoe-source.json"
+            if [[ "$GITHUB_SHA" == "$(git rev-parse HEAD)" ]]; then
+              archive="$RUNNER_TEMP/tahoe-$GITHUB_SHA.tar.gz"
+              deadline=$((SECONDS + 125))
+              until [[ -f "$archive" ]]; do
+                if [[ -f "$archive.failed" ]] || (( SECONDS >= deadline )); then
+                  cat "$archive.log"
+                  exit 1
+                fi
+                sleep 0.2
+              done
+              python3 .github/scripts/release_archive.py "$manifest" --archive "$archive"
+            else
+              python3 .github/scripts/release_archive.py "$manifest"
+            fi
+          ) &
           source_archive=$!
           (
             archive=MacTahoeLiquidKde-Icons.zip

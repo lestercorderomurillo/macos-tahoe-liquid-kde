@@ -34,19 +34,23 @@ def describe_archive(archive, commit, version, checker):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--archive', type=Path, help='source archive downloaded during checkout')
     args = parser.parse_args()
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     version = Path('VERSION').read_text().strip()
     if not re.fullmatch('[a-f0-9]{40}', commit):
         raise ValueError('Invalid Tahoe commit')
-    with TemporaryDirectory(dir=args.output.parent) as temporary:
-        archive = Path(temporary) / 'tahoe.tar.gz'
-        subprocess.run(['curl', '--fail', '--location', '--silent', '--show-error',
-                        '--max-time', '120', '--output', str(archive),
-                        f'https://codeload.github.com/lestercorderomurillo/macos-tahoe-liquid-kde/tar.gz/{commit}'],
-                       check=True)
-        manifest = describe_archive(archive, commit, version,
-                                    Path('.github/scripts/release_evidence.py').read_bytes())
+    checker = Path('.github/scripts/release_evidence.py').read_bytes()
+    if args.archive:
+        manifest = describe_archive(args.archive, commit, version, checker)
+    else:
+        with TemporaryDirectory(dir=args.output.parent) as temporary:
+            archive = Path(temporary) / 'tahoe.tar.gz'
+            subprocess.run(['curl', '--fail', '--location', '--silent', '--show-error',
+                            '--max-time', '120', '--output', str(archive),
+                            f'https://codeload.github.com/lestercorderomurillo/macos-tahoe-liquid-kde/tar.gz/{commit}'],
+                           check=True)
+            manifest = describe_archive(archive, commit, version, checker)
     args.output.write_text(json.dumps(manifest, sort_keys=True) + '\n')
 
 
