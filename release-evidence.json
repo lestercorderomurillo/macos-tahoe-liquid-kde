@@ -1,19 +1,19 @@
 {
-  "version": "0.99.3",
+  "version": "0.99.4",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Publish all committed dev changes, including the v0.99.2 wallpaper picker and the coordinated window/sidebar outlines for Settings, KDE decorations and GTK. Preserve the blur behavior of client-drawn frames.",
+  "scope": "Restore background blur in About This Computer and application About dialogs.",
   "checks": [
     {
-      "command": "/usr/bin/python3 -B -m pytest -q --tb=short -p no:cacheprovider tests/test_gtk_window_geometry.py tests/test_nautilus_styles.py tests/test_acrylic_blur_region.py",
+      "command": "Focused About QML checks on the released candidate runtime source (14 passed).",
       "result": "passed"
     },
     {
-      "command": "python3 src/scripts/component_manifest.py",
+      "command": "Observed the fixed About dialogs submit rounded client blur requests on KDE neon Wayland.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested all of dev and selected \"Approve outlines for v0.99.3\" after receiving the light and dark outline previews.",
-  "coverage_limits": "The combined runtime candidate passed 147 focused tests and 49 Rounded Corners/Acrylic Glass checks. Both editions passed the staged wallpaper flow on KDE neon Plasma 6.8.1 Wayland in light and dark. Acrylic Glass and Rounded Corners built on Wayland against Plasma 6.6.4, 6.7.4 and 6.8.0, and on X11 against Plasma 6.7.4. Native X11 rounded popup islands and real Nautilus on Wayland passed isolated rendering checks. The synthetic Wayland companion probe measured the same seven affected edge pixels on v0.99.2 and the candidate, and the default synthetic popup and companion fixtures also failed on both. The previous Tahoe Garuda job could not fetch its pinned upstream SDK image. Full distro CI runs separately.",
-  "source_sha256": "b402eaf8100922a8c4dd3196695ba36ecf922b84c1c2e4c0ce67e9ee794b285d"
+  "approval": "The maintainer confirmed the fixed appearance in the preview, approved merging, and explicitly requested a recommended release.",
+  "coverage_limits": "Reused the recorded focused About checks and the maintainer visual approval. No local tests were repeated for this release. Full CI runs separately.",
+  "source_sha256": "817942748c156e0187db6936f96aea10cb7a26518e1dfc51a94bfca2d8a97e75"
 }
