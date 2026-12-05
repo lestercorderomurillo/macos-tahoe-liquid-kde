@@ -45,8 +45,10 @@ PlasmaCore.Dialog {
     Behavior on modeProgress { enabled: popup.visible; NumberAnimation { duration: 240; easing.type: Easing.InOutCubic } }
     readonly property int modeButtonSize: Math.round(barHeight * modeProgress)
     readonly property int modeButtonGap: modeButtonSize > 0 ? Math.max(2, Math.round(8 * modeProgress)) : 0
-    readonly property bool modeMenu: choosing && smartSearch && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
-    readonly property bool modeButtons: choosing && !smartSearch && !input.text && scope === Native.SpotlightModel.Everywhere
+    readonly property bool canChooseMode: !chat && !input.text && scope === Native.SpotlightModel.Everywhere
+    readonly property bool modeChooserVisible: choosing && canChooseMode
+    readonly property bool modeMenu: modeChooserVisible && smartSearch
+    readonly property bool modeButtons: modeChooserVisible && !smartSearch
     readonly property bool hasResults: !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
     readonly property bool fileGrid: scope === Native.SpotlightModel.Files && !input.text.trim()
     property bool showAllMatches: false
@@ -243,7 +245,7 @@ PlasmaCore.Dialog {
             y: field.y
             width: field.width; height: popup.barHeight
             HoverHandler {
-                onHoveredChanged: if (hovered && !popup.smartSearch && !input.text) popup.choosing = true
+                onHoveredChanged: if (hovered && !popup.smartSearch && popup.canChooseMode) popup.choosing = true
             }
             Kirigami.Icon {
                 id: leading
@@ -275,7 +277,7 @@ PlasmaCore.Dialog {
                 selectByMouse: true
                 verticalAlignment: TextInput.AlignVCenter
                 onTextChanged: { popup.showAllMatches = false; popup.choosing = false; popup.updateSearch(); }
-                TapHandler { onTapped: if (!input.text && !popup.chat) popup.choosing = true }
+                TapHandler { onTapped: if (popup.canChooseMode) popup.choosing = true }
                 Keys.onPressed: event => {
                     const n = event.key - Qt.Key_1;
                     if (popup.previewing && (event.key === Qt.Key_Escape || event.key === Qt.Key_Space)) popup.previewUrl = "";
@@ -285,17 +287,17 @@ PlasmaCore.Dialog {
                         if (!url.toString()) return;
                         popup.previewUrl = url;
                     } else if (n >= 0 && n < 4 && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) popup.choose(n);
-                    else if (popup.choosing && [Qt.Key_Left, Qt.Key_Up, Qt.Key_Right, Qt.Key_Down, Qt.Key_Tab].includes(event.key)) {
+                    else if (popup.modeChooserVisible && [Qt.Key_Left, Qt.Key_Up, Qt.Key_Right, Qt.Key_Down, Qt.Key_Tab].includes(event.key)) {
                         const backwards = [Qt.Key_Left, Qt.Key_Up].includes(event.key);
                         popup.modeIndex = (popup.modeIndex + (backwards ? -1 : 1) + 4) % 4;
-                    } else if (popup.choosing && popup.modeIndex >= 0 && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) popup.choose(popup.modeIndex);
+                    } else if (popup.modeChooserVisible && popup.modeIndex >= 0 && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) popup.choose(popup.modeIndex);
                     else if (event.key === Qt.Key_Escape) {
                         if (popup.chat) { popup.question = ""; matches.clearAnswer(); input.clear(); }
                         else if (input.text.length) input.clear();
                         else if (popup.scope !== Native.SpotlightModel.Everywhere) popup.scope = Native.SpotlightModel.Everywhere;
-                        else if (popup.choosing) popup.choosing = false;
+                        else if (popup.modeChooserVisible) popup.choosing = false;
                         else popup.visible = false;
-                    } else if ((event.key === Qt.Key_Right || event.key === Qt.Key_Down) && !input.text && popup.scope === Native.SpotlightModel.Everywhere && !popup.chat) popup.choosing = true;
+                    } else if ((event.key === Qt.Key_Right || event.key === Qt.Key_Down) && popup.canChooseMode) popup.choosing = true;
                     else if (event.key === Qt.Key_Down) { popup.showAllMatches = true; if (popup.fileGrid) files.moveCurrentIndexDown(); else list.incrementCurrentIndex(); list.keyboardSelection = true; }
                     else if (event.key === Qt.Key_Up) { if (popup.fileGrid) files.moveCurrentIndexUp(); else list.decrementCurrentIndex(); list.keyboardSelection = true; }
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
