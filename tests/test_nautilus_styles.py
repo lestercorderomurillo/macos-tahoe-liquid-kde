@@ -13,20 +13,40 @@ import theme_switch
 
 
 @pytest.mark.parametrize('mode', ['Light', 'Dark'])
+def test_legacy_finder_uses_one_window_keyline_in_both_appearances(repo, mode):
+    path = repo / 'src/offline/gtk/MacTahoeLiquidKde-Light/gtk-4.0/gtk-Light.css'
+    css = theme_switch.gtk4_legacy_adaptive_css(path.read_text(), mode.lower())
+    assert f'/* appearance: {mode.lower()} */' in css
+    frame = re.search(r'^window\.csd \{([^{}]+)\}', css, re.M)[1]
+    assert 'border: 1px solid transparent;' in frame
+    assert 'border-image: url("windows-assets/mttkde-window-keyline.svg") 42 / 21px stretch;' in frame
+    assert 'outline: none;' in frame and '0 0 0 0.5px' not in frame
+    assert 'finder_window_outline' not in css
+    for state in ('maximized', 'fullscreen', 'tiled', 'ssd-frame'):
+        rule = re.search(rf'(?:^|,\s*)window\.csd\.{state}\b[^{{}}]*\{{([^{{}}]+)\}}', css, re.M)[1]
+        assert 'border-image-source: none;' in rule
+
+
+@pytest.mark.parametrize('mode', ['Light', 'Dark'])
 @pytest.mark.parametrize('filename', ['gtk.css', 'gtk-Light.css', 'gtk-Dark.css', 'gtk-dark.css'])
-def test_unfocused_sidebar_keeps_the_frame_around_its_inset(repo, mode, filename):
+def test_finder_sidebar_keeps_the_same_edge_when_unfocused(repo, mode, filename):
     css = (repo / f'src/offline/gtk/MacTahoeLiquidKde-{mode}/gtk-4.0/{filename}').read_text()
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    css = re.sub(r'^@define-color [^;]+;', '', css, flags=re.M)
     rules = {selector.strip(): body
              for group, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css)
              for selector in group.split(',')}
-    for direction in ('ltr', 'rtl'):
-        base = '.nautilus-window .sidebar-pane'
-        active = rules[f'{base}:dir({direction})']
-        inactive = rules[f'{base}:backdrop:dir({direction})']
+    base = 'window.nautilus-window .sidebar-pane:not(.end)'
+    assert 'outline: none;' in rules[base]
+    assert 'border: none;' in rules[base]
+    assert 'border-image: url("windows-assets/mttkde-sidebar-keyline.svg") 36 / 18px stretch;' in rules[base]
+    assert 'border-image' not in rules[base + ':backdrop']
+    for selector, fill in ((base, '@view_bg_color'), (base + ':backdrop', '@window_bg_color')):
+        layers = rules[selector].partition('box-shadow:')[2]
+        surround, edge = layers.split('0 1px 4px', 1)
+        assert edge.strip() == 'rgba(0, 0, 0, 0.18);'
         # The active surround and inactive surround meet different content fills.
-        for offset in ('0 0', '0 32px', '0 -32px'):
-            assert f'{offset} 0 6px @view_bg_color' in active
-            assert f'{offset} 0 6px @window_bg_color' in inactive
+        assert surround.count(fill) == 3
 
 
 @pytest.mark.parametrize('mode', ['Light', 'Dark'])

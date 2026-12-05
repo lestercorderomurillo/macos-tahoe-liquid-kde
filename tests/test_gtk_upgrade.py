@@ -60,5 +60,5 @@ def test_accent_upgrade_after_kde_copies_adaptive_css(tmp_path, monkeypatch, cus
     theme_switch._apply_local_extras("dark")
 
     assert css.is_symlink() is not custom
-    assert css.read_bytes() == (original if custom else gtk4_legacy_adaptive_css(new).encode())
+    assert css.read_bytes() == (original if custom else gtk4_legacy_adaptive_css(new, "dark").encode())
     assert (config / "gtk-Light.css").read_text() == new

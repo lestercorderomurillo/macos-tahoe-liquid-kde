@@ -74,6 +74,12 @@
   </sodipodi:namedview>
   <defs
      id="defs3644">
+     <!-- Match the About window's 0.75 px keyline across the decoration slices. -->
+     <linearGradient id="window-keyline-side" x1="0%" y1="0%" x2="0%" y2="100%">
+       <stop offset="0" stop-color="#8e8e8e" stop-opacity="0.5882353" />
+       <stop offset="0.5" stop-color="#808080" stop-opacity="0.5647059" />
+       <stop offset="1" stop-color="#646464" stop-opacity="0.7254902" />
+     </linearGradient>
     <linearGradient
        id="shadow_active">
       <stop
@@ -257,13 +263,10 @@
        id="path6217-8"
        sodipodi:nodetypes="ccccc" />
     <path
-       id="path6214-7"
-       d="M 470,277 H 325 v 1 h 145 z"
-       style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.413845;opacity:0.12" />
-    <path
        id="path14"
        d="M 470,276 H 325 v 1 h 145 z"
        style="fill:#ffffff;fill-opacity:1" />
+    <path id="path6214-7" d="m 325,276.25 h 145 v .75 h -145 z" style="fill:#646464;fill-opacity:0.7254902;stroke:none" />
   </g>
   <g
      transform="translate(-385,-94)"
@@ -273,14 +276,7 @@
        style="fill:url(#radialGradient965);fill-opacity:1;stroke:none;opacity:0"
        d="m 425,289.00002 v 60 h 70 v -60 h -17 -12 z"
        sodipodi:nodetypes="ccccccc" />
-    <path
-       id="path12"
-       d="m 465.16992,289.00002 c 0.4101,1.16742 1.51905,2 2.83008,2 h 27 v -1 h -27 c -0.74321,0 -1.38955,-0.40135 -1.73438,-1 H 466 Z"
-       style="fill:#000000;opacity:0.12" />
-    <path
-       id="rect9"
-       style="fill:#ffffff;fill-opacity:1"
-       d="M 466.26562 289 C 466.61045 289.59866 467.25679 290 468 290 L 495 290 L 495 289 L 466.26562 289 z " />
+    <path id="rect9" d="m 466.26562,289.00002 c .35,.61 .99,1 1.72657,1 H 495 v -.75 h -27 c -.37,0 -.6,-.09 -.75,-.25 z" style="fill:#646464;fill-opacity:0.7254902;stroke:none" />
   </g>
   <use
      x="0"
@@ -303,18 +299,10 @@
        transform="translate(215,89.99995)"
        sodipodi:nodetypes="ccccc" />
     <path
-       id="path6098-4"
-       style="fill:#000000;fill-opacity:1;stroke:none;opacity:0.12"
-       d="m 110,85 v 1 h 145 v -1 z"
-       transform="translate(215,89.99995)" />
-    <path
        style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1"
        d="m 325,175.99994 v 30.00002 h 145 v -30.00002 z"
        id="path6092-3" />
-    <path
-       id="path966"
-       d="m 325,175.99994 v 1.00001 h 145 v -1.00001 z"
-       style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.182575;opacity:0.12" />
+    <path id="path966" d="m 325,175.99994 h 145 v .75 h -145 z" style="fill:#8e8e8e;fill-opacity:0.5882353;stroke:none" />
   </g>
   <g
      id="decoration-left"
@@ -331,10 +319,7 @@
        id="path6339-9"
        style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.994169"
        d="M 320.875 197 L 320.875 281 C 320.875 281.36479 320.97138 281.70616 321.14062 282 L 349.875 282 L 349.875 197 L 320.875 197 z " />
-    <path
-       id="path7"
-       d="m 319.875,197 v 84 c 0,0.35096 0.0602,0.68748 0.16992,1 h 1.0957 c -0.16924,-0.29384 -0.26562,-0.63521 -0.26562,-1 v -84 z"
-       style="fill:#000000;opacity:0.12" />
+    <path id="path7" d="m 320.875,197 h .75 v 84 c 0,.61 .44,1 1.25,1 h -1.73 c -.18,-.3 -.27,-.64 -.27,-1 z" style="fill:url(#window-keyline-side);stroke:none" />
   </g>
   <g
      id="decoration-inactive-bottom"
@@ -345,14 +330,10 @@
        id="path6217-8-2"
        sodipodi:nodetypes="ccccc" />
     <path
-       id="path6214-7-4"
-       d="M 470,276.92202 H 325 v 1 h 145 z"
-       style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.392425;opacity:0.12"
-       inkscape:connector-curvature="0" />
-    <path
        id="path1"
        d="M 470,275.92202 H 325 v 1 h 145 z"
        style="fill:#f2f2f2;fill-opacity:1" />
+    <path id="path6214-7-4" d="m 325,276.17202 h 145 v .75 h -145 z" style="fill:#646464;fill-opacity:0.7254902;stroke:none" />
   </g>
   <path
      style="fill:#f2f2f2;fill-opacity:1;stroke:none"
@@ -370,20 +351,10 @@
        inkscape:connector-curvature="0"
        sodipodi:nodetypes="ccccc" />
     <path
-       transform="translate(-145,90)"
-       d="m 470,85 v 1 h 145 v -1 z"
-       style="fill:#000000;fill-opacity:1;stroke:none;opacity:0.12"
-       id="path6098-4-8" />
-    <path
        style="opacity:1;fill:#f2f2f2;fill-opacity:1;stroke:none;stroke-width:1"
        d="m 325,176 v 30 h 145 v -30 z"
        id="path6092-3-3" />
-    <path
-       style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.182574;opacity:0.12"
-       d="m 325,176 v 1 h 145 v -1 z"
-       id="path996"
-       inkscape:connector-curvature="0"
-       sodipodi:nodetypes="ccccc" />
+    <path id="path996" d="m 325,176 h 145 v .75 h -145 z" style="fill:#8e8e8e;fill-opacity:0.5882353;stroke:none" />
   </g>
   <rect
      style="fill:#ff00ff;fill-opacity:1;stroke:none;stroke-width:0.341566"
@@ -456,15 +427,7 @@
        id="path1023"
        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1"
        d="m 432,201.0625 c 16.17,0 22,5.83 22,22 v 8 h -29 v -30 z" />
-    <path
-       id="path3"
-       style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1;opacity:0.12"
-       d="m 432,201.0625 c 16.17,0 22,5.83 22,22 v 8 h -1 v -8 c 0,-15.43 -5.57,-21 -21,-21 h -7 v -1 z" />
-    <path
-       id="path5"
-       d="M 103 85 C 86.09 85 80 91.09 80 108 V 116 H 81 V 108 C 81 91.83 86.83 86 103 86 H 110 V 85 Z"
-       transform="matrix(-1,0,0,1,535,115.0625)"
-       style="fill:#000000;opacity:0.12" />
+    <path id="path3" d="m 432,201.0625 c 16.17,0 22,5.83 22,22 v 8 h -.75 v -8 c 0,-15.61 -5.64,-21.25 -21.25,-21.25 h -7 v -.75 z" style="fill:#8e8e8e;fill-opacity:0.5882353;stroke:none" />
   </g>
   <use
      x="0"
@@ -505,10 +468,7 @@
        id="path17"
        d="m 441.26562,195 c 0.34361,0.59655 0.98666,0.99717 1.72657,1 H 470 v -1 z"
        style="fill:#f2f2f2;fill-opacity:1" />
-    <path
-       id="path18"
-       d="m 440.16992,195 c 0.4101,1.16742 1.51905,2 2.83008,2 h 27 v -1 h -27 c -0.74321,0 -1.38955,-0.40135 -1.73438,-1 H 441 Z"
-       style="fill:#000000;opacity:0.12" />
+    <path id="path18" d="m 441.26562,195 c .35,.61 .99,1 1.72657,1 H 470 v -.75 h -27 c -.37,0 -.6,-.09 -.75,-.25 z" style="fill:#646464;fill-opacity:0.7254902;stroke:none" />
   </g>
   <g
      id="decoration-inactive-left">
@@ -521,10 +481,7 @@
        style="fill:#f2f2f2;fill-opacity:1;stroke:none;stroke-width:0.994169"
        d="m 441,110 v 84.99998 h 29 V 110 Z"
        id="path6339-9-9" />
-    <path
-       id="path23"
-       d="m 440,110 v 84 c 0,0.35096 0.0602,0.68748 0.16992,1 h 1.0957 C 441.09638,194.70616 441,194.36479 441,194 v -84 z"
-       style="fill:#000000;opacity:0.12" />
+    <path id="path23" d="m 441,110 h .75 v 84 c 0,.61 .44,1 1.25,1 h -1.73 c -.18,-.3 -.27,-.64 -.27,-1 z" style="fill:url(#window-keyline-side);stroke:none" />
   </g>
   <use
      x="0"
@@ -542,14 +499,7 @@
        id="rect5073-4-9-6"
        style="fill:#f2f2f2;fill-opacity:1;stroke:none;stroke-width:1"
        d="m 463,80 c -16.17,0 -22,5.83 -22,22 v 8 h 29 v -30 z" />
-    <path
-       id="path30"
-       d="m 463,79 c -16.91,0 -23,6.09 -23,23 v 8 h 1 v -8 c 0,-16.17 5.83,-22 22,-22 h 7 v -1 z"
-       style="fill:#000000;opacity:0.12" />
-    <path
-       id="path32"
-       style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1;opacity:0.12"
-       d="m 463,80 c -16.17,0 -22,5.83 -22,22 v 1 c 0,-16.17 5.83,-22 22,-22 h 7 v -1 z" />
+    <path id="path32" d="m 463,80 c -16.17,0 -22,5.83 -22,22 v 8 h .75 v -8 c 0,-15.61 5.64,-21.25 21.25,-21.25 h 7 v -.75 z" style="fill:#8e8e8e;fill-opacity:0.5882353;stroke:none" />
   </g>
   <use
      x="0"

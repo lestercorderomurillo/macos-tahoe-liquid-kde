@@ -145,9 +145,15 @@ int main() {
         state.frame = effect.implicitFrame(&window);
         assert(!state.frame.has_value());
         assert(effect.blurRegion(&window) == capsule);
+        window.decorated = true;
+        assert(!effect.implicitFrame(&window).has_value());
+        window.decorated = false;
     }
     window.type = EffectWindow::Normal;
+    assert(!effect.implicitFrame(&window).has_value());
+    window.decorated = true;
     assert(effect.implicitFrame(&window) == Region(QRect(0, 0, 120, 120)));
+    window.decorated = false;
 
     // Recover the client curve for both the detached capsule and popup panel.
     // Keep custom cutouts and asymmetric shapes on the existing render path.

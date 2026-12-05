@@ -1314,8 +1314,8 @@ def gtk4_legacy_adaptive_css(source: str, mode: str = "light") -> str:
     # live libadwaita palette, but select our literal button artwork explicitly.
     if mode not in ("light", "dark"):
         raise ValueError("Unknown GTK appearance")
-    # This sheet starts from the light chrome. Retain its chosen shadow
-    # depth, but use the bundled dark hairline at the window perimeter.
+    # Recognize older installed sheets during an upgrade. The shared keyline
+    # in current sheets already has the same profile in both appearances.
     if mode == "dark":
         source = source.replace("@define-color finder_window_outline transparent;",
                                 "@define-color finder_window_outline rgba(255, 255, 255, 0.9);")
@@ -1325,7 +1325,7 @@ def gtk4_legacy_adaptive_css(source: str, mode: str = "light") -> str:
                         source)
     source = re.sub(r'(windows-assets/golden-gate-[\w-]+)-(?:light|dark)(\.svg)',
                     lambda match: match[1] + "-" + mode + match[2], source)
-    return "/* mac-tahoe-liquid-kde: adaptive legacy GTK 4 */\n" + source
+    return f"/* mac-tahoe-liquid-kde: adaptive legacy GTK 4 */\n/* appearance: {mode} */\n" + source
 
 
 def _gtk4_version() -> tuple[int, int]:
@@ -1447,6 +1447,13 @@ def _gtk4_css_is_replaceable(path: Path, themes_root: Path) -> bool:
         text = text[:-len(import_line)].rstrip()
     if text == GTK4_ADAPTIVE_CSS.strip():
         return True
+
+    def matches_legacy(light_source):
+        for mode in ("light", "dark"):
+            current = gtk4_legacy_adaptive_css(light_source, mode).strip()
+            if text in (current, current.replace(f"/* appearance: {mode} */\n", "", 1)):
+                return True
+        return False
     # kde-gtk-config may replace our adaptive symlink with a regular copy.
     # During an edition/accent upgrade the installed theme is already new,
     # while this cached source still proves ownership of the outgoing sheet.
@@ -1457,9 +1464,7 @@ def _gtk4_css_is_replaceable(path: Path, themes_root: Path) -> bool:
                 and cached_adaptive.is_file()
                 and cached_adaptive.read_text(encoding="utf-8").strip() == text):
             return True
-        if cached_light.is_file() and any(gtk4_legacy_adaptive_css(
-                cached_light.read_text(encoding="utf-8"), mode).strip() == text
-                for mode in ("light", "dark")):
+        if cached_light.is_file() and matches_legacy(cached_light.read_text(encoding="utf-8")):
             return True
     except OSError:
         pass
@@ -1475,8 +1480,7 @@ def _gtk4_css_is_replaceable(path: Path, themes_root: Path) -> bool:
                     source = candidate.read_text(encoding="utf-8")
                     if source.strip() == text:
                         return True
-                    if name == "gtk-Light.css" and any(gtk4_legacy_adaptive_css(source, mode).strip() == text
-                                                      for mode in ("light", "dark")):
+                    if name == "gtk-Light.css" and matches_legacy(source):
                         return True
             except OSError:
                 continue

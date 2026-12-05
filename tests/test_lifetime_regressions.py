@@ -23,7 +23,7 @@ def test_acrylic_decoration_region_is_not_overwritten(repo):
         "void BlurEffect::", 1,
     )[0]
 
-    assert "frame = decorationBlurRegion(w);\n    } else if (" in body
+    assert "frame = decorationBlurRegion(w);\n    } else if (m_blurDecorations && w->decoration()" in body
 
 
 def test_taskmanager_global_rect_checks_detached_items(repo):

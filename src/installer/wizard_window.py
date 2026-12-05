@@ -404,6 +404,8 @@ def add_surface_shadow(widget, *, radius, offset, opacity):
 
 
 SETTINGS_ROW_INSET = 12
+SETTINGS_SIDEBAR_RADIUS = 18
+WINDOW_KEYLINE_WIDTH = .75
 PREFERENCE_SELECTOR_WIDTH = 240
 WIDGET_SELECTOR_MIN_WIDTH = 144
 
@@ -1597,6 +1599,15 @@ class OpaqueSurface(QWidget):
             painter.drawLine(0, 0, self.width(), 0)
 
 
+def draw_window_keyline(painter, outline, bounds):
+    # Match AboutKeyline.qml in both appearances.
+    gradient = QLinearGradient(bounds.left(), bounds.top(), bounds.left(), bounds.bottom())
+    gradient.setColorAt(0, QColor("#968e8e8e"))
+    gradient.setColorAt(.5, QColor("#90808080"))
+    gradient.setColorAt(1, QColor("#b9646464"))
+    painter.strokePath(outline, QPen(gradient, WINDOW_KEYLINE_WIDTH))
+
+
 class WizardFrame(QWidget):
     """Finish the shared install/remove window after its opaque pages paint."""
     def __init__(self, parent):
@@ -1605,7 +1616,7 @@ class WizardFrame(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
     def outline(self):
-        bounds, inset = QRectF(self.rect()), 0.375
+        bounds, inset = QRectF(self.rect()), WINDOW_KEYLINE_WIDTH / 2
         left, top = inset, inset
         right, bottom = bounds.width() - inset, bounds.height() - inset
         if self.window().settings_mode:
@@ -1637,15 +1648,7 @@ class WizardFrame(QWidget):
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
         painter.fillPath(outside.subtracted(path), Qt.GlobalColor.transparent)
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
-        highlight = QLinearGradient(0, .375, 0, self.height() - .375)
-        if self.window().settings_mode:
-            light = self.palette().window().color().lightnessF() > .5
-            rim = QColor(0, 0, 0, 56) if light else QColor(224, 224, 224, 107)
-            painter.strokePath(path, QPen(rim, .5))
-        else:
-            highlight.setColorAt(0, QColor(142, 142, 142, 148))
-            highlight.setColorAt(1, QColor(98, 98, 98, 187))
-            painter.strokePath(path, QPen(highlight, .75))
+        draw_window_keyline(painter, path, QRectF(self.rect()))
 
 
 
@@ -2006,6 +2009,7 @@ class InstallerWindow(OpaqueSurface):
         self.layout.addLayout(self.main_row, 1)
         self.sidebar = QFrame()
         self.sidebar.setObjectName("settingsSidebar")
+        self.sidebar.setContentsMargins(1, 1, 1, 1)
         self.sidebar_layout = QVBoxLayout(self.sidebar)
         self.sidebar_layout.setContentsMargins(0, 0, 1, 0)
         self.sidebar_layout.setSpacing(0)
@@ -2170,6 +2174,7 @@ class InstallerWindow(OpaqueSurface):
         self.frame_edge.setGeometry(self.rect())
         self.resize_border = ResizeBorder(self)
         self.sidebar_opaque = False
+        self.sidebar_tint = QColor(Qt.GlobalColor.transparent)
         self.backdrop_blurred = False
         self.blur_region = QRegion()
         self.blur_timer = QTimer(self)
@@ -2229,6 +2234,7 @@ class InstallerWindow(OpaqueSurface):
     def configure_window_mode(self):
         self.resize_border.setVisible(self.settings_mode and not self.isMaximized() and not self.isFullScreen())
         self.main_row.setContentsMargins(*((6, 6, 0, 6) if self.settings_mode else (0, 0, 0, 0)))
+        self.main_row.setSpacing(4 if self.settings_mode else 0)
         self.sidebar.setVisible(self.settings_mode)
         self.settings_toolbar.setVisible(self.settings_mode)
         self.footer.setVisible(not self.settings_mode)
@@ -2676,17 +2682,29 @@ class InstallerWindow(OpaqueSurface):
             self.configure_window_mode()
         self.render()
 
+    def sidebar_outline(self, inset=0):
+        bounds = QRectF(self.sidebar.geometry()).adjusted(inset, inset, -inset, -inset)
+        radius = SETTINGS_SIDEBAR_RADIUS - inset
+        path = QPainterPath()
+        path.addRoundedRect(bounds, radius, radius)
+        return path
+
     def paintEvent(self, event):
         super().paintEvent(event)
         if self.settings_mode:
-            # This part of the window can blend with the desktop compositor.
-            # The search field and lettering remain above the translucent tint.
             painter = QPainter(self)
-            painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(Qt.GlobalColor.black)
-            painter.drawRoundedRect(QRectF(self.sidebar.geometry()), 18, 18)
+            path = self.sidebar_outline()
+            shadow = path.translated(0, 1)
+            for width, opacity in ((8, 3), (6, 5), (4, 7), (2, 12)):
+                painter.strokePath(shadow, QPen(QColor(0, 0, 0, opacity), width))
+            # Clear the interior so the blur and tint show through without a shadow behind the text.
+            painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+            painter.fillPath(path, Qt.GlobalColor.black)
+            painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+            painter.fillPath(path, self.sidebar_tint)
+            draw_window_keyline(painter, self.sidebar_outline(WINDOW_KEYLINE_WIDTH / 2),
+                                QRectF(self.sidebar.geometry()))
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -2712,9 +2730,7 @@ class InstallerWindow(OpaqueSurface):
             return
         region = QRegion()
         if self.settings_mode and not self.sidebar_opaque:
-            path = QPainterPath()
-            path.addRoundedRect(QRectF(self.sidebar.geometry()), 18, 18)
-            region = QRegion(path.toFillPolygon().toPolygon())
+            region = QRegion(self.sidebar_outline().toFillPolygon().toPolygon())
             if not (self.isMaximized() or self.isFullScreen()):
                 region &= QRegion(self.frame_edge.outline().toFillPolygon().toPolygon())
         changed = region != self.blur_region
@@ -2745,19 +2761,14 @@ class InstallerWindow(OpaqueSurface):
             alpha = round(255 * (1 - transparency / 100))
         if group.get("FinderOpaque", "false").lower() == "true":
             alpha = 255
-        rim = "rgba(255, 255, 255, 235)" if light else "rgba(255, 255, 255, 15)"
-        style = f"""
-            QFrame#settingsSidebar {{
-                background: rgba({channel}, {channel}, {channel}, {alpha});
-                border: 1px solid {rim}; border-radius: 18px;
-            }}
-        """
         opaque = alpha == 255
         if opaque != self.sidebar_opaque:
             self.sidebar_opaque = opaque
             self.blur_timer.start(0)
-        if style != self.sidebar.styleSheet():
-            self.sidebar.setStyleSheet(style)
+        tint = QColor(channel, channel, channel, alpha)
+        if tint != self.sidebar_tint:
+            self.sidebar_tint = tint
+            self.update(self.sidebar.geometry())
 
     def refresh_desktop_scheme(self):
         settings = QSettings(str(self.desktop_config), QSettings.Format.IniFormat)

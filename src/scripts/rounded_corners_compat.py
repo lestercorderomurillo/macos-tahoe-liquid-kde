@@ -6,8 +6,8 @@
 
 """Apply the theme's reviewed changes to the verified Rounded Corners source.
 
-Upstream v0.11.0 already detects the 6.8 texture orientation (PR #547); only
-desktop exclusion, native Finder edges and shared Acrylic Glass geometry remain.
+Upstream v0.11.0 detects the 6.8 texture orientation (PR #547). The theme
+supplies default window keylines, desktop exclusions, and shared blur geometry.
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 from pathlib import Path
@@ -63,10 +63,16 @@ _REPLACEMENTS = {
 
     // Initialize color previews and window list"""),
     ),
+    "src/kcm/options.kcfg": tuple(
+        (f'<entry name="{name}" type="Double">\n            <default>1</default>',
+         f'<entry name="{name}" type="Double">\n            <default>0</default>')
+        for name in ("OutlineThickness", "InactiveOutlineThickness",
+                     "SecondOutlineThickness", "InactiveSecondOutlineThickness")
+    ),
     "src/Window.h": (
         ("        KWin::EffectWindow *w;", """        KWin::EffectWindow *w;
         bool nativeFinderEdge = false;
-        bool usesNativeFinderFrame() const;"""),
+        bool usesNativeClientFrame() const;"""),
     ),
     "src/WindowConfig.cpp": (
         ("static_cast<float>(Config::size());\n    config.shadowSize   = static_cast<float>(Config::shadowSize())",
@@ -75,10 +81,13 @@ _REPLACEMENTS = {
          f"{CORNER_RADIUS}.0f;\n    config.shadowSize   = static_cast<float>(Config::inactiveShadowSize())"),
     ),
     "src/Window.cpp": (
-        ("bool ShapeCorners::Window::hasRoundCorners() const", """bool ShapeCorners::Window::usesNativeFinderFrame() const
+        ("bool ShapeCorners::Window::hasRoundCorners() const", """bool ShapeCorners::Window::usesNativeClientFrame() const
 {
-    // Floating GTK windows include the complete curved border in their buffer.
-    return nativeFinderEdge && !isMaximized && !isTiled && !w->isFullScreen() &&
+    // A client with its own shadow margins also paints the frame in its buffer.
+    const auto frame = w->frameGeometry();
+    const auto buffer = w->bufferGeometry();
+    const bool clientFrame = !w->hasDecoration() && buffer.contains(frame) && buffer.size() != frame.size();
+    return (nativeFinderEdge || clientFrame) && !isMaximized && !isTiled && !w->isFullScreen() &&
            Config::useNativeDecorationShadows() && currentConfig.outline.size <= 0 &&
            currentConfig.secondOutline.size <= 0 && currentConfig.outerOutline.size <= 0;
 }
@@ -141,14 +150,15 @@ uniform bool nativeFinderEdge;"""),
     // If the shader is not valid or the window is not managed or doesn't need the effect, fall back to default."""),
         ("    // If the window should have rounded corners, adjust the paint and opaque regions.", """    // Share the animated logical geometry with Acrylic Glass for this frame.
     // This is runtime state only: neither effect rewrites the other's settings.
+    const bool nativeClientFrame = window->usesNativeClientFrame();
     kwindow->setProperty("_mttkde_corner_shape_v1", QVariantList{
-        window->usesNativeFinderFrame() ? 21.0 :
+        nativeClientFrame && window->nativeFinderEdge ? 21.0 :
             (window->hasRoundCorners() ? double(window->currentConfig.cornerRadius) : 0.0),
-        !window->usesNativeFinderFrame() && Config::useSquircleShape() ? double(Config::squircleness()) : 0.0});
+        !nativeClientFrame && Config::useSquircleShape() ? double(Config::squircleness()) : 0.0});
 
     // If the window should have rounded corners, adjust the paint and opaque regions."""),
         ("!window->hasEffect()) {\n        unredirect(kwindow);",
-         "!window->hasEffect() || window->usesNativeFinderFrame()) {\n        unredirect(kwindow);"),
+         "!window->hasEffect() || window->usesNativeClientFrame()) {\n        unredirect(kwindow);"),
         ("""    if (m_windowManager->addWindow(kwindow)) {
         // Redirect the window and set the shader if it was successfully added.
         redirect(kwindow);
