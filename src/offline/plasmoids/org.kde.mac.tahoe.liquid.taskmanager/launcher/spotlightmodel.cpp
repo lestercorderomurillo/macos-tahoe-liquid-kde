@@ -7,7 +7,13 @@
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QDirIterator>
+#include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkProxy>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QSet>
 #include <QGuiApplication>
 #include <QMimeDatabase>
@@ -17,6 +23,7 @@
 #include <QtConcurrentRun>
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 namespace {
@@ -289,6 +296,7 @@ QList<Result> collect(const QString &query, SpotlightModel::Scope scope)
 
 SpotlightModel::SpotlightModel(QObject *parent) : QAbstractListModel(parent)
 {
+    m_network.setProxy(QNetworkProxy::NoProxy);
     m_debounce.setInterval(65);
     m_debounce.setSingleShot(true);
     connect(&m_debounce, &QTimer::timeout, this, &SpotlightModel::startSearch);
@@ -297,6 +305,87 @@ SpotlightModel::SpotlightModel(QObject *parent) : QAbstractListModel(parent)
         if (m_runningRevision == m_revision) replace(m_worker.result());
         else if (!m_debounce.isActive()) startSearch();
     });
+}
+
+void SpotlightModel::clearAnswer()
+{
+    if (m_reply) {
+        auto *reply = std::exchange(m_reply, nullptr);
+        reply->abort();
+    }
+    m_conversation = {};
+    m_answer.clear();
+    m_answerError.clear();
+    Q_EMIT answerChanged();
+}
+
+void SpotlightModel::ask(const QString &text)
+{
+    const QString question = text.trimmed();
+    if (asking() || question.isEmpty()) return;
+    m_answer.clear();
+    m_answerError.clear();
+    QFile config(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                 + u"/mac-tahoe-liquid-kde/local-assistant.json"_s);
+    QJsonObject settings;
+    if (config.open(QIODevice::ReadOnly)) settings = QJsonDocument::fromJson(config.read(16384)).object();
+    QUrl endpoint(settings.value(u"address"_s).toString(), QUrl::StrictMode);
+    const QString model = settings.value(u"model"_s).toString().trimmed();
+    if (!endpoint.isValid() || endpoint.scheme() != u"http"
+        || (endpoint.host() != u"127.0.0.1" && endpoint.host() != u"::1")
+        || endpoint.port() <= 0 || endpoint.path() != u"/v1" || !endpoint.userInfo().isEmpty()
+        || endpoint.hasQuery() || endpoint.hasFragment() || model.isEmpty() || model.size() > 512) {
+        m_answerError = tr("Set up a local model in AI Assistance settings.");
+        Q_EMIT answerChanged();
+        return;
+    }
+    if (m_endpoint != endpoint || m_model != model) {
+        m_conversation = {};
+        m_endpoint = endpoint;
+        m_model = model;
+    }
+    endpoint.setPath(u"/v1/chat/completions"_s);
+    QNetworkRequest request(endpoint);
+    request.setHeader(QNetworkRequest::ContentTypeHeader, u"application/json"_s);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    request.setTransferTimeout(120000);
+    QJsonArray messages = m_conversation;
+    while (messages.size() >= 8) {
+        messages.removeFirst();
+        messages.removeFirst();
+    }
+    messages.append(QJsonObject{{u"role"_s, u"user"_s}, {u"content"_s, question.left(4096)}});
+    const QJsonObject payload{{u"model"_s, model}, {u"messages"_s, messages},
+                             {u"stream"_s, false}, {u"max_tokens"_s, 1024}};
+    auto *reply = m_network.post(request, QJsonDocument(payload).toJson(QJsonDocument::Compact));
+    m_reply = reply;
+    constexpr qint64 responseLimit = 2 * 1024 * 1024;
+    connect(reply, &QIODevice::readyRead, this, [reply] {
+        if (reply->bytesAvailable() > responseLimit) reply->abort();
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, messages = std::move(messages)]() mutable {
+        reply->deleteLater();
+        if (reply != m_reply) return;
+        m_reply = nullptr;
+        if (reply->error() != QNetworkReply::NoError || reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200) {
+            m_answerError = tr("The local model could not answer. Check the server and model in AI Assistance settings.");
+        } else {
+            const auto response = QJsonDocument::fromJson(reply->read(responseLimit)).object();
+            const auto choices = response.value(u"choices"_s).toArray();
+            if (!choices.isEmpty()) {
+                m_answer = choices.first().toObject().value(u"message"_s).toObject()
+                               .value(u"content"_s).toString().trimmed();
+            }
+            if (m_answer.isEmpty()) {
+                m_answerError = tr("The local model returned no answer.");
+            } else {
+                messages.append(QJsonObject{{u"role"_s, u"assistant"_s}, {u"content"_s, m_answer.left(16384)}});
+                m_conversation = std::move(messages);
+            }
+        }
+        Q_EMIT answerChanged();
+    });
+    Q_EMIT answerChanged();
 }
 void SpotlightModel::search(const QString &text, Scope scope)
 {

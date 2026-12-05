@@ -1,4 +1,4 @@
-"""Preview the edited material on a toolbar over the bundled landscape."""
+"""Preview Dock glass on a toolbar over the edition's bundled wallpaper."""
 import logging
 
 from PyQt6.QtCore import QPointF, Qt, QRectF
@@ -15,7 +15,15 @@ class GlassSample(QWidget):
         from wizard_window import picture
         super().__init__(host)
         self.setFixedSize(self.preview_width, self.photo_height + 34)
-        self.scene = picture("landscape.jpg", self.width(), self.photo_height, cover=True)
+        golden = host.asset_edition == "golden-gate"
+        wallpaper = "golden" if golden else "tahoe"
+        # Frame the Golden Gate folds so they pass through the glass capsules.
+        crop = (42, 434, 700, 385) if golden else None
+        self.scenes = {
+            dark: picture(f"{wallpaper}{'-dark' if dark else ''}.jpg", self.width(),
+                          self.photo_height, cover=True, crop=crop)
+            for dark in (False, True)
+        }
         self.search = host.t("Search")
         self.unavailable = host.t("Unavailable")
         self.values = {}
@@ -27,9 +35,9 @@ class GlassSample(QWidget):
         from glass_preview_renderer import GlassRenderer
         if self.renderer is None:
             self.renderer = GlassRenderer(self)
-        scene = self.scene.toImage().scaled(round(self.width()*scale), round(self.photo_height*scale),
-                                            Qt.AspectRatioMode.IgnoreAspectRatio,
-                                            Qt.TransformationMode.SmoothTransformation)
+        scene = self.scenes[dark].toImage().scaled(round(self.width()*scale), round(self.photo_height*scale),
+                                                   Qt.AspectRatioMode.IgnoreAspectRatio,
+                                                   Qt.TransformationMode.SmoothTransformation)
         return self.renderer.render(scene, self.capsules, self.values, dark, scale)
 
     def paintEvent(self, event):
@@ -52,16 +60,9 @@ class GlassSample(QWidget):
         frame = QPainterPath()
         frame.addRoundedRect(photo, 9, 9)
         p.setClipPath(frame)
-        p.drawPixmap(0, 0, self.scene)
+        p.drawPixmap(0, 0, self.scenes[dark])
         if self.surface_image is not None:
             p.drawImage(photo, self.surface_image)
-            # The client surface is composited on top of KWin's glass pass.
-            tint = QColor("#1c1c1c" if dark else "#fafafa")
-            tint.setAlphaF(1 - self.values["SurfaceTransparencyDark" if dark else "SurfaceTransparencyLight"]/100)
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(tint)
-            for rect in self.capsules:
-                p.drawRoundedRect(rect, rect.height()/2, rect.height()/2)
         elif self.error:
             badge = QRectF(6, self.photo_height-24, self.width()-12, 20)
             p.fillRect(badge, QColor(32,32,32,205))

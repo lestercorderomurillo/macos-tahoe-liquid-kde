@@ -434,6 +434,31 @@ networkHandler.setProperty('scanning',True);assert not child(netMenu,'scanNetwor
 wireless.setProperty('wirelessHwEnabled',False);assert not saved.property('enabled')
 wireless.setProperty('wirelessHwEnabled',True)
 
+# Settings gets the live SSID even when the applet proxy omits its row.
+statusRows = Rows([
+    dict(Name='Home profile', Ssid='Home Wi-Fi', Type=enums.property('wireless'),
+         ConnectionPath='/home', DevicePath='/wifi', SpecificPath='/ap', ConnectionState=0),
+    dict(Name='Ethernet LAN', Ssid='', Type=enums.property('wired'),
+         ConnectionPath='/wired', DevicePath='/ethernet', SpecificPath='', ConnectionState=enums.property('activated')),
+])
+settingsWifi = component('WifiView.qml', {
+    'settingsPage': True, 'wireless': wireless, 'devices': devices, 'handler': networkHandler,
+    'connections': networkRows, 'statusConnections': statusRows,
+})
+disconnected = child(settingsWifi, 'wirelessDisconnected')
+assert disconnected.property('visible')
+assert any(row.property('visible') and row.property('text') == 'Ethernet LAN'
+           for row in menuRows(settingsWifi, 'wiredRow'))
+statusRows.update(0, 'ConnectionState', enums.property('activated'))
+current = next(row for row in menuRows(settingsWifi, 'currentWirelessRow') if row.property('visible'))
+assert current.property('text') == 'Home Wi-Fi' and current.property('detail') == 'Connected'
+assert not disconnected.property('visible')
+assert not any(row.property('visible') for row in menuRows(netMenu, 'currentWirelessRow'))
+click(current)
+assert networkHandler.property('calls').toVariant() == ['/home', '/wifi']
+statusRows.update(0, 'ConnectionState', 0)
+assert not current.property('visible') and disconnected.property('visible')
+
 screens = Rows([dict(displayName='test-display',label='External monitor',maxBrightness=100,brightness=60)])
 control = fake('''QtObject {
     property var displays

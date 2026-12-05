@@ -76,6 +76,7 @@ PlasmaCore.Dialog {
         smartSearch = smart;
         previewUrl = "";
         question = "";
+        matches.clearAnswer();
         showAllMatches = false;
         scope = Native.SpotlightModel.Everywhere;
         input.clear();
@@ -93,18 +94,26 @@ PlasmaCore.Dialog {
         input.forceActiveFocus();
     }
     function ask() {
-        if (!smartSearch || !input.text.trim()) return;
-        question = input.text.trim();
-        lastQuestion = question;
+        submitQuestion(input.text.trim());
+    }
+    function submitQuestion(text) {
+        if (!smartSearch || matches.asking || !text) return;
+        question = text;
+        lastQuestion = text;
         choosing = false;
         input.clear();
+        chatScroll.contentItem.contentY = 0;
+        matches.ask(text);
         input.forceActiveFocus();
     }
     function updateSearch() {
         matches.search(visible && !chat ? input.text : "", visible && !chat ? scope : Native.SpotlightModel.Everywhere);
     }
     onScopeChanged: if (input) updateSearch()
-    onVisibleChanged: if (!visible) matches.search("", Native.SpotlightModel.Everywhere)
+    onVisibleChanged: if (!visible) {
+        matches.clearAnswer();
+        matches.search("", Native.SpotlightModel.Everywhere);
+    }
     onWidthChanged: if (visible) position()
     onHeightChanged: if (visible) position()
 
@@ -229,7 +238,7 @@ PlasmaCore.Dialog {
                         popup.modeIndex = (popup.modeIndex + (backwards ? -1 : 1) + 4) % 4;
                     } else if (popup.choosing && popup.modeIndex >= 0 && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) popup.choose(popup.modeIndex);
                     else if (event.key === Qt.Key_Escape) {
-                        if (popup.chat) { popup.question = ""; input.clear(); }
+                        if (popup.chat) { popup.question = ""; matches.clearAnswer(); input.clear(); }
                         else if (input.text.length) input.clear();
                         else if (popup.scope !== Native.SpotlightModel.Everywhere) popup.scope = Native.SpotlightModel.Everywhere;
                         else if (popup.choosing) popup.choosing = false;
@@ -276,10 +285,10 @@ PlasmaCore.Dialog {
                         x: 49; width: parent.width - x; anchors.verticalCenter: parent.verticalCenter
                         spacing: 3
                         Text { width: parent.width; text: popup.lastQuestion; font.pixelSize: 16; color: popup.ink; elide: Text.ElideRight }
-                        Text { width: parent.width; text: i18n("Work in progress."); font.pixelSize: 15; color: popup.ink; opacity: .65; elide: Text.ElideRight }
+                        Text { width: parent.width; text: i18n("Ask again"); font.pixelSize: 15; color: popup.ink; opacity: .65; elide: Text.ElideRight }
                     }
                 }
-                onClicked: { popup.question = popup.lastQuestion; popup.choosing = false; input.forceActiveFocus(); }
+                onClicked: popup.submitQuestion(popup.lastQuestion)
             }
             Repeater {
                 model: popup.modes
@@ -425,11 +434,32 @@ PlasmaCore.Dialog {
                 text: i18n("No matches"); color: popup.ink; opacity: .65
             }
         }
-        Column {
+        Controls.ScrollView {
+            id: chatScroll
             visible: popup.chat
-            x: 28; y: 24; width: canvas.width - 56; spacing: 24
-            Text { width: parent.width; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: popup.question; color: popup.ink; font.pixelSize: 20; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight }
-            Text { text: i18n("Work in progress."); color: popup.ink; font.pixelSize: 17 }
+            x: 28; y: 24; width: canvas.width - 56; height: Math.max(0, popup.bodyHeight - 48)
+            contentWidth: availableWidth
+            clip: true
+            Column {
+                width: chatScroll.availableWidth
+                spacing: 16
+                Text { width: parent.width; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: popup.question; color: popup.ink; font.pixelSize: 20; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight }
+                TextEdit {
+                    width: parent.width
+                    readOnly: true
+                    selectByMouse: true
+                    textFormat: TextEdit.PlainText
+                    wrapMode: TextEdit.Wrap
+                    text: matches.asking ? i18n("Waiting for the local model…") : matches.answerError || matches.answer
+                    color: popup.ink
+                    font.pixelSize: 17
+                }
+                Controls.Button {
+                    visible: matches.answerError.length > 0
+                    text: i18n("AI Assistance Settings")
+                    onClicked: { popup.visible = false; Native.SettingsRoute.open("siri"); }
+                }
+            }
         }
         GlassPane {
             id: previewPane

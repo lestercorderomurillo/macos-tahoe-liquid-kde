@@ -1,4 +1,4 @@
-"""Render the preview with Acrylic Glass's production OpenGL programs."""
+"""Render the preview with Acrylic Glass's production Dock optics."""
 from ctypes import CFUNCTYPE, c_int, c_uint, c_float
 from math import floor
 from pathlib import Path
@@ -147,11 +147,10 @@ class GlassRenderer:
         self.glClear(0x4000)
         optics = {
             "backgroundSize": QVector2D(width, height), "halfpixel": QVector2D(.5/sw, .5/sh),
-            "offset": offset, "opacity": 1., "glassReveal": 1.,
+            "offset": offset, "opacity": 1., "glassReveal": 1., "dockSurface": 1,
             "rgbDriftStrength": v["RgbDriftStrength"] * scale,
             "magnifyGlassStrength": float(v["MagnifyGlassStrength"]),
             "refractionWidth": v["RefractionWidth"] * scale,
-            "edgeLensDepth": v.get("EdgeLensDepth", 0) * scale,
             "highlightWidth": v["HighlightWidth"] * scale, "highlightStrength": float(v["HighlightStrength"]),
             "colorMatrix": color_matrix(v), "darkGradientOverlay": int(v["DarkGradientOverlay"]),
             "gradientCenterPosition": float(v["GradientCenterPosition"]),
@@ -178,7 +177,7 @@ class GlassRenderer:
                 self.glEnable(0x0BE2)
                 self.glBlendFunc(1, 1)
                 draw(self.program("noise"), result, noise.textureId(), geometry | {
-                    "noiseTextureSize": QVector2D(256,256), "opacity": 1.},
+                    "noiseTextureSize": QVector2D(256,256), "opacity": .25},
                     pixels=True, repeat=True)
         self.glDisable(0x0BE2)
         return result.toImage()

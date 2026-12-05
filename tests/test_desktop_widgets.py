@@ -88,6 +88,7 @@ from PyQt6.QtWidgets import QApplication, QWidget
 from desktop_widget_settings import NAMES, PREFIX, read_schema
 import desktop_widget_editor as editor
 import calendar_provider_settings
+from wizard_window import GlassLineEdit, SettingsSwitch
 
 app = QApplication([])
 parent = QWidget()
@@ -120,11 +121,26 @@ saved = []
 editor.apply = save
 identifier = next(key for key, record in records.items() if record[0] == PREFIX + 'calendar')
 widget = editor.DesktopWidgetEditor(identifier, records[identifier], parent)
+widget.resize(680, 430)
 widget.show()
-assert [widget.tabs.tabText(i) for i in range(widget.tabs.count())] == ['Calendar', 'Holidays']
+app.processEvents()
+assert [widget.tabs.tabText(i) for i in range(widget.tabs.count())] == ['General', 'Holidays']
+selector_keys = ('firstDayOfWeek', 'eventLookaheadDays', 'gridFontSize', 'eventFontSize')
+positions = {(field.mapTo(widget, field.rect().topRight()).x(), field.width())
+             for field in (widget.fields[key] for key in selector_keys)}
+assert len(positions) == 1, positions
+assert not widget.fields['gridFontSize'].isEnabled()
+widget.fields['autoFontSize'].click()
+assert widget.fields['gridFontSize'].isEnabled() and widget.fields['eventFontSize'].isEnabled()
+widget.fields['autoFontSize'].click()
 widget.set_values({'enabledCalendarPlugins': ['third-party-calendar']})
-assert widget.fields['enabledCalendarPlugins'].value() == ['third-party-calendar']
-widget.fields['enabledCalendarPlugins'].options['holidaysevents'].click()
+sources = widget.fields['enabledCalendarPlugins']
+assert sources.value() == ['third-party-calendar']
+assert all(isinstance(option, SettingsSwitch) for option in sources.options.values())
+holiday = sources.options['holidaysevents']
+holiday.setFocus()
+QTest.keyClick(holiday, Qt.Key.Key_Space)
+assert set(sources.value()) == {'holidaysevents', 'third-party-calendar'}
 assert widget.tabs.isTabEnabled(1)
 widget.set_values({'enabledCalendarPlugins': ['holidaysevents'], 'firstDayOfWeek': 1})
 QTest.keyClick(widget.tabs, Qt.Key.Key_Right)
@@ -138,6 +154,13 @@ widget.save_settings()
 assert saved == [(PREFIX + 'calendar', identifier,
                   {'enabledCalendarPlugins': ['astronomicalevents'], 'firstDayOfWeek': 1})]
 assert not widget.has_changes() and widget.status.text() == "Saved"
+
+identifier = next(key for key, record in records.items() if record[0] == PREFIX + 'photos')
+photos = editor.DesktopWidgetEditor(identifier, records[identifier], parent)
+folder = photos.fields['folder']
+assert isinstance(folder, GlassLineEdit) and folder.height() == 32
+folder.setText(str(root))
+assert photos.changes() == {'folder': str(root)}
 
 '''
     result = subprocess.run([sys.executable, "-c", script, str(tmp_path)], cwd=ROOT,

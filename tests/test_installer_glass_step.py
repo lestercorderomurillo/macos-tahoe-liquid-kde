@@ -53,8 +53,15 @@ for position, blur, variant in [(0, water, '0'), (25, (water+normal)/2, None),
     assert options.x() == 0 and options.geometry().bottom() == sample.geometry().bottom()
     assert options.geometry().right() < sample.geometry().left()
     expected = material(window.choices['material_blend'])
-    assert sample.values == expected['components']['control-center']
+    assert sample.values == expected['components']['dock']
     toolbar_frames.append(sample.grab().toImage().copy(122, 12, 146, 22))
+    glass = sample.surface_image
+    assert glass is not None, sample.error
+    scale = sample.devicePixelRatioF()
+    for capsule in sample.capsules:
+        x, y = round(capsule.center().x() * scale), round(capsule.center().y() * scale)
+        assert glass.pixelColor(x, y).alpha() == 255
+    assert glass.pixelColor(round(47 * scale), round(27 * scale)).alpha() == 0
     values = acrylic_glass._edition_preset()
     assert abs(float(values['BlurStrength']) - blur) < 1e-10
     if variant is not None:

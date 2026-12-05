@@ -100,7 +100,7 @@ def material_controls(host, *, inline=False):
 
     def display(position):
         blended = material(state | {"position": position})
-        preview.values = blended["components"]["control-center"]
+        preview.values = blended["components"]["dock"]
         preview.update()
         title = host.t(TITLES[position // 50]) if position % 50 == 0 else ""
         slider.setAccessibleDescription(f"{position}% {title}".strip())

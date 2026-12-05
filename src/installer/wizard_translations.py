@@ -36,6 +36,28 @@ No matching locations.|No se encontraron ubicaciones.|没有匹配的位置。|N
 Weather (Panel)|Tiempo en la barra|面板天气|Clima no painel|Wetter in der Leiste
 Weather|Tiempo|天气|Clima|Wetter
 Temperature unit|Unidad de temperatura|温度单位|Unidade de temperatura|Temperatureinheit
+Spotlight uses your local model to answer the questions and follow-ups you submit.|Spotlight usa tu modelo local para responder las preguntas y repreguntas que envíes.|Spotlight 使用本地模型回答你提交的问题和追问。|O Spotlight usa seu modelo local para responder às perguntas que você enviar, incluindo as de acompanhamento.|Spotlight beantwortet deine Fragen und Rückfragen mit deinem lokalen Modell.
+Server type|Tipo de servidor|服务器类型|Tipo de servidor|Servertyp
+Server address|Dirección del servidor|服务器地址|Endereço do servidor|Serveradresse
+Model|Modelo|模型|Modelo|Modell
+Choose or enter a model|Elige o escribe un modelo|选择或输入模型|Escolha ou digite um modelo|Modell auswählen oder eingeben
+GGUF model file|Archivo de modelo GGUF|GGUF 模型文件|Arquivo de modelo GGUF|GGUF-Modelldatei
+Use a model already installed in Ollama, or select a GGUF file for llama.cpp.|Usa un modelo ya instalado en Ollama o selecciona un archivo GGUF para llama.cpp.|使用 Ollama 中已安装的模型，或为 llama.cpp 选择一个 GGUF 文件。|Use um modelo já instalado no Ollama ou selecione um arquivo GGUF para o llama.cpp.|Verwende ein bereits in Ollama installiertes Modell oder wähle eine GGUF-Datei für llama.cpp.
+Use a model already installed in Ollama, or select a GGUF file for llama.cpp. Start the server separately, then check its connection.|Usa un modelo ya instalado en Ollama o selecciona un archivo GGUF para llama.cpp. Inicia el servidor por separado y comprueba la conexión.|使用 Ollama 中已安装的模型，或为 llama.cpp 选择一个 GGUF 文件。单独启动服务器，然后检查连接。|Use um modelo já instalado no Ollama ou selecione um arquivo GGUF para o llama.cpp. Inicie o servidor separadamente e verifique a conexão.|Verwende ein bereits in Ollama installiertes Modell oder wähle eine GGUF-Datei für llama.cpp. Starte den Server separat und prüfe anschließend die Verbindung.
+Start server|Iniciar servidor|启动服务器|Iniciar servidor|Server starten
+Stop server|Detener servidor|停止服务器|Parar servidor|Server stoppen
+Check connection|Comprobar conexión|检查连接|Verificar conexão|Verbindung prüfen
+Checking…|Comprobando…|正在检查…|Verificando…|Wird geprüft …
+Could not list models from the local server.|No se pudieron listar los modelos del servidor local.|无法列出本地服务器上的模型。|Não foi possível listar os modelos do servidor local.|Die Modellliste des lokalen Servers konnte nicht geladen werden.
+Models found. Choose one and save.|Se encontraron modelos. Elige uno y guarda los cambios.|已找到模型。选择一个并保存。|Modelos encontrados. Escolha um e salve.|Modelle gefunden. Wähle eines aus und speichere.
+The server has no models available.|El servidor no tiene modelos disponibles.|服务器上没有可用的模型。|O servidor não tem modelos disponíveis.|Auf dem Server sind keine Modelle verfügbar.
+Could not manage the local model server.|No se pudo controlar el servidor de modelos local.|无法管理本地模型服务器。|Não foi possível controlar o servidor de modelos local.|Der lokale Modellserver konnte nicht gesteuert werden.
+Server launch requested. Check its connection once the model is ready.|Se solicitó el inicio del servidor. Comprueba la conexión cuando el modelo esté listo.|已请求启动服务器。模型就绪后请检查连接。|A inicialização do servidor foi solicitada. Verifique a conexão quando o modelo estiver pronto.|Der Serverstart wurde angefordert. Prüfe die Verbindung, sobald das Modell bereit ist.
+Server stopped.|Servidor detenido.|服务器已停止。|Servidor parado.|Server gestoppt.
+Enter a local HTTP address with a port, such as http://127.0.0.1:11434/v1.|Introduce una dirección HTTP local con puerto, como http://127.0.0.1:11434/v1.|输入带端口的本地 HTTP 地址，例如 http://127.0.0.1:11434/v1。|Digite um endereço HTTP local com porta, como http://127.0.0.1:11434/v1.|Gib eine lokale HTTP-Adresse mit Port ein, zum Beispiel http://127.0.0.1:11434/v1.
+Choose a model before saving.|Elige un modelo antes de guardar.|请先选择模型，再保存。|Escolha um modelo antes de salvar.|Wähle vor dem Speichern ein Modell aus.
+Install Ollama or llama-server to start it from Settings.|Instala Ollama o llama-server para iniciarlo desde Ajustes.|安装 Ollama 或 llama-server 后，即可从设置启动服务器。|Instale o Ollama ou o llama-server para iniciá-lo pelos Ajustes.|Installiere Ollama oder llama-server, um den Server aus den Einstellungen zu starten.
+Choose a local GGUF model file to start llama.cpp.|Elige un archivo de modelo GGUF local para iniciar llama.cpp.|选择本地 GGUF 模型文件以启动 llama.cpp。|Escolha um arquivo de modelo GGUF local para iniciar o llama.cpp.|Wähle eine lokale GGUF-Modelldatei, um llama.cpp zu starten.
 About|Acerca de|关于|Sobre|Über
 Photos|Fotos|照片|Fotos|Fotos
 Folder|Carpeta|文件夹|Pasta|Ordner
@@ -428,6 +450,7 @@ Applying these changes may reinstall components and restart Plasma.|Aplicar esto
 Windows|Ventanas|窗口|Janelas|Fenster
 Icons & Typography|Iconos y tipografía|图标与字体|Ícones e tipografia|Symbole & Typografie
 Applications|Aplicaciones|应用程序|Aplicativos|Anwendungen
+Applications & Startup|Aplicaciones y arranque|应用程序与启动|Aplicativos e inicialização|Anwendungen & Start
 Startup & Display|Arranque y pantalla|启动与显示|Inicialização e tela|Start & Anzeige
 Dock and menu bar|Dock y barra de menús|程序坞与菜单栏|Dock e barra de menus|Dock und Menüleiste
 Applying appearance…|Aplicando apariencia…|正在应用外观…|Aplicando aparência…|Erscheinungsbild wird angewendet …

@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import "../offline/plasmoids/org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Settings
 import org.kde.plasma.private.volume as Audio
 
@@ -19,10 +20,12 @@ ColumnLayout {
     readonly property int leftChannel: channels.indexOf("front-left")
     readonly property int rightChannel: channels.indexOf("front-right")
     readonly property bool stereo: !microphone && channels.length === 2 && leftChannel >= 0 && rightChannel >= 0
+    readonly property int rowInset: 8
+    readonly property int controlWidth: Math.round(Math.max(0, width - 2 * rowInset) * 0.55)
 
     Audio.VolumeMonitor { id: meter; target: view.monitorInput && view.microphone ? view.device : null }
     clip: true
-    spacing: 9
+    spacing: microphone ? 5 : 9
     SystemPalette { id: colors }
     Audio.SinkModel { id: outputs }
     Audio.SourceModel { id: inputs }
@@ -32,8 +35,8 @@ ColumnLayout {
         spacing: 2
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 8
-            Layout.rightMargin: 8
+            Layout.leftMargin: view.rowInset
+            Layout.rightMargin: view.rowInset
             Controls.Label { Layout.fillWidth: true; text: i18n("Name"); color: slider.labelColor; font.bold: true }
             Controls.Label { Layout.preferredWidth: view.width * 0.25; text: i18n("Type"); color: slider.labelColor; font.bold: true }
         }
@@ -47,7 +50,7 @@ ColumnLayout {
                 readonly property string port: audioDevice.ports[audioDevice.activePortIndex]?.description ?? ""
                 Layout.fillWidth: true
                 implicitHeight: 29
-                horizontalPadding: 8
+                horizontalPadding: view.rowInset
                 text: audioDevice.description
                 checked: audioDevice.default
                 Accessible.selected: checked
@@ -78,12 +81,15 @@ ColumnLayout {
         }
         Controls.Label {
             visible: devices.count === 0
+            Layout.leftMargin: view.rowInset
             text: view.microphone ? i18n("No audio input") : i18n("No audio output")
         }
     }
     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: colors.mid; opacity: 0.5 }
     RowLayout {
         Layout.fillWidth: true
+        Layout.leftMargin: view.rowInset
+        Layout.rightMargin: view.rowInset
         enabled: view.deviceAvailable && view.device.volumeWritable
         Controls.Label {
             Layout.fillWidth: true
@@ -93,16 +99,42 @@ ColumnLayout {
             color: slider.labelColor
             text: view.microphone ? i18n("Input volume") : i18n("Output volume")
         }
-        Settings.SettingsSlider {
-            Layout.preferredWidth: view.width * 0.55
-            minimumLabel: "0%"
-            maximumLabel: "100%"
-            id: slider
-            objectName: "volumeSlider"
-            Accessible.name: view.microphone ? i18n("Input volume") : i18n("Output volume")
-            to: Audio.PulseAudio.NormalVolume
-            value: view.device ? view.device.volume : 0
-            onMoved: if (view.device) view.device.volume = Math.round(value)
+        RowLayout {
+            Layout.preferredWidth: view.controlWidth
+            Layout.fillWidth: false
+            spacing: 6
+            Kirigami.Icon {
+                visible: view.microphone
+                source: "audio-input-microphone"
+                isMask: true
+                roundToIconSize: false
+                color: colors.text
+                opacity: 0.55
+                implicitWidth: 12
+                implicitHeight: 12
+            }
+            Settings.SettingsSlider {
+                id: slider
+                Layout.fillWidth: true
+                inlineMarks: view.microphone
+                marks: view.microphone ? 7 : 10
+                minimumLabel: "0%"
+                maximumLabel: "100%"
+                objectName: "volumeSlider"
+                Accessible.name: view.microphone ? i18n("Input volume") : i18n("Output volume")
+                to: Audio.PulseAudio.NormalVolume
+                value: view.device ? view.device.volume : 0
+                onMoved: if (view.device) view.device.volume = Math.round(value)
+            }
+            Kirigami.Icon {
+                visible: view.microphone
+                source: "audio-input-microphone"
+                isMask: true
+                color: colors.text
+                opacity: 0.55
+                implicitWidth: 16
+                implicitHeight: 16
+            }
         }
     }
     Rectangle { visible: view.stereo; Layout.fillWidth: true; implicitHeight: 1; color: colors.mid; opacity: 0.5 }
@@ -110,6 +142,8 @@ ColumnLayout {
         visible: view.stereo
         enabled: !!view.device?.volumeWritable && view.device.volume > 0
         Layout.fillWidth: true
+        Layout.leftMargin: view.rowInset
+        Layout.rightMargin: view.rowInset
         Controls.Label {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
@@ -119,7 +153,7 @@ ColumnLayout {
             text: i18n("Balance")
         }
         Settings.SettingsSlider {
-            Layout.preferredWidth: view.width * 0.55
+            Layout.preferredWidth: view.controlWidth
             marks: 3
             minimumLabel: i18n("Left")
             maximumLabel: i18n("Right")
@@ -143,22 +177,34 @@ ColumnLayout {
             }
         }
     }
+    Rectangle { visible: view.microphone; Layout.fillWidth: true; implicitHeight: 1; color: colors.mid; opacity: 0.5 }
     RowLayout {
         visible: view.microphone
         Layout.fillWidth: true
+        Layout.leftMargin: view.rowInset
+        Layout.rightMargin: view.rowInset
         Controls.Label { Layout.fillWidth: true; color: slider.labelColor; text: i18n("Input level") }
         RowLayout {
-            Layout.maximumWidth: slider.width
-            Layout.preferredWidth: slider.width
-            spacing: 2
+            objectName: "inputLevelMeter"
+            Layout.fillWidth: false
+            Layout.preferredWidth: view.controlWidth
+            spacing: 0
             Repeater {
-                model: 16
-                Rectangle {
+                id: segments
+                model: 15
+                Item {
                     required property int index
                     Layout.fillWidth: true
-                    implicitHeight: 7
-                    radius: 2
-                    color: meter.available && !view.muted && meter.volume > index / 16 ? colors.highlight : colors.mid
+                    implicitHeight: 28
+                    readonly property bool active: meter.available && !view.muted && meter.volume > index / segments.count
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: Math.min(6, parent.width)
+                        height: 11
+                        radius: width / 2
+                        color: parent.active ? colors.highlight
+                                             : Qt.rgba(colors.text.r, colors.text.g, colors.text.b, 0.13)
+                    }
                 }
             }
         }

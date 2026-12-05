@@ -5,7 +5,7 @@ import math
 
 from PyQt6.QtCore import QTimer, Qt, QUrl, QUrlQuery
 from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
-from PyQt6.QtWidgets import QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout, QWidget
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 
@@ -13,6 +13,7 @@ GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 class WeatherForm(QWidget):
     def __init__(self, translate, parent):
         super().__init__(parent)
+        from wizard_window import GlassComboBox, GlassLineEdit, WIDGET_SELECTOR_MIN_WIDTH
         self.translate = translate
         self.selected_location = ""
         self.coordinates = (0.0, 0.0)
@@ -25,13 +26,17 @@ class WeatherForm(QWidget):
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        self.location = QLineEdit()
-        self.location.setObjectName("widgetSettingField")
-        self.location.setAccessibleName(translate("Location"))
+        self.location = GlassLineEdit()
+        location_label = QLabel(translate("Location"))
+        location_label.setMinimumWidth(120)
+        location_label.setBuddy(self.location)
+        self.location.setAccessibleName(location_label.text())
         self.location.setPlaceholderText(translate("City name (e.g. London)"))
         self.location.textEdited.connect(self.schedule_search)
-        layout.addWidget(QLabel(translate("Location")))
-        layout.addWidget(self.location)
+        location_row = QHBoxLayout()
+        location_row.addWidget(location_label)
+        location_row.addWidget(self.location, 1)
+        layout.addLayout(location_row)
         self.results = QListWidget()
         self.results.setAccessibleName(translate("Matching locations"))
         self.results.setMaximumHeight(145)
@@ -44,13 +49,16 @@ class WeatherForm(QWidget):
         self.status.hide()
         layout.addWidget(self.status)
         unit_label = QLabel(translate("Temperature unit"))
-        from wizard_window import GlassComboBox
         self.unit = GlassComboBox()
         self.unit.setAccessibleName(unit_label.text())
         self.unit.addItem(translate("Celsius (°C)"), 0)
         self.unit.addItem(translate("Fahrenheit (°F)"), 1)
-        layout.addWidget(unit_label)
-        layout.addWidget(self.unit)
+        self.unit.setFixedWidth(max(WIDGET_SELECTOR_MIN_WIDTH, self.unit.sizeHint().width()))
+        unit_label.setBuddy(self.unit)
+        unit_row = QHBoxLayout()
+        unit_row.addWidget(unit_label, 1)
+        unit_row.addWidget(self.unit)
+        layout.addLayout(unit_row)
         note = QLabel(translate("Location search and forecasts use Open-Meteo."))
         note.setWordWrap(True)
         note.setObjectName("detail")
@@ -142,7 +150,6 @@ def weather_about(translate, parent):
     page = QWidget(parent)
     layout = QVBoxLayout(page)
     layout.setContentsMargins(0, 0, 0, 0)
-    layout.addWidget(QLabel(translate("Liquid Glass Widgets")))
     description = QLabel(translate("Calendar, Clock, World Clock, Timer, Weather and Music widgets for KDE Plasma."))
     description.setWordWrap(True)
     layout.addWidget(description)

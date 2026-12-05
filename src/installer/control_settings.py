@@ -12,7 +12,6 @@ VIEWS = {
     "wifi": ("Wi-Fi", "wifi", "WifiView"),
     "focus": ("Focus", "moon", "FocusSwitch"),
     "battery": ("Battery", "battery", "BatteryView"),
-    "media": ("Now Playing", "music", "MediaView"),
 }
 ACTIONS = {
     # Notification history and job tracking belong to the running Plasma shell.
@@ -23,7 +22,7 @@ ACTIONS = {
         "org.kde.kglobalaccel.Component.invokeShortcut", "string:Overview")),
     "mirroring": ("Screen Mirroring", "mirroring", "Display Settings…", ("systemsettings", "kcm_kscreen")),
 }
-MERGED = {"microphone": "volume", "focus": "notifications", "media": "volume", "overview": "windows",
+MERGED = {"microphone": "volume", "focus": "notifications", "overview": "windows",
           "mirroring": "display"}
 CONTROLS = VIEWS | ACTIONS
 PAGES = {key: (entry[0], entry[1], ()) for key, entry in CONTROLS.items() if key not in MERGED}
@@ -41,7 +40,7 @@ def add_page_controls(window, page):
     for key, parent in MERGED.items():
         if parent != page or key in ("mirroring", "microphone"):
             continue
-        title = CONTROLS[key][0] if key in ("media", "focus") else None
+        title = CONTROLS[key][0] if key == "focus" else None
         add_controls(window, key, title)
 
 
@@ -65,14 +64,13 @@ def settings_tabs(window, name, title, labels):
 
 def add_audio_tabs(window):
     from PyQt6.QtWidgets import QVBoxLayout
-    from wizard_window import titled_settings_card
 
     tabs = settings_tabs(window, "audioDirection", "Sound", ("Output", "Input"))
     card = window.option_card()
     column = QVBoxLayout(card)
     column.setContentsMargins(4, 6, 4, 2)
     column.setSpacing(2)
-    window.body.addWidget(titled_settings_card(window, window.t("Output & Input"), card))
+    window.body.addWidget(card)
     column.addWidget(tabs)
     pages = ("volume", "microphone")
     for page in pages:
@@ -140,8 +138,6 @@ def prepare_control_views(window):
         panel = QFrame(window)
         panel.setObjectName("settingsOptionPanel")
         panel.hide()
-        if page == "media":
-            panel.setFixedWidth(158)
         window.control_panels[page] = panel
         column = QVBoxLayout(panel)
         column.setContentsMargins(SETTINGS_ROW_INSET, 8, SETTINGS_ROW_INSET, 8)
@@ -252,11 +248,10 @@ def prepare_control_views(window):
 
 def configure_view(window, page, panel, view, root):
     from PyQt6.QtCore import QProcess, QTimer, Qt
-    from wizard_window import GlassButton
+    from wizard_window import SETTINGS_ROW_INSET, GlassButton
     column = panel.layout()
     if page in ("bluetooth", "wifi", "battery"):
         # The native status views already inset their labels six logical pixels.
-        from wizard_window import SETTINGS_ROW_INSET
         column.setContentsMargins(SETTINGS_ROW_INSET - 6, 8, SETTINGS_ROW_INSET, 8)
     if page in ("bluetooth", "wifi"):
         from PyQt6.QtDBus import QDBusConnection, QDBusServiceWatcher
@@ -311,8 +306,10 @@ def configure_view(window, page, panel, view, root):
         settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", ["kcm_powerdevilprofilesconfig"]))
         column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignRight)
     if page in ("volume", "microphone"):
-        from PyQt6.QtWidgets import QFrame, QLayout
+        from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLayout
         from wizard_window import SettingsSwitch
+        inset = root.property("rowInset")
+        column.setContentsMargins(SETTINGS_ROW_INSET - inset, 8, SETTINGS_ROW_INSET - inset, 8)
         column.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         column.setSpacing(8)
         divider = QFrame()
@@ -342,7 +339,10 @@ def configure_view(window, page, panel, view, root):
         root.deviceAvailableChanged.connect(sync_mute)
         root.mutedChanged.connect(sync_mute)
         mute.clicked.connect(root.setDeviceMuted)
-        column.addWidget(mute)
+        mute_row = QHBoxLayout()
+        mute_row.setContentsMargins(inset, 0, inset - mute.track_inset, 0)
+        mute_row.addWidget(mute)
+        column.addLayout(mute_row)
         sync_mute()
     if page == "display":
         title, module = "Display Settings…", "kcm_kscreen"

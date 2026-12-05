@@ -5,7 +5,7 @@ from PyQt6.QtDBus import QDBusConnection, QDBusInterface, QDBusVariant
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
     QCheckBox, QComboBox, QFileDialog, QFrame, QHBoxLayout,
-    QLabel, QLineEdit, QListWidget, QListWidgetItem, QSpinBox, QVBoxLayout, QWidget,
+    QLabel, QListWidget, QListWidgetItem, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from control_settings import settings_tabs
@@ -68,11 +68,11 @@ class CalendarSources(QWidget):
         layout.setSpacing(0)
 
     def set_value(self, sources):
-        from wizard_window import CheckOption
+        from wizard_window import SettingsSwitch
 
         for key in dict.fromkeys([*self.labels, *sources]):
             if key not in self.options:
-                option = CheckOption(self.labels.get(key, key))
+                option = SettingsSwitch(self.labels.get(key, key))
                 self.layout().addWidget(option)
                 self.options[key] = option
                 option.toggled.connect(self.changed)
@@ -86,7 +86,7 @@ class CalendarSources(QWidget):
 class WorldClocks(QWidget):
     def __init__(self, translate, count):
         super().__init__()
-        from wizard_window import GlassComboBox
+        from wizard_window import GlassComboBox, GlassLineEdit
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -100,8 +100,7 @@ class WorldClocks(QWidget):
             time_zone.addItems(["", *zones])
             time_zone.setAccessibleName(f'{translate("Time zone")} {number}')
             time_zone.lineEdit().setPlaceholderText(translate("Time zone"))
-            label = QLineEdit()
-            label.setObjectName("widgetSettingField")
+            label = GlassLineEdit()
             label.setAccessibleName(f'{translate("Label")} {number}')
             label.setPlaceholderText(translate("Label"))
             row.addWidget(time_zone, 2)
@@ -163,6 +162,7 @@ class DesktopWidgetEditor(QWidget):
     def row_label(self, text):
         label = QLabel(text)
         label.setFont(self.row_font)
+        label.setWordWrap(True)
         return label
 
     def add_section(self, title, page):
@@ -182,7 +182,8 @@ class DesktopWidgetEditor(QWidget):
             self.sections.itemAt(number).widget().setVisible(number == index)
 
     def build(self, values):
-        from wizard_window import GlassButton, GlassComboBox, GlassSpinBox, SettingsSwitch
+        from wizard_window import (GlassButton, GlassComboBox, GlassLineEdit, GlassSpinBox,
+                                   SettingsSwitch, WIDGET_SELECTOR_MIN_WIDTH)
 
         self.fields = {}
         self.rows = {}
@@ -202,8 +203,10 @@ class DesktopWidgetEditor(QWidget):
             layout = QVBoxLayout(page)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.setSpacing(4)
+            selectors = []
             for key, text in present.items():
                 row = QWidget()
+                row.setMinimumHeight(32)
                 line = QHBoxLayout(row)
                 line.setContentsMargins(0, 0, 0, 0)
                 label = self.t(text)
@@ -213,11 +216,13 @@ class DesktopWidgetEditor(QWidget):
                     field.setFont(self.row_font)
                     line.addWidget(field, 1)
                     field.toggled.connect(self.update_dependencies)
-                elif key in ("clocks", "enabledCalendarPlugins", "playerFilter"):
+                elif key == "enabledCalendarPlugins":
+                    field = CalendarSources(self.t, self.row_font)
+                    field.setAccessibleName(label)
+                    line.addWidget(field, 1)
+                elif key in ("clocks", "playerFilter"):
                     if key == "clocks":
                         field = WorldClocks(self.t, 4 if self.plugin.endswith(("city-1", "city-2")) else 1)
-                    elif key == "enabledCalendarPlugins":
-                        field = CalendarSources(self.t, self.row_font)
                     else:
                         field = CheckedChoices(media_players(), csv=True)
                     field.setAccessibleName(label)
@@ -234,15 +239,16 @@ class DesktopWidgetEditor(QWidget):
                         refresh.clicked.connect(refresh_players)
                         line.addWidget(refresh)
                 else:
-                    line.addWidget(self.row_label(label), 1)
+                    name = self.row_label(label)
+                    line.addWidget(name, 0 if key == "folder" else 1)
                     if key in CHOICES:
                         field = GlassComboBox()
                         for index, choice in enumerate(CHOICES[key]):
                             field.addItem(self.t(choice), index)
                         field.currentIndexChanged.connect(self.update_dependencies)
                     elif key == "folder":
-                        field = QLineEdit()
-                        field.setObjectName("widgetSettingField")
+                        name.setMinimumWidth(120)
+                        field = GlassLineEdit()
                         field.setPlaceholderText(QStandardPaths.writableLocation(
                             QStandardPaths.StandardLocation.PicturesLocation))
                     else:
@@ -255,13 +261,17 @@ class DesktopWidgetEditor(QWidget):
                         elif key == "autoHideTimeout":
                             field.setSuffix(self.t(" s"))
                         field.valueChanged.connect(self.update_dependencies)
+                    field.setFont(self.row_font)
                     if isinstance(field, QSpinBox):
                         widest = max(field.fontMetrics().horizontalAdvance(field.textFromValue(bound) + field.suffix())
                                      for bound in (field.minimum(), field.maximum()))
-                        field.setFixedWidth(max(96, widest + 48))
+                        selectors.append((field, widest + 48))
+                    elif isinstance(field, QComboBox):
+                        selectors.append((field, field.sizeHint().width()))
                     field.setAccessibleName(label)
+                    name.setBuddy(field)
                     if key == "folder":
-                        line.addWidget(field, 2)
+                        line.addWidget(field, 1)
                         browse = GlassButton(self.t("Browse…"))
                         browse.clicked.connect(self.choose_folder)
                         line.addWidget(browse)
@@ -276,7 +286,10 @@ class DesktopWidgetEditor(QWidget):
                     note.setObjectName("detail")
                     note.setWordWrap(True)
                     layout.addWidget(note)
-            self.add_section(title, page)
+            width = max((minimum for _, minimum in selectors), default=0)
+            for field, _ in selectors:
+                field.setFixedWidth(max(WIDGET_SELECTOR_MIN_WIDTH, width))
+            self.add_section("General" if title == "Calendar" else title, page)
         if "enabledCalendarPlugins" in self.fields:
             from calendar_provider_settings import provider_settings
 

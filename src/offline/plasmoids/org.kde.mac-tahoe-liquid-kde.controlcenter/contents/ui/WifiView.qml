@@ -16,6 +16,7 @@ Page {
     property var connectionIcon: nativeIcon
     property var handler: nativeHandler
     property var connections: available
+    property var statusConnections: networks
     property string error: ""
     property bool otherNetworksExpanded: false
     readonly property bool wirelessAvailable: devices.wirelessDeviceAvailable && wireless.wirelessHwEnabled && wireless.wirelessEnabled
@@ -45,51 +46,77 @@ Page {
         enabled: view.serviceAvailable && view.devices.wirelessDeviceAvailable && view.wireless.wirelessHwEnabled
         onClicked: view.handler.enableWireless(!view.wireless.wirelessEnabled)
     }
-    StatusMenuDivider { visible: wirelessStatus.visible || wiredRows.visible }
+    StatusMenuDivider { visible: wirelessStatus.visible || (!view.settingsPage && wiredRows.visible) }
     WrappedStatusLabel {
         id: wirelessStatus
         Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4
-        visible: !view.serviceAvailable || !view.wirelessAvailable
+        visible: !view.serviceAvailable || (!view.wirelessAvailable && !currentWirelessRows.visible)
         plainText: !view.serviceAvailable ? i18n("Unavailable") : !view.devices.wirelessDeviceAvailable ? i18n("No Wi-Fi adapter")
             : !view.wireless.wirelessHwEnabled ? i18n("Wi-Fi is blocked by the hardware switch") : i18n("Wi-Fi is off")
         opacity: view.Window.window?.fixedForeground?.a ? 1 : 0.65
     }
-    ControlLabel {
-        visible: view.settingsPage && wiredRows.implicitHeight > 0
-        text: i18n("Ethernet")
-        Layout.leftMargin: 6
-    }
-    // Wired links have no switch on macOS; list the active ones as known networks.
     ColumnLayout {
-        id: wiredRows
-        visible: implicitHeight > 0
-        spacing: view.spacing
+        id: currentWirelessRows
+        visible: view.settingsPage && view.serviceAvailable && Array.from(children).some(row => row.activeWireless)
         Layout.fillWidth: true
         Repeater {
-            id: wiredRepeater
-            model: view.connections
+            model: view.settingsPage ? view.statusConnections : null
             delegate: StatusMenuRow {
-                objectName: "wiredRow"
+                objectName: "currentWirelessRow"
                 required property var model
+                readonly property bool activeWireless: model.Type === Network.Enums.Wireless
+                    && model.ConnectionState === Network.Enums.Activated
                 Layout.fillWidth: true
-                visible: model.Type === Network.Enums.Wired && !!model.ConnectionPath
-                text: model.Name || ""
-                symbol: "network-wired-symbolic"
-                selected: model.ConnectionState === Network.Enums.Activated
-                busy: model.ConnectionState === Network.Enums.Activating
-                enabled: !busy
+                visible: activeWireless
+                text: model.Ssid || model.Name || i18n("Wi-Fi")
+                detail: i18n("Connected")
+                symbol: "network-wireless"
+                selected: true
+                enabled: !!model.ConnectionPath && !!model.DevicePath
                 onClicked: view.activate(model)
             }
         }
     }
-    StatusMenuDivider { visible: networkScroll.visible && (wirelessStatus.visible || wiredRows.visible) }
+    WrappedStatusLabel {
+        objectName: "wirelessDisconnected"
+        Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6
+        visible: view.settingsPage && view.serviceAvailable && view.wirelessAvailable && !currentWirelessRows.visible
+        plainText: i18n("Not connected")
+        opacity: 0.65
+    }
+    ColumnLayout {
+        id: wiredRows
+        visible: view.settingsPage ? view.serviceAvailable && Array.from(children).some(row => row.activeWired)
+                                  : implicitHeight > 0
+        spacing: view.spacing
+        Layout.fillWidth: true
+        Repeater {
+            id: wiredRepeater
+            model: view.settingsPage ? view.statusConnections : view.connections
+            delegate: StatusMenuRow {
+                objectName: "wiredRow"
+                required property var model
+                readonly property bool activeWired: model.Type === Network.Enums.Wired && selected
+                Layout.fillWidth: true
+                visible: view.settingsPage ? activeWired : model.Type === Network.Enums.Wired && !!model.ConnectionPath
+                text: model.Name || (view.settingsPage ? i18n("Ethernet") : "")
+                detail: view.settingsPage ? i18n("Connected") : ""
+                symbol: "network-wired-symbolic"
+                selected: model.ConnectionState === Network.Enums.Activated
+                busy: model.ConnectionState === Network.Enums.Activating
+                enabled: !busy && (!view.settingsPage || (!!model.ConnectionPath && !!model.DevicePath))
+                onClicked: view.activate(model)
+            }
+        }
+    }
+    StatusMenuDivider { visible: networkScroll.visible && (currentWirelessRows.visible || wirelessStatus.visible || wiredRows.visible) }
     QQC.ScrollView {
         id: networkScroll
         padding: 0
         contentWidth: availableWidth
         Layout.fillWidth: true
         Layout.preferredHeight: view.settingsPage ? networksColumn.implicitHeight : Math.min(networksColumn.implicitHeight, 300)
-        visible: view.wirelessAvailable
+        visible: view.wirelessAvailable && (!view.settingsPage || view.serviceAvailable)
         clip: true
         QQC.ScrollBar.horizontal.policy: QQC.ScrollBar.AlwaysOff
         ColumnLayout {
@@ -97,30 +124,17 @@ Page {
             width: networkScroll.availableWidth
             spacing: 4
             ControlLabel {
-                Layout.fillWidth: true
-                Layout.leftMargin: 6
-                visible: view.settingsPage && connectedRows.implicitHeight > 0
-                text: i18n("Connected")
+                id: knownNetworksHeading
+                visible: !view.settingsPage || Array.from(networksColumn.children).some(row => row.objectName === "networkRow" && row.visible)
+                text: i18n("Known Networks")
                 font.weight: Font.DemiBold
+                font.pixelSize: 12
+                opacity: view.Window.window?.fixedForeground?.a ? 1 : 0.6
+                Layout.leftMargin: 6
+                Layout.rightMargin: 6
+                Layout.topMargin: 4
+                Layout.bottomMargin: 4
             }
-            ColumnLayout {
-                id: connectedRows
-                Layout.fillWidth: true
-                visible: view.settingsPage && implicitHeight > 0
-                Repeater {
-                    model: view.settingsPage ? view.connections : null
-                    delegate: StatusMenuRow {
-                        required property var model
-                        Layout.fillWidth: true
-                        visible: model.Type === Network.Enums.Wireless && model.ConnectionState === Network.Enums.Activated
-                        text: model.Name || ""
-                        symbol: "network-wireless"
-                        selected: true
-                        onClicked: view.activate(model)
-                    }
-                }
-            }
-            ControlLabel { text: i18n("Known Networks"); font.weight: Font.DemiBold; font.pixelSize: 12; opacity: view.Window.window?.fixedForeground?.a ? 1 : 0.6; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4 }
             Repeater {
                 model: view.connections
                 delegate: StatusMenuRow {
@@ -138,7 +152,7 @@ Page {
                     onClicked: view.activate(model)
                 }
             }
-            StatusMenuDivider {}
+            StatusMenuDivider { visible: knownNetworksHeading.visible }
             StatusMenuRow {
                 objectName: "otherNetworks"
                 Layout.fillWidth: true
@@ -157,6 +171,7 @@ Page {
                     required property var model
                     Layout.fillWidth: true
                     visible: view.otherNetworksExpanded && model.Type === Network.Enums.Wireless && !model.ConnectionPath
+                        && (!view.settingsPage || model.ConnectionState !== Network.Enums.Activated)
                     text: model.Name || ""
                     symbol: "network-wireless"
                     busy: model.ConnectionState === Network.Enums.Activating

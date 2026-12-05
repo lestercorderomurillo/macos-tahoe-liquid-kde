@@ -3,6 +3,8 @@
 
 #include <QAbstractListModel>
 #include <QFutureWatcher>
+#include <QJsonArray>
+#include <QNetworkAccessManager>
 #include <QTimer>
 #include <QUrl>
 #include <qqmlregistration.h>
@@ -14,6 +16,9 @@ class SpotlightModel : public QAbstractListModel
     Q_PROPERTY(QStringList filters READ filters NOTIFY resultsChanged)
     Q_PROPERTY(QString selectedFilter READ selectedFilter WRITE setSelectedFilter NOTIFY resultsChanged)
     Q_PROPERTY(QString calculation READ calculation NOTIFY resultsChanged)
+    Q_PROPERTY(bool asking READ asking NOTIFY answerChanged)
+    Q_PROPERTY(QString answer READ answer NOTIFY answerChanged)
+    Q_PROPERTY(QString answerError READ answerError NOTIFY answerChanged)
 public:
     enum Scope { Everywhere, Applications, Files, Actions };
     Q_ENUM(Scope)
@@ -33,12 +38,18 @@ public:
     Q_INVOKABLE void search(const QString &text, Scope scope);
     Q_INVOKABLE bool activate(int row);
     Q_INVOKABLE QUrl fileAt(int row) const;
+    Q_INVOKABLE void ask(const QString &text);
+    Q_INVOKABLE void clearAnswer();
+    bool asking() const { return m_reply != nullptr; }
+    QString answer() const { return m_answer; }
+    QString answerError() const { return m_answerError; }
     QStringList filters() const { return m_filters; }
     QString selectedFilter() const { return m_filter; }
     QString calculation() const;
     void setSelectedFilter(const QString &filter);
 Q_SIGNALS:
     void resultsChanged();
+    void answerChanged();
 
 private:
     void startSearch();
@@ -54,4 +65,9 @@ private:
     quint64 m_revision = 0, m_runningRevision = 0;
     QString m_text;
     Scope m_scope = Everywhere;
+    QNetworkReply *m_reply = nullptr;
+    QJsonArray m_conversation;
+    QUrl m_endpoint;
+    QString m_model, m_answer, m_answerError;
+    QNetworkAccessManager m_network;
 };

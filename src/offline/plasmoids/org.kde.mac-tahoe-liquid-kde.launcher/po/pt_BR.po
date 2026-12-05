@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: pt_BR\nLanguage: pt_BR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "AI Assistance Settings"
+msgstr "Ajustes de assistência de IA"
+
 msgid "Actions"
 msgstr "Ações"
 
@@ -16,6 +19,9 @@ msgstr "Apps"
 
 msgid "Ask a follow-up"
 msgstr "Faça outra pergunta"
+
+msgid "Ask again"
+msgstr "Perguntar novamente"
 
 msgid "Clear history"
 msgstr "Limpar histórico"
@@ -215,8 +221,8 @@ msgstr "Usar configurações de fonte do sistema"
 msgid "View content as"
 msgstr "Visualizar conteúdo como"
 
-msgid "Work in progress."
-msgstr "Em desenvolvimento."
+msgid "Waiting for the local model…"
+msgstr "Aguardando o modelo local…"
 
 msgctxt "@info:status"
 msgid "No matches"

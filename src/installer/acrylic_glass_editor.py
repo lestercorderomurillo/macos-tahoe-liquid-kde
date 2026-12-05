@@ -11,12 +11,13 @@ from PyQt6.QtCore import QEvent, QLibraryInfo, QPointF, QRectF, QSignalBlocker, 
 from PyQt6.QtGui import QColor, QConicalGradient, QFont, QLinearGradient, QPainter, QPen, QRadialGradient
 from PyQt6.QtWidgets import (
     QBoxLayout, QCheckBox, QColorDialog, QComboBox, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
-    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton,
+    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
     QRadioButton, QSlider, QSpinBox, QStyle, QStyleOptionSlider, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from accent_colors import COLORS
-from wizard_window import SETTINGS_ROW_INSET, ColorSwatch, GlassButton, GlassComboBox, SettingsSwitch, relative_font, titled_settings_card, SETTINGS_GROUP_GAP
+from wizard_window import (SETTINGS_GROUP_GAP, SETTINGS_ROW_INSET, ColorSwatch, GlassButton, GlassComboBox,
+                           GlassLineEdit, SettingsSwitch, relative_font, titled_settings_card)
 
 
 @cache
@@ -141,8 +142,7 @@ class GradientSwatch(ColorSwatch):
         sample.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         sample.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         row.addWidget(sample)
-        hex_field = QLineEdit(self.color.name())
-        hex_field.setObjectName("widgetSettingField")
+        hex_field = GlassLineEdit(self.color.name())
         hex_field.setAccessibleName(QColorDialog.tr("HTML:").rstrip(":"))
         hex_field.setMaxLength(7)
         row.addWidget(hex_field)

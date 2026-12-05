@@ -8,11 +8,12 @@ GlassSlider {
     property string maximumLabel
     property string middleLabel
     property int marks: 10
+    property bool inlineMarks: false
     readonly property color labelColor: dark ? "#eeeeee" : "#242424"
-    implicitHeight: 38
+    implicitHeight: inlineMarks ? 28 : 38
     padding: 0
     topPadding: 1
-    bottomPadding: 17
+    bottomPadding: inlineMarks ? 1 : 17
     opacity: enabled ? 1 : 0.45
     background: Item {
         x: control.leftPadding
@@ -22,10 +23,11 @@ GlassSlider {
             id: track
             y: control.topPadding + (control.availableHeight - height) / 2
             width: parent.width
-            height: control.trackHeight
+            height: control.inlineMarks ? 3 : control.trackHeight
             radius: height / 2
             color: control.trackColor
             Rectangle {
+                visible: !control.inlineMarks
                 readonly property real center: control.handle.x - control.leftPadding + control.handle.width / 2
                 x: control.mirrored ? track.width - width : 0
                 width: control.position === 0 ? 0 : control.position === 1 ? track.width
@@ -40,14 +42,15 @@ GlassSlider {
             Rectangle {
                 required property int index
                 x: control.handle.width / 2 + index * (track.width - control.handle.width) / (control.marks - 1) - 1
-                y: track.y + track.height + 3
+                y: control.inlineMarks ? track.y + (track.height - height) / 2 : track.y + track.height + 3
                 width: 2
-                height: 2
+                height: control.inlineMarks ? 6 : 2
                 radius: 1
                 color: control.dark ? "#89898e" : "#bababe"
             }
         }
         Row {
+            visible: !control.inlineMarks
             anchors.bottom: parent.bottom
             width: parent.width
             layoutDirection: control.mirrored ? Qt.RightToLeft : Qt.LeftToRight

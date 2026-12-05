@@ -711,19 +711,21 @@ assert window.content.findChild(RadioOption, 'choice-icons-keep').isChecked()
 assert not any(button.isChecked() for _, button in window.choice_widgets['icons'])
 window.page = 'wallpaper'; window.render(); app.processEvents()
 content = window.content
-from wizard_window import WallpaperStrip
-strip, = content.findChildren(WallpaperStrip)
-cards = strip.findChildren(ChoiceCard)
-assert len(cards) == 20 and all(card.accessibleName() and not card.findChildren(QLabel) for card in cards)
+from wizard_window import WALLPAPER_GROUPS, WALLPAPER_TITLES, WallpaperStrip, picture
+galleries = {strip.accessibleName(): strip for strip in content.findChildren(WallpaperStrip) if strip.isVisible()}
+assert set(galleries) == {window.t(category) for category, _ in WALLPAPER_GROUPS}
+cards = [card for strip in galleries.values() for card in strip.findChildren(ChoiceCard)]
+assert len(cards) == len(WALLPAPER_TITLES)
+assert all(card.accessibleName() and card.image_caption_height > 0 for card in cards)
 for card in cards:
     preview = card.photo.pixmap.toImage()
     mid_x, mid_y = preview.width() // 2, preview.height() // 2
     seam = [preview.pixelColor(x, mid_y) for x in range(mid_x - 1, mid_x + 2)]
     assert any(min(pixel.red(), pixel.green(), pixel.blue()) >= 200 for pixel in seam), card.objectName()
-row_positions = sorted({card.y() for card in cards})
-assert len(row_positions) == 2
-assert [sum(card.y() == y for card in cards) for y in row_positions] == [10, 10]
-assert not any(label.text() == 'Anime' for label in content.findChildren(QLabel))
+for category, keys in WALLPAPER_GROUPS:
+    assert {card.objectName().removeprefix('choice-wallpaper-')
+            for card in galleries[window.t(category)].findChildren(ChoiceCard)} == set(keys)
+strip = galleries[window.t('Editions')]
 file_position = window.wallpaper_file_button.mapTo(content, window.wallpaper_file_button.rect().topLeft())
 scroll = strip.horizontalScrollBar()
 assert scroll.maximum() > 0
@@ -734,12 +736,14 @@ theme = content.findChild(RadioOption, 'choice-wallpaper-theme')
 theme.click()
 assert theme.isChecked()
 original_wallpaper = window.choices['wallpaper']
-bottom = content.findChild(ChoiceCard, 'choice-wallpaper-anime-coast')
-top = next(card for card in cards if card.x() == bottom.x() and card.y() == row_positions[0])
-top.setFocus(); QTest.keyClick(top, Qt.Key.Key_Down)
-assert bottom.hasFocus() and bottom.isChecked()
-QTest.keyClick(bottom, Qt.Key.Key_Up)
-assert top.hasFocus() and top.isChecked()
+first, second, *_ = strip.findChildren(ChoiceCard)
+first.setFocus(); QTest.keyClick(first, Qt.Key.Key_Right)
+assert second.hasFocus() and window.choices['wallpaper'] == original_wallpaper
+QTest.keyClick(second, Qt.Key.Key_Space)
+key = second.objectName().removeprefix('choice-wallpaper-')
+assert second.isChecked() and window.wallpaper_title.text() == window.t(WALLPAPER_TITLES[key])
+expected = picture(key + '-dark.jpg', window.wallpaper_preview.width(), window.wallpaper_preview.height(), cover=True)
+assert window.wallpaper_preview.pixmap.toImage() == expected.toImage()
 window.select('wallpaper', original_wallpaper)
 import tempfile
 with tempfile.TemporaryDirectory() as directory:
@@ -760,14 +764,15 @@ with tempfile.TemporaryDirectory() as directory:
     QFileDialog.getOpenFileName = original_dialog
     app.processEvents()
     assert window.content is content and window.choices['wallpaper'] == 'custom'
-    assert window.custom_wallpaper.isVisible() and window.custom_wallpaper.text() == path.name
-    assert not any(card.isChecked() for card in content.findChildren(ChoiceCard))
+    assert window.wallpaper_title.text() == path.name and window.wallpaper_preview.isVisible()
+    assert window.user_wallpaper_buttons[path.resolve()].isChecked()
+    assert not any(card.isChecked() for card in cards)
     window.select('wallpaper', 'keep')
-    assert keep.isChecked() and not window.custom_wallpaper.isVisible()
+    assert keep.isChecked() and window.wallpaper_title.text() == window.t('Keep my wallpaper')
     theme.click()
     assert window.choices['wallpaper'] == 'custom' and window.choices['wallpaper_path'] == str(path)
     window.select('wallpaper', 'tahoe')
-    assert theme.isChecked() and not window.custom_wallpaper.isVisible()
+    assert theme.isChecked() and window.wallpaper_title.text() == window.t('Tahoe')
 window.page = 'files'; window.render(); app.processEvents()
 bookmarks = window.bookmarks
 bookmarks.setChecked(False)
@@ -948,18 +953,67 @@ assert window.page == 'theme'
 assert window.sidebar.isVisible() and not window.dots.isVisible()
 assert list(window.section_buttons)[:6] == ['wifi', 'bluetooth', 'sharing', 'battery', 'general', 'theme']
 assert window.section_buttons['dock_bar'].text() == 'Dock'
-from PyQt6.QtWidgets import QTabBar
+assert 'media' not in window.control_panels
+from PyQt6.QtWidgets import QFrame, QLineEdit, QTabBar
+import dock_preferences, plasmoid_settings, system_menu_preferences
+widgets = {
+    'dock': {
+        21: dock_preferences.DEFAULTS | {'_plugin': dock_preferences.DOCK_ICONS},
+        22: dock_preferences.DEFAULTS | {'_plugin': dock_preferences.DOCK_TASKS},
+    },
+    'trash': {23: {'emptyIcon': '', 'fullIcon': ''}},
+    'control_center': {24: dict.fromkeys(plasmoid_settings.CONTROL_CENTER_FIELDS, True)},
+    'bar_shortcuts': {25: {'_plugin': next(iter(plasmoid_settings.BAR_WIDGET_LABELS))}},
+    'system_menu': {26: system_menu_preferences.DEFAULTS},
+}
+plasmoid_settings.instances = lambda kind: widgets.get(kind, {})
+def apply_widget(kind, identifier, changes):
+    widgets[kind][identifier] = widgets[kind][identifier] | changes
+    return widgets[kind][identifier]
+plasmoid_settings.apply = apply_widget
 window.navigate_settings('dock_bar')
-dock_tabs = window.content.findChild(QTabBar, 'dockTabs')
-assert [dock_tabs.tabText(i) for i in range(dock_tabs.count())] == [window.t('Dock'), window.t('Top bar')]
-assert dock_tabs.currentIndex() == 0
+QTest.qWait(50)
+assert window.content.findChild(QTabBar, 'dockTabs') is None
+assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 5
+captions = [label.text() for label in window.content.findChildren(QLabel)]
+for title in ('Dock preferences', 'Dock appearance', 'Network', 'Actions'):
+    assert window.t(title) not in captions
+for title in ('Group tasks', 'Sort tasks'):
+    assert captions.count(window.t(title)) == 1
+assert any(field.isVisible() and field.accessibleName() == window.t('Empty trash icon')
+           for field in window.content.findChildren(QLineEdit))
+assert window.content.findChild(QCheckBox, 'showWifi').isVisible()
+assert window.content.findChild(QComboBox, 'menuIconPreset').isVisible()
+card = window.panel_frames['layout']
+_combos = card.findChildren(QComboBox)
+assert len({(combo.mapTo(card, combo.rect().topRight()).x(), combo.width())
+            for combo in _combos if combo.isVisible()}) == 1
+picker = next(combo for combo in _combos if combo.findData(22) >= 0)
+picker.setCurrentIndex(picker.findData(22))
+assert card.findChild(QComboBox, 'taskMaxWidth').isVisible()
+assert not card.findChild(QSpinBox, 'dockMagnification').isVisible()
+sorting = card.findChild(QComboBox, 'sortingStrategy')
+sorting.setCurrentIndex(sorting.findData(1))
+QTest.qWait(25)
+assert widgets['dock'][22]['sortingStrategy'] == 1
+picker.setCurrentIndex(picker.findData(21))
+assert card.findChild(QSpinBox, 'dockMagnification').isVisible()
+assert not card.findChild(QComboBox, 'taskMaxWidth').isVisible()
 assert window.content.findChild(QComboBox, 'dock-visibility').isVisible()
 reset_layout('confirm-dock-reset')
 assert window.choices['reset_layout'] and window.settings_review.isVisible()
 reset_layout('keep-dock-layout')
 assert not window.choices['reset_layout'] and not window.settings_review.isVisible()
-dock_tabs.setCurrentIndex(1)
-assert not window.content.findChild(QComboBox, 'dock-visibility').isVisible()
+from PyQt6.QtCore import QPoint
+from PyQt6 import sip
+linked = InstallerWindow(_make_installer_bridge(), mode='settings', section='dock_bar', widget=26)
+linked.show(); QTest.qWait(50)
+system_menu = linked.content.findChild(QComboBox, 'menuIconPreset')
+assert 0 <= system_menu.mapTo(linked.scroll.viewport(), QPoint()).y() < linked.scroll.viewport().height()
+assert linked.requested_widget is None
+linked.close()
+sip.delete(linked)
+window.activateWindow()
 window.navigate_settings('theme')
 window.search.setText('Launcher position')
 assert window.filter_settings() == ['preferences']
@@ -974,6 +1028,27 @@ assert window.page == 'language'
 window.search.clear()
 assert window.section_buttons['general'].isChecked()
 window.section_buttons['general'].click()
+assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 3
+assert 'support' not in window.section_buttons
+general_links = {button.objectName(): button for button in window.content.findChildren(QPushButton)}
+assert set(general_links) == {'general-applications', 'general-updates', 'general-report'}
+assert general_links['general-applications'].parentWidget().findChild(QComboBox, 'languageSelector')
+assert general_links['general-updates'].parentWidget() is general_links['general-report'].parentWidget()
+assert general_links['general-updates'].y() < general_links['general-report'].y()
+general_links['general-applications'].click()
+assert window.page == 'applications' and set(window.panel_frames) == {'files', 'firefox', 'boot'}
+assert window.content.findChild(QPushButton, 'general-system-settings')
+window.settings_back.click()
+assert window.page == 'general'
+from PyQt6.QtGui import QDesktopServices
+open_url = QDesktopServices.openUrl
+reported = []
+QDesktopServices.openUrl = lambda url: reported.append(url.toString()) or True
+try:
+    window.content.findChild(QPushButton, 'general-report').click()
+finally:
+    QDesktopServices.openUrl = open_url
+assert reported == [f'https://github.com/lestercorderomurillo/macos-{window.asset_edition}-liquid-kde/issues/new']
 window.content.findChild(QPushButton, 'general-updates').click()
 assert window.page == 'updates'
 window.settings_back.click()
@@ -994,12 +1069,15 @@ window.activateWindow(); app.processEvents()
 window.navigate_settings('desktop')
 QTest.qWait(50)
 assert set(window.panel_frames) == {'wallpaper'}
+assert window.wallpaper_title.text() == window.t(WALLPAPER_TITLES[window.choices['wallpaper']])
+assert window.wallpaper_preview.isVisible() and window.scroll.horizontalScrollBar().maximum() == 0
 window.navigate_settings('widgets')
 assert set(window.panel_frames) == {'desktop_widgets'}
 from wizard_window import SettingsSwitch
 panel = window.panel_frames['desktop_widgets']
-switch = panel.findChild(SettingsSwitch)
-options = {button.text(): button for button in panel.findChildren(CheckOption)}
+switch = panel.findChild(SettingsSwitch, 'choice-desktop_widgets')
+options = {button.text(): button for button in panel.findChildren(SettingsSwitch) if button is not switch}
+assert all(not button.icon().isNull() for button in options.values())
 assert {name for name, button in options.items() if button.isChecked()} == {
     window.t('Calendar'), window.t('Analog Clock'), window.t('Photos')}
 timer = options[window.t('Timer')]
@@ -1012,9 +1090,20 @@ assert timer.isEnabled() and timer.isChecked()
 timer.click()
 window.navigate_settings('applications')
 QTest.qWait(50)
-assert set(window.panel_frames) == {'files', 'firefox'}
+assert set(window.panel_frames) == {'files', 'firefox', 'boot'}
 window.section_buttons['siri'].click()
 assert window.page == 'siri' and not window.panel_frames
+assistant_cards = window.content.findChildren(QFrame, 'settingsOptionPanel')
+assert len(assistant_cards) == 1
+assistant = assistant_cards[0]
+assert len(assistant.findChildren(SettingsSwitch)) == 1
+explanation = window.t('Spotlight uses your local model to answer the questions and follow-ups you submit.')
+assert any(label.text() == explanation for label in assistant.findChildren(QLabel, 'detail'))
+server = assistant.findChild(QComboBox, 'local-ai-server')
+model = assistant.findChild(QComboBox, 'local-ai-model')
+address = assistant.findChild(QLineEdit, 'local-ai-address')
+assert model.isEditable() and server.width() == model.width() == address.width()
+assert {server.itemData(index) for index in range(server.count())} == {'ollama', 'llama.cpp'}
 window.section_buttons['spotlight'].click()
 assert window.page == 'spotlight' and set(window.panel_frames) == {'launcher'}
 assert window.content.findChild(SettingsSwitch, 'choice-always_show_spotlight').isEnabled()
@@ -1194,25 +1283,25 @@ assert window.page == 'display' and window.settings_mode and window.settings_rev
 window.select('oled_care', window.settings_baseline['oled_care'])
 window.navigate_settings('general')
 assert not window.settings_review.isVisible()
-window.content.findChild(QPushButton, 'general-restoration').click()
+window.content.findChild(QPushButton, 'general-updates').click()
 original_calls = len(calls)
 window.content.findChild(QPushButton, 'settingsReinstall').click()
 assert window.page == 'summary' and window.next.text() == window.t('Reinstall')
 assert len(calls) == original_calls and not window.choices['reset_layout']
 window.back.click()
-assert window.page == 'restoration' and window.settings_mode
+assert window.page == 'updates' and window.settings_mode
 window.content.findChild(QPushButton, 'settingsReinstall').click()
 window.next.click()
 assert window.page == 'progress' and calls[-1][0] == 'install'
 assert not calls[-1][1]['reset_layout']
 bridge._running = False; bridge.finished.emit(0)
 window = reopen_from_completion(window)
-assert window.page == 'restoration' and window.settings_mode
+assert window.page == 'updates' and window.settings_mode
 window.content.findChild(QPushButton, 'settingsUninstall').click()
 assert window.page == 'uninstall' and window.next.text() == window.t('Uninstall')
 assert len(calls) == original_calls + 1
 window.back.click()
-assert window.page == 'restoration' and window.settings_mode
+assert window.page == 'updates' and window.settings_mode
 window.content.findChild(QPushButton, 'settingsUninstall').click()
 window.next.click()
 assert window.page == 'progress' and calls[-1][0] == 'uninstall'
