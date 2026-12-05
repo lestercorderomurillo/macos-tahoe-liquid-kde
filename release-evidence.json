@@ -1,14 +1,10 @@
 {
-  "version": "0.99.2",
+  "version": "0.99.3",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Consolidate the wallpaper picker into macOS, My wallpapers and Scenery, suppress legacy and identical wallpaper entries, and hide horizontal scrollbars until hover or scrolling.",
+  "scope": "Publish all committed dev changes, including the v0.99.2 wallpaper picker and the coordinated window/sidebar outlines for Settings, KDE decorations and GTK. Preserve the blur behavior of client-drawn frames.",
   "checks": [
     {
-      "command": "/usr/bin/python3 -B -m pytest -q --tb=short -p no:cacheprovider tests/test_installer_wizard.py -k 'navigation_preserves or catalogs_have or appearance_does_not'",
-      "result": "passed"
-    },
-    {
-      "command": "/usr/bin/python3 -B -m pytest -q --tb=short -p no:cacheprovider tests/test_wallpaper_defaults.py",
+      "command": "/usr/bin/python3 -B -m pytest -q --tb=short -p no:cacheprovider tests/test_gtk_window_geometry.py tests/test_nautilus_styles.py tests/test_acrylic_blur_region.py",
       "result": "passed"
     },
     {
@@ -17,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested \"release version\" after receiving the actual dark, light and hover previews of the wallpaper picker.",
-  "coverage_limits": "The shared candidate and staged Golden Gate source were opened through Settings in a disposable KDE neon guest on Plasma 6.8.1, Qt 6.11.1 and Wayland. Both appearances passed gallery, selection, duplicates, hover, scroll timeout and keyboard checks. Golden Gate preview hashes begin 8c620a7ed673 (dark), 980f269423dc (light) and 323cbbf4caa2 (hover). The unchanged native components and full distro matrix were outside this focused qualification. The prior Garuda run failed during SDK setup.",
-  "source_sha256": "2ec5ff5ba5d33d0d82778db1bd00f168535f906b65cc44e05387307e92a23e63"
+  "approval": "The maintainer requested all of dev and selected \"Approve outlines for v0.99.3\" after receiving the light and dark outline previews.",
+  "coverage_limits": "The combined runtime candidate passed 147 focused tests and 49 Rounded Corners/Acrylic Glass checks. Both editions passed the staged wallpaper flow on KDE neon Plasma 6.8.1 Wayland in light and dark. Acrylic Glass and Rounded Corners built on Wayland against Plasma 6.6.4, 6.7.4 and 6.8.0, and on X11 against Plasma 6.7.4. Native X11 rounded popup islands and real Nautilus on Wayland passed isolated rendering checks. The synthetic Wayland companion probe measured the same seven affected edge pixels on v0.99.2 and the candidate, and the default synthetic popup and companion fixtures also failed on both. The previous Tahoe Garuda job could not fetch its pinned upstream SDK image. Full distro CI runs separately.",
+  "source_sha256": "b402eaf8100922a8c4dd3196695ba36ecf922b84c1c2e4c0ce67e9ee794b285d"
 }
