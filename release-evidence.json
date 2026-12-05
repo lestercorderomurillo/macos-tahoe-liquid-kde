@@ -1,10 +1,10 @@
 {
-  "version": "0.99.0",
+  "version": "0.99.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Center the Liquid Glass preview toolbar glyphs over Prism in both appearances; ship the approved Spotlight menu entry, glass profiles and desktop showcase.",
+  "scope": "Keep Spotlight Actions keyboard navigation and activation in the result list when the mode chooser is hidden.",
   "checks": [
     {
-      "command": "bash -c 'set -eu\nmkdir -p \"$TMPDIR/tmp\"\nexport PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 QT_NO_XDG_DESKTOP_PORTAL=1\nexport MESA_SHADER_CACHE_DIR=\"$XDG_CACHE_HOME/mesa_shader_cache\"\nexec bwrap --unshare-all --die-with-parent --ro-bind / / --dev /dev --proc /proc \\\n    --bind \"$TMPDIR\" \"$TMPDIR\" --bind \"$TMPDIR/tmp\" /tmp --bind \"$TMPDIR/tmp\" /var/tmp \\\n    --setenv TMPDIR /tmp -- \"$@\"\n' release-check python3 -B -m pytest -q --tb=short -p no:cacheprovider --basetemp=/tmp/tahoe-tests tests/test_installer_glass_step.py tests/test_spotlight.py tests/test_acrylic_glass_config.py tests/test_plymouth_step.py",
+      "command": "python3 -B -m pytest -q --tb=short -p no:cacheprovider tests/test_spotlight.py tests/test_launcher_presets.py::test_installed_launcher_uses_edition_default_without_changing_source tests/test_localization.py::test_plasmoid_catalogs_ship_for_spanish_and_simplified_chinese",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-05 the maintainer reviewed the v0.99.0 Prism and aligned-button preview, then authorized the Recommended paired release with \u201csi release como recomendada\u201d and \u201csi mandelo\u201d. Reviewed KDE neon preview SHA-256: f0268547ecad71648bf9471ba07c0e5644fcfa256db7a629c240df98e7cc6848.",
-  "coverage_limits": "Approved light and dark installer glass samples were rendered in isolated X11 in a disposable KDE neon Plasma 6.8.1 guest for Tahoe and staged Golden Gate. Glass-sample, Spotlight and wrapper tests are focused; installed compositor behavior and the full distro matrix are tracked separately. The preceding Garuda SDK job could not download its pinned upstream image.",
-  "source_sha256": "db293133376d2475a199f18e8bdfd1731085ddb5708ef312f72d2f5a461d6327"
+  "approval": "This routine nonvisual fix is published under the paired-release authorization in both AGENTS.md guides.",
+  "coverage_limits": "Reproduced the Files switch after clicking an empty Actions field and pressing Down twice and Enter on Plasma 6.8.1 Wayland. The candidate opened System Monitor and Konsole by keyboard in classic Spotlight. The staged Golden Gate defaults also passed the mode chooser, keyboard activation, and mouse activation of a desktop action in Smart Search. The last Garuda CI job could not download its pinned upstream SDK image.",
+  "source_sha256": "81e31ea04265d75661515a003b908b701302512046297f85851eba3117a2ed45"
 }
