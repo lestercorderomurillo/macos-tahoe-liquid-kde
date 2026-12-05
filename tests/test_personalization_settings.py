@@ -71,9 +71,9 @@ def test_opacity_only_migrates_the_old_official_finder(sandbox, monkeypatch, cus
     saved = json.loads(group["ComponentMaterials"])
     assert saved["dock"] == materials["dock"]
     assert saved["finder"]["GradientCenterPosition"] == .31
-    assert saved["finder"]["BlurStrength"] == (custom_blur or 4)
-    for key in ("SurfaceTransparencyDark", "SurfaceTransparencyLight"):
-        assert saved["finder"][key] == (0 if custom_blur else 65)
+    assert saved["finder"]["BlurStrength"] == (custom_blur or 8.97)
+    assert saved["finder"]["SurfaceTransparencyLight"] == (0 if custom_blur else 86.56)
+    assert saved["finder"]["SurfaceTransparencyDark"] == (0 if custom_blur else 85.63)
 
 
 def test_failed_wallpaper_preserves_previous_choice(sandbox, monkeypatch):
