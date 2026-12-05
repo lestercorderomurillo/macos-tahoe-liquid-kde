@@ -122,28 +122,12 @@ def test_plymouth_theme_directory_is_minimal():
     )
 
 
-def test_plymouth_script_has_no_fork_attribution():
-    """The .script was rewritten from scratch. There must be no
-    'forked from X', no upstream author names, no Pear-OS references
-    leaking into the header — per CLAUDE.md branding policy."""
-    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text(encoding="utf-8")
-    meta = (THEME_SRC / "MacTahoeLiquidKde.plymouth").read_text(encoding="utf-8")
-    blacklist = (
-        "forked",
-        "fork of",
-        "based on",
-        "navisjayaseelan",
-        "apple-mac-plymouth",
-        "pear os",
-        "pearos",
-    )
-    for needle in blacklist:
-        assert needle.lower() not in text.lower(), (
-            f"{needle!r} found in .script — rewrite, don't attribute"
-        )
-        assert needle.lower() not in meta.lower(), (
-            f"{needle!r} found in .plymouth — rewrite, don't attribute"
-        )
+def test_plymouth_resources_keep_canonical_provenance():
+    for name in ("MacTahoeLiquidKde.script", "MacTahoeLiquidKde.plymouth"):
+        text = (THEME_SRC / name).read_text(encoding="utf-8")
+        assert "# COPYRIGHT AND PROVENANCE NOTICE" in text, name
+        assert ("# Canonical source: https://github.com/"
+                "lestercorderomurillo/macos-tahoe-liquid-kde") in text, name
 
 
 def test_plymouth_script_paints_black_background():
