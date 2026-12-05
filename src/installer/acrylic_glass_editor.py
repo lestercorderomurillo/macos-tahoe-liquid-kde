@@ -237,6 +237,8 @@ class MaterialSlider(QSlider):
 
 
 class SettingsSlider(MaterialSlider):
+    show_step_marks = True
+
     def __init__(self, orientation=Qt.Orientation.Horizontal, parent=None):
         super().__init__(orientation, parent)
         self.setMinimumWidth(74)
@@ -259,7 +261,7 @@ class SettingsSlider(MaterialSlider):
             painter.setOpacity(.45)
         track = QRectF(0, handle.center().y() - 3, self.width(), 6)
         dark = self.palette().window().color().lightnessF() < .5
-        painter.setBrush(QColor("#56565a" if dark else "#dedede"))
+        painter.setBrush(QColor("#454547" if dark else "#dedede"))
         painter.drawRoundedRect(track, 3, 3)
         fill = QRectF(track)
         if self.sliderPosition() != self.maximum():
@@ -268,30 +270,25 @@ class SettingsSlider(MaterialSlider):
             else:
                 fill.setRight(handle.center().x())
         if self.sliderPosition() > self.minimum():
-            painter.setBrush(QColor("#198bdc"))
+            painter.setBrush(QColor("#0a84ff" if dark else "#007af5"))
             painter.drawRoundedRect(fill, 3, 3)
-        ink = self.palette().windowText().color()
-        ink.setAlpha(60)
-        painter.setBrush(ink)
-        count = min(10, 1 + (self.maximum() - self.minimum()) // max(1, self.singleStep()))
-        for index in range(count):
-            x = handle.width() / 2 + index * (self.width() - handle.width()) / max(1, count - 1)
-            painter.drawEllipse(QPointF(x, handle.center().y() + 8), 1, 1)
+        if self.show_step_marks:
+            ink = self.palette().windowText().color()
+            ink.setAlpha(60)
+            painter.setBrush(ink)
+            count = min(10, 1 + (self.maximum() - self.minimum()) // max(1, self.singleStep()))
+            for index in range(count):
+                x = handle.width() / 2 + index * (self.width() - handle.width()) / max(1, count - 1)
+                painter.drawEllipse(QPointF(x, handle.center().y() + 8), 1, 1)
         painter.translate(handle.center())
         if self.hasFocus() or self.isSliderDown():
             painter.scale(1.10, 1.10)
-        capsule = QRectF(-12.5, -8, 25, 16)
-        painter.setBrush(QColor(0, 0, 0, 24))
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.drawRoundedRect(capsule.translated(0, 1.3), 8, 8)
-        surface = QLinearGradient(0, capsule.top(), 0, capsule.bottom())
-        body = QColor("#68686b" if dark else "#d9d9da")
-        surface.setColorAt(0, QColor("#e5e5e7" if dark else "#ffffff"))
-        surface.setColorAt(.10, body)
-        surface.setColorAt(.89, body)
-        surface.setColorAt(1, QColor("#bebec1" if dark else "#f8f8fa"))
-        painter.setBrush(surface)
-        painter.drawRoundedRect(capsule, 8, 8)
+        thumb = QRectF(-10, -8, 20, 16)
+        painter.setBrush(QColor(0, 0, 0, 12))
+        painter.drawRoundedRect(thumb.adjusted(-2, 0, 2, 4), 10, 10)
+        painter.drawRoundedRect(thumb.adjusted(-1, 0, 1, 2), 9, 9)
+        painter.setBrush(QColor("#ffffff"))
+        painter.drawRoundedRect(thumb, 8, 8)
 
 
 class MaterialValueSlider(QWidget):
