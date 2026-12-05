@@ -1874,5 +1874,11 @@
   "Make Finder opaque": "Finder를 불투명하게 표시",
   "Composition Mode": "화면 구성 모드",
   "Display Mode": "표시 모드",
-  "Window Opacity": "창 불투명도"
+  "Window Opacity": "창 불투명도",
+  "Ask a follow-up": "추가 질문하기",
+  "Preview unavailable": "미리 볼 수 없음",
+  "Search or Ask": "검색 또는 질문",
+  "Show Results": "결과 보기",
+  "Spotlight Search": "Spotlight 검색",
+  "Work in progress.": "개발 중입니다."
 }

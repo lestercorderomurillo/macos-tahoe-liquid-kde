@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: pl\nLanguage: pl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
+msgid "Actions"
+msgstr "Działania"
+
 msgid "Add to Favorites"
 msgstr "Dodaj do ulubionych"
 
@@ -10,6 +13,9 @@ msgstr "Aplikacje"
 
 msgid "Apps"
 msgstr "Aplikacje"
+
+msgid "Ask a follow-up"
+msgstr "Zadaj kolejne pytanie"
 
 msgid "Clear history"
 msgstr "Jasna historia"
@@ -25,6 +31,9 @@ msgstr "Historia płyty nie jest dostępna."
 
 msgid "Clipboard options"
 msgstr "Opcje płytki"
+
+msgid "Close"
+msgstr "Zamknij"
 
 msgid "Compact list items"
 msgstr "Kompaktowe elementy listy"
@@ -61,6 +70,9 @@ msgstr "Włączone"
 
 msgid "Favorites"
 msgstr "Ulubione"
+
+msgid "Files"
+msgstr "Pliki"
 
 msgid "Floating"
 msgstr "Pływający"
@@ -113,6 +125,9 @@ msgstr "Listy:"
 msgid "Medium"
 msgstr "Średni"
 
+msgid "No matches"
+msgstr "Brak dopasowań"
+
 msgid "No results"
 msgstr "Żadne wyniki"
 
@@ -146,14 +161,26 @@ msgstr "Przypnij"
 msgid "Pinned"
 msgstr "Przypięte"
 
+msgid "Preview unavailable"
+msgstr "Podgląd niedostępny"
+
+msgid "Recents"
+msgstr "Ostatnie"
+
 msgid "Remove from Favorites"
 msgstr "Usuń z ulubionych"
 
 msgid "Screen Center"
 msgstr "Środek ekranu"
 
+msgid "Search or Ask"
+msgstr "Szukaj lub zapytaj"
+
 msgid "Session Actions"
 msgstr "Działania sesji"
+
+msgid "Show Results"
+msgstr "Pokaż wyniki"
 
 msgid "Show in Favorites"
 msgstr "Pokaż w ulubionych"
@@ -166,6 +193,9 @@ msgstr "Przycisk wyświetlania działań sesji (wyłączanie, ponowne uruchomien
 
 msgid "Small"
 msgstr "Mały"
+
+msgid "Spotlight Search"
+msgstr "Wyszukiwanie Spotlight"
 
 msgid "Suggestions"
 msgstr "Sugesteje"
@@ -184,6 +214,9 @@ msgstr "Użyj systemowych ustawień czcionek"
 
 msgid "View content as"
 msgstr "Wpis w treść"
+
+msgid "Work in progress."
+msgstr "W trakcie opracowywania."
 
 msgctxt "@info:status"
 msgid "No matches"

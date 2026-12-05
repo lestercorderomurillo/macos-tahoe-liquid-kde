@@ -8,7 +8,7 @@ Timer {
     property int phase: -1
     property int waits: 0
     property bool processing: false
-    property rect appsFrame
+    property size appsSize
     property string pinnedId: ""
     function verify(ok, message) { if (!ok) throw new Error(message); }
     onTriggered: {
@@ -19,14 +19,15 @@ Timer {
             if (phase === -1) {
                 root.visible = true;
             } else if (phase === 0) {
-                appsFrame = Qt.rect(root.x, root.y, root.width, root.height);
+                appsSize = Qt.size(root.width, root.height);
                 LauncherInteraction.click(main.searchBar.testMenuButton.testButton);
                 for (let i = 0; i < 3; ++i) LauncherInteraction.key(Qt.Key_Down);
                 LauncherInteraction.key(Qt.Key_Return);
                 verify(main.clipboardMode, "options menu opens clipboard history");
             } else if (phase === 1) {
                 if (!main.clipboard.available && ++waits < 20) return;
-                verify(Qt.rect(root.x, root.y, root.width, root.height) === appsFrame, "clipboard keeps the Apps frame");
+                verify(root.width === Math.min(640, kicker.screenGeometry.width - 32)
+                       && root.height < appsSize.height, "clipboard opens in its compact frame");
                 verify(main.clipboard.available, "real daemon available");
                 verify(main.clipboard.entries.length === 3, "history loaded");
                 verify(!main.detachedSearch, "history shares its search surface");
@@ -55,7 +56,8 @@ Timer {
                 root.visible = true;
                 main.showClipboard(false);
             } else if (phase === 6) {
-                const returned = root.visible && !main.clipboard.active && appList.visible;
+                const returned = root.visible && !main.clipboard.active && appList.visible
+                    && Qt.size(root.width, root.height) === appsSize;
                 if (!returned && ++waits < 8) return;
                 verify(returned, "return to applications");
                 main.showClipboard(true);

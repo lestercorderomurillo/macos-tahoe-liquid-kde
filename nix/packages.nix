@@ -118,6 +118,8 @@ in rec {
     installPhase = ''
       mkdir -p "$out/bin" "$out/libexec"
       cp ${../src/scripts/theme_switch.py} "$out/libexec/theme_switch.py"
+      substituteInPlace "$out/libexec/theme_switch.py" --replace-fail \
+        'USER_SERVICE_MANAGER = None' 'USER_SERVICE_MANAGER = ("${pkgs.systemd}/bin/systemctl", "--user")'
       cp ${../src/scripts/localization.py} "$out/libexec/localization.py"
       cp -r ${../src/scripts/locales} "$out/libexec/locales"
       cp ${../src/scripts/defaults.json} "$out/libexec/defaults.json"

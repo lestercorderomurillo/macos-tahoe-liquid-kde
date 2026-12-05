@@ -32,6 +32,7 @@ _PROC_ROOT = Path("/proc")
 LEGACY_REDUCED_SUFFIX = "-ReducedTransparency"
 DEFAULT_WALLPAPER = "MacTahoe"
 INSTALLER_OPTIONS = {}
+USER_SERVICE_MANAGER = None
 _APPEARANCE_GUARD = None
 
 
@@ -2383,8 +2384,13 @@ def _recover_shell(owner):
             return
         # The service manager owns shutdown and respawn on managed desktops.
         unit = "plasma-plasmashell.service"
-        ctl = ["systemctl", "--user"]
-        if shutil.which("systemctl"):
+        ctl = USER_SERVICE_MANAGER
+        if ctl is None:
+            from distro import user_service_manager_command
+            ctl = user_service_manager_command()
+        if ctl:
+            if not shutil.which(ctl[0]):
+                return
             state = subprocess.run([*ctl, "show", unit, "-p", "MainPID", "-p", "ActiveState"],
                                    capture_output=True, text=True, timeout=2)
             if f"MainPID={pid}" in state.stdout.splitlines():
@@ -2395,7 +2401,7 @@ def _recover_shell(owner):
                 if job.returncode == 0:
                     signal.pidfd_send_signal(fd, signal.SIGKILL)
                 return
-            if state.returncode and Path("/run/systemd/system").is_dir():
+            if state.returncode:
                 return
         # Traditional Plasma sessions have no user unit to start the replacement.
         shell = shutil.which("plasmashell")

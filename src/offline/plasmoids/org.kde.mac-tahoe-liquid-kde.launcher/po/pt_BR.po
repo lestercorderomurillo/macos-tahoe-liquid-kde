@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: pt_BR\nLanguage: pt_BR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "Actions"
+msgstr "Ações"
+
 msgid "Add to Favorites"
 msgstr "Adicionar aos favoritos"
 
@@ -10,6 +13,9 @@ msgstr "Aplicativos"
 
 msgid "Apps"
 msgstr "Apps"
+
+msgid "Ask a follow-up"
+msgstr "Faça outra pergunta"
 
 msgid "Clear history"
 msgstr "Limpar histórico"
@@ -25,6 +31,9 @@ msgstr "O histórico da área de transferência está indisponível."
 
 msgid "Clipboard options"
 msgstr "Opções da área de transferência"
+
+msgid "Close"
+msgstr "Fechar"
 
 msgid "Compact list items"
 msgstr "Itens de lista compactos"
@@ -61,6 +70,9 @@ msgstr "Ativado"
 
 msgid "Favorites"
 msgstr "Favoritos"
+
+msgid "Files"
+msgstr "Arquivos"
 
 msgid "Floating"
 msgstr "Flutuante"
@@ -113,6 +125,9 @@ msgstr "Listas:"
 msgid "Medium"
 msgstr "Médias"
 
+msgid "No matches"
+msgstr "Nenhum resultado"
+
 msgid "No results"
 msgstr "Nenhum resultado"
 
@@ -146,14 +161,26 @@ msgstr "Fixar"
 msgid "Pinned"
 msgstr "Fixado"
 
+msgid "Preview unavailable"
+msgstr "Prévia indisponível"
+
+msgid "Recents"
+msgstr "Recentes"
+
 msgid "Remove from Favorites"
 msgstr "Remover dos favoritos"
 
 msgid "Screen Center"
 msgstr "Centro da tela"
 
+msgid "Search or Ask"
+msgstr "Buscar ou perguntar"
+
 msgid "Session Actions"
 msgstr "Ações da sessão"
+
+msgid "Show Results"
+msgstr "Mostrar resultados"
 
 msgid "Show in Favorites"
 msgstr "Mostrar nos favoritos"
@@ -166,6 +193,9 @@ msgstr "Mostrar botão de ações da sessão (desligar, reiniciar, encerrar sess
 
 msgid "Small"
 msgstr "Pequeno"
+
+msgid "Spotlight Search"
+msgstr "Busca do Spotlight"
 
 msgid "Suggestions"
 msgstr "Sugestões"
@@ -184,6 +214,9 @@ msgstr "Usar configurações de fonte do sistema"
 
 msgid "View content as"
 msgstr "Visualizar conteúdo como"
+
+msgid "Work in progress."
+msgstr "Em desenvolvimento."
 
 msgctxt "@info:status"
 msgid "No matches"

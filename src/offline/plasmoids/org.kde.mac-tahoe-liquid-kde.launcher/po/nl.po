@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: nl\nLanguage: nl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Actions"
+msgstr "Acties"
+
 msgid "Add to Favorites"
 msgstr "Toevoegen aan favorieten"
 
@@ -10,6 +13,9 @@ msgstr "Programma's"
 
 msgid "Apps"
 msgstr "Apps"
+
+msgid "Ask a follow-up"
+msgstr "Stel een vervolgvraag"
 
 msgid "Clear history"
 msgstr "Een duidelijke geschiedenis"
@@ -25,6 +31,9 @@ msgstr "De geschiedenis van het clipboard is niet beschikbaar."
 
 msgid "Clipboard options"
 msgstr "Opties voor clipboard"
+
+msgid "Close"
+msgstr "Sluiten"
 
 msgid "Compact list items"
 msgstr "Compacte lijstitems"
@@ -61,6 +70,9 @@ msgstr "Ingeschakeld"
 
 msgid "Favorites"
 msgstr "Favorieten"
+
+msgid "Files"
+msgstr "Bestanden"
 
 msgid "Floating"
 msgstr "Zwevend"
@@ -113,6 +125,9 @@ msgstr "Lijsten:"
 msgid "Medium"
 msgstr "Gemiddeld"
 
+msgid "No matches"
+msgstr "Er zijn geen zoekresultaten"
+
 msgid "No results"
 msgstr "Geen resultaten"
 
@@ -146,14 +161,26 @@ msgstr "Vastmaken"
 msgid "Pinned"
 msgstr "Vastgemaakt"
 
+msgid "Preview unavailable"
+msgstr "Voorbeeld niet beschikbaar"
+
+msgid "Recents"
+msgstr "Recente"
+
 msgid "Remove from Favorites"
 msgstr "Verwijderen uit favorieten"
 
 msgid "Screen Center"
 msgstr "Midden van scherm"
 
+msgid "Search or Ask"
+msgstr "Zoeken of vragen"
+
 msgid "Session Actions"
 msgstr "Acties van de sessie"
+
+msgid "Show Results"
+msgstr "Resultaten tonen"
 
 msgid "Show in Favorites"
 msgstr "Tonen in favorieten"
@@ -166,6 +193,9 @@ msgstr "Toon de sessieacties knop (uitzetten, opnieuw starten, log out)"
 
 msgid "Small"
 msgstr "Klein"
+
+msgid "Spotlight Search"
+msgstr "Spotlight-zoekfunctie"
 
 msgid "Suggestions"
 msgstr "Aanbevelingen"
@@ -184,6 +214,9 @@ msgstr "Systeemlettertype gebruiken"
 
 msgid "View content as"
 msgstr "Zie de inhoud als"
+
+msgid "Work in progress."
+msgstr "In ontwikkeling."
 
 msgctxt "@info:status"
 msgid "No matches"

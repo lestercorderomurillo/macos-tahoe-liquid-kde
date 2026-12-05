@@ -1874,5 +1874,11 @@
   "Make Finder opaque": "جعل Finder معتمًا",
   "Composition Mode": "وضع التركيب",
   "Display Mode": "وضع العرض",
-  "Window Opacity": "عتامة النوافذ"
+  "Window Opacity": "عتامة النوافذ",
+  "Ask a follow-up": "اطرح سؤالاً آخر",
+  "Preview unavailable": "المعاينة غير متاحة",
+  "Search or Ask": "ابحث أو اسأل",
+  "Show Results": "عرض النتائج",
+  "Spotlight Search": "بحث Spotlight",
+  "Work in progress.": "قيد التطوير."
 }

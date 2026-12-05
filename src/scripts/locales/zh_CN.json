@@ -1874,5 +1874,11 @@
   "Make Finder opaque": "使 Finder 不透明",
   "Composition Mode": "外观模式",
   "Display Mode": "显示模式",
-  "Window Opacity": "窗口不透明度"
+  "Window Opacity": "窗口不透明度",
+  "Ask a follow-up": "继续提问",
+  "Preview unavailable": "无法预览",
+  "Search or Ask": "搜索或提问",
+  "Show Results": "显示结果",
+  "Spotlight Search": "Spotlight 搜索",
+  "Work in progress.": "正在开发中。"
 }

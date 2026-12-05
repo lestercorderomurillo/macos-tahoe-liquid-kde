@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: tr\nLanguage: tr\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Actions"
+msgstr "Eylemler"
+
 msgid "Add to Favorites"
 msgstr "Sık Kullanılanlara Ekle"
 
@@ -10,6 +13,9 @@ msgstr "Uygulamalar"
 
 msgid "Apps"
 msgstr "Uygulamalar"
+
+msgid "Ask a follow-up"
+msgstr "Bir soru daha sorun"
 
 msgid "Clear history"
 msgstr "Açık tarih"
@@ -25,6 +31,9 @@ msgstr "Kayıt tarifi mevcut değil."
 
 msgid "Clipboard options"
 msgstr "Çaplama kartı seçenekleri"
+
+msgid "Close"
+msgstr "Kapat"
 
 msgid "Compact list items"
 msgstr "Kompakt listeler"
@@ -61,6 +70,9 @@ msgstr "Etkin"
 
 msgid "Favorites"
 msgstr "Sık Kullanılanlar"
+
+msgid "Files"
+msgstr "Dosyalar"
 
 msgid "Floating"
 msgstr "Yüzer"
@@ -113,6 +125,9 @@ msgstr "Liste:"
 msgid "Medium"
 msgstr "Orta"
 
+msgid "No matches"
+msgstr "Eşleşme yok"
+
 msgid "No results"
 msgstr "Sonuç yok"
 
@@ -146,14 +161,26 @@ msgstr "Sabitle"
 msgid "Pinned"
 msgstr "Sabitlenmiş"
 
+msgid "Preview unavailable"
+msgstr "Önizleme kullanılamıyor"
+
+msgid "Recents"
+msgstr "Son zamanlarda"
+
 msgid "Remove from Favorites"
 msgstr "Sık Kullanılanlardan Kaldır"
 
 msgid "Screen Center"
 msgstr "Ekran Merkezi"
 
+msgid "Search or Ask"
+msgstr "Ara veya sor"
+
 msgid "Session Actions"
 msgstr "Toplantı Eylemleri"
+
+msgid "Show Results"
+msgstr "Sonuçları göster"
 
 msgid "Show in Favorites"
 msgstr "Sık Kullanılanlarda Göster"
@@ -166,6 +193,9 @@ msgstr "Oturum eylemlerini göster düğmesi (kesinleştirme, yeniden başlatma,
 
 msgid "Small"
 msgstr "Küçük"
+
+msgid "Spotlight Search"
+msgstr "Spotlight Araması"
 
 msgid "Suggestions"
 msgstr "Öneriler"
@@ -184,6 +214,9 @@ msgstr "Sistem yazı tipi ayarlarını kullan"
 
 msgid "View content as"
 msgstr "İçeriği şöyle göster:"
+
+msgid "Work in progress."
+msgstr "Geliştirme aşamasında."
 
 msgctxt "@info:status"
 msgid "No matches"

@@ -73,7 +73,7 @@ Item {
 			root.requestActivate();
 		}
 		searchBar.textField.forceActiveFocus(Qt.PopupFocusReason);
-		if (!detachedSearch) root.openingSearchFocus = false;
+		if (!detachedSearch && searchBar.textField.activeFocus) root.openingSearchFocus = false;
 	}
 
 	function closeSearchPopup() {

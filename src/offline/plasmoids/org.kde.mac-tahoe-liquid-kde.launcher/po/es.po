@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: es\nLanguage: es\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Actions"
+msgstr "Acciones"
+
 msgid "Add to Favorites"
 msgstr "Añadir a favoritos"
 
@@ -10,6 +13,9 @@ msgstr "Aplicaciones"
 
 msgid "Apps"
 msgstr "Aplicaciones"
+
+msgid "Ask a follow-up"
+msgstr "Haz otra pregunta"
 
 msgid "Clear history"
 msgstr "Borrar historial"
@@ -25,6 +31,9 @@ msgstr "El historial del portapapeles no está disponible."
 
 msgid "Clipboard options"
 msgstr "Opciones del portapapeles"
+
+msgid "Close"
+msgstr "Cerrar"
 
 msgid "Compact list items"
 msgstr "Elementos de lista compactos"
@@ -61,6 +70,9 @@ msgstr "Activado"
 
 msgid "Favorites"
 msgstr "Favoritos"
+
+msgid "Files"
+msgstr "Archivos"
 
 msgid "Floating"
 msgstr "Flotante"
@@ -113,6 +125,9 @@ msgstr "Listas:"
 msgid "Medium"
 msgstr "Mediano"
 
+msgid "No matches"
+msgstr "Sin coincidencias"
+
 msgid "No results"
 msgstr "Sin resultados"
 
@@ -146,14 +161,26 @@ msgstr "Fijar"
 msgid "Pinned"
 msgstr "Fijado"
 
+msgid "Preview unavailable"
+msgstr "Vista previa no disponible"
+
+msgid "Recents"
+msgstr "Recientes"
+
 msgid "Remove from Favorites"
 msgstr "Eliminar de favoritos"
 
 msgid "Screen Center"
 msgstr "Centro de la pantalla"
 
+msgid "Search or Ask"
+msgstr "Buscar o preguntar"
+
 msgid "Session Actions"
 msgstr "Acciones de sesión"
+
+msgid "Show Results"
+msgstr "Mostrar resultados"
 
 msgid "Show in Favorites"
 msgstr "Mostrar en favoritos"
@@ -166,6 +193,9 @@ msgstr "Mostrar el botón de acciones de sesión (apagar, reiniciar, cerrar sesi
 
 msgid "Small"
 msgstr "Pequeño"
+
+msgid "Spotlight Search"
+msgstr "Búsqueda de Spotlight"
 
 msgid "Suggestions"
 msgstr "Sugerencias"
@@ -184,6 +214,9 @@ msgstr "Usar la configuración de tipografía del sistema"
 
 msgid "View content as"
 msgstr "Ver el contenido como"
+
+msgid "Work in progress."
+msgstr "En desarrollo."
 
 msgctxt "@info:status"
 msgid "No matches"

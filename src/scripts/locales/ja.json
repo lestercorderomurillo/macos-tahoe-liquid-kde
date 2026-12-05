@@ -1874,5 +1874,11 @@
   "Make Finder opaque": "Finder を不透明にする",
   "Composition Mode": "外観モード",
   "Display Mode": "表示モード",
-  "Window Opacity": "ウィンドウの不透明度"
+  "Window Opacity": "ウィンドウの不透明度",
+  "Ask a follow-up": "続けて質問する",
+  "Preview unavailable": "プレビューは利用できません",
+  "Search or Ask": "検索または質問",
+  "Show Results": "結果を表示",
+  "Spotlight Search": "Spotlight 検索",
+  "Work in progress.": "開発中です。"
 }

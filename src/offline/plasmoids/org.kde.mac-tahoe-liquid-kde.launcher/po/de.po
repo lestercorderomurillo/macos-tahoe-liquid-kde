@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: de\nLanguage: de\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Actions"
+msgstr "Aktionen"
+
 msgid "Add to Favorites"
 msgstr "Zu Favoriten hinzufügen"
 
@@ -10,6 +13,9 @@ msgstr "Anwendungen"
 
 msgid "Apps"
 msgstr "Apps"
+
+msgid "Ask a follow-up"
+msgstr "Eine weitere Frage stellen"
 
 msgid "Clear history"
 msgstr "Verlauf löschen"
@@ -25,6 +31,9 @@ msgstr "Der Zwischenablageverlauf ist nicht verfügbar."
 
 msgid "Clipboard options"
 msgstr "Zwischenablageoptionen"
+
+msgid "Close"
+msgstr "Schließen"
 
 msgid "Compact list items"
 msgstr "Kompakte Listeneinträge"
@@ -61,6 +70,9 @@ msgstr "Aktiviert"
 
 msgid "Favorites"
 msgstr "Favoriten"
+
+msgid "Files"
+msgstr "Dateien"
 
 msgid "Floating"
 msgstr "Schwebend"
@@ -113,6 +125,9 @@ msgstr "Listen:"
 msgid "Medium"
 msgstr "Mittel"
 
+msgid "No matches"
+msgstr "Keine Treffer"
+
 msgid "No results"
 msgstr "Keine Ergebnisse"
 
@@ -146,14 +161,26 @@ msgstr "Anheften"
 msgid "Pinned"
 msgstr "Angeheftet"
 
+msgid "Preview unavailable"
+msgstr "Vorschau nicht verfügbar"
+
+msgid "Recents"
+msgstr "Zuletzt benutzt"
+
 msgid "Remove from Favorites"
 msgstr "Aus Favoriten entfernen"
 
 msgid "Screen Center"
 msgstr "Bildschirmmitte"
 
+msgid "Search or Ask"
+msgstr "Suchen oder fragen"
+
 msgid "Session Actions"
 msgstr "Sitzungsaktionen"
+
+msgid "Show Results"
+msgstr "Ergebnisse anzeigen"
 
 msgid "Show in Favorites"
 msgstr "In Favoriten anzeigen"
@@ -166,6 +193,9 @@ msgstr "Schaltfläche für Sitzungsaktionen anzeigen (Herunterfahren, Neustarten
 
 msgid "Small"
 msgstr "Klein"
+
+msgid "Spotlight Search"
+msgstr "Spotlight-Suche"
 
 msgid "Suggestions"
 msgstr "Vorschläge"
@@ -184,6 +214,9 @@ msgstr "Systemschrifteinstellungen verwenden"
 
 msgid "View content as"
 msgstr "Inhalt anzeigen als"
+
+msgid "Work in progress."
+msgstr "In Entwicklung."
 
 msgctxt "@info:status"
 msgid "No matches"

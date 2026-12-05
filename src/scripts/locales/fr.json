@@ -1874,5 +1874,11 @@
   "Make Finder opaque": "Rendre le Finder opaque",
   "Composition Mode": "Mode de composition",
   "Display Mode": "Mode d’affichage",
-  "Window Opacity": "Opacité des fenêtres"
+  "Window Opacity": "Opacité des fenêtres",
+  "Ask a follow-up": "Poser une autre question",
+  "Preview unavailable": "Aperçu indisponible",
+  "Search or Ask": "Rechercher ou poser une question",
+  "Show Results": "Afficher les résultats",
+  "Spotlight Search": "Recherche Spotlight",
+  "Work in progress.": "En cours de développement."
 }

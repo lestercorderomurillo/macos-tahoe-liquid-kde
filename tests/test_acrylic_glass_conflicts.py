@@ -108,18 +108,18 @@ def test_failed_build_does_not_disable_any_effect(monkeypatch):
         g.build()
 
 
-@pytest.mark.parametrize('files,style,expected', [('nautilus', 'classic', '0'),
-                                               ('nautilus', 'tinted', '1'),
-                                               ('dolphin', 'tinted', None),
-                                               ('keep', 'tinted', None)])
-def test_backing_choice_is_scoped_to_nautilus_install(monkeypatch, files, style, expected):
+@pytest.mark.parametrize('files,style,expected', [('nautilus', 'water', '0'),
+                                               ('nautilus', 'classic', '1'),
+                                               ('dolphin', 'normal', '1'),
+                                               ('keep', 'tinted', '1')])
+def test_backing_matches_the_selected_material_with_any_file_manager(monkeypatch, files, style, expected):
     from steps import acrylic_glass as g
     from installer_choices import defaults
     monkeypatch.setattr(g, 'selected', lambda: defaults() | dict(files=files, glass_style=style))
     writes = []
     monkeypatch.setattr(g, 'kw_write', lambda *args: writes.append(args) or True)
     assert g._install_backing_tint()
-    assert [args[-1] for args in writes] == ([] if expected is None else [expected])
+    assert [args[-1] for args in writes] == [expected]
 
 
 def test_corrupt_recovery_state_stops_before_changing_settings(tmp_path):

@@ -56,7 +56,6 @@ PlasmoidItem {
         if (!appsWindow) return;
         const detached = NativeLauncher.LauncherApplications.detachedSearchEnabled(appsWindow.goldenGateEdition);
         toggleAppsWindow(anchor, detached);
-        if (appsWindow.visible) appsWindow.openBrowser(false);
     }
     function toggleFloatingSearch() {
         ensureAppsWindow();

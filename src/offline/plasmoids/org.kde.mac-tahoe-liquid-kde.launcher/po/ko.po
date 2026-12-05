@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ko\nLanguage: ko\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=(0);\n"
 
+msgid "Actions"
+msgstr "작업(A)"
+
 msgid "Add to Favorites"
 msgstr "책갈피에 추가"
 
@@ -10,6 +13,9 @@ msgstr "앱"
 
 msgid "Apps"
 msgstr "앱"
+
+msgid "Ask a follow-up"
+msgstr "추가 질문하기"
 
 msgid "Clear history"
 msgstr "명확한 역사"
@@ -25,6 +31,9 @@ msgstr "클리프보드 역사서는 없습니다."
 
 msgid "Clipboard options"
 msgstr "클립보드 옵션"
+
+msgid "Close"
+msgstr "닫기"
 
 msgid "Compact list items"
 msgstr "컴팩트 리스트 항목"
@@ -61,6 +70,9 @@ msgstr "사용함"
 
 msgid "Favorites"
 msgstr "책갈피"
+
+msgid "Files"
+msgstr "파일"
 
 msgid "Floating"
 msgstr "떠다님"
@@ -113,6 +125,9 @@ msgstr "목록:"
 msgid "Medium"
 msgstr "중간"
 
+msgid "No matches"
+msgstr "검색 결과 없음"
+
 msgid "No results"
 msgstr "결과도 없습니다"
 
@@ -146,14 +161,26 @@ msgstr "고정"
 msgid "Pinned"
 msgstr "고정됨"
 
+msgid "Preview unavailable"
+msgstr "미리 볼 수 없음"
+
+msgid "Recents"
+msgstr "최근"
+
 msgid "Remove from Favorites"
 msgstr "책갈피에서 삭제"
 
 msgid "Screen Center"
 msgstr "화면 센터"
 
+msgid "Search or Ask"
+msgstr "검색 또는 질문"
+
 msgid "Session Actions"
 msgstr "회의 활동"
+
+msgid "Show Results"
+msgstr "결과 보기"
 
 msgid "Show in Favorites"
 msgstr "책갈피에 표시"
@@ -166,6 +193,9 @@ msgstr "세션 동작을 표시하는 버튼 ( 종료, 재부팅, 로그아웃)"
 
 msgid "Small"
 msgstr "작게"
+
+msgid "Spotlight Search"
+msgstr "Spotlight 검색"
 
 msgid "Suggestions"
 msgstr "제안"
@@ -184,6 +214,9 @@ msgstr "시스템 글꼴 설정을 사용"
 
 msgid "View content as"
 msgstr "컨텐츠를"
+
+msgid "Work in progress."
+msgstr "개발 중입니다."
 
 msgctxt "@info:status"
 msgid "No matches"

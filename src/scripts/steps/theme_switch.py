@@ -293,6 +293,8 @@ def install() -> None:
                 from utils import kw_read
                 options["preserved_icon"] = kw_read("kdeglobals", "Icons", "Theme") or "breeze"
             source = PY_SRC.read_text().replace("INSTALLER_OPTIONS = {}", "INSTALLER_OPTIONS = " + repr(options), 1)
+            manager = tuple(user_service_manager_command() or ())
+            source = source.replace("USER_SERVICE_MANAGER = None", f"USER_SERVICE_MANAGER = {manager!r}", 1)
             source = standalone_source(source).replace('DEFAULT_WALLPAPER = "MacTahoe"',
                 f'DEFAULT_WALLPAPER = {json.dumps(default_wallpaper())}', 1)
             atomic_write(BIN_DEST, source.encode())

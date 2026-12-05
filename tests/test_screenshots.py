@@ -112,7 +112,7 @@ def luminance(color):
     return sum(weight * linear(value) for weight, value in zip(
         (.2126, .7152, .0722), (color.redF(), color.greenF(), color.blueF())))
 
-palette = json.loads(sys.argv[3])
+palette = json.loads(sys.argv[2])
 for mode, foreground in [('white', 255), ('black', 0), ('white', 255)]:
     expression = QQmlExpression(engine.contextForObject(window), window,
                                'Kirigami.Theme.backgroundColor = '+repr(mode)
@@ -145,16 +145,15 @@ for mode, foreground in [('white', 255), ('black', 0), ('white', 255)]:
         assert painted != without_label, 'Action label exists but is not rendered'
         label.setVisible(True)
     fill = surface.property('color')
-    clear = sys.argv[2] == 'MacGoldenGate'
     secondary = window.property('secondaryTextColor')
     assert fill.red() == fill.green() == fill.blue() == foreground
-    expected_alpha = (.01 if foreground == 0 else .60) if clear else (.48 if foreground == 0 else .55)
-    assert abs(fill.alphaF() - expected_alpha) < .005, (sys.argv[2], mode, fill.getRgbF())
-    assert abs(secondary.alphaF() - (.90 if clear and foreground == 255 else .85)) < .005
+    expected_alpha = .01 if foreground == 0 else .60
+    assert abs(fill.alphaF() - expected_alpha) < .005, (mode, fill.getRgbF())
+    assert abs(secondary.alphaF() - (.90 if foreground == 255 else .85)) < .005
     base = QColor(palette[mode]).getRgb()[:3]
     # With no compositor sample, the theme supplies the exact secondary RGB.
     assert secondary.getRgb()[:3] == base, (secondary.name(), base)
-    if clear and foreground == 255:
+    if foreground == 255:
         # Composite the actual QML fill over the reported black backdrop.
         # Include secondary labels' alpha, not just the primary text.
         image = QImage(2, 1, QImage.Format.Format_ARGB32)
@@ -196,7 +195,7 @@ assert not errors, '\n'.join(errors)
         scheme.read(repo / f'src/offline/color-schemes/MacTahoeLiquidKde{mode}.colors')
         rgb = map(int, scheme['Colors:Window']['ForegroundNormal'].split(','))
         palette[key] = '#' + ''.join(f'{value:02x}' for value in rgb)
-    result = subprocess.run([sys.executable, '-c', probe, str(qml), edition, json.dumps(palette)], env=env,
+    result = subprocess.run([sys.executable, '-c', probe, str(qml), json.dumps(palette)], env=env,
                             capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stdout + result.stderr
 
