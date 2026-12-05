@@ -1881,6 +1881,9 @@ class InstallerWindow(OpaqueSurface):
             for key, value in personalization().items():
                 if key in LIVE_KEYS and not (key == "material_blend" and saved):
                     self.defaults[key] = value
+            if mode == "install" and not uninstall:
+                from material_templates import live_blend
+                self.defaults["material_blend"] = live_blend(self.defaults, for_install=True)
             from installer_choices import saved_appearance
             preference = saved_appearance()
             if preference:
@@ -2348,7 +2351,7 @@ class InstallerWindow(OpaqueSurface):
 
     def refresh_material_choice(self):
         from material_templates import live_blend
-        if self.personalization_process or self.personalization_queue:
+        if self.reinstall_requested or self.personalization_process or self.personalization_queue:
             return
         editor = self.material_native
         if editor and editor.apply_button.isEnabled():
@@ -2616,6 +2619,9 @@ class InstallerWindow(OpaqueSurface):
             return
         if not self.flush_settings_forms():
             return
+        if reinstall:
+            from material_templates import live_blend
+            self.choices["material_blend"] = live_blend(self.choices, for_install=True)
         self.reconfiguring = True
         self.reinstall_requested = reinstall
         self.review_version = update_version
@@ -5597,6 +5603,7 @@ class InstallerWindow(OpaqueSurface):
                 self.immediate_forms.clear()
             self.set_inline_review(False)
             self.reconfiguring = self.reinstall_requested = False
+            self.refresh_material_choice()
             self.review_version = ""
             self.page, _ = self.settings_history[self.settings_index]
             self.render()
@@ -5610,6 +5617,7 @@ class InstallerWindow(OpaqueSurface):
         if self.reconfiguring and self.page in ("summary", "uninstall", "error"):
             self.reconfiguring = False
             self.reinstall_requested = False
+            self.refresh_material_choice()
             self.review_version = ""
             self.settings_mode = True
             self.page, _ = self.settings_history[self.settings_index]

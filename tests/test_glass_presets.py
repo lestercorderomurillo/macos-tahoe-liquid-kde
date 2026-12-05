@@ -218,10 +218,10 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert set(json.loads(saved.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
     assert saved.pop("MaterialBlendPosition") == "50"
     components = json.loads(saved.pop("ComponentMaterials"))
-    assert components["dock"]["BlurStrength"] == 4
+    assert components["dock"]["BlurStrength"] == 1.41
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == 6
+    assert components["apps"]["BlurStrength"] == 6.41
     assert saved == expected
     assert writes[-1] == "MaterialPreset"
     writes.clear()
@@ -229,10 +229,10 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert set(json.loads(saved.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
     assert saved.pop("MaterialBlendPosition") == "50"
     components = json.loads(saved.pop("ComponentMaterials"))
-    assert components["dock"]["BlurStrength"] == 4
+    assert components["dock"]["BlurStrength"] == 1.41
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == 6
+    assert components["apps"]["BlurStrength"] == 6.41
     assert saved == expected
 
 
@@ -296,13 +296,13 @@ def test_installer_frost_glass_values(monkeypatch, edition, style):
     assert set(json.loads(saved.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
     assert saved.pop("MaterialBlendPosition") == str(preset["position"])
     components = json.loads(saved.pop("ComponentMaterials"))
-    assert components["dock"]["BlurStrength"] == {"frosted": 8, "normal": 4, "water": .22}[style]
+    assert components["dock"]["BlurStrength"] == {"frosted": 11.41, "normal": 1.41, "water": .97}[style]
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == {"frosted": 12, "normal": 6, "water": 1.5}[style]
+    assert components["apps"]["BlurStrength"] == {"frosted": 15.98, "normal": 6.41, "water": 3.42}[style]
     if style == "normal":
-        assert components["apps"]["SurfaceTransparencyLight"] == 86
-        assert components["apps"]["SurfaceTransparencyDark"] == 96
+        assert components["apps"]["SurfaceTransparencyLight"] == 98
+        assert components["apps"]["SurfaceTransparencyDark"] == 99
         search = components["search"]
         for stop in ("Top", "Center", "Bottom"):
             assert search[f"Gradient{stop}Color"] == search[f"Gradient{stop}DarkColor"]

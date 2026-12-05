@@ -198,7 +198,7 @@ def test_acrylic_glass_installs_the_effect_default_blur(monkeypatch, tmp_path, c
     assert default == "4"
     blur_writes = [args for args in writes if "BlurStrength" in args]
     assert blur_writes == [("--file", "kwinrc", "--group", "Effect-liquidglass",
-                           "--key", "BlurStrength", "4" if edition == "MacGoldenGate" else default)]
+                           "--key", "BlurStrength", "4.24")]
     # The complete install must preserve the #89 workaround, including
     # avoiding the obsolete Menu/Dialog/Tooltip/Bottom radius keys.
     assert not any(args[-2].endswith("CornerRadius") for args in writes)
@@ -214,19 +214,17 @@ def test_editions_install_their_visible_materials(monkeypatch):
     assert golden["MaterialPreset"] == "2"
     assert tahoe == golden
     assert tahoe["BackdropBlurMix"] == golden["BackdropBlurMix"] == "true"
-    assert tahoe["BlurStrength"] == "4"
-    assert tahoe["MagnifyGlassStrength"] == "0.032"
+    assert tahoe["BlurStrength"] == "4.24"
+    assert tahoe["MagnifyGlassStrength"] == "0.065"
     assert tahoe["DarkGradientOverlay"] == "false"
-    assert float(golden["BlurStrength"]) == 4.0
-    assert golden["MagnifyGlassStrength"] == "0.032"
-    assert float(golden["RgbDriftStrength"]) == 8.0
+    assert float(golden["RgbDriftStrength"]) == 1.0
     assert golden["DarkGradientOverlay"] == "false"
     assert golden["GradientCenterPosition"] == "0.56"
     assert golden["GradientTopColor"] == "#cecece"
     assert golden["GradientTopDarkColor"] == "#000000"
     schema = ET.parse(ROOT / "src/glass.kcfg").getroot()
     rgb_default = schema.find(".//{*}entry[@name='RgbDriftStrength']/{*}default").text
-    assert float(tahoe["RgbDriftStrength"]) == float(rgb_default)
+    assert float(rgb_default) == 8.0
 
 
 

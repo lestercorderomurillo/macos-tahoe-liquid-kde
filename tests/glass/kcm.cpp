@@ -228,7 +228,7 @@ int main(int argc, char **argv)
         const auto preset = presets.at(presetIndex).toObject();
         const auto controls = preset["components"].toObject()["control-center"].toObject();
         const auto id = preset["id"].toString();
-        const double expectedSaturation = (id == QStringLiteral("normal")) ? 1.05 : 1.0;
+        const double expectedSaturation = 1.0;
         require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_Saturation"))->value() == expectedSaturation,
                 QStringLiteral("Control Center saturation differs from the reviewed preset: ") + id);
         require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_SurfaceTransparencyLight"))->value() == controls["SurfaceTransparencyLight"].toDouble()
@@ -248,7 +248,7 @@ int main(int argc, char **argv)
     control<QCheckBox>(module.get(), QStringLiteral("kcfg_DarkGradientOverlay"))->setChecked(true);
     control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_SurfaceTransparencyLight"))->setValue(72.5);
     components->setCurrentIndex(components->findData(QStringLiteral("apps")));
-    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 6,
+    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 6.41,
             QStringLiteral("Dock settings leaked into Apps"));
     control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->setValue(3.25);
     auto *pasteValues = control<QPushButton>(module.get(), QStringLiteral("pasteComponentValues"));
@@ -297,7 +297,7 @@ int main(int argc, char **argv)
     selector->setCurrentIndex(2);
     selector->activated(2);
     components->setCurrentIndex(components->findData(QStringLiteral("dock")));
-    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 8,
+    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 11.41,
             QStringLiteral("Dock override leaked across presets"));
     selector->setCurrentIndex(1);
     selector->activated(1);

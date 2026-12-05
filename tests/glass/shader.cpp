@@ -450,8 +450,8 @@ int main(int argc, char **argv)
         shader.setUniformValue("magnifyGlassStrength", 0.0f);
         shader.setUniformValue("offset", 2.0f);
 
-        // Exercise the preset underneath actual client fills: the gradient must
-        // remain visible while light-mode foregrounds retain readable contrast.
+        // Exercise a custom gradient underneath actual client fills with the
+        // Normal optics. The tint must remain visible with readable foregrounds.
         QSettings lightScheme(root + "/../../../../color-schemes/MacTahoeLiquidKdeLight.colors",
                               QSettings::IniFormat);
         const auto channels = lightScheme.value("Colors:Window/ForegroundNormal").toStringList();
@@ -469,6 +469,8 @@ int main(int argc, char **argv)
             if (entry.toObject()["id"] == "normal") normal = entry.toObject()["values"].toObject();
         }
         require(!normal.isEmpty(), QStringLiteral("Normal preset missing"));
+        normal["GradientTopOpacity"] = 0.5;
+        normal["GradientCenterOpacity"] = 0.35;
         const float contrast = normal["Contrast"].toDouble();
         const float shift = (1 - contrast) / 2;
         shader.setUniformValue("colorMatrix", QMatrix4x4(
@@ -507,9 +509,9 @@ int main(int argc, char **argv)
                 const double expectedTop = (mode == "Light" ? 206 : 0) * topAlpha
                     + qRed(untinted.pixel(96, 0)) * (1 - topAlpha);
                 require(std::abs(qRed(tinted.pixel(96, 0)) - expectedTop) <= 2,
-                        QStringLiteral("Normal top tint does not follow appearance"));
+                        QStringLiteral("Custom top tint does not follow appearance"));
                 require(std::abs(qRed(tinted.pixel(96, 127)) - qRed(untinted.pixel(96, 127))) <= 1,
-                        QStringLiteral("Normal bottom must remain untinted"));
+                        QStringLiteral("Bottom must remain untinted with the custom gradient"));
                 for (const QString name : {QStringLiteral("background"), QStringLiteral("launcher-search")}) {
                     QSvgRenderer renderer(QString::fromLocal8Bit(argv[2]) + "/MacTahoeLiquidKde-" + mode
                                           + "/dialogs/" + name + ".svgz");

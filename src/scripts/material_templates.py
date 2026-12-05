@@ -8,6 +8,8 @@ from glass_surface_settings import COMPONENTS
 PRESETS = json.loads((Path(__file__).resolve().parents[1] /
     "offline/kwin-effects/acrylic-glass/src/presets.json").read_text())
 TITLES = tuple(p["title"] for p in PRESETS)
+TEMPLATE_REVISION_KEY = "MaterialTemplateRevision"
+TEMPLATE_REVISION = "1"
 LEGACY_STYLES = {"classic": "normal", "official": "normal", "tinted": "frosted"}
 # Bounds and increments used by the native material editor.
 PARAMETERS = {
@@ -114,13 +116,14 @@ def profiles_from_blend(state):
     } for index, preset in enumerate(PRESETS)}
 
 
-def live_blend(options):
+def live_blend(options, *, for_install=False):
     """Recover the same profiles the native editor saved, including a manual blend."""
     from theme_switch import _appearance_kconfig
     group = _appearance_kconfig("kwinrc").get("Effect-liquidglass", {})
     previous = options.get("material_blend") or initial(options.get("glass_style", "normal"))
+    refresh = for_install and group.get(TEMPLATE_REVISION_KEY) != TEMPLATE_REVISION
     if "ComponentMaterialProfiles" not in group:
-        return previous
+        return initial() | {"position": previous["position"]} if refresh else previous
     try:
         profiles = json.loads(group["ComponentMaterialProfiles"])
         if not isinstance(profiles, dict):
@@ -137,6 +140,9 @@ def live_blend(options):
         if "MaterialBlendPosition" not in group and position in (0, 50, 100):
             position = {("3", "0"): 0, ("1", "1"): 100}.get(active, 50)
         state["position"] = int(group.get("MaterialBlendPosition", position))
+        if refresh:
+            validate_material(state)
+            return state
         scoped = {}
         for index, preset in enumerate(PRESETS):
             key = profile_key(preset)

@@ -61,9 +61,9 @@ def test_native_material_follows_source_edition_across_reinstalls(tmp_path, firs
         assert set(json.loads(material.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
         assert material.pop("MaterialBlendPosition") == "50"
         components = json.loads(material.pop("ComponentMaterials"))
-        assert components["dock"]["BlurStrength"] == 4
+        assert components["dock"]["BlurStrength"] == 1.41
         assert components["dock"]["DarkGradientOverlay"] is False
-        assert components["apps"]["BlurStrength"] == 6
+        assert components["apps"]["BlurStrength"] == 6.41
         assert material == expected | {
             "MaterialPreset": str(editions[edition]), "WindowCornerRadius": "13.5",
             "DockCornerRadius": "0", "PopupCornerRadius": "", "WindowClasses": "custom-app",

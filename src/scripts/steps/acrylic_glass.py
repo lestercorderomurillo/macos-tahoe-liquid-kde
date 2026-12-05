@@ -270,20 +270,17 @@ def _selected_blend():
     return choices.get("material_blend") or initial(choices.get("glass_style", "normal"))
 
 
-def _selected_material():
+def _install_backing_tint(state=None) -> bool:
     from material_templates import material
-    return material(_selected_blend())
-
-
-def _install_backing_tint() -> bool:
     return kw_write("--file", "kwinrc", "--group", "Effect-liquidglass", "--key",
-                    "BackingTint", str(_selected_material()["variant"]))
+                    "BackingTint", str(material(state if state is not None else _selected_blend())["variant"]))
 
 
-def _edition_preset() -> dict[str, str]:
+def _edition_preset(state=None) -> dict[str, str]:
     # The KCM and installer apply the same complete material.
     from material_templates import material, profiles_from_blend
-    state = _selected_blend()
+    if state is None:
+        state = _selected_blend()
     preset = material(state)
     values = preset["values"]
     components = {"general": dict(values)}
@@ -301,10 +298,12 @@ def set_finder_opaque(enabled: bool | None) -> bool:
                     "--key", "FinderOpaque", "--delete" if enabled is None else str(enabled).lower())
 
 
-def _install_material_preset() -> bool:
+def _install_material_preset(preset=None) -> bool:
     # Installing an edition explicitly reapplies its optics. Write the selector
     # last so a failed material write cannot announce the new preset.
-    for key, value in _edition_preset().items():
+    if preset is None:
+        preset = _edition_preset()
+    for key, value in preset.items():
         if not kw_write("--file", "kwinrc", "--group", "Effect-liquidglass",
                         "--key", key, value):
             warn(tr('Acrylic Glass {key} preset not applied — kwriteconfig6 failed', key=key))
@@ -497,21 +496,32 @@ def install() -> None:
     helper.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(SRC.parents[2] / "scripts/glass_surface_settings.py", helper)
     helper.chmod(0o755)
-    choices = selected() or installed_choices() or {}
+    from material_templates import TEMPLATE_REVISION, TEMPLATE_REVISION_KEY, initial, live_blend
+    wizard_choices = selected()
+    choices = wizard_choices or installed_choices() or {}
+    if wizard_choices:
+        blend = choices.get("material_blend") or initial(choices.get("glass_style", "normal"))
+    else:
+        blend = live_blend(choices, for_install=True)
+    preset = _edition_preset(blend)
     opaque = choices.get("finder_opaque", True)
-    material_applied = (set_finder_opaque(opaque) and _install_material_preset())
+    material_applied = (set_finder_opaque(opaque) and _install_material_preset(preset))
     _install_rule_defaults()
-    if not material_applied or not _install_backing_tint():
+    if not material_applied or not _install_backing_tint(blend):
         fail(tr('Acrylic Glass material settings could not be applied'))
         return
     try:
         from glass_surface_settings import apply as apply_surfaces
-        apply_surfaces(json.loads(_edition_preset()["ComponentMaterials"]),
+        apply_surfaces(json.loads(preset["ComponentMaterials"]),
                        Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")),
                        Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")),
                        Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")), finder_opaque=opaque)
     except (OSError, ValueError) as error:
         fail(str(error))
+        return
+    if not kw_write("--file", "kwinrc", "--group", "Effect-liquidglass", "--key",
+                    TEMPLATE_REVISION_KEY, TEMPLATE_REVISION):
+        fail(tr('Acrylic Glass material settings could not be applied'))
         return
     ok(tr('Acrylic Glass material settings ready'))
     if not _disable_conflicting_blurs():
