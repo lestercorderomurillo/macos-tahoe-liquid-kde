@@ -287,7 +287,7 @@ class SettingsSlider(MaterialSlider):
         painter.setBrush(QColor(0, 0, 0, 12))
         painter.drawRoundedRect(thumb.adjusted(-2, 0, 2, 4), 10, 10)
         painter.drawRoundedRect(thumb.adjusted(-1, 0, 1, 2), 9, 9)
-        painter.setBrush(QColor("#eeeeef" if dark else "#ffffff"))
+        painter.setBrush(QColor("#ffffff"))
         painter.drawRoundedRect(thumb, 8, 8)
 
 

@@ -64,7 +64,7 @@ Controls.Slider {
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
-                color: control.dark ? "#eeeeef" : "#ffffff"
+                color: "#ffffff"
             }
         }
     }
