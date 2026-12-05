@@ -1,10 +1,10 @@
 {
-  "version": "0.98.2",
+  "version": "0.99.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Keep Launchpad responsive when switching between Grid and List by restoring search focus before loading the next app view.",
+  "scope": "Center the Liquid Glass preview toolbar glyphs over Prism in both appearances; ship the approved Spotlight menu entry, glass profiles and desktop showcase.",
   "checks": [
     {
-      "command": "bash -c 'set -eu\nmkdir -p \"$TMPDIR/tmp\"\nexport PYTEST_DISABLE_PLUGIN_AUTOLOAD=1\nexport QT_NO_XDG_DESKTOP_PORTAL=1\nexport MESA_SHADER_CACHE_DIR=\"$XDG_CACHE_HOME/mesa_shader_cache\"\nexec bwrap --unshare-all --die-with-parent --ro-bind / / --dev /dev --proc /proc \\\n    --bind \"$TMPDIR\" \"$TMPDIR\" --bind \"$TMPDIR/tmp\" /tmp --bind \"$TMPDIR/tmp\" /var/tmp \\\n    --setenv TMPDIR /tmp -- \"$@\"\n' release-check python3 -B -m pytest -q --tb=short -p no:cacheprovider --basetemp=/tmp/probe tests/test_launcher_presets.py::test_native_launcher_popup_presets tests/test_launcher_presets.py::test_native_launcher_fractional_scale tests/test_launcher_presets.py::test_installed_launcher_uses_edition_default_without_changing_source",
+      "command": "bash -c 'set -eu\nmkdir -p \"$TMPDIR/tmp\"\nexport PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 QT_NO_XDG_DESKTOP_PORTAL=1\nexport MESA_SHADER_CACHE_DIR=\"$XDG_CACHE_HOME/mesa_shader_cache\"\nexec bwrap --unshare-all --die-with-parent --ro-bind / / --dev /dev --proc /proc \\\n    --bind \"$TMPDIR\" \"$TMPDIR\" --bind \"$TMPDIR/tmp\" /tmp --bind \"$TMPDIR/tmp\" /var/tmp \\\n    --setenv TMPDIR /tmp -- \"$@\"\n' release-check python3 -B -m pytest -q --tb=short -p no:cacheprovider --basetemp=/tmp/tahoe-tests tests/test_installer_glass_step.py tests/test_spotlight.py tests/test_acrylic_glass_config.py tests/test_plymouth_step.py",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "Standing paired-release authorization in AGENTS.md for a brief nonvisual fix requested by the maintainer.",
-  "coverage_limits": "Isolated X11 plasmoidviewer exercised the actual options menu with mouse and keyboard across both editions, presets, appearances and fractional scale. A separate 334-app stress probe completed 24 switches. The reported complete freeze was intermittent and was not reproduced. The installed Wayland desktop was not exercised. Full distro CI runs independently.",
-  "source_sha256": "60900c2b07b933817a948bf36785b4976fec61f9aaad3535570e28e431d98f1f"
+  "approval": "On 2026-12-05 the maintainer reviewed the v0.99.0 Prism and aligned-button preview, then authorized the Recommended paired release with \u201csi release como recomendada\u201d and \u201csi mandelo\u201d. Reviewed KDE neon preview SHA-256: f0268547ecad71648bf9471ba07c0e5644fcfa256db7a629c240df98e7cc6848.",
+  "coverage_limits": "Approved light and dark installer glass samples were rendered in isolated X11 in a disposable KDE neon Plasma 6.8.1 guest for Tahoe and staged Golden Gate. Glass-sample, Spotlight and wrapper tests are focused; installed compositor behavior and the full distro matrix are tracked separately. The preceding Garuda SDK job could not download its pinned upstream image.",
+  "source_sha256": "db293133376d2475a199f18e8bdfd1731085ddb5708ef312f72d2f5a461d6327"
 }
