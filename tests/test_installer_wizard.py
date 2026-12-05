@@ -843,18 +843,32 @@ window.page = 'summary'; window.render(); app.processEvents()
 assert window.choices['files'] == 'keep'
 window.existing_install = True
 window.page = 'layout'; window.render(); app.processEvents()
-cards = window.content.findChildren(ChoiceCard)
-reset = window.content.findChild(CheckOption, 'choice-reset_layout')
-assert reset.isChecked() and all(card.isEnabled() for card in cards)
-reset.click(); app.processEvents()
-assert not window.choices['reset_layout'] and all(not card.isEnabled() for card in cards)
+def reset_layout(button_name):
+    def respond():
+        dialog = app.activeModalWidget()
+        button = dialog.findChild(QPushButton, button_name) if button_name else None
+        if button is not None:
+            button.click()
+        if button is None or dialog.isVisible():
+            dialog.reject()
+    QTimer.singleShot(0, respond)
+    reset = window.content.findChild(QPushButton, 'reset-dock')
+    assert reset.isVisible() and not reset.isCheckable()
+    assert reset.geometry().top() > window.content.findChild(QPushButton, 'edit-dock-apps').geometry().bottom()
+    reset.click()
+    app.processEvents()
+
+assert not window.content.findChildren(ChoiceCard)
+assert window.choices['panel'] and window.choices['dock'] and window.choices['reset_layout']
+reset_layout(None)
+assert window.choices['reset_layout']
+reset_layout('keep-dock-layout')
+assert not window.choices['reset_layout']
 window.page = 'summary'; window.render(); app.processEvents()
 window.page = 'layout'; window.render(); app.processEvents()
-cards = window.content.findChildren(ChoiceCard)
-reset = window.content.findChild(CheckOption, 'choice-reset_layout')
-assert not reset.isChecked() and all(not card.isEnabled() for card in cards)
-reset.click(); app.processEvents()
-assert window.choices['reset_layout'] and all(card.isEnabled() for card in cards)
+assert not window.choices['reset_layout']
+reset_layout('confirm-dock-reset')
+assert window.choices['reset_layout']
 visibility = window.content.findChild(QComboBox, 'dock-visibility')
 original_visibility = visibility.currentData()
 visibility.setCurrentIndex(visibility.findData('dodgewindows'))
@@ -934,6 +948,19 @@ assert window.page == 'theme'
 assert window.sidebar.isVisible() and not window.dots.isVisible()
 assert list(window.section_buttons)[:6] == ['wifi', 'bluetooth', 'sharing', 'battery', 'general', 'theme']
 assert window.section_buttons['dock_bar'].text() == 'Dock'
+from PyQt6.QtWidgets import QTabBar
+window.navigate_settings('dock_bar')
+dock_tabs = window.content.findChild(QTabBar, 'dockTabs')
+assert [dock_tabs.tabText(i) for i in range(dock_tabs.count())] == [window.t('Dock'), window.t('Top bar')]
+assert dock_tabs.currentIndex() == 0
+assert window.content.findChild(QComboBox, 'dock-visibility').isVisible()
+reset_layout('confirm-dock-reset')
+assert window.choices['reset_layout'] and window.settings_review.isVisible()
+reset_layout('keep-dock-layout')
+assert not window.choices['reset_layout'] and not window.settings_review.isVisible()
+dock_tabs.setCurrentIndex(1)
+assert not window.content.findChild(QComboBox, 'dock-visibility').isVisible()
+window.navigate_settings('theme')
 window.search.setText('Launcher position')
 assert window.filter_settings() == ['preferences']
 window.search.setText('idioma')

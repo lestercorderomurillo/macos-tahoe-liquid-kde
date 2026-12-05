@@ -116,9 +116,6 @@ def main():
             else:
                 assert window.choices == before
             results.append(action)
-    window.choices['dock'] = False
-    window.render()
-    assert not window.content.findChild(QPushButton, 'edit-dock-apps').isEnabled()
     assert app.palette() == original_palette
     window.close()
     print(json.dumps({'edition': window.edition, 'mode': mode, 'dialogs': len(results),

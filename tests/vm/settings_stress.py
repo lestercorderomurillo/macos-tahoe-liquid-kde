@@ -138,10 +138,6 @@ def main():
         # Exercise each installer-backed choice and restore the transaction
         # before visiting the next page. Special-purpose dialogs have their
         # own native wizard scenario.
-        if page == "dock_bar":
-            reset = window.content.findChild(QAbstractButton, "choice-reset_layout")
-            if reset and not reset.isChecked():
-                reset.click()
         if page == "display" and not window.choices["oled_care"]:
             window.select("oled_care", True)
         for key, items in list(window.choice_widgets.items()):

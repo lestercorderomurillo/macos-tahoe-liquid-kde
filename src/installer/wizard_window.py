@@ -442,38 +442,6 @@ def appearance_art(edition, mode):
     return QIcon(canvas)
 
 
-def layout_art(edition, variant, component):
-    canvas = picture(f"desktop-{edition}-{variant}.jpg", 88, 54, cover=True)
-    painter = QPainter(canvas)
-    painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
-    dark = variant == "dark"
-    surface = QColor("#303139" if dark else "#fafafa")
-    ink = QColor("#eef0f5" if dark else "#464951")
-    painter.setPen(QPen(QColor(0, 0, 0, 42), .7))
-    painter.setBrush(surface)
-    painter.drawRoundedRect(QRectF(-6, 20 if component == "panel" else -9, 57, 35), 4, 4)
-    painter.setPen(Qt.PenStyle.NoPen)
-    y = 26 if component == "panel" else 8
-    for index, color in enumerate(("#ff6058", "#ffbd2e", "#28c941")):
-        painter.setBrush(QColor(color))
-        painter.drawEllipse(QPointF(6 + index * 7, y), 2, 2)
-    if component == "panel":
-        painter.fillRect(QRectF(0, 0, 88, 11), surface)
-        painter.fillRect(QRectF(5, 3, 12, 5), QColor("#007aff"))
-        for x, width in ((22, 10), (36, 8), (68, 4), (76, 8)):
-            painter.fillRect(QRectF(x, 4, width, 3), ink)
-    else:
-        painter.setPen(QPen(QColor(0, 0, 0, 50), .7))
-        painter.setBrush(surface)
-        painter.drawRoundedRect(QRectF(9, 31, 70, 19), 5, 5)
-        folder = ASSETS.parents[1] / "offline/icons/overrides"
-        for index, icon in enumerate(("finder", "app-store", "terminal", "settings")):
-            pixmap = QIcon(str(folder / f"{icon}-dark.svg")).pixmap(QSize(14, 14), 2)
-            painter.drawPixmap(QRectF(12 + index * 17, 33.5, 14, 14), pixmap, QRectF(pixmap.rect()))
-    painter.end()
-    return QIcon(canvas)
-
-
 class AppearanceSample(IconStyleButton):
     """Keep the accent outline on the sample artwork, above its caption."""
 
@@ -1692,6 +1660,7 @@ def installer_palette(dark):
         QPalette.ColorRole.Link: "#007aff",
         QPalette.ColorRole.LinkVisited: "#af52de",
         QPalette.ColorRole.Mid: "#626262" if dark else "#c9c9c9",
+        QPalette.ColorRole.Midlight: "#292929" if dark else "#eeeeee",
         QPalette.ColorRole.Light: "#626262" if dark else "#ffffff",
         QPalette.ColorRole.Dark: "#191919" if dark else "#a0a0a0",
         QPalette.ColorRole.Shadow: "#121212" if dark else "#686868",
@@ -1868,7 +1837,7 @@ class InstallerWindow(OpaqueSurface):
                     "window_controls": "glassy" if outgoing_golden else "flat",
                 }
                 for key, value in saved.items():
-                    if key in ("reset_layout", "appearance_explicit", "wallpaper_explicit"):
+                    if key in ("reset_layout", "appearance_explicit", "wallpaper_explicit", "panel", "dock"):
                         continue
                     if switching and (outgoing_defaults.get(key) == value or
                                       (key == "wallpaper" and not saved["wallpaper_explicit"]
@@ -2304,7 +2273,8 @@ class InstallerWindow(OpaqueSurface):
                 from system_menu_preferences import FORMS as system_menu_forms
 
                 terms += tuple(label for form in system_menu_forms.values() for label in form.values())
-                terms += ("Trash", "Empty trash icon", "Full trash icon", "Dock icons",
+                terms += ("Dock visibility", "Dock apps", "Reset Dock and panel customization",
+                          "Trash", "Empty trash icon", "Full trash icon", "Dock icons",
                           "System menu",
                           "Activation shortcut", "Hover magnification", "Control Center", "Widget shortcuts",
                           "Wi-Fi", "Bluetooth", "Battery", "Downloads", "Notifications")
@@ -2991,11 +2961,6 @@ class InstallerWindow(OpaqueSurface):
             if value != "keep":
                 self.theme_wallpaper = value
             self.refresh_wallpaper_controls()
-        elif key == "dock":
-            button = self.content.findChild(QPushButton, "edit-dock-apps")
-            if button:
-                button.setEnabled(value)
-            self.content.findChild(QWidget, "dock-visibility").setEnabled(value)
         elif key == "files":
             self.bookmarks.setVisible(value == "nautilus")
         elif key == "oled_care":
@@ -3513,10 +3478,10 @@ class InstallerWindow(OpaqueSurface):
 
     def page_dock_settings(self):
         outer = self.body
-        tabs = settings_tabs(self, "dockTabs", "Dock and menu bar", ("Layout", "Dock", "Top bar"))
+        tabs = settings_tabs(self, "dockTabs", "Dock and menu bar", ("Dock", "Top bar"))
         outer.addWidget(tabs)
         pages = []
-        groups = ((), (("dock", "Dock preferences"), ("trash", "Trash")),
+        groups = ((("dock", "Dock preferences"), ("trash", "Trash")),
                   (("control_center", "Control Center"), ("bar_shortcuts", "Widget shortcuts"),
                    ("system_menu", "System menu")))
         for _ in groups:
@@ -3532,17 +3497,18 @@ class InstallerWindow(OpaqueSurface):
             self.body.setContentsMargins(0, 0, 0, 0)
             self.body.setSpacing(SETTINGS_GROUP_GAP)
             try:
-                if groups[index]:
-                    self.page_widget_preferences(groups[index])
-                else:
+                if index == 0:
                     surface = self.option_card()
                     self.panel_frames["layout"] = surface
-                    self.body.addWidget(titled_settings_card(self, self.t("Dock and menu bar"), surface))
+                    self.body.addWidget(surface)
+                    page_body = self.body
                     self.body = QVBoxLayout(surface)
                     self.body.setContentsMargins(SETTINGS_ROW_INSET, 10, SETTINGS_ROW_INSET, 10)
                     self.body.setSpacing(9)
                     self.page_layout()
                     surface.setEnabled(self.settings_baseline is not None)
+                    self.body = page_body
+                self.page_widget_preferences(groups[index])
             finally:
                 self.body = outer
 
@@ -3554,7 +3520,7 @@ class InstallerWindow(OpaqueSurface):
 
         # Panel shortcuts carry a Plasma instance ID. Reveal its owning tab.
         if self.requested_widget is not None:
-            for index in (1, 2):
+            for index in range(len(pages)):
                 populate(index)
                 if self.widget_settings_target is not None:
                     self.dock_tab = index
@@ -4789,47 +4755,6 @@ class InstallerWindow(OpaqueSurface):
         self.body.addLayout(previews)
 
     def page_layout(self):
-        if not self.settings_mode:
-            self.body.addSpacing(4)
-        reset = self.checkbox("reset_layout", "Reset Dock and panel customization")
-        reset_hint = self.label("Clear this option to keep your panels, widgets and pinned apps.")
-        reset_hint.setObjectName("detail")
-        reset_hint.setFont(relative_font(self, .85))
-        self.body.addWidget(reset_hint)
-        reset_hint.setVisible(reset.isChecked())
-        reset.toggled.connect(reset_hint.setVisible)
-        variant = "dark" if self.surface_color.lightnessF() <= .5 else "light"
-        components = (("panel", "Top bar"), ("dock", "Dock"))
-        if self.settings_mode:
-            row = QHBoxLayout()
-            row.addWidget(self.label("Layout"), 1, Qt.AlignmentFlag.AlignTop)
-            for key, caption in components:
-                button = AppearanceSample()
-                button.setObjectName(f"choice-{key}-{key}")
-                button.setText(self.t(caption))
-                button.setAccessibleName(button.text())
-                button.setFont(relative_font(self, .76))
-                button.setIcon(layout_art(self.asset_edition, variant, key))
-                button.setIconSize(QSize(88, 54))
-                button.setFixedSize(max(98, button.fontMetrics().horizontalAdvance(button.text()) + 8),
-                                    66 + button.fontMetrics().height())
-                button.setCheckable(True)
-                button.setChecked(self.choices[key])
-                self.bind_choice(key, True, button)
-                button.clicked.connect(lambda checked, choice=key: self.select(choice, checked))
-                row.addWidget(button)
-            self.body.addLayout(row)
-        else:
-            self.cards("", [
-                (key, caption, "", layout_art(self.asset_edition, variant, key).pixmap(QSize(88, 54), 2))
-                for key, caption in components
-            ], independent=True, preview_height_limit=160)
-        def enable_layout_options():
-            for key in ("panel", "dock"):
-                for _, card in self.choice_widgets.get(key, ()):
-                    card.setEnabled(self.choices["reset_layout"])
-        reset.toggled.connect(enable_layout_options)
-        enable_layout_options()
         row = QHBoxLayout()
         label = self.label("Dock visibility")
         row.addWidget(label, 1)
@@ -4842,16 +4767,42 @@ class InstallerWindow(OpaqueSurface):
                             ("dodgewindows", "Hide on overlap")):
             visibility.addItem(self.t(text), value)
         visibility.setCurrentIndex(visibility.findData(self.choices["dock_visibility"]))
-        visibility.setEnabled(self.choices["dock"])
         visibility.currentIndexChanged.connect(lambda: self.select("dock_visibility", visibility.currentData()))
         row.addWidget(visibility)
         self.body.addLayout(row)
 
         button = GlassButton(self.t("Dock apps…"))
         button.setObjectName("edit-dock-apps")
-        button.setEnabled(self.choices["dock"])
         button.clicked.connect(self.edit_dock_apps)
         self.body.addWidget(button, alignment=Qt.AlignmentFlag.AlignRight)
+
+        reset = GlassButton(self.t("Reset Dock and panel customization") + "…")
+        reset.setObjectName("reset-dock")
+        reset.clicked.connect(self.edit_layout_reset)
+        self.body.addWidget(reset, alignment=Qt.AlignmentFlag.AlignRight)
+
+    def edit_layout_reset(self):
+        dialog = self.settings_dialog("Reset Dock and panel customization")
+        body = QVBoxLayout(dialog)
+        buttons = QDialogButtonBox()
+        cancel = GlassButton(self.t("Cancel"))
+        cancel.setDefault(True)
+        buttons.addButton(cancel, QDialogButtonBox.ButtonRole.RejectRole)
+        buttons.rejected.connect(dialog.reject)
+
+        def choose(reset):
+            self.update_choice("reset_layout", reset)
+            dialog.accept()
+
+        for value, label in ((False, "Keep current layout"), (True, "Reset layout")):
+            button = GlassButton(self.t(label))
+            button.setObjectName("confirm-dock-reset" if value else "keep-dock-layout")
+            button.setEnabled(value != self.choices["reset_layout"])
+            buttons.addButton(button, QDialogButtonBox.ButtonRole.ActionRole)
+            button.clicked.connect(lambda _, reset=value: choose(reset))
+        body.addWidget(buttons)
+        dialog.exec()
+        dialog.deleteLater()
 
     def settings_dialog(self, title):
         dialog = QDialog(self)
@@ -4878,7 +4829,7 @@ class InstallerWindow(OpaqueSurface):
         for key, label in (("auto", "Automatic"), ("keep", "Keep current Dock icons"), ("macos", "macOS-style Dock icons"), ("native", "Application icons")):
             appearance.addItem(self.t(label), key)
         appearance.setCurrentIndex(appearance.findData(choices["dock_appearance"]))
-        appearance.setEnabled(choices["dock"] and choices["reset_layout"])
+        appearance.setEnabled(choices["reset_layout"])
         appearance.currentIndexChanged.connect(lambda: choices.update(dock_appearance=appearance.currentData()))
         body.addWidget(appearance)
 
@@ -5656,7 +5607,10 @@ class InstallerWindow(OpaqueSurface):
         elif self.page in ("summary", "uninstall", "error"):
             if self.page != "error":
                 self.action = "uninstall" if self.page == "uninstall" else "install"
-            self.bridge.setChoices(validate(self.choices))
+            choices = dict(self.choices)
+            if self.action == "install" and choices["reset_layout"]:
+                choices.update(panel=True, dock=True)
+            self.bridge.setChoices(validate(choices))
             self.apply_start_progress = None
             self.transition_dismissed = False
             self.bridge.summary = ProgressModel(self.action)
