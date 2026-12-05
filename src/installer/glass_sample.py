@@ -21,13 +21,9 @@ class GlassSample(QWidget):
         from wizard_window import picture
         super().__init__(host)
         self.setFixedSize(self.preview_width, self.photo_height + 34)
-        golden = host.asset_edition == "golden-gate"
-        wallpaper = "golden" if golden else "tahoe"
-        # Frame the Golden Gate folds so they pass through the glass capsules.
-        crop = (42, 434, 700, 385) if golden else None
         self.scenes = {
-            dark: picture(f"{wallpaper}{'-dark' if dark else ''}.jpg", self.width(),
-                          self.photo_height, cover=True, crop=crop)
+            dark: picture(f"prism{'-dark' if dark else ''}.jpg", self.width(),
+                          self.photo_height, cover=True)
             for dark in (False, True)
         }
         self.search = host.t("Search")
@@ -78,20 +74,26 @@ class GlassSample(QWidget):
         p.setPen(QPen(ink, 1.45, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
                       Qt.PenJoinStyle.RoundJoin))
         p.setBrush(Qt.BrushStyle.NoBrush)
-        # Share, overlapping tabs, and the search capsule.
-        p.drawRoundedRect(QRectF(19,24,13,12), 2, 2)
-        p.drawLine(QPointF(25.5,29), QPointF(25.5,17))
-        p.drawPolyline(QPointF(22,20.5), QPointF(25.5,17), QPointF(29,20.5))
+        share, tabs, search = self.capsules
+        center = share.center()
+        p.drawRoundedRect(QRectF(-6.5, -2.5, 13, 12).translated(center), 2, 2)
+        p.drawLine(center + QPointF(0, 2.5), center + QPointF(0, -9.5))
+        p.drawPolyline(center + QPointF(-3.5, -6), center + QPointF(0, -9.5),
+                       center + QPointF(3.5, -6))
+
+        center = tabs.center()
         back = QPainterPath()
-        back.addRoundedRect(QRectF(62,19,13,13), 1.8, 1.8)
+        back.addRoundedRect(QRectF(-8.5, -8.5, 13, 13).translated(center), 1.8, 1.8)
         front = QPainterPath()
-        front.addRoundedRect(QRectF(66,23,13,13), 1.8, 1.8)
+        front.addRoundedRect(QRectF(-4.5, -4.5, 13, 13).translated(center), 1.8, 1.8)
         p.save()
         p.setClipPath(frame.subtracted(front), Qt.ClipOperation.IntersectClip)
         p.drawPath(back)
         p.restore()
         p.drawPath(front)
-        p.drawEllipse(QRectF(107,22,8,8))
-        p.drawLine(QPointF(114,29), QPointF(118,33))
-        p.drawText(self.capsules[2].adjusted(34,0,-4,0),
+
+        center = QPointF(search.left() + 15, search.center().y())
+        p.drawEllipse(QRectF(-5.5, -5.5, 8, 8).translated(center))
+        p.drawLine(center + QPointF(1.5, 1.5), center + QPointF(5.5, 5.5))
+        p.drawText(search.adjusted(34, 0, -4, 0),
                    Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.search)
