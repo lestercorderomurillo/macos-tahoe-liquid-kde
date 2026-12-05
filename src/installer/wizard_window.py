@@ -4268,6 +4268,12 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode:
             layout = QHBoxLayout()
             layout.addWidget(self.label("Appearance"), 1, Qt.AlignmentFlag.AlignTop)
+            samples = QWidget()
+            samples.setFixedWidth(GlassSample.preview_width)
+            selector = QHBoxLayout(samples)
+            selector.setContentsMargins(0, 0, 0, 0)
+            selector.setSpacing(0)
+            sample_size = QSize(78, 48)
             group = QButtonGroup(self.content)
             self.groups.append(group)
             for mode, caption in (("light", "Light"), ("dark", "Dark"), ("auto", "Auto")):
@@ -4277,14 +4283,17 @@ class InstallerWindow(OpaqueSurface):
                 button.setAccessibleName(button.text())
                 button.setFont(relative_font(self, .76))
                 button.setIcon(appearance_art(self.asset_edition, mode))
-                button.setIconSize(QSize(88, 54))
-                button.setFixedSize(98, 66 + button.fontMetrics().height())
+                button.setIconSize(sample_size)
+                button.setFixedSize(sample_size.width() + 6, sample_size.height() + 12 + button.fontMetrics().height())
                 button.setCheckable(True)
                 group.addButton(button)
                 self.bind_choice("appearance", mode, button)
                 button.setChecked(mode == (self.queued_appearance or self.pending_appearance or self.choices["appearance"]))
                 button.clicked.connect(lambda _, choice=mode: self.select("appearance", choice))
-                layout.addWidget(button)
+                if selector.count():
+                    selector.addStretch()
+                selector.addWidget(button)
+            layout.addWidget(samples)
             self.body.addLayout(layout)
             from material_controls import material_controls
             self.panel_frames["glass_style"] = material_controls(self, inline=True)

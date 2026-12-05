@@ -7,13 +7,14 @@ from PyQt6.QtWidgets import QWidget
 
 
 class GlassSample(QWidget):
+    preview_width = 280
     photo_height = 154
     capsules = (QRectF(5, 9, 38, 37), QRectF(51, 9, 38, 37), QRectF(97, 9, 174, 37))
 
     def __init__(self, host):
         from wizard_window import picture
         super().__init__(host)
-        self.setFixedSize(280, self.photo_height + 34)
+        self.setFixedSize(self.preview_width, self.photo_height + 34)
         self.scene = picture("landscape.jpg", self.width(), self.photo_height, cover=True)
         self.search = host.t("Search")
         self.unavailable = host.t("Unavailable")
