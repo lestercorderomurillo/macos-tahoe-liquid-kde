@@ -5,6 +5,12 @@ import QtQuick.Controls as Controls
 Controls.Slider {
     id: control
     readonly property bool dark: palette.window.hslLightness < 0.5
+    property bool compact: false
+    property color ink: palette.windowText
+    readonly property int trackHeight: compact ? 4 : 6
+    readonly property color trackColor: compact ? Qt.rgba(ink.r, ink.g, ink.b, 0.24)
+                                                : dark ? "#454547" : "#dedede"
+    readonly property color fillColor: compact ? ink : dark ? "#0a84ff" : "#007af5"
     implicitWidth: 160
     implicitHeight: 22
     padding: 0
@@ -14,9 +20,9 @@ Controls.Slider {
         x: control.leftPadding
         y: control.topPadding + (control.availableHeight - height) / 2
         width: control.availableWidth
-        height: 5
+        height: control.trackHeight
         radius: height / 2
-        color: control.dark ? "#56565a" : "#bfbfc1"
+        color: control.trackColor
         Rectangle {
             readonly property real center: control.handle.x - control.leftPadding + control.handle.width / 2
             width: control.position === 0 ? 0 : control.position === 1 ? parent.width
@@ -24,7 +30,7 @@ Controls.Slider {
             x: control.mirrored ? parent.width - width : 0
             height: parent.height
             radius: parent.radius
-            color: "#198bdc"
+            color: control.fillColor
         }
     }
     handle: Item {
@@ -34,26 +40,31 @@ Controls.Slider {
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
         y: control.topPadding + (control.availableHeight - height) / 2
         Item {
+            objectName: "glassSliderThumb"
             anchors.centerIn: parent
-            width: 25
+            width: 20
             height: 16
+            visible: !control.compact || control.hovered || control.pressed || control.visualFocus
             scale: control.activeFocus || control.pressed ? 1.10 : 1
+
             Rectangle {
-                anchors.fill: parent
-                anchors.topMargin: 1
-                anchors.bottomMargin: -1
+                x: -2
+                width: parent.width + 4
+                height: parent.height + 4
                 radius: height / 2
-                color: "#18000000"
+                color: "#0c000000"
+            }
+            Rectangle {
+                x: -1
+                width: parent.width + 2
+                height: parent.height + 2
+                radius: height / 2
+                color: "#0c000000"
             }
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
-                gradient: Gradient {
-                    GradientStop { position: 0; color: control.dark ? "#e5e5e7" : "#ffffff" }
-                    GradientStop { position: 0.10; color: control.dark ? "#68686b" : "#d9d9da" }
-                    GradientStop { position: 0.89; color: control.dark ? "#68686b" : "#d9d9da" }
-                    GradientStop { position: 1; color: control.dark ? "#bebec1" : "#f8f8fa" }
-                }
+                color: control.dark ? "#eeeeef" : "#ffffff"
             }
         }
     }

@@ -26,6 +26,8 @@ ColumnLayout {
             onClicked: view.sink.muted = !view.sink.muted
         }
         GlassSlider {
+            compact: true
+            ink: Style.foreground(this, Window.window, Kirigami.Theme.textColor)
             Layout.fillWidth: true
             objectName: "volumeSlider"
             Accessible.name: i18n("Volume")

@@ -629,6 +629,19 @@ glass.setFocus(False); glass.forceActiveFocus(Qt.FocusReason.TabFocusReason); QT
 value = glass.property('value')
 QTest.keyClick(window,Qt.Key.Key_Left)
 assert glass.property('value') < value and thumb.opacity() == 1
+
+glass.setProperty('compact', True)
+face = child(glass, 'glassSliderThumb')
+assert face.isVisible()
+glass.setFocus(False)
+QTest.qWait(50)
+assert not face.isVisible()
+QTest.mouseMove(window, QPoint(130, 41))
+QTest.qWait(50)
+assert face.isVisible()
+QTest.mouseMove(window, QPoint(250, 90))
+QTest.qWait(50)
+assert not face.isVisible()
 glass.setProperty('enabled',False); QTest.qWait(200)
 assert 0 < glass.opacity() < 1
 window.close()

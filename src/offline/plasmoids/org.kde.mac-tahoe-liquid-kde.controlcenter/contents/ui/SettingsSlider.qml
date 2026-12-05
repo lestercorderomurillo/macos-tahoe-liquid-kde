@@ -22,17 +22,17 @@ GlassSlider {
             id: track
             y: control.topPadding + (control.availableHeight - height) / 2
             width: parent.width
-            height: 5
-            radius: 3
-            color: control.dark ? "#56565a" : "#bfbfc1"
+            height: control.trackHeight
+            radius: height / 2
+            color: control.trackColor
             Rectangle {
                 readonly property real center: control.handle.x - control.leftPadding + control.handle.width / 2
                 x: control.mirrored ? track.width - width : 0
                 width: control.position === 0 ? 0 : control.position === 1 ? track.width
                        : control.mirrored ? track.width - center : center
                 height: parent.height
-                radius: 3
-                color: "#198bdc"
+                radius: height / 2
+                color: control.fillColor
             }
         }
         Repeater {

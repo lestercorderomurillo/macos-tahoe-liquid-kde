@@ -23,6 +23,7 @@ class BlendSlider(SettingsSlider):
     """Preview freely while dragging and commit one material at release."""
     pointerFinished = pyqtSignal()
     dragging = False
+    show_step_marks = False
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
@@ -47,18 +48,18 @@ class MaterialBlendRow(QWidget):
         self.slider = BlendSlider(Qt.Orientation.Horizontal, self)
         self.slider.setObjectName("materialBlend")
         self.slider.setGeometry(24, 3, self.width() - 48, 22)
-        inset = self.slider.x() + 10
+        inset = self.slider.x() + 15  # Qt handle travel starts at its center.
         for value, label in zip((0, 50, 100), labels):
             x = inset + round((self.width() - 2 * inset) * value / 100)
             button = QToolButton(self)
             button.setObjectName(f"materialAnchor{value}")
             button.setText("•")
-            button.setGeometry(x - 12, 23, 24, 11)
+            button.setGeometry(x - 12, 22, 24, 11)
             button.setAccessibleName(label)
             button.setToolTip(label)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setStyleSheet("""
-                QToolButton { background: transparent; border: none; color: palette(mid); padding: 0; }
+                QToolButton { background: transparent; border: none; color: palette(mid); padding: 0 0 5px; font-size: 9px; }
                 QToolButton:hover, QToolButton:focus { color: palette(highlight); }
             """)
             button.clicked.connect(lambda _, target=value: self.slider.setValue(target))
