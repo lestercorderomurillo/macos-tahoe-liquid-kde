@@ -192,8 +192,9 @@ def apply(materials: dict, data_home: Path, config_home: Path, state_home: Path,
             # Update the frame itself as well as its live content-addressed copy.
             patch(theme / "dialogs/launcher-search.svgz", "search", light, TILES)
             patch(theme / "dialogs/launcher-search.svgz", "search", light, TILES, theme / "dialogs/glass-search.svgz")
+            popup_material = "control-center" if "control-center" in materials else "popups"
             for name in ("dialogs/background.svgz", "widgets/background.svgz", "widgets/translucentbackground.svgz", "widgets/tooltip.svgz"):
-                patch(theme / name, "popups", light, TILES)
+                patch(theme / name, popup_material, light, TILES)
             patch(theme / "widgets/panel-background.svgz", "dock", light, TILES,
                   theme / "widgets/glass-dock.svgz")
             patch(theme / "widgets/panel-background.svgz", "panel", light, TILES)

@@ -180,6 +180,7 @@ void LiquidGlassEffectConfig::applyPreset(int index)
     const auto saved = m_profiles.value(profileKey(index)).toObject();
     for (const auto &component : GlassMaterials::components)
         m_materials[component] = GlassMaterials::merge(m_materials.value(component).toObject(), saved.value(component).toObject());
+    m_materials[QStringLiteral("popups")] = m_materials.value(QStringLiteral("control-center"));
     showComponent();
     setNeedsSave(true);
 }
