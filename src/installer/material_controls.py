@@ -81,7 +81,6 @@ def material_controls(host, *, inline=False):
     if inline:
         description = QVBoxLayout()
         description.addWidget(host.label("Liquid Glass"))
-        description.addWidget(host.label("Liquid Glass is experimental. Thank you for your patience as we improve it in future releases."))
         description.addStretch()
         row.addLayout(description, 0, 0)
     options = GlassButton(host.t("Advanced settings"))
