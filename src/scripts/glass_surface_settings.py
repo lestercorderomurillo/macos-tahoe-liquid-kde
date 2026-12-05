@@ -250,14 +250,23 @@ def apply(materials: dict, data_home: Path, config_home: Path, state_home: Path,
                 # First install generates the rules before the theme switcher
                 # copies the GTK stylesheets and activates the chosen appearance.
                 changes[gtk / f"finder-material-{mode}.css"] = rule
-                if not sheet.is_file() or b"@define-color finder_window_outline " not in sheet.read_bytes():
+                if not sheet.is_file():
+                    continue
+                source = sheet.read_bytes()
+                if (b'mttkde-sidebar-keyline.svg' not in source
+                        and b"@define-color finder_window_outline " not in source):
                     continue
                 changes[sheet] = baseline(sheet).split(marker)[0] + rule
                 legacy = gtk / "gtk-AdaptiveLegacy.css"
                 if legacy.is_file():
                     source = baseline(legacy)
-                    dark = b"@define-color finder_window_outline transparent;" not in source
-                    if source.startswith(b"/* mac-tahoe-liquid-kde: adaptive legacy GTK 4 */") and dark == (mode == "Dark"):
+                    header = b"/* mac-tahoe-liquid-kde: adaptive legacy GTK 4 */\n"
+                    appearance = source[len(header):].partition(b"\n")[0]
+                    if appearance.startswith(b"/* appearance: "):
+                        dark = appearance == b"/* appearance: dark */"
+                    else:
+                        dark = b"@define-color finder_window_outline transparent;" not in source
+                    if source.startswith(header) and dark == (mode == "Dark"):
                         changes[legacy] = source.split(marker)[0] + rule
 
         chooser = config_home / "Kvantum/kvantum.kvconfig"

@@ -6225,23 +6225,28 @@ window {
 window.csd {
   transition: none;
   border-radius: 21px;
+  border: 1px solid transparent;
   outline: none;
-  outline-offset: -1px;
-  box-shadow: 0 3px 6px RGB(0 0 0/15%), 0 7px 24px RGB(0 0 0/12%), 0 12px 32px RGB(0 0 0/8%), 0 0 0 0.5px rgba(0, 0, 0, 0.22);
+  border-image: url("windows-assets/mttkde-window-keyline.svg") 42 / 21px stretch;
+  box-shadow: 0 3px 6px RGB(0 0 0/15%), 0 7px 24px RGB(0 0 0/12%), 0 12px 32px RGB(0 0 0/8%);
   margin: 0;
 }
 
 window.csd:backdrop {
   transition: box-shadow 150ms cubic-bezier(0, 0, 0.2, 1);
-  box-shadow: 0 3px 6px RGB(0 0 0/10%), 0 7px 24px RGB(0 0 0/6%), 0 12px 32px transparent, 0 0 0 0.5px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 3px 6px RGB(0 0 0/10%), 0 7px 24px RGB(0 0 0/6%), 0 12px 32px transparent;
 }
 
 window.csd.tiled, window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right, window.csd.tiled-bottom {
+  border: none;
+  border-image-source: none;
   border-radius: 0;
   outline: none;
 }
 
 window.csd.maximized, window.csd.fullscreen {
+  border: none;
+  border-image-source: none;
   border-radius: 0;
   outline: none;
   box-shadow: none;
@@ -6249,6 +6254,8 @@ window.csd.maximized, window.csd.fullscreen {
 }
 
 window.csd.ssd-frame {
+  border: none;
+  border-image-source: none;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
   outline: none;
@@ -7922,12 +7929,12 @@ window.background.chromium headerbar.header-bar.titlebar button.maximize.titlebu
 }
 
 window.background.chromium {
-  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.35);
 }
 
 window.background.chromium:backdrop {
   transition: box-shadow 150ms cubic-bezier(0, 0, 0.2, 1);
-  box-shadow: 0 7px 12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 7px 12px rgba(0, 0, 0, 0.15);
 }
 
 window.background.chromium headerbar.header-bar.titlebar {
@@ -8615,11 +8622,18 @@ toolbarview.undershoot-bottom scrolledwindow > undershoot.bottom {
   border: none;
 }
 
-@define-color finder_window_outline transparent;
+/* Keep the sidebar edge independent of its glass or opaque fill. */
+window.nautilus-window .sidebar-pane:not(.end) {
+  outline: none;
+  border: none;
+  border-image: url("windows-assets/mttkde-sidebar-keyline.svg") 36 / 18px stretch;
+  box-shadow: 0 0 0 6px @view_bg_color, 0 32px 0 6px @view_bg_color, 0 -32px 0 6px @view_bg_color,
+              0 1px 4px rgba(0, 0, 0, 0.18);
+}
 
-.nautilus-window .sidebar-pane:not(.end) {
-  outline: 0.5px solid rgba(0, 0, 0, 0.24);
-  outline-offset: -1.5px;
+window.nautilus-window .sidebar-pane:not(.end):backdrop {
+  box-shadow: 0 0 0 6px @window_bg_color, 0 32px 0 6px @window_bg_color, 0 -32px 0 6px @window_bg_color,
+              0 1px 4px rgba(0, 0, 0, 0.18);
 }
 
 .sidebar-pane .sidebar-pane {

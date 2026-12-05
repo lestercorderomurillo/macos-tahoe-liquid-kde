@@ -1049,11 +1049,12 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
     }
 
     // Decoration-side blur: opt-in via the KDecoration3 protocol, else
-    // implicit for normal windows (skip docks / menus / popups so their
-    // own opaque chrome doesn't double-blur).
+    // implicit for server-framed windows. Client frames provide their own
+    // blur region when needed so their transparent corners stay clear.
     if (m_blurDecorations && w->decorationHasAlpha() && decorationSupportsBlurBehind(w)) {
         frame = decorationBlurRegion(w);
-    } else if (m_blurDecorations && !(w->isDock() || w->isTooltip() || w->isMenu() || w->isDropdownMenu() || w->isPopupMenu() || w->isPopupWindow() || (w->isAppletPopup() || w->isNotification() || w->isCriticalNotification()))) {
+    } else if (m_blurDecorations && w->decoration()
+               && !(w->isDock() || w->isTooltip() || w->isMenu() || w->isDropdownMenu() || w->isPopupMenu() || w->isPopupWindow() || (w->isAppletPopup() || w->isNotification() || w->isCriticalNotification()))) {
         frame = Rect(w->frameGeometry().translated(-w->x(), -w->y()).toRect());
     }
 
