@@ -731,11 +731,22 @@ for card in cards:
 for category, keys in WALLPAPER_GROUPS:
     assert {card.objectName().removeprefix('choice-wallpaper-')
             for card in galleries[window.t(category)].findChildren(ChoiceCard)} == set(keys)
-strip = galleries[window.t('Editions')]
+strip = galleries[window.t('macOS')]
 file_position = window.wallpaper_file_button.mapTo(content, window.wallpaper_file_button.rect().topLeft())
 scroll = strip.horizontalScrollBar()
 assert scroll.maximum() > 0
+QTest.mouseMove(window.wallpaper_file_button)
+QTest.qWait(850)
+assert strip.scrollbar_opacity.opacity() == 0
+viewport_size = strip.viewport().size()
+QTest.mouseMove(strip.viewport())
+assert strip.scrollbar_opacity.opacity() == 1
+QTest.mouseMove(window.wallpaper_file_button)
+assert strip.scrollbar_opacity.opacity() == 0
 scroll.setValue(scroll.maximum())
+assert strip.scrollbar_opacity.opacity() == 1
+QTest.qWait(850)
+assert strip.scrollbar_opacity.opacity() == 0 and strip.viewport().size() == viewport_size
 assert window.wallpaper_file_button.mapTo(content, window.wallpaper_file_button.rect().topLeft()) == file_position
 keep = content.findChild(RadioOption, 'choice-wallpaper-keep')
 theme = content.findChild(RadioOption, 'choice-wallpaper-theme')
@@ -773,6 +784,25 @@ with tempfile.TemporaryDirectory() as directory:
     assert window.wallpaper_title.text() == path.name and window.wallpaper_preview.isVisible()
     assert window.user_wallpaper_buttons[path.resolve()].isChecked()
     assert not any(card.isChecked() for card in cards)
+    copy = path.with_name('copy.png')
+    copy.write_bytes(path.read_bytes())
+    window.choices['wallpaper_path'] = str(copy)
+    window.select('wallpaper', 'custom')
+    assert window.wallpaper_title.text() == copy.name
+    assert window.user_wallpapers.findChildren(ChoiceCard) == [window.user_wallpaper_buttons[copy]]
+    assert window.user_wallpaper_buttons[copy].isChecked()
+    window.user_wallpaper_buttons[copy].click()
+    assert window.choices['wallpaper_path'] == str(path)
+    from wizard_window import ASSET_FILES
+    bundled_copy = path.with_name('bundled.jpg')
+    bundled_copy.write_bytes((Path.cwd() / ASSET_FILES['tahoe.jpg']['source']).read_bytes())
+    window.add_user_wallpaper(bundled_copy)
+    assert bundled_copy not in window.user_wallpaper_buttons
+    import os
+    legacy = Path(os.environ['XDG_DATA_HOME']) / 'wallpapers/MacVentura-Light/contents/images/legacy.png'
+    legacy.parent.mkdir(parents=True)
+    pixmap.fill(QColor('blue')); pixmap.save(str(legacy))
+    assert legacy not in window.user_wallpaper_paths()
     window.select('wallpaper', 'keep')
     assert keep.isChecked() and window.wallpaper_title.text() == window.t('Keep my wallpaper')
     theme.click()
@@ -1322,7 +1352,7 @@ sip.delete(app)
 print('native wizard flow passed')
 '''
     env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "XDG_CONFIG_HOME": str(tmp_path),
-                        "XDG_STATE_HOME": str(tmp_path / "state"),
+                        "XDG_STATE_HOME": str(tmp_path / "state"), "XDG_DATA_HOME": str(tmp_path / "data"),
                         "MAC_TAHOE_NO_UPDATE_CHECK": "true", "PYTHONDONTWRITEBYTECODE": "1"}
     result = subprocess.run([sys.executable, "-c", script, edition], cwd=repo, env=env,
                             capture_output=True, text=True, timeout=45)

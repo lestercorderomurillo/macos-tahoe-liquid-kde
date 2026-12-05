@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 """
 
 from pathlib import Path
+import hashlib
 import json
 import math
 import os
@@ -43,10 +44,10 @@ ASSET_FILES = json.loads((ASSETS / "sources.json").read_text())
 SETTING_ART_SIZE = 112
 WALLPAPER_TILE_WIDTH = 122
 WALLPAPER_GROUPS = (
-    ("Editions", ("tahoe", "golden", "exuma", "prism", "iridescence")),
-    ("Nature", ("landscape", "landscape-evening", "beach-dawn", "beach-day", "beach-night")),
-    ("Anime", ("anime-coast", "anime-village", "anime-city", "anime-meadow", "anime-moon")),
-    ("macOS", ("sequoia", "sonoma", "ventura", "macos", "big-sur")),
+    ("macOS", ("tahoe", "golden", "exuma", "prism", "iridescence",
+               "sequoia", "sonoma", "ventura", "macos", "big-sur")),
+    ("Scenery", ("landscape", "landscape-evening", "beach-dawn", "beach-day", "beach-night",
+                 "anime-coast", "anime-village", "anime-city", "anime-meadow", "anime-moon")),
 )
 WALLPAPER_TITLES = {
     "tahoe": "Tahoe", "golden": "Golden Gate", "landscape": "Landscape",
@@ -59,6 +60,13 @@ WALLPAPER_TITLES = {
     "beach-day": "Tahoe Beach — Day", "beach-night": "Tahoe Beach — Night",
     "landscape-evening": "Tahoe Landscape — Evening",
 }
+BUNDLED_WALLPAPER_HASHES = {
+    ASSET_FILES[f"{key}{variant}.jpg"][field]
+    for key in WALLPAPER_TITLES for variant in ("", "-dark")
+    for field in ("source_sha256", "sha256")
+}
+LEGACY_WALLPAPER_PACKAGES = {"MacTahoe-Light", "MacTahoe-Dark", "MacVentura",
+                             "MacVentura-Light", "MacVentura-Dark"}
 CONTROL_SYMBOLS = (ASSETS.parents[1] / "offline/plasmoids"
                    / "org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/symbols")
 STEPS = (
@@ -1672,7 +1680,33 @@ class WallpaperStrip(QScrollArea):
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.viewport().setAutoFillBackground(False)
-        self.horizontalScrollBar().setSingleStep(36)
+        bar = self.horizontalScrollBar()
+        bar.setSingleStep(36)
+        # Keep the scrollbar's layout space while its handle is hidden.
+        self.scrollbar_opacity = QGraphicsOpacityEffect(bar)
+        self.scrollbar_opacity.setOpacity(0)
+        bar.setGraphicsEffect(self.scrollbar_opacity)
+        self.scrollbar_timeout = QTimer(self, singleShot=True, interval=800)
+        self.scrollbar_timeout.timeout.connect(self.update_scrollbar_visibility)
+        bar.valueChanged.connect(self.show_scrolling)
+        bar.sliderReleased.connect(self.update_scrollbar_visibility)
+
+    def show_scrolling(self):
+        self.scrollbar_timeout.start()
+        self.update_scrollbar_visibility()
+
+    def update_scrollbar_visibility(self):
+        visible = (self.underMouse() or self.horizontalScrollBar().isSliderDown()
+                   or self.scrollbar_timeout.isActive())
+        self.scrollbar_opacity.setOpacity(1 if visible else 0)
+
+    def enterEvent(self, event):
+        super().enterEvent(event)
+        self.update_scrollbar_visibility()
+
+    def leaveEvent(self, event):
+        super().leaveEvent(event)
+        self.update_scrollbar_visibility()
 
     def wheelEvent(self, event):
         pixels = event.pixelDelta()
@@ -4445,6 +4479,7 @@ class InstallerWindow(OpaqueSurface):
         self.body.addWidget(hero)
 
         self.user_wallpaper_buttons = {}
+        self.user_wallpaper_images = {}
         galleries = QGridLayout()
         galleries.setHorizontalSpacing(12)
         galleries.setVerticalSpacing(8)
@@ -4473,7 +4508,7 @@ class InstallerWindow(OpaqueSurface):
         personal.addWidget(section_heading(self, self.t("My wallpapers"), top=0))
         self.user_wallpapers, self.user_wallpaper_rows = self.wallpaper_gallery("My wallpapers")
         personal.addWidget(self.user_wallpapers)
-        galleries.addWidget(self.user_wallpaper_section, 1 if self.settings_mode else 2, 0, 1, columns)
+        galleries.addWidget(self.user_wallpaper_section, 1, 0, 1, columns)
         for path in self.user_wallpaper_paths():
             self.add_user_wallpaper(path)
         self.refresh_wallpaper_controls()
@@ -4498,6 +4533,18 @@ class InstallerWindow(OpaqueSurface):
             return
         package_image = path.parent.name in ("images", "images_dark") and path.parent.parent.name == "contents"
         name = path.parents[2].name if package_image else path.name
+        if package_image and name in LEGACY_WALLPAPER_PACKAGES:
+            return
+        try:
+            with path.open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        except OSError:
+            return
+        if digest in BUNDLED_WALLPAPER_HASHES:
+            return
+        if digest in self.user_wallpaper_images:
+            self.user_wallpaper_buttons[path] = self.user_wallpaper_images[digest]
+            return
         from PyQt6.QtGui import QImageReader
         reader = QImageReader(str(path))
         reader.setAutoTransform(True)
@@ -4524,6 +4571,7 @@ class InstallerWindow(OpaqueSurface):
             self.select("wallpaper", "custom")
         button.clicked.connect(choose)
         self.user_wallpaper_buttons[path] = button
+        self.user_wallpaper_images[digest] = button
         self.user_wallpaper_rows.addWidget(button)
 
     def user_wallpaper_paths(self):
@@ -4537,7 +4585,7 @@ class InstallerWindow(OpaqueSurface):
         entries = [*entries, *wallpaper_history(), self.choices["wallpaper_path"]]
         entries.extend(screen["image"] for screen in _wallpapers_from_config())
         root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation)) / "wallpapers"
-        bundled = set(BUNDLED_NAMES)
+        bundled = set(BUNDLED_NAMES) | LEGACY_WALLPAPER_PACKAGES
         if root.is_dir():
             entries.extend(str(path) for path in root.iterdir() if path.name not in bundled)
         pictures = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation))
@@ -4597,8 +4645,9 @@ class InstallerWindow(OpaqueSurface):
         self.wallpaper_title.setText(title)
         self.wallpaper_appearance.setText(self.t("Dark" if dark else "Light"))
         self.wallpaper_appearance.setVisible(selected in WALLPAPER_TITLES)
-        for path, button in self.user_wallpaper_buttons.items():
-            button.setChecked(selected == "custom" and path == Path(self.choices["wallpaper_path"]).resolve())
+        selected_button = self.user_wallpaper_buttons.get(path.resolve()) if selected == "custom" else None
+        for button in self.user_wallpaper_images.values():
+            button.setChecked(button is selected_button)
         self.wallpaper_file_button.setEnabled(using_theme)
         self.user_wallpaper_section.setVisible(bool(self.user_wallpaper_buttons))
         self.user_wallpapers.setEnabled(using_theme)

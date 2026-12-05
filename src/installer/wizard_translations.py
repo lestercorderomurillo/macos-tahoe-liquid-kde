@@ -428,9 +428,7 @@ Center position|Posición del centro|中心位置|Posição central|Mittelpositi
 Opacity|Opacidad|不透明度|Opacidade|Deckkraft
 Light transparency|Transparencia en modo claro|浅色透明度|Transparência no modo claro|Transparenz im hellen Modus
 Dark transparency|Transparencia en modo oscuro|深色透明度|Transparência no modo escuro|Transparenz im dunklen Modus
-Editions|Ediciones|版本|Edições|Editionen
-Nature|Naturaleza|自然|Natureza|Natur
-Anime|Anime|动漫|Anime|Anime
+Scenery|Paisajes|风景|Paisagens|Landschaften
 Language|Idioma|语言|Idioma|Sprache
 Search|Buscar|搜索|Buscar|Suchen
 Search settings|Buscar ajustes|搜索设置|Buscar ajustes|Einstellungen suchen
