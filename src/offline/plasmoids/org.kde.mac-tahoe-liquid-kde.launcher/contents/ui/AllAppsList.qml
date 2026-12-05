@@ -182,8 +182,14 @@ ColumnLayout {
 		Layout.fillWidth: true
 		Layout.topMargin: main.gridTopSpacing
 		
-		sourceComponent: preferredAppsViewComponent
-		active: true
+		// Let the options menu return focus while the next view builds its delegates.
+		asynchronous: true
+		Binding {
+			target: appViewLoader
+			property: "sourceComponent"
+			delayed: true
+			value: preferredAppsViewComponent
+		}
 	}
 
 
