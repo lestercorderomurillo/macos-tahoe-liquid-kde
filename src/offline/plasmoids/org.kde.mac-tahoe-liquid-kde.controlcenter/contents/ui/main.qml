@@ -33,7 +33,8 @@ PlasmoidItem {
             visible: root.inMenuBar
             wallpaperTint: root.inMenuBar
             symbol: Qt.resolvedUrl("symbols/mttkde-control-search.svg")
-            label: i18n("Spotlight")
+            // Spotlight is the product name in every language.
+            label: "Spotlight"
             onClicked: {
                 spotlightTip.hideImmediately();
                 commands.run("spotlight");
