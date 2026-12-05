@@ -234,7 +234,7 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert set(json.loads(saved.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
     assert saved.pop("MaterialBlendPosition") == "50"
     components = json.loads(saved.pop("ComponentMaterials"))
-    assert components["dock"]["BlurStrength"] == 1.41
+    assert components["dock"]["BlurStrength"] == 2.39
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
     assert components["apps"]["BlurStrength"] == 6.41
@@ -245,7 +245,7 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert set(json.loads(saved.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
     assert saved.pop("MaterialBlendPosition") == "50"
     components = json.loads(saved.pop("ComponentMaterials"))
-    assert components["dock"]["BlurStrength"] == 1.41
+    assert components["dock"]["BlurStrength"] == 2.39
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
     assert components["apps"]["BlurStrength"] == 6.41
@@ -312,7 +312,7 @@ def test_installer_frost_glass_values(monkeypatch, edition, style):
     assert set(json.loads(saved.pop("ComponentMaterialProfiles"))) == {"3:0", "2:1", "1:1"}
     assert saved.pop("MaterialBlendPosition") == str(preset["position"])
     components = json.loads(saved.pop("ComponentMaterials"))
-    assert components["dock"]["BlurStrength"] == {"frosted": 11.41, "normal": 1.41, "water": .97}[style]
+    assert components["dock"]["BlurStrength"] == {"frosted": 4.73, "normal": 2.39, "water": .71}[style]
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
     assert components["apps"]["BlurStrength"] == {"frosted": 15.98, "normal": 6.41, "water": 3.42}[style]

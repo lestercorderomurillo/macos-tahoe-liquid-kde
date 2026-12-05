@@ -297,7 +297,7 @@ int main(int argc, char **argv)
     selector->setCurrentIndex(2);
     selector->activated(2);
     components->setCurrentIndex(components->findData(QStringLiteral("dock")));
-    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 11.41,
+    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 4.73,
             QStringLiteral("Dock override leaked across presets"));
     selector->setCurrentIndex(1);
     selector->activated(1);

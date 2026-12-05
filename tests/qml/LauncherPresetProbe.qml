@@ -126,6 +126,16 @@ Timer {
         verify(visibleView.width >= root.columns * root.cellSizeWidth,
                "the visible viewport fits every configured column: " + visibleView.width + "/" + (root.columns * root.cellSizeWidth));
     }
+    function waitForAppsView(listMode) {
+        const deadline = Date.now() + 3000;
+        do {
+            const view = appList.viewItem;
+            if ((listMode ? view instanceof ListView : view instanceof GridView) && view.currentItem)
+                return view;
+            LauncherInteraction.pauseForEvents(10);
+        } while (Date.now() < deadline);
+        throw new Error("application view did not load: " + (listMode ? "list" : "grid"));
+    }
     function verifyOptionsMenu(search) {
         const button = search.testMenuButton.testButton;
         LauncherInteraction.watchMenuFrame(search.testMenuButton.testMenu);
@@ -157,18 +167,27 @@ Timer {
         LauncherInteraction.key(Qt.Key_Down);
         verify(LauncherInteraction.menuState().active === "Grid", "keyboard skips section headings");
         LauncherInteraction.key(Qt.Key_Down);
+        const menu = search.testMenuButton.testMenu;
+        const previousView = appList.viewItem;
+        let viewAtFocusRestore;
+        const recordFocusRestore = () => { viewAtFocusRestore = appList.viewItem; };
+        menu.restoreFocusRequested.connect(recordFocusRestore);
         LauncherInteraction.key(Qt.Key_Return);
+        menu.restoreFocusRequested.disconnect(recordFocusRestore);
         verify(plasmoid.configuration.showAllAppsInList, "menu keyboard List action works");
+        verify(viewAtFocusRestore === previousView, "menu restores focus before the replacement view is built");
+        waitForAppsView(true);
         LauncherInteraction.click(button);
         LauncherInteraction.key(Qt.Key_Down);
         LauncherInteraction.key(Qt.Key_Return);
         verify(!plasmoid.configuration.showAllAppsInList, "menu keyboard Grid action works");
+        waitForAppsView(false);
         for (const index of [2, 1, 2, 1]) {
             LauncherInteraction.click(button);
             LauncherInteraction.choose(index);
             verify(plasmoid.configuration.showAllAppsInList === (index === 2) && root.visible,
                    "clicking an option switches the open launcher");
-            const view = appList.viewItem;
+            const view = waitForAppsView(index === 2);
             view.currentIndex = 0;
             LauncherInteraction.keyToView(view, Qt.Key_PageDown);
             verify(view.currentIndex > 0 && view.currentIndex < view.count, "Page Down moves within the new view");

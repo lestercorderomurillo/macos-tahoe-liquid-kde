@@ -81,16 +81,16 @@
         "SurfaceTransparencyLight": 94
       },
       "dock": {
-        "BlurStrength": 0.97,
-        "Brightness": 1,
-        "HighlightStrength": 0.04,
-        "HighlightWidth": 1,
-        "MagnifyGlassStrength": 0.129,
-        "RefractionWidth": 6.52,
-        "RgbDriftStrength": 4.08,
+        "BlurStrength": 0.71,
+        "Brightness": 0.97,
+        "HighlightStrength": 0.12,
+        "HighlightWidth": 3.26,
+        "MagnifyGlassStrength": 0.132,
+        "RefractionWidth": 9.78,
+        "RgbDriftStrength": 0.54,
         "Saturation": 1,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 99
+        "SurfaceTransparencyDark": 99.69,
+        "SurfaceTransparencyLight": 97.19
       },
       "finder": {
         "BlurStrength": 2.34,
@@ -108,19 +108,19 @@
         "SurfaceTransparencyLight": 77
       },
       "menus": {
-        "BlurStrength": 1.96,
-        "MagnifyGlassStrength": 0.008,
-        "RefractionWidth": 182.61,
+        "BlurStrength": 2.93,
+        "MagnifyGlassStrength": 0.017,
+        "RefractionWidth": 62.77,
         "RgbDriftStrength": 2.17,
         "SurfaceTransparencyDark": 72.81,
         "SurfaceTransparencyLight": 47.5
       },
       "panel": {
-        "BlurStrength": 1.96,
+        "BlurStrength": 2.93,
         "Brightness": 1,
         "HighlightWidth": 3.5,
-        "MagnifyGlassStrength": 0.008,
-        "RefractionWidth": 182.61,
+        "MagnifyGlassStrength": 0.017,
+        "RefractionWidth": 62.77,
         "RgbDriftStrength": 2.17,
         "Saturation": 1.33,
         "SurfaceTransparencyDark": 72.81,
@@ -193,7 +193,7 @@
       "GradientTopOpacity": 0,
       "HighlightStrength": 0.1,
       "HighlightWidth": 16,
-      "MagnifyGlassStrength": 0.065,
+      "MagnifyGlassStrength": 0.2,
       "NoiseStrength": 0,
       "RefractionWidth": 40,
       "RgbDriftStrength": 1,
@@ -212,7 +212,7 @@
         "GradientTopColor": "#ffffff",
         "GradientTopOpacity": 0,
         "HighlightWidth": 20,
-        "MagnifyGlassStrength": 0.065,
+        "MagnifyGlassStrength": 0.2,
         "RefractionWidth": 40,
         "RgbDriftStrength": 1,
         "SurfaceTransparencyDark": 99,
@@ -255,17 +255,17 @@
         "SurfaceTransparencyLight": 94
       },
       "dock": {
-        "BlurStrength": 1.41,
-        "Brightness": 1,
+        "BlurStrength": 2.39,
+        "Brightness": 0.97,
         "DarkGradientOverlay": false,
-        "HighlightStrength": 0.04,
-        "HighlightWidth": 1,
-        "MagnifyGlassStrength": 0.026,
-        "RefractionWidth": 70.11,
-        "RgbDriftStrength": 1,
+        "HighlightStrength": 0.12,
+        "HighlightWidth": 9.78,
+        "MagnifyGlassStrength": 0.122,
+        "RefractionWidth": 9.78,
+        "RgbDriftStrength": 0,
         "Saturation": 1,
         "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 99
+        "SurfaceTransparencyLight": 94
       },
       "finder": {
         "BlurStrength": 8.97,
@@ -433,13 +433,13 @@
         "SurfaceTransparencyLight": 94
       },
       "dock": {
-        "BlurStrength": 11.41,
+        "BlurStrength": 4.73,
         "Brightness": 1,
         "HighlightStrength": 0.04,
-        "HighlightWidth": 1,
-        "MagnifyGlassStrength": 0.1,
-        "RefractionWidth": 18,
-        "RgbDriftStrength": 1.88,
+        "HighlightWidth": 11.41,
+        "MagnifyGlassStrength": 0,
+        "RefractionWidth": 0,
+        "RgbDriftStrength": 0,
         "Saturation": 1,
         "SurfaceTransparencyDark": 97.5,
         "SurfaceTransparencyLight": 97.5
