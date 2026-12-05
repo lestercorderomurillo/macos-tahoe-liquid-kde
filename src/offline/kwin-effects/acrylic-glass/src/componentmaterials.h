@@ -37,6 +37,7 @@ inline QJsonObject defaults(const QJsonObject &preset, bool tinted)
     const auto overrides = preset.value(QStringLiteral("components")).toObject();
     for (const auto &component : components)
         result.insert(component, merge(base, overrides.value(component).toObject()));
+    result[QStringLiteral("popups")] = result.value(QStringLiteral("control-center"));
     return result;
 }
 
@@ -70,6 +71,7 @@ inline QJsonObject read(const KConfigGroup &group, const QJsonObject &preset, bo
         if (component != QStringLiteral("general")) values = merge(values, saved.value(component).toObject());
         result.insert(component, values);
     }
+    result[QStringLiteral("popups")] = result.value(QStringLiteral("control-center"));
     return result;
 }
 

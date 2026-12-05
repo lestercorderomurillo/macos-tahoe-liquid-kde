@@ -26,6 +26,22 @@ def test_retired_blur_coverage_does_not_change_old_materials():
     assert material(state, golden=True) == expected
 
 
+def test_widget_popups_use_the_complete_control_center_material():
+    from material_templates import initial, material, profiles_from_blend
+
+    state = initial() | {
+        "position": 25,
+        "component_templates": {
+            "control-center": {"Water": {"RefractionWidth": 70, "SurfaceTransparencyLight": 88}},
+            "popups": {"Water": {"RefractionWidth": 20, "SurfaceTransparencyLight": 50}},
+        },
+        "gradient": {"control-center": {"GradientTopOpacity": .4}},
+    }
+    for components in (material(state)["components"], *profiles_from_blend(state).values()):
+        assert components["popups"] == components["control-center"]
+        assert components["popups"]["GradientTopOpacity"] == .4
+
+
 @pytest.mark.parametrize("golden", [False, True])
 @pytest.mark.parametrize("toggle", [None, False, True])
 def test_custom_anchors_blend_across_both_intervals(golden, toggle):

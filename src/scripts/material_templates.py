@@ -96,6 +96,8 @@ def validate_gradient(gradient):
 
 
 def anchor_values(state, index, component):
+    if component == "popups":
+        component = "control-center"
     preset = PRESETS[index]
     title = TITLES[index]
     values = (preset["values"] | preset["components"].get(component, {}) |
@@ -112,7 +114,7 @@ def profile_key(preset):
 def profiles_from_blend(state):
     gradients = component_gradients(state)
     return {profile_key(preset): {
-        key: anchor_values(state, index, key) | gradients.get(key, {}) for key in COMPONENTS
+        key: anchor_values(state, index, key) | gradients.get("control-center" if key == "popups" else key, {}) for key in COMPONENTS
     } for index, preset in enumerate(PRESETS)}
 
 
@@ -148,6 +150,8 @@ def live_blend(options, *, for_install=False):
             key = profile_key(preset)
             saved = profiles.get(key, legacy_profiles.get(key, {}))
             for component in COMPONENTS:
+                if component == "popups":
+                    continue
                 baseline = anchor_values(state, index, component)
                 values = saved.get(component, {})
                 edits = {key: value for key, value in values.items()
@@ -187,6 +191,6 @@ def material(state, *, golden=None):
             result = {key: interpolate(a.get(key, value), b.get(key, value), fraction)
                       for key, value in (a | b).items()}
         result["NoiseStrength"] = round(result["NoiseStrength"])
-        return result | gradients.get(component, {})
+        return result | gradients.get("control-center" if component == "popups" else component, {})
     return selected | {"values": values("general"), "components": {
         component: values(component) for component in COMPONENTS if component != "general"}}
