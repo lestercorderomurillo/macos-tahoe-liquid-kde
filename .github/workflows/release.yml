@@ -17,36 +17,51 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Verify focused local evidence
+      - name: Verify evidence and prepare release assets
         run: |
+          set -euo pipefail
+          python3 .github/scripts/release_archive.py "$RUNNER_TEMP/tahoe-source.json" &
+          source_archive=$!
+          (
+            archive=MacTahoeLiquidKde-Icons.zip
+            parts=src/offline/icons/prebuilt
+            cat "$parts/$archive".[0-9][0-9][0-9] > "$RUNNER_TEMP/$archive"
+            checksum="$PWD/$parts/$archive.sha256"
+            cd "$RUNNER_TEMP"
+            sha256sum -c "$checksum"
+          ) &
+          icons=$!
           python3 .github/scripts/release_evidence.py --fetch-refs
           python3 src/scripts/component_manifest.py
           test "$(git describe --tags --exact-match HEAD)" = "v$(cat VERSION)"
+          wait "$source_archive"
+          wait "$icons"
       - name: Publish installable release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           tag="v$(cat VERSION)"
-          printf 'Focused local checks and reviewed component captures passed. Full remote CI runs independently; inspect its current result before treating this release as fully qualified.\n\nhttps://github.com/%s/actions/workflows/test.yml\n' "$GITHUB_REPOSITORY" > /tmp/release-notes.txt
+          notes="$RUNNER_TEMP/release-notes.txt"
+          printf 'Focused local checks and reviewed component captures passed. Full remote CI runs independently; inspect its current result before treating this release as fully qualified.\n\nhttps://github.com/%s/actions/workflows/test.yml\n' "$GITHUB_REPOSITORY" > "$notes"
           title="$tag"
           release_flags=(--prerelease --latest=false)
           if [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] && grep -Fxq "$tag" .github/recommended-releases; then
             title="$tag (Recommended)"
             release_flags=(--latest)
           fi
-          archive=MacTahoeLiquidKde-Icons.zip
-          parts=src/offline/icons/prebuilt
-          cat "$parts/$archive".[0-9][0-9][0-9] > "$RUNNER_TEMP/$archive"
-          checksum="$PWD/$parts/$archive.sha256"
-          (cd "$RUNNER_TEMP" && sha256sum -c "$checksum")
-          if gh release view "$tag" >/dev/null 2>&1; then
-            digest=$(gh release view "$tag" --json assets --jq '.assets[] | select(.name=="MacTahoeLiquidKde-Icons.zip") | .digest')
-            expected="sha256:$(cut -d ' ' -f 1 "$checksum")"
-            if [[ -z "$digest" ]]; then
-              gh release upload "$tag" "$RUNNER_TEMP/$archive"
-            else
-              test "$digest" = "$expected"
-            fi
+          assets=("$RUNNER_TEMP/MacTahoeLiquidKde-Icons.zip" "$RUNNER_TEMP/tahoe-source.json")
+          if published=$(gh release view "$tag" --json assets); then
+            for asset in "${assets[@]}"; do
+              name=${asset##*/}
+              expected=$(sha256sum "$asset" | cut -d ' ' -f 1)
+              digest=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest' <<< "$published")
+              if [[ -z "$digest" ]]; then
+                gh release upload "$tag" "$asset"
+              else
+                test "$digest" = "sha256:$expected"
+              fi
+            done
           else
-            gh release create "$tag" "$RUNNER_TEMP/$archive" --verify-tag --title "$title" --notes-file /tmp/release-notes.txt "${release_flags[@]}"
+            gh release create "$tag" "${assets[@]}" --verify-tag --title "$title" --notes-file "$notes" "${release_flags[@]}"
           fi

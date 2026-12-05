@@ -781,7 +781,11 @@ commit to `main` without a second suite or a polling job; send runtime changes
 through `dev` first. Markdown and documentation-image-only changes do not start
 the runtime matrix. Use command results as delivery evidence instead of repeated
 publication or branch lookups. Golden Gate validates the immutable Tahoe tag and
-archive once, without waiting for or querying the GitHub release page.
+archive once. On current releases, the Tahoe workflow hashes the GitHub source
+archive and publishes `tahoe-source.json` alongside the icon ZIP. Golden Gate
+checks this compact source record against its pin. Use the
+[paired publication command](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/blob/dev/CONTRIBUTING.md#publishing-fixes)
+from Golden Gate for routine nonvisual fixes.
 
 ## Recommended releases
 

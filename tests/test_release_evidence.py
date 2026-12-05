@@ -1,9 +1,13 @@
 """Publishing early still rejects stale local evidence and altered photographs."""
+from base64 import b64decode
 import hashlib
 import importlib.util
+import io
 import json
 from pathlib import Path
+import runpy
 import subprocess
+import tarfile
 
 import pytest
 
@@ -110,3 +114,27 @@ def test_shallow_release_fetch_preserves_gallery_and_rejects_wrong_tag(evidence_
     subprocess.run(['git', 'clone', '-q', '--depth=1', '--no-tags', root.as_uri(), str(other)], check=True)
     with pytest.raises(ValueError, match='tag does not match'):
         module.fetch_release_refs(other)
+
+
+@pytest.mark.parametrize('damage', [None, 'VERSION', '.github/scripts/release_evidence.py'])
+def test_source_manifest_describes_the_exact_archive(repo, tmp_path, damage):
+    describe = runpy.run_path(str(repo / '.github/scripts/release_archive.py'))['describe_archive']
+    commit = 'a' * 40
+    archive = tmp_path / 'source.tar.gz'
+    version = '1.2.3'
+    checker = b'# verified checker\n'
+    with tarfile.open(archive, 'w:gz') as source:
+        for name, data in [('VERSION', b'1.2.3\n'), ('.github/scripts/release_evidence.py', checker)]:
+            if name == damage:
+                data = b'changed\n'
+            member = tarfile.TarInfo(f'macos-tahoe-liquid-kde-{commit}/{name}')
+            member.size = len(data)
+            source.addfile(member, io.BytesIO(data))
+    if damage:
+        with pytest.raises(ValueError, match='differs'):
+            describe(archive, commit, version, checker)
+    else:
+        manifest = describe(archive, commit, version, checker)
+        assert (manifest['commit'], manifest['version']) == (commit, version)
+        assert manifest['sha256'] == hashlib.sha256(archive.read_bytes()).hexdigest()
+        assert b64decode(manifest['checker']) == checker
