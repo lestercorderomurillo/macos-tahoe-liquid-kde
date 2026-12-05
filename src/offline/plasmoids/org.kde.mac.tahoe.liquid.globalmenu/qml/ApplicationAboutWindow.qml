@@ -26,6 +26,7 @@ Window {
     AboutInk {
         id: backdrop
         window: root
+        cornerRadius: glass.radius
         preferred: Kirigami.Theme.textColor
         fill: glass.color
         tintEnabled: glassSettings.dynamicTinting

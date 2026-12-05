@@ -13,8 +13,11 @@ import org.kde.mac.tahoe.launcher as NativeGlass
 QtObject {
     id: ink
     required property Window window
-    readonly property NativeGlass.PopupBackdrop sampler: NativeGlass.PopupBackdrop {
+    required property real cornerRadius
+    readonly property NativeGlass.ControlGlass sampler: NativeGlass.ControlGlass {
         window: ink.window
+        maskWindow: false
+        surfaces: [{x: 0, y: 0, width: ink.window.width, height: ink.window.height, radius: ink.cornerRadius}]
     }
     required property color preferred
     required property color fill

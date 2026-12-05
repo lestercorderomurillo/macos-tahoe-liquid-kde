@@ -44,6 +44,7 @@ Window {
     AboutInk {
         id: backdrop
         window: aboutWindow
+        cornerRadius: glass.radius
         preferred: aboutWindow.primaryTextColor
         fill: glass.color
         tintEnabled: glassSettings.dynamicTinting
