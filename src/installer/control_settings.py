@@ -22,10 +22,9 @@ ACTIONS = {
         "dbus-send", "--session", "--type=method_call", "--dest=org.kde.kglobalaccel", "/component/kwin",
         "org.kde.kglobalaccel.Component.invokeShortcut", "string:Overview")),
     "mirroring": ("Screen Mirroring", "mirroring", "Display Settings…", ("systemsettings", "kcm_kscreen")),
-    "screenshot": ("Screenshot", "screenshot", "Screenshot", ("spectacle", "-r", "-d", "300")),
 }
 MERGED = {"microphone": "volume", "focus": "notifications", "media": "volume", "overview": "windows",
-          "mirroring": "display", "screenshot": "display"}
+          "mirroring": "display"}
 CONTROLS = VIEWS | ACTIONS
 PAGES = {key: (entry[0], entry[1], ()) for key, entry in CONTROLS.items() if key not in MERGED}
 
