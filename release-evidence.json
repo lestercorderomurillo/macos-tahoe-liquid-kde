@@ -1,27 +1,19 @@
 {
-  "version": "0.95.3",
+  "version": "0.96.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Launcher freeze fixes and five-second Plasma shell recovery.",
+  "scope": "Spotlight, shared Water, Normal and Frosted profiles, native launcher and Files fixes, paired release tooling",
   "checks": [
     {
-      "command": "KDE neon guest, test_native_launcher_popup_presets (Tahoe Light, Golden Gate Dark): pointer menu toggles, Page Up/Down and event-loop responsiveness; both passed.",
+      "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_glass_surfaces.py tests/test_nautilus_styles.py tests/test_multilanguage.py tests/test_acrylic_glass_conflicts.py tests/test_release_evidence.py",
       "result": "passed"
     },
     {
-      "command": "KDE neon guest, test_clipboard_launcher_integration (Golden Gate Dark): a 100,000-character history item can be searched beyond its 512-character preview, pinned and copied through the launcher.",
-      "result": "passed"
-    },
-    {
-      "command": "Upgraded the installed theme switcher through steps.theme_switch.install/start_schedule in a disposable KDE neon Plasma session. After SIGSTOP/SIGCONT for 2.5 seconds the original shell answered. A sustained SIGSTOP replaced PID 1356 with 6550 after 5.38 seconds and the replacement answered org.kde.PlasmaShell.immutable.",
-      "result": "passed"
-    },
-    {
-      "command": "Two focused pytest cases covering privilege dropping in theme_switch passed; component_manifest.py and git diff --check passed.",
+      "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested the freeze fixes, automatic shell recovery and paired publication.",
-  "coverage_limits": "The original incident had no stack trace. The frozen-shell recovery was exercised on systemd in KDE neon. The traditional-session fallback was not exercised. The launcher interaction checks used X11 in the guest. Full distribution CI runs independently.",
-  "source_sha256": "859a14494dae6d1ca616ba9e307904a8c0c039dc3f821adf0b6aa63701c34223"
+  "approval": "The maintainer reviewed the candidate and explicitly approved paired publication. KDE neon preview hashes: installed Golden Gate Spotlight 8d8ad628b985, Tahoe glass installer eb696850241b, Golden Gate glass installer 1e7282fec112.",
+  "coverage_limits": "KDE neon Plasma 6.8.1: installed Golden Gate Wayland Spotlight shortcut and calculator, four isolated X11 launcher cases, two Clipboard cases, eight About cases, and eleven native glass probes. Launcher and glass modules also built against Plasma 6.7.4. The installed desktop smoke test covered Golden Gate Dark. Full distribution CI runs independently.",
+  "source_sha256": "06d29c0aab17585b3970acde1f48bf8de2827f55b7a8a6cd019dcdc43bf23e85"
 }
