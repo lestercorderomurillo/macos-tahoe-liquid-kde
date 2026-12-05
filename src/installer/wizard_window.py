@@ -44,7 +44,7 @@ ASSET_FILES = json.loads((ASSETS / "sources.json").read_text())
 SETTING_ART_SIZE = 112
 WALLPAPER_TILE_WIDTH = 122
 WALLPAPER_GROUPS = (
-    ("macOS", ("tahoe", "golden", "exuma", "prism", "iridescence",
+    ("macOS", ("tahoe", "golden", "exuma", "prism", "iridescence", "big-sur-iridescence",
                "sequoia", "sonoma", "ventura", "macos", "big-sur")),
     ("Scenery", ("landscape", "landscape-evening", "beach-dawn", "beach-day", "beach-night",
                  "anime-coast", "anime-village", "anime-city", "anime-meadow", "anime-moon")),
@@ -56,7 +56,7 @@ WALLPAPER_TITLES = {
     "anime-coast": "Coastal Railway", "anime-village": "Snow Lanterns",
     "anime-city": "Rainy Crossing", "anime-meadow": "Alpine Meadow",
     "anime-moon": "Moonlit Shrine",
-    "iridescence": "Iridescence", "beach-dawn": "Tahoe Beach — Dawn",
+    "iridescence": "Iridescence", "big-sur-iridescence": "Big Sur Iridescence", "beach-dawn": "Tahoe Beach — Dawn",
     "beach-day": "Tahoe Beach — Day", "beach-night": "Tahoe Beach — Night",
     "landscape-evening": "Tahoe Landscape — Evening",
 }

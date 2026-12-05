@@ -746,6 +746,7 @@ WALLPAPER_PAIRS = {
     "ventura": ("MacHeritage-Ventura", "MacHeritage-Ventura"),
     "sequoia": ("MacHeritage-Sequoia", "MacHeritage-Sequoia"),
     "iridescence": ("MacTahoe-Iridescence", "MacTahoe-Iridescence"),
+    "big-sur-iridescence": ("MacBigSur-Iridescence", "MacBigSur-Iridescence"),
     "beach-dawn": ("MacTahoe-Beach-Dawn", "MacTahoe-Beach-Dawn"),
     "beach-day": ("MacTahoe-Beach-Day", "MacTahoe-Beach-Day"),
     "beach-night": ("MacTahoe-Beach-Night", "MacTahoe-Beach-Night"),

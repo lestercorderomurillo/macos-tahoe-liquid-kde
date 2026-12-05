@@ -3465,5 +3465,19 @@
     "file": "launcher-spotlight-on-4357c9e7ea7b.jpg",
     "edition": "golden-gate",
     "kind": "installer-launcher"
+  },
+  "big-sur-iridescence.jpg": {
+    "source": "src/offline/wallpapers/MacBigSur-Iridescence/contents/images/5120x2880.jpg",
+    "source_sha256": "f4ae674e9bc1486e5a3a0bfa2fadedad2639fd810ca7bb45d44818fbc5d031a8",
+    "crop": null,
+    "sha256": "f273a517e6ea2f6ef463ebecf7356e17510f09c2ce6624c43f622f57550be795",
+    "file": "big-sur-iridescence-f273a517e6ea.jpg"
+  },
+  "big-sur-iridescence-dark.jpg": {
+    "source": "src/offline/wallpapers/MacBigSur-Iridescence/contents/images_dark/5120x2880.jpg",
+    "source_sha256": "b858f7881d9c6ca17c997f47dafea839c7589db2379a840d2aace6b6de043375",
+    "crop": null,
+    "sha256": "a8e153c4d2b5254e0a41a13f3c1335ab685a53764aba930b0b9c5d190e9cbff4",
+    "file": "big-sur-iridescence-dark-a8e153c4d2b5.jpg"
   }
 }

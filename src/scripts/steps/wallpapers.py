@@ -125,6 +125,7 @@ BUNDLED_NAMES = (
     "MacTahoe", "MacTahoe-Beach-Dawn", "MacTahoe-Beach-Day",
     "MacTahoe-Beach-Dusk", "MacTahoe-Beach-Night",
     "MacTahoe-Iridescence",
+    "MacBigSur-Iridescence",
     "MacTahoe-Landscape-Morning", "MacTahoe-Landscape-Evening",
     "MacTahoe-Landscape-Night",
     "MacHeritage-Sequoia", "MacHeritage-Sequoia-Sunrise",

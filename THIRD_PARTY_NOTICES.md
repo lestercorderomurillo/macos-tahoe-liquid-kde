@@ -62,6 +62,10 @@ See the original headers in
 `src/offline/plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher/notificationbanner.h`
 and `notificationbanner.cpp`, and [notification provenance](docs/notifications-reference.md).
 
+## Big Sur Iridescence wallpaper
+
+The MacBigSur-Iridescence package contains the two frames decoded from the HEIC uploaded by ll--HAYKIF--ll to Dynamic Wallpaper Club. The maintainer confirmed permission to redistribute the wallpaper, which remains outside the project's GPL grant. [Original download](https://dynamicwallpaper.club/wallpaper/as34wxzqtjt).
+
 ## Exuma wallpaper
 
 Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. Expedition 44 photographed Great Exuma on July 19, 2015 (ISS044-E-18893). The original photograph is included in the MacExuma wallpaper package. [Photograph](https://eol.jsc.nasa.gov/Collections/EarthFromSpace/photoinfo.pl?PHOTO=ISS044-E-18893) · [Public-domain usage terms](https://eol.jsc.nasa.gov/collections/earthfromspace/faq.htm).

@@ -429,6 +429,7 @@ Opacity|Opacidad|不透明度|Opacidade|Deckkraft
 Light transparency|Transparencia en modo claro|浅色透明度|Transparência no modo claro|Transparenz im hellen Modus
 Dark transparency|Transparencia en modo oscuro|深色透明度|Transparência no modo escuro|Transparenz im dunklen Modus
 Scenery|Paisajes|风景|Paisagens|Landschaften
+Big Sur Iridescence|Iridiscencia de Big Sur|Big Sur 虹彩|Iridescência do Big Sur|Big Sur Irideszenz
 Language|Idioma|语言|Idioma|Sprache
 Search|Buscar|搜索|Buscar|Suchen
 Search settings|Buscar ajustes|搜索设置|Buscar ajustes|Einstellungen suchen
