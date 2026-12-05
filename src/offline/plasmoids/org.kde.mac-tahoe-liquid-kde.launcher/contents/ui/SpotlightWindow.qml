@@ -30,12 +30,15 @@ PlasmaCore.Dialog {
     readonly property var modes: [i18n("Applications"), i18n("Files"), i18n("Actions"), i18n("Clipboard")]
     readonly property var icons: [Qt.resolvedUrl("icons/AppsIcon.svg"), Qt.resolvedUrl("icons/files.svg"),
                                   Qt.resolvedUrl("icons/actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
+    readonly property var modeIconSizes: [34, 26, 28, 25]
     readonly property int barHeight: smartSearch ? 86 : 56
     readonly property size previewSize: smartSearch ? Qt.size(816, 621) : Qt.size(637, 620)
     property real surfaceWidth: Math.min(kicker.screenGeometry.width - 32, previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
     Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     property real modeProgress: modeButtons ? 1 : 0
     Behavior on modeProgress { enabled: popup.visible; NumberAnimation { duration: 240; easing.type: Easing.InOutCubic } }
+    readonly property int modeButtonSize: Math.round(barHeight * modeProgress)
+    readonly property int modeButtonGap: modeButtonSize > 0 ? Math.max(2, Math.round(8 * modeProgress)) : 0
     readonly property bool modeMenu: choosing && smartSearch && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
     readonly property bool modeButtons: choosing && !smartSearch && !input.text && scope === Native.SpotlightModel.Everywhere
     readonly property bool hasResults: !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
@@ -55,15 +58,15 @@ PlasmaCore.Dialog {
     readonly property Native.ControlGlass glass: Native.ControlGlass {
         window: popup
         surfaces: {
-            let regions = [{x: 0, y: field.y, width: field.width, height: field.height, radius: field.radius, power: field.power}];
-            if (popup.modeProgress > 0)
-                for (let i = 0; i < 4; i++) {
+            if (popup.previewing) return [previewPane.glassRegion];
+            const regions = [field.glassRegion];
+            if (popup.modeButtonSize > 0)
+                for (let i = 0; i < buttons.count; i++) {
                     const button = buttons.itemAt(i);
-                    if (button) regions.push({x: button.x, y: 0, width: button.width, height: popup.barHeight, radius: popup.barHeight / 2});
+                    if (button) regions.push(button.glassRegion);
                 }
-            if (popup.previewing) return [{x: 0, y: 0, width: canvas.width, height: canvas.height, radius: previewPane.radius, power: previewPane.power}];
             if (offerResults) regions.push({x: showResults.x, y: showResults.y, width: showResults.width, height: showResults.height, radius: showResults.height / 2});
-            if (body.visible) regions.push({x: 0, y: body.y, width: body.width, height: body.height, radius: body.radius, power: body.power});
+            if (body.visible) regions.push(body.glassRegion);
             return regions;
         }
     }
@@ -122,25 +125,60 @@ PlasmaCore.Dialog {
         width: popup.surfaceWidth
         height: popup.barHeight + popup.gap + popup.bodyHeight + (popup.offerResults ? showResults.topGap + showResults.height : 0)
         Native.SpotlightModel { id: matches }
-        component GlassPane: Shape {
+        component GlassPane: Item {
             id: pane
-            preferredRendererType: Shape.CurveRenderer
-            property real power: popup.smartSearch ? 2.35 : capsule ? 2.1 : 3.3
-            property color rim: popup.dark ? "#30ffffff" : "#42737982"
             property bool capsule: false
+            readonly property bool rounded: capsule && !popup.smartSearch
+            readonly property real power: popup.smartSearch ? 2.35 : 3.3
+            property bool highlighted: false
+            property bool hovered: false
+            readonly property color rim: highlighted ? field.Kirigami.Theme.highlightColor
+                : popup.dark ? (hovered ? "#58ffffff" : "#30ffffff")
+                : (hovered ? "#69606976" : "#42606976")
             readonly property real savedOpacity: popup.dark ? popup.optics.darkOpacity : popup.optics.lightOpacity
             readonly property real fillOpacity: savedOpacity >= 0 ? savedOpacity : popup.smartSearch ? (capsule ? 0.94 : 0.76) : 0.67
-            property real radius: popup.smartSearch ? (capsule ? 48 : 38) : capsule ? 29 : 38
-            ShapePath {
-                strokeWidth: 1
-                strokeColor: pane.rim
-                joinStyle: ShapePath.RoundJoin
-                fillGradient: LinearGradient {
-                    x1: 0; y1: 0; x2: 0; y2: pane.height
-                    GradientStop { position: 0; color: popup.dark ? Qt.rgba(0.035, 0.035, 0.038, Math.min(1, pane.fillOpacity + 0.14)) : Qt.rgba(1, 1, 1, pane.fillOpacity) }
-                    GradientStop { position: 1; color: popup.dark ? Qt.rgba(0.14, 0.14, 0.15, pane.fillOpacity) : Qt.rgba(0.94, 0.97, 1, pane.fillOpacity) }
+            readonly property color topFill: popup.dark ? Qt.rgba(0.035, 0.035, 0.038, Math.min(1, fillOpacity + 0.14)) : Qt.rgba(1, 1, 1, fillOpacity)
+            readonly property color bottomFill: popup.dark ? Qt.rgba(0.14, 0.14, 0.15, fillOpacity) : Qt.rgba(0.94, 0.97, 1, fillOpacity)
+            property real radius: rounded ? Math.min(width, height) / 2 : popup.smartSearch && capsule ? 48 : 38
+            readonly property var glassRegion: {
+                const region = {x: x, y: y, width: width, height: height, radius: radius};
+                // Acrylic Glass can recover circular edges from the rounded blur region.
+                if (!rounded) region.power = power;
+                return region;
+            }
+
+            Loader {
+                anchors.fill: parent
+                sourceComponent: pane.rounded ? roundedGlass : shapedGlass
+            }
+            Component {
+                id: roundedGlass
+                Rectangle {
+                    radius: pane.radius
+                    border.width: pane.highlighted ? 2 : 1
+                    border.color: pane.rim
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: pane.topFill }
+                        GradientStop { position: 1; color: pane.bottomFill }
+                    }
                 }
-                PathPolyline { path: popup.glass.cornerOutline(pane.width, pane.height, pane.radius, pane.power) }
+            }
+            Component {
+                id: shapedGlass
+                Shape {
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeWidth: 1
+                        strokeColor: pane.rim
+                        joinStyle: ShapePath.RoundJoin
+                        fillGradient: LinearGradient {
+                            x1: 0; y1: 0; x2: 0; y2: pane.height
+                            GradientStop { position: 0; color: pane.topFill }
+                            GradientStop { position: 1; color: pane.bottomFill }
+                        }
+                        PathPolyline { path: popup.glass.cornerOutline(pane.width, pane.height, pane.radius, pane.power) }
+                    }
+                }
             }
         }
 
@@ -148,30 +186,38 @@ PlasmaCore.Dialog {
             id: field
             visible: !popup.previewing
             capsule: popup.smartSearch || !popup.hasResults
-            width: canvas.width - (popup.barHeight + 8) * 4 * popup.modeProgress
+            width: canvas.width - (popup.modeButtonSize + popup.modeButtonGap) * buttons.count
             y: popup.chat ? canvas.height - popup.barHeight : 0
             height: !popup.smartSearch && popup.hasResults ? popup.barHeight + popup.bodyHeight : popup.barHeight
 
         }
         Repeater {
             id: buttons
-            model: 4
+            model: popup.modes.length
             GlassPane {
+                id: button
                 required property int index
-                x: field.width - popup.barHeight + (index + 1) * (popup.barHeight + 8) * popup.modeProgress
-                width: popup.barHeight; height: width
-                visible: popup.modeProgress > 0
+                x: field.width + popup.modeButtonGap + index * (width + popup.modeButtonGap)
+                y: Math.floor((popup.barHeight - height) / 2)
+                width: popup.modeButtonSize; height: width
+                visible: width > 0
                 opacity: popup.modeProgress
                 capsule: true
-                power: 2
-                rim: popup.modeIndex === index ? field.Kirigami.Theme.highlightColor : popup.dark ? "#30ffffff" : "#42737982"
+                highlighted: popup.modeIndex === index
+                hovered: pointer.containsMouse
                 Kirigami.Icon {
                     anchors.centerIn: parent
-                    width: index === 0 ? 37 : 29; height: width
+                    width: popup.modeIconSizes[button.index] * popup.modeProgress; height: width
                     source: popup.icons[index]
+                    roundToIconSize: false
                     isMask: true; color: popup.ink
                 }
-                MouseArea { anchors.fill: parent; onClicked: popup.choose(index) }
+                MouseArea {
+                    id: pointer
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: popup.choose(button.index)
+                }
                 Accessible.role: Accessible.Button
                 Accessible.name: popup.modes[index]
                 Accessible.onPressAction: popup.choose(index)
