@@ -140,7 +140,7 @@ PlasmoidItem {
             const horizontal = location === PlasmaCore.Types.BottomEdge || location === PlasmaCore.Types.TopEdge;
             if (horizontal) {
                 // Plasma can center an AppletPopup on the screen instead of over its Dock item.
-                const bounds = Plasmoid.screenGeometry;
+                const bounds = root.screenGeometry;
                 const left = Math.round(Math.max(bounds.x, Math.min(center.x - width / 2,
                     bounds.x + bounds.width - width)));
                 if (bounds.width > 0 && x !== left)
