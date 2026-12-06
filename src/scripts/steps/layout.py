@@ -126,10 +126,15 @@ def _evaluate_layout(script_path) -> bool:
     return _evaluate_layout_script(script)
 
 
+def _appletsrc() -> Path:
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+    return config_home / "plasma-org.kde.plasma.desktop-appletsrc"
+
+
 def _capture_pinned_launchers() -> list[str]:
     """User-pinned launchers from appletsrc, deduped in order; MacTahoe's
     own plasmoids are dropped so a reinstall doesn't double them."""
-    appletsrc = HOME / ".config/plasma-org.kde.plasma.desktop-appletsrc"
+    appletsrc = _appletsrc()
     if not appletsrc.is_file():
         return []
     try:
@@ -542,7 +547,7 @@ def _reset_with_pins(pins: list[str]) -> bool:
     )
     if script is None:
         return False
-    return _evaluate_layout_script(script)
+    return evaluate_panel_transaction(script)
 
 
 def _reset_layout_builtin() -> bool:
@@ -611,7 +616,7 @@ def _clear_layout_marker() -> None:
 
 
 def _layout_has_any_theme_widget() -> bool:
-    appletsrc = HOME / ".config/plasma-org.kde.plasma.desktop-appletsrc"
+    appletsrc = _appletsrc()
     try:
         text = appletsrc.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -620,21 +625,19 @@ def _layout_has_any_theme_widget() -> bool:
 
 
 def _layout_looks_reset() -> bool:
-    """'Reset' = no MacTahoe plugin IDs left in appletsrc. Default Breeze
-    needles may land asynchronously (plasma-apply-lookandfeel), so their
-    presence is not required."""
-    appletsrc = HOME / ".config/plasma-org.kde.plasma.desktop-appletsrc"
-    if not appletsrc.is_file():
-        return True
+    """Recognize a restored KDE panel after the asynchronous Breeze fallback."""
+    appletsrc = _appletsrc()
     try:
         text = appletsrc.read_text()
     except OSError:
         return False
-    return _THEME_PLUGIN_RE.search(text) is None
+    return _THEME_PLUGIN_RE.search(text) is None and all(
+        entry in text.splitlines() for entry in _DEFAULT_PANEL_NEEDLES
+    )
 
 
 def _layout_looks_installed() -> bool:
-    appletsrc = HOME / ".config/plasma-org.kde.plasma.desktop-appletsrc"
+    appletsrc = _appletsrc()
     if not appletsrc.is_file():
         return False
     try:
@@ -755,8 +758,7 @@ def _reset_plasmashellrc() -> bool:
 
 
 def _saved_panel_ids() -> set[int]:
-    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
-    appletsrc = config_home / "plasma-org.kde.plasma.desktop-appletsrc"
+    appletsrc = _appletsrc()
     try:
         config = appletsrc.read_text(encoding="utf-8")
     except OSError:
@@ -877,4 +879,4 @@ def uninstall() -> None:
     if _layout_looks_reset():
         warn(tr('Layout reset fallback was not confirmed; pinned applications may need to be restored manually'))
         return
-    warn(tr('layout reset failed'))
+    fail(tr('layout reset failed'))

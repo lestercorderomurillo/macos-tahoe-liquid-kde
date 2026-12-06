@@ -25,6 +25,7 @@ import steps.layout as layout
 def isolate_layout_paths(monkeypatch, tmp_path):
     monkeypatch.setattr(layout, "DATA_HOME", tmp_path / "share")
     monkeypatch.setattr(layout, "_retired_panel_ids", set())
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / ".config"))
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
 
 
@@ -111,7 +112,7 @@ def test_capture_empty_when_no_appletsrc(monkeypatch, tmp_path):
 
 def test_reset_with_pins_writes_launchers_into_script(monkeypatch):
     captured = {}
-    monkeypatch.setattr(layout, "_evaluate_layout_script",
+    monkeypatch.setattr(layout, "evaluate_panel_transaction",
                         lambda script: captured.update(script=script) or True)
 
     assert layout._reset_with_pins(
@@ -125,7 +126,7 @@ def test_reset_with_pins_writes_launchers_into_script(monkeypatch):
 
 def test_reset_with_pins_skips_restore_block_when_no_pins(monkeypatch):
     captured = {}
-    monkeypatch.setattr(layout, "_evaluate_layout_script",
+    monkeypatch.setattr(layout, "evaluate_panel_transaction",
                         lambda script: captured.update(script=script) or True)
 
     layout._reset_with_pins([])

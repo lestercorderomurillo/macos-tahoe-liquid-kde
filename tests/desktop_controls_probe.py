@@ -210,13 +210,19 @@ QtObject {
     readonly property int windows: Stock.Globals.popupInstantiator.count
 }''')
     assert not stockState.property('active')
+    QMetaObject.invokeMethod(noticeHost, 'removeSecondHost')
+    assert not stockState.property('active')
+    QMetaObject.invokeMethod(noticeHost, 'removeHost')
+    assert stockState.property('active')
+    assert not visible_notices()
+    QMetaObject.invokeMethod(noticeHost, 'resetHosts')
+    assert not stockState.property('active')
 
 notify('Notification Review', 'A real notification', 'Retained when history opens', 'notification-review')
 assert nativeHistory.property('count') == 1
 assert len(visible_notices()) == 1
 if stockPlugin:
     assert stockState.property('windows') == 0
-    QMetaObject.invokeMethod(noticeHost, 'removeSecondHost')
 QMetaObject.invokeMethod(noticeService, 'markSeen'); QTest.qWait(100)
 assert nativeHistory.property('count') == 1
 assert nativeHistory.property('expiredNotificationsCount') == 1

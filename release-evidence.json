@@ -1,15 +1,10 @@
 {
-  "version": "0.99.9",
+  "version": "0.99.10",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Repair launcher geometry, Focus catalogs and material integration probes. Red Spotlight notice in README and installer.",
-  "checks": [
-    {
-      "command": "Tahoe CI run 47631882499 at d2e20504: the Debian cross-distro SDK setup step succeeded.",
-      "result": "passed"
-    }
-  ],
+  "scope": "Notification banner ownership and restoration of native Plasma notifications on uninstall.",
+  "checks": [],
   "captures": [],
-  "approval": "Maintainer requested the recommended paired release with the CI fix and red Spotlight development notice.",
-  "coverage_limits": "The recorded CI results predate the notice. Full matrix results and installer appearance have not been verified for this release.",
-  "source_sha256": "5cf4c2c3608ca69a7d45c3767cb68ddc8efb158b74970f40a6f88390f20901f2"
+  "approval": "The maintainer requested a local 0.99.10 candidate and deferred publication.",
+  "coverage_limits": "Desktop installation, single-banner behavior and the return to native Plasma banners on uninstall await human validation.",
+  "source_sha256": "82c1d2b7328e51d3ec4fe04d324eafd798433b374635dccf8a97b93758088ca7"
 }

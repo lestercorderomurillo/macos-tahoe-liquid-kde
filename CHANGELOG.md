@@ -6,7 +6,12 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
-# v0.99.9
+# v0.99.10
+
+- Show a single themed notification banner when a stock Plasma notification widget shares the desktop.
+- Return banner handling to Plasma when the last themed notification widget is removed. Uninstall enables native notifications in the restored Breeze tray.
+
+## v0.99.9
 
 - Repair launcher geometry, Focus catalogs and material integration probes.
 - Add a red Spotlight development notice to the README and installer.

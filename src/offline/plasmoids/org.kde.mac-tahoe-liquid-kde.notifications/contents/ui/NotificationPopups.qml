@@ -52,7 +52,7 @@ QtObject {
         target: service.stock.frontend ? service.stock.frontend.popupInstantiator : null
         property: "active"
         value: false
-        when: !!target && (!!service.host || !service.stock.frontend.plasmoid)
+        when: !!target && !!service.host
     }
     function adopt(item) {
         hosts = hosts.concat([item]);
@@ -71,7 +71,11 @@ QtObject {
         || (settings.inhibitNotificationsWhenFullscreen && settings.fullscreenFocused)
         || (settings.inhibitNotificationsWhenScreensMirrored && settings.screensMirrored)
     onInhibitedChanged: if (host) Notifications.Server.inhibited = inhibited
-    onHostChanged: Notifications.Server.inhibited = !!host && inhibited
+    onHostChanged: {
+        if (host) Notifications.Server.inhibited = inhibited;
+        else if (stock.frontend) Notifications.Server.inhibited = stock.frontend.inhibited;
+        else Notifications.Server.inhibited = false;
+    }
     readonly property rect available: host ? host.plasmoid.containment.availableScreenRect : Qt.rect(0, 0, 0, 0)
     readonly property rect geometry: host ? host.plasmoid.containment.screenGeometry : Qt.rect(0, 0, 0, 0)
     property Notifications.Notifications popups: Notifications.Notifications {
