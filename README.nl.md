@@ -73,6 +73,10 @@ Dit project past het uiterlijk en het gevoel van uw KDE-desktop op Linux aan. He
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Weergave-instellingen van Golden Gate met de Iridescence-achtergrond en de Liquid Glass-voorvertoning" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Installatieprogramma van Tahoe, van het welkomstscherm tot het installatieoverzicht" width="1000">
+</p>
+
 <br>
 
 Druk op **Alt+Spatie** voor Spotlight of gebruik Spotlight en Search or Ask in de menubalk.

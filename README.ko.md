@@ -73,6 +73,10 @@
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Iridescence 배경화면과 Liquid Glass 미리보기가 보이는 Golden Gate 모양 설정" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="시작 화면부터 설치 요약까지의 Tahoe 설치 프로그램" width="1000">
+</p>
+
 <br>
 
 **Alt+Space**를 눌러 Spotlight를 열거나 메뉴 막대의 Spotlight와 Search or Ask를 사용하세요.

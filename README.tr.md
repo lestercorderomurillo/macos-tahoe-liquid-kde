@@ -73,6 +73,10 @@ Bu proje, KDE masaüstü bilgisayarınızın görünümünü ve görünümünü 
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Iridescence duvar kâğıdı ve Liquid Glass önizlemesiyle Golden Gate görünüm ayarları" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Karşılama ekranından kurulum özetine kadar Tahoe yükleyicisi" width="1000">
+</p>
+
 <br>
 
 Spotlight'ı açmak için **Alt+Boşluk** tuşlarına basın veya menü çubuğunda Spotlight ve Search or Ask'ı kullanın.

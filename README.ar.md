@@ -73,6 +73,10 @@
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="إعدادات مظهر Golden Gate مع خلفية Iridescence ومعاينة Liquid Glass" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="مثبّت Tahoe من شاشة الترحيب إلى مراجعة التثبيت" width="1000">
+</p>
+
 <br>
 
 اضغط **Alt+Space** لفتح Spotlight، أو استخدم Spotlight وSearch or Ask من شريط القوائم.

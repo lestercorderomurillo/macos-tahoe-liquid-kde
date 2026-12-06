@@ -73,6 +73,10 @@ Questo progetto personalizza l'aspetto e la sensazione del desktop KDE su Linux.
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Impostazioni di aspetto di Golden Gate con lo sfondo Iridescence e l’anteprima di Liquid Glass" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Programma di installazione di Tahoe, dal benvenuto al riepilogo" width="1000">
+</p>
+
 <br>
 
 Premi **Alt+Spazio** per aprire Spotlight oppure usa Spotlight e Search or Ask nella barra dei menu.
