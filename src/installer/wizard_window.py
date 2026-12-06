@@ -2002,6 +2002,7 @@ class InstallerWindow(OpaqueSurface):
         self.editing = False
         self.action = "install"
         self.close_pending = False
+        self.update_description = ""
         self.update_available = ""
         self.updating = False
         self.checking_updates = False
@@ -2850,6 +2851,7 @@ class InstallerWindow(OpaqueSurface):
             self.refresh_window_controls()
 
     def update_checked(self, status):
+        self.update_description = status.get("description", "")
         self.update_available = status.get("latest", "") if status.get("available") else ""
         self.checking_updates = False
         self.update_message = ("This copy is updated by its package or fork maintainer." if status.get("managed_externally")
@@ -4290,7 +4292,22 @@ class InstallerWindow(OpaqueSurface):
         message.setProperty("mutedText", True)
         message.setFont(control_font)
         message.setWordWrap(True)
-        grid.addWidget(message, 1, 0)
+        info = QHBoxLayout()
+        info.setSpacing(8)
+        self.update_avatar = self.image(f"logo-{self.asset_edition}.png", 27, 27)
+        self.update_avatar.setFixedSize(27, 27)
+        info.addWidget(self.update_avatar, 0, Qt.AlignmentFlag.AlignTop)
+        copy = QVBoxLayout()
+        copy.setSpacing(2)
+        self.update_edition_label = self.label("")
+        self.update_note = self.label("")
+        self.update_note.setFont(control_font)
+        self.update_note.setProperty("mutedText", True)
+        copy.addWidget(self.update_edition_label)
+        copy.addWidget(self.update_note)
+        copy.addWidget(message)
+        info.addLayout(copy, 1)
+        grid.addLayout(info, 1, 0)
         self.channel_selector, self.update_action, self.update_status_label = channels, action, message
         self.refresh_update_controls()
         self.body.addWidget(updates)
@@ -4329,13 +4346,18 @@ class InstallerWindow(OpaqueSurface):
         self.update_clean.setVisible(bool(self.blocked_update_project))
         self.update_clean.setEnabled(enabled)
         self.update_status_label.setToolTip(self.update_details)
+        available = bool(self.update_available)
+        self.update_avatar.setVisible(available)
+        self.update_edition_label.setVisible(available)
+        self.update_edition_label.setText(f"{self.edition} {self.update_available}")
+        self.update_note.setText(self.t(self.update_description) if self.update_description else "")
+        self.update_note.setVisible(available and bool(self.update_description))
         status = (self.t("Updating…") if self.updating else self.t("Checking…") if self.checking_updates
-                  else self.t("Update available:") + " " + self.update_available if self.update_available
                   else self.t(self.update_message) if self.update_message else "")
         if self.cleaning_update:
             status = self.t("Saving local changes…")
         elif self.update_message and self.update_available and enabled:
-            status += "\n" + self.t(self.update_message)
+            status = self.t(self.update_message)
             if self.blocked_update_project:
                 status += " (" + self.blocked_update_project + ")"
         self.update_status_label.setText(status)

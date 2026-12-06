@@ -390,7 +390,7 @@ def parse_semver(version: str) -> tuple[int, int, int, int, int]:
     return (int(major), int(minor), int(patch or 0), int(candidate is None), int(candidate or 0))
 
 
-def fetch_latest_release(timeout: float = 2.5) -> str | None:
+def fetch_latest_release(timeout: float = 2.5, *, details: dict | None = None) -> str | None:
     """Highest eligible published version, empty if none, or None on lookup failure."""
     if (os.environ.get("MAC_TAHOE_NO_UPDATE_CHECK", "").lower() == "true"
             or os.environ.get("GOLDEN_GATE_TAHOE_SOURCE")):
@@ -423,6 +423,11 @@ def fetch_latest_release(timeout: float = 2.5) -> str | None:
                         and release.get("name") in {f"{tag} (Recommended)", f"{tag} (LTS)"}))
                     and parse_semver(tag) > parse_semver(best)):
                 best = tag[1:]
+                if details is not None:
+                    body = release.get("body") or ""
+                    first_line = body.splitlines()[0] if isinstance(body, str) and body else ""
+                    details["description"] = (first_line.removeprefix("Update summary: ").strip()[:320]
+                                              if first_line.startswith("Update summary: ") else "")
         if len(releases) < 100:
             return best
         page += 1

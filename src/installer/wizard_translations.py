@@ -15,6 +15,7 @@ Remove the installed Launchpad widget.|Eliminar el widget de Launchpad instalado
 Remove Launchpad and its saved clipboard history.|Eliminar Launchpad y su historial del portapapeles guardado.|移除启动台及其保存的剪贴板历史记录。|Remover o Launchpad e seu histórico salvo da área de transferência.|Launchpad und seinen gespeicherten Zwischenablageverlauf entfernen.
 Show the three most recent apps in the Dock|Mostrar las tres aplicaciones recientes en el Dock|在程序坞中显示最近使用的三个应用|Mostrar os três aplicativos recentes no Dock|Die drei zuletzt verwendeten Apps im Dock anzeigen
 Could not save the Dock preference.|No se pudo guardar la preferencia del Dock.|无法保存程序坞偏好设置。|Não foi possível salvar a preferência do Dock.|Die Dock-Einstellung konnte nicht gespeichert werden.
+Performance improvements|Mejoras de rendimiento|性能改进|Melhorias de desempenho|Leistungsverbesserungen
 Save and clean local changes|Guardar y limpiar cambios locales|保存并清理本地更改|Salvar e limpar alterações locais|Lokale Änderungen sichern und bereinigen
 Keep a backup in Git stash so you can update.|Guarda una copia en Git stash para poder actualizar.|将更改备份到 Git stash 后即可更新。|Guarda uma cópia no Git stash para permitir a atualização.|Sichert die Änderungen für das Update in Git Stash.
 Save local changes before updating.|Guarda los cambios locales antes de actualizar.|请先保存本地更改再更新。|Salve as alterações locais antes de atualizar.|Lokale Änderungen vor dem Update sichern.

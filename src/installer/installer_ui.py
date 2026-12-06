@@ -1040,7 +1040,8 @@ def update_status() -> dict[str, object]:
     current = read_version()
     if not (REPO_ROOT / ".golden-gate-ready").is_file() and not _official_checkout():
         return dict(current=current, latest="", available=False, reachable=False, managed_externally=True)
-    latest = fetch_latest_release()
+    details = {}
+    latest = fetch_latest_release(details=details)
     if latest is None:
         return {
             "current": current,
@@ -1050,6 +1051,7 @@ def update_status() -> dict[str, object]:
         }
     return {
         "current": current,
+        **details,
         "latest": latest,
         "available": parse_semver(latest) > parse_semver(current),
         "reachable": True,

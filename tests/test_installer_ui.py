@@ -758,7 +758,7 @@ def test_update_status_reports_available_when_remote_is_newer(
     parse_semver / read_version the CLI uses, so the GUI and CLI verdicts
     can never disagree."""
     monkeypatch.setattr(installer_ui_module, "read_version", lambda: "0.20.1")
-    monkeypatch.setattr(installer_ui_module, "fetch_latest_release", lambda: "0.21.0")
+    monkeypatch.setattr(installer_ui_module, "fetch_latest_release", lambda **kwargs: "0.21.0")
 
     status = installer_ui_module.update_status()
 
@@ -776,7 +776,7 @@ def test_update_status_candidate_uses_version_file(installer_ui_module, tmp_path
     version = tmp_path / "VERSION"
     version.write_text("0.63rc2\n")
     monkeypatch.setattr(paths, "VERSION_FILE", version)
-    monkeypatch.setattr(installer_ui_module, "fetch_latest_release", lambda: "0.62.0")
+    monkeypatch.setattr(installer_ui_module, "fetch_latest_release", lambda **kwargs: "0.62.0")
 
     status = installer_ui_module.update_status()
     assert status["current"] == "0.63rc2"
@@ -786,7 +786,7 @@ def test_update_status_candidate_uses_version_file(installer_ui_module, tmp_path
 def test_update_status_not_available_when_on_latest(
         installer_ui_module, monkeypatch):
     monkeypatch.setattr(installer_ui_module, "read_version", lambda: "0.21.0")
-    monkeypatch.setattr(installer_ui_module, "fetch_latest_release", lambda: "0.21.0")
+    monkeypatch.setattr(installer_ui_module, "fetch_latest_release", lambda **kwargs: "0.21.0")
 
     status = installer_ui_module.update_status()
 
@@ -799,7 +799,7 @@ def test_update_status_unreachable_when_fetch_returns_none(
     """Offline / rate-limited / opted-out (fetch returns None) must never
     surface a banner and must never raise."""
     monkeypatch.setattr(installer_ui_module, "read_version", lambda: "0.20.1")
-    monkeypatch.setattr(installer_ui_module, "fetch_latest_release", lambda: None)
+    monkeypatch.setattr(installer_ui_module, "fetch_latest_release", lambda **kwargs: None)
 
     status = installer_ui_module.update_status()
 
