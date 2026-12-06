@@ -20,7 +20,7 @@
     ];
     var dockCategories = ["files", "browser", "mail", "photos", "calendar", "notes", "video", "music", "store", "settings"];
 
-    var ps = panels();
+    var ps = typeof repairPlan === "undefined" ? panels() : repairPlan.created;
     for (var p = 0; p < ps.length; p++) {
         var ids = ps[p].widgetIds;
         for (var w = 0; w < ids.length; w++) {

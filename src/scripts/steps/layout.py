@@ -412,9 +412,10 @@ def _restore_dock_view_mode(docks: str, check: str) -> None:
         fail(f"Dock {ids}: {tr('Dock preset update failed')} (panelOpacity)")
 
 
-def _dock_migration_script() -> str:
+def _dock_migration_script(choices=None) -> str:
     from installer_choices import dock_visibility, selected
-    choices = selected()
+    if choices is None:
+        choices = selected()
     requested = choices.get("dock_apps", []) if choices.get("dock", True) else []
     appearance = choices.get("dock_appearance", "auto") if choices.get("dock", True) else "keep"
     return ("var mttkdeResetDock = " + json.dumps(choices.get("reset_layout", False)) + ";\n"
@@ -422,6 +423,17 @@ def _dock_migration_script() -> str:
             + "var mttkdeDockAppearance = " + json.dumps(appearance) + ";\n"
             + "var mttkdeRequestedDockApps = " + json.dumps(requested) + ";\n"
             + DOCK_MIGRATION.read_text())
+
+
+def panel_repair_script(choices: dict) -> str:
+    """Compose the normal panel constructors with an additive, per-screen plan."""
+    launcher = 'var userLauncherTypes = [];\n' if choices.get("launcher") == "keep" else ""
+    return (offline("layouts/repair-panels.js").read_text()
+            + "\nrepairMissingPanels(function (repairPlan) {\n"
+            + "var mttkdeTopPanel = repairPlan.bars.length > 0;\nvar mttkdeDock = repairPlan.dock;\n"
+            + launcher + LAYOUT_SCRIPT.read_text()
+            + "\nif (repairPlan.dock) {\n" + _dock_migration_script(choices | {"dock": True})
+            + "\n}\n});")
 
 
 def migrate_status_controls() -> None:

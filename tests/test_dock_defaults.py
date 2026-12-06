@@ -461,3 +461,62 @@ def test_missing_registered_widget_preserves_existing_panels(offline, relative):
         throw Error("Layout changed on failed preflight");
     """
     assert execute(scenario, []) == [[{"type": "custom.clock"}]]
+
+
+@pytest.mark.parametrize(("existing_dock", "existing_bars", "first_result"), [
+    (False, [0, 1], "dock"), (True, [1], "menu"), (False, [], "both"), (True, [0, 1], "present"),
+])
+def test_repair_only_builds_missing_panels(existing_dock, existing_bars, first_result):
+    repair = layout.panel_repair_script({"launcher": "tahoe", "dock_visibility": "autohide"})
+    setup = """
+var replies = [];
+function print(text) { replies.push(text); }
+var originals = [];
+function customPanel(screen, location, widget) {
+    var panel = new Panel();
+    panel.screen = screen;
+    panel.location = location;
+    panel.height = 73;
+    panel.addWidget(widget).writeConfig("custom", "saved");
+    originals.push(panel);
+}
+""" + f"for (const screen of {json.dumps(existing_bars)}) customPanel(screen, 'top', 'custom.clock');"
+    if existing_dock:
+        setup += "customPanel(1, 'left', 'org.kde.mac.tahoe.liquid.icontasks');"
+    scenario = setup + repair + repair + """
+if (created.length !== 3 || !originals.every(p => created.includes(p) && p.height === 73
+        && p.widgetIds.length === 1 && p.widgetById(0).readConfig("custom") === "saved"))
+    throw Error("Existing panels changed during repair");
+for (let screen = 0; screen < screenCount; screen++) {
+    if (!created.some(p => p.screen === screen && p.location === "top")) throw Error("Missing menu bar");
+}
+""" + f'if (replies.join(",") !== "panel-repair:{first_result},panel-repair:present") throw Error(replies);'
+    execute(scenario, APPS)
+
+
+def test_failed_panel_repair_removes_only_its_own_panels():
+    repair = layout.panel_repair_script({"launcher": "keep", "dock_visibility": "none"})
+    scenario = """
+var original = new Panel();
+original.screen = 0;
+original.location = "top";
+original.addWidget("custom.clock");
+var addPanel = Panel;
+Panel = function () {
+    var p = new addPanel();
+    var add = p.addWidget;
+    p.addWidget = function (type) {
+        if (type === "org.kde.mac-tahoe-liquid-kde.wifi") return null;
+        return add.call(p, type);
+    };
+    return p;
+};
+try {
+""" + repair + """
+    throw Error("Expected missing Wi-Fi widget");
+} catch (error) {
+    if (!String(error).includes("org.kde.mac-tahoe-liquid-kde.wifi")) throw error;
+}
+if (created.length !== 1 || created[0] !== original) throw Error("Partial layout after repair");
+"""
+    execute(scenario, [])

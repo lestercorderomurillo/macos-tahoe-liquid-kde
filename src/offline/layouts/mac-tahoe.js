@@ -11,8 +11,7 @@
 // Plasma can create placeholder applets for missing packages. Check the live
 // registry before modifying any existing containment.
 if (screenCount < 1) throw new Error("Layout reset: Plasma reports no screens");
-var requiredWidgets = [];
-if (typeof mttkdeTopPanel === "undefined" || mttkdeTopPanel) requiredWidgets.push(
+var barWidgets = [
     "org.kde.mac.tahoe.liquid.globalmenu",
     "org.kde.plasma.panelspacer",
     "org.kde.plasma.systemtray",
@@ -24,19 +23,22 @@ if (typeof mttkdeTopPanel === "undefined" || mttkdeTopPanel) requiredWidgets.pus
     "org.kde.mac-tahoe-liquid-kde.controlcenter",
     "org.kde.plasma.marginsseparator",
     "org.kde.plasma.digitalclock"
-);
-if (typeof mttkdeDock === "undefined" || mttkdeDock) requiredWidgets.push(
+];
+var dockWidgets = [
     "org.kde.mac.tahoe.liquid.icontasks",
     "org.kde.mac-tahoe-liquid-kde.dockseparator",
     "org.kde.mac-tahoe-liquid-kde.downloads",
     "org.kde.mac-tahoe-liquid-kde.trashcan"
-);
-if (typeof userLauncherTypes === "undefined" && (typeof mttkdeDock === "undefined" || mttkdeDock))
-    requiredWidgets.push("org.kde.mac-tahoe-liquid-kde.launcher");
+];
+if (typeof userLauncherTypes === "undefined") dockWidgets.push("org.kde.mac-tahoe-liquid-kde.launcher");
+var requiredWidgets = (typeof mttkdeTopPanel === "undefined" || mttkdeTopPanel ? barWidgets : [])
+    .concat(typeof mttkdeDock === "undefined" || mttkdeDock ? dockWidgets : []);
 var missingWidgets = requiredWidgets.filter(id => !knownWidgetTypes.includes(id));
 if (missingWidgets.length) throw new Error("Layout reset: unavailable widgets: " + missingWidgets.join(", "));
 
-var old = panels();
+// Repair builds from defaults and never takes ownership of existing panels or widgets.
+var repairing = typeof repairPlan !== "undefined";
+var old = repairing ? [] : panels();
 var userLaunchers = {};
 var dockPresetRevisions = {};
 var dockPresetCategories = {};
@@ -72,12 +74,27 @@ for (var s in dockPresetCategories) {
 }
 
 
+function addMenuControls(bar) {
+    var controls = bar.addWidget("org.kde.mac-tahoe-liquid-kde.controlcenter");
+    if (controls) {
+        controls.currentConfigGroup = ["General"];
+        controls.writeConfig("statusOrderRevision", 3);
+    }
+    return controls;
+}
+
 for (var screen = 0; screen < screenCount; screen++) {
     // ── top menu bar ────────────────────────────────
     // Top bar, flush panel with applets-only floating. floatingApplets=1 is
     // reasserted via plasmashellrc after layout apply and every theme switch.
-    if (typeof mttkdeTopPanel === "undefined" || mttkdeTopPanel) {
+    if ((typeof mttkdeTopPanel === "undefined" || mttkdeTopPanel) && (!repairing || repairPlan.bars.includes(screen))) {
     var bar = new Panel("org.kde.panel");
+    if (repairing) {
+        repairPlan.created.push(bar);
+        var barView = ConfigFile(ConfigFile("plasmashellrc", "PlasmaViews"), "Panel " + bar.id);
+        barView.writeEntry("floatingApplets", 1);
+        barView.writeEntry("panelOpacity", 2);
+    }
     bar.location = "top";
     bar.screen = screen;
     bar.lengthMode = "fill";
@@ -94,7 +111,8 @@ for (var screen = 0; screen < screenCount; screen++) {
         var savedScreenLaunchers = userLaunchers[screen] || [];
         for (var n = 0; n < savedScreenLaunchers.length; n++) bar.addWidget(savedScreenLaunchers[n]);
     }
-    var colorizer = bar.addWidget("luisbocanegra.panel.colorizer");
+    var colorizer = !repairing || knownWidgetTypes.includes("luisbocanegra.panel.colorizer")
+        ? bar.addWidget("luisbocanegra.panel.colorizer") : null;
     if (colorizer) {
         colorizer.currentConfigGroup = ["General"];
         colorizer.writeConfig("configureFromAllWidgets", false);
@@ -126,11 +144,8 @@ for (var screen = 0; screen < screenCount; screen++) {
     bar.addWidget("org.kde.mac-tahoe-liquid-kde.bluetooth");
     bar.addWidget("org.kde.mac-tahoe-liquid-kde.wifi");
     bar.addWidget("org.kde.mac-tahoe-liquid-kde.battery");
-    var controls = bar.addWidget("org.kde.mac-tahoe-liquid-kde.controlcenter");
-    if (controls) {
-        controls.currentConfigGroup = ["General"];
-        controls.writeConfig("statusOrderRevision", 3);
-    }
+    var controlPosition = bar.widgetIds.length;
+    if (!repairing) addMenuControls(bar);
 
     bar.addWidget("org.kde.plasma.marginsseparator");
 
@@ -157,11 +172,19 @@ for (var screen = 0; screen < screenCount; screen++) {
     clockGap.writeConfig("expanding", "false");
     clockGap.writeConfig("length", 10);
 
+    // Register the new bar with MenuBarSync after its clock and tray have
+    // their defaults. They can then adopt preferences from the surviving bar.
+    if (repairing) {
+        var controls = addMenuControls(bar);
+        if (controls) controls.index = controlPosition;
+    }
+
     // ── bottom dock ─────────────────────────────────
     // floating, centered, large icons like macOS
     }
     if (screen === 0 && (typeof mttkdeDock === "undefined" || mttkdeDock)) {
     var dock = new Panel("org.kde.panel");
+    if (repairing) repairPlan.created.push(dock);
     // Set the new PanelView mode before assigning its edge. Older Plasma
     // scripting setters only change the window opacity once the view exists.
     var dockView = ConfigFile(ConfigFile("plasmashellrc", "PlasmaViews"), "Panel " + dock.id);
@@ -227,4 +250,13 @@ for (var screen = 0; screen < screenCount; screen++) {
     trash.writeConfig("showSeparator", false);
 }
 }
-for (var i = 0; i < old.length; i++) old[i].remove();
+if (repairing) {
+    for (const panel of repairPlan.created) {
+        const expected = panel === dock ? dockWidgets : barWidgets;
+        const types = panel.widgetIds.map(id => panel.widgetById(id).type);
+        const missing = expected.filter(id => !types.includes(id));
+        if (missing.length) throw new Error("Missing panel widgets: " + missing.join(", "));
+    }
+} else {
+    for (var i = 0; i < old.length; i++) old[i].remove();
+}

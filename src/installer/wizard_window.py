@@ -3624,10 +3624,61 @@ class InstallerWindow(OpaqueSurface):
             self.body = outer
         layout_options.setEnabled(self.settings_baseline is not None)
         form.addWidget(layout_options)
+        repair = GlassButton(self.t("Repair a missing Dock or menu bar"))
+        repair.setObjectName("repair-missing-panels")
+        repair.setEnabled(getattr(self, "panel_repair_call", None) is None)
+        repair.clicked.connect(self.repair_missing_panels)
+        form.addWidget(repair, alignment=Qt.AlignmentFlag.AlignRight)
         form.addSpacing(6)
         self.page_widget_preferences((("dock", None),), card_layout=form)
         self.page_widget_preferences((("trash", "Trash"), ("control_center", "Control Center"),
                                       ("bar_shortcuts", "Widget shortcuts"), ("system_menu", "System menu")))
+
+    def repair_missing_panels(self):
+        from PyQt6.QtDBus import QDBusConnection, QDBusMessage, QDBusPendingCallWatcher, QDBusPendingReply
+        from steps.layout import panel_repair_script
+
+        if getattr(self, "panel_repair_call", None) is not None:
+            return
+        title = self.t("Repair a missing Dock or menu bar")
+        try:
+            script = panel_repair_script(self.settings_baseline or self.choices)
+        except OSError as error:
+            QMessageBox.warning(self, title, str(error))
+            return
+        message = QDBusMessage.createMethodCall("org.kde.plasmashell", "/PlasmaShell",
+                                                "org.kde.PlasmaShell", "evaluateScript")
+        message.setArguments([script])
+        call = QDBusConnection.sessionBus().asyncCall(message, 120000)
+        watcher = QDBusPendingCallWatcher(call, self)
+        self.panel_repair_call = watcher
+        for button in self.findChildren(GlassButton, "repair-missing-panels"):
+            button.setEnabled(False)
+
+        def finished():
+            if self.panel_repair_call is not watcher:
+                return
+            reply = QDBusPendingReply(watcher).reply()
+            self.panel_repair_call = None
+            watcher.deleteLater()
+            for button in self.findChildren(GlassButton, "repair-missing-panels"):
+                button.setEnabled(True)
+            output = str(next(iter(reply.arguments()), "")).strip()
+            results = {"panel-repair:present": "The Dock and menu bar are already present.",
+                       "panel-repair:dock": "Restored the missing Dock.",
+                       "panel-repair:menu": "Restored the missing menu bar.",
+                       "panel-repair:both": "Restored the missing Dock and menu bar."}
+            result = results.get(output.splitlines()[-1]) if output else None
+            if reply.type() == QDBusMessage.MessageType.ErrorMessage or result is None:
+                detail = reply.errorMessage() or output
+                QMessageBox.warning(self, title, self.t("Plasma could not complete the panel repair.") + "\n" + detail)
+            else:
+                QMessageBox.information(self, title, self.t(result))
+
+        watcher.finished.connect(finished)
+        if watcher.isFinished():
+            # An immediate bus error can finish before the signal is connected.
+            QTimer.singleShot(0, finished)
 
     def page_installed_widgets(self):
         from desktop_widget_editor import installed_instances
