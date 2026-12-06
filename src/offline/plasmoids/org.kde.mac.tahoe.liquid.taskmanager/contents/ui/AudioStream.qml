@@ -15,7 +15,6 @@ import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
-import org.kde.ksvg as KSvg
 
 Item {
     id: audioStreamIconBox
@@ -41,7 +40,6 @@ Item {
             when: task.playingAudio && !task.muted
             PropertyChanges {
                 audioStreamIconBox.opacity: 1
-                audioStreamIcon.source: "audio-volume-high-symbolic" + (Application.layoutDirection === Qt.RightToLeft ? "-rtl" : "")
             }
         },
         State {
@@ -49,7 +47,6 @@ Item {
             when: task.muted
             PropertyChanges {
                 audioStreamIconBox.opacity: 1
-                audioStreamIcon.source: "audio-volume-muted-symbolic" + (Application.layoutDirection === Qt.RightToLeft ? "-rtl" : "")
             }
         }
     ]
@@ -119,34 +116,16 @@ Item {
         pressed: tapHandler.pressed
     }
 
-    // Trace the active speaker glyph with a one-pixel outline over the app icon.
-    Repeater {
-        model: [Qt.point(-1, 0), Qt.point(1, 0), Qt.point(0, -1), Qt.point(0, 1)]
-        delegate: Kirigami.Icon {
-            id: outlineIcon
-            required property point modelData
-            anchors.fill: audioStreamIcon
-            transform: Translate {
-                x: outlineIcon.modelData.x
-                y: outlineIcon.modelData.y
-            }
-            source: audioStreamIcon.source
-            isMask: true
-            color: "#18181a"
-            Accessible.ignored: true
-        }
-    }
-
-    Kirigami.Icon {
+    Image {
         id: audioStreamIcon
 
         // Need audio indicator twice, to keep iconBox in the center.
         readonly property real requiredSpace: Math.min(iconBox.width, iconBox.height)
             + Math.min(Math.min(iconBox.width, iconBox.height), Kirigami.Units.iconSizes.smallMedium) * 2
 
-        source: "audio-volume-high-symbolic" + (Application.layoutDirection === Qt.RightToLeft ? "-rtl" : "")
-        isMask: true
-        color: "#ffffff"
+        source: task.muted ? "symbols/speaker-off.svg" : "symbols/speaker.svg"
+        sourceSize: Qt.size(width, height)
+        mirror: Application.layoutDirection === Qt.RightToLeft
 
         height: Math.round(Math.min(parent.height * audioStreamIconBox.indicatorScale, Kirigami.Units.iconSizes.smallMedium))
         width: height
