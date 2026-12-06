@@ -8,6 +8,7 @@
 
 # v0.99.10
 
+- Animate the classic Spotlight chooser into Applications and Clipboard using the same motion as Files and Actions.
 - Show a single themed notification banner when a stock Plasma notification widget shares the desktop.
 - Return banner handling to Plasma when the last themed notification widget is removed. Uninstall enables native notifications in the restored Breeze tray.
 

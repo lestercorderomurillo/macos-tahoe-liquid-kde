@@ -30,7 +30,11 @@ PlasmaCore.Dialog {
     property bool smartSearch: false
     property bool choosing: false
     property int modeIndex: -1
-    onChoosingChanged: modeIndex = -1
+    property bool openingBrowser: false
+    onChoosingChanged: {
+        modeIndex = -1;
+        if (choosing) openingBrowser = false;
+    }
     property int scope: Native.SpotlightModel.Everywhere
     property string question: ""
     property string lastQuestion: ""
@@ -50,13 +54,16 @@ PlasmaCore.Dialog {
     property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
     Behavior on barHeight { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     readonly property size previewSize: smartSearch ? Qt.size(816, kicker.maximumPreviewHeight) : Qt.size(637, 620)
-    property real surfaceWidth: Math.min(workArea.width - 32, working ? workingContent.implicitWidth + 40 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
+    property real surfaceWidth: Math.min(workArea.width - 32, openingBrowser ? kicker.appsWindow.popupWidth : working ? workingContent.implicitWidth + 40 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
     Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     // Both sets of controls use the trailing edge. Pass through zero opacity
     // before the other set appears, including when a switch is reversed.
     property real trailingControls: modeButtons ? 1 : browsing ? -1 : 0
     Behavior on trailingControls { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     readonly property real chooserProgress: smartSearch ? 0 : Math.max(0, trailingControls)
+    onChooserProgressChanged: {
+        if (openingBrowser && visible && chooserProgress === 0) kicker.showSpotlightBrowser();
+    }
     readonly property int modeButtonGap: Math.round(8 * chooserProgress)
     readonly property int modeButtonSize: Math.round(chooserProgress * Math.max(0,
         Math.min(barHeight, Math.floor((surfaceWidth - 96) / modes.length) - 8)))
@@ -79,7 +86,8 @@ PlasmaCore.Dialog {
             + Math.ceil(files.count / files.columns) * files.cellHeight)
         : (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions))
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
-    property int bodyHeight: working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, kicker.searchHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, kicker.searchHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : resultsPanel ? listHeight : 0
+    property int bodyHeight: openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight - barHeight)
+        : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, kicker.searchHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, kicker.searchHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : resultsPanel ? listHeight : 0
     Behavior on bodyHeight {
         enabled: popup.visible
         NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
@@ -124,6 +132,7 @@ PlasmaCore.Dialog {
         input.clear();
     }
     function openSearch(smart) {
+        openingBrowser = false;
         leaveBrowser();
         scopeChange.stop();
         resultOpacity = 1;
@@ -141,17 +150,24 @@ PlasmaCore.Dialog {
         Qt.callLater(() => { position(); input.forceActiveFocus(); });
     }
     function choose(index) {
+        openingBrowser = false;
         scopeChange.stop();
         resultOpacity = 1;
         if (index === 0 || index === 3) {
-            choosing = false;
             browsing = smartSearch;
             previewUrl = "";
             if (chat) { question = ""; matches.clearAnswer(); }
             scope = Native.SpotlightModel.Everywhere;
             input.clear();
             updateSearch();
-            kicker.browseFromSpotlight(index === 3);
+            kicker.prepareSpotlightBrowser(index === 3);
+            // Let the classic field grow into the destination while all four
+            // circles retract. The first browser frame then replaces the field.
+            openingBrowser = !smartSearch && chooserProgress > 0
+                && kicker.switchDuration > 0 && !kicker.appsWindow.visible;
+            const waitForChooser = openingBrowser;
+            choosing = false;
+            if (!waitForChooser) kicker.showSpotlightBrowser();
             return;
         }
         const fromBrowser = browsing;
@@ -200,6 +216,7 @@ PlasmaCore.Dialog {
     }
     onScopeChanged: if (input) updateSearch()
     onVisibleChanged: if (!visible) {
+        openingBrowser = false;
         leaveBrowser();
         scopeChange.stop();
         resultOpacity = 1;
@@ -447,6 +464,7 @@ PlasmaCore.Dialog {
                 font.pixelSize: popup.conversation ? 15 : popup.smartSearch ? 18 : 25
                 selectByMouse: true
                 verticalAlignment: TextInput.AlignVCenter
+                onTextEdited: popup.openingBrowser = false
                 onTextChanged: {
                     popup.showAllMatches = false;
                     popup.choosing = false;

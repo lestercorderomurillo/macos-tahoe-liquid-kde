@@ -1,10 +1,10 @@
 {
   "version": "0.99.10",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Notification banner ownership and restoration of native Plasma notifications on uninstall.",
+  "scope": "Notification banner ownership and restoration of native Plasma notifications on uninstall. Classic Spotlight transitions into Applications and Clipboard.",
   "checks": [],
   "captures": [],
   "approval": "The maintainer requested a local 0.99.10 candidate and deferred publication.",
-  "coverage_limits": "Desktop installation, single-banner behavior and the return to native Plasma banners on uninstall await human validation.",
-  "source_sha256": "82c1d2b7328e51d3ec4fe04d324eafd798433b374635dccf8a97b93758088ca7"
+  "coverage_limits": "Desktop installation, single-banner behavior and the return to native Plasma banners on uninstall await human validation. The Spotlight transition awaits human visual review.",
+  "source_sha256": "443801cf38a75acb7cdfa966b980ed3f74d64ace0f4b4489f6798a0e4c057d42"
 }

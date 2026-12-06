@@ -133,7 +133,7 @@ PlasmoidItem {
         spotlightWindow.openSearch(smartSearch ??
             NativeLauncher.LauncherApplications.smartSearchEnabled(appsWindow.goldenGateEdition));
     }
-    function browseFromSpotlight(clipboard) {
+    function prepareSpotlightBrowser(clipboard) {
         if (outgoingWindow === appsWindow && incomingWindow === spotlightWindow) {
             outgoingWindow = null;
             incomingWindow = null;
@@ -141,8 +141,10 @@ PlasmoidItem {
         appsWindow.fromSpotlight = true;
         appsWindow.smartSearch = spotlightWindow.smartSearch;
         appsWindow.floatingSearch = spotlightWindow.smartSearch;
-        if (!spotlightWindow.smartSearch) prepareSwitch(spotlightWindow, appsWindow);
         appsWindow.openBrowser(clipboard);
+    }
+    function showSpotlightBrowser() {
+        if (!spotlightWindow.smartSearch) prepareSwitch(spotlightWindow, appsWindow);
         appsWindow.visible = true;
         if (spotlightWindow.smartSearch) spotlightWindow.inputField.forceActiveFocus();
     }
