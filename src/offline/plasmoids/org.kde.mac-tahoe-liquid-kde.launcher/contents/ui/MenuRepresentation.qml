@@ -13,7 +13,7 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
 
-PlasmaCore.Dialog {
+Window {
 	id: root
 	title: "mttkde-apps"
 	property bool floatingSearch: false
@@ -34,12 +34,11 @@ PlasmaCore.Dialog {
 	}
 
 	objectName: "popupWindow"
-	type: PlasmaCore.Dialog.AppletPopup
-	flags: Qt.WindowStaysOnTopHint
-	backgroundHints: PlasmaCore.Dialog.NoBackground
-
-	location: Plasmoid.configuration.floating || Plasmoid.configuration.launcherPosition == 2 ? "Floating" : Plasmoid.location
-	hideOnWindowDeactivate: false
+    color: "transparent"
+    flags: Qt.Dialog | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+    width: Math.max(1, Math.min(fs.preferredWidth, workArea.width - (fromSpotlight ? 32 : 0)))
+    height: Math.max(1, Math.min(fs.preferredHeight, fromSpotlight
+        ? kicker.searchHeightLimit - searchSpace : Math.min(gridHeight, workArea.height - searchSpace)))
 
 	function checkDismissal() {
 		if (visible) {
@@ -57,18 +56,8 @@ PlasmaCore.Dialog {
 		}
 	}
 
-	function syncSize() {
-		// Dialog writes compositor geometry back into mainItem. Apply the
-		// requested size after the preset bindings have settled.
-		width = Math.round(fs.implicitWidth + margins.left + margins.right);
-		height = Math.round(fs.implicitHeight + margins.top + margins.bottom);
-		fs.width = fs.implicitWidth;
-		fs.height = fs.implicitHeight;
-		reposition();
-	}
-
 	function reposition() {
-		if (!parent || !main) {
+		if (!main || !visible) {
 			return;
 		}
 		var pos = popupPosition(width);
@@ -111,20 +100,14 @@ PlasmaCore.Dialog {
             if (closeSearch) kicker.spotlightWindow.visible = false;
 			reset();
 		} else {
-			syncSize();
+			reposition();
 			if (!fromSpotlight) requestActivate();
 			Qt.callLater(main.focusSearch);
 		}
 	}
 
-	onHeightChanged: {
-		reposition();
-		if (height !== Math.round(fs.implicitHeight + margins.top + margins.bottom)) Qt.callLater(syncSize);
-	}
-	onWidthChanged: {
-		reposition();
-		if (width !== Math.round(fs.implicitWidth + margins.left + margins.right)) Qt.callLater(syncSize);
-	}
+    onHeightChanged: reposition()
+    onWidthChanged: reposition()
 
 	function toggle() {
 		root.visible = false;
@@ -138,17 +121,17 @@ PlasmaCore.Dialog {
     readonly property int searchSpace: fromSpotlight ? kicker.spotlightWindow.barHeight + main.searchPopupGap : main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
     readonly property int gridHeight: rows * cellSizeHeight + Math.round(configuredIconSize / 2)
         + (floatingSearch ? 80 : 137)
-    onWorkAreaChanged: if (visible) Qt.callLater(syncSize)
-    onFromSpotlightChanged: if (visible) Qt.callLater(syncSize)
+    onWorkAreaChanged: if (visible) Qt.callLater(reposition)
+    onFromSpotlightChanged: if (visible) Qt.callLater(reposition)
 
 	function popupPosition(width) {
         if (fromSpotlight) {
-            return Qt.point(Math.round(kicker.searchAnchor.x - width / 2), kicker.searchAnchor.y + searchSpace);
+            return kicker.spotlightWindow.browserPanelPosition(width, main.searchPopupGap);
         }
         // Keep the dock search field at its normal Apps position, even when
         // the clipboard has only one row or its history grows while visible.
         const height = Math.min(workArea.height, gridHeight + searchSpace);
-		const anchor = dockAnchor || parent;
+		const anchor = dockAnchor || kicker;
         const screen = kicker.screenGeometry;
 
 		var offset = 0
@@ -211,38 +194,15 @@ PlasmaCore.Dialog {
         readonly property int preferredWidth: root.fromSpotlight && !main.detachedSearch ? 640
             : root.fromSpotlight && main.clipboardMode ? 520 : root.cellSizeWidth * root.columns + root.gridFramePadding
         readonly property int preferredHeight: main.clipboardMode
-            ? (main.detachedSearch ? 490 : main.inlineSearchHeight + 30
+            ? (main.detachedSearch ? 490 : (root.fromSpotlight ? 2 * fs.innerPadding : main.inlineSearchHeight + 30)
                 + Math.max(68, Math.min(8, main.clipboard.entries.length) * Math.round(main.textSize * 5.2)))
             : root.gridHeight
-        implicitWidth: Math.max(1, Math.min(preferredWidth, root.workArea.width - (root.fromSpotlight ? 32 : 0))
-            - root.margins.left - root.margins.right)
-        implicitHeight: Math.max(1, Math.min(preferredHeight,
-            root.fromSpotlight ? kicker.searchHeightLimit - root.searchSpace : Math.min(root.gridHeight, root.workArea.height - root.searchSpace))
-            - root.margins.top - root.margins.bottom)
-        Behavior on implicitWidth {
-            enabled: root.visible
-            NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
-        }
-        Behavior on implicitHeight {
-            enabled: root.visible
-            NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
-        }
-		// Let Dialog follow the content size. Equal, changing min/max hints
-		// can leave Wayland constrained to the previous preset's configure.
-		width: implicitWidth
-		height: implicitHeight
-		onWidthChanged: if (width !== implicitWidth) Qt.callLater(root.syncSize)
-		onHeightChanged: if (height !== implicitHeight) Qt.callLater(root.syncSize)
-		onImplicitWidthChanged: Qt.callLater(root.syncSize)
-		onImplicitHeightChanged: Qt.callLater(root.syncSize)
-		Component.onCompleted: Qt.callLater(root.syncSize)
-		
+        anchors.fill: parent
 		// We want the MainView to have an uniform margin through different plasma themes
 		property real innerPadding: 15
 
         KSvg.FrameSvgItem {
             // Size the painted frame and its mask from the configured window.
-            // Dialog can negotiate a new size while the content layout is animating.
             parent: root.contentItem
             anchors.fill: parent
             z: -1
@@ -279,6 +239,7 @@ PlasmaCore.Dialog {
 	}
 
 	Component.onCompleted: {
+        NativeGlass.ShellDialog.prepareLauncher(root);
 		kicker.reset.connect(reset);
 		rootModel.refresh();
 	}

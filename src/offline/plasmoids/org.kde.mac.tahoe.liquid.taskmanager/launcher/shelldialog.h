@@ -19,4 +19,5 @@ class ShellDialog : public QObject
 public:
     using QObject::QObject;
     Q_INVOKABLE void prepare(QWindow *window);
+    Q_INVOKABLE void prepareLauncher(QWindow *window);
 };

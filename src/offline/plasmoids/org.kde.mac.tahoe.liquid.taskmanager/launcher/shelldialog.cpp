@@ -23,3 +23,21 @@ void ShellDialog::prepare(QWindow *window)
         KX11Extras::setState(window->winId(), NET::SkipTaskbar);
     }
 }
+
+void ShellDialog::prepareLauncher(QWindow *window)
+{
+    if (!window) return;
+    if (KWindowSystem::isPlatformX11()) {
+        KX11Extras::setType(window->winId(), NET::AppletPopup);
+        KX11Extras::setState(window->winId(), NET::SkipTaskbar | NET::SkipPager);
+    } else if (KWindowSystem::isPlatformWayland()) {
+        auto *surface = PlasmaShellWaylandIntegration::get(window);
+        surface->setRole(QtWayland::org_kde_plasma_surface::role_appletpopup);
+        surface->setTakesFocus(true);
+        const auto position = [window, surface] { surface->setPosition(window->position()); };
+        connect(window, &QWindow::xChanged, surface, position);
+        connect(window, &QWindow::yChanged, surface, position);
+        connect(window, &QWindow::visibleChanged, surface, position);
+        position();
+    }
+}
