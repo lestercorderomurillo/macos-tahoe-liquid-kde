@@ -50,7 +50,7 @@
         "SurfaceTransparencyLight": 91
       },
       "apps": {
-        "BlurStrength": 11,
+        "BlurStrength": 3,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 0.23,
@@ -148,7 +148,7 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 11,
+        "BlurStrength": 3,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 1,
@@ -223,7 +223,7 @@
         "SurfaceTransparencyLight": 10.63
       },
       "apps": {
-        "BlurStrength": 15,
+        "BlurStrength": 5,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 0.23,
@@ -329,7 +329,7 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 15,
+        "BlurStrength": 5,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 1,
@@ -409,7 +409,7 @@
         "SurfaceTransparencyLight": 0
       },
       "apps": {
-        "BlurStrength": 19,
+        "BlurStrength": 7,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 0.23,
@@ -501,7 +501,7 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 19,
+        "BlurStrength": 7,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 1,
