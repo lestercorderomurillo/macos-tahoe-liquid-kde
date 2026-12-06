@@ -59,8 +59,9 @@ PlasmaCore.Dialog {
     readonly property bool hasResults: !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
     readonly property bool fileGrid: scope === Native.SpotlightModel.Files && !input.text.trim()
     property bool showAllMatches: false
-    readonly property bool questionOnly: smartSearch && !chat && !showAllMatches && scope === Native.SpotlightModel.Everywhere
-        && input.text.trim() !== "" && list.count === 1 && list.itemAtIndex(0)?.webResult === true
+    readonly property bool smartQuery: smartSearch && !chat && scope === Native.SpotlightModel.Everywhere && input.text.trim() !== ""
+    readonly property bool questionOnly: smartQuery && !showAllMatches && matches.webOnly
+    readonly property bool resultsPanel: hasResults && !questionOnly && !(smartQuery && matches.searchPending)
     readonly property bool offerResults: (questionOnly || inlineAnswer) && !chat
     readonly property bool inlineAnswer: smartSearch && !showAllMatches && matches.calculation !== ""
     readonly property int filterHeight: filters.visible ? kicker.categoryTopInset + filters.height : 0
@@ -68,14 +69,14 @@ PlasmaCore.Dialog {
     readonly property int listHeight: smartSearch && fileGrid
         ? Math.min(browseHeight, filterHeight + 2 * files.inset + files.headingHeight
             + Math.ceil(files.count / files.columns) * files.cellHeight)
-        : (smartSearch || (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions)))
+        : (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions))
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
-    property int bodyHeight: working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, kicker.searchHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, kicker.searchHeightLimit) - barHeight) : questionOnly ? 0 : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : hasResults ? listHeight : 0
+    property int bodyHeight: working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, kicker.searchHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, kicker.searchHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : resultsPanel ? listHeight : 0
     Behavior on bodyHeight {
         enabled: popup.visible
         NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
     }
-    readonly property int gap: smartSearch && bodyHeight && !chat && !previewing ? 11 : 0
+    readonly property int gap: body.visible ? 11 : 0
     readonly property Native.GlassSettings optics: Native.GlassSettings { component: "search" }
     readonly property Native.ControlGlass glass: Native.ControlGlass {
         window: popup
@@ -88,10 +89,12 @@ PlasmaCore.Dialog {
                 }
             if (!popup.previewing && offerResults) regions.push({x: showResults.x, y: showResults.y, width: showResults.width, height: showResults.height, radius: showResults.height / 2});
             if (body.visible) regions.push(body.glassRegion);
-            if (!popup.smartSearch) return regions;
+            const origin = canvas.windowOrigin;
+            const windowRegions = regions.map(r => Object.assign({}, r, {x: r.x + origin.x, y: r.y + origin.y}));
+            if (!popup.smartSearch) return windowRegions;
             // Keep the native integer input mask just outside the antialiased edge.
             // Only the original regions receive blur; the gap stays transparent.
-            return regions.concat(regions.map(r => ({
+            return windowRegions.concat(windowRegions.map(r => ({
                 x: r.x - 1, y: r.y - 1, width: r.width + 2, height: r.height + 2,
                 radius: r.radius + 1, glass: false
             })));
@@ -175,6 +178,12 @@ PlasmaCore.Dialog {
 
     mainItem: FocusScope {
         id: canvas
+        readonly property point windowOrigin: {
+            for (let item = canvas; item && item !== popup.contentItem; item = item.parent) {
+                item.x; item.y;
+            }
+            return canvas.mapToItem(popup.contentItem, 0, 0);
+        }
         width: popup.surfaceWidth
         height: popup.barHeight + popup.gap + popup.bodyHeight + (popup.offerResults ? showResults.topGap + showResults.height : 0)
         Native.SpotlightModel { id: matches }
@@ -309,7 +318,7 @@ PlasmaCore.Dialog {
         }
         GlassPane {
             id: body
-            visible: !popup.previewing && popup.smartSearch && !popup.chat && popup.bodyHeight > 0
+            visible: !popup.previewing && popup.smartSearch && (popup.modeMenu || popup.resultsPanel || popup.inlineAnswer) && popup.bodyHeight > 0
             y: popup.barHeight + popup.gap
             width: canvas.width
             height: popup.bodyHeight
@@ -389,7 +398,7 @@ PlasmaCore.Dialog {
                     else if (event.key === Qt.Key_Up) { if (popup.fileGrid) files.moveCurrentIndexUp(); else list.decrementCurrentIndex(); list.keyboardSelection = true; }
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         if (popup.smartSearch && popup.scope === Native.SpotlightModel.Everywhere
-                            && (popup.chat || (!list.keyboardSelection && (list.count === 0 || list.currentItem?.webResult)))) popup.ask();
+                            && (popup.chat || (!list.keyboardSelection && (matches.searchPending || list.count === 0 || matches.webOnly || list.currentItem?.webResult)))) popup.ask();
                         else if (matches.activate(popup.fileGrid ? files.currentIndex : list.currentIndex)) popup.visible = false;
                     } else return;
                     event.accepted = true;
@@ -470,7 +479,7 @@ PlasmaCore.Dialog {
             y: popup.barHeight + popup.gap + kicker.categoryTopInset
             width: canvas.width - 2 * x
             height: kicker.categoryHeight
-            visible: !popup.previewing && popup.hasResults && !popup.inlineAnswer && matches.filters.length > 0 && popup.scope !== Native.SpotlightModel.Actions
+            visible: !popup.previewing && popup.resultsPanel && !popup.inlineAnswer && matches.filters.length > 0 && popup.scope !== Native.SpotlightModel.Actions
             orientation: ListView.Horizontal; spacing: kicker.categorySpacing; clip: true
             model: matches.filters
             delegate: CategoryPill {
@@ -535,7 +544,7 @@ PlasmaCore.Dialog {
             visible: popup.offerResults
             anchors.horizontalCenter: parent.horizontalCenter
             readonly property int topGap: 12
-            y: popup.barHeight + popup.gap + popup.bodyHeight + topGap; width: 150; height: 43
+            y: popup.barHeight + (body.visible ? popup.gap + popup.bodyHeight : 0) + topGap; width: 150; height: 43
             hoverEnabled: true
             background: GlassPane { capsule: true; hovered: showResults.hovered }
             contentItem: SearchLabel { text: i18n("Show Results"); color: "#eeeeef"; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
@@ -557,7 +566,7 @@ PlasmaCore.Dialog {
         ListView {
             id: list
             opacity: popup.resultOpacity
-            visible: !popup.previewing && popup.hasResults && !popup.fileGrid && !popup.inlineAnswer && !popup.questionOnly
+            visible: !popup.previewing && popup.resultsPanel && !popup.fileGrid && !popup.inlineAnswer
             y: popup.barHeight + popup.gap + popup.filterHeight + 8; x: 8
             width: canvas.width - 16
             height: Math.max(0, popup.bodyHeight - popup.filterHeight - 16)
@@ -606,7 +615,7 @@ PlasmaCore.Dialog {
                 }
             }
             SearchLabel {
-                anchors.centerIn: parent; visible: !list.count && popup.hasResults
+                anchors.centerIn: parent; visible: !list.count && !matches.searchPending && popup.resultsPanel
                 text: i18n("No matches"); color: popup.ink; opacity: .65
             }
         }

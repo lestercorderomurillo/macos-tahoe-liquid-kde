@@ -21,6 +21,8 @@ class SpotlightModel : public QAbstractListModel
     QML_ELEMENT
     Q_PROPERTY(QStringList filters READ filters NOTIFY resultsChanged)
     Q_PROPERTY(QString selectedFilter READ selectedFilter WRITE setSelectedFilter NOTIFY resultsChanged)
+    Q_PROPERTY(bool searchPending READ searchPending NOTIFY resultsChanged)
+    Q_PROPERTY(bool webOnly READ webOnly NOTIFY resultsChanged)
     Q_PROPERTY(QString calculation READ calculation NOTIFY resultsChanged)
     Q_PROPERTY(bool asking READ asking NOTIFY answerChanged)
     Q_PROPERTY(QString answer READ answer NOTIFY answerChanged)
@@ -51,6 +53,8 @@ public:
     QString answerError() const { return m_answerError; }
     QStringList filters() const { return m_filters; }
     QString selectedFilter() const { return m_filter; }
+    bool searchPending() const { return m_searchPending; }
+    bool webOnly() const { return m_results.size() == 1 && m_results.first().kind == Web; }
     QString calculation() const;
     void setSelectedFilter(const QString &filter);
 Q_SIGNALS:
@@ -66,6 +70,7 @@ private:
     QStringList m_filters;
     QString m_filter;
     bool m_busy = false;
+    bool m_searchPending = false;
     QFutureWatcher<QList<Result>> m_worker;
     QTimer m_debounce;
     quint64 m_revision = 0, m_runningRevision = 0;

@@ -314,8 +314,12 @@ SpotlightModel::SpotlightModel(QObject *parent) : QAbstractListModel(parent)
     connect(&m_debounce, &QTimer::timeout, this, &SpotlightModel::startSearch);
     connect(&m_worker, &QFutureWatcherBase::finished, this, [this] {
         m_busy = false;
-        if (m_runningRevision == m_revision) replace(m_worker.result());
-        else if (!m_debounce.isActive()) startSearch();
+        if (m_runningRevision == m_revision) {
+            m_searchPending = false;
+            replace(m_worker.result());
+        } else if (!m_debounce.isActive()) {
+            startSearch();
+        }
     });
 }
 
@@ -407,8 +411,10 @@ void SpotlightModel::search(const QString &text, Scope scope)
     m_text = query;
     m_scope = scope;
     ++m_revision;
+    m_debounce.stop();
+    m_searchPending = !query.isEmpty() || scope != Everywhere;
     replace({});
-    m_debounce.start();
+    if (m_searchPending) m_debounce.start();
 }
 void SpotlightModel::startSearch()
 {
@@ -425,6 +431,7 @@ void SpotlightModel::replace(QList<Result> rows)
         const auto category = filterFor(result);
         if (!category.isEmpty() && !m_filters.contains(category)) m_filters.append(category);
     }
+    if (!m_searchPending && !m_filters.contains(m_filter)) m_filter.clear();
     applyFilter();
 }
 QString SpotlightModel::filterFor(const Result &result) const
