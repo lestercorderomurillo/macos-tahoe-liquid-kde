@@ -734,10 +734,10 @@ assert window.content.findChild(RadioOption, 'choice-icons-keep').isChecked()
 assert not any(button.isChecked() for _, button in window.choice_widgets['icons'])
 window.page = 'wallpaper'; window.render(); app.processEvents()
 content = window.content
-from wizard_window import WALLPAPER_GROUPS, WALLPAPER_TITLES, WallpaperStrip, picture
-galleries = {strip.accessibleName(): strip for strip in content.findChildren(WallpaperStrip) if strip.isVisible()}
-assert set(galleries) == {window.t(category) for category, _ in WALLPAPER_GROUPS}
-cards = [card for strip in galleries.values() for card in strip.findChildren(ChoiceCard)]
+from wizard_window import WALLPAPER_TITLES, WallpaperStrip, picture
+strip, = content.findChildren(WallpaperStrip)
+assert strip.accessibleName() == window.t('Wallpaper')
+cards = strip.findChildren(ChoiceCard)
 assert len(cards) == len(WALLPAPER_TITLES)
 assert all(card.accessibleName() and card.image_caption_height > 0 for card in cards)
 for card in cards:
@@ -745,10 +745,7 @@ for card in cards:
     mid_x, mid_y = preview.width() // 2, preview.height() // 2
     seam = [preview.pixelColor(x, mid_y) for x in range(mid_x - 1, mid_x + 2)]
     assert any(min(pixel.red(), pixel.green(), pixel.blue()) >= 200 for pixel in seam), card.objectName()
-for category, keys in WALLPAPER_GROUPS:
-    assert {card.objectName().removeprefix('choice-wallpaper-')
-            for card in galleries[window.t(category)].findChildren(ChoiceCard)} == set(keys)
-strip = galleries[window.t('macOS')]
+assert {card.objectName().removeprefix('choice-wallpaper-') for card in cards} == set(WALLPAPER_TITLES)
 file_position = window.wallpaper_file_button.mapTo(content, window.wallpaper_file_button.rect().topLeft())
 scroll = strip.horizontalScrollBar()
 assert scroll.maximum() > 0
@@ -808,7 +805,7 @@ with tempfile.TemporaryDirectory() as directory:
     window.choices['wallpaper_path'] = str(copy)
     window.select('wallpaper', 'custom')
     assert window.wallpaper_title.text() == copy.name
-    assert window.user_wallpapers.findChildren(ChoiceCard) == [window.user_wallpaper_buttons[copy]]
+    assert strip.findChildren(ChoiceCard) == cards + [window.user_wallpaper_buttons[copy]]
     assert window.user_wallpaper_buttons[copy].isChecked()
     window.user_wallpaper_buttons[copy].click()
     assert window.choices['wallpaper_path'] == str(path)

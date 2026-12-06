@@ -43,11 +43,11 @@ ASSETS = Path(__file__).with_name("assets")
 ASSET_FILES = json.loads((ASSETS / "sources.json").read_text())
 SETTING_ART_SIZE = 112
 WALLPAPER_TILE_WIDTH = 122
-WALLPAPER_GROUPS = (
-    ("macOS", ("tahoe", "golden", "exuma", "prism", "iridescence", "big-sur-iridescence",
-               "sequoia", "sonoma", "ventura", "macos", "big-sur")),
-    ("Scenery", ("landscape", "landscape-evening", "beach-dawn", "beach-day", "beach-night",
-                 "anime-coast", "anime-village", "anime-city", "anime-meadow", "anime-moon")),
+WALLPAPER_ORDER = (
+    "tahoe", "golden", "exuma", "prism", "iridescence", "big-sur-iridescence",
+    "sequoia", "sonoma", "ventura", "macos", "big-sur", "landscape", "landscape-evening",
+    "beach-dawn", "beach-day", "beach-night", "anime-coast", "anime-village", "anime-city",
+    "anime-meadow", "anime-moon",
 )
 WALLPAPER_TITLES = {
     "tahoe": "Tahoe", "golden": "Golden Gate", "landscape": "Landscape",
@@ -1740,8 +1740,30 @@ class WallpaperStrip(QScrollArea):
         bar.setGraphicsEffect(self.scrollbar_opacity)
         self.scrollbar_timeout = QTimer(self, singleShot=True, interval=800)
         self.scrollbar_timeout.timeout.connect(self.update_scrollbar_visibility)
+        self.edge_fade = QGraphicsOpacityEffect(self.viewport())
+        self.edge_fade.setOpacity(1)
+        self.viewport().setGraphicsEffect(self.edge_fade)
+        bar.rangeChanged.connect(self.update_edge_fade)
+        bar.valueChanged.connect(self.update_edge_fade)
         bar.valueChanged.connect(self.show_scrolling)
         bar.sliderReleased.connect(self.update_scrollbar_visibility)
+
+    def update_edge_fade(self):
+        bar = self.horizontalScrollBar()
+        width = max(1, self.viewport().width())
+        left, right = bar.value() - bar.minimum(), bar.maximum() - bar.value()
+        if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+            left, right = right, left
+        mask = QLinearGradient(0, 0, width, 0)
+        for stop, distance, direction in ((0, left, 1), (1, right, -1)):
+            mask.setColorAt(stop, Qt.GlobalColor.transparent if distance else Qt.GlobalColor.black)
+            if distance:
+                mask.setColorAt(stop + direction * min(30 / width, distance / width, .49), Qt.GlobalColor.black)
+        self.edge_fade.setOpacityMask(mask)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.update_edge_fade()
 
     def show_scrolling(self):
         self.scrollbar_timeout.start()
@@ -1788,7 +1810,7 @@ class WallpaperStrip(QScrollArea):
                     cards[index].setFocus(Qt.FocusReason.TabFocusReason)
                 return True
             if event.type() == QEvent.Type.FocusIn:
-                self.ensureWidgetVisible(watched, 6, 0)
+                self.ensureWidgetVisible(watched, 30, 0)
         return super().eventFilter(watched, event)
 
 
@@ -4773,45 +4795,21 @@ class InstallerWindow(OpaqueSurface):
 
         self.user_wallpaper_buttons = {}
         self.user_wallpaper_images = {}
-        galleries = self.wallpaper_galleries = QGridLayout()
-        galleries.setHorizontalSpacing(12)
-        galleries.setVerticalSpacing(8)
-        options.addLayout(galleries)
-        columns = 1 if self.settings_mode else 2
-        for index, (category, keys) in enumerate(WALLPAPER_GROUPS):
-            panel = QWidget()
-            column = QVBoxLayout(panel)
-            column.setContentsMargins(0, 0, 0, 0)
-            column.setSpacing(4)
-            column.addWidget(section_heading(self, self.t(category), top=0))
-            strip, layout = self.wallpaper_gallery(category)
-            column.addWidget(strip)
-            group = self.cards("wallpaper", self.wallpaper_items(keys, 232, 130), columns=len(keys),
-                               compact=True, layout=layout, fixed_width=WALLPAPER_TILE_WIDTH, default_first=True)
-            for card in group.buttons():
-                card.setToolTip(card.accessibleName())
-                card.installEventFilter(strip)
-            gallery_row, gallery_column = divmod(index + (1 if self.settings_mode and index else 0), columns)
-            galleries.addWidget(panel, gallery_row, gallery_column)
-            galleries.setColumnStretch(gallery_column, 1)
-        self.user_wallpaper_section = QWidget()
-        personal = QVBoxLayout(self.user_wallpaper_section)
-        personal.setContentsMargins(0, 0, 0, 0)
-        personal.setSpacing(4)
-        personal.addWidget(section_heading(self, self.t("My wallpapers"), top=0))
-        self.user_wallpapers, self.user_wallpaper_rows = self.wallpaper_gallery("My wallpapers")
-        personal.addWidget(self.user_wallpapers)
-        if self.page == "desktop" and not self.settings_mode:
-            galleries.addWidget(self.user_wallpaper_section, 0, columns)
-        else:
-            galleries.addWidget(self.user_wallpaper_section, 1, 0, 1, columns)
+        self.wallpaper_strip, self.wallpaper_tiles = self.wallpaper_gallery()
+        options.addWidget(self.wallpaper_strip)
+        group = self.cards("wallpaper", self.wallpaper_items(WALLPAPER_ORDER, 232, 130),
+                           columns=len(WALLPAPER_ORDER), compact=True, layout=self.wallpaper_tiles,
+                           fixed_width=WALLPAPER_TILE_WIDTH)
+        for card in group.buttons():
+            card.setToolTip(card.accessibleName())
+            card.installEventFilter(self.wallpaper_strip)
         for path in self.user_wallpaper_paths():
             self.add_user_wallpaper(path)
         self.refresh_wallpaper_controls()
 
-    def wallpaper_gallery(self, title):
+    def wallpaper_gallery(self):
         strip = WallpaperStrip()
-        strip.setAccessibleName(self.t(title))
+        strip.setAccessibleName(self.t("Wallpaper"))
         content = QWidget()
         content.setObjectName("wallpaperStripContent")
         layout = QHBoxLayout(content)
@@ -4859,7 +4857,7 @@ class InstallerWindow(OpaqueSurface):
         painter.end()
         button = ChoiceCard(name, "", canvas, False, self.content, image_only=True, image_caption=True)
         button.setFixedWidth(WALLPAPER_TILE_WIDTH)
-        button.installEventFilter(self.user_wallpapers)
+        button.installEventFilter(self.wallpaper_strip)
         button.setToolTip(str(path))
         button.setAutoExclusive(False)
         def choose():
@@ -4868,7 +4866,7 @@ class InstallerWindow(OpaqueSurface):
         button.clicked.connect(choose)
         self.user_wallpaper_buttons[path] = button
         self.user_wallpaper_images[digest] = button
-        self.user_wallpaper_rows.addWidget(button)
+        self.wallpaper_tiles.addWidget(button)
 
     def user_wallpaper_paths(self):
         from steps.wallpapers import BUNDLED_NAMES, wallpaper_history
@@ -4952,11 +4950,7 @@ class InstallerWindow(OpaqueSurface):
         for button in self.user_wallpaper_images.values():
             button.setChecked(button is selected_button)
         self.wallpaper_file_button.setEnabled(using_theme)
-        has_personal = bool(self.user_wallpaper_buttons)
-        self.user_wallpaper_section.setVisible(has_personal)
-        if self.page == "desktop" and not self.settings_mode:
-            self.wallpaper_galleries.setColumnStretch(2, int(has_personal))
-        self.user_wallpapers.setEnabled(using_theme)
+        self.wallpaper_strip.setEnabled(using_theme)
 
     def choose_file(self):
         if not self.settings_mode and self.choices["wallpaper"] == "keep":
