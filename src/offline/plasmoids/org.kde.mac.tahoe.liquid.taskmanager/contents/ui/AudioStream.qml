@@ -132,8 +132,7 @@ Item {
             }
             source: audioStreamIcon.source
             isMask: true
-            color: tapHandler.pressed ? Kirigami.Theme.highlightColor : Kirigami.Theme.backgroundColor
-            opacity: 0.75
+            color: "#18181a"
             Accessible.ignored: true
         }
     }
@@ -146,7 +145,8 @@ Item {
             + Math.min(Math.min(iconBox.width, iconBox.height), Kirigami.Units.iconSizes.smallMedium) * 2
 
         source: "audio-volume-high-symbolic" + (Application.layoutDirection === Qt.RightToLeft ? "-rtl" : "")
-        selected: tapHandler.pressed
+        isMask: true
+        color: "#ffffff"
 
         height: Math.round(Math.min(parent.height * audioStreamIconBox.indicatorScale, Kirigami.Units.iconSizes.smallMedium))
         width: height
