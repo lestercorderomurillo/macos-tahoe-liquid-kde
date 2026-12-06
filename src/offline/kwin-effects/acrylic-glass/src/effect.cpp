@@ -1047,6 +1047,10 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
     const auto needsClientBlur = [](const QString &name) {
         return name.compare(QStringLiteral("org.gnome.Nautilus"), Qt::CaseInsensitive) == 0
             || name.compare(QStringLiteral("nautilus"), Qt::CaseInsensitive) == 0
+            || name.compare(QStringLiteral("org.gnome.Showtime"), Qt::CaseInsensitive) == 0
+            || name.compare(QStringLiteral("showtime"), Qt::CaseInsensitive) == 0
+            || name.compare(QStringLiteral("org.gnome.Totem"), Qt::CaseInsensitive) == 0
+            || name.compare(QStringLiteral("totem"), Qt::CaseInsensitive) == 0
             || name.compare(QStringLiteral("org.gnome.Console"), Qt::CaseInsensitive) == 0
             || name.compare(QStringLiteral("kgx"), Qt::CaseInsensitive) == 0
             || name.compare(QStringLiteral("org.kde.konsole"), Qt::CaseInsensitive) == 0
