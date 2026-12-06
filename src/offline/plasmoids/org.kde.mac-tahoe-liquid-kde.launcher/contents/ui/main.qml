@@ -81,7 +81,7 @@ PlasmoidItem {
     function browseFromSpotlight(clipboard) {
         const detached = spotlightWindow.smartSearch;
         spotlightWindow.visible = false;
-        toggleAppsWindow(null, detached);
+        toggleAppsWindow(null, detached, spotlightWindow.smartSearch);
         appsWindow.fromSpotlight = true;
         appsWindow.openBrowser(clipboard);
     }
@@ -89,7 +89,7 @@ PlasmoidItem {
         id: spotlightComponent
         SpotlightWindow { }
     }
-    function toggleAppsWindow(anchor, floatingSearch) {
+    function toggleAppsWindow(anchor, floatingSearch, smartSearch) {
         ensureAppsWindow();
         if (appsWindow) {
             appsWindow.dockAnchor = anchor || fullRepresentationItem || kicker;
@@ -97,7 +97,7 @@ PlasmoidItem {
                 appsWindow.visible = false;
                 return;
             }
-            appsWindow.smartSearch = NativeLauncher.LauncherApplications.smartSearchEnabled(appsWindow.goldenGateEdition);
+            appsWindow.smartSearch = smartSearch ?? NativeLauncher.LauncherApplications.smartSearchEnabled(appsWindow.goldenGateEdition);
             appsWindow.floatingSearch = floatingSearch;
             appsWindow.visible = true;
         }

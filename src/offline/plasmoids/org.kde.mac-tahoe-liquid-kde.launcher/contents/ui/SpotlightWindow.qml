@@ -444,7 +444,12 @@ PlasmaCore.Dialog {
                     Item {
                         anchors.horizontalCenter: parent.horizontalCenter; width: popup.smartSearch ? 48 : 54; height: width
                         Native.FilePreview { id: thumbnail; anchors.fill: parent; source: tile.url }
-                        Kirigami.Icon { anchors.fill: parent; visible: !thumbnail.ready; source: tile.model.decoration }
+                        ControlsImpl.IconImage {
+                            anchors.fill: parent
+                            visible: !thumbnail.ready
+                            name: tile.model.decoration
+                            color: popup.smartSearch ? "white" : "transparent"
+                        }
                     }
                     SearchLabel { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tile.model.display; color: popup.ink; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight; font.pixelSize: 12 }
                 }
