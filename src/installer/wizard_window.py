@@ -5413,13 +5413,14 @@ class InstallerWindow(OpaqueSurface):
         self.bookmarks = self.checkbox("nautilus_bookmarks", "Add folder shortcuts to the sidebar")
         self.bookmarks.setVisible(self.choices["files"] == "nautilus")
 
-    def settings_switch(self, key, title):
+    def settings_switch(self, key, title, *, layout=None):
         switch = SettingsSwitch(self.t(title))
         switch.setFont(relative_font(self, .78, QFont.Weight.Medium))
         switch.setObjectName(f"choice-{key}")
         switch.setChecked(self.choices[key])
-        switch.toggled.connect(lambda value: self.select(key, value))
-        self.body.addWidget(switch)
+        self.bind_choice(key, True, switch)
+        switch.clicked.connect(lambda value: self.select(key, value))
+        (self.body if layout is None else layout).addWidget(switch)
 
     def page_boot(self):
         if self.settings_mode:
@@ -5431,11 +5432,9 @@ class InstallerWindow(OpaqueSurface):
             self.body.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
             return
         row = QHBoxLayout()
-        choices = QVBoxLayout()
-        self.radio("plymouth", [(True, "Use the theme animation"), (False, "Keep my boot animation")],
-                   option_layout=choices)
-        row.addLayout(choices, 1)
+        preview.setFixedWidth(size)
         row.addWidget(preview)
+        self.settings_switch("plymouth", "Use the theme animation", layout=row)
         self.body.addLayout(row)
 
     def page_oled(self):
@@ -5443,7 +5442,7 @@ class InstallerWindow(OpaqueSurface):
             self.settings_switch("oled_care", "OLED protection")
             self.separator()
         else:
-            self.radio("oled_care", [(False, "Do not enable"), (True, "Enable pixel shifting")])
+            self.settings_switch("oled_care", "Enable pixel shifting")
         for key, title, maximum in (("oled_interval", "Interval (minutes)", 59),
                                     ("oled_max_shift", "Maximum shift (pixels)", 16)):
             row = QHBoxLayout()

@@ -475,24 +475,25 @@ bookmarks = window.content.findChild(CheckOption, 'choice-nautilus_bookmarks')
 assert bookmarks.isChecked()
 bookmarks.setFocus(); QTest.keyClick(bookmarks, Qt.Key.Key_Space)
 assert not window.choices['nautilus_bookmarks']
-for page, key in [('firefox', 'firefox'), ('boot', 'plymouth')]:
-    window.page = page; window.render(); app.processEvents(); app.processEvents()
-    options = window.content.findChildren(RadioOption)
-    assert len(options) == 2 and abs(options[0].width() - options[1].width()) <= 1
-    assert options[0].x() == options[1].x() == window.body.contentsMargins().left()
-    assert options[0].y() < options[1].y()
-    if page == 'boot':
-        preview = window.content.findChild(QLabel, 'bootAnimationPreview')
-        size = preview.pixmap().deviceIndependentSize()
-        assert (size.width(), size.height()) == (80, 80)
-        assert preview.pixmap().toImage().pixelColor(0, 0).alpha() == 0
-        assert preview.geometry().left() > options[0].geometry().right()
-    else:
-        assert all(label.pixmap().isNull() for label in window.content.findChildren(QLabel))
-    options[1].click(); app.processEvents()
-    assert window.choices[key] is False
-window.page = 'launcher'; window.render(); app.processEvents()
+window.page = 'firefox'; window.render(); app.processEvents()
+options = window.content.findChildren(RadioOption)
+assert len(options) == 2 and abs(options[0].width() - options[1].width()) <= 1
+assert options[0].x() == options[1].x() == window.body.contentsMargins().left()
+assert options[0].y() < options[1].y()
+assert all(label.pixmap().isNull() for label in window.content.findChildren(QLabel))
+options[1].click(); assert not window.choices['firefox']
 from wizard_window import SettingsSwitch
+window.page = 'boot'; window.render(); app.processEvents()
+boot = window.content.findChild(SettingsSwitch, 'choice-plymouth')
+preview = window.content.findChild(QLabel, 'bootAnimationPreview')
+size = preview.pixmap().deviceIndependentSize()
+assert (size.width(), size.height()) == (80, 80)
+assert preview.pixmap().toImage().pixelColor(0, 0).alpha() == 0
+assert preview.geometry().right() < boot.geometry().left()
+assert boot.isChecked() == window.choices['plymouth']
+initial = boot.isChecked()
+boot.click(); assert window.choices['plymouth'] is not initial
+window.page = 'launcher'; window.render(); app.processEvents()
 toggle = window.content.findChild(SettingsSwitch, 'choice-always_show_spotlight')
 preview = window.content.findChild(QLabel, 'spotlightPreview')
 initial = toggle.isChecked()
@@ -966,8 +967,10 @@ up = spins[0].style().subControlRect(QStyle.ComplexControl.CC_SpinBox, option,
                                     QStyle.SubControl.SC_SpinBoxUp, spins[0])
 QTest.mouseClick(spins[0], Qt.MouseButton.LeftButton, pos=up.center())
 assert window.choices['oled_interval'] == 17
-window.select('oled_care', False); assert all(not spin.isEnabled() for spin in spins)
-window.select('oled_care', True); assert spins[0].value() == 17
+oled = window.content.findChild(SettingsSwitch, 'choice-oled_care')
+assert oled.isChecked()
+oled.click(); assert not window.choices['oled_care'] and all(not spin.isEnabled() for spin in spins)
+oled.click(); assert window.choices['oled_care'] and spins[0].value() == 17
 import os
 window.choices.update(files='nautilus', acrylic_glass=True)
 window.page = 'welcome'; window.render(); app.processEvents()
