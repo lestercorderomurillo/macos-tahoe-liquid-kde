@@ -24,7 +24,7 @@ from release_screenshots import (ROOT, PROFILE, EDITIONS, MODES, INSTALLER_PAGES
 
 
 class Guest:
-    def __init__(self, root, profile, image, source, edition, *, resume=False, vnc=False):
+    def __init__(self, root, profile, image, source, edition, *, resume=False, vnc=False, fresh_source=False):
         self.root, self.profile, self.source, self.edition = root, profile, source, edition
         self.name = 'mttkde-capture-' + uuid.uuid4().hex[:12]
         self.stream = None
@@ -32,6 +32,7 @@ class Guest:
         self.log = None
         self.image = image
         self.resume = resume
+        self.fresh_source = fresh_source
         self.vnc = vnc
         with socket.socket() as probe:
             probe.bind(('127.0.0.1', 0))
@@ -83,6 +84,9 @@ class Guest:
             self.stream.readline()
             self.qmp('qmp_capabilities')
             require(self.qmp('query-name')['name'] == self.name, 'Wrong capture VM')
+            if self.fresh_source:
+                # This checkout lives in the disposable overlay. The base may contain deleted files.
+                self.remote('rm', '-rf', '/home/tester/release-capture/source')
             self.remote('mkdir', '-p', '/home/tester/release-capture/source')
             for source in (self.source, PROFILE, ROOT / 'src/scripts/release_capture_guest.py',
                            ROOT / 'src/scripts/release_screenshots.py', ROOT / 'src/scripts/screenshot_checks.py'):

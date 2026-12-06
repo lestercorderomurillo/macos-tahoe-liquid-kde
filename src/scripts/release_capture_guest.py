@@ -143,8 +143,11 @@ def setup(repo, profile, edition, scope=None):
     packages = run('dpkg-query', '-W', '-f=${Package}=${Version}\n')
     run('sudo', 'timedatectl', 'set-ntp', 'false')
     run('sudo', 'timedatectl', 'set-timezone', profile['timezone'])
-    package = EDITIONS[edition][0]
-    (repo / 'src/scripts/defaults.json').write_text(json.dumps({'wallpaper': package, 'launcher_preset': 1}) + '\n')
+    if scope == 'demo':
+        run('kscreen-doctor', 'output.Virtual-1.mode.1920x1080@60', 'output.Virtual-1.scale.1')
+    else:
+        package = EDITIONS[edition][0]
+        (repo / 'src/scripts/defaults.json').write_text(json.dumps({'wallpaper': package, 'launcher_preset': 1}) + '\n')
     from steps import rounded_corners
     cached_archive = Path('/opt/mttkde-capture') / rounded_corners.ARCHIVE.name
     if cached_archive.is_file():
@@ -153,12 +156,14 @@ def setup(repo, profile, edition, scope=None):
         rounded_corners.ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(cached_archive, rounded_corners.ARCHIVE)
     # Every edition starts from the same read-only VM image, then installs the
-    # exact exported release sources. No package upgrade or host install occurs.
+    # exact exported release sources. The rolling demo may install new guest dependencies.
     from installer_choices import defaults
     # The fixed profile explicitly recreates its layout even if the sealed VM
     # contains an earlier installation. Normal reinstalls preserve it by default.
     choices = defaults() | {'appearance': 'light', 'reset_layout': True}
-    if scope in ('dock', 'menu', 'installer'):
+    if scope == 'demo':
+        choices['desktop_widget_selection'] = ['calendar', 'clock-analog', 'photos', 'weather']
+    if scope in ('dock', 'menu', 'installer', 'demo'):
         choices['icons'] = 'keep'
     if scope == 'menu':
         choices['plymouth'] = False
@@ -173,10 +178,11 @@ def setup(repo, profile, edition, scope=None):
     if not all(path.is_file() for path in rounded_corners.build_artifacts()):
         raise RuntimeError('Rounded Corners was not built from this release; capture cannot use the old VM plugin')
     session()
-    if run('dpkg-query', '-W', '-f=${Package}=${Version}\n') != packages:
+    if scope != 'demo' and run('dpkg-query', '-W', '-f=${Package}=${Version}\n') != packages:
         raise RuntimeError('Installation changed the pinned package inventory; prepare a new reference VM')
     # Use a mode by dimensions, never an unstable display-mode numeric index.
-    run('kscreen-doctor', 'output.Virtual-1.mode.3840x2160@60', 'output.Virtual-1.scale.2')
+    if scope != 'demo':
+        run('kscreen-doctor', 'output.Virtual-1.mode.3840x2160@60', 'output.Virtual-1.scale.2')
     run('kwriteconfig6', '--file', 'kscreenlockerrc', '--group', 'Daemon', '--key', 'Autolock', 'false')
     run('kwriteconfig6', '--file', 'kdeglobals', '--group', 'KDE', '--key', 'AnimationDurationFactor', '0')
     pins = plasma('var saved=[]; panels().forEach(p=>p.widgets().forEach(w=>{if(w.type.includes("icontasks")) {'
