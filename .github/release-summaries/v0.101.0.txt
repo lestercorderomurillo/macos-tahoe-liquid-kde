@@ -1,0 +1,1 @@
+Backdrop blur for transparent apps and a new glass preview.
