@@ -6,7 +6,12 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
-# v0.99.7
+# v0.99.8
+
+- Keep Applications, Files, Actions and Clipboard within their originating launcher mode. Classic Spotlight keeps its Files and Actions panels at the requested width.
+- Update Siri search glass, category spacing and transitions, including the clipboard and file suggestions.
+
+## v0.99.7
 
 - Synced all localized READMEs with the current Demo and full Iridescence screenshot. Removed the older README pictures and the per-app window-decoration guide.
 - Restored the translated About label in the Acrylic Glass component selector and updated the virtual-display CI probe to check wallpaper-driven menu bar contrast.

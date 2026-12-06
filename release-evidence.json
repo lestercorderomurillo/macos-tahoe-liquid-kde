@@ -1,27 +1,15 @@
 {
-  "version": "0.99.7",
+  "version": "0.99.8",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Sync localized README layouts, remove superseded screenshots and the old per-app decoration guide, and deliver the CI catalog, contrast probe and Garuda updates.",
+  "scope": "Committed dev changes through the reviewed launcher candidate c0b1ce05 and paired wrapper updates.",
   "checks": [
     {
-      "command": "Reused the maintainer-approved full Iridescence Demo photo in every README.",
-      "result": "passed"
-    },
-    {
-      "command": "Completed passing Tahoe CI jobs: artix-icons, test (0), test (1), test (3), test (2), cross-distro (arch), cross-distro (arch-kdeunstable), cross-distro (opensuse), cross-distro (cachyos), cross-distro (artix), cross-distro (manjaro), cross-distro (neon), cross-distro (nobara, Fedora simulation), cross-distro (debian), cross-distro (kubuntu), cross-distro (endeavouros, Arch simulation), cross-distro (fedora).",
+      "command": "Maintainer visual review of the Golden Gate X11 launcher comparison: six accepted views in the returned review, followed by spacing adjustments and a before/after review of the classic panel width. Maintainer requested recommended publication after revision 5.",
       "result": "passed"
     }
   ],
-  "captures": [
-    {
-      "path": "src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp",
-      "sha256": "073348c1748ac13bd537a14b1c2f249d14edbba4a58fe548af1786f67e376af2",
-      "reviewed": true,
-      "edition": "golden-gate",
-      "source_commit": "942edf847ad6f7f5d9710bf52a646ed314fd0f7e"
-    }
-  ],
-  "approval": "The maintainer requested the uncropped Demo photo, synchronized localized READMEs, deletion of the old README photography, removal of the window-decoration guide and a recommended release.",
-  "coverage_limits": "CI was still running when evidence was recorded. CI: https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/47597743909",
-  "source_sha256": "20d984234bcc37f4cb138b239c2e8c2117074d70acaa5f0fc15e2fc1a90736da"
+  "captures": [],
+  "approval": "Maintainer requested the paired recommended release immediately after the revision 5 preview.",
+  "coverage_limits": "Preview used Golden Gate, Plasma X11, Normal glass and light appearance. This review does not establish separate Tahoe, Wayland, dark appearance, installer or full CI coverage.",
+  "source_sha256": "cbd8fe40744f5ca82d0289b75acc17aecee0aff607f5f55cfded9eace1d2a919"
 }
