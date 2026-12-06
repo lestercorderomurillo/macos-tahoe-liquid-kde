@@ -1200,6 +1200,7 @@
   "Recovered {size} MiB. Git ancestry and local recovery data were preserved.": "{size} एमबी बरामद किया गया। गिट वंश और स्थानीय बरामद डेटा संरक्षित किए गए थे।",
   "Recovered {size} MiB. Git history and recovery data were preserved.": "{size} एमबी पुनर्प्राप्त किया गया। Git इतिहास और पुनर्प्राप्ति डेटा संरक्षित किए गए थे।",
   "Red": "लाल",
+  "Virtual machines follow the recommended release and the gallery keeps only the screenshots in use.": "वर्चुअल मशीनें अनुशंसित संस्करण का उपयोग करती हैं और गैलरी में केवल उपयोग में आने वाले स्क्रीनशॉट रखे जाते हैं।",
   "The desktop demo now follows the recommended release and shows the current Settings window.": "डेस्कटॉप डेमो अब अनुशंसित संस्करण का उपयोग करता है और मौजूदा सेटिंग विंडो दिखाता है।",
   "Redesigned installer with compact pages, wallpaper previews and clearer installation reviews.": "इंस्टॉलर को नया रूप दिया गया है। इसमें छोटे पृष्ठ, वॉलपेपर के पूर्वावलोकन और इंस्टॉलेशन विकल्पों का स्पष्ट सारांश है।",
   "Reduce Transparency": "पारदर्शिता घटाएँ",

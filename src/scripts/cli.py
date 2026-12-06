@@ -395,14 +395,17 @@ def fetch_latest_release(timeout: float = 2.5, *, details: dict | None = None) -
     if (os.environ.get("MAC_TAHOE_NO_UPDATE_CHECK", "").lower() == "true"
             or os.environ.get("GOLDEN_GATE_TAHOE_SOURCE")):
         return None
-    import urllib.request
     from release_updates import channel
-    experimental = channel() == "experimental"
+    return published_version(GITHUB_RELEASES_URL, channel() == "experimental", timeout, details)
+
+
+def published_version(url, experimental=False, timeout=10, details=None):
+    import urllib.request
     best = ""
     page = 1
     while True:
         req = urllib.request.Request(
-            f"{GITHUB_RELEASES_URL}?per_page=100&page={page}",
+            f"{url}?per_page=100&page={page}",
             headers={"Accept": "application/vnd.github+json",
                      "User-Agent": "mac-tahoe-liquid-kde-installer"},
         )

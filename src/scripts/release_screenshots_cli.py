@@ -30,7 +30,7 @@ def main(argv=None):
     parser.add_argument('--repo', type=Path, default=ROOT)
     sub = parser.add_subparsers(dest='command', required=True)
     capture = sub.add_parser('capture', help='Capture all required frames in fresh disposable VMs')
-    capture.add_argument('--ref', default='HEAD')
+    capture.add_argument('--ref', help='Tahoe source ref (default: current recommended release)')
     capture.add_argument('--vm-image', type=Path, required=True)
     capture.add_argument('--output', type=Path, required=True)
     capture.add_argument('--reuse', type=Path, help='Reuse reviewed frames whose visual inputs are unchanged')
@@ -53,13 +53,13 @@ def main(argv=None):
     photos.add_argument('--slot', action='append', help='Exact slot name; repeat to select multiple')
     shell = sub.add_parser('capture-readme-photos', help='Photograph the README and installer on each edition wallpaper')
     shell.add_argument('--dock-only', action='store_true', help='Capture the two multicolor Dock animations only')
-    shell.add_argument('--ref', default='HEAD')
+    shell.add_argument('--ref', help='Tahoe source ref (default: current recommended release)')
     shell.add_argument('--vm-image', type=Path, required=True)
     shell.add_argument('--output', type=Path, required=True)
     shell.add_argument('--edition', choices=EDITIONS, action='append')
     shell.add_argument('--guest-package', type=Path, action='append', default=[], help='Offline SDK dependency for the prepared guest')
     previews = sub.add_parser('file-previews', help='Capture focused Nautilus/Dolphin installer previews only')
-    previews.add_argument('--ref', default='HEAD')
+    previews.add_argument('--ref', help='Tahoe source ref (default: current recommended release)')
     previews.add_argument('--resume', action='store_true', help='Reuse this failed capture overlay with the identical source archive')
     previews.add_argument('--vm-image', type=Path, required=True)
     previews.add_argument('--output', type=Path, required=True)
@@ -68,12 +68,12 @@ def main(argv=None):
     preview_stage.add_argument('--reviewed', action='store_true', required=True,
                                help='Confirm each of the four original frames was visually inspected')
     review = sub.add_parser('review', help='Record a decision for images you have visually inspected')
-    review.add_argument('--ref', default='HEAD')
+    review.add_argument('--ref', default=None)
     review.add_argument('--bundle', type=Path, required=True)
     review.add_argument('--approve', nargs='+', default=[])
     review.add_argument('--reject', nargs='+', default=[])
     stage_parser = sub.add_parser('stage', help='Install the complete reviewed screenshot set in one edition')
-    stage_parser.add_argument('--ref', default='HEAD', help='Tahoe source ref')
+    stage_parser.add_argument('--ref', default=None, help='Tahoe source ref')
     stage_parser.add_argument('--bundle', type=Path, required=True)
     stage_parser.add_argument('--edition', choices=EDITIONS, required=True)
     stage_parser.add_argument('--destination', type=Path, required=True)
@@ -83,6 +83,15 @@ def main(argv=None):
         command.add_argument('--tahoe-repo', type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command in ('capture', 'capture-readme-photos', 'file-previews') and args.ref is None:
+            from vm_release import recommended_ref, TAHOE_REPOSITORY
+            _, args.ref = recommended_ref(TAHOE_REPOSITORY)
+            if subprocess.run(['git', '-C', args.repo, 'cat-file', '-e', args.ref + '^{commit}'],
+                              stderr=subprocess.DEVNULL).returncode:
+                subprocess.run(['git', '-C', args.repo, 'fetch', '--no-tags',
+                                'https://github.com/' + TAHOE_REPOSITORY + '.git', args.ref], check=True)
+        if args.command in ('stage', 'review') and args.ref is None:
+            args.ref = json.loads((args.bundle / 'manifest.json').read_text())['source_commit']
         if args.command == 'capture-readme-photos':
             from readme_shell_capture import capture
             capture(args.repo.resolve(), args.ref, args.vm_image, args.output.resolve(),
@@ -91,10 +100,11 @@ def main(argv=None):
             from release_readme_photos import stage_installer_gallery
             stage_installer_gallery(args.destination.resolve(), args.edition, args.bundle.resolve())
         elif args.command == 'readme-photos':
-            from release_readme_photos import inventory
+            from release_readme_photos import demo_assets, inventory
             edition, documents, _, slots = inventory(args.destination)
-            print(f'{edition}: {len(slots)} verified slots in {len(documents)} READMEs')
-            print('\n'.join(slots))
+            assets = [*demo_assets(edition, documents[args.destination / 'README.md']), *slots]
+            print(f'{edition}: {len(assets)} verified assets in {len(documents)} READMEs')
+            print('\n'.join(assets))
         elif args.command in ('stage-readme-photos', 'stage-notification-photos'):
             from release_readme_photos import stage as stage_photos
             names = ([f'readme-{args.edition}-{mode}-notifications' for mode in ('light', 'dark')]

@@ -1200,6 +1200,7 @@
   "Recovered {size} MiB. Git ancestry and local recovery data were preserved.": "{size} MiBが回復されました. Gitの祖先とローカルリリカバリーデータは保存されました.",
   "Recovered {size} MiB. Git history and recovery data were preserved.": "{size} MiBが回復されました. Gitの歴史と復元データは保存されました.",
   "Red": "赤",
+  "Virtual machines follow the recommended release and the gallery keeps only the screenshots in use.": "仮想マシンは推奨リリースを使用し、ギャラリーには使用中のスクリーンショットだけが残ります。",
   "The desktop demo now follows the recommended release and shows the current Settings window.": "デスクトップのデモは推奨リリースを使用し、現在の設定ウィンドウを表示します。",
   "Redesigned installer with compact pages, wallpaper previews and clearer installation reviews.": "インストーラーのデザインを刷新し、各ページをコンパクトにしました。壁紙をプレビューでき、インストール内容も確認しやすくなりました。",
   "Reduce Transparency": "透明度を下げる",

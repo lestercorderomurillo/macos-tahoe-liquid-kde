@@ -16,6 +16,12 @@ from release_screenshots import digest, require
 PREFIX = "src/screenshots/previews/"
 
 
+def demo_assets(edition, content):
+    # The desktop photo is shared. Each edition has its own installer walkthrough.
+    return re.findall(re.escape(PREFIX) + rf'(golden-gate-iridescence-appearance-[0-9a-f]{{12}}\.webp|'
+                      rf'{re.escape(edition)}-installer-[0-9a-f]{{12}}\.gif)(?=")', content)
+
+
 def inventory(repo):
     gallery = repo / PREFIX
     primary = gallery.parent / "readme-capture.json"
@@ -28,11 +34,19 @@ def inventory(repo):
     english = repo / "README.md"
     # Translations still show the individual Dock and Finder accent captures.
     # Use their full gallery as the inventory for future per-slot replacements.
+    demo = demo_assets(edition, documents[english])
+    for filename in demo:
+        require(digest(gallery / filename).startswith(Path(filename).stem.rsplit("-", 1)[1]),
+                f"Invalid demo checksum: {filename}")
     ordered = sorted(documents, key=lambda doc: doc == english)
     for doc in ordered:
         sources = re.findall(
             r'<img\b[^>]*\bsrc="(' + PREFIX + r'[^"]+)"', documents[doc]
         )
+        require(demo_assets(edition, documents[doc]) == demo, f"Demo mismatch in {doc}")
+        sources = [src for src in sources if src not in {PREFIX + filename for filename in demo}]
+        if demo and not sources:
+            continue
         animated_dock = False
         if doc == english:
             for asset in list(sources):
@@ -90,7 +104,7 @@ def inventory(repo):
         if re.match("readme-" + edition + r"-(light|dark)-", Path(key).name)
     }
     require(
-        recorded == {row[0] for row in slots.values()},
+        (not slots and demo) or recorded == {row[0] for row in slots.values()},
         "README omits recorded photography",
     )
     return edition, documents, manifests, slots

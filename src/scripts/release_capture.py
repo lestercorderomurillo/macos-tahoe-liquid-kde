@@ -24,7 +24,7 @@ from release_screenshots import (ROOT, PROFILE, EDITIONS, MODES, INSTALLER_PAGES
 
 
 class Guest:
-    def __init__(self, root, profile, image, source, edition, *, resume=False, vnc=False, fresh_source=False):
+    def __init__(self, root, profile, image, source, edition, *, resume=False, vnc=False, fresh_source=True):
         self.root, self.profile, self.source, self.edition = root, profile, source, edition
         self.name = 'mttkde-capture-' + uuid.uuid4().hex[:12]
         self.stream = None

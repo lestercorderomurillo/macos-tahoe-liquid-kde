@@ -8,7 +8,7 @@
 -->
 
 
-**v0.102.1** includes the approved Golden Gate Settings demo captured from v0.102.0 on KDE neon Wayland. [Demo capture record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-14f94fce526e.json) · [Release evidence](release-evidence.json).
+**v0.103.0** includes the approved Golden Gate Settings demo captured from v0.102.0 on KDE neon Wayland. [Demo capture record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-14f94fce526e.json) · [Release evidence](release-evidence.json).
 
 The photographs below retain their original capture provenance. [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 
@@ -25,6 +25,10 @@ The photographs below retain their original capture provenance. [Installer photo
 [Settings and system menu photo evidence](src/screenshots/previews/tahoe-settings-provenance-d5a1e7658088.json).
 
 ## Installation steps
+
+![Current eight-page installer walkthrough](src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif)
+
+### Earlier installer captures
 
 The Welcome page uses the [current edition emblem](README.md).
 

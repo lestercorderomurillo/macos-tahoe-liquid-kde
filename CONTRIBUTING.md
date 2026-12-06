@@ -823,3 +823,5 @@ experimental updates afterward to receive only recommended versions.
 ## Archived screenshots
 
 The active gallery keeps images used by the documentation, installer artwork and capture tools. The complete historical export, its original review records and retired diagnostic screenshots are available in the [v0.102.1 source tree](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/tree/4caa093b566162fd18da1e238acfb25295291693). The current gallery index identifies the retained exports by their original hashes.
+
+Desktop VM launches and capture batches resolve the current recommended release before mounting its source. Golden Gate uses the Tahoe commit and defaults from its published wrapper. For qualification of local changes, set `VM_SOURCE_DIR` to the prepared source directory, or pass an explicit `--ref` to `release-screenshots`. Keep trial frames under the ignored build directory. When replacing a published image, update its documentation links and remove superseded files that have no remaining consumer. The Gallery workflow checks these changes.

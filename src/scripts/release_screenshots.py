@@ -906,9 +906,13 @@ def stage(repo: Path, edition: str, bundle: Path, manifest: dict) -> None:
         prepared = Path(directory)
         (prepared / 'src/screenshots').mkdir(parents=True)
         documents = [name for name in SCREENSHOT_DOCS if (repo / name).is_file()]
+        documents.extend(p.name for p in repo.glob("README.*.md"))
         for name in documents:
             shutil.copyfile(repo / name, prepared / name)
-        _stage(prepared, edition, bundle, manifest)
+        previous = repo / 'src/screenshots/release-capture.json'
+        prior = json.loads(previous.read_text()) if previous.exists() else {}
+        linked_only = bool(prior.get('archived_gallery_commit') or prior.get('linked_exports_only'))
+        _stage(prepared, edition, bundle, manifest, documents, linked_only)
         out = repo / 'src/screenshots'
         out.mkdir(parents=True, exist_ok=True)
         for path in (prepared / 'src/screenshots').iterdir():
@@ -921,11 +925,15 @@ def stage(repo: Path, edition: str, bundle: Path, manifest: dict) -> None:
         for path in out.iterdir():
             if path.suffix in ('.png', '.webp') and original_image_name(path.name) in replaced and path.name not in staged:
                 path.unlink()
+        if linked_only:
+            for name in prior['images'].keys() - staged.keys():
+                require(Path(name).name == name, 'Invalid prior screenshot filename')
+                (out / name).unlink(missing_ok=True)
         for name in ('capture.json', 'launcher-presets.json', 'appearance-review.json'):
             (out / name).unlink(missing_ok=True)
 
 
-def _stage(repo: Path, edition: str, bundle: Path, manifest: dict) -> None:
+def _stage(repo: Path, edition: str, bundle: Path, manifest: dict, documents, linked_only) -> None:
     from PIL import Image
     import shutil
     out = repo / 'src/screenshots'
@@ -934,6 +942,8 @@ def _stage(repo: Path, edition: str, bundle: Path, manifest: dict) -> None:
     readme = repo / 'README.md'
     readme_images = {original_image_name(name) for name in re.findall(
         r'src/screenshots/([\w.-]+\.(?:png|webp))', readme.read_text() if readme.exists() else '')}
+    wanted = {original_image_name(name) for doc in documents for name in re.findall(
+        r'src/screenshots/([\w.-]+\.(?:png|webp))', (repo / doc).read_text())}
     for name, record in manifest['frames'].items():
         if name in ('boot', 'shutdown'):
             filename = f"boot{'_shutdown' if name == 'shutdown' else ''}_{EDITIONS[edition][2]}.png"
@@ -948,6 +958,8 @@ def _stage(repo: Path, edition: str, bundle: Path, manifest: dict) -> None:
         if name.startswith(edition + '-') and case == 'about':
             exports.append((f'desktop_about_{mode}_4k.png', None))
         for filename, crop in exports:
+            if linked_only and filename not in wanted:
+                continue
             max_edge = README_MAX_EDGE if filename in readme_images else AUXILIARY_MAX_EDGE
             if '-installer-' in name:
                 max_edge = None
@@ -968,7 +980,7 @@ def _stage(repo: Path, edition: str, bundle: Path, manifest: dict) -> None:
             replacements[filename] = hashed
             records[hashed] = dict(record, crop=crop, frame_name=name, source_commit=origin,
                                    source_release='v' + origin_version, sha256=checksum, export=export)
-    for name in SCREENSHOT_DOCS:
+    for name in documents:
         document = repo / name
         if not document.is_file():
             continue
@@ -982,7 +994,7 @@ def _stage(repo: Path, edition: str, bundle: Path, manifest: dict) -> None:
         'schema': manifest['schema'], 'version': manifest['version'], 'source_commit': manifest['source_commit'],
         'source_tree': manifest['source_tree'], 'profile_sha256': manifest['profile_sha256'],
         'vm_image_sha256': manifest['vm_image_sha256'], 'effect_build': manifest['effect_build'],
-        'edition': edition, 'images': records, 'review': json.loads((bundle / 'review.json').read_text()),
+        'edition': edition, 'images': records, **({'linked_exports_only': True} if linked_only else {}), 'review': json.loads((bundle / 'review.json').read_text()),
         'capture_manifest': manifest,
     }, indent=2) + '\n')
     # Retired manifests must not continue to claim an older release was captured.
@@ -1076,7 +1088,8 @@ def verify_committed(repo: Path, ref: str, *, tahoe: Path | None = None) -> dict
             verify_desktop_window(case, frame['windows'])
         if name.endswith(('-finder', '-showcase', '-about')):
             verify_desktop_window(name.rsplit('-', 1)[1], frame['windows'])
-    committed_docs = set(git(repo, 'ls-tree', '--name-only', ref, '--', *SCREENSHOT_DOCS).splitlines())
+    committed_docs = [name for name in git(repo, 'ls-tree', '--name-only', ref).splitlines()
+                      if name in SCREENSHOT_DOCS or re.fullmatch(r'README\.[\w-]+\.md', name)]
     required = set()
     for name in committed_docs:
         required.update(re.findall(r'src/screenshots/([\w.-]+\.(?:png|webp))', blob(repo, ref, name).decode()))
@@ -1085,7 +1098,10 @@ def verify_committed(repo: Path, ref: str, *, tahoe: Path | None = None) -> dict
     expected = {image_name(edition, m, c) for m in MODES for c in cases}
     expected.update(f'boot{s}_{EDITIONS[edition][2]}.png' for s in ('', '_shutdown'))
     expected.update(f'desktop_about_{mode}_4k.png' for mode in MODES)
-    require(expected <= {original_image_name(name) for name in record['images']}, 'Missing release screenshots')
+    if record.get('linked_exports_only'):
+        require(required == retained.keys(), 'Unreferenced release screenshots')
+    else:
+        require(expected <= {original_image_name(name) for name in record['images']}, 'Missing release screenshots')
     readme_images = {original_image_name(name) for name in re.findall(
         r'src/screenshots/([\w.-]+\.(?:png|webp))', blob(repo, archive or ref, 'README.md').decode())}
     for name, image in record['images'].items():

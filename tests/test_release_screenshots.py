@@ -159,6 +159,20 @@ def test_capture_can_be_committed_without_invalidating_source(capture):
     assert 'installer-welcome_v4-' in (repo / 'TESTING.md').read_text()
 
 
+def test_refresh_of_retained_gallery_only_stages_documented_exports(capture):
+    repo, _, bundle, manifest = capture
+    gallery = repo / 'src/screenshots'
+    gallery.mkdir(parents=True, exist_ok=True)
+    index = gallery / 'release-capture.json'
+    write_json(index, {'linked_exports_only': True, 'images': {}})
+    shots.stage(repo, 'tahoe', bundle, manifest)
+    data = json.loads(index.read_text())
+    assert data['linked_exports_only']
+    assert len(data['images']) == 2
+    assert set(data['images']) == {p.name for p in gallery.glob('*.webp')}
+    shots.verify_committed(repo, commit(repo))
+
+
 def test_archived_gallery_verifies_historical_and_retained_images(capture):
     repo, _, bundle, manifest = capture
     shots.stage(repo, 'tahoe', bundle, manifest)

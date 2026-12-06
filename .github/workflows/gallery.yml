@@ -1,0 +1,24 @@
+name: Gallery
+on:
+  push:
+    branches: [dev, main]
+    paths: ['**/*.md', 'src/screenshots/**', 'docs/evidence/**', 'src/installer/assets/sources.json', '.github/scripts/check_gallery.py', '.github/workflows/gallery.yml']
+  pull_request:
+    branches: [dev, main]
+    paths: ['**/*.md', 'src/screenshots/**', 'docs/evidence/**', 'src/installer/assets/sources.json', '.github/scripts/check_gallery.py', '.github/workflows/gallery.yml']
+permissions:
+  contents: read
+jobs:
+  references:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          filter: blob:none
+      - name: Check capture references
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git fetch --no-tags --filter=blob:none --depth=1 origin "$BASE"
+          python3 .github/scripts/check_gallery.py "$BASE" HEAD

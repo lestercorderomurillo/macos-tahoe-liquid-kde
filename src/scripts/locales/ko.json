@@ -1200,6 +1200,7 @@
   "Recovered {size} MiB. Git ancestry and local recovery data were preserved.": "{size} MiB 복구 Git의 조상과 지역 복구 데이터가 보존되었습니다.",
   "Recovered {size} MiB. Git history and recovery data were preserved.": "{size} MiB 복구 Git 역사와 복구 데이터가 보존되었습니다.",
   "Red": "빨간색",
+  "Virtual machines follow the recommended release and the gallery keeps only the screenshots in use.": "가상 머신은 권장 릴리스를 사용하며 갤러리에는 사용 중인 스크린샷만 남습니다.",
   "The desktop demo now follows the recommended release and shows the current Settings window.": "이제 데스크톱 데모는 권장 릴리스를 사용하고 최신 설정 창을 보여 줍니다.",
   "Redesigned installer with compact pages, wallpaper previews and clearer installation reviews.": "설치 프로그램을 새롭게 디자인했습니다. 페이지가 간결해지고 배경화면 미리보기와 설치 설정 요약이 더 보기 쉬워졌습니다.",
   "Reduce Transparency": "투명도 줄이기",

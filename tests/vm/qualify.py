@@ -344,18 +344,19 @@ def capture_batch(targets, output, jobs, budget):
     if ready:
         # Freeze the working tree once, including local edits, before any VM
         # can read it. Ignore display artifacts and unrelated build caches.
+        input_source = Path(os.environ.get('VM_SOURCE_DIR', REPO)).resolve()
         scratch = Path(os.environ.get('VM_RUN_DIR', REPO / '.vm/run')).resolve()
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='capture-source.', dir=scratch) as staged:
             source = Path(staged)
             excludes = ['--exclude=/.git', '--exclude=/.vm', '--exclude=/build',
                         '--exclude=/src/screenshots']
-            if scratch.is_relative_to(REPO) and scratch != REPO:
-                excludes.append('--exclude=/' + str(scratch.relative_to(REPO)))
-            elif source.is_relative_to(REPO):
+            if scratch.is_relative_to(input_source) and scratch != input_source:
+                excludes.append('--exclude=/' + str(scratch.relative_to(input_source)))
+            elif source.is_relative_to(input_source):
                 excludes.append('--exclude=/' + source.name)
             subprocess.run(
-                ['rsync', '-a', *excludes, str(REPO) + '/', str(source) + '/'],
+                ['rsync', '-a', *excludes, str(input_source) + '/', str(source) + '/'],
                 check=True, timeout=max(0.01, deadline - time.monotonic()),
             )
             digest = hashlib.sha256()

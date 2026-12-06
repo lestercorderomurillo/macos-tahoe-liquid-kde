@@ -1200,6 +1200,7 @@
   "Recovered {size} MiB. Git ancestry and local recovery data were preserved.": "{size} Mio récupérés. L’ascendance Git et les données de récupération locales ont été conservées.",
   "Recovered {size} MiB. Git history and recovery data were preserved.": "{size} Mio récupérés. L’historique Git et les données de récupération ont été conservés.",
   "Red": "Rouge",
+  "Virtual machines follow the recommended release and the gallery keeps only the screenshots in use.": "Les machines virtuelles utilisent la version recommandée et la galerie conserve uniquement les captures utilisées.",
   "The desktop demo now follows the recommended release and shows the current Settings window.": "La démonstration du bureau utilise désormais la version recommandée et présente la fenêtre de réglages actuelle.",
   "Redesigned installer with compact pages, wallpaper previews and clearer installation reviews.": "Installateur repensé avec des pages compactes, un aperçu des fonds d’écran et un récapitulatif plus clair.",
   "Reduce Transparency": "Réduire la transparence",
