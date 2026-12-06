@@ -3481,15 +3481,15 @@
     "file": "big-sur-iridescence-dark-a8e153c4d2b5.jpg"
   },
   "glass-preview-cove.jpg": {
-    "file": "glass-preview-cove-14afee689103.jpg",
+    "file": "glass-preview-cove-f11c54be3014.jpg",
     "source": "src/offline/wallpapers/MacTahoe-Beach-Day/contents/images/3840x2160.jpg",
     "source_sha256": "931820958784e5fb20edadeb6d06ce29e8683086e114a389ac0031c10260c8ab",
     "crop": [
-      1340,
-      965,
-      3340,
-      2065
+      2160,
+      1570,
+      5160,
+      3220
     ],
-    "sha256": "14afee68910319fb39e6d96c6915dd633dbc5dd0e4c92f2b6842fd4c28bb8404"
+    "sha256": "f11c54be30142777098a80521a8df3a9812e0eaa3ed9c3f9eeb6886d95e840dd"
   }
 }
