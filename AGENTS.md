@@ -58,8 +58,10 @@ owning file for values and procedures that change.
 - Follow the [communication guide](skills/lester-skills/communication-autonomy/SKILL.md)
   and [skill directory conventions](skills/lester-skills/other-skills.md).
   Select task-specific procedures from the [skill catalog](skills/catalog.md).
-  On a problem report, produce a fix or a diagnostic with the observed failure.
-  Ask only for a decision that affects the outcome.
+- Treat a shared issue link or number as a request to implement the fix, even
+  when it comes without further instructions. Proceed through the applicable
+  delivery steps without asking for routine confirmation. If a concrete blocker
+  requires the user's input, ask only for the missing information or decision.
 
 ## Human validation
 
