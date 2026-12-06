@@ -1998,6 +1998,9 @@ class InstallerWindow(OpaqueSurface):
         self.appearance_process = None
         self.appearance_error = ""
         if self.settings_mode:
+            from general_settings import load_device_information
+
+            load_device_information(self)
             self.load_settings_choices()
         self.editing = False
         self.action = "install"

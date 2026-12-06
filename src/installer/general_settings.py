@@ -10,9 +10,9 @@ import json
 from pathlib import Path
 import sys
 
-from PyQt6.QtCore import QProcess, QSize, Qt, QUrl
+from PyQt6.QtCore import QEasingCurve, QProcess, QPropertyAnimation, QSize, Qt, QUrl
 from PyQt6.QtGui import QDesktopServices, QFont, QIcon
-from PyQt6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QStyle, QVBoxLayout, QWidget
 
 SOURCE = Path(__file__).resolve().parents[1]
 COMPUTER_ART = SOURCE / "offline/plasmoids/org.kde.mac.tahoe.liquid.globalmenu/qml/about-computer.svg"
@@ -20,6 +20,10 @@ SPECIFICATIONS = (("chip", "Chip"), ("graphics", "Graphics"), ("memory", "Memory
 
 
 def show_device_information(window, information):
+    overview = window.content.findChild(QWidget, "general-device-overview")
+    if overview is None:
+        return
+
     def set_text(key, value):
         label = window.content.findChild(QLabel, "general-device-" + key)
         if label is not None:
@@ -33,13 +37,27 @@ def show_device_information(window, information):
         value = information.get(key)
         set_text(key, value if value and value != "Unknown" else window.t("Unavailable"))
 
+    overview.show()
+    if window.device_overview_shown:
+        return
+    window.device_overview_shown = True
+    duration = overview.style().styleHint(QStyle.StyleHint.SH_Widget_Animation_Duration)
+    if duration > 0:
+        opacity = QGraphicsOpacityEffect(overview)
+        opacity.setOpacity(0)
+        overview.setGraphicsEffect(opacity)
+        fade = QPropertyAnimation(opacity, b"opacity", overview)
+        fade.setDuration(min(duration, 200))
+        fade.setStartValue(0.0)
+        fade.setEndValue(1.0)
+        fade.setEasingCurve(QEasingCurve.Type.OutCubic)
+        fade.finished.connect(opacity.deleteLater)
+        fade.start()
+
 
 def load_device_information(window):
-    if hasattr(window, "general_device_information"):
-        show_device_information(window, window.general_device_information)
-        return
-    window.general_device_information = {}
-    show_device_information(window, {})
+    window.general_device_information = None
+    window.device_overview_shown = False
     probe = QProcess(window)
 
     def finish(code):
@@ -47,10 +65,11 @@ def load_device_information(window):
             data = json.loads(bytes(probe.readAllStandardOutput())) if code == 0 else {}
         except ValueError:
             data = {}
+        window.general_device_information = {}
         if isinstance(data, dict):
             keys = ("vendor", "model", "os", *(name for name, _ in SPECIFICATIONS))
             window.general_device_information = {key: data[key] for key in keys if isinstance(data.get(key), str)}
-        if window.settings_mode and window.page == "general":
+        if window.page == "general" and hasattr(window, "content") and not window.inline_review:
             show_device_information(window, window.general_device_information)
         probe.deleteLater()
 
@@ -99,6 +118,17 @@ def general_page(window, applications_title):
     column.setContentsMargins(0, 6, 0, 0)
     column.setSpacing(12)
 
+    overview = QWidget()
+    overview.setObjectName("general-device-overview")
+    policy = overview.sizePolicy()
+    policy.setRetainSizeWhenHidden(True)
+    overview.setSizePolicy(policy)
+    overview.hide()
+    device = QVBoxLayout(overview)
+    device.setContentsMargins(0, 0, 0, 0)
+    device.setSpacing(column.spacing())
+    column.addWidget(overview)
+
     hero = QVBoxLayout()
     hero.setSpacing(3)
     icon = QLabel()
@@ -114,7 +144,7 @@ def general_page(window, applications_title):
     system.setProperty("mutedText", True)
     system.setAlignment(Qt.AlignmentFlag.AlignHCenter)
     hero.addWidget(system)
-    column.addLayout(hero)
+    device.addLayout(hero)
 
     card = window.option_card()
     details = QGridLayout(card)
@@ -130,7 +160,7 @@ def general_page(window, applications_title):
         value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         details.addWidget(value, index, 1)
-    column.addWidget(card)
+    device.addWidget(card)
 
     def group(first, second):
         card = window.option_card()
@@ -178,4 +208,5 @@ def general_page(window, applications_title):
     updates.layout().insertWidget(1, badge)
     group(updates, settings_link(window, report_title, "general-report", open_issue, external=True))
     refresh_update_badge(window)
-    load_device_information(window)
+    if window.general_device_information is not None:
+        show_device_information(window, window.general_device_information)
