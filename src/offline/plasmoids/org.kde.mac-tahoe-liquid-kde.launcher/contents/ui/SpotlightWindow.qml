@@ -470,6 +470,8 @@ PlasmaCore.Dialog {
                 readonly property bool classicCalculation: !popup.smartSearch && matches.calculation !== ""
                 width: list.width
                 height: classicCalculation ? (index === 0 ? 64 : 56) : 42
+                hoverEnabled: popup.scope === Native.SpotlightModel.Actions
+                onHoveredChanged: if (hovered) list.currentIndex = row.index
                 background: Rectangle { radius: 9; color: row.ListView.isCurrentItem ? popup.dark ? "#38ffffff" : "#18000000" : "transparent" }
                 contentItem: Row {
                     spacing: 12
