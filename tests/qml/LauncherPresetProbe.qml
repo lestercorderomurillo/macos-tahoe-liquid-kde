@@ -150,11 +150,11 @@ Timer {
             eventLoopDelay = 0;
         }
         let state = LauncherInteraction.menuState();
-        verify(state.actions && state.actions.some(action => action.text === "Files") && state.actions.some(action => action.text === "Actions"), "options menu includes clipboard");
+        const choices = state.actions.filter(action => !action.separator).map(action => action.text);
+        verify(choices.join("|") === "Grid|List|Applications|Files|Actions|Clipboard",
+               "launcher options match in both editions: " + choices);
         verify(state.actions[0].separator && state.actions[0].text === "View content as",
                "view heading exists in both editions");
-        verify(state.actions[state.actions.length - 1].text === "Clipboard",
-               "clipboard follows the view choices");
         const anchor = button.mapToGlobal(button.width, button.height);
         verify(Math.abs(state.rect.y - anchor.y) <= 2 && Math.abs(state.rect.x + state.rect.width - anchor.x) <= 2,
                "menu opens below the button aligned with its right edge: " + JSON.stringify(state.rect) + " anchor " + anchor);

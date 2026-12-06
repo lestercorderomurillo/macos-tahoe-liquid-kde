@@ -24,7 +24,7 @@ Item {
     PC3.RoundButton {
         id: button
         Accessible.role: Accessible.ButtonMenu
-        Accessible.name: main.clipboardMode ? i18n("Clipboard options") : i18n("Launcher options")
+        Accessible.name: i18n("Launcher options")
 
         flat: true
         // Make it look pressed while the menu is open
@@ -70,15 +70,27 @@ Item {
             }
         }
         onClicked: {
-            if (main.clipboardMode) main.clipboardList.more(button, null);
-            else if (menuOpen) activeMenu.close();
-            else activeMenu.openRelative();
+            if (menuOpen) activeMenu.close();
+            else {
+                tahoeMenu.confirmClear = false;
+                activeMenu.openRelative();
+            }
         }
     }
 
     TahoeOptionsMenu {
         id: tahoeMenu
         anchorItem: button
+        property bool confirmClear: false
+
+        function openScope(category, spotlightIndex) {
+            if (root.fromSpotlight) {
+                if (!kicker.spotlightWindow.browsing) kicker.openFloatingSearch(root.smartSearch);
+                kicker.spotlightWindow.choose(spotlightIndex);
+            } else {
+                main.selectCategory(category);
+            }
+        }
 
         actions: [
         PlasmaExtras.MenuItem { text: i18n("View content as"); section: true },
@@ -105,23 +117,32 @@ Item {
         PlasmaExtras.MenuItem { separator: true },
         PlasmaExtras.MenuItem {
             text: i18n("Applications")
-            visible: !root.fromSpotlight && main.scopedResults
             onClicked: main.selectCategory(MainView.Applications)
         },
         PlasmaExtras.MenuItem {
             text: i18n("Files")
-            visible: !root.fromSpotlight
-            onClicked: main.selectCategory(MainView.Files)
+            onClicked: tahoeMenu.openScope(MainView.Files, 1)
         },
         PlasmaExtras.MenuItem {
             text: i18n("Actions")
-            visible: !root.fromSpotlight
-            onClicked: main.selectCategory(MainView.Actions)
+            onClicked: tahoeMenu.openScope(MainView.Actions, 2)
         },
         PlasmaExtras.MenuItem {
             objectName: "clipboard"
             text: i18n("Clipboard")
             onClicked: main.showClipboard(true)
+        },
+        PlasmaExtras.MenuItem {
+            visible: main.clipboardMode
+            enabled: main.clipboard.available
+            text: tahoeMenu.confirmClear ? i18n("Confirm clear history") : i18n("Clear history")
+            onClicked: {
+                if (tahoeMenu.confirmClear) main.clipboard.clear();
+                else {
+                    tahoeMenu.confirmClear = true;
+                    Qt.callLater(() => { if (button.visible && main.clipboardMode) tahoeMenu.openRelative(); });
+                }
+            }
         }
         ]
     }

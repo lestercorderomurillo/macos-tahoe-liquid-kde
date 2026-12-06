@@ -16,7 +16,6 @@ FocusScope {
     id: view
     readonly property bool menuOpen: actions.visible
     property var actionItem: null
-    property bool clearArmed: false
     readonly property var entries: {
         const query = main.searchText.trim().toLocaleLowerCase();
         return main.clipboard.entries.filter(item => {
@@ -25,10 +24,9 @@ FocusScope {
         }).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.ts - a.ts);
     }
     onEntriesChanged: list.currentIndex = Math.min(Math.max(0, list.currentIndex), entries.length - 1)
-    onVisibleChanged: if (!visible) { actions.close(); clearArmed = false; }
+    onVisibleChanged: if (!visible) actions.close()
     function more(anchor, item) {
         actionItem = item;
-        clearArmed = false;
         actions.anchorItem = anchor;
         actions.openRelative();
     }
@@ -185,20 +183,13 @@ FocusScope {
         id: actions
         actions: [
             PlasmaExtras.MenuItem {
-                text: view.actionItem ? (view.actionItem.pinned ? i18n("Unpin") : i18n("Pin")) : i18n("Applications")
-                onClicked: {
-                    if (view.actionItem) main.clipboard.pin(view.actionItem.id, !view.actionItem.pinned);
-                    else main.showClipboard(false);
-                }
+                text: view.actionItem?.pinned ? i18n("Unpin") : i18n("Pin")
+                onClicked: if (view.actionItem) main.clipboard.pin(view.actionItem.id, !view.actionItem.pinned)
             },
             PlasmaExtras.MenuItem {
-                text: view.actionItem ? i18n("Delete") : view.clearArmed ? i18n("Confirm clear history") : i18n("Clear history")
-                enabled: main.clipboard.available && (!view.actionItem || !view.actionItem.pinned)
-                onClicked: {
-                    if (view.actionItem) main.clipboard.remove(view.actionItem.id);
-                    else if (view.clearArmed) { main.clipboard.clear(); view.clearArmed = false; }
-                    else { view.clearArmed = true; Qt.callLater(() => actions.openRelative()); }
-                }
+                text: i18n("Delete")
+                enabled: main.clipboard.available && !!view.actionItem && !view.actionItem.pinned
+                onClicked: main.clipboard.remove(view.actionItem.id)
             }
         ]
     }

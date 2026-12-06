@@ -6,12 +6,12 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import "js/LauncherGlass.js" as LauncherGlass
 import "../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Controls
 
 Controls.MacOptionsMenu {
     id: launcherMenu
     notificationGlass: true
+    fitContents: true
     checkColor: "white"
     glassSurface: Component {
         Rectangle {
@@ -21,9 +21,10 @@ Controls.MacOptionsMenu {
             radius: cornerRadius
             border.width: 0.5
             border.pixelAligned: false
-            border.color: "#30ffffff"
+            antialiasing: true
+            border.color: "#50ffffff"
             gradient: Gradient {
-                GradientStop { position: 0; color: main.smartSurface ? LauncherGlass.top(menuSurface.fill) : menuSurface.fill }
+                GradientStop { position: 0; color: Qt.tint(menuSurface.fill, "#16ffffff") }
                 GradientStop { position: 1; color: menuSurface.fill }
             }
         }
