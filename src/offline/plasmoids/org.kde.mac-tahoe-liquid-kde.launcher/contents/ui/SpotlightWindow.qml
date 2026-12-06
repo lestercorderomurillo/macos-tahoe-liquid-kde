@@ -71,7 +71,7 @@ PlasmaCore.Dialog {
     readonly property bool resultsPanel: hasResults && !questionOnly && !(smartQuery && matches.searchPending)
     readonly property bool offerResults: (questionOnly || inlineAnswer) && !chat
     readonly property bool inlineAnswer: smartSearch && !showAllMatches && matches.calculation !== ""
-    readonly property int filterHeight: filters.visible ? kicker.categoryTopInset + filters.height : 0
+    readonly property int filterHeight: filters.visible ? filters.y - popup.barHeight - popup.gap + filters.height : 0
     readonly property int browseHeight: Math.max(0, Math.min(490, kicker.searchHeightLimit - barHeight - (smartSearch ? 11 : 0)))
     readonly property int listHeight: smartSearch && fileGrid
         ? Math.min(browseHeight, filterHeight + 2 * files.inset + files.headingHeight
@@ -412,10 +412,10 @@ PlasmaCore.Dialog {
                 visible: popup.browsing || !popup.smartSearch || popup.scope !== Native.SpotlightModel.Everywhere
                 anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : 15
                 anchors.verticalCenter: parent.verticalCenter
-                width: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? 34 : 29; height: width
+                width: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? 34 : !popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 32 : 29; height: width
                 source: popup.browsing ? popup.icons[kicker.appsWindow.clipboardMode ? 3 : 0]
                         : popup.scope === Native.SpotlightModel.Files ? popup.icons[1]
-                        : popup.scope === Native.SpotlightModel.Actions ? popup.icons[2] : ""
+                        : popup.scope === Native.SpotlightModel.Actions ? (popup.smartSearch ? popup.icons[2] : Qt.resolvedUrl("icons/classic-actions.svg")) : ""
                 name: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? "search" : ""
                 color: "white"
             }
@@ -560,12 +560,12 @@ PlasmaCore.Dialog {
         ListView {
             id: filters
             opacity: popup.resultOpacity
-            x: kicker.categorySideInset
-            y: popup.barHeight + popup.gap + kicker.categoryTopInset
+            x: kicker.categorySideInset + (classicFiles ? 4 : 0)
+            y: popup.barHeight + popup.gap + (popup.smartSearch && popup.fileGrid ? kicker.siriCategoryTopInset : kicker.categoryTopInset)
             width: canvas.width - 2 * x
             height: kicker.categoryHeight
             visible: !popup.previewing && popup.resultsPanel && !popup.inlineAnswer && (classicFiles || matches.filters.length > 0) && popup.scope !== Native.SpotlightModel.Actions
-            orientation: ListView.Horizontal; spacing: kicker.categorySpacing; clip: true
+            orientation: ListView.Horizontal; spacing: popup.smartSearch && popup.fileGrid ? kicker.siriCategorySpacing : kicker.categorySpacing; clip: true
             // Keep the Tahoe format bar useful when the recent files have few extensions.
             readonly property bool classicFiles: popup.fileGrid && !popup.smartSearch
             readonly property var commonFormats: ["PDF", "TXT", "PNG", "JPG", "DOCX", "XLSX", "CSV", "MD", "ZIP"]
@@ -573,7 +573,7 @@ PlasmaCore.Dialog {
             delegate: CategoryPill {
                 required property string modelData
                 text: modelData
-                width: filters.classicFiles ? Math.max(implicitWidth, Math.floor((filters.width - 4 * filters.spacing) / 5)) : implicitWidth
+                width: filters.classicFiles ? Math.max(implicitWidth, (filters.width - 4 * filters.spacing) / 5) : implicitWidth
                 selected: matches.selectedFilter === modelData
                 onClicked: { matches.selectedFilter = matches.selectedFilter === modelData ? "" : modelData; input.forceActiveFocus(); }
             }
@@ -637,6 +637,7 @@ PlasmaCore.Dialog {
                 SearchLabel {
                     visible: parent.suggestions.length > 0
                     height: files.headingHeight
+                    leftPadding: 4
                     text: i18n("Suggestions"); color: popup.ink; font.bold: true
                 }
                 Row {
@@ -702,9 +703,10 @@ PlasmaCore.Dialog {
             id: list
             opacity: popup.resultOpacity
             visible: !popup.previewing && popup.resultsPanel && !popup.fileGrid && !popup.inlineAnswer
-            y: popup.barHeight + popup.gap + popup.filterHeight + 8; x: 8
+            readonly property int topInset: popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 15 : 8
+            y: popup.barHeight + popup.gap + popup.filterHeight + topInset; x: 8
             width: canvas.width - 16
-            height: Math.max(0, popup.bodyHeight - popup.filterHeight - 16)
+            height: Math.max(0, popup.bodyHeight - popup.filterHeight - topInset - 8)
             model: matches
             clip: true
             property bool keyboardSelection: false

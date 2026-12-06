@@ -352,6 +352,7 @@ Item {
 			ClipboardView {
 				id: clipboardView
 				anchors.fill: parent
+                anchors.topMargin: main.smartSurface ? 7 : 0
 				anchors.leftMargin: 4
 				anchors.rightMargin: fs.innerPadding + anchors.leftMargin
 				opacity: main.clipboardProgress

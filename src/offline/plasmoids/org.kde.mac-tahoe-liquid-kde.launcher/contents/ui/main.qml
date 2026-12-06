@@ -71,6 +71,8 @@ PlasmoidItem {
     readonly property int categoryTopInset: 10
     readonly property int categorySideInset: 24
     readonly property int categorySpacing: 8
+    readonly property int siriCategorySpacing: 12
+    readonly property int siriCategoryTopInset: 16
     property SpotlightWindow spotlightWindow
     property MenuRepresentation appsWindow
     // Keep the outgoing surface mapped until the destination has drawn a frame.

@@ -222,7 +222,7 @@ Window {
 				width: mainItem.width - fs.innerPadding
 				height: mainItem.height - fs.innerPadding * (main.tahoeStyle ? 1 : 2)
 				x: fs.innerPadding
-				y: main.detachedSearch && !main.clipboardMode ? kicker.categoryTopInset : main.tahoeStyle ? 8 : fs.innerPadding
+				y: main.smartSurface && !main.clipboardMode ? kicker.siriCategoryTopInset : main.detachedSearch && !main.clipboardMode ? kicker.categoryTopInset : main.tahoeStyle ? 8 : fs.innerPadding
 			}
 		}
 

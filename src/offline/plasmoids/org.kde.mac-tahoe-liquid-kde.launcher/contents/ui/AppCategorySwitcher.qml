@@ -19,7 +19,7 @@ Item {
 
     ListView {
         id: categorySwitcher
-        spacing: kicker.categorySpacing
+        spacing: main.smartSurface ? kicker.siriCategorySpacing : kicker.categorySpacing
         orientation: ListView.Horizontal
         interactive: contentWidth > width
         boundsBehavior: Flickable.StopAtBounds
