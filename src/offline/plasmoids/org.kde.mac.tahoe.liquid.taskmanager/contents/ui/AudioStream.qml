@@ -119,6 +119,25 @@ Item {
         pressed: tapHandler.pressed
     }
 
+    // Trace the active speaker glyph with a one-pixel outline over the app icon.
+    Repeater {
+        model: [Qt.point(-1, 0), Qt.point(1, 0), Qt.point(0, -1), Qt.point(0, 1)]
+        delegate: Kirigami.Icon {
+            id: outlineIcon
+            required property point modelData
+            anchors.fill: audioStreamIcon
+            transform: Translate {
+                x: outlineIcon.modelData.x
+                y: outlineIcon.modelData.y
+            }
+            source: audioStreamIcon.source
+            isMask: true
+            color: tapHandler.pressed ? Kirigami.Theme.highlightColor : Kirigami.Theme.backgroundColor
+            opacity: 0.75
+            Accessible.ignored: true
+        }
+    }
+
     Kirigami.Icon {
         id: audioStreamIcon
 
