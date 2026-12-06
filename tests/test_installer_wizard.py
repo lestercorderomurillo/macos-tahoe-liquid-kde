@@ -568,7 +568,7 @@ assert window.choices['color'] == 'green'
 
 window.page = 'summary'; window.render()
 window.content.findChild(QPushButton, 'edit-icons').click()
-assert window.page == 'personalization' and window.panel_frames['icons'].isVisible()
+assert window.page == 'theme' and window.panel_frames['icons'].isVisible()
 window.select('icons', 'glass'); app.processEvents(); window.advance()
 assert window.page == 'summary' and window.choices['always_show_spotlight'] is initial
 window.content.findChild(QPushButton, 'edit-launcher').click(); app.processEvents()
@@ -930,7 +930,7 @@ visibility.setCurrentIndex(visibility.findData(original_visibility))
 assert window.scroll.verticalScrollBar().maximum() == 0
 window.page = 'summary'; window.render(); app.processEvents()
 window.content.findChild(QPushButton, 'edit-glass_style').click(); app.processEvents()
-assert window.page == 'theme' and set(window.panel_frames) == {'appearance', 'glass_style'}
+assert window.page == 'theme' and set(window.panel_frames) == {'appearance', 'icons', 'fonts', 'glass_style'}
 window.advance(); assert window.page == 'summary'
 window.page = 'shadows'; window.render(); app.processEvents()
 assert window.choices['shadows'] == 'medium'
@@ -965,7 +965,7 @@ window.select('oled_care', True); assert spins[0].value() == 17
 import os
 window.choices.update(files='nautilus', acrylic_glass=True)
 window.page = 'welcome'; window.render(); app.processEvents()
-assert len(INSTALL_FLOW) == 9 and 'windows' not in INSTALL_FLOW
+assert len(INSTALL_FLOW) == 8 and 'windows' not in INSTALL_FLOW
 window.resize(window.minimumSize())
 scrollable_steps = set()
 for section in INSTALL_FLOW[1:]:

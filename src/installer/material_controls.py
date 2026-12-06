@@ -94,8 +94,12 @@ def material_controls(host, *, inline=False):
     options.setObjectName("materialAdvanced")
     options.setCursor(Qt.CursorShape.PointingHandCursor)
     options.clicked.connect(lambda: host.open_material_page("material-editor"))
-    row.addWidget(options, 1, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom)
-    row.addWidget(preview, 0, 1, 2, 1, Qt.AlignmentFlag.AlignBottom)
+    if inline and not host.settings_mode:
+        row.addWidget(preview, 1, 0)
+        row.addWidget(options, 2, 0, Qt.AlignmentFlag.AlignLeft)
+    else:
+        row.addWidget(options, 1, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom)
+        row.addWidget(preview, 0, 1, 2, 1, Qt.AlignmentFlag.AlignBottom)
     host.body.addWidget(section)
     blend_row = MaterialBlendRow(preview, [host.t(title) for title in TITLES])
     slider = blend_row.slider

@@ -102,8 +102,7 @@ SUMMARY_SECTIONS = {
     "display": ("Display", "display", ("oled",)),
 }
 INSTALL_SECTIONS = {
-    "theme": ("Appearance", ("appearance", "glass_style")),
-    "personalization": ("Icons & Typography", ("icons", "fonts")),
+    "theme": ("Appearance", ("appearance", "icons", "fonts", "glass_style")),
     "desktop": ("Desktop", ("wallpaper", "layout")),
     "widget_setup": ("Widgets", ("desktop_widgets",)),
     "window_details": ("Windows", ("window_controls", "button_position", "shadows")),
@@ -114,7 +113,6 @@ INSTALL_FLOW = ("welcome", *INSTALL_SECTIONS, "summary")
 INSTALL_SIDEBAR_ICONS = {
     "welcome": ("install-tray", "#2675cf"),
     "theme": ("glass-lens", "#377da1"),
-    "personalization": ("type-size", "#c83e78"),
     "desktop": ("wallpaper", "#24865d"),
     "widget_setup": ("widget-layout", "#dd7833"),
     "window_details": ("windows", "#5369bc"),
@@ -192,7 +190,6 @@ PANEL_STEPS = {panel: step for step, (_, panels) in INSTALL_SECTIONS.items() for
 
 SETTINGS_GLYPHS = {
     "install-tray": '<path d="M12 2v12m-4-4 4 4 4-4M3 15v5h18v-5"/>',
-    "type-size": '<path d="m2 19 5.5-15L13 19M4 14h7m3.5 5 3.5-9 3.5 9m-5.5-3h4"/>',
     "widget-layout": '<rect x="2" y="3" width="11" height="18" rx="2"/>'
                      '<rect x="16" y="3" width="6" height="7" rx="1.5"/>'
                      '<rect x="16" y="14" width="6" height="7" rx="1.5"/>',
@@ -3198,7 +3195,7 @@ class InstallerWindow(OpaqueSurface):
             if value != "keep":
                 self.theme_icon_style = value
             self.refresh_icon_controls()
-        elif key in ("color", "icon_appearance") and self.choice_widgets.get("icons"):
+        elif key in ("color", "icon_appearance", "appearance") and self.choice_widgets.get("icons"):
             self.refresh_icon_controls()
         elif key == "wallpaper" and controls:
             if value != "keep":
@@ -3705,6 +3702,14 @@ class InstallerWindow(OpaqueSurface):
             self.body = original
             original.setSpacing(8)
             return
+        combined = not self.settings_mode and self.page == "theme"
+        if combined:
+            columns = QHBoxLayout()
+            columns.setSpacing(10)
+            controls = QVBoxLayout()
+            controls.setSpacing(7)
+            columns.addLayout(controls, 1)
+            original.addLayout(columns)
         for panel in panels:
             section = QWidget()
             layout = QVBoxLayout(section)
@@ -3741,7 +3746,12 @@ class InstallerWindow(OpaqueSurface):
                     and panel not in ("appearance", "theme_choices", "glass_style", "launcher")):
                 section.setEnabled(False)
             self.body = original
-            original.addWidget(section)
+            if combined and panel == "glass_style":
+                columns.addWidget(section, alignment=Qt.AlignmentFlag.AlignTop)
+            elif combined:
+                controls.addWidget(section)
+            else:
+                original.addWidget(section)
         if not self.settings_mode:
             return
         if self.requested_glass_editor:
@@ -4583,15 +4593,12 @@ class InstallerWindow(OpaqueSurface):
         rows.setHorizontalSpacing(12)
         rows.setVerticalSpacing(6)
         rows.setColumnStretch(0, 1)
-        icons_label, appearance_label, color_label = (
-            self.label(text) for text in ("Icons", "Icon appearance", "Color")
-        )
-        for label in (icons_label, appearance_label, color_label):
+        icons_label = self.label("Icons")
+        appearance_label = self.label("Icon appearance")
+        for label in (icons_label, appearance_label):
             label.setFont(relative_font(self, .78, QFont.Weight.Medium))
         icons_alignment = Qt.AlignmentFlag.AlignTop if self.settings_mode else Qt.AlignmentFlag(0)
         rows.addWidget(icons_label, 0, 0, alignment=icons_alignment)
-        if not self.settings_mode:
-            rows.addWidget(color_label, 3, 0)
 
         group = QButtonGroup(self.content)
         self.groups.append(group)
@@ -4619,10 +4626,10 @@ class InstallerWindow(OpaqueSurface):
         right = Qt.AlignmentFlag.AlignRight if self.settings_mode else Qt.AlignmentFlag(0)
         rows.addLayout(styles, 0, 1, 1, 2, right)
 
-        option_layout = QHBoxLayout if self.settings_mode else QVBoxLayout
+        option_layout = QHBoxLayout if self.settings_mode or self.page == "theme" else QVBoxLayout
         if not self.settings_mode:
             source = option_layout()
-            source.setSpacing(0)
+            source.setSpacing(10 if self.page == "theme" else 0)
             sources = QButtonGroup(self.content)
             self.groups.append(sources)
             self.keep_icons = RadioOption(self.t("Keep my icons"))
@@ -4639,7 +4646,7 @@ class InstallerWindow(OpaqueSurface):
         self.icon_appearance_options = QWidget()
         appearance = option_layout(self.icon_appearance_options)
         appearance.setContentsMargins(0, 0, 0, 0)
-        appearance.setSpacing(12 if self.settings_mode else 0)
+        appearance.setSpacing(12 if self.settings_mode or self.page == "theme" else 0)
         self.radio("icon_appearance", [("auto", "Automatic"), ("light", "Light"), ("dark", "Dark")],
                    font_scale=.76, option_layout=appearance)
         appearance_label.setMinimumHeight(appearance.itemAt(0).widget().sizeHint().height())
@@ -4647,14 +4654,18 @@ class InstallerWindow(OpaqueSurface):
         rows.addWidget(appearance_label, 2, 0, alignment=label_alignment)
         rows.addWidget(self.icon_appearance_options, 2, 2, right)
 
-        colors = self.color_selector()
-        if self.settings_mode:
-            color_row = QHBoxLayout()
-            color_row.addWidget(color_label, 1)
-            color_row.addLayout(colors)
-            self.body.addLayout(color_row)
-        else:
-            rows.addLayout(colors, 3, 1, 1, 2, right)
+        if self.page != "theme" or self.settings_mode:
+            colors = self.color_selector()
+            color_label = self.label("Color")
+            color_label.setFont(relative_font(self, .78, QFont.Weight.Medium))
+            if self.settings_mode:
+                color_row = QHBoxLayout()
+                color_row.addWidget(color_label, 1)
+                color_row.addLayout(colors)
+                self.body.addLayout(color_row)
+            else:
+                rows.addWidget(color_label, 3, 0)
+                rows.addLayout(colors, 3, 1, 1, 2, right)
         self.body.addLayout(rows)
         if not self.settings_mode:
             self.refresh_icon_controls()
