@@ -504,8 +504,6 @@ assert window.choices['always_show_spotlight'] is not initial
 assert preview.text() == prompts[not initial]
 toggle.click(); app.processEvents()
 assert window.choices['always_show_spotlight'] is initial
-# Selection leaves the dot rail centered despite unequal button labels.
-assert abs(window.dots.mapTo(window, window.dots.rect().center()).x() - window.width()/2) <= 2
 window.page = 'wallpaper'; window.render(); window.advance(); app.processEvents()
 assert window.page == 'desktop_widgets' and window.choices['desktop_widgets'] is True
 switch = window.content.findChild(QCheckBox, 'choice-desktop_widgets')
@@ -972,6 +970,17 @@ import os
 window.choices.update(files='nautilus', acrylic_glass=True)
 window.page = 'welcome'; window.render(); app.processEvents()
 assert len(INSTALL_FLOW) == 8 and 'windows' not in INSTALL_FLOW
+assert abs(window.dots.mapTo(window, window.dots.rect().center()).x() - window.width()/2) <= 2
+from PyQt6.QtCore import QPoint
+for page in (*INSTALL_FLOW[1:], 'welcome'):
+    dot = window.step_buttons[page]
+    assert dot.isVisible() and dot.accessibleName() and dot.toolTip()
+    QTest.mouseClick(dot, Qt.MouseButton.LeftButton, pos=dot.rect().topLeft() + QPoint(2, 2))
+    assert window.page == page and dot.isChecked()
+window.step_buttons['welcome'].setFocus()
+QTest.keyClick(window.step_buttons['welcome'], Qt.Key.Key_Right)
+assert window.page == 'theme'
+window.previous()
 window.resize(window.minimumSize())
 scrollable_steps = set()
 for section in INSTALL_FLOW[1:]:

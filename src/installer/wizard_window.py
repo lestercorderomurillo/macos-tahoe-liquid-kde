@@ -110,16 +110,6 @@ INSTALL_SECTIONS = {
     "startup": ("Startup & Display", ("boot", "oled")),
 }
 INSTALL_FLOW = ("welcome", *INSTALL_SECTIONS, "summary")
-INSTALL_SIDEBAR_ICONS = {
-    "welcome": ("install-tray", "#2675cf"),
-    "theme": ("glass-lens", "#377da1"),
-    "desktop": ("wallpaper", "#24865d"),
-    "widget_setup": ("widget-layout", "#dd7833"),
-    "window_details": ("windows", "#5369bc"),
-    "applications": ("apps", "url(#assistanceTile)"),
-    "startup": ("power", "#947027"),
-    "summary": ("checklist", "#398443"),
-}
 PANEL_LABELS = {
     "appearance": "Theme", "icons": "Icons", "fonts": "Fonts",
     "theme_choices": "Theme",
@@ -189,19 +179,6 @@ PANEL_SECTIONS = {panel: section for section, (_, _, panels) in SUMMARY_SECTIONS
 PANEL_STEPS = {panel: step for step, (_, panels) in INSTALL_SECTIONS.items() for panel in panels}
 
 SETTINGS_GLYPHS = {
-    "install-tray": '<path d="M12 2v12m-4-4 4 4 4-4M3 15v5h18v-5"/>',
-    "widget-layout": '<rect x="2" y="3" width="11" height="18" rx="2"/>'
-                     '<rect x="16" y="3" width="6" height="7" rx="1.5"/>'
-                     '<rect x="16" y="14" width="6" height="7" rx="1.5"/>',
-    "glass-lens": '<defs><linearGradient id="lens" x2=".45" y2="1">'
-                  '<stop stop-color="#fff" stop-opacity=".85"/><stop offset=".44" stop-color="#b6dfff" stop-opacity=".22"/>'
-                  '<stop offset=".72" stop-color="#6561a9" stop-opacity=".7"/><stop offset="1" stop-color="#aef7ff"/>'
-                  '</linearGradient></defs>'
-                  '<g transform="rotate(-24 12 12)"><ellipse cx="12" cy="12" rx="10.3" ry="8.2" '
-                  'fill="url(#lens)" stroke-width="1.4"/>'
-                  '<path d="M4.8 10.7q1.5-4.1 6.7-4.2" stroke-width="2.3"/>'
-                  '<ellipse cx="15.5" cy="14.4" rx="2.8" ry="2" fill="#dcfbff" stroke="none"/></g>',
-    "checklist": '<path d="m2 6 2.5 2.5L9 3.5M12 7h9M2 16l2.5 2.5L9 13.5M12 17h9"/>',
     "clock-face": '<circle cx="12" cy="12" r="9"/><path d="M12 5.5V12l4.2 2.6"/>',
     "stopwatch": '<circle cx="12" cy="14" r="7.8"/><path d="M12 2v3.5M9 2h6m3.2 5 2-2M12 14l3-4"/>',
     "spotlight": '<circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/>',
@@ -1452,23 +1429,49 @@ class RadioOption(AppliedChoice, QRadioButton):
                          Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.text())
 
 
-class StepDots(QWidget):
-    """Paint equally spaced indicators independently of the active system font."""
+class StepDot(QRadioButton):
     def __init__(self):
         super().__init__()
-        self.index = 1
-        self.count = len(STEPS) - 1
-        self.setFixedSize(132, 20)
+        self.setFixedSize(32, 32)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def hitButton(self, point):
+        return self.rect().contains(point)
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right):
+            buttons = self.group().buttons()
+            offset = 1 if event.key() == Qt.Key.Key_Right else -1
+            if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+                offset = -offset
+            target = buttons[(buttons.index(self) + offset) % len(buttons)]
+            target.setFocus(Qt.FocusReason.TabFocusReason)
+            target.click()
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        palette = control_palette(self)
+        center = QRectF(self.rect()).center()
         painter.setPen(Qt.PenStyle.NoPen)
-        for index in range(1, self.count + 1):
-            active = index == self.index
-            painter.setBrush(self.palette().windowText() if active else self.palette().mid())
-            radius = 3 if active else 2
-            painter.drawEllipse(QPointF(5 + (index - 1) * (self.width() - 10) / max(1, self.count - 1), 10), radius, radius)
+        ink = palette.windowText().color()
+        if self.underMouse() or self.hasFocus():
+            halo = QColor(ink)
+            halo.setAlpha(24)
+            painter.setBrush(halo)
+            painter.drawEllipse(center, 10, 10)
+        if self.hasFocus():
+            painter.setPen(QPen(palette.highlight().color(), 1.5))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawEllipse(center, 10, 10)
+        painter.setPen(Qt.PenStyle.NoPen)
+        ink.setAlpha(255 if self.isChecked() else 110)
+        painter.setBrush(ink)
+        radius = 3.5 if self.isChecked() else 2.5
+        painter.drawEllipse(center, radius, radius)
 
 
 class PreviewImage(QWidget):
@@ -2199,25 +2202,6 @@ class InstallerWindow(OpaqueSurface):
         self.system_settings_shortcut = QShortcut(QKeySequence("Ctrl+Shift+,"), self)
         self.system_settings_shortcut.activated.connect(self.open_system_settings)
         self.main_row.addWidget(self.sidebar)
-        self.install_sidebar = QFrame()
-        self.install_sidebar.setObjectName("installSidebar")
-        navigation = QVBoxLayout(self.install_sidebar)
-        navigation.setContentsMargins(8, 12, 8, 12)
-        navigation.setSpacing(2)
-        self.install_links = {}
-        for page in INSTALL_FLOW:
-            link = SidebarButton()
-            link.setProperty("navigation", "section")
-            link.setCheckable(True)
-            link.setMinimumHeight(32)
-            link.setIconSize(QSize(22, 22))
-            symbol, color = INSTALL_SIDEBAR_ICONS[page]
-            link.setIcon(settings_symbol_icon(symbol, 22, color))
-            link.clicked.connect(lambda _, target=page: self.open_install_section(target))
-            navigation.addWidget(link)
-            self.install_links[page] = link
-        navigation.addStretch()
-        self.main_row.addWidget(self.install_sidebar)
         self.find_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Find), self)
         self.find_shortcut.activated.connect(self.focus_search)
         self.history_shortcuts = []
@@ -2278,7 +2262,10 @@ class InstallerWindow(OpaqueSurface):
         self.version_label.setObjectName("versionLabel")
         self.version_label.setFont(relative_font(self, .75))
         self.version_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.footer_layout.addWidget(self.version_label, 0, 1)
+        welcome_info = QVBoxLayout()
+        welcome_info.setSpacing(2)
+        welcome_info.addWidget(self.version_label)
+        self.footer_layout.addLayout(welcome_info, 0, 1, Qt.AlignmentFlag.AlignCenter)
         self.footer_layout.setColumnStretch(0, 1)
         self.footer_layout.setColumnStretch(2, 1)
         self.back = GlassButton()
@@ -2288,8 +2275,20 @@ class InstallerWindow(OpaqueSurface):
         self.back.clicked.connect(self.previous)
         self.footer_layout.addWidget(self.back, 1, 0, Qt.AlignmentFlag.AlignLeft)
         self.language = self.language_selector()
-        self.footer_layout.addWidget(self.language, 1, 1, Qt.AlignmentFlag.AlignCenter)
-        self.dots = StepDots()
+        welcome_info.addWidget(self.language, alignment=Qt.AlignmentFlag.AlignCenter)
+        self.dots = QWidget()
+        rail = QHBoxLayout(self.dots)
+        rail.setContentsMargins(0, 0, 0, 0)
+        rail.setSpacing(0)
+        dot_group = QButtonGroup(self.dots)
+        self.step_buttons = {}
+        for page in INSTALL_FLOW:
+            dot = StepDot()
+            dot.setObjectName("step-" + page)
+            dot.clicked.connect(lambda _, target=page: self.open_install_section(target))
+            dot_group.addButton(dot)
+            rail.addWidget(dot)
+            self.step_buttons[page] = dot
         self.dots.setObjectName("stepDots")
         self.footer_layout.addWidget(self.dots, 1, 1, Qt.AlignmentFlag.AlignCenter)
         self.next = GlassButton()
@@ -2366,13 +2365,6 @@ class InstallerWindow(OpaqueSurface):
             return
         self.page = page
         self.render()
-
-    def update_install_sidebar(self):
-        visible = (not self.settings_mode and self.width() >= self.minimumWidth() + 164 and self.page in INSTALL_FLOW
-                   and not self.reconfiguring and not self.editing)
-        if visible:
-            self.install_sidebar.setFixedWidth(min(202, self.width() - self.minimumWidth()))
-        self.install_sidebar.setVisible(visible)
 
     def configure_window_mode(self):
         self.resize_border.setVisible(self.settings_mode and not self.isMaximized() and not self.isFullScreen())
@@ -2853,7 +2845,6 @@ class InstallerWindow(OpaqueSurface):
         super().resizeEvent(event)
         if self.settings_mode:
             self.sidebar.setFixedWidth(min(244, self.width() // 4))
-        self.update_install_sidebar()
         self.resize_border.setGeometry(self.rect())
         self.resize_border.setVisible(self.settings_mode and not self.isMaximized() and not self.isFullScreen())
         self.frame_edge.setGeometry(self.rect())
@@ -3454,7 +3445,6 @@ class InstallerWindow(OpaqueSurface):
             QScrollArea#wallpaperStrip QScrollBar::sub-line:horizontal {{ width: 0; }}
             QScrollArea#wallpaperStrip QScrollBar::add-page:horizontal,
             QScrollArea#wallpaperStrip QScrollBar::sub-page:horizontal {{ background: transparent; }}
-            QFrame#installSidebar {{ background: {panel_surface}; border-radius: 12px; }}
             QFrame#optionPanel, QFrame#settingsOptionPanel {{
                 background: {panel_surface}; border: none; border-radius: 8px;
             }}
@@ -3562,14 +3552,7 @@ class InstallerWindow(OpaqueSurface):
         if self.reinstall_requested and self.page == "summary":
             titles["summary"] = (self.t("Software Update") + " · v" + self.review_version
                                  if self.review_version else "Review your reinstallation")
-        self.update_install_sidebar()
         if not self.settings_mode:
-            for page, link in self.install_links.items():
-                title = {"welcome": "Install", "summary": "Review changes"}.get(page) or titles[page]
-                link.setText(self.t(title).replace("&", "&&"))
-                link.setToolTip(self.t(title))
-                link.setChecked(page == self.page)
-                link.setEnabled(not self.updating)
             if self.page == "progress":
                 titles[self.page] = "Removing components" if self.action == "uninstall" else "Installing components"
             if titles.get(self.page):
@@ -3615,15 +3598,17 @@ class InstallerWindow(OpaqueSurface):
                         scroll_bar.setValue(max(0, panel.y() - 12))
 
                 QTimer.singleShot(0, reveal_install_panel)
-        visible_steps = self.visible_steps()
-        index = visible_steps.index(self.page) if self.page in visible_steps else -1
         self.version_label.setVisible(self.page == "welcome")
         self.language.setVisible(self.page == "welcome")
-        self.dots.setVisible(not self.settings_mode and index > 0)
-        self.dots.count = len(visible_steps) - 1
-        self.dots.index = index
-        self.dots.update()
-        self.dots.setAccessibleName(self.t("Step") + f" {index}/{len(visible_steps)-1}")
+        navigate = not self.settings_mode and not self.editing and not self.reconfiguring and self.page in INSTALL_FLOW
+        self.dots.setVisible(navigate)
+        if navigate:
+            self.dots.setEnabled(not self.updating)
+            for page, dot in self.step_buttons.items():
+                title = {"welcome": "Install", "summary": "Review changes"}.get(page) or titles[page]
+                dot.setAccessibleName(self.t(title))
+                dot.setToolTip(self.t(title))
+                dot.setChecked(page == self.page)
         self.back.setVisible(self.page not in ("progress", "done", "removed"))
         self.back.setText(self.t("Cancel" if self.reconfiguring and self.page in ("summary", "uninstall")
                                  else "Uninstall" if self.page == "welcome" else "Back"))
