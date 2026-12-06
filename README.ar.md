@@ -72,7 +72,7 @@
 ### عرض توضيحي
 
 <p align="center">
-  <img src="src/screenshots/previews/spotlight-actions-e29610a03dc1.webp" alt="Spotlight مع تحديد زر الإجراءات" width="640">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="إعدادات مظهر Golden Gate مع منظر جبلي في معاينة Liquid Glass وخلفية سطح المكتب Big Sur Iridescence" width="1092">
 </p>
 
 <br>
