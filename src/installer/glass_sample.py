@@ -76,7 +76,8 @@ class GlassSample(QWidget):
             p.setPen(QPen(rim, 1))
             p.drawRoundedRect(edge, edge.height() / 2, edge.height() / 2)
 
-        p.setPen(QPen(Qt.GlobalColor.white, 1.45, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+        ink = QColor("white" if dark else "#1c1c1e")
+        p.setPen(QPen(ink, 1.45, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
                       Qt.PenJoinStyle.RoundJoin))
         share, tabs, search = self.capsules
         center = share.center()
