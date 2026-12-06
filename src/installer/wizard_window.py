@@ -3762,7 +3762,7 @@ class InstallerWindow(OpaqueSurface):
                 section.setEnabled(False)
             self.body = original
             if combined and panel == "glass_style":
-                columns.addWidget(section, alignment=Qt.AlignmentFlag.AlignTop)
+                columns.addWidget(section)
             elif combined:
                 controls.addWidget(section)
             else:

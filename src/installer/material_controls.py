@@ -85,7 +85,9 @@ def material_controls(host, *, inline=False):
     row = QGridLayout(section)
     row.setContentsMargins(0, 0, 0, 0)
     row.setColumnStretch(0, 1)
-    if inline:
+    if inline and not host.settings_mode:
+        row.addWidget(host.label("Liquid Glass"), 0, 0, Qt.AlignmentFlag.AlignTop)
+    elif inline:
         description = QVBoxLayout()
         description.addWidget(host.label("Liquid Glass"))
         description.addStretch()
@@ -95,8 +97,9 @@ def material_controls(host, *, inline=False):
     options.setCursor(Qt.CursorShape.PointingHandCursor)
     options.clicked.connect(lambda: host.open_material_page("material-editor"))
     if inline and not host.settings_mode:
-        row.addWidget(preview, 1, 0)
-        row.addWidget(options, 2, 0, Qt.AlignmentFlag.AlignLeft)
+        row.setRowStretch(1, 1)
+        row.addWidget(preview, 1, 0, Qt.AlignmentFlag.AlignCenter)
+        row.addWidget(options, 2, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom)
     else:
         row.addWidget(options, 1, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom)
         row.addWidget(preview, 0, 1, 2, 1, Qt.AlignmentFlag.AlignBottom)
