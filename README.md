@@ -65,14 +65,6 @@ This project customizes the look and feel of your KDE desktop on Linux. It does 
 > **Rolling Release Philosophy**
 > Experimental. Receives daily updates. Updates may break compatibility. Avoid production systems; [report issues here](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!NOTE]
-> Hey everyone! We’re fine-tuning the Liquid Glass settings and presets to more closely match the look of Liquid Glass on macOS. Stay tuned for the next experimental releases!
-
-> [!WARNING]
-> **Beware of paywall repackers: this theme is FREE.**
->
-> If you found this theme through any third-party channel, you do not need to pay to get it: download it directly from this repository. We keep this project free so everyone can enjoy it without a paywall. No purchase or subscription is required.
-
 <br>
 
 ![Contributing](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)
