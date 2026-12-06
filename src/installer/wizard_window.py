@@ -1455,9 +1455,12 @@ class InstallerBanner(QWidget):
     """Edition artwork cropped to the page header, with a live translated title."""
     def __init__(self, window, title, light):
         super().__init__()
-        key = "golden" if window.asset_edition == "golden-gate" else "tahoe"
-        asset = ASSET_FILES[key + ("" if light else "-dark") + ".jpg"]["file"]
-        self.art = QPixmap(str(ASSETS / asset))
+        if window.asset_edition == "golden-gate":
+            artwork = Path(__file__).with_name("GoldenGateBanner.jpg")
+        else:
+            asset = ASSET_FILES["tahoe.jpg" if light else "tahoe-dark.jpg"]
+            artwork = ASSETS / asset["file"]
+        self.art = QPixmap(str(artwork))
         welcome = window.page == "welcome"
         layout = QVBoxLayout(self)
         layout.setContentsMargins(22, 8, 22, 8)
