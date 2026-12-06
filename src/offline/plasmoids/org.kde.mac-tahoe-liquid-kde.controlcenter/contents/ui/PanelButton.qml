@@ -10,6 +10,8 @@ import QtQuick.Controls as QQC
 import "ControlStyle.js" as Style
 import QtQuick.Layouts
 import org.kde.mac.tahoe.launcher as Native
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
 QQC.AbstractButton {
     id: button
@@ -18,6 +20,8 @@ QQC.AbstractButton {
     property bool wallpaperTint: false
     property bool templateIcon: true
     property bool selected: false
+    readonly property bool inTopBar: Plasmoid.location === PlasmaCore.Types.TopEdge
+    property bool toolTipEnabled: inTopBar && !selected
     property real iconSize: 16
     implicitWidth: Style.panelButtonWidth
     implicitHeight: implicitWidth
@@ -28,6 +32,16 @@ QQC.AbstractButton {
     contentItem: null
     Accessible.name: label
     Keys.onReturnPressed: clicked()
+    onClicked: tip.hideImmediately()
+    PlasmaCore.ToolTipArea {
+        id: tip
+        anchors.fill: parent
+        location: Plasmoid.location
+        active: button.toolTipEnabled
+        mainText: button.label
+        property Item glassLabel: Native.DockToolTip { text: button.label }
+        mainItem: button.inTopBar ? glassLabel : null
+    }
     HoverHandler { id: pointer }
     PanelCapsule {
         pressed: button.pressed

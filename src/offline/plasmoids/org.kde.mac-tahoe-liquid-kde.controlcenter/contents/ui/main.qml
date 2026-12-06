@@ -29,21 +29,12 @@ PlasmoidItem {
         property alias controlCenterButton: controlCenter
         spacing: 0
         PanelButton {
-            id: spotlight
             visible: root.inMenuBar
             wallpaperTint: root.inMenuBar
             symbol: Qt.resolvedUrl("symbols/mttkde-control-search.svg")
             // Spotlight is the product name in every language.
             label: "Spotlight"
-            onClicked: {
-                spotlightTip.hideImmediately();
-                commands.run("spotlight");
-            }
-            PlasmaCore.ToolTipArea {
-                id: spotlightTip
-                anchors.fill: parent
-                mainText: spotlight.label
-            }
+            onClicked: commands.run("spotlight")
         }
         PanelButton {
             id: controlCenter
@@ -51,29 +42,16 @@ PlasmoidItem {
             symbol: Qt.resolvedUrl("controlcenter.svg")
             label: i18n("Control Center")
             selected: popup.visible && !popup.closing
+            toolTipEnabled: !popup.visible
             onClicked: popup.toggle()
-            PlasmaCore.ToolTipArea {
-                anchors.fill: parent
-                active: !popup.visible
-                mainText: controlCenter.label
-            }
         }
         PanelButton {
-            id: assistance
             visible: root.inMenuBar && !!root.searchLauncher
             symbol: Qt.resolvedUrl("ai-assistance.svg")
             templateIcon: false
             iconSize: 18
             label: i18nd("plasma_applet_org.kde.mac-tahoe-liquid-kde.launcher", "Search or Ask")
-            onClicked: {
-                assistanceTip.hideImmediately();
-                root.searchLauncher?.openFloatingSearch(true);
-            }
-            PlasmaCore.ToolTipArea {
-                id: assistanceTip
-                anchors.fill: parent
-                mainText: assistance.label
-            }
+            onClicked: root.searchLauncher?.openFloatingSearch(true)
         }
     }
     toolTipMainText: ""
