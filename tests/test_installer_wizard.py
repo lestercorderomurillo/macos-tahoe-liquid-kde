@@ -760,9 +760,10 @@ assert strip.scrollbar_opacity.opacity() == 1
 QTest.qWait(850)
 assert strip.scrollbar_opacity.opacity() == 0 and strip.viewport().size() == viewport_size
 assert window.wallpaper_file_button.mapTo(content, window.wallpaper_file_button.rect().topLeft()) == file_position
-keep = content.findChild(RadioOption, 'choice-wallpaper-keep')
-theme = content.findChild(RadioOption, 'choice-wallpaper-theme')
-theme.click()
+theme = content.findChild(SettingsSwitch, 'choice-wallpaper-theme')
+assert theme.isChecked() == (window.choices['wallpaper'] != 'keep')
+if not theme.isChecked():
+    theme.click()
 assert theme.isChecked()
 original_wallpaper = window.choices['wallpaper']
 first, second, *_ = strip.findChildren(ChoiceCard)
@@ -780,7 +781,8 @@ with tempfile.TemporaryDirectory() as directory:
     pixmap = QPixmap(10, 10); pixmap.fill(QColor('red')); pixmap.save(str(path))
     original_dialog = QFileDialog.getOpenFileName
     QFileDialog.getOpenFileName = lambda *args: (str(path), '')
-    keep.click()
+    theme.click()
+    assert not window.wallpaper_options.isEnabled() and window.wallpaper_preview.isVisible()
     assert window.choices['wallpaper'] == 'keep'
     assert all(not card.isEnabled() and not card.isChecked() for card in cards)
     assert not window.wallpaper_file_button.isEnabled()
@@ -816,7 +818,7 @@ with tempfile.TemporaryDirectory() as directory:
     pixmap.fill(QColor('blue')); pixmap.save(str(legacy))
     assert legacy not in window.user_wallpaper_paths()
     window.select('wallpaper', 'keep')
-    assert keep.isChecked() and window.wallpaper_title.text() == window.t('Keep my wallpaper')
+    assert not theme.isChecked() and window.wallpaper_title.text() == window.t('Keep my wallpaper')
     theme.click()
     assert window.choices['wallpaper'] == 'custom' and window.choices['wallpaper_path'] == str(path)
     window.select('wallpaper', 'tahoe')

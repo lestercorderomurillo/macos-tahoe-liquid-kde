@@ -25,7 +25,7 @@ from PyQt6.QtCore import QObject, QPersistentModelIndex, QSignalBlocker, QVarian
 from PyQt6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
 from PyQt6.QtWidgets import (
     QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
-    QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
+    QGraphicsColorizeEffect, QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
     QMessageBox, QAbstractButton, QDoubleSpinBox, QListWidget, QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QStyle, QStyleOptionSpinBox, QStyleOptionButton, QToolButton,
     QVBoxLayout, QWidget,
 )
@@ -3530,7 +3530,7 @@ class InstallerWindow(OpaqueSurface):
         self.body.setContentsMargins(*((18, 16, 18, 18) if self.settings_mode else (32, 16, 32, 14)))
         self.body.setSpacing(12)
         sections = SECTIONS if self.settings_mode else INSTALL_SECTIONS
-        compact = not self.settings_mode and self.page in ("theme", "window_details", "startup")
+        compact = not self.settings_mode and self.page in ("theme", "desktop", "window_details", "startup")
         if not self.settings_mode and self.page in INSTALL_SECTIONS:
             self.body.setContentsMargins(28, 8 if compact else 16, 28, 8 if compact else 16)
         titles = {} if self.settings_mode else (dict(STEPS) | {key: value[0] for key, value in INSTALL_SECTIONS.items()})
@@ -3715,7 +3715,7 @@ class InstallerWindow(OpaqueSurface):
             layout = QVBoxLayout(section)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.setSpacing(6)
-            untitled = ("appearance", "launcher", "wallpaper") if self.settings_mode else ("appearance", "glass_style", "icons", "fonts")
+            untitled = ("appearance", "launcher", "wallpaper") if self.settings_mode else ("appearance", "glass_style", "icons", "fonts", "wallpaper")
             caption = "Screen Configuration" if self.settings_mode and panel == "oled" else PANEL_LABELS[panel]
             if not self.settings_mode and panel not in untitled and len(panels) > 1:
                 title = self.label(caption)
@@ -3731,6 +3731,8 @@ class InstallerWindow(OpaqueSurface):
             self.body = QVBoxLayout(frame)
             side = SETTINGS_ROW_INSET if self.settings_mode else 14
             vertical = 9 if compact else 10 if self.settings_mode else 13
+            if panel == "wallpaper" and not self.settings_mode:
+                side = vertical = 0
             self.body.setContentsMargins(side, vertical, side, vertical)
             self.body.setSpacing(6 if compact else 9)
             try:
@@ -4726,11 +4728,23 @@ class InstallerWindow(OpaqueSurface):
     def page_wallpaper(self):
         if self.choices["wallpaper"] != "keep":
             self.theme_wallpaper = self.choices["wallpaper"]
+        options = self.body
+        if not self.settings_mode:
+            self.use_theme_wallpaper = SettingsSwitch(self.t("Use the theme wallpaper"))
+            self.use_theme_wallpaper.setObjectName("choice-wallpaper-theme")
+            self.use_theme_wallpaper.clicked.connect(
+                lambda enabled: self.select("wallpaper", self.theme_wallpaper if enabled else "keep"))
+            self.body.addWidget(self.use_theme_wallpaper)
+            self.wallpaper_options = QWidget()
+            options = QVBoxLayout(self.wallpaper_options)
+            options.setContentsMargins(0, 0, 0, 0)
+            options.setSpacing(6)
+            self.body.addWidget(self.wallpaper_options)
         hero, hero_layout = self.preference_card()
         row = QHBoxLayout()
         row.setSpacing(18)
         photo = PreviewImage(QPixmap(), corner_radius=8)
-        photo.setFixedSize(184, 104)
+        photo.setFixedSize(QSize(184, 104) if self.settings_mode else QSize(128, 72))
         self.wallpaper_preview = photo
         row.addWidget(photo)
         details = QVBoxLayout()
@@ -4744,34 +4758,19 @@ class InstallerWindow(OpaqueSurface):
         self.wallpaper_appearance = self.label("")
         self.wallpaper_appearance.setObjectName("detail")
         details.addWidget(self.wallpaper_appearance)
-        if not self.settings_mode:
-            source_options = SettingsChoices()
-            source_options.row.setAlignment(Qt.AlignmentFlag.AlignLeft)
-            details.addWidget(source_options)
-            sources = QButtonGroup(self.content)
-            self.groups.append(sources)
-            self.keep_wallpaper = RadioOption(self.t("Keep my wallpaper"))
-            self.use_theme_wallpaper = RadioOption(self.t("Use the theme wallpaper"))
-            for button, value in ((self.keep_wallpaper, "keep"), (self.use_theme_wallpaper, "theme")):
-                button.setObjectName(f"choice-wallpaper-{value}")
-                button.setFont(relative_font(self, .76))
-                sources.addButton(button)
-                source_options.row.addWidget(button)
-            self.keep_wallpaper.clicked.connect(lambda _: self.select("wallpaper", "keep"))
-            self.use_theme_wallpaper.clicked.connect(lambda _: self.select("wallpaper", self.theme_wallpaper))
         self.wallpaper_file_button = GlassButton(self.t("Choose a file…"))
         self.wallpaper_file_button.clicked.connect(self.choose_file)
         row.addLayout(details, 1)
         row.addWidget(self.wallpaper_file_button)
         hero_layout.addLayout(row)
-        self.body.addWidget(hero)
+        options.addWidget(hero)
 
         self.user_wallpaper_buttons = {}
         self.user_wallpaper_images = {}
-        galleries = QGridLayout()
+        galleries = self.wallpaper_galleries = QGridLayout()
         galleries.setHorizontalSpacing(12)
         galleries.setVerticalSpacing(8)
-        self.body.addLayout(galleries)
+        options.addLayout(galleries)
         columns = 1 if self.settings_mode else 2
         for index, (category, keys) in enumerate(WALLPAPER_GROUPS):
             panel = QWidget()
@@ -4796,7 +4795,10 @@ class InstallerWindow(OpaqueSurface):
         personal.addWidget(section_heading(self, self.t("My wallpapers"), top=0))
         self.user_wallpapers, self.user_wallpaper_rows = self.wallpaper_gallery("My wallpapers")
         personal.addWidget(self.user_wallpapers)
-        galleries.addWidget(self.user_wallpaper_section, 1, 0, 1, columns)
+        if self.page == "desktop" and not self.settings_mode:
+            galleries.addWidget(self.user_wallpaper_section, 0, columns)
+        else:
+            galleries.addWidget(self.user_wallpaper_section, 1, 0, 1, columns)
         for path in self.user_wallpaper_paths():
             self.add_user_wallpaper(path)
         self.refresh_wallpaper_controls()
@@ -4906,8 +4908,14 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode:
             using_theme = True
         else:
-            mode = self.use_theme_wallpaper if using_theme else self.keep_wallpaper
-            mode.setChecked(True)
+            self.use_theme_wallpaper.setChecked(using_theme)
+            self.wallpaper_options.setEnabled(using_theme)
+            if using_theme:
+                self.wallpaper_options.setGraphicsEffect(None)
+            elif self.wallpaper_options.graphicsEffect() is None:
+                muted = QGraphicsColorizeEffect(self.wallpaper_options)
+                muted.setColor(QColor("#888888"))
+                self.wallpaper_options.setGraphicsEffect(muted)
         for _, card in self.choice_widgets["wallpaper"]:
             card.setEnabled(using_theme)
         path = Path(self.choices["wallpaper_path"])
@@ -4915,11 +4923,12 @@ class InstallerWindow(OpaqueSurface):
             self.add_user_wallpaper(path.resolve())
         dark = self.choices["appearance"] == "dark" or (
             self.choices["appearance"] == "auto" and not light_control_surface(self))
+        shown = self.theme_wallpaper if not using_theme else selected
         source = None
-        if selected in WALLPAPER_TITLES:
-            title = self.t(WALLPAPER_TITLES[selected])
-            source = f"{selected}{'-dark' if dark else ''}.jpg"
-        elif selected == "custom":
+        if shown in WALLPAPER_TITLES:
+            title = self.t(WALLPAPER_TITLES[shown])
+            source = f"{shown}{'-dark' if dark else ''}.jpg"
+        elif shown == "custom":
             title = path.name
             source = path if path.is_file() else None
         else:
@@ -4930,14 +4939,17 @@ class InstallerWindow(OpaqueSurface):
             preview.setAccessibleName(title)
             preview.update()
         preview.setVisible(source is not None)
-        self.wallpaper_title.setText(title)
+        self.wallpaper_title.setText(title if using_theme else self.t("Keep my wallpaper"))
         self.wallpaper_appearance.setText(self.t("Dark" if dark else "Light"))
-        self.wallpaper_appearance.setVisible(selected in WALLPAPER_TITLES)
+        self.wallpaper_appearance.setVisible(shown in WALLPAPER_TITLES)
         selected_button = self.user_wallpaper_buttons.get(path.resolve()) if selected == "custom" else None
         for button in self.user_wallpaper_images.values():
             button.setChecked(button is selected_button)
         self.wallpaper_file_button.setEnabled(using_theme)
-        self.user_wallpaper_section.setVisible(bool(self.user_wallpaper_buttons))
+        has_personal = bool(self.user_wallpaper_buttons)
+        self.user_wallpaper_section.setVisible(has_personal)
+        if self.page == "desktop" and not self.settings_mode:
+            self.wallpaper_galleries.setColumnStretch(2, int(has_personal))
         self.user_wallpapers.setEnabled(using_theme)
 
     def choose_file(self):
@@ -5120,6 +5132,13 @@ class InstallerWindow(OpaqueSurface):
         reset = GlassButton(self.t("Reset layout" if self.settings_mode else "Reset Dock and panel customization") + "…")
         reset.setObjectName("reset-dock")
         reset.clicked.connect(self.edit_layout_reset)
+        if not self.settings_mode and self.page == "desktop":
+            actions = QHBoxLayout()
+            actions.addStretch()
+            actions.addWidget(button)
+            actions.addWidget(reset)
+            self.body.addLayout(actions)
+            return
         for title, action in (("Dock apps", button), ("Reset Dock and panel customization", reset)):
             if self.settings_mode:
                 row = QHBoxLayout()
