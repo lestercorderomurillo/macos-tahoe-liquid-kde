@@ -72,7 +72,7 @@
 ### 演示
 
 <p align="center">
-  <img src="src/screenshots/previews/spotlight-actions-e29610a03dc1.webp" alt="Spotlight 中已选中的操作按钮" width="640">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Big Sur Iridescence 桌面上的 Golden Gate 外观设置，Liquid Glass 预览中显示着高山草甸" width="1092">
 </p>
 
 <br>

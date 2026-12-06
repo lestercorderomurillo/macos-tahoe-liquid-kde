@@ -72,7 +72,7 @@ Ce projet personnalise l’apparence de votre bureau KDE sous Linux. Il n’incl
 ### Démo
 
 <p align="center">
-  <img src="src/screenshots/previews/spotlight-actions-e29610a03dc1.webp" alt="Spotlight avec le bouton Actions sélectionné" width="640">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Réglages d’apparence de Golden Gate avec un paysage alpin dans l’aperçu Liquid Glass, sur le bureau Big Sur Iridescence" width="1092">
 </p>
 
 <br>
