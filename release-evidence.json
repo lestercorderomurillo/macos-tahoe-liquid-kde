@@ -1,31 +1,27 @@
 {
-  "version": "0.99.6",
+  "version": "0.99.7",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Bundle Big Sur Iridescence, select the menu bar foreground from the wallpaper, apply adaptive About tint and the updated Normal profile, and publish the approved still on both README showcases.",
+  "scope": "Sync localized README layouts, remove superseded screenshots and the old per-app decoration guide, and deliver the CI catalog, contrast probe and Garuda updates.",
   "checks": [
     {
-      "command": "Installed the captured candidate via the native Tahoe installer and the Golden Gate wrapper in separate KDE neon Wayland overlays.",
+      "command": "Reused the maintainer-approved full Iridescence Demo photo in every README.",
       "result": "passed"
     },
     {
-      "command": "Compiled the shared global menu, Acrylic Glass and Dock components and confirmed the installed Acrylic Glass effect was active.",
-      "result": "passed"
-    },
-    {
-      "command": "Ran the native material editor probe for all ten preset and tint combinations, including the independent About component.",
+      "command": "Completed passing Tahoe CI jobs: artix-icons, test (0), test (1), test (3), test (2), cross-distro (arch), cross-distro (arch-kdeunstable), cross-distro (opensuse), cross-distro (cachyos), cross-distro (artix), cross-distro (manjaro), cross-distro (neon), cross-distro (nobara, Fedora simulation), cross-distro (debian), cross-distro (kubuntu), cross-distro (endeavouros, Arch simulation), cross-distro (fedora).",
       "result": "passed"
     }
   ],
   "captures": [
     {
-      "path": "src/screenshots/previews/golden-gate-iridescence-settings-0663e2730145.webp",
-      "sha256": "0663e2730145f05072ca01466df3b431d97537637bb13f55b635582383f7c8df",
+      "path": "src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp",
+      "sha256": "073348c1748ac13bd537a14b1c2f249d14edbba4a58fe548af1786f67e376af2",
       "reviewed": true,
       "edition": "golden-gate",
       "source_commit": "942edf847ad6f7f5d9710bf52a646ed314fd0f7e"
     }
   ],
-  "approval": "The maintainer selected the still showing Golden Gate Settings over Big Sur Iridescence and explicitly authorized publishing v0.99.6 with that photo.",
-  "coverage_limits": "The still comes from the KDE neon Wayland candidate and uses the supplied frame's crop, excluding the player controls. The native material-editor probe ran locally. Live video wallpaper sampling has no separate runtime capture. The cross-distro CI matrix runs independently.",
-  "source_sha256": "958886dea304e17960bbe199a8ae88f74ba8a1dc70f4dc1d3ca32ebfbfb3a236"
+  "approval": "The maintainer requested the uncropped Demo photo, synchronized localized READMEs, deletion of the old README photography, removal of the window-decoration guide and a recommended release.",
+  "coverage_limits": "CI was still running when evidence was recorded. CI: https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/47597743909",
+  "source_sha256": "20d984234bcc37f4cb138b239c2e8c2117074d70acaa5f0fc15e2fc1a90736da"
 }

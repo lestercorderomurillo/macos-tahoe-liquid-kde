@@ -6,7 +6,13 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
-# v0.99.6
+# v0.99.7
+
+- Synced all localized READMEs with the current Demo and full Iridescence screenshot. Removed the older README pictures and the per-app window-decoration guide.
+- Restored the translated About label in the Acrylic Glass component selector and updated the virtual-display CI probe to check wallpaper-driven menu bar contrast.
+- Updated the pinned Garuda Distrobox image used by cross-distribution CI.
+
+## v0.99.6
 
 - Added the original Big Sur Iridescence wallpaper to the desktop picker with matching light and dark images.
 - The menu bar now selects a black or white foreground from the wallpaper. It confirms changes after 200 ms and uses a lighter dark gradient with white text.
