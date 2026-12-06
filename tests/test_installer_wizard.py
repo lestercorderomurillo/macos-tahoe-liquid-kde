@@ -494,12 +494,13 @@ for page, key in [('firefox', 'firefox'), ('boot', 'plymouth')]:
 window.page = 'launcher'; window.render(); app.processEvents()
 from wizard_window import SettingsSwitch
 toggle = window.content.findChild(SettingsSwitch, 'choice-always_show_spotlight')
-photos = [window.content.findChild(QLabel, 'spotlightPreview-' + state) for state in ('off', 'on')]
-assert all(photo and not photo.pixmap().isNull() for photo in photos)
-assert photos[0].pixmap().toImage() != photos[1].pixmap().toImage()
+preview = window.content.findChild(QLabel, 'spotlightPreview')
 initial = toggle.isChecked()
+prompts = (window.t("Spotlight Search"), window.t("Search or Ask"))
+assert preview.text() == prompts[initial] and not toggle.icon().isNull()
 toggle.setFocus(); QTest.keyClick(toggle, Qt.Key.Key_Space); app.processEvents()
 assert window.choices['always_show_spotlight'] is not initial
+assert preview.text() == prompts[not initial]
 toggle.click(); app.processEvents()
 assert window.choices['always_show_spotlight'] is initial
 # Selection leaves the dot rail centered despite unequal button labels.
