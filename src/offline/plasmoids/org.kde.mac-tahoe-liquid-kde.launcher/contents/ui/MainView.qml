@@ -46,7 +46,7 @@ Item {
 	readonly property var searchBar: detachedSearch ? detachedSearchBar : inlineSearchBar
 	readonly property bool detachedSearch: root.floatingSearch
 	readonly property bool tahoeStyle: true // Both entry points use the current Apps grid.
-	readonly property real inlineSearchHeight: clipboardMode ? 56 : 40
+	readonly property real inlineSearchHeight: 40
 	readonly property real searchPopupHeight: searchPopup.height
 	readonly property real searchPopupGap: 11
 	readonly property real categoryHeight: detachedSearch ? 26 : 24

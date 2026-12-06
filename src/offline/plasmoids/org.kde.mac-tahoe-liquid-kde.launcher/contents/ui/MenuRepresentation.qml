@@ -67,7 +67,7 @@ PlasmaCore.Dialog {
 		if (!parent || !main) {
 			return;
 		}
-		var pos = popupPosition(width, height);
+		var pos = popupPosition(width);
 		x = pos.x;
 		y = pos.y;
 	}
@@ -86,7 +86,8 @@ PlasmaCore.Dialog {
 	// Compress the column pitch when the preferred grid would exceed the available screen.
 	readonly property int cellSizeWidth: {
 		const pitch = Math.round(configuredIconSize * 115 / 64);
-		const available = workArea.width - gridFramePadding;
+		const available = (fromSpotlight && !floatingSearch
+            ? Math.min(workArea.width - 32, 640) : workArea.width - (fromSpotlight ? 32 : 0)) - gridFramePadding;
 		return available > 0 ? Math.max(1, Math.min(pitch, Math.floor(available / columns))) : pitch;
 	}
 	readonly property int gridFramePadding: 39
@@ -127,19 +128,21 @@ PlasmaCore.Dialog {
 		main.reset()
 	}
 
-    readonly property rect workArea: {
-        const screen = kicker.screenGeometry;
-        const available = kicker.plasmoid.containment?.availableScreenRect;
-        return available && available.width > 0 && available.height > 0
-            ? Qt.rect(screen.x + available.x, screen.y + available.y, available.width, available.height)
-            : screen;
-    }
+    readonly property rect workArea: kicker.workArea
     readonly property int searchSpace: main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
+    readonly property int gridHeight: rows * cellSizeHeight + Math.round(configuredIconSize / 2)
+        + (floatingSearch ? 80 : 137)
     onWorkAreaChanged: if (visible) Qt.callLater(syncSize)
+    onFromSpotlightChanged: if (visible) Qt.callLater(syncSize)
 
-	function popupPosition(width, height) {
+	function popupPosition(width) {
+        if (fromSpotlight) {
+            return Qt.point(Math.round(kicker.searchAnchor.x - width / 2), kicker.searchAnchor.y + searchSpace);
+        }
+        // Keep the dock search field at its normal Apps position, even when
+        // the clipboard has only one row or its history grows while visible.
+        const height = Math.min(workArea.height, gridHeight + searchSpace);
 		const anchor = dockAnchor || parent;
-        height += searchSpace;
         const screen = kicker.screenGeometry;
 
 		var offset = 0
@@ -199,16 +202,16 @@ PlasmaCore.Dialog {
 		id: fs
 		focus: true
 		// The seven-column reference frame is 844 logical pixels wide.
-        readonly property int preferredWidth: main.clipboardMode ? (main.detachedSearch ? 520 : 640)
-            : root.cellSizeWidth * root.columns + root.gridFramePadding
+        readonly property int preferredWidth: root.fromSpotlight && !main.detachedSearch ? 640
+            : root.fromSpotlight && main.clipboardMode ? 520 : root.cellSizeWidth * root.columns + root.gridFramePadding
         readonly property int preferredHeight: main.clipboardMode
             ? (main.detachedSearch ? 490 : main.inlineSearchHeight + 30
                 + Math.max(68, Math.min(8, main.clipboard.entries.length) * Math.round(main.textSize * 5.2)))
-            : root.rows * root.cellSizeHeight + Math.round(root.configuredIconSize / 2)
-                + (main.detachedSearch ? 80 : 137)
-        implicitWidth: Math.max(1, Math.min(preferredWidth, main.clipboardMode ? root.workArea.width - 32 : root.workArea.width)
+            : root.gridHeight
+        implicitWidth: Math.max(1, Math.min(preferredWidth, root.workArea.width - (root.fromSpotlight ? 32 : 0))
             - root.margins.left - root.margins.right)
-        implicitHeight: Math.max(1, Math.min(preferredHeight, root.workArea.height - root.searchSpace)
+        implicitHeight: Math.max(1, Math.min(preferredHeight,
+            root.fromSpotlight ? kicker.searchHeightLimit - root.searchSpace : Math.min(root.gridHeight, root.workArea.height - root.searchSpace))
             - root.margins.top - root.margins.bottom)
         Behavior on implicitWidth {
             enabled: root.visible

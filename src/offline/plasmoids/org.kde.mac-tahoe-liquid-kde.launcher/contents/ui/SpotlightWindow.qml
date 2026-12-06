@@ -36,7 +36,7 @@ PlasmaCore.Dialog {
     readonly property bool chat: question.length > 0
     readonly property bool working: chat && matches.asking
     readonly property bool conversation: chat && !working
-    readonly property rect workArea: kicker.appsWindow?.workArea ?? kicker.screenGeometry
+    readonly property rect workArea: kicker.workArea
     readonly property bool dark: smartSearch || field.Kirigami.Theme.backgroundColor.hslLightness < 0.5
     readonly property string textFamily: smartSearch ? "SF Pro Text" : Qt.application.font.family
     readonly property color ink: dark ? "#f7f7f8" : "#22272d"
@@ -45,7 +45,7 @@ PlasmaCore.Dialog {
                                   Qt.resolvedUrl("icons/actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
     readonly property var modeIconSizes: [34, 26, 28, 25]
     readonly property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
-    readonly property size previewSize: smartSearch ? Qt.size(816, 621) : Qt.size(637, 620)
+    readonly property size previewSize: smartSearch ? Qt.size(816, kicker.maximumPreviewHeight) : Qt.size(637, 620)
     property real surfaceWidth: Math.min(workArea.width - 32, working ? workingContent.implicitWidth + 40 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
     Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     property real modeProgress: modeButtons ? 1 : 0
@@ -64,13 +64,13 @@ PlasmaCore.Dialog {
     readonly property bool offerResults: (questionOnly || inlineAnswer) && !chat
     readonly property bool inlineAnswer: smartSearch && !showAllMatches && matches.calculation !== ""
     readonly property int filterHeight: filters.visible ? 31 : 0
-    readonly property int browseHeight: Math.max(80, Math.min(490, kicker.screenGeometry.height - barHeight - 40))
+    readonly property int browseHeight: Math.max(0, Math.min(490, kicker.searchHeightLimit - barHeight - (smartSearch ? 11 : 0)))
     readonly property int listHeight: smartSearch && fileGrid
         ? Math.min(browseHeight, filterHeight + 2 * files.inset + files.headingHeight
             + Math.ceil(files.count / files.columns) * files.cellHeight)
         : (smartSearch || (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions)))
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
-    property int bodyHeight: working ? 0 : previewing ? Math.min(previewSize.height, kicker.screenGeometry.height - 32) - barHeight : conversation ? Math.max(0, Math.min(600, workArea.height - 32) - barHeight) : questionOnly ? 0 : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : hasResults ? listHeight : 0
+    property int bodyHeight: working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, kicker.searchHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, kicker.searchHeightLimit) - barHeight) : questionOnly ? 0 : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : hasResults ? listHeight : 0
     Behavior on bodyHeight {
         enabled: popup.visible && !popup.working
         NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
@@ -98,9 +98,8 @@ PlasmaCore.Dialog {
         }
     }
     function position() {
-        const s = workArea;
-        x = Math.round(s.x + (s.width - surfaceWidth) / 2);
-        y = Math.round(Math.max(s.y + 12, Math.min(s.y + s.height * 0.30, s.y + s.height - height - 16)));
+        x = Math.round(kicker.searchAnchor.x - surfaceWidth / 2);
+        y = kicker.searchAnchor.y;
     }
     function openSearch(smart) {
         scopeChange.stop();
@@ -172,7 +171,6 @@ PlasmaCore.Dialog {
         matches.search("", Native.SpotlightModel.Everywhere);
     }
     onWidthChanged: if (visible) position()
-    onHeightChanged: if (visible) position()
     onWorkAreaChanged: if (visible) position()
 
     mainItem: FocusScope {

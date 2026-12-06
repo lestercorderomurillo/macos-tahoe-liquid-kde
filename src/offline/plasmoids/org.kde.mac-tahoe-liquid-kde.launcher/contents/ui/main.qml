@@ -48,6 +48,21 @@ PlasmoidItem {
         }
     }
     readonly property var dockButtonIcon: Plasmoid.icon
+    readonly property rect workArea: {
+        const screen = screenGeometry;
+        const available = kicker.plasmoid.containment?.availableScreenRect;
+        return available && available.width > 0 && available.height > 0
+            ? Qt.rect(screen.x + available.x, screen.y + available.y, available.width, available.height)
+            : screen;
+    }
+    // Reserve room below the search bar for the largest file preview. Typing,
+    // changing scope and waiting for the assistant must not move its anchor.
+    readonly property int maximumPreviewHeight: 621
+    readonly property point searchAnchor: Qt.point(
+        workArea.x + workArea.width / 2,
+        Math.round(workArea.y + Math.max(16, Math.min(workArea.height * 0.30,
+            workArea.height - maximumPreviewHeight - 16))))
+    readonly property int searchHeightLimit: Math.max(1, workArea.y + workArea.height - searchAnchor.y - 16)
     property SpotlightWindow spotlightWindow
     property MenuRepresentation appsWindow
     // Keep the outgoing surface mapped until the destination has drawn a frame.
