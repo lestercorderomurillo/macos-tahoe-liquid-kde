@@ -4502,37 +4502,39 @@ class InstallerWindow(OpaqueSurface):
     def page_appearance(self):
         if self.page not in SECTIONS and self.page not in INSTALL_SECTIONS:
             self.body.addSpacing(10)
-        layout = self.body
+        layout = QHBoxLayout()
+        layout.addWidget(self.label("Appearance"), 1, Qt.AlignmentFlag.AlignTop)
+        samples = QWidget()
+        samples.setFixedWidth(GlassSample.preview_width)
+        selector = QHBoxLayout(samples)
+        selector.setContentsMargins(0, 0, 0, 0)
+        selector.setSpacing(0)
+        sample_size = QSize(78, 48)
+        group = QButtonGroup(self.content)
+        self.groups.append(group)
+        modes = (("light", "Light"), ("dark", "Dark"), ("auto", "Auto"))
+        if not self.settings_mode:
+            modes = (modes[2], *modes[:2])
+        for mode, caption in modes:
+            button = AppearanceSample()
+            button.setObjectName("choice-appearance-" + mode)
+            button.setText(self.t(caption))
+            button.setAccessibleName(button.text())
+            button.setFont(relative_font(self, .76))
+            button.setIcon(appearance_art(self.asset_edition, mode))
+            button.setIconSize(sample_size)
+            button.setFixedSize(sample_size.width() + 6, sample_size.height() + 12 + button.fontMetrics().height())
+            button.setCheckable(True)
+            group.addButton(button)
+            self.bind_choice("appearance", mode, button)
+            button.setChecked(mode == (self.queued_appearance or self.pending_appearance or self.choices["appearance"]))
+            button.clicked.connect(lambda _, choice=mode: self.select("appearance", choice))
+            if selector.count():
+                selector.addStretch()
+            selector.addWidget(button)
+        layout.addWidget(samples)
+        self.body.addLayout(layout)
         if self.settings_mode:
-            layout = QHBoxLayout()
-            layout.addWidget(self.label("Appearance"), 1, Qt.AlignmentFlag.AlignTop)
-            samples = QWidget()
-            samples.setFixedWidth(GlassSample.preview_width)
-            selector = QHBoxLayout(samples)
-            selector.setContentsMargins(0, 0, 0, 0)
-            selector.setSpacing(0)
-            sample_size = QSize(78, 48)
-            group = QButtonGroup(self.content)
-            self.groups.append(group)
-            for mode, caption in (("light", "Light"), ("dark", "Dark"), ("auto", "Auto")):
-                button = AppearanceSample()
-                button.setObjectName("choice-appearance-" + mode)
-                button.setText(self.t(caption))
-                button.setAccessibleName(button.text())
-                button.setFont(relative_font(self, .76))
-                button.setIcon(appearance_art(self.asset_edition, mode))
-                button.setIconSize(sample_size)
-                button.setFixedSize(sample_size.width() + 6, sample_size.height() + 12 + button.fontMetrics().height())
-                button.setCheckable(True)
-                group.addButton(button)
-                self.bind_choice("appearance", mode, button)
-                button.setChecked(mode == (self.queued_appearance or self.pending_appearance or self.choices["appearance"]))
-                button.clicked.connect(lambda _, choice=mode: self.select("appearance", choice))
-                if selector.count():
-                    selector.addStretch()
-                selector.addWidget(button)
-            layout.addWidget(samples)
-            self.body.addLayout(layout)
             from material_controls import material_controls
             self.panel_frames["glass_style"] = material_controls(self, inline=True)
             if self.appearance_process:
@@ -4540,10 +4542,16 @@ class InstallerWindow(OpaqueSurface):
             if self.appearance_error:
                 self.body.addWidget(self.label(self.appearance_error))
             return
-        self.cards("appearance", [
-            (mode, title, "", appearance_art(self.asset_edition, mode).pixmap(QSize(88, 54), 2))
-            for mode, title in (("auto", "Auto"), ("light", "Light"), ("dark", "Dark"))
-        ], columns=3, compact=True, default_first=False, layout=layout, preview_height_limit=131)
+        self.separator()
+        color_row = QHBoxLayout()
+        color_row.addWidget(self.label("Color"), 1)
+        swatches = QWidget()
+        swatches.setFixedWidth(GlassSample.preview_width)
+        colors = self.color_selector()
+        colors.setContentsMargins(0, 0, 0, 0)
+        swatches.setLayout(colors)
+        color_row.addWidget(swatches)
+        self.body.addLayout(color_row)
 
     def page_theme_choices(self):
         # Finder opacity is available even without an installed theme baseline.
@@ -4645,6 +4653,19 @@ class InstallerWindow(OpaqueSurface):
         rows.addWidget(appearance_label, 2, 0, alignment=label_alignment)
         rows.addWidget(self.icon_appearance_options, 2, 2, right)
 
+        colors = self.color_selector()
+        if self.settings_mode:
+            color_row = QHBoxLayout()
+            color_row.addWidget(color_label, 1)
+            color_row.addLayout(colors)
+            self.body.addLayout(color_row)
+        else:
+            rows.addLayout(colors, 3, 1, 1, 2, right)
+        self.body.addLayout(rows)
+        if not self.settings_mode:
+            self.refresh_icon_controls()
+
+    def color_selector(self):
         colors = QHBoxLayout()
         colors.setSpacing(3)
         self.color_buttons = {}
@@ -4663,16 +4684,7 @@ class InstallerWindow(OpaqueSurface):
             self.color_buttons[name] = button
             button.clicked.connect(lambda _, value=name: self.select("color", value))
             colors.addWidget(button)
-        if self.settings_mode:
-            color_row = QHBoxLayout()
-            color_row.addWidget(color_label, 1)
-            color_row.addLayout(colors)
-            self.body.addLayout(color_row)
-        else:
-            rows.addLayout(colors, 3, 1, 1, 2, right)
-        self.body.addLayout(rows)
-        if not self.settings_mode:
-            self.refresh_icon_controls()
+        return colors
 
     def refresh_icon_controls(self):
         using_theme = self.choices["icons"] != "keep"

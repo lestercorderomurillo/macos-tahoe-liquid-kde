@@ -354,7 +354,7 @@ import sys
 from pathlib import Path
 sys.path[:0] = [str(Path.cwd() / 'src/scripts'), str(Path.cwd() / 'src/installer')]
 from PyQt6.QtWidgets import QApplication, QCheckBox, QSlider, QComboBox, QPushButton, QLabel
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtTest import QTest
 from installer_ui import _make_installer_bridge
 from wizard_window import CheckOption, ChoiceCard, InstallerWindow, RadioOption, STEPS, INSTALL_FLOW, ASSETS
@@ -430,7 +430,12 @@ for page, _ in STEPS:
             expected = 'SF Pro Display' if widget.objectName() == 'pageTitle' else 'SF Pro Text'
             assert QFontInfo(widget.font()).family() == expected, (page, widget.objectName())
     cards = window.content.findChildren(ChoiceCard)
-    if page in ('appearance', 'wallpaper', 'window_controls', 'button_position', 'shadows'):
+    if page == 'appearance':
+        choices = dict(window.choice_widgets['appearance'])
+        assert choices[window.choices['appearance']].isChecked()
+        assert all(button.iconSize() == QSize(78, 48) for button in choices.values())
+        assert window.color_buttons[window.choices['color']].isVisible()
+    if page in ('wallpaper', 'window_controls', 'button_position', 'shadows'):
         assert cards and cards[0].isChecked(), page
         assert cards[0].height() > 80, page
     if page == 'files':
