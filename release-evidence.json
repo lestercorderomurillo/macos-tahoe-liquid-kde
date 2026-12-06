@@ -6,5 +6,5 @@
   "captures": [],
   "approval": "The maintainer requested a local 0.99.10 candidate and deferred publication.",
   "coverage_limits": "Desktop installation, single-banner behavior and the return to native Plasma banners on uninstall await human validation. The Spotlight transition awaits human visual review.",
-  "source_sha256": "443801cf38a75acb7cdfa966b980ed3f74d64ace0f4b4489f6798a0e4c057d42"
+  "source_sha256": "434aa010a2b388b906bcb5b36dde12817e2695e8a138611a454c4ad3a3d2bf25"
 }

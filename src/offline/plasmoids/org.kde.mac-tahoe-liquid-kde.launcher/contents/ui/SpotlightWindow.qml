@@ -67,7 +67,7 @@ PlasmaCore.Dialog {
     readonly property int modeButtonGap: Math.round(8 * chooserProgress)
     readonly property int modeButtonSize: Math.round(chooserProgress * Math.max(0,
         Math.min(barHeight, Math.floor((surfaceWidth - 96) / modes.length) - 8)))
-    readonly property bool canChooseMode: !browsing && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
+    readonly property bool canChooseMode: !openingBrowser && !browsing && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
     readonly property bool modeChooserVisible: choosing && canChooseMode
     readonly property bool modeMenu: modeChooserVisible && smartSearch
     readonly property bool modeButtons: modeChooserVisible && !smartSearch
