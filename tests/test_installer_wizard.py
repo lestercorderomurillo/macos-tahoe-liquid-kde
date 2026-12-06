@@ -483,8 +483,7 @@ for page, key in [('firefox', 'firefox'), ('boot', 'plymouth')]:
         size = preview.pixmap().deviceIndependentSize()
         assert (size.width(), size.height()) == (108, 108)
         assert preview.pixmap().toImage().pixelColor(0, 0).alpha() == 0
-        assert abs(preview.geometry().center().x() - window.content.rect().center().x()) <= 1
-        assert preview.geometry().bottom() < options[0].y()
+        assert preview.geometry().left() > options[0].geometry().right()
     else:
         assert all(label.pixmap().isNull() for label in window.content.findChildren(QLabel))
     options[1].click(); app.processEvents()
@@ -966,7 +965,7 @@ window.select('oled_care', True); assert spins[0].value() == 17
 import os
 window.choices.update(files='nautilus', acrylic_glass=True)
 window.page = 'welcome'; window.render(); app.processEvents()
-assert len(INSTALL_FLOW) == 11 and 'windows' not in INSTALL_FLOW
+assert len(INSTALL_FLOW) == 9 and 'windows' not in INSTALL_FLOW
 window.resize(window.minimumSize())
 scrollable_steps = set()
 for section in INSTALL_FLOW[1:]:
@@ -983,13 +982,11 @@ for section in INSTALL_FLOW[1:]:
         assert window.scroll.verticalScrollBar().maximum() == 0, section
         window.resize(window.minimumSize()); app.processEvents()
     if section == 'desktop':
-        assert set(window.panel_frames) == {'wallpaper'}
-    if section == 'dock_bar':
-        assert 'launcher' not in window.panel_frames
+        assert set(window.panel_frames) == {'wallpaper', 'layout'}
 assert 'widget_setup' in INSTALL_FLOW
 assert not scrollable_steps.intersection({'theme', 'window_details', 'startup', 'summary'}), scrollable_steps
 window.previous()
-assert window.page == 'display'
+assert window.page == 'startup' and set(window.panel_frames) == {'boot', 'oled'}
 def reopen_from_completion(old):
     old.next.click()
     assert not old.isVisible() and not old.settings_mode and old.page == 'done'

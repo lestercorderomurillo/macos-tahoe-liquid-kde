@@ -104,13 +104,11 @@ SUMMARY_SECTIONS = {
 INSTALL_SECTIONS = {
     "theme": ("Appearance", ("appearance", "glass_style")),
     "personalization": ("Icons & Typography", ("icons", "fonts")),
-    "desktop": ("Wallpaper", ("wallpaper",)),
+    "desktop": ("Desktop", ("wallpaper", "layout")),
     "widget_setup": ("Widgets", ("desktop_widgets",)),
-    "dock_bar": (SUMMARY_SECTIONS["dock_bar"][0], SUMMARY_SECTIONS["dock_bar"][2]),
     "window_details": ("Windows", ("window_controls", "button_position", "shadows")),
     "applications": ("Applications", ("launcher", "files", "firefox")),
-    "startup": ("Startup", ("boot",)),
-    "display": ("Display", ("oled",)),
+    "startup": ("Startup & Display", ("boot", "oled")),
 }
 INSTALL_FLOW = ("welcome", *INSTALL_SECTIONS, "summary")
 INSTALL_SIDEBAR_ICONS = {
@@ -119,11 +117,9 @@ INSTALL_SIDEBAR_ICONS = {
     "personalization": ("type-size", "#c83e78"),
     "desktop": ("wallpaper", "#24865d"),
     "widget_setup": ("widget-layout", "#dd7833"),
-    "dock_bar": ("dock", "#52617c"),
     "window_details": ("windows", "#5369bc"),
     "applications": ("apps", "url(#assistanceTile)"),
     "startup": ("power", "#947027"),
-    "display": ("display", "#397fa9"),
     "summary": ("checklist", "#398443"),
 }
 PANEL_LABELS = {
@@ -5382,10 +5378,16 @@ class InstallerWindow(OpaqueSurface):
         size = 120 if self.settings_mode else 108
         preview = self.image("boot-preview.png", width=size, height=size)
         preview.setObjectName("bootAnimationPreview")
-        self.body.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
         if self.settings_mode:
+            self.body.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
             return
-        self.radio("plymouth", [(True, "Use the theme animation"), (False, "Keep my boot animation")])
+        row = QHBoxLayout()
+        choices = QVBoxLayout()
+        self.radio("plymouth", [(True, "Use the theme animation"), (False, "Keep my boot animation")],
+                   option_layout=choices)
+        row.addLayout(choices, 1)
+        row.addWidget(preview)
+        self.body.addLayout(row)
 
     def page_oled(self):
         if self.settings_mode:
