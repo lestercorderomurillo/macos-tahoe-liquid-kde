@@ -91,11 +91,15 @@ bool hasSettingsUpdate()
         + QStringLiteral("/mac-tahoe-liquid-kde/");
     const QByteArray channel = read(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
         + QStringLiteral("/mac-tahoe-liquid-kde/update-channel"));
-    const QString marker = channel == "experimental" || channel == "rolling"
-        ? QStringLiteral("menu-update-experimental") : QStringLiteral("menu-update-recommended");
+    const bool includeExperimental = channel == "experimental" || channel == "rolling";
     const QByteArray source = read(folder + QStringLiteral("settings-source"));
     const QByteArray version = read(folder + QStringLiteral("installed-version"));
-    return !source.isEmpty() && !version.isEmpty() && read(folder + marker) == source + '\n' + version;
+    if (source.isEmpty() || version.isEmpty()) {
+        return false;
+    }
+    const QByteArray installed = source + '\n' + version;
+    return read(folder + QStringLiteral("menu-update-recommended")) == installed
+        || (includeExperimental && read(folder + QStringLiteral("menu-update-experimental")) == installed);
 }
 
 } // namespace

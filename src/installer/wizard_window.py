@@ -2449,7 +2449,7 @@ class InstallerWindow(OpaqueSurface):
             elif page == "restoration":
                 terms += ("Reinstall", "Uninstall")
             elif page == "updates":
-                terms += ("Enable experimental update channel",)
+                terms += ("Also include experimental updates",)
             elif page == "general":
                 terms += ("Report a bug", "GitHub", "Chip", "Graphics", "Memory", "Startup disk")
             elif page == "applications":
@@ -4340,7 +4340,8 @@ class InstallerWindow(OpaqueSurface):
         grid = QGridLayout(updates)
         grid.setContentsMargins(SETTINGS_ROW_INSET, 9, SETTINGS_ROW_INSET, 9)
         grid.setColumnStretch(0, 1)
-        channels = SettingsSwitch(self.t("Enable experimental update channel"))
+        channels = SettingsSwitch(self.t("Also include experimental updates"))
+        channels.setToolTip(self.t("Recommended updates are always included."))
         channels.setFont(label_font)
         channels.setChecked(channel() == "experimental")
         def select_channel():
