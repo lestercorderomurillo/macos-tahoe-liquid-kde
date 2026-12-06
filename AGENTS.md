@@ -65,14 +65,12 @@ owning file for values and procedures that change.
 
 ## Human validation
 
-The human is the tester. Agents implement fixes and use existing logs,
-test results, and user observations to diagnose problems. Do not run, trigger,
-or rerun tests, validation builds, verification commands, VM checks, or visual
-checks. Do not monitor CI to validate a change. Use the human's assessment
-as the acceptance decision.
-
-CI workflows run through their configured events. A requested delivery may
-trigger those events. Leave validation and review of the results to the human.
+For bug fixes, use the maintainer’s reproduction, logs and observations as
+acceptance evidence. Run focused tests when requested. For new features,
+agents must exercise the user-facing flow end to end in an isolated
+environment before release, including uninstall or rollback when applicable.
+Record the environment, outcome and coverage limits. CI complements this
+exercise. The maintainer reviews the actual candidate for visual changes.
 
 ## Delivery
 

@@ -715,6 +715,40 @@ def _dpkg_journal_pending() -> bool:
         return False
 
 
+def _recover_cachyos_kitty(install: list[str], pkgs: tuple[str, ...]) -> bool:
+    """Recover missing Kitty packages at the versions in the configured Arch extra database."""
+    from distro import package_installed
+    family = tuple(name for name in ("kitty", "kitty-shell-integration", "kitty-terminfo")
+                   if not package_installed(name))
+    if "kitty" not in family:
+        return False
+    query = subprocess.run(
+        ["/usr/bin/pacman", "-Sp", "--needed", "--print-format", "%r %n %f",
+         *("extra/" + name for name in family)],
+        text=True, capture_output=True, check=False,
+    )
+    if query.returncode:
+        return False
+    urls = []
+    for line in query.stdout.splitlines():
+        fields = line.split()
+        if len(fields) != 3:
+            continue
+        repository, name, filename = fields
+        if repository != "extra" or name not in family:
+            continue
+        if not re.fullmatch(re.escape(name) + r"-[\w.+:~-]+-[\w.]+-x86_64\.pkg\.tar\.zst", filename):
+            return False
+        urls.append(f"https://archive.archlinux.org/packages/k/{name}/{filename}")
+    if not any("/kitty/" in url for url in urls):
+        return False
+    note(tr("Retrying Kitty from the Arch Linux Archive using the versions in the local package database."))
+    if not _run_pkg_cmd(["pacman", "-U", "--needed", "--noconfirm"], *urls):
+        return False
+    remaining = [name for name in pkgs if name != "kitty"]
+    return not remaining or _run_pkg_cmd(install, *remaining)
+
+
 def pkg_sync_install(*pkgs: str) -> bool:
     """Refresh when required by the distro, then install the packages.
     --needed lets the package manager skip what's already current."""
@@ -748,6 +782,11 @@ def pkg_sync_install(*pkgs: str) -> bool:
         return _run_pkg_cmd(install) and _run_pkg_cmd(install, *pkgs)
     installed = _run_pkg_cmd(install, *pkgs)
     if not installed and install[0] == "pacman":
+        from distro import current_distro
+        if "kitty" in pkgs and current_distro() == "cachyos":
+            check_cancelled()
+            if _recover_cachyos_kitty(install, pkgs):
+                return True
         note(tr("If your mirrors no longer have the required package versions, complete a normal system update and retry the installer."))
     return installed
 

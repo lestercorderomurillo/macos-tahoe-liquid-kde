@@ -464,3 +464,29 @@ def test_apt_healthy_database_does_not_trigger_repair_for_unavailable_package(mo
     monkeypatch.setattr(utils, "_run_pkg_cmd", transaction)
     assert not utils.pkg_sync_install("unavailable")
     assert [command[1] for command in calls] == ["update", "install", "check"]
+
+@pytest.mark.parametrize("archive_ok", [True, False])
+def test_cachyos_kitty_recovery_preserves_other_dependencies(monkeypatch, archive_ok):
+    import distro
+    install = ["pacman", "-S", "--noconfirm", "--needed"]
+    monkeypatch.setattr(distro, "current_distro", lambda: "cachyos")
+    monkeypatch.setattr(distro, "package_manager_install_cmd", lambda: install)
+    monkeypatch.setattr(distro, "package_manager_sync_cmd", lambda: None)
+    monkeypatch.setattr(distro, "package_installed", lambda name: name == "kitty-terminfo")
+    def query(cmd, **kwargs):
+        assert cmd[-2:] == ["extra/kitty", "extra/kitty-shell-integration"]
+        lines = ["extra kitty kitty-0.49.2-1-x86_64.pkg.tar.zst",
+                 "extra kitty-shell-integration kitty-shell-integration-0.49.2-1-x86_64.pkg.tar.zst",
+                 "other librsync not-an-archive-target"]
+        return subprocess.CompletedProcess(cmd, 0, stdout="\n".join(lines))
+    monkeypatch.setattr(utils.subprocess, "run", query)
+    transactions = []
+    def execute(cmd, *targets):
+        transactions.append((cmd, targets))
+        return archive_ok if "-U" in cmd else len(transactions) > 1
+    monkeypatch.setattr(utils, "_run_pkg_cmd", execute)
+    assert utils.pkg_sync_install("cmake", "kitty") is archive_ok
+    archive = "https://archive.archlinux.org/packages/k/"
+    assert transactions[1][1] == (archive + "kitty/kitty-0.49.2-1-x86_64.pkg.tar.zst",
+                                   archive + "kitty-shell-integration/kitty-shell-integration-0.49.2-1-x86_64.pkg.tar.zst")
+    assert transactions[2:] == ([(install, ("cmake",))] if archive_ok else [])
