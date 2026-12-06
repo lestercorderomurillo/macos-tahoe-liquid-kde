@@ -6,6 +6,7 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Shapes
 import QtQuick.Controls.impl as ControlsImpl
 import "js/LauncherGlass.js" as LauncherGlass
@@ -220,7 +221,14 @@ PlasmaCore.Dialog {
             }
             return canvas.mapToItem(popup.contentItem, 0, 0);
         }
-        width: popup.surfaceWidth
+        // Plasma also negotiates the native dialog size. Once a classic scope
+        // opens, its content and native bounds must agree on the final width.
+        readonly property bool classicResults: !popup.smartSearch && !popup.previewing
+            && (popup.scope === Native.SpotlightModel.Files || popup.scope === Native.SpotlightModel.Actions)
+        readonly property int classicWidth: Math.max(1, Math.min(640, popup.workArea.width - 32))
+        Layout.minimumWidth: classicResults ? classicWidth : 0
+        Layout.maximumWidth: classicResults ? classicWidth : Infinity
+        width: classicResults ? classicWidth : popup.surfaceWidth
         // Keep the native surface configured while result cards animate. The
         // glass and input regions above cover only the visible controls.
         height: kicker.searchHeightLimit
