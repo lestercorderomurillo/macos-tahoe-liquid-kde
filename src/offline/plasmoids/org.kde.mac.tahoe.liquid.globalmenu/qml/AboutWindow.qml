@@ -47,6 +47,7 @@ Window {
         cornerRadius: glass.radius
         preferred: aboutWindow.primaryTextColor
         fill: glass.color
+        surface: glass
         tintEnabled: glassSettings.dynamicTinting
     }
 
@@ -303,6 +304,7 @@ Window {
         darkAppearance: aboutWindow.isDarkTheme
         clearSurface: popupSurface.clearSurface
         settings: glassSettings
+        adaptiveTint: backdrop.surfaceTint
 
         // Let the compositor move the frameless window on Wayland and X11.
         MouseArea {

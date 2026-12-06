@@ -203,7 +203,7 @@
     },
     "components": {
       "about": {
-        "BlurStrength": 1.5,
+        "BlurStrength": 7.01,
         "Brightness": 0.95,
         "GradientBottomColor": "#ffffff",
         "GradientCenterColor": "#ffffff",
@@ -216,7 +216,7 @@
         "RefractionWidth": 40,
         "RgbDriftStrength": 1,
         "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 91
+        "SurfaceTransparencyLight": 10.63
       },
       "apps": {
         "BlurStrength": 6.41,

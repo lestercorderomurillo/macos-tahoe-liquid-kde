@@ -29,6 +29,7 @@ Window {
         cornerRadius: glass.radius
         preferred: Kirigami.Theme.textColor
         fill: glass.color
+        surface: glass
         tintEnabled: glassSettings.dynamicTinting
     }
     property var applicationInfo: ({})
@@ -99,6 +100,7 @@ Window {
         darkAppearance: root.isDarkTheme
         clearSurface: popupSurface.clearSurface
         settings: glassSettings
+        adaptiveTint: backdrop.surfaceTint
 
         // Let the compositor move the frameless window on Wayland and X11.
         MouseArea {

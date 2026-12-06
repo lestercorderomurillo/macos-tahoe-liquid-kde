@@ -14,6 +14,7 @@ Rectangle {
     required property bool darkAppearance
     required property bool clearSurface
     required property NativeGlass.GlassSettings settings
+    property color adaptiveTint: "transparent"
     objectName: "aboutGlassSurface"
     anchors.fill: parent
     radius: 22
@@ -23,6 +24,12 @@ Rectangle {
         if (darkAppearance)
             return Qt.rgba(0, 0, 0, opacity >= 0 ? opacity : (clearSurface ? 0.01 : 0.48));
         return Qt.rgba(1, 1, 1, opacity >= 0 ? opacity : (clearSurface ? 0.60 : 0.55));
+    }
+    Rectangle {
+        anchors.fill: parent
+        radius: surface.radius
+        color: surface.adaptiveTint
+        visible: color.a > 0
     }
     AboutKeyline { objectName: "aboutKeyline"; anchors.fill: parent; radius: surface.radius }
 }

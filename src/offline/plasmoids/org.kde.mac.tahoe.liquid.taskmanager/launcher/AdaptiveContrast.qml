@@ -109,12 +109,12 @@ QtObject {
         return sampler.animatedSurfaceTint(item, surfaceBounds(item), foreground, fill, profile);
     }
 
-    function componentSurfaceTint(sampler, item, fill, bounds = surfaceBounds(item)) {
+    function componentSurfaceTint(sampler, item, fill, bounds = surfaceBounds(item), foreground = "white") {
         if (!sampler?.window || !settings.dynamicTinting) return "transparent";
         const profile = settings.contrastProfiles["controlcenter.glass"];
         if (profile?.tintTarget !== "surface") return "transparent";
         sampler.backdropRevision;
-        return sampler.animatedSurfaceTint(item, bounds, "white", fill, profile, true);
+        return sampler.animatedSurfaceTint(item, bounds, foreground, fill, profile, true);
     }
 
     function foreground(sampler, item, base, fill, centerX, textWidth) {

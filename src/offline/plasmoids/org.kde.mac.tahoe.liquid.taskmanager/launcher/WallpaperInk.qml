@@ -31,7 +31,7 @@ PanelWallpaper {
     }
     readonly property color foreground: {
         if (active && panelPalette)
-            return (panelSource?.baseForeground ?? base).hslLightness < 0.5 ? "black" : "white";
+            return panelSource?.baseForeground ?? "black";
         if (!panelSource || !settings.dynamicTinting) return base;
         panelSource.revision;
         const profile = settings.contrastProfiles[profileId];

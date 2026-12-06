@@ -86,7 +86,7 @@ PlasmoidItem {
             displayCorners: Qt.size(barTint.cornerExtent, barTint.cornerControlFraction)
         }
 
-        readonly property real shadowStrength: menuInk.panelSource?.shadowStrength ?? 0
+        readonly property real shadowStrength: menuInk.foreground.hslLightness > 0.5 ? 0.128 : 0
         function scrimColor(position: real): color {
             const remaining = 1 - position
             return Qt.rgba(0, 0, 0, shadowStrength * remaining * remaining)

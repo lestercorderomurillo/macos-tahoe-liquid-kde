@@ -21,8 +21,13 @@ QtObject {
     }
     required property color preferred
     required property color fill
+    required property Item surface
     required property bool tintEnabled
+    readonly property color surfaceTint: tintEnabled
+        ? NativeGlass.AdaptiveContrast.componentSurfaceTint(sampler, surface, fill,
+            NativeGlass.AdaptiveContrast.surfaceBounds(surface), preferred)
+        : "transparent"
     function foregroundFor(item, base = preferred) {
-        return tintEnabled ? NativeGlass.AdaptiveContrast.resolve(sampler, item, base, fill, "about.window", window.contentItem, window.contentItem, preferred) : base;
+        return tintEnabled ? NativeGlass.AdaptiveContrast.resolve(sampler, item, base, fill, "about.window", window.contentItem, window.contentItem, preferred, undefined, undefined, surfaceTint) : base;
     }
 }
