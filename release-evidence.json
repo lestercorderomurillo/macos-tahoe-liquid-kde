@@ -1,19 +1,15 @@
 {
-  "version": "0.100.4",
+  "version": "0.100.5",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Restore terminal backdrop blur for Konsole and GNOME Console and translate the Kitty recovery message.",
+  "scope": "Translate installer and Settings messages, command-line help, Spotlight actions and global menu labels in fourteen languages.",
   "checks": [
     {
-      "command": "Isolated KWin/Wayland capture with the candidate effect loaded and unloaded, using actual Konsole and GNOME Console windows against a checkerboard.",
-      "result": "passed"
-    },
-    {
-      "command": "python -m pytest -q tests/test_multilanguage.py::test_every_python_message_has_a_complete_catalog",
+      "command": "Shared KDE catalog generation with python src/scripts/build_translations.py (msgfmt --check --check-format for each emitted PO).",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the side-by-side terminal preview and requested recommended publication.",
-  "coverage_limits": "Shared Wayland effect tested with a translucent Konsole profile and GNOME Console. Measured checkerboard edge contrast fell from 39 to 2.8 and from 18 to 0.9 respectively. X11 and full desktop reinstallation were not exercised for this fix.",
-  "source_sha256": "c294c2a01ee986b60f85326b428a5155cab2f0afcadc24f36e3b1fe5196a278b"
+  "approval": "The maintainer requested a new release with the translation fixes.",
+  "coverage_limits": "Catalog compilation covers the shared KDE messages. No desktop walkthrough or independent linguistic review across all fourteen languages was performed.",
+  "source_sha256": "3e9fa6c75fec54650d8a8f982a2cee09e9df8e482c91eca43498514982ae3b84"
 }
