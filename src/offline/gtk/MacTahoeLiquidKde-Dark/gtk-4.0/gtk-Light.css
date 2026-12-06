@@ -7848,6 +7848,15 @@ window.shortcuts headerbar > windowhandle {
   padding: 0;
 }
 
+/* GNOME Console paints the VTE background itself, including when maximized. */
+kgx-tab vte-terminal {
+  opacity: 0.72;
+}
+
+window.terminal-window.background:backdrop {
+  background-color: color-mix(in srgb, @window_bg_color 55%, transparent);
+}
+
 .ptyxis-window vte-terminal {
   background: none;
 }
