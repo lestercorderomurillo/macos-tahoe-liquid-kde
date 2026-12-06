@@ -1,15 +1,15 @@
 {
-  "version": "0.99.8",
+  "version": "0.99.9",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Committed dev changes through the reviewed launcher candidate c0b1ce05 and paired wrapper updates.",
+  "scope": "Repair launcher geometry, Focus catalogs and material integration probes. Red Spotlight notice in README and installer.",
   "checks": [
     {
-      "command": "Maintainer visual review of the Golden Gate X11 launcher comparison: six accepted views in the returned review, followed by spacing adjustments and a before/after review of the classic panel width. Maintainer requested recommended publication after revision 5.",
+      "command": "Tahoe CI run 47631882499 at d2e20504: the Debian cross-distro SDK setup step succeeded.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer requested the paired recommended release immediately after the revision 5 preview.",
-  "coverage_limits": "Preview used Golden Gate, Plasma X11, Normal glass and light appearance. This review does not establish separate Tahoe, Wayland, dark appearance, installer or full CI coverage.",
-  "source_sha256": "cbd8fe40744f5ca82d0289b75acc17aecee0aff607f5f55cfded9eace1d2a919"
+  "approval": "Maintainer requested the recommended paired release with the CI fix and red Spotlight development notice.",
+  "coverage_limits": "The recorded CI results predate the notice. Full matrix results and installer appearance have not been verified for this release.",
+  "source_sha256": "5cf4c2c3608ca69a7d45c3767cb68ddc8efb158b74970f40a6f88390f20901f2"
 }
