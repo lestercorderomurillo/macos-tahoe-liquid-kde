@@ -20,6 +20,9 @@ PlasmaCore.Dialog {
     property bool smartSearch: false
     property bool fromSpotlight: false
     readonly property bool goldenGateEdition: main.goldenGateEdition
+    readonly property alias clipboardMode: main.clipboardMode
+    property alias browserQuery: main.searchText
+    readonly property alias browserKeyTarget: main.browserKeyTarget
     function openBrowser(clipboard) {
         main.showClipboard(clipboard);
     }
@@ -103,11 +106,13 @@ PlasmaCore.Dialog {
 		openingSearchFocus = visible;
 		if (!visible) {
 			main.closeSearchPopup();
+            const closeSearch = fromSpotlight && kicker.spotlightWindow?.browsing;
             fromSpotlight = false;
+            if (closeSearch) kicker.spotlightWindow.visible = false;
 			reset();
 		} else {
 			syncSize();
-			requestActivate();
+			if (!fromSpotlight) requestActivate();
 			Qt.callLater(main.focusSearch);
 		}
 	}
@@ -130,7 +135,7 @@ PlasmaCore.Dialog {
 	}
 
     readonly property rect workArea: kicker.workArea
-    readonly property int searchSpace: main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
+    readonly property int searchSpace: fromSpotlight ? kicker.spotlightWindow.barHeight + main.searchPopupGap : main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
     readonly property int gridHeight: rows * cellSizeHeight + Math.round(configuredIconSize / 2)
         + (floatingSearch ? 80 : 137)
     onWorkAreaChanged: if (visible) Qt.callLater(syncSize)

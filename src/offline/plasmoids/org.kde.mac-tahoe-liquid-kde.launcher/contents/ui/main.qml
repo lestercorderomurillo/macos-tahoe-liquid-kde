@@ -101,6 +101,7 @@ PlasmoidItem {
         if (!appsWindow) appsWindow = menuRepresentation.createObject(kicker);
     }
     function toggleDockApps(anchor) {
+        if (spotlightWindow?.browsing) spotlightWindow.leaveBrowser();
         if (appsWindow) appsWindow.fromSpotlight = false;
         const app = Plasmoid.configuration.launcherApplication;
         if (app && NativeLauncher.LauncherApplications.open(app)) {
@@ -124,16 +125,21 @@ PlasmoidItem {
         ensureAppsWindow();
         if (!spotlightWindow) spotlightWindow = spotlightComponent.createObject(kicker);
         if (!spotlightWindow || !appsWindow) return;
-        prepareSwitch(appsWindow, spotlightWindow);
+        if (!spotlightWindow.browsing) prepareSwitch(appsWindow, spotlightWindow);
         spotlightWindow.openSearch(smartSearch ??
             NativeLauncher.LauncherApplications.smartSearchEnabled(appsWindow.goldenGateEdition));
     }
     function browseFromSpotlight(clipboard) {
-        const detached = spotlightWindow.smartSearch;
-        prepareSwitch(spotlightWindow, appsWindow);
+        if (outgoingWindow === appsWindow && incomingWindow === spotlightWindow) {
+            outgoingWindow = null;
+            incomingWindow = null;
+        }
         appsWindow.fromSpotlight = true;
+        appsWindow.smartSearch = spotlightWindow.smartSearch;
+        appsWindow.floatingSearch = spotlightWindow.smartSearch;
         appsWindow.openBrowser(clipboard);
-        toggleAppsWindow(null, detached, spotlightWindow.smartSearch);
+        appsWindow.visible = true;
+        spotlightWindow.inputField.forceActiveFocus();
     }
     Component {
         id: spotlightComponent

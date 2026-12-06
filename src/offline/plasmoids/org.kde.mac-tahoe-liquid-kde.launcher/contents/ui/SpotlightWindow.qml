@@ -21,8 +21,11 @@ PlasmaCore.Dialog {
     flags: Qt.WindowStaysOnTopHint
     location: PlasmaCore.Types.Floating
     backgroundHints: PlasmaCore.Dialog.NoBackground
-    hideOnWindowDeactivate: kicker.outgoingWindow !== popup
+    hideOnWindowDeactivate: !browsing && kicker.outgoingWindow !== popup
 
+    property bool browsing: false
+    readonly property alias inputField: input
+    readonly property alias browserOptionsSlot: optionsSlot
     property bool smartSearch: false
     property bool choosing: false
     property int modeIndex: -1
@@ -52,14 +55,14 @@ PlasmaCore.Dialog {
     Behavior on modeProgress { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     readonly property int modeButtonSize: Math.round(barHeight * modeProgress)
     readonly property int modeButtonGap: modeButtonSize > 0 ? Math.max(2, Math.round(8 * modeProgress)) : 0
-    readonly property bool canChooseMode: !chat && !input.text && scope === Native.SpotlightModel.Everywhere
+    readonly property bool canChooseMode: !browsing && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
     readonly property bool modeChooserVisible: choosing && canChooseMode
     readonly property bool modeMenu: modeChooserVisible && smartSearch
     readonly property bool modeButtons: modeChooserVisible && !smartSearch
-    readonly property bool hasResults: !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
+    readonly property bool hasResults: !browsing && !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
     readonly property bool fileGrid: scope === Native.SpotlightModel.Files && !input.text.trim()
     property bool showAllMatches: false
-    readonly property bool smartQuery: smartSearch && !chat && scope === Native.SpotlightModel.Everywhere && input.text.trim() !== ""
+    readonly property bool smartQuery: !browsing && smartSearch && !chat && scope === Native.SpotlightModel.Everywhere && input.text.trim() !== ""
     readonly property bool questionOnly: smartQuery && !showAllMatches && matches.webOnly
     readonly property bool resultsPanel: hasResults && !questionOnly && !(smartQuery && matches.searchPending)
     readonly property bool offerResults: (questionOnly || inlineAnswer) && !chat
@@ -101,10 +104,17 @@ PlasmaCore.Dialog {
         }
     }
     function position() {
-        x = Math.round(kicker.searchAnchor.x - surfaceWidth / 2);
+        x = anchoredLeft;
         y = kicker.searchAnchor.y;
     }
+    function leaveBrowser() {
+        if (!browsing) return;
+        browsing = false;
+        kicker.appsWindow.visible = false;
+        input.clear();
+    }
     function openSearch(smart) {
+        leaveBrowser();
         scopeChange.stop();
         resultOpacity = 1;
         smartSearch = smart;
@@ -124,11 +134,23 @@ PlasmaCore.Dialog {
         scopeChange.stop();
         resultOpacity = 1;
         if (index === 0 || index === 3) {
+            choosing = false;
+            browsing = true;
+            previewUrl = "";
+            if (chat) { question = ""; matches.clearAnswer(); }
+            scope = Native.SpotlightModel.Everywhere;
+            input.clear();
+            updateSearch();
             kicker.browseFromSpotlight(index === 3);
             return;
         }
+        const fromBrowser = browsing;
+        if (fromBrowser) {
+            leaveBrowser();
+            requestActivate();
+        }
         nextScope = index === 1 ? Native.SpotlightModel.Files : Native.SpotlightModel.Actions;
-        if (kicker.incomingWindow === popup || kicker.switchDuration === 0) applyScope();
+        if (fromBrowser || kicker.incomingWindow === popup || kicker.switchDuration === 0) applyScope();
         else if (nextScope !== scope || choosing || input.text) scopeChange.start();
     }
     property int nextScope: Native.SpotlightModel.Everywhere
@@ -164,16 +186,21 @@ PlasmaCore.Dialog {
         input.forceActiveFocus();
     }
     function updateSearch() {
-        matches.search(visible && !chat ? input.text : "", visible && !chat ? scope : Native.SpotlightModel.Everywhere);
+        matches.search(visible && !chat && !browsing ? input.text : "", visible && !chat && !browsing ? scope : Native.SpotlightModel.Everywhere);
     }
     onScopeChanged: if (input) updateSearch()
     onVisibleChanged: if (!visible) {
+        leaveBrowser();
         scopeChange.stop();
         resultOpacity = 1;
         matches.clearAnswer();
         matches.search("", Native.SpotlightModel.Everywhere);
     }
-    onWidthChanged: if (visible) position()
+    // Plasma can reposition a floating dialog when its results change size.
+    readonly property int anchoredLeft: Math.round(kicker.searchAnchor.x - surfaceWidth / 2)
+    onAnchoredLeftChanged: if (visible) position()
+    onXChanged: if (visible && x !== anchoredLeft) position()
+    onYChanged: if (visible && y !== kicker.searchAnchor.y) position()
     onWorkAreaChanged: if (visible) position()
 
     mainItem: FocusScope {
@@ -251,7 +278,7 @@ PlasmaCore.Dialog {
             visible: !popup.previewing
             capsule: popup.smartSearch || popup.bodyHeight === 0
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
-            width: canvas.width - (popup.modeButtonSize + popup.modeButtonGap) * buttons.count
+            width: canvas.width
             y: 0
             height: popup.chat || !popup.smartSearch ? popup.barHeight + popup.bodyHeight : popup.barHeight
 
@@ -289,8 +316,9 @@ PlasmaCore.Dialog {
             model: popup.modes.length
             GlassPane {
                 id: button
+                z: 1
                 required property int index
-                x: field.width + popup.modeButtonGap + index * (width + popup.modeButtonGap)
+                x: field.width - (buttons.count - index) * (width + popup.modeButtonGap)
                 y: Math.floor((popup.barHeight - height) / 2)
                 width: popup.modeButtonSize; height: width
                 visible: width > 0
@@ -325,7 +353,18 @@ PlasmaCore.Dialog {
             radius: Math.min(38, width / 2, height / 2)
         }
         Item {
+            id: optionsSlot
+            visible: popup.browsing
+            anchors.right: field.right
+            anchors.rightMargin: popup.smartSearch ? 23 : 12
+            width: 36
+            height: popup.barHeight
+            z: 2
+        }
+        Item {
             id: inputRow
+            Keys.priority: Keys.AfterItem
+            Keys.forwardTo: popup.browsing ? [kicker.appsWindow.browserKeyTarget] : []
             opacity: popup.previewing || popup.working ? 0 : popup.conversation ? Math.min(1, Math.max(0, (canvas.height - 96) / 64)) : 1
             x: popup.conversation ? 18 : 0
             y: popup.conversation ? canvas.height - height - 16 : field.y
@@ -342,26 +381,27 @@ PlasmaCore.Dialog {
             }
             ControlsImpl.IconImage {
                 id: leading
-                visible: !popup.smartSearch || popup.scope !== Native.SpotlightModel.Everywhere
+                visible: popup.browsing || !popup.smartSearch || popup.scope !== Native.SpotlightModel.Everywhere
                 anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : 15
                 anchors.verticalCenter: parent.verticalCenter
-                width: popup.scope === Native.SpotlightModel.Everywhere ? 34 : 29; height: width
-                source: popup.scope === Native.SpotlightModel.Files ? popup.icons[1]
+                width: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? 34 : 29; height: width
+                source: popup.browsing ? popup.icons[kicker.appsWindow.clipboardMode ? 3 : 0]
+                        : popup.scope === Native.SpotlightModel.Files ? popup.icons[1]
                         : popup.scope === Native.SpotlightModel.Actions ? popup.icons[2] : ""
-                name: popup.scope === Native.SpotlightModel.Everywhere ? "search" : ""
+                name: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? "search" : ""
                 color: "white"
             }
             Controls.TextField {
                 id: input
                 anchors.fill: parent
                 readOnly: popup.working
-                leftPadding: popup.conversation ? 14 : leading.visible ? (popup.smartSearch ? 72 : 60) : 38
-                rightPadding: popup.conversation ? 42 : popup.smartSearch ? 70 : 16
+                leftPadding: popup.conversation ? 14 : popup.smartSearch ? 72 : 60
+                rightPadding: popup.conversation ? 42 : popup.smartSearch ? 70 : popup.browsing ? 54 : 16 + buttons.count * (popup.modeButtonSize + popup.modeButtonGap)
                 topPadding: 0; bottomPadding: 0
                 background: null
                 color: popup.ink
                 placeholderTextColor: "#dadddf"
-                placeholderText: popup.chat ? i18n("Ask a follow-up")
+                placeholderText: popup.browsing ? popup.modes[kicker.appsWindow.clipboardMode ? 3 : 0] : popup.chat ? i18n("Ask a follow-up")
                     : popup.scope === Native.SpotlightModel.Files ? popup.modes[1]
                     : popup.scope === Native.SpotlightModel.Actions ? popup.modes[2]
                     : popup.smartSearch ? i18n("Search or Ask") : i18n("Spotlight Search")
@@ -371,11 +411,28 @@ PlasmaCore.Dialog {
                 font.pixelSize: popup.conversation ? 15 : popup.smartSearch ? 18 : 25
                 selectByMouse: true
                 verticalAlignment: TextInput.AlignVCenter
-                onTextChanged: { popup.showAllMatches = false; popup.choosing = false; popup.updateSearch(); }
+                onTextChanged: {
+                    popup.showAllMatches = false;
+                    popup.choosing = false;
+                    if (popup.browsing) kicker.appsWindow.browserQuery = text;
+                    else popup.updateSearch();
+                }
                 TapHandler { onTapped: if (popup.canChooseMode) popup.choosing = true }
                 Keys.onPressed: event => {
                     if (popup.working && event.key !== Qt.Key_Escape) return;
                     const n = event.key - Qt.Key_1;
+                    if (popup.browsing) {
+                        if (n >= 0 && n < 4 && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) popup.choose(n);
+                        else if (event.key === Qt.Key_Escape) {
+                            if (text.length) clear();
+                            else popup.openSearch(popup.smartSearch);
+                        } else {
+                            event.accepted = false;
+                            return;
+                        }
+                        event.accepted = true;
+                        return;
+                    }
                     if (popup.previewing && (event.key === Qt.Key_Escape || event.key === Qt.Key_Space)) popup.previewUrl = "";
                     else if ((event.key === Qt.Key_Space && (list.keyboardSelection || popup.fileGrid))
                              || (event.key === Qt.Key_Y && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)))) {
@@ -405,7 +462,7 @@ PlasmaCore.Dialog {
                 }
             }
             ControlsImpl.IconImage {
-                visible: popup.smartSearch && !popup.working && popup.scope === Native.SpotlightModel.Everywhere && (!popup.chat || input.text.length > 0)
+                visible: !popup.browsing && popup.smartSearch && !popup.working && popup.scope === Native.SpotlightModel.Everywhere && (!popup.chat || input.text.length > 0)
                 anchors.right: parent.right; anchors.rightMargin: popup.conversation ? 10 : 32
                 anchors.verticalCenter: parent.verticalCenter
                 width: popup.conversation ? 22 : 28; height: width

@@ -52,7 +52,7 @@ RowLayout {
         font: searchFieldBar.smartCapsule
             ? Qt.font({family: main.textFont, pixelSize: 18, weight: Font.Normal})
             : Qt.font({family: searchFieldBar.detachedWindow ? main.textFont : "SF Pro Display",
-                       pointSize: main.textSize * (searchFieldBar.detachedWindow && !main.clipboardMode ? 1.65 : 2),
+                       pointSize: main.textSize * (searchFieldBar.detachedWindow ? 1.65 : 2),
                        weight: Font.Normal, letterSpacing: searchFieldBar.detachedWindow ? 0 : -0.55})
         color: searchFieldBar.textColor
 
@@ -129,6 +129,6 @@ RowLayout {
     MenuButton {
         id: menuButton
         Layout.alignment: Qt.AlignVCenter
-        Layout.rightMargin: !searchFieldBar.detachedWindow ? -3.5 : (main.clipboardMode ? 0 : -8)
+        Layout.rightMargin: searchFieldBar.detachedWindow ? 0 : -3.5
     }
 }

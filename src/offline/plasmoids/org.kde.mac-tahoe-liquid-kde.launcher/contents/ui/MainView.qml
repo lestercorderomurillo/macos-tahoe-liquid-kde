@@ -43,8 +43,13 @@ Item {
         focusSearch();
     }
     property string searchText: ""
+    onSearchTextChanged: {
+        if (root.fromSpotlight && kicker.spotlightWindow.inputField.text !== searchText)
+            kicker.spotlightWindow.inputField.text = searchText;
+    }
+    readonly property Item browserKeyTarget: clipboardMode ? clipboardView : searching ? searchList : appList.viewItem
 	readonly property bool searching: searchText !== ""
-	readonly property var searchBar: detachedSearch ? detachedSearchBar : inlineSearchBar
+	readonly property var searchBar: root.fromSpotlight ? browserControls : detachedSearch ? detachedSearchBar : inlineSearchBar
 	readonly property bool detachedSearch: root.floatingSearch
 	readonly property bool tahoeStyle: true // Both entry points use the current Apps grid.
 	readonly property real inlineSearchHeight: 40
@@ -57,7 +62,7 @@ Item {
 		const visited = new Set();
 		while (window && !visited.has(window)) {
 			visited.add(window);
-			if (window === root || (searchPopup.visible && window === searchPopup)) {
+			if (window === root || (root.fromSpotlight && window === kicker.spotlightWindow) || (searchPopup.visible && window === searchPopup)) {
 				return true;
 			}
 			// Include our context menus, but never the panel or its other popups.
@@ -70,6 +75,12 @@ Item {
 
 	function focusSearch() {
 		if (!root.visible || kicker.outgoingWindow === root) return;
+        if (root.fromSpotlight) {
+            kicker.spotlightWindow.requestActivate();
+            kicker.spotlightWindow.inputField.forceActiveFocus(Qt.PopupFocusReason);
+            root.openingSearchFocus = false;
+            return;
+        }
 		if (detachedSearch) {
 			// Map the child only after the app panel has opened. Native parent
 			// visibility changes can otherwise hide it during a rapid reopen.
@@ -103,6 +114,22 @@ Item {
 			root.checkDismissal();
 		}
 	}
+
+    Connections {
+        target: root
+        function onFromSpotlightChanged() {
+            if (root.fromSpotlight) main.closeSearchPopup();
+        }
+    }
+    Item {
+        id: browserControls
+        parent: root.fromSpotlight ? kicker.spotlightWindow.browserOptionsSlot : main
+        visible: root.fromSpotlight
+        anchors.fill: parent
+        readonly property var textField: kicker.spotlightWindow?.inputField
+        readonly property bool menuOpen: browserMenu.menuOpen
+        MenuButton { id: browserMenu; anchors.centerIn: parent }
+    }
 
 	Tahoe.LauncherSearchPopup {
 		id: searchPopup
@@ -255,7 +282,7 @@ Item {
 
 		Item {
 			id: inlineSearchSlot
-			visible: !main.detachedSearch
+			visible: !root.fromSpotlight && !main.detachedSearch
 			Layout.fillWidth: true
 			Layout.preferredHeight: main.inlineSearchHeight
 			Layout.maximumHeight: Layout.preferredHeight
@@ -270,7 +297,7 @@ Item {
 		}
 
 		Rectangle {
-			visible: !main.detachedSearch
+			visible: !root.fromSpotlight && !main.detachedSearch
 			Layout.fillWidth: true
 			Layout.leftMargin: main.clipboardMode ? 0 : 5
 			Layout.rightMargin: fs.innerPadding + (main.clipboardMode ? 0 : 5)
