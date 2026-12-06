@@ -11,7 +11,7 @@ import subprocess
 import time
 import json
 from pathlib import Path
-from PyQt6.QtCore import (QAbstractListModel, QModelIndex, QObject, QUrl, QMetaObject,
+from PyQt6.QtCore import (QAbstractListModel, QModelIndex, QObject, QUrl, QMetaObject, QPluginLoader,
                          Qt, QPoint, QPointF, Q_ARG, pyqtSlot, pyqtProperty, qInstallMessageHandler)
 from PyQt6.QtQml import QQmlComponent, QQmlEngine
 from PyQt6.QtWidgets import QApplication
@@ -137,6 +137,7 @@ Item {
     property bool normalAllowed: !!(service.popups.urgencies & Notifications.Notifications.NormalUrgency)
     property var secondHost: Item { property var plasmoid: host.plasmoid; property bool historyVisible: false }
     function addHost() { service.adopt(secondHost); }
+    function removeSecondHost() { service.forget(secondHost); }
     function removeHost() { service.forget(host); }
     function resetHosts() { service.forget(secondHost); service.adopt(host); }
     property var banner: Native.NotificationBanner {
@@ -195,8 +196,27 @@ def visible_notices():
     QTest.qWait(50)
     return noticeHost.property('visibleNotices').call().toVariant()
 
+# Plasma embeds its popup singleton in the stock applet plugin. Load it
+# after the themed host to exercise a retained KDE frontend in the same engine.
+stockPlugin = next((path for directory in app.libraryPaths()
+                    if (path := Path(directory) / 'plasma/applets/org.kde.plasma.notifications.so').is_file()), None)
+if stockPlugin:
+    stockLoader = QPluginLoader(str(stockPlugin))
+    assert stockLoader.load(), stockLoader.errorString()
+    QMetaObject.invokeMethod(noticeHost, 'addHost')
+    stockState = fake('''import plasma.applet.org.kde.plasma.notifications as Stock
+QtObject {
+    readonly property bool active: Stock.Globals.popupInstantiator.active
+    readonly property int windows: Stock.Globals.popupInstantiator.count
+}''')
+    assert not stockState.property('active')
+
 notify('Notification Review', 'A real notification', 'Retained when history opens', 'notification-review')
 assert nativeHistory.property('count') == 1
+assert len(visible_notices()) == 1
+if stockPlugin:
+    assert stockState.property('windows') == 0
+    QMetaObject.invokeMethod(noticeHost, 'removeSecondHost')
 QMetaObject.invokeMethod(noticeService, 'markSeen'); QTest.qWait(100)
 assert nativeHistory.property('count') == 1
 assert nativeHistory.property('expiredNotificationsCount') == 1

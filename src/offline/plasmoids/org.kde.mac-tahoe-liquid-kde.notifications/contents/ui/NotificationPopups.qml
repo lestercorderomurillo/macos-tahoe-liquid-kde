@@ -8,6 +8,7 @@ pragma Singleton
 
 import QtQuick
 import QtQuick.Window
+import org.kde.mac.tahoe.launcher as Native
 import org.kde.notificationmanager as Notifications
 import "../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Controls
 
@@ -43,7 +44,20 @@ QtObject {
             else members.expire(index);
         }
     }
-    function adopt(item) { hosts = hosts.concat([item]); }
+    property Native.StockNotificationFrontend stock: Native.StockNotificationFrontend {}
+    // Both applets use the same Plasma engine and notification history. Only
+    // the stock window delegates compete with our banners. A retired stock
+    // singleton can outlive its applet and show unpositioned windows at (0, 0).
+    property Binding stockBanners: Binding {
+        target: service.stock.frontend ? service.stock.frontend.popupInstantiator : null
+        property: "active"
+        value: false
+        when: !!target && (!!service.host || !service.stock.frontend.plasmoid)
+    }
+    function adopt(item) {
+        hosts = hosts.concat([item]);
+        stock.watchShell(item.plasmoid);
+    }
     function forget(item) { hosts = hosts.filter(value => value !== item); }
     property date now: new Date()
     property Timer clock: Timer {
