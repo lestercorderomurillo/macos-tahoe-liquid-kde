@@ -106,7 +106,11 @@ def test_explicit_update_uses_highest_recommended_release(monkeypatch, capsys, t
     assert cli.fetch_latest_release() == "0.86.10"
     set_channel("experimental")
     assert cli.fetch_latest_release() == "0.89.0"
+    pages[1].append(release("v0.89.1"))
+    assert cli.fetch_latest_release() == "0.89.1"
+    pages[1].pop()
     set_channel("recommended")
+    assert cli.fetch_latest_release() == "0.86.10"
     monkeypatch.setattr(installer_ui, "drop_root_to_invoking_user", lambda: 0)
     monkeypatch.setattr(cli, "read_version", lambda: "0.87.0")
     assert installer_ui.main(["--update"]) == 0
@@ -128,6 +132,9 @@ def test_menu_badge_follows_installed_version_and_successful_checks(sandbox, mon
     assert release_updates.installed_status()["available"]
     assert badge.read_text().splitlines() == [str(release_updates.REPO_ROOT.resolve()), "1.0.0"]
     status.update(latest="", reachable=False)
+    release_updates.installed_status()
+    assert badge.exists()
+    release_updates.set_channel("experimental")
     release_updates.installed_status()
     assert badge.exists()
     status.update(latest="1.0.0", reachable=True)

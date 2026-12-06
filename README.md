@@ -178,7 +178,7 @@ Thanks to everyone who contributed code or reported issues across Tahoe and Gold
 10. **Tahoe Terminal.** Open Tahoe Terminal from Applications for bytedump’s glass Kitty profile, Finder folder glyphs and a Bash title that follows the current directory. Use `--no-terminal` to skip it during installation.
 11. **System information and startup.** View hardware and system details in About This Computer and choose an optional matching boot splash.
 12. **Installation and recovery.** Choose components in the graphical installer, keep your existing panel layout and restore backed-up settings on uninstall.
-13. **Software updates.** Choose the recommended or experimental channel in Settings. See the edition, version and release summary, then update or check again. If local changes block an update, you can save them in a Git stash from the same panel.
+13. **Software updates.** Settings checks for recommended releases by default. Turn on experimental updates to check both channels. See the edition, version and release summary, then update or check again. If local changes block an update, you can save them in a Git stash from the same panel.
 14. **Languages.** Choose the installer language in Settings. Plasma widgets follow the desktop language.
 15. **Compatibility.** Supports Plasma 6.6–6.8 on Arch- and Fedora-based systems, openSUSE, Debian and KDE neon. NixOS and Home Manager support is experimental.
 16. **OLED care.** Enable periodic pixel shifting for the Dock and panels and choose how often they move.
@@ -195,7 +195,7 @@ cd macos-tahoe-liquid-kde
 ./installer
 ```
 
-Bug fixes are published on the **recommended** channel, which is enabled by default. To try new features, open **Settings → General → Software Update** and turn on **Enable experimental update channel**.
+Bug fixes are published on the **recommended** channel, which is enabled by default. To try new features, open **Settings → General → Software Update** and turn on **Also include experimental updates**.
 
 To free disk space while keeping your Git checkout and local work:
 

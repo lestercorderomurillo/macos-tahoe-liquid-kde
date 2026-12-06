@@ -99,6 +99,9 @@ def installed_status():
             atomic_write(badge, (str(REPO_ROOT.resolve()) + "\n" + current + "\n").encode())
         else:
             badge.unlink(missing_ok=True)
+            if selected == "experimental":
+                # A successful combined check also rules out a recommended update.
+                record.with_name("menu-update-recommended").unlink(missing_ok=True)
     return status
 
 

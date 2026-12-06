@@ -807,7 +807,7 @@ from Golden Gate for routine nonvisual fixes.
 Add an exact tag such as `v0.88.21` to `.github/recommended-releases` in both
 editions before tagging it. The workflow publishes it as `v0.88.21 (Recommended)`.
 Other version tags are published as GitHub prereleases. Settings → General →
-**Enable experimental update channel** includes intermediate numbered releases.
+**Also include experimental updates** checks both recommended and experimental numbered releases and offers the newest eligible version.
 The switch is off by default. Drafts and release-candidate tags are excluded.
 
 To recommend an already published numbered release, add its tag to the list for
