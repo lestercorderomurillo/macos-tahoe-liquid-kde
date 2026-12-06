@@ -65,7 +65,7 @@ def settings_link(window, title, name, action, *, external=False):
     button.setProperty("generalRow", True)
     button.setMinimumHeight(35)
     row = QHBoxLayout(button)
-    row.setContentsMargins(6, 3, 6, 3)
+    row.setContentsMargins(12, 3, 12, 3)
     caption = window.label(title)
     button.setAccessibleName(caption.text())
     row.addWidget(caption, 1)
@@ -135,7 +135,9 @@ def general_page(window, applications_title):
     def group(first, second):
         card = window.option_card()
         rows = QVBoxLayout(card)
-        rows.setContentsMargins(6, 3, 6, 3)
+        rows.setContentsMargins(0, 0, 0, 0)
+        first.setProperty("groupEdge", "top")
+        second.setProperty("groupEdge", "bottom")
         rows.setSpacing(0)
         divider = QFrame()
         divider.setObjectName("generalDivider")
@@ -147,7 +149,7 @@ def general_page(window, applications_title):
 
     language_row = QWidget()
     language = QHBoxLayout(language_row)
-    language.setContentsMargins(6, 3, 6, 3)
+    language.setContentsMargins(SETTINGS_ROW_INSET, 3, SETTINGS_ROW_INSET, 3)
     language_label = window.label("Language")
     language.addWidget(language_label, 1)
     selector = window.language_selector()

@@ -3354,7 +3354,9 @@ class InstallerWindow(OpaqueSurface):
             QFrame#settingsOptionPanel {{
                 background: {panel_surface}; border: none; border-radius: 8px;
             }}
-            QPushButton[generalRow="true"] {{ background: transparent; border: none; border-radius: 5px; }}
+            QPushButton[generalRow="true"] {{ background: transparent; border: none; border-radius: 8px; }}
+            QPushButton[groupEdge="top"] {{ border-bottom-left-radius: 0; border-bottom-right-radius: 0; }}
+            QPushButton[groupEdge="bottom"] {{ border-top-left-radius: 0; border-top-right-radius: 0; }}
             QPushButton[generalRow="true"]:hover {{ background: {hover}; }}
             QPushButton[generalRow="true"]:focus {{ border: 1px solid palette(highlight); }}
             QFrame#generalDivider {{ background: {separator}; }}
@@ -3637,7 +3639,7 @@ class InstallerWindow(OpaqueSurface):
 
             card = self.option_card()
             links = QVBoxLayout(card)
-            links.setContentsMargins(6, 3, 6, 3)
+            links.setContentsMargins(0, 0, 0, 0)
             links.addWidget(settings_link(self, "System Settings", "general-system-settings",
                                          self.open_system_settings, external=True))
             self.body.addWidget(card)
