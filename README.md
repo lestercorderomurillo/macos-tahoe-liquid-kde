@@ -158,13 +158,11 @@ Code contributors and issue reporters across Tahoe and Golden Gate:
 
 <p align="center">
   <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Golden Gate Settings in light appearance over Big Sur Iridescence" width="1092">
-  <br>
-  <a href="https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/blob/v0.91.7/src/screenshots/previews/golden-gate-icon-appearance-a35a3cb29b48.gif">Golden Gate · Icon appearance</a>
 </p>
 
 <br>
 
-Press **Alt+Space** for Spotlight, or use Spotlight and Search or Ask in the menu bar. [Browse the desktop gallery](DESKTOP-GALLERY.md).
+Press **Alt+Space** for Spotlight, or use Spotlight and Search or Ask in the menu bar.
 
 <br>
 

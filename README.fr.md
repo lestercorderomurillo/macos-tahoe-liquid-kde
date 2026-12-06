@@ -155,8 +155,6 @@ Contributeurs au code et personnes signalant des bogues dans Tahoe et Golden Gat
 
 <p align="center">
   <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="Démonstration" width="1092">
-  <br>
-  <a href="https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/blob/v0.91.7/src/screenshots/previews/golden-gate-icon-appearance-a35a3cb29b48.gif">Golden Gate · Apparence des icônes</a>
 </p>
 
 <br>
