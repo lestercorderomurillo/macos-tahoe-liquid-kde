@@ -50,8 +50,13 @@ PlasmaCore.Dialog {
     flags: Qt.Tool | Qt.FramelessWindowHint
     transientParent: anchorItem ? anchorItem.Window.window : null
     location: PlasmaCore.Types.Floating
-    onXChanged: if (visible) alignBelow()
-    onYChanged: if (visible) alignBelow()
+    // Follow the anchor window. Writing our position in response to our own
+    // move events can keep requesting a position the compositor has adjusted.
+    property Connections anchorWindowMoves: Connections {
+        target: menu.visible ? menu.transientParent : null
+        function onXChanged() { menu.alignBelow(); }
+        function onYChanged() { menu.alignBelow(); }
+    }
     onWidthChanged: if (visible) alignBelow()
     onHeightChanged: if (visible) alignBelow()
     onVisibleChanged: if (visible) alignBelow()
