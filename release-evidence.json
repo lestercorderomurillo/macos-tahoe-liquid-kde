@@ -1,25 +1,19 @@
 {
-  "version": "0.101.2",
+  "version": "0.101.3",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Fix Spotlight button transitions and enlarge the search icon. Center the Actions glyph and update the localized README demos.",
+  "scope": "Make the experimental update preference additive in Settings, documentation and the desktop menu badge.",
   "checks": [
     {
-      "command": "Exercise the four classic chooser buttons through their click handlers in isolated plasmoidviewer and capture the transitions and larger search symbol.",
+      "command": "pytest -q tests/test_release_update.py tests/test_localization.py (Tahoe)",
       "result": "passed"
     },
     {
-      "command": "Compare the accepted Spotlight capture and its recorded QML and SVG hashes against the release source.",
+      "command": "pytest -q tests/test_bootstrap.py::test_latest_tahoe_resolves_the_release_commit (Golden Gate)",
       "result": "passed"
     }
   ],
-  "captures": [
-    {
-      "path": "src/screenshots/previews/spotlight-actions-e29610a03dc1.webp",
-      "sha256": "e29610a03dc131c0db9fdd76f259487854ef656366e4ed4a5985a337d168740e",
-      "reviewed": true
-    }
-  ],
-  "approval": "The maintainer reviewed the image and four-click animation and approved v0.101.2 as recommended for both editions.",
-  "coverage_limits": "Classic Spotlight in a dark, offscreen Qt session using the native launcher module. Full compositor and multi-monitor behavior were outside this visual review.",
-  "source_sha256": "be49971a4972a64a380eb24e3dad6e1427ba6c8ea8774c3f62745fe56d61ab68"
+  "captures": [],
+  "approval": "The maintainer requested v0.101.3 as a recommended bug fix for both editions.",
+  "coverage_limits": "Focused selection, badge-state and localization checks with simulated release lists. The local run did not exercise a live Plasma desktop upgrade.",
+  "source_sha256": "583b12e29274fb7df5c22c6db4374d244cc2d7464c2b5d56885d94fdbf56aba7"
 }
