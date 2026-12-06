@@ -362,6 +362,12 @@ from wizard_window import CheckOption, ChoiceCard, InstallerWindow, RadioOption,
 # version. The installed editor is exercised by tests/vm/settings_stress.py.
 import acrylic_glass_editor
 acrylic_glass_editor._loaded_editor = lambda: None
+# Navigation uses several short-lived windows. Supply a completed device
+# probe so the General page is ready independently of the runner's hardware.
+import general_settings
+def device_information(window):
+    window.general_device_information = {"model": "CI workstation"}
+general_settings.load_device_information = device_information
 import installer_choices
 import cli
 cli._theme_is_already_installed = lambda: False
@@ -1368,7 +1374,7 @@ print('native wizard flow passed')
     env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "XDG_CONFIG_HOME": str(tmp_path),
                         "XDG_STATE_HOME": str(tmp_path / "state"), "XDG_DATA_HOME": str(tmp_path / "data"),
                         "MAC_TAHOE_NO_UPDATE_CHECK": "true", "PYTHONDONTWRITEBYTECODE": "1"}
-    result = subprocess.run([sys.executable, "-c", script, edition], cwd=repo, env=env,
+    result = subprocess.run([sys.executable, "-X", "faulthandler", "-c", script, edition], cwd=repo, env=env,
                             capture_output=True, text=True, timeout=45)
     assert result.returncode == 0, result.stdout + result.stderr
 
