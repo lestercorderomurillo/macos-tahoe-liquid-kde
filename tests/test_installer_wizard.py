@@ -929,8 +929,10 @@ visibility.setCurrentIndex(visibility.findData('dodgewindows'))
 assert window.choices['dock_visibility'] == 'dodgewindows'
 visibility.setCurrentIndex(visibility.findData(original_visibility))
 assert window.scroll.verticalScrollBar().maximum() == 0
-window.page = 'windows'; window.render(); app.processEvents()
-assert set(window.panel_frames) == {'glass_style'}
+window.page = 'summary'; window.render(); app.processEvents()
+window.content.findChild(QPushButton, 'edit-glass_style').click(); app.processEvents()
+assert window.page == 'theme' and set(window.panel_frames) == {'appearance', 'glass_style'}
+window.advance(); assert window.page == 'summary'
 window.page = 'shadows'; window.render(); app.processEvents()
 assert window.choices['shadows'] == 'medium'
 options = window.content.findChildren(ChoiceCard)
@@ -964,7 +966,7 @@ window.select('oled_care', True); assert spins[0].value() == 17
 import os
 window.choices.update(files='nautilus', acrylic_glass=True)
 window.page = 'welcome'; window.render(); app.processEvents()
-assert len(INSTALL_FLOW) == 12
+assert len(INSTALL_FLOW) == 11 and 'windows' not in INSTALL_FLOW
 window.resize(window.minimumSize())
 scrollable_steps = set()
 for section in INSTALL_FLOW[1:]:
@@ -974,9 +976,9 @@ for section in INSTALL_FLOW[1:]:
     assert window.content.findChild(QPushButton, 'optionPanelTitle') is None
     if window.scroll.verticalScrollBar().maximum() > 0:
         scrollable_steps.add(section)
-    if section == 'windows':
+    if section == 'theme':
         assert window.panel_frames['glass_style'].isVisible()
-    if section in {'windows', 'window_details', 'startup', 'summary'}:
+    if section in {'theme', 'window_details', 'startup', 'summary'}:
         window.resize(1200, window.minimumHeight()); app.processEvents()
         assert window.scroll.verticalScrollBar().maximum() == 0, section
         window.resize(window.minimumSize()); app.processEvents()
@@ -985,7 +987,7 @@ for section in INSTALL_FLOW[1:]:
     if section == 'dock_bar':
         assert 'launcher' not in window.panel_frames
 assert 'widget_setup' in INSTALL_FLOW
-assert not scrollable_steps.intersection({'windows', 'window_details', 'startup', 'summary'}), scrollable_steps
+assert not scrollable_steps.intersection({'theme', 'window_details', 'startup', 'summary'}), scrollable_steps
 window.previous()
 assert window.page == 'display'
 def reopen_from_completion(old):

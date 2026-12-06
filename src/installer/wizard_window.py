@@ -92,22 +92,21 @@ STEPS = (
 # The individual panel IDs remain available to the screenshot harness. Only
 # these grouped routes participate in the interactive installation flow.
 SUMMARY_SECTIONS = {
-    "theme": ("Appearance", "appearance", ("appearance", "icons", "fonts")),
+    "theme": ("Appearance", "appearance", ("appearance", "icons", "fonts", "glass_style")),
     "desktop": ("Desktop", "wallpaper", ("wallpaper", "desktop_widgets", "launcher")),
     "dock_bar": ("Dock", "dock", ("layout",)),
     "windows": ("Windows", "windows",
-                ("window_controls", "button_position", "shadows", "glass_style")),
+                ("window_controls", "button_position", "shadows")),
     "applications": ("Applications", "apps", ("files", "firefox")),
     "startup": ("Startup", "power", ("boot",)),
     "display": ("Display", "display", ("oled",)),
 }
 INSTALL_SECTIONS = {
-    "theme": ("Appearance", ("appearance",)),
+    "theme": ("Appearance", ("appearance", "glass_style")),
     "personalization": ("Icons & Typography", ("icons", "fonts")),
     "desktop": ("Wallpaper", ("wallpaper",)),
     "widget_setup": ("Widgets", ("desktop_widgets",)),
     "dock_bar": (SUMMARY_SECTIONS["dock_bar"][0], SUMMARY_SECTIONS["dock_bar"][2]),
-    "windows": ("Liquid Glass", ("glass_style",)),
     "window_details": ("Windows", ("window_controls", "button_position", "shadows")),
     "applications": ("Applications", ("launcher", "files", "firefox")),
     "startup": ("Startup", ("boot",)),
@@ -116,12 +115,11 @@ INSTALL_SECTIONS = {
 INSTALL_FLOW = ("welcome", *INSTALL_SECTIONS, "summary")
 INSTALL_SIDEBAR_ICONS = {
     "welcome": ("install-tray", "#2675cf"),
-    "theme": ("appearance", "#9451ad"),
+    "theme": ("glass-lens", "#377da1"),
     "personalization": ("type-size", "#c83e78"),
     "desktop": ("wallpaper", "#24865d"),
     "widget_setup": ("widget-layout", "#dd7833"),
     "dock_bar": ("dock", "#52617c"),
-    "windows": ("glass-lens", "#377da1"),
     "window_details": ("windows", "#5369bc"),
     "applications": ("apps", "url(#assistanceTile)"),
     "startup": ("power", "#947027"),
@@ -3539,7 +3537,7 @@ class InstallerWindow(OpaqueSurface):
         self.body.setContentsMargins(*((18, 16, 18, 18) if self.settings_mode else (32, 16, 32, 14)))
         self.body.setSpacing(12)
         sections = SECTIONS if self.settings_mode else INSTALL_SECTIONS
-        compact = not self.settings_mode and self.page in ("windows", "window_details", "startup")
+        compact = not self.settings_mode and self.page in ("theme", "window_details", "startup")
         if not self.settings_mode and self.page in INSTALL_SECTIONS:
             self.body.setContentsMargins(28, 8 if compact else 16, 28, 8 if compact else 16)
         titles = {} if self.settings_mode else (dict(STEPS) | {key: value[0] for key, value in INSTALL_SECTIONS.items()})
@@ -3716,7 +3714,7 @@ class InstallerWindow(OpaqueSurface):
             layout = QVBoxLayout(section)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.setSpacing(6)
-            untitled = ("appearance", "launcher", "wallpaper") if self.settings_mode else ("icons", "fonts")
+            untitled = ("appearance", "launcher", "wallpaper") if self.settings_mode else ("appearance", "glass_style", "icons", "fonts")
             caption = "Screen Configuration" if self.settings_mode and panel == "oled" else PANEL_LABELS[panel]
             if not self.settings_mode and panel not in untitled and len(panels) > 1:
                 title = self.label(caption)
@@ -5318,7 +5316,7 @@ class InstallerWindow(OpaqueSurface):
 
     def page_glass_style(self):
         from material_controls import material_controls
-        material_controls(self)
+        material_controls(self, inline=self.page == "theme")
 
     def page_shadows(self):
         compact = self.settings_mode or self.page == "window_details"
