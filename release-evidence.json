@@ -1,15 +1,19 @@
 {
-  "version": "0.99.10",
+  "version": "0.100.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Notification banner ownership and restoration of native Plasma notifications on uninstall. Classic Spotlight transitions into Applications and Clipboard. Preserve application icon colors in the launcher.",
+  "scope": "Dock recent apps preference, launcher glass presets and shared options, and clipboard transition probe.",
   "checks": [
     {
-      "command": "Tahoe dev CI run 47663626199 at 78e83c4c, all 19 jobs including test shards and cross-distro builds",
+      "command": "Tahoe dev CI run 47670163356 passed at 12f77307 after the clipboard probe fix.",
+      "result": "passed"
+    },
+    {
+      "command": "The actual installer layout page rendered offscreen with the recent-apps switch visible in Spanish.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested publication of this fix with all committed dev work as the recommended release.",
-  "coverage_limits": "Desktop installation, single-banner behavior and the return to native Plasma banners on uninstall await human validation. The Spotlight transition awaits human visual review. Application icon colors await human visual review. The recorded dev CI precedes the final candidate changes.",
-  "source_sha256": "09fd1181a71afb85cbae5c7e6f193b55cb2f8417a6d9c5dff91d6bce371aa5f0"
+  "approval": "The maintainer requested the recommended .100 release after viewing the installer switch.",
+  "coverage_limits": "The installer preview covers the visible control. The earlier dev CI predates the menu, presets and Dock changes. Live Dock toggling and menu behavior await desktop validation.",
+  "source_sha256": "bbd755de9706e64a1e9ecd0c8ca890a8e991830cad59c1a83d5dc7b4ebd17d1b"
 }

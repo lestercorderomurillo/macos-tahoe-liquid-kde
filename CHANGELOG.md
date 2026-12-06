@@ -6,7 +6,14 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
-# v0.99.10
+# v0.100.0
+
+- Show or hide the three most recent Dock apps from the installer and Settings.
+- Keep the glass launcher options menu consistent across browser modes and editions.
+- Set launcher blur to 2.5 for Water, 6 for Normal and 8 for Frosted. Water retains its RGB separation.
+- Wait for the clipboard transition before checking application visibility in the integration probe.
+
+## v0.99.10
 
 - Preserve application icon colors in launcher grids, lists and Spotlight results.
 - Animate the classic Spotlight chooser into Applications and Clipboard using the same motion as Files and Actions.
