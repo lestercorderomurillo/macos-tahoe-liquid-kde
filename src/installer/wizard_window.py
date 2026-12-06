@@ -121,7 +121,7 @@ INSTALL_SIDEBAR_ICONS = {
     "desktop": ("wallpaper", "#24865d"),
     "widget_setup": ("widget-layout", "#dd7833"),
     "dock_bar": ("dock", "#52617c"),
-    "windows": ("glass-layers", "#178c9f"),
+    "windows": ("glass-lens", "#377da1"),
     "window_details": ("windows", "#5369bc"),
     "applications": ("apps", "#bd4e46"),
     "startup": ("power", "#947027"),
@@ -202,7 +202,14 @@ SETTINGS_GLYPHS = {
     "widget-layout": '<rect x="2" y="3" width="11" height="18" rx="2"/>'
                      '<rect x="16" y="3" width="6" height="7" rx="1.5"/>'
                      '<rect x="16" y="14" width="6" height="7" rx="1.5"/>',
-    "glass-layers": '<path d="m2 9 10-6 10 6-10 6zM2 15l10 6 10-6"/>',
+    "glass-lens": '<defs><linearGradient id="lens" x2=".45" y2="1">'
+                  '<stop stop-color="#fff" stop-opacity=".85"/><stop offset=".44" stop-color="#b6dfff" stop-opacity=".22"/>'
+                  '<stop offset=".72" stop-color="#6561a9" stop-opacity=".7"/><stop offset="1" stop-color="#aef7ff"/>'
+                  '</linearGradient></defs>'
+                  '<g transform="rotate(-24 12 12)"><ellipse cx="12" cy="12" rx="10.3" ry="8.2" '
+                  'fill="url(#lens)" stroke-width="1.4"/>'
+                  '<path d="M4.8 10.7q1.5-4.1 6.7-4.2" stroke-width="2.3"/>'
+                  '<ellipse cx="15.5" cy="14.4" rx="2.8" ry="2" fill="#dcfbff" stroke="none"/></g>',
     "checklist": '<path d="m2 6 2.5 2.5L9 3.5M12 7h9M2 16l2.5 2.5L9 13.5M12 17h9"/>',
     "clock-face": '<circle cx="12" cy="12" r="9"/><path d="M12 5.5V12l4.2 2.6"/>',
     "stopwatch": '<circle cx="12" cy="14" r="7.8"/><path d="M12 2v3.5M9 2h6m3.2 5 2-2M12 14l3-4"/>',
