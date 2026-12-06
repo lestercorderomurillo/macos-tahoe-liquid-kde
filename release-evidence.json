@@ -1,27 +1,27 @@
 {
-  "version": "0.102.1",
+  "version": "0.103.0",
   "gallery_commit": "6786b027c17c041e653c9d2905b0cc01010245b6",
-  "scope": "Demo VM follows the recommended Golden Gate release and pinned Tahoe source. Publish the approved Settings photo 3150d80e3a5b in all localized READMEs and retire 35 unused previews.",
+  "scope": "Recommended VM and documentation capture sources, linked-only gallery refresh, gallery CI and smooth installer walkthroughs in the localized READMEs.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_screenshots.py tests/test_localization.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_vm_harness.py tests/test_vm_qualification.py tests/test_release_screenshots.py tests/test_release_evidence.py tests/test_localization.py tests/test_release_update.py",
+      "result": "passed"
+    },
+    {
+      "command": "python3 .github/scripts/check_gallery.py v0.102.1 HEAD",
+      "result": "passed"
+    },
+    {
+      "command": "./release-screenshots readme-photos",
       "result": "passed"
     },
     {
       "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
-    },
-    {
-      "command": "Audit retained screenshot hashes, archived sources and local links in all README editions, TESTING.md and GLASS_PRESETS.md.",
-      "result": "passed"
-    },
-    {
-      "command": "python3 -m pytest -q tests/test_release_screenshots.py tests/test_release_evidence.py tests/test_source_archive.py",
-      "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer reviewed the 1920x1080 Golden Gate Appearance capture 3150d80e3a5b, approved it and requested paired publication.",
-  "coverage_limits": "Photo captured using installed Golden Gate v0.102.0 on KDE neon Plasma 6.8.1 Wayland. The release changes capture tooling and documentation. No new cross-distribution installation matrix was run.",
-  "source_sha256": "c235f2f3ae642619aabf166e4ff3fbab89189990e7dcc8bd013ac90469a3cf28"
+  "approval": "The maintainer accepted the smooth installer GIFs and cleanup, and explicitly requested 0.103.0 as recommended for both editions.",
+  "coverage_limits": "Verified the recommended-source mount in a prepared Plasma neon VM, edition selection, gallery audit and localized documentation. Full desktop installation and rollback were not repeated on every distribution.",
+  "source_sha256": "8c4350b0f1bb8a61a804095f73b84130c013cc6f97273de8390bf8da5eb652b5"
 }
