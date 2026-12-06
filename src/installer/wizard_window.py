@@ -4751,7 +4751,7 @@ class InstallerWindow(OpaqueSurface):
             self.wallpaper_options = QWidget()
             options = QVBoxLayout(self.wallpaper_options)
             options.setContentsMargins(0, 0, 0, 0)
-            options.setSpacing(6)
+            options.setSpacing(26 if self.page == "desktop" else 6)
             self.body.addWidget(self.wallpaper_options)
         hero, hero_layout = self.preference_card()
         row = QHBoxLayout()
@@ -4804,7 +4804,8 @@ class InstallerWindow(OpaqueSurface):
         content.setAutoFillBackground(False)
         image_height = round((WALLPAPER_TILE_WIDTH - 6) * 9 / 16)
         caption_height = QFontMetrics(relative_font(self, .74)).height() + 8
-        strip.setFixedHeight(image_height + caption_height + 10 + strip.horizontalScrollBar().sizeHint().height())
+        inset = 6 if self.page == "desktop" and not self.settings_mode else 10
+        strip.setFixedHeight(image_height + caption_height + inset + strip.horizontalScrollBar().sizeHint().height())
         return strip, layout
 
     def add_user_wallpaper(self, path):
