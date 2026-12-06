@@ -65,13 +65,17 @@ Ten projekt dostosowuje wygląd i wrażenie Twojego desktopu KDE na Linuxie. Nie
 > **Aktualizacje ciągłe**
 > Eksperymentalny. Otrzymuje codzienne informacje. Aktualizacje mogą zakłócić zgodność. Unikać systemów produkcyjnych; [zgłoś problem tutaj](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!NOTE]
-> Zamarzenie funkcji jest w mocy dla serii 0.8x, z wydawnictwami koncentrującymi się na naprawach błędów do 0.90.
+<br>
 
-> [!WARNING]
-> **Uważaj na przepakowy płatnych ścian: ten temat jest bezpłatny.**
->
-> Jeśli znalazłeś ten temat za pośrednictwem kanału zewnętrznego, nie musisz płacić, aby go zdobyć: pobierz go bezpośrednio z tego repozytorium. Trzymamy ten projekt za darmo, żeby wszyscy mogli go cieszyć bez płatności. Nie wymagane jest zakup lub subskrypcja.
+### Demo
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Demo" width="1092">
+</p>
+
+<br>
+
+Naciśnij **Alt+Spacja**, aby otworzyć Spotlight, lub użyj Spotlight i Search or Ask na pasku menu.
 
 <br>
 
@@ -152,131 +156,9 @@ Współpracownicy kodów i reporterzy w Tahoe i Golden Gate:
 
 <br>
 
-![Funkcje i zdjęcia ekranu](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### Prezentacja
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="Prezentacja" width="1092">
-</p>
-
-<br>
-
-### Szybkie wyszukiwanie
-
-Aby szybko znaleźć aplikację, otwórz pływający pasek wyszukiwania skrótem **Alt+Space** lub **Meta+Alt+Space**.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Szybkie wyszukiwanie" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-Otwórz Apps w Docku, aby wyszukać aplikację po nazwie, uruchomić ulubioną aplikację lub przeglądać kategorie w widoku siatki albo listy.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Tryb jasny i ciemny" width="1092">
-</p>
-
-<br>
-
-### Powiadomienia
-
-Czytaj ostatnie powiadomienia pogrupowane według aplikacji.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="Powiadomienia · Tryb jasny i ciemny" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Przeglądaj pliki w oknie w stylu Findera.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · Tryb jasny i ciemny" width="830"></a>
-</p>
-
-<br>
-
-### Kalendarz
-
-Otwórz zegar, aby wyświetlić kalendarz miesięczny.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Kalendarz · Tryb jasny i ciemny" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Łącz się ze sparowanymi urządzeniami i sprawdzaj poziom ich baterii.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Tryb jasny i ciemny" width="620">
-</p>
-
-### Wi-Fi
-
-Sprawdź dostępne sieci i stan połączenia.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Tryb jasny i ciemny" width="328">
-</p>
-
-<br>
-
-### Bateria
-
-Sprawdź poziom baterii i stan ładowania.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Bateria · Tryb jasny i ciemny" width="620">
-</p>
-
-<br>
-
-### Historia schowka
-
-W tym samym menu przejdź z aplikacji do schowka, aby znaleźć i ponownie wykorzystać skopiowany tekst lub obrazy.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Historia schowka · Tryb jasny i ciemny" width="1092">
-</p>
-
-<br>
-
-### Motyw Plasma
-
-Menu i wyskakujące okna dopasowują się do jasnego lub ciemnego motywu.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Motyw Plasma · Tryb jasny i ciemny" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### Ekran rozruchowy
-
-Podczas uruchamiania pojawia się ekran zgodny z motywem.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="Plymouth startup splash z paskiem postępu" width="415">
-</p>
-
-<br>
-
 ![Części](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
-- **Wygląd:** Koordynowane tematy światła i ciemności dla komputera, aplikacji, ikon i dekoracji okna, z automatycznym przełączeniem i tapetami monitorów. [Ustawienia dekoracji okna dla aplikacji](docs/app-window-decorations.md)
+- **Wygląd:** Koordynowane tematy światła i ciemności dla komputera, aplikacji, ikon i dekoracji okna, z automatycznym przełączeniem i tapetami monitorów.
 - **Efekty szkła:** Ustawiona rozmycie, odbicie i odbarwienie, z tekstem dostosowanym do tła w obsługiwanych menu.
 - **- Wydarzenie:** Aplikacje wpisane, hover zoom, odznaki powiadomienia i konfigurowalne ukrywanie. Dock śledzi cię między wyświetlaczami.
 - **Pętli menu i centrum sterowania:** Globalne menu aplikacji i szybkie sterowanie systemem, z udostępnieniem ustawień pasma menu na wyświetlaczach.

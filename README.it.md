@@ -65,13 +65,17 @@ Questo progetto personalizza l'aspetto e la sensazione del desktop KDE su Linux.
 > **Aggiornamenti continui**
 > Sperimentale. Riceve aggiornamenti giornalieri. Gli aggiornamenti possono interrompere la compatibilità. Evita i sistemi di produzione; [segnala qui i problemi](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!NOTE]
-> Il congelamento delle funzionalità è in vigore per la serie 0.8x, con rilasci focalizzati sulle correzioni di bug fino a 0.90.
+<br>
 
-> [!WARNING]
-> **Attenzione ai repackers di paywall: questo tema è GRATUITO.**
->
-> Se avete trovato questo tema tramite un canale di terze parti, non è necessario pagare per ottenerlo: scaricatelo direttamente da questo archivio. Manteniamo questo progetto libero, cosi' che tutti possano goderlo senza un muro di pagamento. Non è richiesto acquisto o sottoscrizione.
+### Demo
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Demo" width="1092">
+</p>
+
+<br>
+
+Premi **Alt+Spazio** per aprire Spotlight oppure usa Spotlight e Search or Ask nella barra dei menu.
 
 <br>
 
@@ -152,131 +156,9 @@ I collaboratori del codice e i giornalisti di emissione in Tahoe e Golden Gate:
 
 <br>
 
-![Caratteristiche e screenshot](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### Dimostrazione
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="Dimostrazione" width="1092">
-</p>
-
-<br>
-
-### Ricerca rapida
-
-Per trovare rapidamente un’app, apri la barra di ricerca mobile con **Alt+Space** o **Meta+Alt+Space**.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Ricerca rapida" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-Apri Apps dal Dock per cercare per nome, avviare un’app preferita o sfogliare le categorie in una griglia o in un elenco.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Modalità chiara e scura" width="1092">
-</p>
-
-<br>
-
-### Notifiche
-
-Leggi le notifiche recenti raggruppate per app.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="Notifiche · Modalità chiara e scura" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Sfoglia i file in una finestra in stile Finder.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · Modalità chiara e scura" width="830"></a>
-</p>
-
-<br>
-
-### Calendario
-
-Apri l’orologio per consultare il calendario del mese.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendario · Modalità chiara e scura" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Connetti i dispositivi associati e controlla la loro batteria.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Modalità chiara e scura" width="620">
-</p>
-
-### Wi-Fi
-
-Visualizza le reti disponibili e lo stato della connessione.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Modalità chiara e scura" width="328">
-</p>
-
-<br>
-
-### Batteria
-
-Controlla il livello della batteria e lo stato di carica.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batteria · Modalità chiara e scura" width="620">
-</p>
-
-<br>
-
-### Cronologia degli appunti
-
-Passa da Apps agli appunti nello stesso menu per ritrovare e riutilizzare testo e immagini copiati.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Cronologia degli appunti · Modalità chiara e scura" width="1092">
-</p>
-
-<br>
-
-### Tema Plasma
-
-I menu e le finestre a comparsa seguono il tema chiaro o scuro.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Tema Plasma · Modalità chiara e scura" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### Schermata di avvio
-
-All’avvio appare una schermata coordinata con il tema.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="Plymouth startup splash con una barra di progresso" width="415">
-</p>
-
-<br>
-
 ![Caratteristiche](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
-- **Apparizione:** Tematiche di luce e scura coordinate per desktop, app, icone e decorazioni delle finestre, con commutazione automatica e wallpaper per monitor. [Impostazioni specifiche per la decorazione delle finestre](docs/app-window-decorations.md)
+- **Apparizione:** Tematiche di luce e scura coordinate per desktop, app, icone e decorazioni delle finestre, con commutazione automatica e wallpaper per monitor.
 - **Effetti di vetro:** Disfusione, rifrazione e tonalità regolabili, con testo che si adatta allo sfondo nei menu supportati.
 - **- Il porto:** Applications pin, zoom hover, badge di notifica e nascondigli configurabili. Il Dock ti segue tra le mostre.
 - **Barretta menù e Centro di controllo:** Menù globali di app e controlli sistemi rapidi, con impostazioni della barra dei menu condivise su tutti i display.

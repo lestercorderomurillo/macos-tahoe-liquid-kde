@@ -65,13 +65,17 @@
 > **سياسة الإصدارات المتجددة**
 > تجريبي تتلقى تحديثات يومية التحديثات قد تخسر التوافق. تجنب أنظمة الإنتاج [أبلغ عن المشكلات هنا](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!NOTE]
-> يتم تجميد الميزات في التنفيذ لسلسلة 0.8x ، مع الإصدارات التي تركز على إصلاحات الأخطاء حتى 0.90.
+<br>
 
-> [!WARNING]
-> **احذر من إعادة التعبئة الجدار المدفوع: هذا الموضوع مجاني.**
->
-> إذا وجدت هذا الموضوع من خلال أي قناة من طرف ثالث، فأنت لا تحتاج إلى الدفع للحصول عليه: قم بتنزيله مباشرة من هذا المستودع. نحن نحافظ على هذا المشروع مجانًا حتى يتمكن الجميع من الاستمتاع به دون جدار دفع. لا توجد حاجة لشراء أو الاشتراك.
+### عرض توضيحي
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="عرض توضيحي" width="1092">
+</p>
+
+<br>
+
+اضغط **Alt+Space** لفتح Spotlight، أو استخدم Spotlight وSearch or Ask من شريط القوائم.
 
 <br>
 
@@ -152,131 +156,9 @@
 
 <br>
 
-![الميزات والصور الشاشية](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### عرض توضيحي
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="عرض توضيحي" width="1092">
-</p>
-
-<br>
-
-### البحث السريع
-
-للبحث سريعًا عن تطبيق، اضغط على **Alt+Space** أو **Meta+Alt+Space** لفتح شريط البحث العائم.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="البحث السريع" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-افتح «التطبيقات» من Dock للبحث بالاسم أو تشغيل تطبيق مفضّل أو تصفّح الفئات في عرض الشبكة أو القائمة.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · الوضعان الفاتح والداكن" width="1092">
-</p>
-
-<br>
-
-### الإخطارات
-
-اطّلع على الإشعارات الأخيرة مجمّعة حسب التطبيق.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="الإخطارات · الوضعان الفاتح والداكن" width="620">
-</p>
-
-<br>
-
-### Finder
-
-تصفّح ملفاتك في نافذة على طراز Finder.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · الوضعان الفاتح والداكن" width="830"></a>
-</p>
-
-<br>
-
-### التقويم
-
-افتح الساعة لعرض تقويم الشهر.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="التقويم · الوضعان الفاتح والداكن" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-اتصل بالأجهزة المقترنة وتحقق من مستوى بطارياتها.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · الوضعان الفاتح والداكن" width="620">
-</p>
-
-### Wi-Fi
-
-اعرض الشبكات المتاحة وحالة الاتصال.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · الوضعان الفاتح والداكن" width="328">
-</p>
-
-<br>
-
-### البطارية
-
-تحقق من مستوى البطارية وحالة الشحن.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="البطارية · الوضعان الفاتح والداكن" width="620">
-</p>
-
-<br>
-
-### سجل الحافظة
-
-انتقل من التطبيقات إلى الحافظة في القائمة نفسها للعثور على النصوص والصور المنسوخة واستخدامها مجددًا.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="سجل الحافظة · الوضعان الفاتح والداكن" width="1092">
-</p>
-
-<br>
-
-### سمة Plasma
-
-تتبع القوائم والنوافذ المنبثقة السمة الفاتحة أو الداكنة.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="سمة Plasma · الوضعان الفاتح والداكن" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### شاشة الإقلاع
-
-تظهر عند بدء التشغيل شاشة تتوافق مع السمة.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="بليموث بدء البدء مع شريط التقدم" width="415">
-</p>
-
-<br>
-
 ![الميزات](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
-- **مظهر:** مواضيع خفيفة ومظلمة منسقة للمكتب، والتطبيقات، والعلامات، وتزيين النوافذ، مع التبديل الآلي ورق خلفية لكل جهاز. [إعدادات تزيين النوافذ الخاصة بالتطبيق](docs/app-window-decorations.md)
+- **مظهر:** مواضيع خفيفة ومظلمة منسقة للمكتب، والتطبيقات، والعلامات، وتزيين النوافذ، مع التبديل الآلي ورق خلفية لكل جهاز.
 - **آثار الزجاج:** القليل من التضليل والانكسار واللون، مع نص يتكيف مع الخلفية في القوائم المدعومة.
 - **المرفأ:** تطبيقات مدمجة، زوم تحليق، شاركات الإخطار والخفاء القابل للتكوين. المرفأ يتبعك بين العروض
 - **شريط القائمة و مركز التحكم:** قائمة التطبيقات العالمية والتحكمات السريعة في النظام، مع إعدادات شريط القائمة المشتركة عبر الشاشات.

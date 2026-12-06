@@ -65,10 +65,17 @@ Ce projet personnalise l’apparence de votre bureau KDE sous Linux. Il n’incl
 > **Principe de publication continue**
 > Expérimental. Reçoit des mises à jour quotidiennes. Les mises à jour peuvent rompre la compatibilité. Évitez les systèmes de production ; [signalez les problèmes ici](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!WARNING]
-> **Méfiez-vous des redistributions payantes : ce thème est GRATUIT.**
->
-> Si vous avez découvert ce thème par un canal tiers, vous n’avez pas besoin de payer pour l’obtenir : téléchargez-le directement depuis ce dépôt. Nous gardons ce projet gratuit pour que chacun puisse en profiter sans barrière payante. Aucun achat ni abonnement n’est nécessaire.
+<br>
+
+### Démo
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Démo" width="1092">
+</p>
+
+<br>
+
+Appuyez sur **Alt+Espace** pour ouvrir Spotlight ou utilisez Spotlight et Search or Ask dans la barre de menus.
 
 <br>
 
@@ -145,128 +152,6 @@ Contributeurs au code et personnes signalant des bogues dans Tahoe et Golden Gat
   <a href="https://github.com/hmmh-diz"><img src="src/screenshots/contributors/hmmh-diz-d0799927093a.svg" width="40" height="40" alt="@hmmh-diz" title="@hmmh-diz"></a>
   <a href="https://github.com/TejasLamba2006"><img src="src/screenshots/contributors/TejasLamba2006-437a2fdaa744.svg" width="40" height="40" alt="@TejasLamba2006" title="@TejasLamba2006"></a>
   <a href="https://github.com/Windows-10X"><img src="src/screenshots/contributors/Windows-10X-d735c1af34a7.svg" width="40" height="40" alt="@Windows-10X" title="@Windows-10X"></a>
-</p>
-
-<br>
-
-![Fonctionnalités et captures](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### Démonstration
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="Démonstration" width="1092">
-</p>
-
-<br>
-
-### Recherche rapide
-
-Pour trouver rapidement une application, ouvrez la barre de recherche flottante avec **Alt+Space** ou **Meta+Alt+Space**.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Recherche rapide" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-Ouvrez Apps depuis le Dock pour rechercher une application par son nom, lancer un favori ou parcourir les catégories en grille ou en liste.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Modes clair et sombre" width="1092">
-</p>
-
-<br>
-
-### Les notifications
-
-Retrouvez les notifications récentes regroupées par application.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="Les notifications · Modes clair et sombre" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Parcourez vos fichiers dans une fenêtre de style Finder.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · Modes clair et sombre" width="830"></a>
-</p>
-
-<br>
-
-### Calendrier
-
-Ouvrez l’horloge pour afficher le calendrier du mois.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Calendrier · Modes clair et sombre" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Connectez vos appareils associés et vérifiez leur batterie.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Modes clair et sombre" width="620">
-</p>
-
-### Wi-Fi
-
-Consultez les réseaux disponibles et l’état de la connexion.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Modes clair et sombre" width="328">
-</p>
-
-<br>
-
-### Batterie
-
-Vérifiez le niveau de la batterie et son état de charge.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batterie · Modes clair et sombre" width="620">
-</p>
-
-<br>
-
-### Historique du presse-papiers
-
-Passez des apps au presse-papiers dans le même menu pour retrouver et réutiliser le texte et les images copiés.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Historique du presse-papiers · Modes clair et sombre" width="1092">
-</p>
-
-<br>
-
-### Thème Plasma
-
-Les menus et les fenêtres contextuelles suivent le thème clair ou sombre.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Thème Plasma · Modes clair et sombre" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### Écran de démarrage
-
-Un écran assorti au thème s’affiche au démarrage.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="Le démarrage de Plymouth avec une barre de progression" width="415">
 </p>
 
 <br>

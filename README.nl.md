@@ -65,13 +65,17 @@ Dit project past het uiterlijk en het gevoel van uw KDE-desktop op Linux aan. He
 > **Doorlopende updates**
 > Experimenteel. Ontvang dagelijks updates. Updates kunnen de compatibiliteit verbreken. Vermijd productiesystemen; [meld problemen hier](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!NOTE]
-> De bevriezing van de functie is in werking voor de 0.8x-serie, met releases gericht op bugfixes tot 0.90.
+<br>
 
-> [!WARNING]
-> **Pas op voor de paywall repackers: dit thema is GRATIS.**
->
-> Als u dit thema hebt gevonden via een channel van derden, hoeft u het niet te betalen om het te verkrijgen: u kunt het rechtstreeks downloaden van dit archief. We houden dit project vrij zodat iedereen het kan genieten zonder een betaalmuur. Er is geen aankoop of abonnement vereist.
+### Demo
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Demo" width="1092">
+</p>
+
+<br>
+
+Druk op **Alt+Spatie** voor Spotlight of gebruik Spotlight en Search or Ask in de menubalk.
 
 <br>
 
@@ -152,131 +156,9 @@ Code-medewerkers en journalisten in Tahoe en Golden Gate:
 
 <br>
 
-![Features en screenshots](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### Demonstratie
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="Demonstratie" width="1092">
-</p>
-
-<br>
-
-### Snel zoeken
-
-Druk op **Alt+Space** of **Meta+Alt+Space** om de zwevende zoekbalk te openen en snel een app te vinden.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Snel zoeken" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-Open Apps vanuit het Dock om op naam te zoeken, een favoriet te starten of categorieën als raster of lijst te bekijken.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Lichte en donkere modus" width="1092">
-</p>
-
-<br>
-
-### Meldingen
-
-Bekijk recente meldingen gegroepeerd per app.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="Meldingen · Lichte en donkere modus" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Blader door bestanden in een venster in Finder-stijl.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · Lichte en donkere modus" width="830"></a>
-</p>
-
-<br>
-
-### Kalender
-
-Open de klok om de maandkalender te bekijken.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Kalender · Lichte en donkere modus" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Verbind gekoppelde apparaten en bekijk hun batterijniveau.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Lichte en donkere modus" width="620">
-</p>
-
-### Wi-Fi
-
-Bekijk beschikbare netwerken en de verbindingsstatus.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Lichte en donkere modus" width="328">
-</p>
-
-<br>
-
-### Batterij
-
-Controleer het batterijniveau en de laadstatus.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batterij · Lichte en donkere modus" width="620">
-</p>
-
-<br>
-
-### Klembordgeschiedenis
-
-Schakel in hetzelfde menu van Apps naar het klembord om gekopieerde tekst en afbeeldingen terug te vinden en opnieuw te gebruiken.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Klembordgeschiedenis · Lichte en donkere modus" width="1092">
-</p>
-
-<br>
-
-### Plasma-thema
-
-Menu’s en pop-ups volgen het lichte of donkere thema.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma-thema · Lichte en donkere modus" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### Opstartscherm
-
-Bij het opstarten verschijnt een scherm dat past bij het thema.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="Plymouth start splash met een progressiebalk" width="415">
-</p>
-
-<br>
-
 ![Features](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
-- **Uiterlijk:** Gecoördineerde licht- en donkere thema's voor de desktop, apps, icoons en vensterdekoratie, met automatische schakeling en behangpapers per monitor. [App-specifieke ingestelde vensterdekoratie](docs/app-window-decorations.md)
+- **Uiterlijk:** Gecoördineerde licht- en donkere thema's voor de desktop, apps, icoons en vensterdekoratie, met automatische schakeling en behangpapers per monitor.
 - **Glas effecten:** Verstelbare vervaagbaarheid, breuk en tinting, met tekst die zich aanpast aan de achtergrond in ondersteunde menu's.
 - **- Ik ben er niet .** Pinned apps, hover zoom, kennisgeving badges en configureerbare verstoppen. De Dock volgt je tussen de schijven.
 - **Menubar en Centrum van besturing:** Globale appmenüs en snelle systeemcontroles, met gedeelde menubalkeninstellingen op verschillende displays.

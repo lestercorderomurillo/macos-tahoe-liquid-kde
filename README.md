@@ -158,7 +158,7 @@ Code contributors and issue reporters across Tahoe and Golden Gate:
 
 ![Features](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
-- **Appearance:** Coordinated light and dark themes for the desktop, apps, icons and window decorations, with automatic switching and per-monitor wallpapers. [App-specific window decoration settings](docs/app-window-decorations.md)
+- **Appearance:** Coordinated light and dark themes for the desktop, apps, icons and window decorations, with automatic switching and per-monitor wallpapers.
 - **Glass effects:** The Liquid Glass slider blends the three editable presets. The preview renders the shader as you adjust it, and each component has its own gradient switch.
 - **Dock:** Pinned apps, hover zoom, notification badges and configurable hiding. The Dock follows you between displays.
 - **Menu bar and Control Center:** Global app menus and quick system controls, with shared menu bar settings across displays.

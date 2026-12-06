@@ -65,13 +65,17 @@ Bu proje, KDE masaüstü bilgisayarınızın görünümünü ve görünümünü 
 > **Sürekli sürüm politikası**
 > Deneysel. Günlük güncellemeler alıyor. Güncelleştirmeler uyumluluğu bozabilir. Üretim sistemlerinden kaçının; [sorunları burada bildirin](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!NOTE]
-> Özellik dondurması 0.8x serisi için geçerlidir, yayınlar 0.90'a kadar hata düzeltmelerine odaklanmıştır.
+<br>
 
-> [!WARNING]
-> **Paywall repackers'den sakının: Bu tema ücretsizdir.**
->
-> Bu temayı herhangi bir üçüncü taraf kanalı üzerinden bulduysanız, onu almak için ödeme yapmanız gerekmez: doğrudan bu depodan indirin. Bu projeyi serbest tutuyoruz, böylece herkes ödeme duvarı olmadan tadını çıkarabilir. Satın alma veya abonelik gerekmez.
+### Demo
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Demo" width="1092">
+</p>
+
+<br>
+
+Spotlight'ı açmak için **Alt+Boşluk** tuşlarına basın veya menü çubuğunda Spotlight ve Search or Ask'ı kullanın.
 
 <br>
 
@@ -152,131 +156,9 @@ Tahoe ve Golden Gate'daki kod katılımcıları ve gazeteci yayınları:
 
 <br>
 
-![Özellikler ve ekran görüntüleri](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### Tanıtım
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="Tanıtım" width="1092">
-</p>
-
-<br>
-
-### Hızlı arama
-
-Bir uygulamayı hızla bulmak için **Alt+Space** veya **Meta+Alt+Space** ile kayan arama çubuğunu açın.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Hızlı arama" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-Ada göre aramak, sık kullanılan bir uygulamayı açmak veya kategorilere ızgara ya da liste görünümünde göz atmak için Dock’tan Apps’i açın.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Açık ve koyu modlar" width="1092">
-</p>
-
-<br>
-
-### İletişimler
-
-Son bildirimleri uygulamaya göre gruplanmış olarak görün.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="İletişimler · Açık ve koyu modlar" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Dosyalarınızı Finder tarzı bir pencerede inceleyin.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · Açık ve koyu modlar" width="830"></a>
-</p>
-
-<br>
-
-### Takvim
-
-Aylık takvimi görmek için saati açın.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Takvim · Açık ve koyu modlar" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Eşleştirilmiş cihazları bağlayın ve pil düzeylerini kontrol edin.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Açık ve koyu modlar" width="620">
-</p>
-
-### Wi-Fi
-
-Kullanılabilir ağları ve bağlantı durumunu görün.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Açık ve koyu modlar" width="328">
-</p>
-
-<br>
-
-### Batarya
-
-Pil düzeyini ve şarj durumunu kontrol edin.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batarya · Açık ve koyu modlar" width="620">
-</p>
-
-<br>
-
-### Pano geçmişi
-
-Kopyaladığınız metin ve görselleri bulup yeniden kullanmak için aynı menüde uygulamalardan panoya geçin.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Pano geçmişi · Açık ve koyu modlar" width="1092">
-</p>
-
-<br>
-
-### Plasma teması
-
-Menüler ve açılır pencereler açık veya koyu temayı izler.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma teması · Açık ve koyu modlar" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### Açılış ekranı
-
-Başlangıçta temaya uygun bir açılış ekranı görünür.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="Plymouth başlatma sıçrayışı ilerleme çubuğu ile" width="415">
-</p>
-
-<br>
-
 ![Özellikler](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
-- **Görünüm:** Masaüstü, uygulamalar, simgeler ve pencere dekorasyonları için otomatik olarak değiştirilen ve monitörlük duvar kağıtları ile birlikte koordinasyonlu ışık ve karanlık temeler. [Uygulama özel pencerelerin dekorasyonu ayarları](docs/app-window-decorations.md)
+- **Görünüm:** Masaüstü, uygulamalar, simgeler ve pencere dekorasyonları için otomatik olarak değiştirilen ve monitörlük duvar kağıtları ile birlikte koordinasyonlu ışık ve karanlık temeler.
 - **Cam etkisi:** Düzenlenebilir bulanıklık, kırılma ve renk, desteklenen menülerdeki arka planda uyum sağlayan metin ile.
 - **- Ne ?** Bağlanmış uygulamalar, hover zoom, bildirim rozetleri ve yapılandırılabilir saklanma. Dock sizi göstergeler arasında takip ediyor.
 - **Menü çubuğu ve Kontrol Merkezi:** Küresel uygulama menüleri ve hızlı sistem kontrolleri, ekranlardaki paylaşılan menü çubuğu ayarları ile.

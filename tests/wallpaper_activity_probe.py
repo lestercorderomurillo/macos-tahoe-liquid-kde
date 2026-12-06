@@ -143,8 +143,8 @@ def exercise(log, open_window):
 
     setup("#000000", True)
     open_window()
-    original = settle(lambda c: c["ICON", 0] == c["ICON", 1] and c["WIDGET", 0] > c["WIDGET", 1],
-                      "Theme-colored tray and per-output widget contrast")
+    original = settle(lambda c: c["ICON", 0] == 255 and c["ICON", 1] == 0 and c["WIDGET", 0] > c["WIDGET", 1],
+                      "Wallpaper-colored tray and per-output widget contrast")
     switch(b)
     setup("#ffffff", False)
     open_window()

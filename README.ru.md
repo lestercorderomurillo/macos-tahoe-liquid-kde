@@ -65,10 +65,17 @@
 > **Непрерывные обновления**
 > Экспериментальный проект. Обновляется ежедневно. Обновления могут нарушать совместимость. Не устанавливайте на рабочие системы; [сообщайте о проблемах здесь](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!WARNING]
-> **Остерегайтесь платных перепаковок: эта тема БЕСПЛАТНА.**
->
-> Если вы нашли эту тему у стороннего продавца, платить за неё не нужно: скачайте её напрямую из этого репозитория. Мы сохраняем проект бесплатным, чтобы им мог пользоваться каждый, без платного доступа. Ни покупка, ни подписка не требуются.
+<br>
+
+### Демонстрация
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Демонстрация" width="1092">
+</p>
+
+<br>
+
+Нажмите **Alt+Пробел**, чтобы открыть Spotlight, или используйте Spotlight и Search or Ask в строке меню.
 
 <br>
 
@@ -145,128 +152,6 @@
   <a href="https://github.com/hmmh-diz"><img src="src/screenshots/contributors/hmmh-diz-d0799927093a.svg" width="40" height="40" alt="@hmmh-diz" title="@hmmh-diz"></a>
   <a href="https://github.com/TejasLamba2006"><img src="src/screenshots/contributors/TejasLamba2006-437a2fdaa744.svg" width="40" height="40" alt="@TejasLamba2006" title="@TejasLamba2006"></a>
   <a href="https://github.com/Windows-10X"><img src="src/screenshots/contributors/Windows-10X-d735c1af34a7.svg" width="40" height="40" alt="@Windows-10X" title="@Windows-10X"></a>
-</p>
-
-<br>
-
-![Возможности и снимки экрана](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### Демонстрация
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="Демонстрация" width="1092">
-</p>
-
-<br>
-
-### Быстрый поиск
-
-Чтобы быстро найти приложение, нажмите **Alt+Space** или **Meta+Alt+Space** и откройте плавающую строку поиска.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Быстрый поиск" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-Откройте Apps из Dock, чтобы найти приложение по имени, запустить избранное приложение или просмотреть категории в виде сетки или списка.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Светлый и тёмный режимы" width="1092">
-</p>
-
-<br>
-
-### Уведомления
-
-Просматривайте недавние уведомления, сгруппированные по приложениям.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="Уведомления · Светлый и тёмный режимы" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Просматривайте файлы в окне в стиле Finder.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · Светлый и тёмный режимы" width="830"></a>
-</p>
-
-<br>
-
-### Календарь
-
-Нажмите на часы, чтобы открыть календарь на месяц.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Календарь · Светлый и тёмный режимы" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Подключайте сопряжённые устройства и проверяйте их заряд.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Светлый и тёмный режимы" width="620">
-</p>
-
-### Wi-Fi
-
-Просматривайте доступные сети и состояние подключения.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Светлый и тёмный режимы" width="328">
-</p>
-
-<br>
-
-### Батарея
-
-Проверяйте уровень заряда батареи и состояние зарядки.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Батарея · Светлый и тёмный режимы" width="620">
-</p>
-
-<br>
-
-### История буфера обмена
-
-Переключитесь с приложений на буфер обмена в том же меню, чтобы найти и снова использовать скопированный текст и изображения.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="История буфера обмена · Светлый и тёмный режимы" width="1092">
-</p>
-
-<br>
-
-### Тема Plasma
-
-Меню и всплывающие окна используют светлую или тёмную тему.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Тема Plasma · Светлый и тёмный режимы" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### Загрузочная заставка
-
-При запуске появляется заставка в стиле выбранной темы.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="Плимутский стартап с прогрессным панелем" width="415">
 </p>
 
 <br>

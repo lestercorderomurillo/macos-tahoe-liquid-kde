@@ -65,13 +65,17 @@
 > **롤링 릴리스 정책**
 > 실험적 매일 업데이트를 받습니다. 업데이트는 호환성을 깨뜨릴 수 있습니다. 생산시스템을 피한다. [여기에 문제를 신고하세요](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!NOTE]
-> 기능 얼음은 0.8x 시리즈에 적용되며, 0.90까지 버그 수정에 초점을 맞추는 출시가 있습니다.
+<br>
 
-> [!WARNING]
-> **보급형 벽돌 재 포장자에 주의하세요. 이 테마는 무료입니다.**
->
-> 이 테마를 제3자 채널에서 발견한 경우, 구매하기 위해 돈을 지불할 필요가 없습니다. 이 저장소에서 직접 다운로드 합니다. 우리는 이 프로젝트를 무료로 유지합니다. 그래서 모든 사람들이 돈을 지불하지 않고 즐길 수 있습니다. 구매나 가입이 필요하지 않습니다.
+### 데모
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="데모" width="1092">
+</p>
+
+<br>
+
+**Alt+Space**를 눌러 Spotlight를 열거나 메뉴 막대의 Spotlight와 Search or Ask를 사용하세요.
 
 <br>
 
@@ -152,131 +156,9 @@
 
 <br>
 
-![기능 및 스크린샷](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### 쇼케이스
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="쇼케이스" width="1092">
-</p>
-
-<br>
-
-### 빠른 검색
-
-앱을 빠르게 찾으려면 **Alt+Space** 또는 **Meta+Alt+Space**를 눌러 플로팅 검색창을 여세요.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="빠른 검색" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-Dock에서 Apps를 열어 이름으로 검색하거나 즐겨찾는 앱을 실행하고, 격자 또는 목록으로 카테고리를 둘러볼 수 있습니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · 밝은 모드와 어두운 모드" width="1092">
-</p>
-
-<br>
-
-### 통지
-
-최근 알림을 앱별로 모아 볼 수 있습니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="통지 · 밝은 모드와 어두운 모드" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Finder 스타일의 창에서 파일을 탐색할 수 있습니다.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · 밝은 모드와 어두운 모드" width="830"></a>
-</p>
-
-<br>
-
-### 달력
-
-시계를 열면 월간 달력이 표시됩니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="달력 · 밝은 모드와 어두운 모드" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-페어링된 기기를 연결하고 배터리 잔량을 확인할 수 있습니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · 밝은 모드와 어두운 모드" width="620">
-</p>
-
-### Wi-Fi
-
-사용 가능한 네트워크와 연결 상태를 확인할 수 있습니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · 밝은 모드와 어두운 모드" width="328">
-</p>
-
-<br>
-
-### 배터리
-
-배터리 잔량과 충전 상태를 확인할 수 있습니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="배터리 · 밝은 모드와 어두운 모드" width="620">
-</p>
-
-<br>
-
-### 클립보드 기록
-
-같은 메뉴에서 앱 보기와 클립보드 사이를 전환해 복사한 텍스트와 이미지를 찾아 다시 사용할 수 있습니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="클립보드 기록 · 밝은 모드와 어두운 모드" width="1092">
-</p>
-
-<br>
-
-### Plasma 테마
-
-메뉴와 팝업에 밝은 테마 또는 어두운 테마가 적용됩니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma 테마 · 밝은 모드와 어두운 모드" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### 부팅 화면
-
-시작할 때 테마에 어울리는 화면이 표시됩니다.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="플리머스 스타트업 스프래시" width="415">
-</p>
-
-<br>
-
 ![특징](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
-- **외모:** 자동 스위치 및 모니터 벽화로 데스크톱, 앱, 아이콘 및 창 장식용 조율된 빛과 어두운 테마 [응용 프로그램별 창 창 장식 설정](docs/app-window-decorations.md)
+- **외모:** 자동 스위치 및 모니터 벽화로 데스크톱, 앱, 아이콘 및 창 장식용 조율된 빛과 어두운 테마
 - **유리 효과:** 조정 가능한 흐릿함, 굴절 및 색채, 지원 메뉴의 배경에 적응하는 텍스트
 - **- 아, 아, 아.** 핀된 앱, 헤버 줌, 알림 배지 및 구성 가능한 숨기기 도크는 디스플레이 사이를 따라갑니다.
 - **메뉴 바와 제어 센터:** 글로벌 앱 메뉴와 빠른 시스템 컨트롤, 디스플레이에서 공유된 메뉴 바 설정을 통해

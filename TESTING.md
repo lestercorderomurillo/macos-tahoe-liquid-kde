@@ -22,7 +22,7 @@ The photographs below retain their original capture provenance. [Installer photo
 <tr><th>Sound</th><td><a href="src/screenshots/previews/tahoe-settings-light-volume-1fb54017d9ec.webp"><img src="src/screenshots/previews/tahoe-settings-light-volume-1fb54017d9ec.webp" width="320" alt="Sound · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-volume-2e2261430bbf.webp"><img src="src/screenshots/previews/tahoe-settings-dark-volume-2e2261430bbf.webp" width="320" alt="Sound · dark"></a></td></tr>
 </table>
 
-[Settings and system menu photo evidence](src/screenshots/previews/tahoe-settings-provenance-7a7ae2d86a24.json).
+[Settings and system menu photo evidence](src/screenshots/previews/tahoe-settings-provenance-d5a1e7658088.json).
 
 ## Installation steps
 

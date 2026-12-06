@@ -65,13 +65,17 @@
 > **रोलिंग रिलीज़ नीति**
 > प्रयोगात्मक। दैनिक अपडेट प्राप्त करता है। अद्यतन संगतता को तोड़ सकते हैं। उत्पादन प्रणालियों से बचना; [यहाँ समस्या की रिपोर्ट करें](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!NOTE]
-> 0.8x श्रृंखला के लिए सुविधा फ्रीज प्रभावी है, जिसमें 0.90 तक बग फिक्स पर केंद्रित रिलीज़ हैं।
+<br>
 
-> [!WARNING]
-> **पेवॉल रिपैकर से सावधान रहेंः यह थीम मुफ्त है।**
->
-> यदि आपको यह विषय किसी तृतीय-पक्ष चैनल के माध्यम से मिला है, तो आपको इसे प्राप्त करने के लिए भुगतान करने की आवश्यकता नहीं हैः इसे सीधे इस रिपॉजिटरी से डाउनलोड करें। हम इस परियोजना को मुफ्त में रखते हैं ताकि हर कोई इसे बिना भुगतान के आनंद ले सके। कोई खरीद या सदस्यता की आवश्यकता नहीं है।
+### डेमो
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="डेमो" width="1092">
+</p>
+
+<br>
+
+Spotlight खोलने के लिए **Alt+Space** दबाएँ, या मेनू बार में Spotlight और Search or Ask इस्तेमाल करें।
 
 <br>
 
@@ -152,131 +156,9 @@
 
 <br>
 
-![विशेषताएं और स्क्रीनशॉट](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### प्रदर्शन
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="प्रदर्शन" width="1092">
-</p>
-
-<br>
-
-### त्वरित खोज
-
-कोई ऐप तुरंत खोजने के लिए **Alt+Space** या **Meta+Alt+Space** दबाकर फ़्लोटिंग सर्च बार खोलें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="त्वरित खोज" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-नाम से खोजने, कोई पसंदीदा ऐप खोलने या श्रेणियों को ग्रिड या सूची में देखने के लिए Dock से Apps खोलें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · लाइट और डार्क मोड" width="1092">
-</p>
-
-<br>
-
-### सूचनाएं
-
-हाल की सूचनाएँ ऐप के अनुसार समूहों में देखें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="सूचनाएं · लाइट और डार्क मोड" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Finder जैसी विंडो में अपनी फ़ाइलें देखें।
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · लाइट और डार्क मोड" width="830"></a>
-</p>
-
-<br>
-
-### कैलेंडर
-
-महीने का कैलेंडर देखने के लिए घड़ी खोलें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="कैलेंडर · लाइट और डार्क मोड" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-पेयर किए गए डिवाइस जोड़ें और उनकी बैटरी का स्तर देखें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · लाइट और डार्क मोड" width="620">
-</p>
-
-### Wi-Fi
-
-उपलब्ध नेटवर्क और कनेक्शन की स्थिति देखें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · लाइट और डार्क मोड" width="328">
-</p>
-
-<br>
-
-### बैटरी
-
-बैटरी का स्तर और चार्जिंग की स्थिति जाँचें।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="बैटरी · लाइट और डार्क मोड" width="620">
-</p>
-
-<br>
-
-### क्लिपबोर्ड इतिहास
-
-कॉपी किए गए टेक्स्ट और चित्रों को ढूँढने और फिर से इस्तेमाल करने के लिए उसी मेनू में Apps से क्लिपबोर्ड पर जाएँ।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="क्लिपबोर्ड इतिहास · लाइट और डार्क मोड" width="1092">
-</p>
-
-<br>
-
-### Plasma थीम
-
-मेन्यू और पॉप-अप चुनी हुई लाइट या डार्क थीम अपनाते हैं।
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma थीम · लाइट और डार्क मोड" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### बूट स्क्रीन
-
-सिस्टम शुरू होने पर थीम से मेल खाती स्क्रीन दिखती है।
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="प्रगति पट्टी के साथ प्लीमाउथ स्टार्टअप स्प्लैश" width="415">
-</p>
-
-<br>
-
 ![विशेषताएं](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
-- **उपस्थिति:** डेस्कटॉप, ऐप्स, आइकन और विंडो सजावट के लिए समन्वयित प्रकाश और अंधेरे विषयों, स्वचालित स्विचिंग और प्रति मॉनिटर वॉलपेपर के साथ। [एप्लिकेशन विशिष्ट विंडो सजावट सेटिंग्स](docs/app-window-decorations.md)
+- **उपस्थिति:** डेस्कटॉप, ऐप्स, आइकन और विंडो सजावट के लिए समन्वयित प्रकाश और अंधेरे विषयों, स्वचालित स्विचिंग और प्रति मॉनिटर वॉलपेपर के साथ।
 - **ग्लास प्रभावः** समायोज्य धुंधलापन, प्रक्षेप और रंग, पाठ के साथ जो समर्थित मेनू में पृष्ठभूमि के अनुकूल है।
 - **डॉक:** पिन किए गए ऐप्स, होवर ज़ूम, अधिसूचना बैज और कॉन्फ़िगर करने योग्य छिपाने। डॉक प्रदर्शनों के बीच आपका अनुसरण करता है।
 - **मेनू बार और नियंत्रण केंद्रः** वैश्विक ऐप मेनू और त्वरित सिस्टम नियंत्रण, डिस्प्ले पर साझा मेनू बार सेटिंग्स के साथ।

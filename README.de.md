@@ -65,10 +65,17 @@ Dieses Projekt passt das Erscheinungsbild deines KDE-Desktops unter Linux an. Es
 > **Rolling-Release-Prinzip**
 > Experimentell. Erhält tägliche Aktualisierungen. Aktualisierungen können die Kompatibilität beeinträchtigen. Produktivsysteme vermeiden; [Probleme hier melden](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!WARNING]
-> **Vorsicht vor kostenpflichtigen Neuverpackungen: Dieses Design ist KOSTENLOS.**
->
-> Wenn du dieses Design über einen Drittanbieter gefunden hast, musst du dafür nicht bezahlen: Lade es direkt aus diesem Repository herunter. Wir halten dieses Projekt kostenlos, damit es alle ohne Bezahlschranke nutzen können. Weder Kauf noch Abonnement sind erforderlich.
+<br>
+
+### Demo
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Demo" width="1092">
+</p>
+
+<br>
+
+Drücke **Alt+Space** für Spotlight oder nutze Spotlight und Search or Ask in der Menüleiste.
 
 <br>
 
@@ -145,128 +152,6 @@ Code-Mitwirkende und Personen, die Fehler in Tahoe und Golden Gate melden:
   <a href="https://github.com/hmmh-diz"><img src="src/screenshots/contributors/hmmh-diz-d0799927093a.svg" width="40" height="40" alt="@hmmh-diz" title="@hmmh-diz"></a>
   <a href="https://github.com/TejasLamba2006"><img src="src/screenshots/contributors/TejasLamba2006-437a2fdaa744.svg" width="40" height="40" alt="@TejasLamba2006" title="@TejasLamba2006"></a>
   <a href="https://github.com/Windows-10X"><img src="src/screenshots/contributors/Windows-10X-d735c1af34a7.svg" width="40" height="40" alt="@Windows-10X" title="@Windows-10X"></a>
-</p>
-
-<br>
-
-![Funktionen und Bildschirmfotos](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### Präsentation
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="Präsentation" width="1092">
-</p>
-
-<br>
-
-### Schnellsuche
-
-Für eine schnelle App-Suche öffne mit **Alt+Space** oder **Meta+Alt+Space** die schwebende Suchleiste.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="Schnellsuche" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-Öffne Apps im Dock, um nach Namen zu suchen, einen Favoriten zu starten oder Kategorien als Raster oder Liste zu durchsuchen.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · Heller und dunkler Modus" width="1092">
-</p>
-
-<br>
-
-### Mitteilungen
-
-Lies aktuelle Meldungen nach App gruppiert.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="Mitteilungen · Heller und dunkler Modus" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Durchsuche Dateien in einem Fenster im Finder-Stil.
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · Heller und dunkler Modus" width="830"></a>
-</p>
-
-<br>
-
-### Kalender
-
-Öffne die Uhr für die Monatsansicht.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="Kalender · Heller und dunkler Modus" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-Verbinde gekoppelte Geräte und prüfe ihren Akkustand.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · Heller und dunkler Modus" width="620">
-</p>
-
-### Wi-Fi
-
-Sieh verfügbare Netzwerke und den Verbindungsstatus.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · Heller und dunkler Modus" width="328">
-</p>
-
-<br>
-
-### Batterie
-
-Prüfe den Akkustand und den Ladestatus.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="Batterie · Heller und dunkler Modus" width="620">
-</p>
-
-<br>
-
-### Zwischenablageverlauf
-
-Wechsle im selben Menü von Apps zur Zwischenablage, um kopierte Texte und Bilder zu finden und erneut zu verwenden.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="Zwischenablageverlauf · Heller und dunkler Modus" width="1092">
-</p>
-
-<br>
-
-### Plasma-Design
-
-Menüs und Pop-ups übernehmen das helle oder dunkle Design.
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma-Design · Heller und dunkler Modus" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### Startbildschirm
-
-Beim Start erscheint ein zum Design passender Bildschirm.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="Plymouth Startup-Spritz mit einer Progressleiste" width="415">
 </p>
 
 <br>

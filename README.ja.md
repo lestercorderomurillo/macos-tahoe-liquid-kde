@@ -65,13 +65,17 @@
 > **ローリングリリースについて**
 > 実験的な 日常の更新を受けています 更新は互換性を損なう可能性があります. 生産システムを避けること [こちらで不具合を報告](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/new).
 
-> [!NOTE]
-> 機能凍結は0.8xシリーズで有効で,バグ修正を0.90まで中心としたリリースがあります.
+<br>
 
-> [!WARNING]
-> **壁のリパッキングに注意してください このテーマは無料です**
->
-> このテーマを第三者のチャンネルで検索した場合は,購入費を支払わなく,このリポジトリから直接ダウンロードします. 私たちはこのプロジェクトを無料にして お金を払わずに 誰もが楽しめるようにしています 購入や購読は必要ありません.
+### デモ
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="デモ" width="1092">
+</p>
+
+<br>
+
+**Alt+Space** で Spotlight を開くか、メニューバーの Spotlight と Search or Ask を使います。
 
 <br>
 
@@ -152,131 +156,9 @@
 
 <br>
 
-![機能とスクリーンショット](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### ショーケース
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-3e747b753eb0.gif" alt="ショーケース" width="1092">
-</p>
-
-<br>
-
-### クイック検索
-
-アプリをすばやく探すには、**Alt+Space** または **Meta+Alt+Space** を押してフローティング検索バーを開きます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-shortcuts-light-f218da2dd50d.png" alt="クイック検索" width="538">
-</p>
-
-<br>
-
-### Launchpad
-
-Dock から「Apps」を開くと、名前で検索したり、お気に入りのアプリを起動したり、カテゴリをグリッドやリストで表示したりできます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-launchpad-light-dark-6fa6a235c9bd.gif" alt="Launchpad · ライトモードとダークモード" width="1092">
-</p>
-
-<br>
-
-### 通知
-
-最近の通知をアプリごとにまとめて確認できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-notifications-light-dark-78a8785285cc.gif" alt="通知 · ライトモードとダークモード" width="620">
-</p>
-
-<br>
-
-### Finder
-
-Finder 風のウィンドウでファイルを閲覧できます。
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif"><img src="src/screenshots/previews/tahoe-finder-light-dark-21d755ca3c50.gif" alt="Finder · ライトモードとダークモード" width="830"></a>
-</p>
-
-<br>
-
-### カレンダー
-
-時計を開くと月間カレンダーが表示されます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-calendar-light-dark-969f0fa02557.gif" alt="カレンダー · ライトモードとダークモード" width="620">
-</p>
-
-<br>
-
-### Bluetooth
-
-ペアリング済みの機器を接続し、電池残量を確認できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-bluetooth-light-dark-d8bb48c8303a.gif" alt="Bluetooth · ライトモードとダークモード" width="620">
-</p>
-
-### Wi-Fi
-
-利用可能なネットワークと接続状態を確認できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-wi-fi-light-dark-ac5243f2e981.gif" alt="Wi-Fi · ライトモードとダークモード" width="328">
-</p>
-
-<br>
-
-### バッテリー
-
-バッテリー残量と充電状態を確認できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-battery-light-dark-9f9dc31907a4.gif" alt="バッテリー · ライトモードとダークモード" width="620">
-</p>
-
-<br>
-
-### クリップボード履歴
-
-同じメニューでアプリからクリップボードに切り替え、コピーしたテキストや画像を探して再利用できます。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-apps-clipboard-5238c80b84ec.gif" alt="クリップボード履歴 · ライトモードとダークモード" width="1092">
-</p>
-
-<br>
-
-### Plasma テーマ
-
-メニューやポップアップはライトテーマとダークテーマに対応します。
-
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-plasma-theme-light-dark-6f2816142832.gif" alt="Plasma テーマ · ライトモードとダークモード" width="453">
-</p>
-
-<p align="center">
-  <a href="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp"><img src="src/screenshots/previews/tahoe-settings-light-menu-ffec65b2f3d2.webp" width="300" alt="System menu · light"></a> <a href="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp"><img src="src/screenshots/previews/tahoe-settings-dark-menu-9e9c5da361c9.webp" width="300" alt="System menu · dark"></a>
-</p>
-
-<br>
-
-### 起動画面
-
-起動時にテーマに合わせた画面が表示されます。
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="プライマススタートアップは,進捗バーでスプラッシュ" width="415">
-</p>
-
-<br>
-
 ![特徴](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
-- **顔:** デスクトップ,アプリ,アイコン,ウィンドウ装飾のための調整された光と暗いテーマ,自動切り替えとモニターごとに壁紙. [アプリの特定で窓飾り設定](docs/app-window-decorations.md)
+- **顔:** デスクトップ,アプリ,アイコン,ウィンドウ装飾のための調整された光と暗いテーマ,自動切り替えとモニターごとに壁紙.
 - **ガラス効果:** 調整可能な模糊,折りたみ,色彩,サポートされたメニューの背景に適応するテキスト.
 - **港湾:** ピンアップ,ホーバーズーム,通知バッジ,設定可能な隠蔽 ドックが君を追いかける
 - **メニューバーとコントロールセンター:** グローバルアプリメニューとシステム制御が,ディスプレイに共有されたメニューバー設定で
