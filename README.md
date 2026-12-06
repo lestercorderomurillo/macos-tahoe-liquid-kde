@@ -158,16 +158,6 @@ Code contributors and issue reporters across Tahoe and Golden Gate:
 
 <br>
 
-### Boot Splash
-
-A themed splash screen appears at startup.
-
-<p align="center">
-  <img src="src/screenshots/previews/readme-tahoe-light-boot-6d6f3b7d649e.webp" alt="Plymouth startup splash with a progress bar" width="415">
-</p>
-
-<br>
-
 ![Features](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
 
 - **Appearance:** Coordinated light and dark themes for the desktop, apps, icons and window decorations, with automatic switching and per-monitor wallpapers. [App-specific window decoration settings](docs/app-window-decorations.md)
