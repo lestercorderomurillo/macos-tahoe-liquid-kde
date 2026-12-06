@@ -1063,7 +1063,16 @@ window.settings_forward.click()
 assert window.page == 'language'
 window.search.clear()
 assert window.section_buttons['general'].isChecked()
+update_requests = []
+bridge.checkForUpdates = lambda: update_requests.append(window.page)
 window.section_buttons['general'].click()
+assert update_requests == ['general']
+badge = window.content.findChild(QLabel, 'general-update-count')
+assert badge.isHidden()
+bridge.updateChecked.emit({'reachable': True, 'available': True, 'latest': 'v1.0.0'})
+assert badge.isVisible() and badge.text() == window.locale().toString(1)
+window.render()
+assert update_requests == ['general']
 assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 3
 assert 'support' not in window.section_buttons
 general_links = {button.objectName(): button for button in window.content.findChildren(QPushButton)}
@@ -1076,6 +1085,9 @@ assert window.page == 'applications' and set(window.panel_frames) == {'files', '
 assert window.content.findChild(QPushButton, 'general-system-settings')
 window.settings_back.click()
 assert window.page == 'general'
+assert update_requests == ['general', 'general']
+bridge.updateChecked.emit({'reachable': True, 'available': False})
+assert window.content.findChild(QLabel, 'general-update-count').isHidden()
 from PyQt6.QtGui import QDesktopServices
 open_url = QDesktopServices.openUrl
 reported = []
@@ -1089,6 +1101,8 @@ window.content.findChild(QPushButton, 'general-updates').click()
 assert window.page == 'updates'
 window.settings_back.click()
 assert window.page == 'general'
+bridge.updateChecked.emit({'reachable': False, 'available': False})
+assert window.content.findChild(QLabel, 'general-update-count').isHidden()
 window.settings_forward.click()
 assert window.page == 'updates'
 import release_updates

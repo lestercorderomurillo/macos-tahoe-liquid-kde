@@ -2006,6 +2006,7 @@ class InstallerWindow(OpaqueSurface):
         self.update_available = ""
         self.updating = False
         self.checking_updates = False
+        self.showing_general = False
         self.update_message = ""
         self.update_details = ""
         self.blocked_update_project = ""
@@ -2859,6 +2860,10 @@ class InstallerWindow(OpaqueSurface):
                                else "Up to date" if not self.update_available else "")
         if self.page == "updates" and not self.inline_review:
             self.refresh_update_controls()
+        elif self.page == "general" and not self.inline_review:
+            from general_settings import refresh_update_badge
+
+            refresh_update_badge(self)
         elif self.page == "welcome":
             self.render()
 
@@ -2869,7 +2874,8 @@ class InstallerWindow(OpaqueSurface):
         self.blocked_update_project = ""
         self.update_message = ""
         self.checking_updates = True
-        self.update_available = ""
+        if self.page != "general":
+            self.update_available = ""
         if self.page == "updates" and not self.inline_review:
             self.refresh_update_controls()
         self.bridge.checkForUpdates()
@@ -3215,7 +3221,12 @@ class InstallerWindow(OpaqueSurface):
 
     def render(self):
         if self.settings_mode:
+            general = self.page == "general" and not self.inline_review
+            entered_general = general and not self.showing_general
+            self.showing_general = general
             self._render()
+            if entered_general and not self.blocked_update_project and not os.environ.get("MAC_TAHOE_REVIEW_UPDATE"):
+                self.check_settings_updates()
             return
         updates_enabled = self.updatesEnabled()
         self.setUpdatesEnabled(False)

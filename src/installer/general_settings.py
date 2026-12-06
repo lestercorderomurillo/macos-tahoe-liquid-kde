@@ -76,6 +76,15 @@ def settings_link(window, title, name, action, *, external=False):
     return button
 
 
+def refresh_update_badge(window):
+    button = window.content.findChild(QPushButton, "general-updates")
+    badge = button.findChild(QLabel, "general-update-count")
+    badge.setVisible(bool(window.update_available))
+    button.setAccessibleDescription(
+        f"{window.t('Update available:')} {window.update_available}" if window.update_available else ""
+    )
+
+
 def general_page(window, applications_title):
     from wizard_window import SETTINGS_ROW_INSET, relative_font
 
@@ -156,6 +165,15 @@ def general_page(window, applications_title):
         if not QDesktopServices.openUrl(issue):
             QMessageBox.warning(window, window.t(report_title), issue.toString())
 
-    group(settings_link(window, "Software Update", "general-updates", lambda: window.navigate_settings("updates")),
-          settings_link(window, report_title, "general-report", open_issue, external=True))
+    updates = settings_link(window, "Software Update", "general-updates", lambda: window.navigate_settings("updates"))
+    badge = QLabel(window.locale().toString(1))
+    badge.setObjectName("general-update-count")
+    badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+    diameter = max(18, badge.fontMetrics().height() + 2)
+    badge.setFixedSize(diameter, diameter)
+    badge.setStyleSheet(f"background: #c93630; color: white; border-radius: {diameter // 2}px;")
+    updates.layout().insertWidget(1, badge)
+    group(updates, settings_link(window, report_title, "general-report", open_issue, external=True))
+    refresh_update_badge(window)
     load_device_information(window)
