@@ -114,6 +114,20 @@ INSTALL_SECTIONS = {
     "display": ("Display", ("oled",)),
 }
 INSTALL_FLOW = ("welcome", *INSTALL_SECTIONS, "summary")
+INSTALL_SIDEBAR_ICONS = {
+    "welcome": ("install-tray", "#2675cf"),
+    "theme": ("appearance", "#9451ad"),
+    "personalization": ("type-size", "#c83e78"),
+    "desktop": ("wallpaper", "#24865d"),
+    "widget_setup": ("widget-layout", "#dd7833"),
+    "dock_bar": ("dock", "#52617c"),
+    "windows": ("glass-layers", "#178c9f"),
+    "window_details": ("windows", "#5369bc"),
+    "applications": ("apps", "#bd4e46"),
+    "startup": ("power", "#947027"),
+    "display": ("display", "#397fa9"),
+    "summary": ("checklist", "#398443"),
+}
 PANEL_LABELS = {
     "appearance": "Theme", "icons": "Icons", "fonts": "Fonts",
     "theme_choices": "Theme",
@@ -183,6 +197,13 @@ PANEL_SECTIONS = {panel: section for section, (_, _, panels) in SUMMARY_SECTIONS
 PANEL_STEPS = {panel: step for step, (_, panels) in INSTALL_SECTIONS.items() for panel in panels}
 
 SETTINGS_GLYPHS = {
+    "install-tray": '<path d="M12 2v12m-4-4 4 4 4-4M3 15v5h18v-5"/>',
+    "type-size": '<path d="m2 19 5.5-15L13 19M4 14h7m3.5 5 3.5-9 3.5 9m-5.5-3h4"/>',
+    "widget-layout": '<rect x="2" y="3" width="11" height="18" rx="2"/>'
+                     '<rect x="16" y="3" width="6" height="7" rx="1.5"/>'
+                     '<rect x="16" y="14" width="6" height="7" rx="1.5"/>',
+    "glass-layers": '<path d="m2 9 10-6 10 6-10 6zM2 15l10 6 10-6"/>',
+    "checklist": '<path d="m2 6 2.5 2.5L9 3.5M12 7h9M2 16l2.5 2.5L9 13.5M12 17h9"/>',
     "clock-face": '<circle cx="12" cy="12" r="9"/><path d="M12 5.5V12l4.2 2.6"/>',
     "stopwatch": '<circle cx="12" cy="14" r="7.8"/><path d="M12 2v3.5M9 2h6m3.2 5 2-2M12 14l3-4"/>',
     "spotlight": '<circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/>',
@@ -2164,15 +2185,14 @@ class InstallerWindow(OpaqueSurface):
         navigation.setContentsMargins(8, 12, 8, 12)
         navigation.setSpacing(2)
         self.install_links = {}
-        icons = {"welcome": "general", "personalization": "theme", "widget_setup": "widgets",
-                 "window_details": "windows", "summary": "updates"}
         for page in INSTALL_FLOW:
             link = SidebarButton()
             link.setProperty("navigation", "section")
             link.setCheckable(True)
             link.setMinimumHeight(32)
             link.setIconSize(QSize(22, 22))
-            link.setIcon(settings_icon(icons.get(page, page)))
+            symbol, color = INSTALL_SIDEBAR_ICONS[page]
+            link.setIcon(settings_symbol_icon(symbol, 22, color))
             link.clicked.connect(lambda _, target=page: self.open_install_section(target))
             navigation.addWidget(link)
             self.install_links[page] = link
