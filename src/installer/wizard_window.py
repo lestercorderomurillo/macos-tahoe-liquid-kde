@@ -2388,7 +2388,7 @@ class InstallerWindow(OpaqueSurface):
                 from system_menu_preferences import FORMS as system_menu_forms
 
                 terms += tuple(label for form in system_menu_forms.values() for label in form.values())
-                terms += ("Dock visibility", "Dock apps", "Reset Dock and panel customization",
+                terms += ("Dock visibility", "Dock apps", "Show the three most recent apps in the Dock", "Reset Dock and panel customization",
                           "Trash", "Empty trash icon", "Full trash icon", "Dock icons",
                           "System menu",
                           "Activation shortcut", "Hover magnification", "Control Center", "Widget shortcuts",
@@ -4819,19 +4819,17 @@ class InstallerWindow(OpaqueSurface):
         switch.clicked.connect(lambda keep: self.select(key, "keep" if keep else theme_value()))
         return switch
 
-    def spotlight_switch(self, label):
-        from installer_choices import smart_search_enabled, save_smart_search
-        key = "always_show_spotlight"
+    def live_preference_switch(self, key, label, read, save, error):
         toggle = SettingsSwitch(self.t(label))
-        toggle.setObjectName("choice-always_show_spotlight")
-        value = smart_search_enabled() if self.settings_mode else self.choices[key]
+        toggle.setObjectName("choice-" + key)
+        value = read() if self.settings_mode else self.choices[key]
         toggle.setChecked(value)
 
         def choose(enabled):
             if self.settings_mode:
-                if not save_smart_search(enabled):
-                    toggle.setChecked(smart_search_enabled())
-                    QMessageBox.warning(self, self.t("Save failed"), self.t("Could not save the Spotlight search preference."))
+                if not save(enabled):
+                    toggle.setChecked(read())
+                    QMessageBox.warning(self, self.t("Save failed"), self.t(error))
                     return
                 if self.settings_baseline is not None:
                     self.settings_baseline[key] = enabled
@@ -4839,6 +4837,11 @@ class InstallerWindow(OpaqueSurface):
 
         toggle.clicked.connect(choose)
         return toggle
+
+    def spotlight_switch(self, label):
+        from installer_choices import smart_search_enabled, save_smart_search
+        return self.live_preference_switch("always_show_spotlight", label, smart_search_enabled,
+                                           save_smart_search, "Could not save the Spotlight search preference.")
 
     def page_launcher(self):
         toggle = self.spotlight_switch("Always show smart Spotlight" if self.settings_mode else "Always show Spotlight search")
@@ -4880,6 +4883,11 @@ class InstallerWindow(OpaqueSurface):
         visibility.currentIndexChanged.connect(lambda: self.select("dock_visibility", visibility.currentData()))
         row.addWidget(visibility)
         self.body.addLayout(row)
+
+        from installer_choices import dock_recents_enabled, save_dock_recents
+        self.body.addWidget(self.live_preference_switch(
+            "dock_show_recents", "Show the three most recent apps in the Dock",
+            dock_recents_enabled, save_dock_recents, "Could not save the Dock preference."))
 
         button = GlassButton(self.t("Edit…" if self.settings_mode else "Dock apps…"))
         button.setObjectName("edit-dock-apps")

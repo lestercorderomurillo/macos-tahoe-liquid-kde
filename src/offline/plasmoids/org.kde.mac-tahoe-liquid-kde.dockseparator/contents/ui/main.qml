@@ -42,7 +42,13 @@ PlasmoidItem {
         shownItems: Kicker.RecentUsageModel.OnlyApps
         ordering: Kicker.RecentUsageModel.Recent
     }
+    readonly property bool showRecentApps: NativeLauncher.DesktopWidgetSettings.showRecentDockApps
+    onShowRecentAppsChanged: updateRecentApps()
     function updateRecentApps() {
+        if (!showRecentApps) {
+            recentApps = [];
+            return;
+        }
         const result = [];
         const role = history.KItemModels.KRoleNames.role("favoriteId");
         for (let row = 0; row < history.count && result.length < 3; ++row) {

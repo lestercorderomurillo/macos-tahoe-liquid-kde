@@ -24,6 +24,8 @@ class DesktopWidgetSettings : public QObject
     Q_PROPERTY(bool presentation READ presentation NOTIFY presentationChanged)
     Q_PROPERTY(QString dimMode READ dimMode NOTIFY dimModeChanged)
 
+    Q_PROPERTY(bool showRecentDockApps READ showRecentDockApps NOTIFY showRecentDockAppsChanged)
+
 public:
     explicit DesktopWidgetSettings(QObject *parent = nullptr)
         : QObject(parent)
@@ -33,6 +35,8 @@ public:
         connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
             if (group.name() == QStringLiteral("Desktop"))
                 Q_EMIT dimModeChanged();
+            if (group.name() == QStringLiteral("Dock"))
+                Q_EMIT showRecentDockAppsChanged();
             if (group.name() == QStringLiteral("Focus"))
                 Q_EMIT presentationChanged();
         });
@@ -46,6 +50,11 @@ public:
         return KConfigGroup(m_config, QStringLiteral("Focus")).readEntry("Profile", QString()) == QStringLiteral("presentation");
     }
 
+    bool showRecentDockApps() const
+    {
+        return KConfigGroup(m_config, QStringLiteral("Dock")).readEntry("ShowRecentApps", true);
+    }
+
     QString dimMode() const
     {
         return KConfigGroup(m_config, QStringLiteral("Desktop")).readEntry("DimMode", QStringLiteral("auto"));
@@ -53,6 +62,7 @@ public:
 
 Q_SIGNALS:
     void dimModeChanged();
+    void showRecentDockAppsChanged();
     void presentationChanged();
     void desktopsChanged();
 

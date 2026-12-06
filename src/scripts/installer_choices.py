@@ -90,6 +90,17 @@ def save_widget_dimming(mode: str) -> bool:
         "--file", "mactahoewidgetsrc", "--group", "Desktop", "--key", "DimMode", mode)
 
 
+def dock_recents_enabled() -> bool:
+    dock = _appearance_kconfig("mactahoewidgetsrc").get("Dock", {})
+    return dock.get("ShowRecentApps", "true").lower() == "true"
+
+
+def save_dock_recents(enabled: bool) -> bool:
+    from utils import kw_write
+    return kw_write("--file", "mactahoewidgetsrc", "--group", "Dock", "--key",
+                    "ShowRecentApps", "--type", "bool", str(enabled).lower())
+
+
 def smart_search_enabled() -> bool:
     search = _appearance_kconfig("mactahoelauncherrc").get("Search", {})
     return search.get("SmartSearchEnabled", str(edition_name() == "MacGoldenGate")).lower() == "true"
@@ -123,7 +134,7 @@ def defaults() -> dict:
         files="nautilus", nautilus_bookmarks=True, plymouth=True, glass_style="normal",
         oled_care=False, oled_interval=5, oled_max_shift=8,
         desktop_widgets=True, widget_dimming=widget_dimming(), desktop_widget_selection=["calendar", "clock-analog", "photos"],
-        dock_visibility=dock_visibility(), dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
+        dock_show_recents=dock_recents_enabled(), dock_visibility=dock_visibility(), dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
     )
 
 
