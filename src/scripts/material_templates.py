@@ -15,7 +15,7 @@ PRESETS = json.loads((Path(__file__).resolve().parents[1] /
     "offline/kwin-effects/acrylic-glass/src/presets.json").read_text())
 TITLES = tuple(p["title"] for p in PRESETS)
 TEMPLATE_REVISION_KEY = "MaterialTemplateRevision"
-TEMPLATE_REVISION = "4"
+TEMPLATE_REVISION = "5"
 LEGACY_STYLES = {"classic": "normal", "official": "normal", "tinted": "frosted"}
 # Bounds and increments used by the native material editor.
 PARAMETERS = {
@@ -132,7 +132,7 @@ def live_blend(options, *, for_install=False):
     previous = options.get("material_blend") or initial(options.get("glass_style", "normal"))
     flags = {"reduce_transparency": True} if group.get("OriginalTransparency") else {}
     revision = group.get(TEMPLATE_REVISION_KEY)
-    refresh = for_install and revision not in ("1", "2", "3", TEMPLATE_REVISION)
+    refresh = for_install and revision not in ("1", "2", "3", "4", TEMPLATE_REVISION)
     if "ComponentMaterialProfiles" not in group:
         if not refresh:
             return previous
@@ -182,6 +182,10 @@ def live_blend(options, *, for_install=False):
                         baseline["HighlightWidth"] = 12
                 elif revision == "3" and component in ("apps", "search"):
                     baseline["BlurStrength"] = (12, 16, 20)[index]
+                elif revision == "4" and component in ("apps", "search"):
+                    baseline["BlurStrength"] = (3, 5, 7)[index]
+                if revision in ("1", "2", "3", "4") and component in ("apps", "search"):
+                    baseline["RgbDriftStrength"] = (2.99, 1, 8)[index]
                 values = saved.get(component, {})
                 edits = {key: value for key, value in values.items()
                          if key in {*PARAMETERS, *GRADIENT_KEYS, "DarkGradientOverlay"}

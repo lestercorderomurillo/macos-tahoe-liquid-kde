@@ -52,7 +52,7 @@ def test_launcher_upgrade_preserves_custom_optics(monkeypatch, revision, old_str
              "ComponentMaterialProfiles": json.dumps(saved)}
     monkeypatch.setattr(theme_switch, "_appearance_kconfig", lambda _: {"Effect-liquidglass": group})
     profiles = material(live_blend({}, for_install=True))["components"]
-    assert profiles["apps"]["BlurStrength"] == profiles["search"]["BlurStrength"] == 5
+    assert profiles["apps"]["BlurStrength"] == profiles["search"]["BlurStrength"] == 6
     assert profiles["apps"]["DarkGradientOverlay"] is False
     assert profiles["apps"]["SurfaceTransparencyLight"] == profiles["search"]["SurfaceTransparencyDark"] == 96
     assert profiles["search"]["SurfaceTransparencyLight"] == 81
@@ -281,7 +281,7 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert components["dock"]["BlurStrength"] == 2.39
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == 5
+    assert components["apps"]["BlurStrength"] == 6
     assert saved == expected
     assert writes[-1] == "MaterialPreset"
     writes.clear()
@@ -292,7 +292,7 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert components["dock"]["BlurStrength"] == 2.39
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == 5
+    assert components["apps"]["BlurStrength"] == 6
     assert saved == expected
 
 
@@ -361,7 +361,8 @@ def test_installer_frost_glass_values(monkeypatch, edition, style):
     assert components["control-center"]["DarkGradientOverlay"] is False
     for key in ("apps", "search"):
         profile = components[key]
-        assert profile["BlurStrength"] == {"water": 3, "normal": 5, "frosted": 7}[style]
+        assert profile["BlurStrength"] == {"water": 2.5, "normal": 6, "frosted": 8}[style]
+        assert profile["RgbDriftStrength"] == 0
         assert profile["SurfaceTransparencyLight"] == profile["SurfaceTransparencyDark"] == 96
         assert profile["DarkGradientOverlay"] is False
     assert saved == expected

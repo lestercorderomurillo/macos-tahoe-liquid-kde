@@ -50,7 +50,7 @@
         "SurfaceTransparencyLight": 91
       },
       "apps": {
-        "BlurStrength": 3,
+        "BlurStrength": 2.5,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 0.23,
@@ -59,7 +59,7 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.094,
         "RefractionWidth": 40,
-        "RgbDriftStrength": 2.99,
+        "RgbDriftStrength": 0,
         "SurfaceTransparencyDark": 96,
         "SurfaceTransparencyLight": 96
       },
@@ -148,7 +148,7 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 3,
+        "BlurStrength": 2.5,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 1,
@@ -162,7 +162,7 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.094,
         "RefractionWidth": 40,
-        "RgbDriftStrength": 2.99,
+        "RgbDriftStrength": 0,
         "SurfaceTransparencyDark": 96,
         "SurfaceTransparencyLight": 96
       }
@@ -223,7 +223,7 @@
         "SurfaceTransparencyLight": 10.63
       },
       "apps": {
-        "BlurStrength": 5,
+        "BlurStrength": 6,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 0.23,
@@ -234,6 +234,7 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.065,
         "RefractionWidth": 40,
+        "RgbDriftStrength": 0,
         "SurfaceTransparencyDark": 96,
         "SurfaceTransparencyLight": 96
       },
@@ -329,7 +330,7 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 5,
+        "BlurStrength": 6,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 1,
@@ -346,6 +347,7 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.065,
         "RefractionWidth": 40,
+        "RgbDriftStrength": 0,
         "SurfaceTransparencyDark": 96,
         "SurfaceTransparencyLight": 96
       }
@@ -409,7 +411,7 @@
         "SurfaceTransparencyLight": 0
       },
       "apps": {
-        "BlurStrength": 7,
+        "BlurStrength": 8,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 0.23,
@@ -418,6 +420,7 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.025,
         "RefractionWidth": 45,
+        "RgbDriftStrength": 0,
         "SurfaceTransparencyDark": 96,
         "SurfaceTransparencyLight": 96
       },
@@ -501,7 +504,7 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 7,
+        "BlurStrength": 8,
         "Brightness": 1,
         "DarkGradientOverlay": false,
         "DarkGradientStrength": 1,
@@ -515,6 +518,7 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.025,
         "RefractionWidth": 45,
+        "RgbDriftStrength": 0,
         "SurfaceTransparencyDark": 96,
         "SurfaceTransparencyLight": 96
       }
