@@ -358,6 +358,8 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         self.mode: str = "compact"  # "compact", "search", "apps", "files", "actions", "clipboard"
         self.query: str = ""
         self.hover_circle: int = -1
+        self.pointer_pos: QtCore.QPointF | None = None
+        self.input_transform = QtGui.QTransform()
         self.active_filter: str = "All"
         self.selected_idx: int = 0
         self.scroll_y: float = 0.0
@@ -367,7 +369,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         self.filtered_files: list[backends.FileEntry] = []
         self.filtered_actions: list[backends.ActionEntry] = []
         self.filtered_clip: list[backends.ClipboardEntry] = []
-        self.hit_rects: list[tuple[QtCore.QRectF, callable]] = []
+        self.hit_rects: list[tuple[QtCore.QRectF, int]] = []
         self.filter_rects: list[tuple[QtCore.QRectF, str]] = []
         self.back_rect: QtCore.QRectF = QtCore.QRectF()
 
@@ -399,6 +401,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         self.mode = "compact"
         self.query = ""
         self.hover_circle = -1
+        self.pointer_pos = None
         self.active_filter = "All"
         self.selected_idx = 0
         self.scroll_y = 0.0
@@ -498,6 +501,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         self.card_h_current += (th - self.card_h_current) * blend
 
     def _rebuild_current_list(self) -> None:
+        self.hit_rects.clear()
         q = self.query.strip()
         ql = q.lower()
         if self.mode == "apps":
@@ -856,6 +860,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         painter.translate(CANVAS_W * 0.5, PILL_CY)
         painter.scale(st["scale"], st["scale"])
         painter.translate(-CANVAS_W * 0.5, -PILL_CY)
+        self.input_transform = painter.worldTransform().inverted()[0]
 
         left = st["box_left"]
         top = st["box_top"]
@@ -931,7 +936,8 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             by = header_cy - 11.0
             self.back_rect = QtCore.QRectF(bx, by, 22.0, 22.0)
             painter.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, int(65 * b_op)), 1.0))
-            painter.setBrush(QtGui.QColor(255, 255, 255, int(22 * b_op)))
+            hovered = self._pointer_over(self.back_rect)
+            painter.setBrush(QtGui.QColor(255, 255, 255, int((44 if hovered else 22) * b_op)))
             painter.drawEllipse(self.back_rect)
             painter.setPen(QtGui.QPen(QtGui.QColor(235, 238, 245, int(210 * b_op)), 1.4, QtCore.Qt.PenStyle.SolidLine, QtCore.Qt.PenCapStyle.RoundCap))
             painter.drawLine(QtCore.QPointF(bx + 7.5, by + 7.5), QtCore.QPointF(bx + 14.5, by + 14.5))
@@ -991,7 +997,8 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             r = QtCore.QRectF(x, y, w, h)
             self.filter_rects.append((r, cat))
             active = (cat == self.active_filter)
-            painter.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 65 if active else 25), 1.0))
+            outline_alpha = 95 if self._pointer_over(r) else 65 if active else 25
+            painter.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, outline_alpha), 1.0))
             painter.setBrush(QtGui.QColor(255, 255, 255, 52 if active else 18))
             painter.drawRoundedRect(r, 13.0, 13.0)
             painter.setPen(QtGui.QColor(250, 252, 255) if active else QtGui.QColor(210, 214, 224))
@@ -1024,7 +1031,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             if cy + cell_h < grid_rect.top() or cy > grid_rect.bottom():
                 continue
             cell = QtCore.QRectF(cx + 4, cy + 2, cell_w - 8, cell_h - 6)
-            self.hit_rects.append((cell, lambda a=app: (a.launch(), self.start_close_animation())))
+            self.hit_rects.append((cell.intersected(grid_rect), idx))
 
             if idx == self.selected_idx:
                 painter.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 55), 1.0))
@@ -1072,7 +1079,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             if cy + cell_h < grid_rect.top() or cy > grid_rect.bottom():
                 continue
             cell = QtCore.QRectF(cx + 4, cy + 2, cell_w - 8, cell_h - 6)
-            self.hit_rects.append((cell, lambda f_item=fe: (f_item.open(), self.start_close_animation())))
+            self.hit_rects.append((cell.intersected(grid_rect), idx))
 
             if idx == self.selected_idx:
                 painter.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 55), 1.0))
@@ -1108,7 +1115,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             if y + row_h < rect.top() or y > rect.bottom():
                 continue
             r = QtCore.QRectF(rect.left() + 2, y + 2, rect.width() - 4, row_h - 4)
-            self.hit_rects.append((r, lambda a=act: (a.run(), self.start_close_animation())))
+            self.hit_rects.append((r.intersected(rect), idx))
 
             if idx == self.selected_idx:
                 painter.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 50), 1.0))
@@ -1155,7 +1162,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             if y + row_h < rect.top() or y > rect.bottom():
                 continue
             r = QtCore.QRectF(rect.left() + 2, y + 2, rect.width() - 4, row_h - 4)
-            self.hit_rects.append((r, lambda txt=item.text: (backends.set_clipboard_text(txt), self.start_close_animation())))
+            self.hit_rects.append((r.intersected(rect), idx))
             if idx == self.selected_idx:
                 painter.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 50), 1.0))
                 painter.setBrush(QtGui.QColor(255, 255, 255, 34))
@@ -1190,7 +1197,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             if y + row_h < rect.top() or y > rect.bottom():
                 continue
             r = QtCore.QRectF(rect.left() + 2, y + 2, rect.width() - 4, row_h - 4)
-            self.hit_rects.append((r, lambda fn=res.activate: (fn(), self.start_close_animation())))
+            self.hit_rects.append((r.intersected(rect), idx))
 
             if idx == self.selected_idx:
                 painter.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 55), 1.0))
@@ -1219,8 +1226,22 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
 
     # ---- Input Handling ----
 
+    def _pointer_over(self, rect: QtCore.QRectF) -> bool:
+        return self.pointer_pos is not None and rect.contains(self.input_transform.map(self.pointer_pos))
+
+    def _result_at(self, pos: QtCore.QPointF) -> int | None:
+        return next((index for bounds, index in self.hit_rects if bounds.contains(pos)), None)
+
+    def leaveEvent(self, event: QtCore.QEvent) -> None:
+        self.pointer_pos = None
+        self.hover_circle = -1
+        self.unsetCursor()
+        self.update()
+        super().leaveEvent(event)
+
     def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
-        pos = event.position()
+        self.pointer_pos = event.position()
+        pos = self.input_transform.map(self.pointer_pos)
         new_hover = -1
         if self.mode == "compact" and self.expand_p < 0.1:
             st = self._compute_layout()
@@ -1228,15 +1249,22 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
                 if r > 10.0 and math.hypot(pos.x() - cx, pos.y() - PILL_CY) <= r + 2.0:
                     new_hover = i
                     break
-        if new_hover != self.hover_circle:
-            self.hover_circle = new_hover
-            self.setCursor(QtCore.Qt.CursorShape.PointingHandCursor if new_hover >= 0 else QtCore.Qt.CursorShape.ArrowCursor)
-            self.update()
+        self.hover_circle = new_hover
+        interactive = new_hover >= 0
+        if self.mode != "compact":
+            index = self._result_at(pos)
+            if index is not None:
+                self.selected_idx = index
+            interactive = index is not None or self.back_rect.contains(pos) or any(
+                bounds.contains(pos) for bounds, _ in self.filter_rects
+            )
+        self.setCursor(QtCore.Qt.CursorShape.PointingHandCursor if interactive else QtCore.Qt.CursorShape.ArrowCursor)
+        self.update()
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
         if event.button() != QtCore.Qt.MouseButton.LeftButton:
             return
-        pos = event.position()
+        pos = self.input_transform.map(event.position())
         if self.mode == "compact" and self.expand_p < 0.1:
             st = self._compute_layout()
             for i, (cx, r) in enumerate(st["circles"]):
@@ -1261,10 +1289,11 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
                 self._rebuild_current_list()
                 self.update()
                 return
-        for r, fn in self.hit_rects:
-            if r.contains(pos):
-                fn()
-                return
+        index = self._result_at(pos)
+        if index is not None:
+            self.selected_idx = index
+            self._activate_selected()
+            return
         # Click outside card closes Spotlight
         st = self._compute_layout()
         if not QtCore.QRectF(st["box_left"], st["box_top"], st["box_w"], st["box_h"]).contains(pos):

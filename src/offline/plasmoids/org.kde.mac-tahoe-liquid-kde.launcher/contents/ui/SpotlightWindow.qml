@@ -223,6 +223,7 @@ PlasmaCore.Dialog {
                     id: pointer
                     anchors.fill: parent
                     hoverEnabled: true
+                    onEntered: if (popup.modeButtons) popup.modeIndex = button.index
                     onClicked: popup.choose(button.index)
                 }
                 Accessible.role: Accessible.Button
@@ -302,7 +303,7 @@ PlasmaCore.Dialog {
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         if (popup.smartSearch && popup.scope === Native.SpotlightModel.Everywhere
                             && (popup.chat || (!list.keyboardSelection && (list.count === 0 || list.currentItem?.webResult)))) popup.ask();
-                        else if (matches.activate(list.currentIndex)) popup.visible = false;
+                        else if (matches.activate(popup.fileGrid ? files.currentIndex : list.currentIndex)) popup.visible = false;
                     } else return;
                     event.accepted = true;
                 }
@@ -313,7 +314,8 @@ PlasmaCore.Dialog {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 28; height: width
                 source: input.text ? "go-up-symbolic" : "audio-input-microphone-symbolic"
-                color: popup.ink; opacity: .72; isMask: true
+                color: popup.ink; opacity: askPointer.hovered ? 1 : .72; isMask: true
+                HoverHandler { id: askPointer }
                 TapHandler { onTapped: if (input.text) popup.ask(); else popup.choosing = !popup.choosing }
             }
         }
@@ -323,6 +325,8 @@ PlasmaCore.Dialog {
             visible: popup.modeMenu
             Controls.ItemDelegate {
                 visible: popup.lastQuestion.length > 0
+                hoverEnabled: true
+                onHoveredChanged: if (hovered) popup.modeIndex = -1
                 width: parent.width; height: visible ? 62 : 0
                 leftPadding: 24
                 rightPadding: 24
@@ -349,9 +353,11 @@ PlasmaCore.Dialog {
                     required property int index
                     required property string modelData
                     width: parent.width; height: 50
+                    hoverEnabled: true
+                    onHoveredChanged: if (hovered) popup.modeIndex = index
                     leftPadding: 20
                     rightPadding: 58
-                    background: Rectangle { radius: 10; color: parent.hovered || popup.modeIndex === index ? "#28ffffff" : "transparent" }
+                    background: Rectangle { radius: 10; color: popup.modeIndex === index ? "#28ffffff" : "transparent" }
                     contentItem: Row {
                         spacing: 21
                         Item {
@@ -376,9 +382,16 @@ PlasmaCore.Dialog {
             orientation: ListView.Horizontal; spacing: 6; clip: true
             model: matches.filters
             delegate: Controls.AbstractButton {
+                id: filterButton
                 required property string modelData
                 width: Math.max(64, label.implicitWidth + 20); height: 23
-                background: Rectangle { radius: 6; color: matches.selectedFilter === modelData ? "#80438be6" : popup.dark ? "#28ffffff" : "#6affffff" }
+                hoverEnabled: true
+                background: Rectangle {
+                    radius: 6
+                    color: matches.selectedFilter === filterButton.modelData ? "#80438be6" : popup.dark ? "#28ffffff" : "#6affffff"
+                    border.width: filterButton.hovered ? 1 : 0
+                    border.color: popup.dark ? "#58ffffff" : "#69606976"
+                }
                 contentItem: Text { id: label; text: modelData; color: popup.ink; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.pixelSize: 12 }
                 onClicked: { matches.selectedFilter = matches.selectedFilter === modelData ? "" : modelData; input.forceActiveFocus(); }
             }
@@ -400,9 +413,14 @@ PlasmaCore.Dialog {
                 required property int index
                 width: files.cellWidth; height: files.cellHeight
                 hoverEnabled: true
+                onHoveredChanged: if (hovered) {
+                    files.currentIndex = tile.index;
+                    list.keyboardSelection = false;
+                }
                 background: Rectangle {
                     radius: 9
-                    color: tile.hovered ? (popup.dark ? "#38ffffff" : "#18000000") : "transparent"
+                    color: (list.keyboardSelection ? tile.GridView.isCurrentItem : tile.hovered)
+                        ? (popup.dark ? "#38ffffff" : "#18000000") : "transparent"
                 }
                 contentItem: Column {
                     spacing: 4
@@ -424,14 +442,17 @@ PlasmaCore.Dialog {
             anchors.horizontalCenter: parent.horizontalCenter
             readonly property int topGap: 12
             y: popup.barHeight + popup.gap + popup.bodyHeight + topGap; width: 150; height: 43
-            background: Rectangle { radius: height / 2; color: "#bc242429"; border.color: "#32ffffff" }
+            hoverEnabled: true
+            background: Rectangle { radius: height / 2; color: "#bc242429"; border.color: showResults.hovered ? "#58ffffff" : "#32ffffff" }
             contentItem: Text { text: i18n("Show Results"); color: "#eeeeef"; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
             onClicked: { popup.showAllMatches = true; input.forceActiveFocus(); }
         }
         Controls.AbstractButton {
+            id: calculation
             x: 20; y: body.y; width: canvas.width - 40; height: body.height
             visible: popup.inlineAnswer
-            background: Rectangle { radius: 12; color: "#26ffffff" }
+            hoverEnabled: true
+            background: Rectangle { radius: 12; color: calculation.hovered ? "#38ffffff" : "#26ffffff" }
             contentItem: Column {
                 leftPadding: 12; topPadding: 4
                 Text { text: input.text + " ="; color: popup.ink; opacity: .65; font.pixelSize: 11 }
@@ -469,7 +490,7 @@ PlasmaCore.Dialog {
                 readonly property bool classicCalculation: !popup.smartSearch && matches.calculation !== ""
                 width: list.width
                 height: classicCalculation ? (index === 0 ? 64 : 56) : 42
-                hoverEnabled: popup.scope === Native.SpotlightModel.Actions
+                hoverEnabled: true
                 onHoveredChanged: if (hovered) list.currentIndex = row.index
                 background: Rectangle { radius: 9; color: row.ListView.isCurrentItem ? popup.dark ? "#38ffffff" : "#18000000" : "transparent" }
                 contentItem: Row {

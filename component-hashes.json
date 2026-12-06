@@ -35,7 +35,7 @@
     "plasmoids/org.kde.mac-tahoe-liquid-kde.controlcenter": "ec06bc9b782847dac41f8e74b454dd347a18c4ba6fcbf1860b507e3d9523f220",
     "plasmoids/org.kde.mac-tahoe-liquid-kde.dockseparator": "80e94917064fad8287936f9cf8fc45594d09f75d79507fa34e03f259b9f92409",
     "plasmoids/org.kde.mac-tahoe-liquid-kde.downloads": "712da3c2223a53b03a06d43a1366f4414c486cc20bc8ac6c8c4588677d50c62d",
-    "plasmoids/org.kde.mac-tahoe-liquid-kde.launcher": "53a373e8b432e08dcc4b1103a98ad2dc7e75f5d2f0c0bcff7b8d285693ac7210",
+    "plasmoids/org.kde.mac-tahoe-liquid-kde.launcher": "455f925a52e7ce33683bcac6751d39a4a72a0f69b965a8be3dbebc69fe850a2f",
     "plasmoids/org.kde.mac-tahoe-liquid-kde.notifications": "ebae360ff7d0dbf12923288c8874633dd9955d7efb6564c873909496c907191c",
     "plasmoids/org.kde.mac-tahoe-liquid-kde.trashcan": "9e344ca14fb73aa75113f7160681f92b85e087eff473df09d6c6c77e1ef21383",
     "plasmoids/org.kde.mac-tahoe-liquid-kde.wifi": "0be5fba4c80be534df276f93346e7aab42dc1ba693a3d64c7be74de4a313098b",
@@ -72,7 +72,7 @@
     "recipe/wallpapers": "c49e706cfa26e12d68eb4a5239298338e944341b7e5bb794c6fcfe654c4bfbd1",
     "recipe/window_decorations": "e8c9b7a0cef6522d545eab11208fbbcb3c1cde2ef165a38fb7cd1311b69b2a9c",
     "sounds": "dd44738d2582cb29745eac0a68562636b5620b44783cef2024c2a8236e9a9174",
-    "spotlight": "169d7dff61ebd47400928a73a908518590cf2b0b698df65b02a8e3751223abd9",
+    "spotlight": "55b52511d6f1f82523a58e8f5859166f12342225903c01126d5205791da8ca0a",
     "wallpapers": "df21674ddce88a3ad9006455d45ee87a1abc1a27dc17fa40e39946f75ca71ce7"
   },
   "schema": 1

@@ -16,8 +16,7 @@ AppListView {
         function onSearchTextChanged() {
             const text = main.clipboardMode ? "" : main.searchText;
             matches.search(text, text ? Native.SpotlightModel.Applications : Native.SpotlightModel.Everywhere);
-            searchList.blockingHoverFocus = true;
-            searchList.interceptedPosition = null;
+            searchList.deferHoverAtCurrentPosition();
         }
     }
     onCountChanged: currentIndex = count ? 0 : -1

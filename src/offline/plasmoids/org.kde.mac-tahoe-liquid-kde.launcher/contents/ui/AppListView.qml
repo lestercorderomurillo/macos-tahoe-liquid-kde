@@ -20,7 +20,10 @@ ListView {
 
 	// This helps to prevent list focus back to cursor position when search changes
 	property var interceptedPosition: null
-	property bool blockingHoverFocus: false
+	readonly property bool blockingHoverFocus: interceptedPosition !== null
+	function deferHoverAtCurrentPosition() {
+		interceptedPosition = pointer.hovered ? pointer.point.position : null;
+	}
 
     // This helps to prevent focus getting back to cursor position when navigating through the list
     property bool movedWithKeyboard: false
@@ -198,27 +201,14 @@ ListView {
 		}
     }
 
-    Connections {
-		target: blockHoverFocusHandler
-		enabled: blockHoverFocusHandler.enabled && !listView.interceptedPosition
-		function onPointChanged() {
-			listView.interceptedPosition = blockHoverFocusHandler.point.position
-		}
-	}
-
-	Connections {
-		target: blockHoverFocusHandler
-		enabled: blockHoverFocusHandler.enabled && listView.interceptedPosition && listView.blockingHoverFocus
-		function onPointChanged() {
-			if (blockHoverFocusHandler.point.position === listView.interceptedPosition) {
-				return;
-			}
-			listView.blockingHoverFocus = false
-		}
-	}
-
 	HoverHandler {
-		id: blockHoverFocusHandler
-		enabled: (!listView.interceptedPosition || listView.blockingHoverFocus)
+		id: pointer
+		blocking: false
+		onHoveredChanged: if (!hovered) listView.interceptedPosition = null
+		onPointChanged: {
+			const previous = listView.interceptedPosition;
+			if (previous && (point.position.x !== previous.x || point.position.y !== previous.y))
+				listView.interceptedPosition = null;
+		}
 	}
 }

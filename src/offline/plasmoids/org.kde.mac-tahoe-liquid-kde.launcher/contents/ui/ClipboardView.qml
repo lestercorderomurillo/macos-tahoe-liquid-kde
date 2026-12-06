@@ -142,9 +142,11 @@ FocusScope {
                     }
                 }
                 Controls.ToolButton {
+                    id: copyButton
                     Layout.preferredWidth: 28
                     Layout.preferredHeight: 28
                     padding: 7
+                    hoverEnabled: true
                     contentItem: Kirigami.Icon {
                         source: Qt.resolvedUrl("icons/ClipboardCopy.svg")
                         isMask: true
@@ -154,7 +156,12 @@ FocusScope {
                     Controls.ToolTip.visible: hovered
                     Controls.ToolTip.text: i18n("Copy")
                     onClicked: main.clipboard.copy(row.modelData.id)
-                    background: Rectangle { radius: width / 2; color: main.contrastBgColor }
+                    background: Rectangle {
+                        radius: width / 2
+                        color: main.contrastBgColor
+                        border.width: copyButton.hovered ? 1 : 0
+                        border.color: main.dimmedTextColor
+                    }
                 }
 
             }
