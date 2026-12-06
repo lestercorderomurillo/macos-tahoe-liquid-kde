@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "spotlightmodel.h"
 #include <KIO/ApplicationLauncherJob>
+#include <KLocalizedString>
 #include <KRecentDocument>
 #include <KService>
 #include <KServiceAction>
@@ -39,13 +40,13 @@ enum Role { Description = Qt::UserRole + 1, Url, Group, FavoriteId, IsWeb, IsFil
 QString group(SpotlightModel::Kind kind)
 {
     switch (kind) {
-    case SpotlightModel::Application: return SpotlightModel::tr("Applications");
-    case SpotlightModel::File: return SpotlightModel::tr("Files");
+    case SpotlightModel::Application: return i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Applications");
+    case SpotlightModel::File: return i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Files");
     case SpotlightModel::SystemAction:
-    case SpotlightModel::DesktopAction: return SpotlightModel::tr("Actions");
-    case SpotlightModel::Calculator: return SpotlightModel::tr("Calculator");
-    case SpotlightModel::Command: return SpotlightModel::tr("Run Command");
-    case SpotlightModel::Web: return SpotlightModel::tr("Web");
+    case SpotlightModel::DesktopAction: return i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Actions");
+    case SpotlightModel::Calculator: return i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Calculator");
+    case SpotlightModel::Command: return i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Run Command");
+    case SpotlightModel::Web: return i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Web");
     }
     return {};
 }
@@ -211,28 +212,27 @@ struct SystemAction {
 };
 QList<SystemAction> systemActions()
 {
-    using M = SpotlightModel;
     const auto settings = QDir::home().filePath(u".local/bin/mac-tahoe-settings"_s);
     return {
-        {M::tr("Frosted Glass"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"frosted"_s}},
-        {M::tr("Clear Glass"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"water"_s}},
-        {M::tr("Normal Glass"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"normal"_s}},
-        {M::tr("Reduce Transparency"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--reduce-transparency"_s, u"on"_s}},
-        {M::tr("Restore Transparency"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--reduce-transparency"_s, u"off"_s}},
-        {M::tr("System Settings"), M::tr("Suggestions"), u"preferences-system"_s, u"systemsettings"_s, {}},
-        {M::tr("Take Screenshot"), M::tr("Suggestions"), u"spectacle"_s, u"spectacle"_s, {}},
-        {M::tr("Open Terminal"), M::tr("Suggestions"), u"utilities-terminal"_s, u"konsole"_s, {}},
-        {M::tr("Open Files"), M::tr("Suggestions"), u"system-file-manager"_s, u"xdg-open"_s, {QDir::homePath()}},
-        {M::tr("System Monitor"), M::tr("Suggestions"), u"utilities-system-monitor"_s, u"plasma-systemmonitor"_s, {}},
-        {M::tr("Wi-Fi & Network"), M::tr("System"), u"network-wireless"_s, u"kcmshell6"_s, {u"kcm_networkmanagement"_s}},
-        {M::tr("Bluetooth"), M::tr("System"), u"preferences-system-bluetooth"_s, u"kcmshell6"_s, {u"kcm_bluetooth"_s}},
-        {M::tr("Display & Monitors"), M::tr("System"), u"preferences-desktop-display"_s, u"kcmshell6"_s, {u"kcm_kscreen"_s}},
-        {M::tr("Audio & Volume"), M::tr("System"), u"audio-volume-high"_s, u"kcmshell6"_s, {u"kcm_pulseaudio"_s}},
-        {M::tr("Mute / Unmute Audio"), M::tr("System"), u"audio-volume-muted"_s, u"pactl"_s, {u"set-sink-mute"_s, u"@DEFAULT_SINK@"_s, u"toggle"_s}},
-        {M::tr("Lock Screen"), M::tr("Session"), u"system-lock-screen"_s, u"loginctl"_s, {u"lock-session"_s}},
-        {M::tr("Sleep / Suspend"), M::tr("Session"), u"system-suspend"_s, u"qdbus6"_s, {u"org.kde.Solid.PowerManagement"_s, u"/org/kde/Solid/PowerManagement/Actions/SuspendSession"_s, u"org.kde.Solid.PowerManagement.Actions.SuspendSession.suspendToRam"_s}},
-        {M::tr("Restart Computer"), M::tr("Session"), u"system-reboot"_s, u"qdbus6"_s, {u"org.kde.LogoutPrompt"_s, u"/LogoutPrompt"_s, u"org.kde.LogoutPrompt.promptReboot"_s}},
-        {M::tr("Shut Down"), M::tr("Session"), u"system-shutdown"_s, u"qdbus6"_s, {u"org.kde.LogoutPrompt"_s, u"/LogoutPrompt"_s, u"org.kde.LogoutPrompt.promptShutDown"_s}}
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Frosted Glass"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"frosted"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Clear Glass"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"water"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Normal Glass"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"normal"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Reduce Transparency"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--reduce-transparency"_s, u"on"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Restore Transparency"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--reduce-transparency"_s, u"off"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System Settings"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"preferences-system"_s, u"systemsettings"_s, {}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Take Screenshot"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"spectacle"_s, u"spectacle"_s, {}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Open Terminal"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"utilities-terminal"_s, u"konsole"_s, {}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Open Files"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"system-file-manager"_s, u"xdg-open"_s, {QDir::homePath()}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System Monitor"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"utilities-system-monitor"_s, u"plasma-systemmonitor"_s, {}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Wi-Fi & Network"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"network-wireless"_s, u"kcmshell6"_s, {u"kcm_networkmanagement"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Bluetooth"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"preferences-system-bluetooth"_s, u"kcmshell6"_s, {u"kcm_bluetooth"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Display & Monitors"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"preferences-desktop-display"_s, u"kcmshell6"_s, {u"kcm_kscreen"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Audio & Volume"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"audio-volume-high"_s, u"kcmshell6"_s, {u"kcm_pulseaudio"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Mute / Unmute Audio"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"audio-volume-muted"_s, u"pactl"_s, {u"set-sink-mute"_s, u"@DEFAULT_SINK@"_s, u"toggle"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Lock Screen"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Session"), u"system-lock-screen"_s, u"loginctl"_s, {u"lock-session"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Sleep / Suspend"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Session"), u"system-suspend"_s, u"qdbus6"_s, {u"org.kde.Solid.PowerManagement"_s, u"/org/kde/Solid/PowerManagement/Actions/SuspendSession"_s, u"org.kde.Solid.PowerManagement.Actions.SuspendSession.suspendToRam"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Restart Computer"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Session"), u"system-reboot"_s, u"qdbus6"_s, {u"org.kde.LogoutPrompt"_s, u"/LogoutPrompt"_s, u"org.kde.LogoutPrompt.promptReboot"_s}},
+        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Shut Down"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Session"), u"system-shutdown"_s, u"qdbus6"_s, {u"org.kde.LogoutPrompt"_s, u"/LogoutPrompt"_s, u"org.kde.LogoutPrompt.promptShutDown"_s}}
     };
 }
 
@@ -280,8 +280,8 @@ QList<Result> collect(const QString &query, SpotlightModel::Scope scope)
     std::stable_sort(rows.begin(), rows.end(), [&](const Result &a, const Result &b) {
         if (a.kind == SpotlightModel::Calculator || b.kind == SpotlightModel::Calculator) return a.kind != b.kind && a.kind == SpotlightModel::Calculator;
         if (scope == SpotlightModel::Actions && query.isEmpty() && a.description != b.description) {
-            if (a.description == SpotlightModel::tr("Suggestions")) return true;
-            if (b.description == SpotlightModel::tr("Suggestions")) return false;
+            if (a.description == i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions")) return true;
+            if (b.description == i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions")) return false;
         }
         if (scope == SpotlightModel::Actions && query.isEmpty() && a.description != b.description)
             return QString::localeAwareCompare(a.description, b.description) < 0;
@@ -300,7 +300,7 @@ QList<Result> collect(const QString &query, SpotlightModel::Scope scope)
             params.addQueryItem(u"q"_s, query);
             url.setQuery(params);
         }
-        rows << Result{SpotlightModel::Web, link ? query : SpotlightModel::tr("Search the web for %1").arg(query), {}, u"internet-web-browser"_s, {}, url, {}};
+        rows << Result{SpotlightModel::Web, link ? query : i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Search the web for %1", query), {}, u"internet-web-browser"_s, {}, url, {}};
     }
     return rows;
 }
@@ -351,7 +351,7 @@ void SpotlightModel::ask(const QString &text)
         || (endpoint.host() != u"127.0.0.1" && endpoint.host() != u"::1")
         || endpoint.port() <= 0 || endpoint.path() != u"/v1" || !endpoint.userInfo().isEmpty()
         || endpoint.hasQuery() || endpoint.hasFragment() || model.isEmpty() || model.size() > 512) {
-        m_answerError = tr("Set up a local model in AI Assistance settings.");
+        m_answerError = i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Set up a local model in AI Assistance settings.");
         Q_EMIT answerChanged();
         return;
     }
@@ -384,7 +384,7 @@ void SpotlightModel::ask(const QString &text)
         if (reply != m_reply) return;
         m_reply = nullptr;
         if (reply->error() != QNetworkReply::NoError || reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200) {
-            m_answerError = tr("The local model could not answer. Check the server and model in AI Assistance settings.");
+            m_answerError = i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "The local model could not answer. Check the server and model in AI Assistance settings.");
         } else {
             const auto response = QJsonDocument::fromJson(reply->read(responseLimit)).object();
             const auto choices = response.value(u"choices"_s).toArray();
@@ -393,7 +393,7 @@ void SpotlightModel::ask(const QString &text)
                                .value(u"content"_s).toString().trimmed();
             }
             if (m_answer.isEmpty()) {
-                m_answerError = tr("The local model returned no answer.");
+                m_answerError = i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "The local model returned no answer.");
             } else {
                 messages.append(QJsonObject{{u"role"_s, u"assistant"_s}, {u"content"_s, m_answer.left(16384)}});
                 m_conversation = std::move(messages);

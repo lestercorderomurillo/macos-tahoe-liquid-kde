@@ -17,31 +17,31 @@ msgstr[0] "%1 update"
 msgstr[1] "%1 updates"
 
 msgid "&Copy"
-msgstr "&Copy"
+msgstr "&Kopiëren"
 
 msgid "&Edit"
-msgstr "&Edit"
+msgstr "Be&werken"
 
 msgid "&File"
-msgstr "&File"
+msgstr "&Bestand"
 
 msgid "&Go"
-msgstr "&Go"
+msgstr "&Ga naar"
 
 msgid "&Help"
 msgstr "&Help"
 
 msgid "&Paste"
-msgstr "& Past"
+msgstr "&Plakken"
 
 msgid "&Redo"
-msgstr "&Redo"
+msgstr "&Opnieuw"
 
 msgid "&Undo"
-msgstr "&Undo"
+msgstr "&Ongedaan maken"
 
 msgid "&View"
-msgstr "&Beeld"
+msgstr "Beel&d"
 
 msgid "1 update"
 msgstr "1 update"
@@ -128,7 +128,7 @@ msgid "Cores"
 msgstr "Cores"
 
 msgid "Cu&t"
-msgstr "De Commissie"
+msgstr "Kni&ppen"
 
 msgid "Desktop"
 msgstr "Bureaublad"

@@ -53,6 +53,7 @@ _FEATURE_LABELS = {
     "sounds": "Sounds", "gtk": "GTK Theme", "firefox": "Firefox Theme",
     "sddm": "SDDM Login", "plymouth": "Plymouth", "apps": "Apps",
     "nautilus": "Nautilus", "nautilus_bookmarks": "Nautilus Bookmarks",
+    "terminal": "Tahoe Terminal for Kitty",
     "portals": "Portals", "oled_care": "OLED Care",
     "apply_theme": "Apply Theme", "kconf_update": "Config Migrations",
 }

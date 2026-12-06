@@ -39,7 +39,7 @@ msgid "Bluetooth is off"
 msgstr "Bluetooth está desactivado"
 
 msgid "Brightness"
-msgstr "Brightness"
+msgstr "Brillo"
 
 msgid "Brightness control unavailable"
 msgstr "Control de brillo no disponible"
@@ -201,7 +201,7 @@ msgid "One hour"
 msgstr "Una hora"
 
 msgid "Open"
-msgstr "Open"
+msgstr "Abrir"
 
 msgid "Options"
 msgstr "Opciones"

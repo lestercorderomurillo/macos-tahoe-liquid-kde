@@ -24,7 +24,7 @@ msgid "Full trash icon:"
 msgstr "满回收站图标："
 
 msgid "Open"
-msgstr "Open"
+msgstr "打开"
 
 msgid "Trash"
 msgstr "回收站"

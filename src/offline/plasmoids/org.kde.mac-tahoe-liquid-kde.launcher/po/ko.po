@@ -41,9 +41,6 @@ msgstr "클리프보드 액션 실패, 다시 시도해봐"
 msgid "Clipboard history is unavailable."
 msgstr "클리프보드 역사서는 없습니다."
 
-msgid "Clipboard options"
-msgstr "클립보드 옵션"
-
 msgid "Close"
 msgstr "닫기"
 

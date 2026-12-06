@@ -23,6 +23,7 @@ import cli
 import localization
 from localization_bundle import standalone_source
 import log
+import wizard_translations
 
 
 LANGUAGES = localization.CATALOG_CODES
@@ -47,6 +48,9 @@ def test_locale_aliases_are_exact(value, expected):
 def test_every_python_message_has_a_complete_catalog(repo, language):
     catalog = localization._TRANSLATIONS[language]
     assert catalog.keys() == localization._TRANSLATIONS["es"].keys()
+    assert wizard_translations.CATALOGS["es"].keys() <= catalog.keys()
+    for message in (cli.INSTALL_HELP, cli.UNINSTALL_HELP):
+        assert catalog[message] != message
     for path in [*Path(repo / "src/scripts").rglob("*.py"),
                  repo / "src/installer/installer_ui.py"]:
         for node in ast.walk(ast.parse(path.read_text())):

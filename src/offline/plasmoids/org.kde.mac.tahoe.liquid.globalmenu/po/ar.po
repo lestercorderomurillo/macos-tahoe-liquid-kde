@@ -21,28 +21,28 @@ msgstr[4] "التحديثات: %1"
 msgstr[5] "التحديثات: %1"
 
 msgid "&Copy"
-msgstr "&Copy"
+msgstr "ن&سخ"
 
 msgid "&Edit"
-msgstr "&Edit"
+msgstr "ت&حرير"
 
 msgid "&File"
-msgstr "الملف"
+msgstr "&ملف"
 
 msgid "&Go"
-msgstr "\"إذهب\""
+msgstr "ا&نتقال"
 
 msgid "&Help"
-msgstr "المساعدة"
+msgstr "مسا&عدة"
 
 msgid "&Paste"
-msgstr "\"الـ\"باسط"
+msgstr "ل&صق"
 
 msgid "&Redo"
-msgstr "(ريدو)"
+msgstr "إ&عادة"
 
 msgid "&Undo"
-msgstr "ودون"
+msgstr "&تراجع"
 
 msgid "&View"
 msgstr "&عرض"
@@ -132,7 +132,7 @@ msgid "Cores"
 msgstr "الأساسيات"
 
 msgid "Cu&t"
-msgstr "الـ (ق)"
+msgstr "&قص"
 
 msgid "Desktop"
 msgstr "سطح المكتب"

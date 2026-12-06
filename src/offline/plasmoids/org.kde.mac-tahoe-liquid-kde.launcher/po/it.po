@@ -41,9 +41,6 @@ msgstr "Operazione sugli appunti non riuscita. Riprova."
 msgid "Clipboard history is unavailable."
 msgstr "La cronologia degli appunti non è disponibile."
 
-msgid "Clipboard options"
-msgstr "Opzioni degli appunti"
-
 msgid "Close"
 msgstr "Chiudi"
 

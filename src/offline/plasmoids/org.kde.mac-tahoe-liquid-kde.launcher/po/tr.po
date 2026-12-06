@@ -41,9 +41,6 @@ msgstr "- Kaynak tablosu başarısız oldu."
 msgid "Clipboard history is unavailable."
 msgstr "Kayıt tarifi mevcut değil."
 
-msgid "Clipboard options"
-msgstr "Çaplama kartı seçenekleri"
-
 msgid "Close"
 msgstr "Kapat"
 

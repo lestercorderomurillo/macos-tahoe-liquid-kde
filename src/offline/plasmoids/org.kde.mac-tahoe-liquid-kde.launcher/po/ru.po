@@ -41,9 +41,6 @@ msgstr "Не удалось выполнить действие с буферо�
 msgid "Clipboard history is unavailable."
 msgstr "История буфера обмена недоступна."
 
-msgid "Clipboard options"
-msgstr "Параметры буфера обмена"
-
 msgid "Close"
 msgstr "Закрыть"
 

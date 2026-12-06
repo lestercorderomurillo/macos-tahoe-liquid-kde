@@ -26,7 +26,7 @@ msgid "&File"
 msgstr "&Fichier"
 
 msgid "&Go"
-msgstr "&Aller"
+msgstr "A&ller"
 
 msgid "&Help"
 msgstr "&Aide"

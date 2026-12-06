@@ -16,28 +16,28 @@ msgid_plural "%1 updates"
 msgstr[0] "업데이트 %1개"
 
 msgid "&Copy"
-msgstr "&Copy"
+msgstr "복사(&C)"
 
 msgid "&Edit"
-msgstr "&Edit"
+msgstr "편집(&E)"
 
 msgid "&File"
-msgstr "&파일"
+msgstr "파일(&F)"
 
 msgid "&Go"
-msgstr "&Go"
+msgstr "이동(&G)"
 
 msgid "&Help"
-msgstr "&Help"
+msgstr "도움말(&H)"
 
 msgid "&Paste"
-msgstr "&Paste"
+msgstr "붙여넣기(&P)"
 
 msgid "&Redo"
-msgstr "&Redo"
+msgstr "다시 실행(&R)"
 
 msgid "&Undo"
-msgstr "&Undo"
+msgstr "실행 취소(&U)"
 
 msgid "&View"
 msgstr "보기(&V)"
@@ -127,7 +127,7 @@ msgid "Cores"
 msgstr "원자력"
 
 msgid "Cu&t"
-msgstr "큐&t"
+msgstr "잘라내기(&T)"
 
 msgid "Desktop"
 msgstr "바탕 화면"

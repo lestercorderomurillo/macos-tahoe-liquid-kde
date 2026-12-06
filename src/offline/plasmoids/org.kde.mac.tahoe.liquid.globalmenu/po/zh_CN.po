@@ -16,19 +16,19 @@ msgid_plural "%1 updates"
 msgstr[0] "%1 项更新"
 
 msgid "&Copy"
-msgstr "复制"
+msgstr "复制(&C)"
 
 msgid "&Edit"
-msgstr "修订"
+msgstr "编辑(&E)"
 
 msgid "&File"
-msgstr "文件"
+msgstr "文件(&F)"
 
 msgid "&Go"
-msgstr "走"
+msgstr "前往(&G)"
 
 msgid "&Help"
-msgstr "帮助"
+msgstr "帮助(&H)"
 
 msgid "&Paste"
 msgstr "粘贴(&P)"
@@ -127,7 +127,7 @@ msgid "Cores"
 msgstr "核心"
 
 msgid "Cu&t"
-msgstr "其他"
+msgstr "剪切(&T)"
 
 msgid "Desktop"
 msgstr "桌面"

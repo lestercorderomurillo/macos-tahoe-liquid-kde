@@ -42,9 +42,12 @@ _CALL = re.compile(
 
 def widget_messages(widget: Path) -> dict[tuple[str | None, str], str | None]:
     messages = {}
-    for path in sorted([*widget.rglob("*.qml"), *widget.rglob("*.js"), *widget.glob("*.cpp")]):
+    sources = [*widget.rglob("*.qml"), *widget.rglob("*.js"), *widget.glob("*.cpp")]
+    if widget.name.endswith("taskmanager"):
+        sources.append(widget / "launcher/spotlightmodel.cpp")
+    for path in sorted(sources):
         # The Dock's native backend uses KDE's complete taskmanager domain.
-        if path.suffix == ".cpp" and widget.name.endswith("taskmanager"):
+        if path.suffix == ".cpp" and widget.name.endswith("taskmanager") and path.parent == widget:
             continue
         for match in _CALL.finditer(path.read_text(encoding="utf-8")):
             function = match[1]

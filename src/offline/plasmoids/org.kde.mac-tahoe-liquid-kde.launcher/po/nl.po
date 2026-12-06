@@ -41,9 +41,6 @@ msgstr "De actie van het clipboard is mislukt."
 msgid "Clipboard history is unavailable."
 msgstr "De geschiedenis van het clipboard is niet beschikbaar."
 
-msgid "Clipboard options"
-msgstr "Opties voor clipboard"
-
 msgid "Close"
 msgstr "Sluiten"
 

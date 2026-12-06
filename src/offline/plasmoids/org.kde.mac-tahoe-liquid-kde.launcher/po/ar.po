@@ -41,9 +41,6 @@ msgstr "لقد فشلت في عمل المقطع حاول مرة أخرى"
 msgid "Clipboard history is unavailable."
 msgstr "تاريخ المقطع غير متوفر"
 
-msgid "Clipboard options"
-msgstr "خيارات المقطع"
-
 msgid "Close"
 msgstr "أغلق"
 

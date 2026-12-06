@@ -8,23 +8,53 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: zh_CN\nLanguage: zh_CN\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=(0);\n"
 
+msgid "Actions"
+msgstr "操作"
+
 msgid "App Store"
 msgstr "应用商店"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Applications"
+msgstr "应用程序"
+
+msgid "Audio & Volume"
+msgstr "音频和音量"
+
+msgid "Bluetooth"
+msgstr "蓝牙"
 
 msgid "Browser"
 msgstr "浏览器"
 
+msgid "Calculator"
+msgstr "计算器"
+
 msgid "Calendar"
 msgstr "日历"
+
+msgid "Clear Glass"
+msgstr "透明玻璃"
 
 msgid "Configure Dock…"
 msgstr "配置程序坞…"
 
+msgid "Display & Monitors"
+msgstr "显示器设置"
+
 msgid "Files"
 msgstr "文件"
 
+msgid "Frosted Glass"
+msgstr "磨砂玻璃"
+
 msgid "Hover magnification:"
 msgstr "悬停放大："
+
+msgid "Lock Screen"
+msgstr "锁定屏幕"
 
 msgid "Mail"
 msgstr "邮件"
@@ -32,17 +62,80 @@ msgstr "邮件"
 msgid "Music"
 msgstr "音乐"
 
+msgid "Mute / Unmute Audio"
+msgstr "静音或取消静音"
+
+msgid "Normal Glass"
+msgstr "普通玻璃"
+
 msgid "Notes"
 msgstr "备忘录"
+
+msgid "Open Files"
+msgstr "打开文件"
+
+msgid "Open Terminal"
+msgstr "打开终端"
 
 msgid "Photos"
 msgstr "照片"
 
+msgid "Reduce Transparency"
+msgstr "降低透明度"
+
+msgid "Restart Computer"
+msgstr "重新启动计算机"
+
+msgid "Restore Transparency"
+msgstr "恢复透明度"
+
+msgid "Run Command"
+msgstr "运行命令"
+
+msgid "Search the web for %1"
+msgstr "在网上搜索 %1"
+
+msgid "Session"
+msgstr "会话"
+
+msgid "Set up a local model in AI Assistance settings."
+msgstr "请在 AI 助手设置中配置本地模型。"
+
+msgid "Shut Down"
+msgstr "关机"
+
+msgid "Sleep / Suspend"
+msgstr "挂起"
+
+msgid "Suggestions"
+msgstr "建议"
+
+msgid "System"
+msgstr "系统"
+
+msgid "System Monitor"
+msgstr "系统监视器"
+
 msgid "System Settings"
 msgstr "系统设置"
+
+msgid "Take Screenshot"
+msgstr "截图"
+
+msgid "The local model could not answer. Check the server and model in AI Assistance settings."
+msgstr "本地模型未能回答。请在 AI 助手设置中检查服务器和模型。"
+
+msgid "The local model returned no answer."
+msgstr "本地模型没有返回答案。"
 
 msgid "Use macOS-style Dock icons"
 msgstr "使用 macOS 风格的程序坞图标"
 
 msgid "Video"
 msgstr "视频"
+
+msgid "Web"
+msgstr "网页"
+
+msgid "Wi-Fi & Network"
+msgstr "无线和网络"

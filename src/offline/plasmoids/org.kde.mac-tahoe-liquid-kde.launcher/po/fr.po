@@ -41,9 +41,6 @@ msgstr "Échec de l’action du presse-papiers. Réessayez."
 msgid "Clipboard history is unavailable."
 msgstr "L’historique du presse-papiers est indisponible."
 
-msgid "Clipboard options"
-msgstr "Options du presse-papiers"
-
 msgid "Close"
 msgstr "Fermer"
 

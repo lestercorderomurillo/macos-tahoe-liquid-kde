@@ -27,13 +27,13 @@ msgid "&File"
 msgstr "&Файл"
 
 msgid "&Go"
-msgstr "П&ереход"
+msgstr "Пере&ход"
 
 msgid "&Help"
 msgstr "&Справка"
 
 msgid "&Paste"
-msgstr "&Вставить"
+msgstr "Вст&авить"
 
 msgid "&Redo"
 msgstr "Пов&торить"
@@ -129,7 +129,7 @@ msgid "Cores"
 msgstr "Ядра"
 
 msgid "Cu&t"
-msgstr "&Вырезать"
+msgstr "В&ырезать"
 
 msgid "Desktop"
 msgstr "Рабочий стол"

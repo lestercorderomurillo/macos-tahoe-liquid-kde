@@ -17,31 +17,31 @@ msgstr[0] "%1 अपडेट"
 msgstr[1] "%1 अपडेट"
 
 msgid "&Copy"
-msgstr "&Copy"
+msgstr "&कॉपी करें"
 
 msgid "&Edit"
-msgstr "&Edit"
+msgstr "&संपादन"
 
 msgid "&File"
-msgstr "&File"
+msgstr "&फ़ाइल"
 
 msgid "&Go"
-msgstr "&Go"
+msgstr "&जाएँ"
 
 msgid "&Help"
-msgstr "&Help"
+msgstr "&सहायता"
 
 msgid "&Paste"
-msgstr "&Paste"
+msgstr "&चिपकाएँ"
 
 msgid "&Redo"
-msgstr "&Redo"
+msgstr "&फिर से करें"
 
 msgid "&Undo"
-msgstr "&ndash;"
+msgstr "&पूर्ववत करें"
 
 msgid "&View"
-msgstr "दृश्य (&V)"
+msgstr "&दृश्य"
 
 msgid "1 update"
 msgstr "1 अपडेट"
@@ -128,7 +128,7 @@ msgid "Cores"
 msgstr "कोर"
 
 msgid "Cu&t"
-msgstr "क्यु&t"
+msgstr "&काटें"
 
 msgid "Desktop"
 msgstr "डेस्कटॉप"

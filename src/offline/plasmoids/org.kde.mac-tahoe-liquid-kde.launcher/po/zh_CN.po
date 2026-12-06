@@ -41,9 +41,6 @@ msgstr "剪贴板操作失败。请重试。"
 msgid "Clipboard history is unavailable."
 msgstr "剪贴板历史记录不可用。"
 
-msgid "Clipboard options"
-msgstr "剪贴板选项"
-
 msgid "Close"
 msgstr "关闭"
 

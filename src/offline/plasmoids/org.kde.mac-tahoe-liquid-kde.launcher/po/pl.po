@@ -41,9 +41,6 @@ msgstr "Akcja z płytki nie działała."
 msgid "Clipboard history is unavailable."
 msgstr "Historia płyty nie jest dostępna."
 
-msgid "Clipboard options"
-msgstr "Opcje płytki"
-
 msgid "Close"
 msgstr "Zamknij"
 

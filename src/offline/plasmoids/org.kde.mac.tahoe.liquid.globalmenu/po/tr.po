@@ -17,28 +17,28 @@ msgstr[0] "%1 güncelleme"
 msgstr[1] "%1 güncelleme"
 
 msgid "&Copy"
-msgstr "&Copy"
+msgstr "&Kopyala"
 
 msgid "&Edit"
-msgstr "&Edit"
+msgstr "&Düzen"
 
 msgid "&File"
-msgstr "&File"
+msgstr "&Dosya"
 
 msgid "&Go"
-msgstr "&Go"
+msgstr "&Git"
 
 msgid "&Help"
-msgstr "&Help"
+msgstr "&Yardım"
 
 msgid "&Paste"
-msgstr "&Paste"
+msgstr "&Yapıştır"
 
 msgid "&Redo"
-msgstr "&Redo"
+msgstr "&Yinele"
 
 msgid "&Undo"
-msgstr "&Undo"
+msgstr "&Geri al"
 
 msgid "&View"
 msgstr "&Görünüm"
@@ -128,7 +128,7 @@ msgid "Cores"
 msgstr "Çekirdekler"
 
 msgid "Cu&t"
-msgstr "Çekilme"
+msgstr "&Kes"
 
 msgid "Desktop"
 msgstr "Masaüstü"

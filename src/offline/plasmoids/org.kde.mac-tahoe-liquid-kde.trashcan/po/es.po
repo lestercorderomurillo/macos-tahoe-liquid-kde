@@ -24,7 +24,7 @@ msgid "Full trash icon:"
 msgstr "Icono de papelera llena:"
 
 msgid "Open"
-msgstr "Open"
+msgstr "Abrir"
 
 msgid "Trash"
 msgstr "Papelera"

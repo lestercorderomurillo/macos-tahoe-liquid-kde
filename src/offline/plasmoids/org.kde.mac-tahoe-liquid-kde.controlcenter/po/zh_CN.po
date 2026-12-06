@@ -39,7 +39,7 @@ msgid "Bluetooth is off"
 msgstr "蓝牙已关闭"
 
 msgid "Brightness"
-msgstr "Brightness"
+msgstr "亮度"
 
 msgid "Brightness control unavailable"
 msgstr "亮度控制不可用"
@@ -201,7 +201,7 @@ msgid "One hour"
 msgstr "一小时"
 
 msgid "Open"
-msgstr "Open"
+msgstr "打开"
 
 msgid "Options"
 msgstr "选项"

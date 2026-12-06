@@ -41,9 +41,6 @@ msgstr "クリップボードの動作が失敗した"
 msgid "Clipboard history is unavailable."
 msgstr "クリップボードの履歴は利用できません"
 
-msgid "Clipboard options"
-msgstr "クリップボードのオプション"
-
 msgid "Close"
 msgstr "閉じる"
 

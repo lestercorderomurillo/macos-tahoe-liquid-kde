@@ -18,28 +18,28 @@ msgstr[1] "Aktualizacje: %1"
 msgstr[2] "Aktualizacje: %1"
 
 msgid "&Copy"
-msgstr "&Copy"
+msgstr "&Kopiuj"
 
 msgid "&Edit"
-msgstr "&Edit"
+msgstr "&Edycja"
 
 msgid "&File"
-msgstr "&File"
+msgstr "&Plik"
 
 msgid "&Go"
-msgstr "&Go"
+msgstr "&Idź"
 
 msgid "&Help"
-msgstr "&Help"
+msgstr "Pomo&c"
 
 msgid "&Paste"
-msgstr "&Paste"
+msgstr "&Wklej"
 
 msgid "&Redo"
-msgstr "&Redo"
+msgstr "&Ponów"
 
 msgid "&Undo"
-msgstr "/Wybrany"
+msgstr "&Cofnij"
 
 msgid "&View"
 msgstr "&Widok"
@@ -129,7 +129,7 @@ msgid "Cores"
 msgstr "Władze"
 
 msgid "Cu&t"
-msgstr "Wydatki na"
+msgstr "Wy&tnij"
 
 msgid "Desktop"
 msgstr "Pulpit"

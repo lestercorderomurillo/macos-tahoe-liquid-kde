@@ -16,25 +16,25 @@ msgid_plural "%1 updates"
 msgstr[0] "%1件のアップデート"
 
 msgid "&Copy"
-msgstr "& コピー"
+msgstr "コピー(&C)"
 
 msgid "&Edit"
-msgstr "編集"
+msgstr "編集(&E)"
 
 msgid "&File"
-msgstr "&ファイル"
+msgstr "ファイル(&F)"
 
 msgid "&Go"
-msgstr "移動"
+msgstr "移動(&G)"
 
 msgid "&Help"
-msgstr "支援"
+msgstr "ヘルプ(&H)"
 
 msgid "&Paste"
-msgstr "パースト"
+msgstr "貼り付け(&P)"
 
 msgid "&Redo"
-msgstr "ローディ"
+msgstr "やり直す(&R)"
 
 msgid "&Undo"
 msgstr "元に戻す(&U)"
@@ -127,7 +127,7 @@ msgid "Cores"
 msgstr "核"
 
 msgid "Cu&t"
-msgstr "生産"
+msgstr "切り取り(&T)"
 
 msgid "Desktop"
 msgstr "デスクトップ"

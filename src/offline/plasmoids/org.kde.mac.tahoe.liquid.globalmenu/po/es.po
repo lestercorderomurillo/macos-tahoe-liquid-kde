@@ -17,31 +17,31 @@ msgstr[0] "%1 actualización"
 msgstr[1] "%1 actualizaciones"
 
 msgid "&Copy"
-msgstr "&Copy"
+msgstr "&Copiar"
 
 msgid "&Edit"
-msgstr "&Edit"
+msgstr "&Editar"
 
 msgid "&File"
-msgstr "Artículo siguiente"
+msgstr "&Archivo"
 
 msgid "&Go"
-msgstr "Y va"
+msgstr "&Ir"
 
 msgid "&Help"
-msgstr "&Ayuda"
+msgstr "A&yuda"
 
 msgid "&Paste"
-msgstr "Y el pasado"
+msgstr "&Pegar"
 
 msgid "&Redo"
-msgstr "&Redo"
+msgstr "&Rehacer"
 
 msgid "&Undo"
-msgstr "Yendo"
+msgstr "&Deshacer"
 
 msgid "&View"
-msgstr "&Vista"
+msgstr "&Ver"
 
 msgid "1 update"
 msgstr "1 actualización"
@@ -128,7 +128,7 @@ msgid "Cores"
 msgstr "Núcleos"
 
 msgid "Cu&t"
-msgstr "Cu&t"
+msgstr "Cor&tar"
 
 msgid "Desktop"
 msgstr "Escritorio"

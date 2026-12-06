@@ -41,9 +41,6 @@ msgstr "A ação da área de transferência falhou. Tente novamente."
 msgid "Clipboard history is unavailable."
 msgstr "O histórico da área de transferência está indisponível."
 
-msgid "Clipboard options"
-msgstr "Opções da área de transferência"
-
 msgid "Close"
 msgstr "Fechar"
 

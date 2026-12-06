@@ -41,9 +41,6 @@ msgstr "क्लिपबोर्ड कार्रवाई विफल."
 msgid "Clipboard history is unavailable."
 msgstr "क्लिपबोर्ड इतिहास अनुपलब्ध है।"
 
-msgid "Clipboard options"
-msgstr "क्लिपबोर्ड विकल्प"
-
 msgid "Close"
 msgstr "बंद करें (C)"
 

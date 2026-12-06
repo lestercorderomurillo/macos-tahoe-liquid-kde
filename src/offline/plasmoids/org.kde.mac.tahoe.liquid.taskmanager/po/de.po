@@ -8,23 +8,53 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: de\nLanguage: de\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Actions"
+msgstr "Aktionen"
+
 msgid "App Store"
 msgstr "App-Store"
+
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+msgid "Applications"
+msgstr "Anwendungen"
+
+msgid "Audio & Volume"
+msgstr "Audio und Lautstärke"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
 
 msgid "Browser"
 msgstr "Browser"
 
+msgid "Calculator"
+msgstr "Taschenrechner"
+
 msgid "Calendar"
 msgstr "Kalender"
+
+msgid "Clear Glass"
+msgstr "Klarglas"
 
 msgid "Configure Dock…"
 msgstr "Dock einrichten …"
 
+msgid "Display & Monitors"
+msgstr "Bildschirme und Monitore"
+
 msgid "Files"
 msgstr "Dateien"
 
+msgid "Frosted Glass"
+msgstr "Milchglas"
+
 msgid "Hover magnification:"
 msgstr "Vergrößerung beim Überfahren:"
+
+msgid "Lock Screen"
+msgstr "Bildschirm sperren"
 
 msgid "Mail"
 msgstr "E-Mail"
@@ -32,17 +62,80 @@ msgstr "E-Mail"
 msgid "Music"
 msgstr "Musik"
 
+msgid "Mute / Unmute Audio"
+msgstr "Ton aus- oder einschalten"
+
+msgid "Normal Glass"
+msgstr "Normales Glas"
+
 msgid "Notes"
 msgstr "Notizen"
+
+msgid "Open Files"
+msgstr "Dateien öffnen"
+
+msgid "Open Terminal"
+msgstr "Terminal öffnen"
 
 msgid "Photos"
 msgstr "Fotos"
 
+msgid "Reduce Transparency"
+msgstr "Transparenz reduzieren"
+
+msgid "Restart Computer"
+msgstr "Rechner neu starten"
+
+msgid "Restore Transparency"
+msgstr "Transparenz wiederherstellen"
+
+msgid "Run Command"
+msgstr "Befehl ausführen"
+
+msgid "Search the web for %1"
+msgstr "Im Web nach %1 suchen"
+
+msgid "Session"
+msgstr "Sitzung"
+
+msgid "Set up a local model in AI Assistance settings."
+msgstr "Richte in den Einstellungen der KI-Assistenz ein lokales Modell ein."
+
+msgid "Shut Down"
+msgstr "Herunterfahren"
+
+msgid "Sleep / Suspend"
+msgstr "Ruhezustand aktivieren"
+
+msgid "Suggestions"
+msgstr "Vorschläge"
+
+msgid "System"
+msgstr "System"
+
+msgid "System Monitor"
+msgstr "Systemmonitor"
+
 msgid "System Settings"
 msgstr "Systemeinstellungen"
+
+msgid "Take Screenshot"
+msgstr "Bildschirmfoto aufnehmen"
+
+msgid "The local model could not answer. Check the server and model in AI Assistance settings."
+msgstr "Das lokale Modell konnte nicht antworten. Prüfe Server und Modell in den Einstellungen der KI-Assistenz."
+
+msgid "The local model returned no answer."
+msgstr "Das lokale Modell hat keine Antwort geliefert."
 
 msgid "Use macOS-style Dock icons"
 msgstr "Dock-Symbole im macOS-Stil verwenden"
 
 msgid "Video"
 msgstr "Video"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Wi-Fi & Network"
+msgstr "WLAN und Netzwerk"

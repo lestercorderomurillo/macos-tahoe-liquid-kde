@@ -8,23 +8,53 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: es\nLanguage: es\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Actions"
+msgstr "Acciones"
+
 msgid "App Store"
 msgstr "Tienda de aplicaciones"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Applications"
+msgstr "Aplicaciones"
+
+msgid "Audio & Volume"
+msgstr "Audio y volumen"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
 
 msgid "Browser"
 msgstr "Navegador"
 
+msgid "Calculator"
+msgstr "Calculadora"
+
 msgid "Calendar"
 msgstr "Calendario"
+
+msgid "Clear Glass"
+msgstr "Cristal transparente"
 
 msgid "Configure Dock…"
 msgstr "Configurar Dock…"
 
+msgid "Display & Monitors"
+msgstr "Pantallas y monitores"
+
 msgid "Files"
 msgstr "Archivos"
 
+msgid "Frosted Glass"
+msgstr "Cristal esmerilado"
+
 msgid "Hover magnification:"
 msgstr "Ampliación al pasar el cursor:"
+
+msgid "Lock Screen"
+msgstr "Bloquear pantalla"
 
 msgid "Mail"
 msgstr "Correo"
@@ -32,17 +62,80 @@ msgstr "Correo"
 msgid "Music"
 msgstr "Música"
 
+msgid "Mute / Unmute Audio"
+msgstr "Silenciar o activar el sonido"
+
+msgid "Normal Glass"
+msgstr "Cristal normal"
+
 msgid "Notes"
 msgstr "Notas"
+
+msgid "Open Files"
+msgstr "Abrir archivos"
+
+msgid "Open Terminal"
+msgstr "Abrir la terminal"
 
 msgid "Photos"
 msgstr "Fotos"
 
+msgid "Reduce Transparency"
+msgstr "Reducir transparencia"
+
+msgid "Restart Computer"
+msgstr "Reiniciar el equipo"
+
+msgid "Restore Transparency"
+msgstr "Restaurar transparencia"
+
+msgid "Run Command"
+msgstr "Ejecutar comando"
+
+msgid "Search the web for %1"
+msgstr "Buscar %1 en la web"
+
+msgid "Session"
+msgstr "Sesión"
+
+msgid "Set up a local model in AI Assistance settings."
+msgstr "Configura un modelo local en los ajustes de asistencia con IA."
+
+msgid "Shut Down"
+msgstr "Apagar"
+
+msgid "Sleep / Suspend"
+msgstr "Suspender"
+
+msgid "Suggestions"
+msgstr "Sugerencias"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "System Monitor"
+msgstr "Monitor del sistema"
+
 msgid "System Settings"
 msgstr "Preferencias del sistema"
+
+msgid "Take Screenshot"
+msgstr "Tomar una captura de pantalla"
+
+msgid "The local model could not answer. Check the server and model in AI Assistance settings."
+msgstr "El modelo local no pudo responder. Revisa el servidor y el modelo en los ajustes de asistencia con IA."
+
+msgid "The local model returned no answer."
+msgstr "El modelo local no devolvió ninguna respuesta."
 
 msgid "Use macOS-style Dock icons"
 msgstr "Usar iconos del Dock estilo macOS"
 
 msgid "Video"
 msgstr "Vídeo"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Wi-Fi & Network"
+msgstr "Wi-Fi y redes"

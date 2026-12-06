@@ -69,7 +69,7 @@ msgid "Bottom tint strength for both modes. 0 leaves the glass untinted at this 
 msgstr "两种模式的下面色强度. 0 在此停止,玻璃没有染色."
 
 msgid "Brightness"
-msgstr "Brightness"
+msgstr "亮度"
 
 msgid "Center color"
 msgstr "中央颜色"

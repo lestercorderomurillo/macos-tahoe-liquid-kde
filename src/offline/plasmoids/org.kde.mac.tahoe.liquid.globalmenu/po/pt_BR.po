@@ -32,7 +32,7 @@ msgid "&Help"
 msgstr "Aj&uda"
 
 msgid "&Paste"
-msgstr "Co&lar"
+msgstr "C&olar"
 
 msgid "&Redo"
 msgstr "&Refazer"

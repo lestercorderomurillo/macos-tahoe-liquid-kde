@@ -69,7 +69,7 @@ msgid "Bottom tint strength for both modes. 0 leaves the glass untinted at this 
 msgstr "La resistencia del color inferior para ambos modos. 0 deja el vidrio sin color en esta parada."
 
 msgid "Brightness"
-msgstr "Brightness"
+msgstr "Brillo"
 
 msgid "Center color"
 msgstr "El color del centro"
@@ -165,7 +165,7 @@ msgid "Invalid contrast preset: %1"
 msgstr "Preajuste de contraste no válido: %1"
 
 msgid "Launcher"
-msgstr "Launcher"
+msgstr "Lanzador"
 
 msgid "Light mode"
 msgstr "Modo de luz"
