@@ -35,6 +35,7 @@ PlasmaCore.Dialog {
 
 	location: Plasmoid.configuration.floating || Plasmoid.configuration.launcherPosition == 2 ? "Floating" : Plasmoid.location
 	hideOnWindowDeactivate: false
+    readonly property Binding switchOpacity: Binding { target: root.contentItem; property: "opacity"; value: kicker.surfaceOpacity(root) }
 
 	function checkDismissal() {
 		if (visible) {
@@ -46,7 +47,7 @@ PlasmaCore.Dialog {
 		// Focus can pass between the app panel, search capsule and options menu.
 		interval: 150
 		onTriggered: {
-			if (root.visible && !main.popupHasFocus && !main.menuOpen) {
+			if (root.visible && root !== kicker.outgoingWindow && !main.popupHasFocus && !main.menuOpen) {
 				root.visible = false;
 			}
 		}
@@ -201,6 +202,14 @@ PlasmaCore.Dialog {
             // independent of the first tile's position under each edition's header.
             : root.rows * root.cellSizeHeight + Math.round(root.configuredIconSize / 2)
                 + (main.detachedSearch ? 80 : 137) - root.margins.top - root.margins.bottom
+        Behavior on implicitWidth {
+            enabled: root.visible
+            NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
+        }
+        Behavior on implicitHeight {
+            enabled: root.visible
+            NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
+        }
 		// Let Dialog follow the content size. Equal, changing min/max hints
 		// can leave Wayland constrained to the previous preset's configure.
 		width: implicitWidth

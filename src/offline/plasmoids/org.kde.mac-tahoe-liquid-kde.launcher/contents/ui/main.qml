@@ -50,17 +50,66 @@ PlasmoidItem {
     readonly property var dockButtonIcon: Plasmoid.icon
     property SpotlightWindow spotlightWindow
     property MenuRepresentation appsWindow
+    // Keep the outgoing surface mapped until the destination has drawn a frame.
+    // Both native windows and the detached field follow the same progress.
+    property var outgoingWindow: null
+    property var incomingWindow: null
+    property real switchProgress: 1
+    readonly property int switchDuration: Kirigami.Units.longDuration
+    function prepareSwitch(source, destination) {
+        if (destination === incomingWindow) return;
+        const reversing = destination === outgoingWindow;
+        const start = reversing ? 1 - switchProgress : 0;
+        switchAnimation.stop();
+        outgoingWindow = source?.visible ? source : null;
+        incomingWindow = outgoingWindow ? destination : null;
+        switchProgress = incomingWindow ? start : 1;
+        if (reversing && incomingWindow) switchAnimation.start();
+    }
+    function surfaceOpacity(surface) {
+        if (surface === incomingWindow) return switchProgress;
+        if (surface === outgoingWindow) return 1 - switchProgress;
+        return 1;
+    }
+    Connections {
+        target: kicker.incomingWindow
+        function onFrameSwapped() {
+            if (kicker.incomingWindow && !switchAnimation.running) switchAnimation.start();
+        }
+        function onVisibleChanged() {
+            if (kicker.incomingWindow && !kicker.incomingWindow.visible) kicker.finishSwitch();
+        }
+    }
+    function finishSwitch() {
+        switchAnimation.stop();
+        if (outgoingWindow) outgoingWindow.visible = false;
+        outgoingWindow = null;
+        incomingWindow = null;
+        switchProgress = 1;
+    }
+    NumberAnimation {
+        id: switchAnimation
+        target: kicker
+        property: "switchProgress"
+        to: 1
+        duration: kicker.switchDuration
+        easing.type: Easing.InOutCubic
+        onFinished: kicker.finishSwitch()
+    }
     function ensureAppsWindow() {
         if (!appsWindow) appsWindow = menuRepresentation.createObject(kicker);
     }
     function toggleDockApps(anchor) {
-        if (spotlightWindow) spotlightWindow.visible = false;
         if (appsWindow) appsWindow.fromSpotlight = false;
         const app = Plasmoid.configuration.launcherApplication;
-        if (app && NativeLauncher.LauncherApplications.open(app)) return;
+        if (app && NativeLauncher.LauncherApplications.open(app)) {
+            if (spotlightWindow) spotlightWindow.visible = false;
+            return;
+        }
         ensureAppsWindow();
         if (!appsWindow) return;
         const detached = NativeLauncher.LauncherApplications.detachedSearchEnabled(appsWindow.goldenGateEdition);
+        if (spotlightWindow?.visible) prepareSwitch(spotlightWindow, appsWindow);
         toggleAppsWindow(anchor, detached);
     }
     function toggleFloatingSearch() {
@@ -74,16 +123,16 @@ PlasmoidItem {
         ensureAppsWindow();
         if (!spotlightWindow) spotlightWindow = spotlightComponent.createObject(kicker);
         if (!spotlightWindow || !appsWindow) return;
-        appsWindow.visible = false;
+        prepareSwitch(appsWindow, spotlightWindow);
         spotlightWindow.openSearch(smartSearch ??
             NativeLauncher.LauncherApplications.smartSearchEnabled(appsWindow.goldenGateEdition));
     }
     function browseFromSpotlight(clipboard) {
         const detached = spotlightWindow.smartSearch;
-        spotlightWindow.visible = false;
-        toggleAppsWindow(null, detached, spotlightWindow.smartSearch);
+        prepareSwitch(spotlightWindow, appsWindow);
         appsWindow.fromSpotlight = true;
         appsWindow.openBrowser(clipboard);
+        toggleAppsWindow(null, detached, spotlightWindow.smartSearch);
     }
     Component {
         id: spotlightComponent
@@ -93,7 +142,7 @@ PlasmoidItem {
         ensureAppsWindow();
         if (appsWindow) {
             appsWindow.dockAnchor = anchor || fullRepresentationItem || kicker;
-            if (appsWindow.visible && appsWindow.floatingSearch === floatingSearch) {
+            if (appsWindow.visible && appsWindow !== incomingWindow && appsWindow.floatingSearch === floatingSearch) {
                 appsWindow.visible = false;
                 return;
             }

@@ -21,7 +21,8 @@ PlasmaCore.Dialog {
     flags: Qt.WindowStaysOnTopHint
     location: PlasmaCore.Types.Floating
     backgroundHints: PlasmaCore.Dialog.NoBackground
-    hideOnWindowDeactivate: true
+    hideOnWindowDeactivate: kicker.outgoingWindow !== popup
+    readonly property Binding switchOpacity: Binding { target: popup.contentItem; property: "opacity"; value: kicker.surfaceOpacity(popup) }
 
     property bool smartSearch: false
     property bool choosing: false
@@ -45,7 +46,7 @@ PlasmaCore.Dialog {
     property real surfaceWidth: Math.min(kicker.screenGeometry.width - 32, previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
     Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     property real modeProgress: modeButtons ? 1 : 0
-    Behavior on modeProgress { enabled: popup.visible; NumberAnimation { duration: 240; easing.type: Easing.InOutCubic } }
+    Behavior on modeProgress { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     readonly property int modeButtonSize: Math.round(barHeight * modeProgress)
     readonly property int modeButtonGap: modeButtonSize > 0 ? Math.max(2, Math.round(8 * modeProgress)) : 0
     readonly property bool canChooseMode: !chat && !input.text && scope === Native.SpotlightModel.Everywhere
@@ -66,7 +67,11 @@ PlasmaCore.Dialog {
             + Math.ceil(files.count / files.columns) * files.cellHeight)
         : (smartSearch || (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions)))
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
-    readonly property int bodyHeight: previewing ? Math.min(previewSize.height, kicker.screenGeometry.height - 32) - barHeight : chat ? Math.min(600, kicker.screenGeometry.height - 32) - barHeight - 11 : questionOnly ? 0 : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : hasResults ? listHeight : 0
+    property int bodyHeight: previewing ? Math.min(previewSize.height, kicker.screenGeometry.height - 32) - barHeight : chat ? Math.min(600, kicker.screenGeometry.height - 32) - barHeight - 11 : questionOnly ? 0 : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : hasResults ? listHeight : 0
+    Behavior on bodyHeight {
+        enabled: popup.visible
+        NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
+    }
     readonly property int gap: smartSearch && bodyHeight && !previewing ? 11 : 0
     readonly property Native.GlassSettings optics: Native.GlassSettings { component: "search" }
     readonly property Native.ControlGlass glass: Native.ControlGlass {
@@ -95,6 +100,8 @@ PlasmaCore.Dialog {
         y = Math.round(Math.max(s.y + 12, Math.min(s.y + s.height * 0.30, s.y + s.height - height - 16)));
     }
     function openSearch(smart) {
+        scopeChange.stop();
+        resultOpacity = 1;
         smartSearch = smart;
         previewUrl = "";
         question = "";
@@ -109,11 +116,34 @@ PlasmaCore.Dialog {
         Qt.callLater(() => { position(); input.forceActiveFocus(); });
     }
     function choose(index) {
+        scopeChange.stop();
+        resultOpacity = 1;
+        if (index === 0 || index === 3) {
+            kicker.browseFromSpotlight(index === 3);
+            return;
+        }
+        nextScope = index === 1 ? Native.SpotlightModel.Files : Native.SpotlightModel.Actions;
+        if (kicker.incomingWindow === popup || kicker.switchDuration === 0) applyScope();
+        else if (nextScope !== scope || choosing || input.text) scopeChange.start();
+    }
+    property int nextScope: Native.SpotlightModel.Everywhere
+    property real resultOpacity: 1
+    function applyScope() {
         choosing = false;
         input.clear();
-        if (index === 0 || index === 3) { kicker.browseFromSpotlight(index === 3); return; }
-        scope = index === 1 ? Native.SpotlightModel.Files : Native.SpotlightModel.Actions;
+        scope = nextScope;
         input.forceActiveFocus();
+    }
+    readonly property SequentialAnimation scopeChange: SequentialAnimation {
+        NumberAnimation {
+            target: popup; property: "resultOpacity"; to: 0
+            duration: Math.round(kicker.switchDuration / 2); easing.type: Easing.InOutCubic
+        }
+        ScriptAction { script: popup.applyScope() }
+        NumberAnimation {
+            target: popup; property: "resultOpacity"; to: 1
+            duration: Math.round(kicker.switchDuration / 2); easing.type: Easing.InOutCubic
+        }
     }
     function ask() {
         submitQuestion(input.text.trim());
@@ -133,6 +163,8 @@ PlasmaCore.Dialog {
     }
     onScopeChanged: if (input) updateSearch()
     onVisibleChanged: if (!visible) {
+        scopeChange.stop();
+        resultOpacity = 1;
         matches.clearAnswer();
         matches.search("", Native.SpotlightModel.Everywhere);
     }
@@ -341,6 +373,7 @@ PlasmaCore.Dialog {
             y: body.y + 10; x: 8
             width: canvas.width - 16
             visible: popup.modeMenu
+            opacity: popup.resultOpacity
             Controls.ItemDelegate {
                 visible: popup.lastQuestion.length > 0
                 hoverEnabled: true
@@ -395,6 +428,7 @@ PlasmaCore.Dialog {
         }
         ListView {
             id: filters
+            opacity: popup.resultOpacity
             x: 12; y: popup.barHeight + popup.gap + 5; width: canvas.width - 24; height: 26
             visible: !popup.previewing && popup.hasResults && !popup.inlineAnswer && matches.filters.length > 0 && popup.scope !== Native.SpotlightModel.Actions
             orientation: ListView.Horizontal; spacing: 6; clip: true
@@ -417,6 +451,7 @@ PlasmaCore.Dialog {
         }
         GridView {
             id: files
+            opacity: popup.resultOpacity
             visible: !popup.previewing && popup.fileGrid
             readonly property int inset: popup.smartSearch ? 20 : 8
             readonly property int columns: popup.smartSearch ? 4 : 5
@@ -493,6 +528,7 @@ PlasmaCore.Dialog {
         }
         ListView {
             id: list
+            opacity: popup.resultOpacity
             visible: !popup.previewing && popup.hasResults && !popup.fileGrid && !popup.inlineAnswer && !popup.questionOnly
             y: popup.barHeight + popup.gap + popup.filterHeight + 8; x: 8
             width: canvas.width - 16

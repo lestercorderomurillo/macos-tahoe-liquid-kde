@@ -106,8 +106,7 @@ RowLayout {
                 return;
             }
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && (event.key === Qt.Key_2 || event.key === Qt.Key_3)) {
-                root.visible = false;
-                kicker.toggleFloatingSearch();
+                kicker.openFloatingSearch(root.smartSearch);
                 kicker.spotlightWindow.choose(event.key - Qt.Key_1);
                 event.accepted = true;
                 return;
@@ -117,8 +116,7 @@ RowLayout {
                 if (searching) {
                     clear();
                 } else if (root.fromSpotlight) {
-                    root.visible = false;
-                    kicker.toggleFloatingSearch();
+                    kicker.openFloatingSearch(root.smartSearch);
                 } else if (main.clipboardMode) {
                     main.showClipboard(false);
                 } else {

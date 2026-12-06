@@ -27,7 +27,7 @@ Item {
     property real clipboardProgress: clipboardMode ? 1 : 0
     Behavior on clipboardProgress {
         enabled: root.visible
-        NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.InOutCubic }
+        NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
     }
     readonly property var clipboard: clipboardModel
     readonly property var clipboardList: clipboardView
@@ -69,7 +69,7 @@ Item {
 	readonly property bool menuOpen: searchBar.menuOpen || clipboardView.menuOpen
 
 	function focusSearch() {
-		if (!root.visible) return;
+		if (!root.visible || kicker.outgoingWindow === root) return;
 		if (detachedSearch) {
 			// Map the child only after the app panel has opened. Native parent
 			// visibility changes can otherwise hide it during a rapid reopen.
@@ -107,6 +107,7 @@ Item {
 	Tahoe.LauncherSearchPopup {
 		id: searchPopup
 		objectName: "launcherSearchPopup"
+        readonly property Binding switchOpacity: Binding { target: searchPopup.contentItem; property: "opacity"; value: kicker.surfaceOpacity(root) }
 		visualParent: root.contentItem
 		popupDirection: Qt.TopEdge
 		margin: main.searchPopupGap
