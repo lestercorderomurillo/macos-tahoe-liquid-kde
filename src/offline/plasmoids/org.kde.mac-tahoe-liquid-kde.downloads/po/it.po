@@ -17,6 +17,9 @@ msgstr "Nessun download completato"
 msgid "Open Downloads"
 msgstr "Apri la cartella Download"
 
+msgid "Open in Finder"
+msgstr "Apri nel Finder"
+
 msgid "Open recent files or drag them into an application"
 msgstr "Apri i file recenti o trascinali in un’applicazione"
 

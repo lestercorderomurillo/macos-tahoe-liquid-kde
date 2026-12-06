@@ -17,6 +17,9 @@ msgstr "Завершённых загрузок пока нет"
 msgid "Open Downloads"
 msgstr "Открыть Загрузки"
 
+msgid "Open in Finder"
+msgstr "Открыть в Finder"
+
 msgid "Open recent files or drag them into an application"
 msgstr "Откройте недавние файлы или перетащите их в приложение"
 

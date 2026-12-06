@@ -12,7 +12,7 @@ import Qt.labs.folderlistmodel
 FolderListModel {
     id: files
     folder: StandardPaths.writableLocation(StandardPaths.DownloadLocation)
-    showDirs: false
+    showDirs: true
     showHidden: false
     showDotAndDotDot: false
     showOnlyReadable: true
@@ -32,7 +32,7 @@ FolderListModel {
             // Browsers and download managers rename these when complete.
             if (/\.(part|crdownload|download|tmp)$/i.test(name))
                 continue;
-            result.push({name: name, url: get(row, "fileUrl").toString()});
+            result.push({name: name, url: get(row, "fileUrl").toString(), directory: get(row, "fileIsDir")});
         }
         entries = result;
     }

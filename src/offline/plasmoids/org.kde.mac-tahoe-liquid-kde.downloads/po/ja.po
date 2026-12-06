@@ -17,6 +17,9 @@ msgstr "ダウンロード完了はまだありません"
 msgid "Open Downloads"
 msgstr "ダウンロードを開く"
 
+msgid "Open in Finder"
+msgstr "Finderで開く"
+
 msgid "Open recent files or drag them into an application"
 msgstr "最近のファイルを開くかアプリケーションにドラッグする"
 

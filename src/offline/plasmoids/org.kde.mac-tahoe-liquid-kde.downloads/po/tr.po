@@ -17,6 +17,9 @@ msgstr "Henüz tamamlanmamış indirme"
 msgid "Open Downloads"
 msgstr "İndirmeler Aç"
 
+msgid "Open in Finder"
+msgstr "Finder’da Aç"
+
 msgid "Open recent files or drag them into an application"
 msgstr "Son dosyaları açın veya bir uygulamaya sürükleyin"
 

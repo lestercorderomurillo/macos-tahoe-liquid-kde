@@ -17,6 +17,9 @@ msgstr "Noch keine abgeschlossenen Downloads"
 msgid "Open Downloads"
 msgstr "Downloads öffnen"
 
+msgid "Open in Finder"
+msgstr "Im Finder öffnen"
+
 msgid "Open recent files or drag them into an application"
 msgstr "Zuletzt heruntergeladene Dateien öffnen oder in eine Anwendung ziehen"
 

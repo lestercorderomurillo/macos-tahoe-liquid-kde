@@ -73,6 +73,7 @@
   "Configure Trash": "Настроить Корзину",
   "No completed downloads yet": "Завершённых загрузок пока нет",
   "Open Downloads": "Открыть Загрузки",
+  "Open in Finder": "Открыть в Finder",
   "Open recent files or drag them into an application": "Откройте недавние файлы или перетащите их в приложение",
   "Open this file, or drag it into an application": "Откройте этот файл или перетащите его в приложение",
   "Control Center transition could not be enabled in kwinrc": "Не удалось включить переход Пункта управления в kwinrc",

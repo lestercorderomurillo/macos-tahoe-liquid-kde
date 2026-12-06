@@ -17,6 +17,9 @@ msgstr "아직 다운로드 완료되지 않았습니다"
 msgid "Open Downloads"
 msgstr "다운로드 를 열"
 
+msgid "Open in Finder"
+msgstr "Finder에서 열기"
+
 msgid "Open recent files or drag them into an application"
 msgstr "최근 파일을 열거나 응용 프로그램에 끌고"
 

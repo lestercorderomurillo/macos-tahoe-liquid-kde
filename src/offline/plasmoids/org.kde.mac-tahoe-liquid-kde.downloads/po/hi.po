@@ -17,6 +17,9 @@ msgstr "अभी तक कोई डाउनलोड पूरा नही�
 msgid "Open Downloads"
 msgstr "डाउनलोड खोलें"
 
+msgid "Open in Finder"
+msgstr "Finder में खोलें"
+
 msgid "Open recent files or drag them into an application"
 msgstr "हाल ही में फ़ाइलें खोलें या उन्हें एक आवेदन में खींचें"
 

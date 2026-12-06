@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import QtQuick
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import org.kde.mac.tahoe.launcher as NativeLauncher
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -40,13 +41,20 @@ PlasmoidItem {
     toolTipMainText: i18n("Downloads")
     toolTipSubText: i18n("Open recent files or drag them into an application")
     preferredRepresentation: fullRepresentation
-    Plasmoid.onActivated: popup.visible = !popup.visible
+    Plasmoid.onActivated: {
+        if (popup.visible && fan.expanded)
+            fan.closeFan();
+        else if (popup.visible)
+            fan.showFan();
+        else
+            popup.visible = true;
+    }
 
     RecentFiles { id: recent }
 
     function openFolder() {
         Qt.openUrlExternally(recent.folder);
-        popup.visible = false;
+        fan.closeFan();
     }
     PlasmaCore.Action {
         id: openDownloads
@@ -70,6 +78,31 @@ PlasmoidItem {
         source: Plasmoid.icon
         active: pointer.containsMouse || popup.visible
         activeFocusOnTab: true
+        Binding {
+            target: downloadsIcon.iconItem
+            property: "opacity"
+            value: popup.visible ? 0 : 1
+        }
+        Rectangle {
+            parent: downloadsIcon.iconItem.parent
+            anchors.centerIn: parent
+            width: Math.min(downloadsIcon.iconItem.width, downloadsIcon.iconItem.height) * 0.88
+            height: width
+            radius: width * 0.23
+            visible: popup.visible
+            readonly property bool dark: Kirigami.Theme.backgroundColor.hslLightness < 0.5
+            color: dark ? "#a058585a" : "#b4bfc0c2"
+            border.width: 1 / Screen.devicePixelRatio
+            border.color: dark ? "#40ffffff" : "#26000000"
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: parent.width * 0.55
+                height: width
+                source: "go-down-symbolic"
+                isMask: true
+                color: parent.dark ? "#f4f4f4" : "#353537"
+            }
+        }
         Accessible.role: Accessible.Button
         Accessible.name: i18n("Downloads")
         Accessible.description: root.toolTipSubText
@@ -96,14 +129,29 @@ PlasmoidItem {
         type: PlasmaCore.Dialog.AppletPopup
         backgroundHints: PlasmaCore.Dialog.NoBackground
         hideOnWindowDeactivate: !recent.frozen
+        function alignFan() {
+            if (!visible || !visualParent)
+                return;
+            const center = visualParent.mapToGlobal(visualParent.width / 2, 0).x - x;
+            fan.originX = Math.max(fan.iconSize / 2,
+                Math.min(fan.width - fan.iconSize / 2 - fan.arcWidth, center));
+        }
+        onXChanged: if (visible) Qt.callLater(alignFan)
+        onVisibleChanged: {
+            if (visible) {
+                Qt.callLater(alignFan);
+                fan.showFan();
+            }
+        }
         mainItem: DownloadsFan {
+            id: fan
             files: recent
             width: implicitWidth
             height: implicitHeight
             onDraggingChanged: recent.frozen = dragging
             onOpenFile: file => {
                 Qt.openUrlExternally(file);
-                popup.visible = false;
+                fan.closeFan();
             }
             onOpenFolder: root.openFolder()
             onDismissed: popup.visible = false

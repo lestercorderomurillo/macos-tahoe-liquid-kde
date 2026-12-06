@@ -17,6 +17,9 @@ msgstr "Geen afgeladen downloads nog"
 msgid "Open Downloads"
 msgstr "Open downloads"
 
+msgid "Open in Finder"
+msgstr "Open in Finder"
+
 msgid "Open recent files or drag them into an application"
 msgstr "Open recente bestanden of sleep ze in een applicatie"
 
