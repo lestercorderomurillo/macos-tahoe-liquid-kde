@@ -400,6 +400,11 @@ PlasmaCore.Dialog {
                 required property url url
                 required property int index
                 width: files.cellWidth; height: files.cellHeight
+                hoverEnabled: true
+                background: Rectangle {
+                    radius: 9
+                    color: tile.hovered ? (popup.dark ? "#38ffffff" : "#18000000") : "transparent"
+                }
                 contentItem: Column {
                     spacing: 4
                     Item {
