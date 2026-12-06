@@ -1,19 +1,15 @@
 {
-  "version": "0.100.1",
+  "version": "0.100.2",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Reversible installation of bytedump\u2019s Tahoe Terminal as a dedicated Kitty profile with Finder folder glyphs, Bash title and a desktop launcher.",
+  "scope": "Edition artwork and release descriptions in Software Update, reversible local-change cleanup, update refresh, and development status in the README.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_terminal.py tests/test_static.py::test_features_json_and_cli_feature_list_match",
-      "result": "passed"
-    },
-    {
-      "command": "python3 src/scripts/component_manifest.py",
+      "command": "Maintainer visual review of the rendered Golden Gate Software Update panel from the shared Settings implementation",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested the terminal integration, actual install and uninstall checks, and recommended publication in both editions.",
-  "coverage_limits": "Kitty 0.51.1 opened in isolated KWin/Wayland and reported a folder glyph and 64\u00d721 title. Focused checks cover installation, reinstall, desktop entry and shell, preservation and restoration, and uninstall. Full desktop installation and package transactions across distributions were not exercised locally.",
-  "source_sha256": "697b001ae8fdcb3c6313a49a96cd056c5525eb14b3af231fd6eff1f081ec09e0"
+  "approval": "The maintainer approved the displayed candidate and requested recommended publication for both editions.",
+  "coverage_limits": "Human review covered the Golden Gate update panel. Tahoe-specific artwork, stash recovery and end-to-end updates were not exercised in that preview. Full remote CI is independent.",
+  "source_sha256": "212e106c500abbd7fad60ae002844e5f09c48268c19d791aa390da2884d22aac"
 }
