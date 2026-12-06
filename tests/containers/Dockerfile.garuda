@@ -5,7 +5,7 @@
 # A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 # First-party Garuda Distrobox with the signed Garuda and Chaotic-AUR repositories.
-FROM registry.gitlab.com/garuda-linux/tools/garuda-distrobox/garuda-distrobox@sha256:f4e148ffe77e7bbeb34cc48940648d585eae361c0cea1cf7f7b0df50e4057344 AS sdk
+FROM registry.gitlab.com/garuda-linux/tools/garuda-distrobox/garuda-distrobox@sha256:abcd02640e29e3e7dc8f3395fda1033d2ef6f05f57325e9cd50dfdcf50b30614 AS sdk
 
 # Reinstall filesystem once garuda-hooks is present so the distribution
 # applies its packaged os-release hook. The toolbox keeps a separate
