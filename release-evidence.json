@@ -1,23 +1,23 @@
 {
-  "version": "0.101.0",
+  "version": "0.101.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Backdrop blur for transparent apps and a new glass preview.",
+  "scope": "Fix native Spotlight arithmetic crashes and repair blur and installer CI fixtures.",
   "checks": [
     {
-      "command": "Compile the native Wayland and X11 liquidglass modules with CMake.",
+      "command": "Tahoe Actions run 47685665946: four pytest shards (2909 passed, six skipped), distribution simulations, Artix icons and Nix.",
       "result": "passed"
     },
     {
-      "command": "Isolated KWin 6.7.4 Wayland compositor captures with GNOME Showtime and Calculator using the built liquidglass plugin. Compared effect-off and effect-on pixels.",
+      "command": "Local native Spotlight expression entry including 2 + 2, blur regions and installer navigation (four passed).",
       "result": "passed"
     },
     {
-      "command": "Render the shared GlassSample shoreline with the Water and Frosted presets using its OpenGL shader.",
+      "command": "Golden Gate full local wrapper suite (113 passed) and Tahoe release localization checks (28 passed).",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested v0.101.0 as recommended after seeing the application blur and shoreline previews.",
-  "coverage_limits": "Wayland pixel comparisons changed 394616 pixels for Showtime and 89915 for Calculator. Native X11 was compiled. No installed upgrade or X11 visual walkthrough was exercised.",
-  "source_sha256": "7abbcd53408936588c7780f3a4d52d044b078fd4a92325bbc82d4b7d14725b7e"
+  "approval": "The maintainer requested a recommended bug-fix release after testing.",
+  "coverage_limits": "Six optional CI cases skipped for native archive, SDK, plugin or DRM prerequisites. The full local Tahoe suite initially had 21 failures. On isolated reruns 20 passed. The remaining two-output wallpaper Activity contrast probe failed locally when reversing wallpapers and passed on the CI runner. Local validation of that behavior remains inconclusive.",
+  "source_sha256": "97d75f1e64ec34f21911cb66c7baabcfad26ae6f9e8ed94455d852af77bf00c9"
 }

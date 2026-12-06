@@ -566,6 +566,7 @@
   "Firefox: incomplete managed marker in {path}; profile skipped": "Firefox: неполная управляющая метка в {path}; профиль пропущен",
   "Firefox: {value1} was not themed ({exc})": "Firefox: тема не применена к {value1} ({exc})",
   "Fix Tahoe Terminal installation when CachyOS mirrors return 404 for Kitty.": "Исправлена установка Tahoe Terminal при ошибке 404 во время загрузки Kitty с зеркал CachyOS.",
+  "Fix a Plasma crash when typing calculations in Spotlight.": "Исправлен сбой Plasma при вводе вычислений в Spotlight.",
   "Flat": "Плоские",
   "Flatpak apps may use their own appearance. No system remote is changed.": "Приложения Flatpak могут использовать собственное оформление. Системные удалённые репозитории не изменяются.",
   "Flatpak for my user (installs Flatpak if needed)": "Flatpak для моего пользователя (Flatpak будет установлен при необходимости)",
