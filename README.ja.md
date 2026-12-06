@@ -70,7 +70,7 @@
 ### デモ
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="デモ" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Big Sur Iridescence のデスクトップに開いた Golden Gate の外観設定。Liquid Glass のプレビューに山と草原が表示されている" width="1092">
 </p>
 
 <br>

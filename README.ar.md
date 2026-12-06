@@ -70,7 +70,7 @@
 ### عرض توضيحي
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="عرض توضيحي" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="إعدادات مظهر Golden Gate مع منظر جبلي في معاينة Liquid Glass وخلفية سطح المكتب Big Sur Iridescence" width="1092">
 </p>
 
 <br>

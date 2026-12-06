@@ -70,7 +70,7 @@
 ### Демонстрация
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Демонстрация" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Настройки оформления Golden Gate с альпийским пейзажем в окне предпросмотра Liquid Glass на рабочем столе Big Sur Iridescence" width="1092">
 </p>
 
 <br>
