@@ -24,8 +24,10 @@ def test_client_regions_only_move_for_server_decorations(repo, tmp_path):
     method = text[text.index('Region BlurEffect::blurRegion('):text.index('// Per-frame entry points')]
     frame_logic = text[text.index('    if (m_blurDecorations && w->decorationHasAlpha()'):
                        text.index('    if (launcherPopup && content)')]
-    nautilus_logic = text[text.index('    // GTK does not publish a blur protocol region.'):
+    implicit_logic = text[text.index('    const bool implicitClient ='):
                           text.index('    // Decoration-side blur:')]
+    alpha_helper = text[text.index('template<typename Surface>\nstatic bool clientHasAlpha'):
+                        text.index('/// Compose the effective blur region')]
     source = tmp_path / 'regions.cpp'
     source.write_text('''
 #include <QRegion>
@@ -38,8 +40,24 @@ def test_client_regions_only_move_for_server_decorations(repo, tmp_path):
 #include <cassert>
 using Region = QRegion;
 using Rect = QRect;
+using RectF = QRectF;
+struct Surface {
+    bool alpha = true;
+    QRegion opaquePixels;
+    qreal opacity() const { return 1.0; }
+    bool hasAlphaChannel() const { return alpha; }
+    QRegion opaque() const { return opaquePixels; }
+    QRectF mapToScene(QRectF rect) const { return rect; }
+    const Surface *surfaceItem() const { return this; }
+};
 struct EffectWindow {
+    Surface surface;
     bool decorated = false;
+    bool isDialog() const { return false; }
+    bool isDesktop() const { return false; }
+    QPointF pos() const { return {}; }
+    qreal opacity() const { return 1.0; }
+    const Surface *windowItem() const { return &surface; }
     QString identity = QStringLiteral("org.gnome.Nautilus");
     EffectWindow *window() { return this; }
     QString resourceClass() const { return identity; }
@@ -62,16 +80,17 @@ struct EffectWindow {
     bool isNotification() const { return type == Notification; }
     bool isCriticalNotification() const { return type == CriticalNotification; }
 };
-struct BlurEffectData { std::optional<Region> content, frame; };
+struct BlurEffectData { std::optional<Region> content, frame; bool implicitClient = false; };
 struct BlurEffect {
     std::unordered_map<EffectWindow*, BlurEffectData> m_windows;
     Region blurRegion(EffectWindow*) const;
     bool m_blurDecorations = true;
     bool decorationSupportsBlurBehind(EffectWindow*) const { return false; }
     Region decorationBlurRegion(EffectWindow*) const { return {}; }
-    std::optional<Region> implicitContent(EffectWindow* w, std::optional<Region> content = {}) const {
-''' + nautilus_logic + '''
-        return content;
+    bool implicitContent(EffectWindow* w, std::optional<Region> content = {}) const {
+        const auto resourceClass = w->resourceClass();
+''' + implicit_logic + '''
+        return implicitClient;
     }
     std::optional<Region> implicitFrame(EffectWindow* w) const {
         std::optional<Region> frame;
@@ -79,7 +98,7 @@ struct BlurEffect {
         return frame;
     }
 };
-''' + method + '''
+''' + alpha_helper + method + '''
 QRegion rasterizedRoundedRect(const QRect &bounds, int radius, int alphaThreshold = 128) {
     QImage image(bounds.size(), QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
@@ -107,18 +126,25 @@ int main() {
     BlurEffect effect;
     EffectWindow window;
     auto& state = effect.m_windows[&window];
-    state.content = effect.implicitContent(&window);
-    assert(state.content.has_value() && state.content->isEmpty());
+    state.implicitClient = effect.implicitContent(&window);
+    assert(state.implicitClient);
     for (bool decorated : {false, true}) {
         window.decorated = decorated;
         assert(effect.blurRegion(&window) == Region(QRect(10, 20, 100, 80)));
     }
     window.identity = QStringLiteral("other-app");
-    assert(!effect.implicitContent(&window).has_value());
-    window.identity = QStringLiteral("NAUTILUS");
-    assert(effect.implicitContent(&window).has_value());
+    assert(effect.implicitContent(&window));
+    const QRect client = window.contentsRect().toRect();
+    window.surface.opaquePixels = QRegion(QRect(30, 30, 10, 10));
+    assert(effect.blurRegion(&window) == Region(client) - window.surface.opaquePixels);
+    window.surface.alpha = false;
+    assert(effect.blurRegion(&window).isEmpty());
+    window.identity = QStringLiteral("org.kde.plasmashell");
+    assert(!effect.implicitContent(&window));
+    window.identity = QStringLiteral("other-app");
+    state.implicitClient = false;
     const Region requested(QRect(1, 2, 3, 4));
-    assert(effect.implicitContent(&window, requested) == requested);
+    assert(!effect.implicitContent(&window, requested));
     window.decorated = false;
     state.content = Region(QRect(10, 20, 30, 20));
     assert(effect.blurRegion(&window) == Region(QRect(10, 20, 30, 20)));
