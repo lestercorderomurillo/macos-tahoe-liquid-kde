@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import sys
 
+from PyQt6 import sip
 from PyQt6.QtCore import QEasingCurve, QProcess, QPropertyAnimation, QSize, Qt, QUrl
 from PyQt6.QtGui import QDesktopServices, QFont, QIcon
 from PyQt6.QtWidgets import QFrame, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QStyle, QVBoxLayout, QWidget
@@ -57,6 +58,8 @@ def load_device_information(window):
     probe = QProcess(window)
 
     def finish(code):
+        if sip.isdeleted(window) or sip.isdeleted(probe):
+            return
         try:
             data = json.loads(bytes(probe.readAllStandardOutput())) if code == 0 else {}
         except ValueError:

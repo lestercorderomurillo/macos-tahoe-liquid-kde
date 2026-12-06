@@ -392,7 +392,7 @@ window = InstallerWindow(bridge)
 window.show(); app.processEvents()
 assert app.palette().window().color().name() == '#292929'
 assert window.palette().window().color().name() == '#292929'
-assert window.grab().toImage().pixelColor(10, 60).name() == '#292929'
+assert window.surface_color.name() == '#1e1e1e'
 assert window.windowFlags() & Qt.WindowType.FramelessWindowHint
 from wizard_window import WindowLight
 lights = window.header.findChildren(WindowLight)
@@ -700,7 +700,7 @@ for page in ('appearance', 'icons', 'wallpaper', 'launcher', 'layout',
         app.processEvents(); app.processEvents()
         assert window.content is content and window.scroll.widget() is content, page
         background = window.grab().toImage().pixelColor(10, 60)
-        assert background.name() == '#292929' and background.alpha() == 255, page
+        assert background.name() == '#1e1e1e' and background.alpha() == 255, page
         assert not observer.hidden and content.isVisible(), page
         assert control.hasFocus(), (page, control.objectName())
         assert window.scroll.horizontalScrollBar().maximum() == 0, page
@@ -1233,6 +1233,7 @@ nav = window.section_buttons['theme']
 import personalization_settings
 from PyQt6.QtWidgets import QMessageBox
 from installer_choices import COLORS
+from wizard_window import button_accent
 original_worker = personalization_settings.__file__
 worker = Path.home() / 'test-icon-worker.py'
 worker.write_text("import json,sys,time; time.sleep(.18); sys.exit(int(json.loads(sys.argv[1]).get('color') == 'orange'))")
@@ -1271,7 +1272,7 @@ for color in ('red', 'green', original_color):
         assert not window.color_buttons[color].pending_spinner.isHidden()
     settle()
     image = nav.grab().toImage()
-    assert image.pixelColor(image.width()-15, image.height()//2).name() == COLORS[color]
+    assert image.pixelColor(image.width()-15, image.height()//2).name() == button_accent(QColor(COLORS[color])).name()
     assert window.color_buttons[color].isChecked() and window.color_buttons[color].pending_spinner.isHidden()
 window.color_buttons['red'].click()
 window.apply_personalization()

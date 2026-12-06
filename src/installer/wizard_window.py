@@ -254,10 +254,13 @@ class SidebarButton(QPushButton):
         self.icon().paint(painter, QStyle.visualRect(self.layoutDirection(), self.rect(), tile),
                           Qt.AlignmentFlag.AlignCenter, QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled)
         label = content.adjusted(size + 9, 0, 0, 0)
+        palette = self.palette()
+        palette.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.white)
         role = QPalette.ColorRole.HighlightedText if self.isChecked() else QPalette.ColorRole.ButtonText
         self.style().drawItemText(painter, QStyle.visualRect(self.layoutDirection(), self.rect(), label),
                                   Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter,
-                                  self.palette(), self.isEnabled(), self.text().replace("&&", "&"), role)
+                                  palette, self.isEnabled(), self.fontMetrics().elidedText(
+                                      self.text().replace("&&", "&"), Qt.TextElideMode.ElideRight, label.width()), role)
 
 
 def search_text(value):
@@ -546,9 +549,17 @@ class ColorSwatch(AppliedChoice, QPushButton):
             painter.drawEllipse(circle.adjusted(-3, -3, 3, 3))
 
 
-class GlassButton(QPushButton):
-    backed = False
+def button_accent(color):
+    """Keep white button labels at a contrast ratio of at least 4.5:1."""
+    while True:
+        channels = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+                    for v in (color.redF(), color.greenF(), color.blueF())]
+        if sum(a * b for a, b in zip(channels, (.2126, .7152, .0722))) <= .183:
+            return color
+        color = color.darker(104)
 
+
+class GlassButton(QPushButton):
     def focusInEvent(self, event):
         self.keyboard_focus = event.reason() in (
             Qt.FocusReason.TabFocusReason, Qt.FocusReason.BacktabFocusReason,
@@ -563,24 +574,14 @@ class GlassButton(QPushButton):
         return self.sizeHint()
 
     def paint_face(self, painter):
-        host = self.window()
-        while host and not isinstance(host, InstallerWindow):
-            host = host.parentWidget()
-        if host is None or host.settings_mode:
-            paint_glass_control(self, painter, pressed=self.isDown(), backed=self.backed)
-            light = light_control_surface(self)
-            return QColor("#292929" if light else "#eeeeee") if self.isEnabled() else self.palette().mid().color()
-
         palette = self.palette()
         fill = palette.highlight().color() if self.isEnabled() else palette.mid().color()
         if self.isDown():
             fill = fill.darker(118)
         elif self.underMouse() and self.isEnabled():
             fill = fill.lighter(108)
-        channels = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
-                    for v in (fill.redF(), fill.greenF(), fill.blueF())]
-        luminance = sum(a * b for a, b in zip(channels, (.2126, .7152, .0722)))
-        ink = QColor("black" if luminance > .179 else "white")
+        ink = QColor("white")
+        fill = button_accent(fill)
         rect = QRectF(self.rect()).adjusted(1, 1, -1, -2)
         radius = rect.height() / 2
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -1451,50 +1452,6 @@ class StepDots(QWidget):
             painter.drawEllipse(QPointF(5 + (index - 1) * (self.width() - 10) / max(1, self.count - 1), 10), radius, radius)
 
 
-class InstallerBanner(QWidget):
-    """Edition artwork cropped to the page header, with a live translated title."""
-    def __init__(self, window, title, light):
-        super().__init__()
-        if window.asset_edition == "golden-gate":
-            artwork = Path(__file__).with_name("GoldenGateBanner.jpg")
-        else:
-            asset = ASSET_FILES["tahoe.jpg" if light else "tahoe-dark.jpg"]
-            artwork = ASSETS / asset["file"]
-        self.art = QPixmap(str(artwork))
-        welcome = window.page == "welcome"
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(22, 8, 22, 8)
-        layout.addStretch()
-        if title:
-            heading = window.label(title, heading=True)
-            heading.setStyleSheet("color: white; background: transparent;")
-            font = relative_font(heading, 1.55 if welcome else 1, QFont.Weight.DemiBold)
-            heading.setFont(font)
-            layout.addWidget(heading)
-        self.setMinimumHeight(244 if welcome else 48)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        bounds = QRectF(self.rect())
-        path = QPainterPath()
-        path.addRoundedRect(bounds, 14, 14)
-        painter.setClipPath(path)
-        source = QRectF(self.art.rect())
-        if not source.isEmpty():
-            scale = max(bounds.width() / source.width(), bounds.height() / source.height())
-            crop = QRectF(0, 0, bounds.width() / scale, bounds.height() / scale)
-            crop.moveCenter(source.center())
-            painter.drawPixmap(bounds, self.art, crop)
-        shade = QLinearGradient(bounds.bottomLeft(), bounds.topRight())
-        shade.setColorAt(0, QColor(6, 18, 35, 218))
-        shade.setColorAt(.65, QColor(6, 18, 35, 120))
-        shade.setColorAt(1, QColor(6, 18, 35, 8))
-        painter.fillRect(bounds, shade)
-
-
 class PreviewImage(QWidget):
     def __init__(self, pixmap, parent=None, *, corner_radius=0):
         super().__init__(parent)
@@ -2201,6 +2158,26 @@ class InstallerWindow(OpaqueSurface):
         self.system_settings_shortcut = QShortcut(QKeySequence("Ctrl+Shift+,"), self)
         self.system_settings_shortcut.activated.connect(self.open_system_settings)
         self.main_row.addWidget(self.sidebar)
+        self.install_sidebar = QFrame()
+        self.install_sidebar.setObjectName("installSidebar")
+        navigation = QVBoxLayout(self.install_sidebar)
+        navigation.setContentsMargins(8, 12, 8, 12)
+        navigation.setSpacing(2)
+        self.install_links = {}
+        icons = {"welcome": "general", "personalization": "theme", "widget_setup": "widgets",
+                 "window_details": "windows", "summary": "updates"}
+        for page in INSTALL_FLOW:
+            link = SidebarButton()
+            link.setProperty("navigation", "section")
+            link.setCheckable(True)
+            link.setMinimumHeight(32)
+            link.setIconSize(QSize(22, 22))
+            link.setIcon(settings_icon(icons.get(page, page)))
+            link.clicked.connect(lambda _, target=page: self.open_install_section(target))
+            navigation.addWidget(link)
+            self.install_links[page] = link
+        navigation.addStretch()
+        self.main_row.addWidget(self.install_sidebar)
         self.find_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Find), self)
         self.find_shortcut.activated.connect(self.focus_search)
         self.history_shortcuts = []
@@ -2240,10 +2217,8 @@ class InstallerWindow(OpaqueSurface):
         toolbar.addSpacing(6)
         self.settings_review = GlassButton()
         self.settings_review.setObjectName("settingsReview")
-        self.settings_review.backed = True
         self.settings_review.setFont(relative_font(self, 1, QFont.Weight.Medium))
         self.settings_review.clicked.connect(self.review_settings_changes)
-        add_surface_shadow(self.settings_review, radius=15, offset=0, opacity=78)
         self.settings_title = self.label("")
         self.settings_title.setFont(relative_font(self, 1, QFont.Weight.Medium))
         toolbar.addWidget(self.settings_title, 1)
@@ -2346,6 +2321,19 @@ class InstallerWindow(OpaqueSurface):
             return [page for page, _ in STEPS]
         return INSTALL_FLOW
 
+    def open_install_section(self, page):
+        if self.settings_mode or self.reconfiguring or self.editing or self.updating or self.page not in INSTALL_FLOW:
+            return
+        self.page = page
+        self.render()
+
+    def update_install_sidebar(self):
+        visible = (not self.settings_mode and self.width() >= 920 and self.page in INSTALL_FLOW
+                   and not self.reconfiguring and not self.editing)
+        if visible:
+            self.install_sidebar.setFixedWidth(min(202, self.width() - 756))
+        self.install_sidebar.setVisible(visible)
+
     def configure_window_mode(self):
         self.resize_border.setVisible(self.settings_mode and not self.isMaximized() and not self.isFullScreen())
         self.main_row.setContentsMargins(*((6, 6, 0, 6) if self.settings_mode else (0, 0, 0, 0)))
@@ -2371,7 +2359,7 @@ class InstallerWindow(OpaqueSurface):
             self.layout.insertWidget(0, self.header)
             self.header.show()
             self.setMinimumSize(820, 640)
-            self.resize(900, 680)
+            self.resize(QSize(1110, 680).boundedTo(self.screen().availableGeometry().size()))
         self.blur_timer.start(0)
 
     def leave_material_editor(self):
@@ -2825,6 +2813,7 @@ class InstallerWindow(OpaqueSurface):
         super().resizeEvent(event)
         if self.settings_mode:
             self.sidebar.setFixedWidth(min(244, self.width() // 4))
+        self.update_install_sidebar()
         self.resize_border.setGeometry(self.rect())
         self.resize_border.setVisible(self.settings_mode and not self.isMaximized() and not self.isFullScreen())
         self.frame_edge.setGeometry(self.rect())
@@ -3127,7 +3116,8 @@ class InstallerWindow(OpaqueSurface):
             self.apply_accent_stylesheet()
 
     def apply_accent_stylesheet(self):
-        stylesheet = self.accent_stylesheet.replace("palette(highlight)", self.accent)
+        stylesheet = self.accent_stylesheet.replace("buttonAccent", button_accent(QColor(self.accent)).name())
+        stylesheet = stylesheet.replace("palette(highlight)", self.accent)
         stylesheet = stylesheet.replace("palette(highlighted-text)", self.palette().highlightedText().color().name())
         if stylesheet != self.styleSheet():
             self.setStyleSheet(stylesheet)
@@ -3351,9 +3341,8 @@ class InstallerWindow(OpaqueSurface):
         focused = QApplication.focusWidget()
         focus_name = focused.objectName() if focused else ""
         light = self.window().palette().window().color().lightnessF() > .5
-        surface, footer = ("#f6f6f6", "#eeeeee") if light else ("#292929", "#242424")
-        if self.settings_mode:
-            surface = "#ffffff" if light else "#1e1e1e"
+        surface = "#ffffff" if light else "#1e1e1e"
+        footer = surface
         self.surface_color = QColor(surface)
         self.scroll.surface_color = QColor(surface)
         self.footer.surface_color = QColor(footer)
@@ -3388,11 +3377,9 @@ class InstallerWindow(OpaqueSurface):
         field_surface = "rgba(255, 255, 255, 163)" if light else "rgba(255, 255, 255, 22)"
         hover = "rgba(94, 134, 175, 28)" if light else "rgba(153, 182, 226, 32)"
         row_hover = "rgba(36, 36, 36, 26)" if light else "rgba(222, 222, 222, 26)"
-        separator = "#e2e7ec" if light else "#3b4049"
-        panel_surface = "#ffffff" if light else "#343438"
+        separator = "#dddddd" if light else "#414141"
+        panel_surface = "#f0f0f0" if light else "#333333"
         if self.settings_mode:
-            panel_surface = "#f0f0f0" if light else "#333333"
-            separator = "#dddddd" if light else "#414141"
             for panel in self.control_panels.values():
                 if hasattr(panel, "quick_view"):
                     panel.quick_view.setClearColor(QColor(panel_surface))
@@ -3424,10 +3411,8 @@ class InstallerWindow(OpaqueSurface):
             QScrollArea#wallpaperStrip QScrollBar::sub-line:horizontal {{ width: 0; }}
             QScrollArea#wallpaperStrip QScrollBar::add-page:horizontal,
             QScrollArea#wallpaperStrip QScrollBar::sub-page:horizontal {{ background: transparent; }}
-            QFrame#optionPanel {{
-                background: {panel_surface}; border: 1px solid {separator}; border-radius: 10px;
-            }}
-            QFrame#settingsOptionPanel {{
+            QFrame#installSidebar {{ background: {panel_surface}; border-radius: 12px; }}
+            QFrame#optionPanel, QFrame#settingsOptionPanel {{
                 background: {panel_surface}; border: none; border-radius: 8px;
             }}
             QPushButton[generalRow="true"] {{ background: transparent; border: none; border-radius: 8px; }}
@@ -3493,8 +3478,8 @@ class InstallerWindow(OpaqueSurface):
             }}
             QPushButton[navigation="section"]:hover {{ background: {row_hover}; }}
             QPushButton[navigation="section"]:checked {{
-                background: palette(highlight);
-                color: palette(highlighted-text);
+                background: buttonAccent;
+                color: white;
             }}
             QPushButton[navigation="section"]:focus {{ border-color: palette(highlight); }}
             QLabel {{ background: transparent; color: {foreground}; }}
@@ -3534,13 +3519,18 @@ class InstallerWindow(OpaqueSurface):
         if self.reinstall_requested and self.page == "summary":
             titles["summary"] = (self.t("Software Update") + " · v" + self.review_version
                                  if self.review_version else "Review your reinstallation")
+        self.update_install_sidebar()
         if not self.settings_mode:
-            banner_title = titles.get(self.page, "")
-            if self.page == "welcome":
-                banner_title = self.t("Install") + " " + self.edition
-            elif self.page == "progress":
-                banner_title = "Removing components" if self.action == "uninstall" else "Installing components"
-            self.body.addWidget(InstallerBanner(self, banner_title or self.edition, light))
+            for page, link in self.install_links.items():
+                title = {"welcome": "Install", "summary": "Review changes"}.get(page) or titles[page]
+                link.setText(self.t(title).replace("&", "&&"))
+                link.setToolTip(self.t(title))
+                link.setChecked(page == self.page)
+                link.setEnabled(not self.updating)
+            if self.page == "progress":
+                titles[self.page] = "Removing components" if self.action == "uninstall" else "Installing components"
+            if titles.get(self.page):
+                self.body.addWidget(self.label(titles[self.page], heading=True))
         if self.inline_review:
             self.page_inline_review()
         elif self.page in MATERIAL_PAGES:
@@ -3618,8 +3608,18 @@ class InstallerWindow(OpaqueSurface):
         self.body.addWidget(line)
 
     def page_welcome(self):
+        self.body.addStretch()
+        dark = self.surface_color.lightnessF() <= .5
+        variant = "golden-gate-dark" if self.asset_edition == "golden-gate" and dark else self.asset_edition
+        self.body.addWidget(self.image(f"logo-{variant}.png", 96, 96))
+        heading = self.label(self.t("Install") + " " + self.edition, heading=True)
+        heading.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.body.addWidget(heading)
         warning = self.label('Test the installer in a virtual machine with your distribution and Plasma version before running it on your PC.')
-        self.body.addWidget(warning)
+        warning.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        warning.setProperty("mutedText", True)
+        warning.setMaximumWidth(500)
+        self.body.addWidget(warning, alignment=Qt.AlignmentFlag.AlignHCenter)
         if self.update_available:
             text = self.t("Update available:") + " " + self.update_available
             update = GlassButton(text)
