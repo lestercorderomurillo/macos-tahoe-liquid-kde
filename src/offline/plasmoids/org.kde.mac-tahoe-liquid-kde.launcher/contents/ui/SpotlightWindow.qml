@@ -475,7 +475,7 @@ PlasmaCore.Dialog {
         ListView {
             id: filters
             opacity: popup.resultOpacity
-            x: 20
+            x: kicker.categorySideInset
             y: popup.barHeight + popup.gap + kicker.categoryTopInset
             width: canvas.width - 2 * x
             height: kicker.categoryHeight

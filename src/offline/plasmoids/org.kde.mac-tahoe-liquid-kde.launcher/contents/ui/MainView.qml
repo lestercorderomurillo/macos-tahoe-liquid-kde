@@ -318,6 +318,8 @@ Item {
 			ClipboardView {
 				id: clipboardView
 				anchors.fill: parent
+				anchors.leftMargin: 4
+				anchors.rightMargin: fs.innerPadding + anchors.leftMargin
 				opacity: main.clipboardProgress
 				visible: opacity > 0
 				enabled: main.clipboardMode

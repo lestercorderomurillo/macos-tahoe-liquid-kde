@@ -16,7 +16,7 @@ Controls.AbstractButton {
     readonly property color feedbackFill: Qt.rgba(1, 1, 1, feedback.opacity)
     implicitWidth: Math.ceil(label.implicitWidth) + 2 * horizontalPadding
     implicitHeight: kicker.categoryHeight
-    horizontalPadding: 8
+    horizontalPadding: 10
     verticalPadding: 0
     hoverEnabled: true
     font: kicker.categoryFont.font

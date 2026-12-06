@@ -69,6 +69,7 @@ PlasmoidItem {
     }
     readonly property int categoryHeight: Math.max(24, Math.ceil(categoryFont.height) + 4)
     readonly property int categoryTopInset: 10
+    readonly property int categorySideInset: 24
     readonly property int categorySpacing: 8
     property SpotlightWindow spotlightWindow
     property MenuRepresentation appsWindow
