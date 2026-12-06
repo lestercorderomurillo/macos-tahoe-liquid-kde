@@ -59,97 +59,120 @@ int match(const QString &title, const QString &query)
     return title.contains(query, Qt::CaseInsensitive) ? 2 : 0;
 }
 
-// The grammar is deliberately limited to arithmetic; submitted text never
-// reaches a script engine. Length bounds also cap parsing depth.
-class Arithmetic
+// Keep parser state in bounded stacks. Search evaluates intermediate keystrokes,
+// so an unfinished expression is a normal input and has no calculator result.
+int precedence(QStringView op)
 {
-public:
-    explicit Arithmetic(QStringView text) : m_text(text) {}
-    double expression()
-    {
-        double value = product();
-        for (;;) {
-            if (take(u"+")) value += product();
-            else if (take(u"-")) value -= product();
-            else return value;
-        }
-    }
-    bool atEnd() { skipSpace(); return m_pos == m_text.size(); }
-    bool isCalculation() const { return m_operation; }
+    if (op == u"^" || op == u"**") return 4;
+    if (op == u"neg" || op == u"pos") return 3;
+    if (op == u"*" || op == u"/" || op == u"//" || op == u"%") return 2;
+    if (op == u"+" || op == u"-") return 1;
+    return 0;
+}
 
-private:
-    void skipSpace() { while (m_pos < m_text.size() && m_text[m_pos].isSpace()) ++m_pos; }
-    bool take(QStringView op)
-    {
-        skipSpace();
-        if (!m_text.sliced(m_pos).startsWith(op)) return false;
-        m_pos += op.size();
-        m_operation = true;
-        return true;
+bool reduceArithmetic(QStringView op, QList<double> &values)
+{
+    if (values.isEmpty()) return false;
+    double &right = values.last();
+    if (op == u"pos") return true;
+    if (op == u"neg") right = -right;
+    else if (op == u"sqrt") right = std::sqrt(right);
+    else if (op == u"abs") right = std::abs(right);
+    else if (op == u"sin") right = std::sin(right);
+    else if (op == u"cos") right = std::cos(right);
+    else if (op == u"tan") right = std::tan(right);
+    else if (op == u"log") right = std::log10(right);
+    else if (op == u"ln") right = std::log(right);
+    else if (op == u"round") right = std::nearbyint(right);
+    else {
+        if (values.size() < 2 || !precedence(op)) return false;
+        const double divisor = values.takeLast();
+        double &left = values.last();
+        if (op == u"+") left += divisor;
+        else if (op == u"-") left -= divisor;
+        else if (op == u"*") left *= divisor;
+        else if (op == u"/") left /= divisor;
+        else if (op == u"//") left = std::floor(left / divisor);
+        else if (op == u"%") left -= std::floor(left / divisor) * divisor;
+        else left = std::pow(left, divisor);
     }
-    double product()
-    {
-        double value = unary();
-        for (;;) {
-            if (take(u"//")) value = std::floor(value / unary());
-            else if (take(u"*")) value *= unary();
-            else if (take(u"/")) value /= unary();
-            else if (take(u"%")) {
-                const double divisor = unary();
-                value -= std::floor(value / divisor) * divisor;
-            } else return value;
-        }
-    }
-    double unary()
-    {
-        if (take(u"+")) return unary();
-        if (take(u"-")) return -unary();
-        double base = primary();
-        return take(u"**") || take(u"^") ? std::pow(base, unary()) : base;
-    }
-    double primary()
-    {
-        skipSpace();
-        if (take(u"(")) {
-            const double result = expression();
-            return take(u")") ? result : NAN;
-        }
-        const auto start = m_pos;
-        while (m_pos < m_text.size() && m_text[m_pos].isLetter()) ++m_pos;
-        if (m_pos != start) {
-            const auto name = m_text.sliced(start, m_pos - start);
-            if (name == u"pi") return std::acos(-1.);
-            if (name == u"e") return std::exp(1.);
-            if (!take(u"(")) return NAN;
-            const double value = expression();
-            if (!take(u")")) return NAN;
-            if (name == u"sqrt") return std::sqrt(value);
-            if (name == u"abs") return std::abs(value);
-            if (name == u"sin") return std::sin(value);
-            if (name == u"cos") return std::cos(value);
-            if (name == u"tan") return std::tan(value);
-            if (name == u"log") return std::log10(value);
-            if (name == u"ln") return std::log(value);
-            if (name == u"round") return std::nearbyint(value);
-            return NAN;
-        }
-        while (m_pos < m_text.size() && (m_text[m_pos].isDigit() || m_text[m_pos] == u'.')) ++m_pos;
-        bool ok = false;
-        const double value = m_text.sliced(start, m_pos - start).toDouble(&ok);
-        return ok ? value : NAN;
-    }
-    QStringView m_text;
-    qsizetype m_pos = 0;
-    bool m_operation = false;
-};
+    return true;
+}
 
 QString calculate(QString text)
 {
     if (text.size() > 192 || !std::any_of(text.cbegin(), text.cend(), [](QChar c) { return c.isDigit(); })) return {};
     text.replace(u'×', u'*').replace(u'÷', u'/').replace(u'−', u'-').replace(u',', u'.');
-    Arithmetic parser(text);
-    const auto value = parser.expression();
-    return parser.atEnd() && parser.isCalculation() && std::isfinite(value) ? QString::number(value, 'g', 12) : QString();
+    const QStringView input(text);
+    QList<double> values;
+    QList<QStringView> ops;
+    bool needsValue = true;
+    bool calculation = false;
+    for (qsizetype pos = 0; pos < input.size();) {
+        const auto start = pos;
+        const QChar c = input[pos++];
+        if (c.isSpace()) continue;
+        if (needsValue) {
+            if (c == u'+' || c == u'-') {
+                ops << (c == u'-' ? QStringView(u"neg") : QStringView(u"pos"));
+                calculation = true;
+                continue;
+            }
+            if (c == u'(') {
+                ops << u"(";
+                calculation = true;
+                continue;
+            }
+            if (c.isLetter()) {
+                while (pos < input.size() && input[pos].isLetter()) ++pos;
+                const auto name = input.sliced(start, pos - start);
+                if (name == u"pi") values << std::acos(-1.);
+                else if (name == u"e") values << std::exp(1.);
+                else {
+                    if (precedence(name)) return {};
+                    while (pos < input.size() && input[pos].isSpace()) ++pos;
+                    if (pos == input.size() || input[pos++] != u'(') return {};
+                    ops << name << u"(";
+                    calculation = true;
+                    continue;
+                }
+            } else {
+                if (!c.isDigit() && c != u'.') return {};
+                while (pos < input.size() && (input[pos].isDigit() || input[pos] == u'.')) ++pos;
+                bool ok = false;
+                const double value = input.sliced(start, pos - start).toDouble(&ok);
+                if (!ok) return {};
+                values << value;
+            }
+            needsValue = false;
+        } else if (c == u')') {
+            while (!ops.isEmpty() && ops.last() != u"(") {
+                if (!reduceArithmetic(ops.takeLast(), values)) return {};
+            }
+            if (ops.isEmpty()) return {};
+            ops.removeLast();
+            if (!ops.isEmpty() && ops.last() != u"(" && !precedence(ops.last())) {
+                if (!reduceArithmetic(ops.takeLast(), values)) return {};
+            }
+        } else {
+            if ((c == u'*' || c == u'/') && pos < input.size() && input[pos] == c) ++pos;
+            const auto op = input.sliced(start, pos - start);
+            const int rank = precedence(op);
+            if (!rank) return {};
+            const bool power = op == u"^" || op == u"**";
+            while (!ops.isEmpty() && (precedence(ops.last()) > rank || (!power && precedence(ops.last()) == rank))) {
+                if (!reduceArithmetic(ops.takeLast(), values)) return {};
+            }
+            ops << op;
+            needsValue = true;
+            calculation = true;
+        }
+    }
+    if (needsValue || !calculation) return {};
+    while (!ops.isEmpty()) {
+        if (!reduceArithmetic(ops.takeLast(), values)) return {};
+    }
+    return values.size() == 1 && std::isfinite(values.first()) ? QString::number(values.first(), 'g', 12) : QString();
 }
 
 void addFiles(QList<Result> &out, const QString &query)
