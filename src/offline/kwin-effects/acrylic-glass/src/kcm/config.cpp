@@ -386,6 +386,11 @@ void LiquidGlassEffectConfig::load()
         m_profiles[QStringLiteral("2:1")] = m_profiles.value(QStringLiteral("1:0"));
     m_profiles.remove(QStringLiteral("1:0"));
     m_materials = GlassMaterials::read(group, presetAt(index), index != 0, presetAt(index).value(QStringLiteral("values")).toObject());
+    if (group.hasKey("OriginalTransparency")) {
+        const auto originals = QJsonDocument::fromJson(group.readEntry("OriginalTransparency", QByteArray())).object();
+        for (auto it = originals.begin(); it != originals.end(); ++it)
+            m_materials[it.key()] = GlassMaterials::merge(m_materials.value(it.key()).toObject(), it.value().toObject());
+    }
     showComponent();
     setNeedsSave(false);
 }
@@ -413,10 +418,24 @@ void LiquidGlassEffectConfig::save()
         arguments << (effectGroup.readEntry("FinderOpaque", false) ? QStringLiteral("--finder-opaque")
                                                                    : QStringLiteral("--no-finder-opaque"));
     }
+    auto effective = m_materials;
+    QJsonObject originals;
+    if (effectGroup.hasKey("OriginalTransparency")) {
+        for (const auto &name : m_materials.keys()) {
+            auto values = m_materials.value(name).toObject();
+            QJsonObject original;
+            for (const auto &key : {QStringLiteral("SurfaceTransparencyLight"), QStringLiteral("SurfaceTransparencyDark")}) {
+                original[key] = values.value(key);
+                values[key] = 0;
+            }
+            originals[name] = original;
+            effective[name] = values;
+        }
+    }
     apply.start(helper, arguments);
     bool applied = apply.waitForStarted(3000);
     if (applied) {
-        apply.write(QJsonDocument(m_materials).toJson(QJsonDocument::Compact));
+        apply.write(QJsonDocument(effective).toJson(QJsonDocument::Compact));
         apply.closeWriteChannel();
         applied = apply.waitForFinished(15000) && apply.exitStatus() == QProcess::NormalExit && apply.exitCode() == 0;
     }
@@ -436,7 +455,7 @@ void LiquidGlassEffectConfig::save()
     auto group = BlurConfig::self()->config()->group(QStringLiteral("Effect-liquidglass"));
     group.writeEntry("AdaptiveContrastPreset", QJsonDocument(m_contrastPreset).toJson(QJsonDocument::Compact));
     group.writeEntry("MaterialPreset", ui.kcfg_MaterialPreset->presetValue());
-    const auto general = m_materials.value(QStringLiteral("general")).toObject();
+    const auto general = effective.value(QStringLiteral("general")).toObject();
     for (auto it = general.begin(); it != general.end(); ++it) {
         if (it.key() == QStringLiteral("BlurDecorations")) continue; // Saved by the global checkbox.
         if (it.value().isBool()) group.writeEntry(it.key(), it.value().toBool());
@@ -447,7 +466,9 @@ void LiquidGlassEffectConfig::save()
     group.writeEntry("MaterialBlendPosition", m_position);
     group.writeEntry("BackingTint", presetAt(m_activePresetIndex).value(QStringLiteral("variant")).toInt());
     group.writeEntry("ComponentMaterialProfiles", QString::fromUtf8(QJsonDocument(m_profiles).toJson(QJsonDocument::Compact)));
-    group.writeEntry("ComponentMaterials", QString::fromUtf8(QJsonDocument(m_materials).toJson(QJsonDocument::Compact)));
+    if (!originals.isEmpty())
+        group.writeEntry("OriginalTransparency", QJsonDocument(originals).toJson(QJsonDocument::Compact));
+    group.writeEntry("ComponentMaterials", QString::fromUtf8(QJsonDocument(effective).toJson(QJsonDocument::Compact)));
     group.sync();
     QDBusConnection::sessionBus().send(QDBusMessage::createSignal(QStringLiteral("/org/kde/MacTahoe/Glass"),
         QStringLiteral("org.kde.MacTahoe.Glass"), QStringLiteral("changed")));

@@ -13,19 +13,38 @@ ControlAction {
     text: i18n("Focus")
     symbol: "weather-clear-night"
     iconDisc: true
-    checkable: true
-    active: checked
-    subtitle: checked ? i18n("Do Not Disturb") : ""
+    property bool showProfiles: false
+    signal profilesRequested()
     property var settings: nativeSettings
     Native.FocusSettings { id: nativeSettings }
+    readonly property string profile: settings.profile ?? ""
+    readonly property bool paused: settings.until > now || settings.notificationsInhibitedByApplication
     property date now: new Date()
     Timer { interval: 1000; running: control.visible; repeat: true; onTriggered: control.now = new Date() }
-    checked: control.settings.until > now || control.settings.notificationsInhibitedByApplication
-    enabled: !control.settings.notificationsInhibitedByApplication
+    checkable: !showProfiles
+    checked: paused || profile.length > 0
+    active: checked
+    discToggles: showProfiles
+    disclosure: showProfiles
+    enabled: showProfiles || !settings.notificationsInhibitedByApplication
+    subtitle: profile === "presentation" ? i18n("Presentation")
+            : profile === "deep-work" ? i18n("Deep Work")
+            : profile === "evening" ? i18n("Evening") : paused ? i18n("Do Not Disturb") : ""
+
+    function togglePause(enable) {
+        if (profile.length) {
+            settings.profile = "";
+        } else if (!settings.notificationsInhibitedByApplication) {
+            settings.until = enable ? new Date(Date.now() + 3600000) : new Date(0);
+            settings.save();
+        }
+    }
+    onDiscClicked: togglePause(!paused)
     onClicked: {
-        control.settings.until = checked ? new Date(Date.now() + 3600000) : new Date(0);
-        control.settings.save();
+        if (showProfiles) profilesRequested();
+        else togglePause(checked);
     }
     QQC.ToolTip.visible: hovered
-    QQC.ToolTip.text: control.settings.notificationsInhibitedByApplication ? i18n("Controlled by another application") : i18n("Pause notifications for one hour")
+    QQC.ToolTip.text: showProfiles ? i18n("Choose a Focus profile")
+        : settings.notificationsInhibitedByApplication ? i18n("Controlled by another application") : i18n("Pause notifications for one hour")
 }

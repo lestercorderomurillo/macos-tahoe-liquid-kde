@@ -19,7 +19,7 @@ import org.kde.plasma.private.battery as Power
 Item {
     id: view
     readonly property string contrastProfile: view.section === "NotificationsView.qml" ? "notifications.card"
-        : ["WifiView.qml", "BatteryView.qml", "BluetoothView.qml"].includes(view.section) ? "status.menu" : "controlcenter.tile"
+        : ["WifiView.qml", "BatteryView.qml", "BluetoothView.qml", "FocusView.qml"].includes(view.section) ? "status.menu" : "controlcenter.tile"
     property string section: ""
     property var preferences: null
     property var openControlSettings: null
@@ -196,7 +196,10 @@ Item {
             id: focus
             visible: view.showControl("showFocus")
             Layout.columnSpan: 2; Layout.fillWidth: false; Layout.preferredWidth: 139; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
-            contentItem: FocusSwitch {}
+            contentItem: FocusSwitch {
+                showProfiles: true
+                onProfilesRequested: view.section = "FocusView.qml"
+            }
         }
         PopupTile {
             id: notifications

@@ -212,7 +212,13 @@ struct SystemAction {
 QList<SystemAction> systemActions()
 {
     using M = SpotlightModel;
+    const auto settings = QDir::home().filePath(u".local/bin/mac-tahoe-settings"_s);
     return {
+        {M::tr("Frosted Glass"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"frosted"_s}},
+        {M::tr("Clear Glass"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"water"_s}},
+        {M::tr("Normal Glass"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"normal"_s}},
+        {M::tr("Reduce Transparency"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--reduce-transparency"_s, u"on"_s}},
+        {M::tr("Restore Transparency"), M::tr("Appearance"), u"preferences-desktop-theme"_s, settings, {u"--reduce-transparency"_s, u"off"_s}},
         {M::tr("System Settings"), M::tr("Suggestions"), u"preferences-system"_s, u"systemsettings"_s, {}},
         {M::tr("Take Screenshot"), M::tr("Suggestions"), u"spectacle"_s, u"spectacle"_s, {}},
         {M::tr("Open Terminal"), M::tr("Suggestions"), u"utilities-terminal"_s, u"konsole"_s, {}},

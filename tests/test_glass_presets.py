@@ -20,6 +20,26 @@ from steps import acrylic_glass as glass
 REPO = Path(__file__).resolve().parents[1]
 
 
+def test_reduce_transparency_preserves_custom_blend_on_restore(monkeypatch):
+    import theme_switch
+    from material_templates import initial, live_blend
+
+    custom = initial() | {"position": 27, "component_templates": {"dock": {"Normal": {"SurfaceTransparencyLight": 12}}}}
+    regular = glass._edition_preset(custom)
+    reduced = glass._edition_preset(custom | {"reduce_transparency": True})
+    assert reduced["ComponentMaterialProfiles"] == regular["ComponentMaterialProfiles"]
+    originals = json.loads(reduced["OriginalTransparency"])
+    materials = json.loads(regular["ComponentMaterials"])
+    for name, surface in json.loads(reduced["ComponentMaterials"]).items():
+        assert surface["SurfaceTransparencyLight"] == surface["SurfaceTransparencyDark"] == 0
+        assert surface | originals[name] == materials[name]
+
+    monkeypatch.setattr(theme_switch, "_appearance_kconfig", lambda _: {"Effect-liquidglass": reduced})
+    restored = live_blend({})
+    assert restored.pop("reduce_transparency") is True
+    assert glass._edition_preset(restored) == regular
+
+
 def test_retired_blur_coverage_does_not_change_old_materials():
     from material_templates import initial, material, validate_material
 

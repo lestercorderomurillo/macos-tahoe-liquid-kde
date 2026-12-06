@@ -44,7 +44,8 @@ def initial(style="normal", golden=None):
 def validate_material(state):
     if state == {}:
         return
-    if (not isinstance(state, dict) or set(state) - {"component_templates"} != {"position", "normal", "templates", "gradient"}
+    if (not isinstance(state, dict) or set(state) - {"component_templates", "reduce_transparency"} != {"position", "normal", "templates", "gradient"}
+            or type(state.get("reduce_transparency", False)) is not bool
             or type(state["position"]) is not int or not 0 <= state["position"] <= 100
             or state["normal"] not in ("normal", "official", "classic")):
         raise ValueError("Invalid glass blend")
@@ -129,9 +130,15 @@ def live_blend(options, *, for_install=False):
     from theme_switch import _appearance_kconfig
     group = _appearance_kconfig("kwinrc").get("Effect-liquidglass", {})
     previous = options.get("material_blend") or initial(options.get("glass_style", "normal"))
+    flags = {"reduce_transparency": True} if group.get("OriginalTransparency") else {}
     refresh = for_install and group.get(TEMPLATE_REVISION_KEY) != TEMPLATE_REVISION
     if "ComponentMaterialProfiles" not in group:
-        return initial() | {"position": previous["position"]} if refresh else previous
+        if not refresh:
+            return previous
+        state = initial() | {"position": previous["position"]}
+        if previous.get("reduce_transparency"):
+            state["reduce_transparency"] = True
+        return state
     try:
         profiles = json.loads(group["ComponentMaterialProfiles"])
         if not isinstance(profiles, dict):
@@ -143,7 +150,7 @@ def live_blend(options, *, for_install=False):
             active = group.get("MaterialPreset", "2"), group.get("BackingTint", "0")
             if "1:0" in profiles and (active == ("1", "0") or "2:1" not in profiles):
                 profiles["2:1"] = profiles["1:0"]
-        state = initial()
+        state = initial() | flags
         position = previous["position"]
         if "MaterialBlendPosition" not in group and position in (0, 50, 100):
             position = {("3", "0"): 0, ("1", "1"): 100}.get(active, 50)
@@ -196,6 +203,8 @@ def material(state, *, golden=None):
         else:
             result = {key: interpolate(a.get(key, value), b.get(key, value), fraction)
                       for key, value in (a | b).items()}
+        if state.get("reduce_transparency"):
+            result.update(SurfaceTransparencyLight=0, SurfaceTransparencyDark=0)
         result["NoiseStrength"] = round(result["NoiseStrength"])
         return result | gradients.get("control-center" if component == "popups" else component, {})
     return selected | {"values": values("general"), "components": {

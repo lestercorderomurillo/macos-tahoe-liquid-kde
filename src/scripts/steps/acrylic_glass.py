@@ -24,7 +24,7 @@ from steps._helpers import (
     running_kwin_plugin_matches as _running_plugin_matches,
 )
 from utils import have, qdbus_cmd, run_user
-from theme_switch import CONTROL_CENTER_TRANSITION, default_wallpaper, scripted_transition_unavailable
+from theme_switch import CONTROL_CENTER_TRANSITION, _appearance_kconfig, default_wallpaper, scripted_transition_unavailable
 from installer_choices import GLASS_PRESETS, installed_choices, selected
 
 SRC = offline("kwin-effects/acrylic-glass")
@@ -292,8 +292,15 @@ def _edition_preset(state=None) -> dict[str, str]:
     components = {"general": dict(values)}
     for name, overrides in preset.get("components", {}).items():
         components[name] = dict(values) | overrides
+    metadata = {}
+    if state.get("reduce_transparency"):
+        transparency = {}
+        original = material(state | {"reduce_transparency": False})
+        for name, component in (original["components"] | {"general": original["values"]}).items():
+            transparency[name] = {key: component[key] for key in ("SurfaceTransparencyLight", "SurfaceTransparencyDark")}
+        metadata["OriginalTransparency"] = json.dumps(transparency, separators=(",", ":"))
     return {key: str(value).lower() if isinstance(value, bool) else str(value)
-            for key, value in values.items()} | {"ComponentMaterials": json.dumps(components, separators=(",", ":")),
+            for key, value in values.items()} | metadata | {"ComponentMaterials": json.dumps(components, separators=(",", ":")),
                 "ComponentMaterialProfiles": json.dumps(profiles_from_blend(state), separators=(",", ":")),
                 "MaterialBlendPosition": str(state["position"]), "BackdropBlurMix": "true",
                 "MaterialPreset": str(preset["value"])}
@@ -309,6 +316,9 @@ def _install_material_preset(preset=None) -> bool:
     # last so a failed material write cannot announce the new preset.
     if preset is None:
         preset = _edition_preset()
+    if "OriginalTransparency" not in preset and "OriginalTransparency" in _appearance_kconfig("kwinrc").get("Effect-liquidglass", {}):
+        if not kw_write("--file", "kwinrc", "--group", "Effect-liquidglass", "--key", "OriginalTransparency", "--delete"):
+            return False
     for key, value in preset.items():
         if not kw_write("--file", "kwinrc", "--group", "Effect-liquidglass",
                         "--key", key, value):

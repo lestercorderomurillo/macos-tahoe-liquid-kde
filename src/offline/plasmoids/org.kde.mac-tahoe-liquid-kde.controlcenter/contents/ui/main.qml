@@ -62,6 +62,7 @@ PlasmoidItem {
     readonly property bool inMenuBar: Plasmoid.location === PlasmaCore.Types.TopEdge && !!Plasmoid.containment
     readonly property var searchLauncher: Native.DockMetrics.cells.find(cell => cell.applet?.openFloatingSearch)?.applet
     function joinMenuBar() {
+        if (Plasmoid.containment) Native.PresentationWidgets.observe(Plasmoid.containment.corona);
         if (menuBar) MenuBarSync.unregister(menuBar);
         menuBar = inMenuBar ? MenuBarSync.register(Plasmoid.containment) : null;
     }

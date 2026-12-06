@@ -265,13 +265,22 @@ def view_state():
             "opacity": "on" if opaque else "off"}
 
 
-def apply(changes, *, material_position=None):
-    if (not changes and material_position is None) or not set(changes) <= LIVE_KEYS:
+def apply(changes, *, material_position=None, reduce_transparency=None):
+    if (not changes and material_position is None and reduce_transparency is None) or not set(changes) <= LIVE_KEYS:
         raise ValueError("Invalid installer choices")
     with switch._theme_transition_lock():
         previous = installed_choices() or validate(defaults() | switch.personalization())
-        if material_position is not None:
-            changes = changes | {"material_blend": material_blend(previous) | {"position": material_position}}
+        if material_position is not None or reduce_transparency is not None:
+            prior_blend = material_blend(previous)
+            blend = dict(prior_blend)
+            if material_position is not None:
+                blend["position"] = material_position
+            if reduce_transparency:
+                blend["reduce_transparency"] = True
+            else:
+                blend.pop("reduce_transparency", None)
+            previous = previous | {"material_blend": prior_blend}
+            changes = changes | {"material_blend": blend}
         if changes.get("icons") in ("clear", "glass") and previous["icons"] in switch.FIXED_ICON_STYLES:
             changes = {"icon_appearance": "auto"} | changes
         options = validate(previous | changes)
@@ -326,6 +335,8 @@ if __name__ == "__main__":
             print(json.dumps(view_state()))
         elif len(sys.argv) == 3 and sys.argv[1] == "--view-material":
             apply({}, material_position=VIEW_POSITIONS["normal" if sys.argv[2] == "glass" else sys.argv[2]])
+        elif len(sys.argv) == 3 and sys.argv[1] == "--reduce-transparency":
+            apply({}, reduce_transparency={"on": True, "off": False}[sys.argv[2]])
         elif len(sys.argv) == 3 and sys.argv[1] == "--view-opacity":
             apply({"finder_opaque": {"on": True, "off": False}[sys.argv[2]]})
         else:
