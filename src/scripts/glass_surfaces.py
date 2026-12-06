@@ -8,7 +8,6 @@
 
 from copy import deepcopy
 import gzip
-import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -74,11 +73,16 @@ def _write_svg(path: Path, root: ET.Element) -> None:
     path.write_bytes(gzip.compress(data, mtime=0) if path.suffix == ".svgz" else data)
 
 
-def _apps_frame(root: ET.Element, rim_width: float = 0.75) -> None:
+def _apps_frame(root: ET.Element, *, smart: bool = False) -> None:
     """Give the Apps frame a continuous 44 px corner, including its blur mask."""
     indexed = {node.get("id"): node for node in root.iter()}
     # Controls parallel to each straight edge let its curvature start at zero.
+    rim_width = 0.5 if smart else 0.75
+
     def boundary(inset):
+        if smart:
+            radius = 44 - inset
+            return f"M44 {inset:g} A{radius:g} {radius:g} 0 0 0 {inset:g} 44 L44 44 Z"
         def point(x, y):
             scale = (44 - inset) / 44
             return f"{inset + x * scale:g} {inset + y * scale:g}"
@@ -119,15 +123,14 @@ def _search_corners(root: ET.Element) -> None:
     # Construct the contours in the original tile coordinates so the
     # gradient and the separately transformed rim follow the same curve.
     def contour(inset, origin, direction):
-        radius = 48 - inset
+        radius = 52 - inset
         def point(x, y):
-            return f"{origin[0] + direction[0] * x:.3f} {origin[1] + direction[1] * y:.3f}"
-        arc = []
-        for step in range(21):
-            angle = math.pi * step / 40
-            arc.append(point(48 - radius * math.sin(angle) ** (2 / 2.35),
-                             48 - radius * math.cos(angle) ** (2 / 2.35)))
-        return "M" + " L".join([point(52, inset), *arc, point(inset, 52), point(52, 52)]) + " Z"
+            return f"{origin[0] + direction[0] * x:g} {origin[1] + direction[1] * y:g}"
+        # Use an SVG arc so the native frame, its rim and the mask rasterize
+        # from the same vector at every output scale.
+        sweep = int(direction[0] != direction[1])
+        return (f"M{point(52, inset)} A{radius:g} {radius:g} 0 0 {sweep} "
+                f"{point(inset, 52)} L{point(52, 52)} Z")
 
     rim = contour(0, (0, 0), (1, 1)) + " " + contour(.5, (0, 0), (1, 1))
     for corner, origin, direction in (
@@ -141,12 +144,19 @@ def _search_corners(root: ET.Element) -> None:
         border.set("fill-rule", "evenodd")
 
     # KSvg paints the full nine-slice borders even in a shorter popup.
-    # A pair of 42 px tiles leaves a 2 px centre in the 86 px field.
+    # Each 43 px quadrant spans half of the 86 px capsule.
+    for side in ("top", "bottom", "left", "right"):
+        border = tiles[side][-1]
+        axis, extent = ("y", "height") if side in ("top", "bottom") else ("x", "width")
+        if side in ("right", "bottom"):
+            border.set(axis, str(float(border.get(axis)) + float(border.get(extent)) - 0.5))
+        border.set(extent, "0.5")
+
     for side in ("top", "bottom", "left", "right", "topleft", "topright", "bottomleft", "bottomright"):
         for prefix in ("", "mask-"):
             tile = tiles[prefix + side]
             transform = tile.get("transform", "")
-            scale = f"scale({42 / 52})"
+            scale = f"scale({43 / 52})"
             if not transform.startswith(scale):
                 tile.set("transform", f"{scale} {transform}".strip())
 
@@ -175,7 +185,7 @@ def apply_plasma_surface_defaults(theme: Path) -> None:
             smart = deepcopy(root)
             _apps_frame(root)
             _write_svg(path.with_name("launcher-apps.svgz"), root)
-            _apps_frame(smart, rim_width=0.5)
+            _apps_frame(smart, smart=True)
             set_surface_fill(smart, _TILES, "0.66", "#101114", source_opacities=(float(opacity),))
             _write_svg(path.with_name("launcher-smart-apps.svgz"), smart)
 

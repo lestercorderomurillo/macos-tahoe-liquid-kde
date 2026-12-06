@@ -72,16 +72,21 @@ PlasmaCore.Dialog {
     readonly property Native.ControlGlass glass: Native.ControlGlass {
         window: popup
         surfaces: {
-            if (popup.previewing) return [previewPane.glassRegion];
-            const regions = [field.glassRegion];
-            if (popup.modeButtonSize > 0)
+            const regions = popup.previewing ? [previewPane.glassRegion] : [field.glassRegion];
+            if (!popup.previewing && popup.modeButtonSize > 0)
                 for (let i = 0; i < buttons.count; i++) {
                     const button = buttons.itemAt(i);
                     if (button) regions.push(button.glassRegion);
                 }
-            if (offerResults) regions.push({x: showResults.x, y: showResults.y, width: showResults.width, height: showResults.height, radius: showResults.height / 2});
+            if (!popup.previewing && offerResults) regions.push({x: showResults.x, y: showResults.y, width: showResults.width, height: showResults.height, radius: showResults.height / 2});
             if (body.visible) regions.push(body.glassRegion);
-            return regions;
+            if (!popup.smartSearch) return regions;
+            // Keep the native integer input mask just outside the antialiased edge.
+            // Only the original regions receive blur; the gap stays transparent.
+            return regions.concat(regions.map(r => ({
+                x: r.x - 1, y: r.y - 1, width: r.width + 2, height: r.height + 2,
+                radius: r.radius + 1, glass: false
+            })));
         }
     }
     function position() {
@@ -143,6 +148,7 @@ PlasmaCore.Dialog {
         component GlassPane: Item {
             id: pane
             property bool capsule: false
+            readonly property bool circularCorners: capsule || popup.smartSearch
             readonly property real power: popup.smartSearch ? 2.35 : 3.3
             property bool highlighted: false
             property bool hovered: false
@@ -160,17 +166,18 @@ PlasmaCore.Dialog {
             readonly property var glassRegion: {
                 const region = {x: x, y: y, width: width, height: height, radius: radius};
                 // Acrylic Glass can recover circular edges from the rounded blur region.
-                if (!capsule) region.power = power;
+                if (!circularCorners) region.power = power;
                 return region;
             }
 
             Loader {
                 anchors.fill: parent
-                sourceComponent: pane.capsule ? roundedGlass : shapedGlass
+                sourceComponent: pane.circularCorners ? roundedGlass : shapedGlass
             }
             Component {
                 id: roundedGlass
                 Rectangle {
+                    antialiasing: true
                     radius: pane.radius
                     border.pixelAligned: !popup.smartSearch
                     border.width: pane.highlighted ? 2 : pane.rimWidth

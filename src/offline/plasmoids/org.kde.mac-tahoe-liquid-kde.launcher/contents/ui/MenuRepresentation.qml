@@ -214,18 +214,21 @@ PlasmaCore.Dialog {
 		// We want the MainView to have an uniform margin through different plasma themes
 		property real innerPadding: 15
 
+        SiriFrameTint {
+            visible: main.smartSurface
+            x: -root.margins.left
+            y: -root.margins.top
+            width: root.width
+            height: root.height
+            radius: 44
+        }
+
 		Item {
 			id: mainItem
 			x: - dialogSvg.margins.left
 			y: - dialogSvg.margins.top
 			width: parent.width + dialogSvg.margins.left + dialogSvg.margins.right
 			height: parent.height + dialogSvg.margins.top + dialogSvg.margins.bottom
-
-            SiriFrameTint {
-                visible: main.smartSurface
-                anchors.fill: parent
-                radius: 44
-            }
 
 			MainView {
 				id: main
