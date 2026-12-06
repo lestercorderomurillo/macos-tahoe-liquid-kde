@@ -2346,10 +2346,10 @@ class InstallerWindow(OpaqueSurface):
         self.render()
 
     def update_install_sidebar(self):
-        visible = (not self.settings_mode and self.width() >= 920 and self.page in INSTALL_FLOW
+        visible = (not self.settings_mode and self.width() >= self.minimumWidth() + 164 and self.page in INSTALL_FLOW
                    and not self.reconfiguring and not self.editing)
         if visible:
-            self.install_sidebar.setFixedWidth(min(202, self.width() - 756))
+            self.install_sidebar.setFixedWidth(min(202, self.width() - self.minimumWidth()))
         self.install_sidebar.setVisible(visible)
 
     def configure_window_mode(self):
@@ -3228,12 +3228,13 @@ class InstallerWindow(OpaqueSurface):
             if default_first:
                 items = sorted(items, key=lambda item: item[0] != self.defaults[key])
         compact_settings = self.settings_mode and layout is None and key != "appearance"
-        window_samples = compact_settings and key in ("window_controls", "button_position", "shadows")
-        if compact_settings:
+        window_samples = key in ("window_controls", "button_position", "shadows")
+        captioned_sample = window_samples and not self.settings_mode
+        if compact_settings or window_samples:
             layout = QHBoxLayout()
             titles = {"glass_style": "Preset", "launcher": "Launcher layout", "": "Layout"}
             if window_samples:
-                layout.addWidget(self.label(PANEL_LABELS[key]), 1, Qt.AlignmentFlag.AlignTop)
+                layout.addWidget(self.label(PANEL_LABELS[key]), 1, Qt.AlignmentFlag.AlignVCenter)
                 grid.setHorizontalSpacing(8)
             else:
                 layout.addWidget(self.label(titles[key]), 1)
@@ -3244,7 +3245,7 @@ class InstallerWindow(OpaqueSurface):
             checked = self.choices[choice_key] if independent else self.choices[key] == value
             card = ChoiceCard(self.t(title), self.t(detail), pixmap, checked, self.content,
                               independent=independent, compact=compact or compact_settings,
-                              image_only=key == "wallpaper" or window_samples, image_caption=key == "wallpaper",
+                              image_only=key == "wallpaper" or window_samples, image_caption=key == "wallpaper" or captioned_sample,
                               preview_height_limit=preview_height_limit)
             if key == "wallpaper" and card.photo is not None:
                 card.photo.cover = True
@@ -3261,7 +3262,9 @@ class InstallerWindow(OpaqueSurface):
             row_cards.append(card)
             card.row_cards = row_cards
             if window_samples:
-                card.setFixedWidth(104)
+                card.setFixedWidth(96 if captioned_sample else 104)
+                if captioned_sample:
+                    card.setToolTip(self.t(title) + (" · " + self.t(detail) if detail else ""))
             elif compact_settings:
                 card.setMaximumWidth(154)
             if fixed_width is not None:
@@ -3530,7 +3533,7 @@ class InstallerWindow(OpaqueSurface):
         self.body.setContentsMargins(*((18, 16, 18, 18) if self.settings_mode else (32, 16, 32, 14)))
         self.body.setSpacing(12)
         sections = SECTIONS if self.settings_mode else INSTALL_SECTIONS
-        compact = not self.settings_mode and self.page in ("theme", "desktop", "window_details", "startup")
+        compact = not self.settings_mode and self.page in INSTALL_SECTIONS
         if not self.settings_mode and self.page in INSTALL_SECTIONS:
             self.body.setContentsMargins(28, 8 if compact else 16, 28, 8 if compact else 16)
         titles = {} if self.settings_mode else (dict(STEPS) | {key: value[0] for key, value in INSTALL_SECTIONS.items()})
@@ -3685,7 +3688,7 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode and self.page == "dock_bar":
             self.page_dock_settings()
             return
-        if self.settings_mode and self.page == "windows":
+        if self.page == ("windows" if self.settings_mode else "window_details"):
             frame = self.option_card()
             original.addWidget(frame)
             self.body = QVBoxLayout(frame)
@@ -3694,11 +3697,14 @@ class InstallerWindow(OpaqueSurface):
             for index, panel in enumerate(panels):
                 if index:
                     self.separator()
+                self.panel_frames[panel] = frame
                 try:
                     getattr(self, "page_" + panel)()
                 except (ImportError, OSError, RuntimeError) as error:
+                    if not self.settings_mode:
+                        raise
                     self.unavailable_section(self.body, error)
-            frame.setEnabled(self.settings_baseline is not None)
+            frame.setEnabled(not self.settings_mode or self.settings_baseline is not None)
             self.body = original
             original.setSpacing(8)
             return
@@ -5090,16 +5096,18 @@ class InstallerWindow(OpaqueSurface):
         notice.setStyleSheet("color: #df4248; font-weight: bold;")
         self.body.addWidget(notice)
         previews = QHBoxLayout()
+        previews.addStretch()
+        previews.setSpacing(8)
         for state, title in (("off", "Disabled"), ("on", "Enabled")):
             column = QVBoxLayout()
-            photo = self.image(f"launcher-spotlight-{state}.jpg", 280, 176)
+            photo = self.image(f"launcher-spotlight-{state}.jpg", 144, 90)
             photo.setObjectName("spotlightPreview-" + state)
             photo.setAccessibleName(toggle.text() + " · " + self.t(title))
             column.addWidget(photo, alignment=Qt.AlignmentFlag.AlignHCenter)
             caption = self.label(title)
             caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
             column.addWidget(caption)
-            previews.addLayout(column, 1)
+            previews.addLayout(column)
         self.body.addLayout(previews)
 
     def page_layout(self):
@@ -5373,7 +5381,8 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode:
             self.settings_switch("firefox", "Apply the theme")
             return
-        self.radio("firefox", [(True, "Apply the theme"), (False, "Keep Firefox as it is")])
+        self.radio("firefox", [(True, "Apply the theme"), (False, "Keep Firefox as it is")],
+                   inline=self.page == "applications")
 
     def page_files(self):
         options = [("nautilus", "Install Nautilus"), ("dolphin", "Use Dolphin"), ("keep", "Keep my file manager")]
@@ -5405,7 +5414,7 @@ class InstallerWindow(OpaqueSurface):
     def page_boot(self):
         if self.settings_mode:
             self.settings_switch("plymouth", "Use the theme animation")
-        size = 120 if self.settings_mode else 108
+        size = 120 if self.settings_mode else 80
         preview = self.image("boot-preview.png", width=size, height=size)
         preview.setObjectName("bootAnimationPreview")
         if self.settings_mode:

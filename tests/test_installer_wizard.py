@@ -437,7 +437,10 @@ for page, _ in STEPS:
         assert window.color_buttons[window.choices['color']].isVisible()
     if page in ('wallpaper', 'window_controls', 'button_position', 'shadows'):
         assert cards and cards[0].isChecked(), page
-        assert cards[0].height() > 80, page
+        if page == 'wallpaper':
+            assert cards[0].height() > 80
+        else:
+            assert all(card.width() == 96 and 40 < card.height() < 90 for card in cards), page
     if page == 'files':
         assert not cards
         selected = window.content.findChild(RadioOption, 'choice-files-' + window.defaults['files'])
@@ -481,7 +484,7 @@ for page, key in [('firefox', 'firefox'), ('boot', 'plymouth')]:
     if page == 'boot':
         preview = window.content.findChild(QLabel, 'bootAnimationPreview')
         size = preview.pixmap().deviceIndependentSize()
-        assert (size.width(), size.height()) == (108, 108)
+        assert (size.width(), size.height()) == (80, 80)
         assert preview.pixmap().toImage().pixelColor(0, 0).alpha() == 0
         assert preview.geometry().left() > options[0].geometry().right()
     else:
