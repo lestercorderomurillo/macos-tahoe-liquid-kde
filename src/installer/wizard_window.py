@@ -123,7 +123,7 @@ INSTALL_SIDEBAR_ICONS = {
     "dock_bar": ("dock", "#52617c"),
     "windows": ("glass-lens", "#377da1"),
     "window_details": ("windows", "#5369bc"),
-    "applications": ("apps", "#bd4e46"),
+    "applications": ("apps", "url(#assistanceTile)"),
     "startup": ("power", "#947027"),
     "display": ("display", "#397fa9"),
     "summary": ("checklist", "#398443"),
