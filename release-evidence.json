@@ -1,15 +1,19 @@
 {
-  "version": "0.100.2",
+  "version": "0.100.3",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Edition artwork and release descriptions in Software Update, reversible local-change cleanup, update refresh, and development status in the README.",
+  "scope": "Recover unavailable Kitty packages in the CachyOS dependency transaction for the bundled Tahoe Terminal profile.",
   "checks": [
     {
-      "command": "Maintainer visual review of the rendered Golden Gate Software Update panel from the shared Settings implementation",
+      "command": "CachyOS isolated pacman transaction with the reported mirror failures, install Kitty from archive, install bundled terminal profile, launch Kitty with profile and execute a shell command under Xvfb, then uninstall profile.",
+      "result": "passed"
+    },
+    {
+      "command": "pytest tests/test_terminal.py tests/test_utils_deps.py tests/test_cli.py -k 'terminal or pkg_sync_install or cachyos_kitty or check_deps'",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the displayed candidate and requested recommended publication for both editions.",
-  "coverage_limits": "Human review covered the Golden Gate update panel. Tahoe-specific artwork, stash recovery and end-to-end updates were not exercised in that preview. Full remote CI is independent.",
-  "source_sha256": "212e106c500abbd7fad60ae002844e5f09c48268c19d791aa390da2884d22aac"
+  "approval": "The maintainer requested the reported failure fixed, tested, and released as recommended.",
+  "coverage_limits": "13 focused tests passed. The shared implementation ran inside an isolated CachyOS filesystem with the host package index, repository signatures and software-rendered X11. Full Plasma installation and Wayland rendering were outside this check.",
+  "source_sha256": "68cc195e772fdfaa242445effbb263a557e748117695e257039356db09ad9ca3"
 }
