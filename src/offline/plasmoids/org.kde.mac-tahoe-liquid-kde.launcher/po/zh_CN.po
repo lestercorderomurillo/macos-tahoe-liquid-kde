@@ -227,8 +227,8 @@ msgstr "使用系统字体设置"
 msgid "View content as"
 msgstr "视图内容为"
 
-msgid "Waiting for the local model…"
-msgstr "正在等待本地模型…"
+msgid "Working"
+msgstr "正在处理"
 
 msgctxt "@info:status"
 msgid "No matches"

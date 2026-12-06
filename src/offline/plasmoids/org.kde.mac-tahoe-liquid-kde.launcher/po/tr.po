@@ -227,8 +227,8 @@ msgstr "Sistem yazı tipi ayarlarını kullan"
 msgid "View content as"
 msgstr "İçeriği şöyle göster:"
 
-msgid "Waiting for the local model…"
-msgstr "Yerel model bekleniyor…"
+msgid "Working"
+msgstr "İşleniyor"
 
 msgctxt "@info:status"
 msgid "No matches"

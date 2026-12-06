@@ -227,8 +227,8 @@ msgstr "Usar configurações de fonte do sistema"
 msgid "View content as"
 msgstr "Visualizar conteúdo como"
 
-msgid "Waiting for the local model…"
-msgstr "Aguardando o modelo local…"
+msgid "Working"
+msgstr "Processando"
 
 msgctxt "@info:status"
 msgid "No matches"

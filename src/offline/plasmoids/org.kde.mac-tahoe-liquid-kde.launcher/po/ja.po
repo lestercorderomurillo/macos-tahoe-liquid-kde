@@ -227,8 +227,8 @@ msgstr "システムフォント設定を使用"
 msgid "View content as"
 msgstr "コンテンツを表示する"
 
-msgid "Waiting for the local model…"
-msgstr "ローカルモデルの応答を待っています…"
+msgid "Working"
+msgstr "処理中"
 
 msgctxt "@info:status"
 msgid "No matches"

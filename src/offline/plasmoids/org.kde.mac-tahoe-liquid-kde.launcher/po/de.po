@@ -227,8 +227,8 @@ msgstr "Systemschrifteinstellungen verwenden"
 msgid "View content as"
 msgstr "Inhalt anzeigen als"
 
-msgid "Waiting for the local model…"
-msgstr "Warte auf das lokale Modell …"
+msgid "Working"
+msgstr "In Bearbeitung"
 
 msgctxt "@info:status"
 msgid "No matches"

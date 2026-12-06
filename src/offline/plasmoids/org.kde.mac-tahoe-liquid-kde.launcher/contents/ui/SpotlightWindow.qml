@@ -34,6 +34,9 @@ PlasmaCore.Dialog {
     property url previewUrl: ""
     readonly property bool previewing: previewUrl.toString().length > 0
     readonly property bool chat: question.length > 0
+    readonly property bool working: chat && matches.asking
+    readonly property bool conversation: chat && !working
+    readonly property rect workArea: kicker.appsWindow?.workArea ?? kicker.screenGeometry
     readonly property bool dark: smartSearch || field.Kirigami.Theme.backgroundColor.hslLightness < 0.5
     readonly property string textFamily: smartSearch ? "SF Pro Text" : Qt.application.font.family
     readonly property color ink: dark ? "#f7f7f8" : "#22272d"
@@ -41,9 +44,9 @@ PlasmaCore.Dialog {
     readonly property var icons: [Qt.resolvedUrl("icons/AppsIcon.svg"), Qt.resolvedUrl("icons/files.svg"),
                                   Qt.resolvedUrl("icons/actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
     readonly property var modeIconSizes: [34, 26, 28, 25]
-    readonly property int barHeight: smartSearch ? 86 : 56
+    readonly property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
     readonly property size previewSize: smartSearch ? Qt.size(816, 621) : Qt.size(637, 620)
-    property real surfaceWidth: Math.min(kicker.screenGeometry.width - 32, previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
+    property real surfaceWidth: Math.min(workArea.width - 32, working ? workingContent.implicitWidth + 40 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
     Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     property real modeProgress: modeButtons ? 1 : 0
     Behavior on modeProgress { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
@@ -67,17 +70,17 @@ PlasmaCore.Dialog {
             + Math.ceil(files.count / files.columns) * files.cellHeight)
         : (smartSearch || (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions)))
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
-    property int bodyHeight: previewing ? Math.min(previewSize.height, kicker.screenGeometry.height - 32) - barHeight : chat ? Math.min(600, kicker.screenGeometry.height - 32) - barHeight - 11 : questionOnly ? 0 : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : hasResults ? listHeight : 0
+    property int bodyHeight: working ? 0 : previewing ? Math.min(previewSize.height, kicker.screenGeometry.height - 32) - barHeight : conversation ? Math.max(0, Math.min(600, workArea.height - 32) - barHeight) : questionOnly ? 0 : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : hasResults ? listHeight : 0
     Behavior on bodyHeight {
-        enabled: popup.visible
+        enabled: popup.visible && !popup.working
         NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
     }
-    readonly property int gap: smartSearch && bodyHeight && !previewing ? 11 : 0
+    readonly property int gap: smartSearch && bodyHeight && !chat && !previewing ? 11 : 0
     readonly property Native.GlassSettings optics: Native.GlassSettings { component: "search" }
     readonly property Native.ControlGlass glass: Native.ControlGlass {
         window: popup
         surfaces: {
-            const regions = popup.previewing ? [previewPane.glassRegion] : [field.glassRegion];
+            const regions = popup.previewing ? [previewPane.glassRegion] : field.visible ? [field.glassRegion] : [];
             if (!popup.previewing && popup.modeButtonSize > 0)
                 for (let i = 0; i < buttons.count; i++) {
                     const button = buttons.itemAt(i);
@@ -95,7 +98,7 @@ PlasmaCore.Dialog {
         }
     }
     function position() {
-        const s = kicker.screenGeometry;
+        const s = workArea;
         x = Math.round(s.x + (s.width - surfaceWidth) / 2);
         y = Math.round(Math.max(s.y + 12, Math.min(s.y + s.height * 0.30, s.y + s.height - height - 16)));
     }
@@ -170,11 +173,12 @@ PlasmaCore.Dialog {
     }
     onWidthChanged: if (visible) position()
     onHeightChanged: if (visible) position()
+    onWorkAreaChanged: if (visible) position()
 
     mainItem: FocusScope {
         id: canvas
         width: popup.surfaceWidth
-        height: popup.barHeight + popup.gap + popup.bodyHeight + (popup.offerResults ? showResults.topGap + showResults.height : 0)
+        height: popup.working ? popup.barHeight : popup.barHeight + popup.gap + popup.bodyHeight + (popup.offerResults ? showResults.topGap + showResults.height : 0)
         Native.SpotlightModel { id: matches }
         component SearchLabel: Text { font.family: popup.textFamily }
         component GlassPane: Item {
@@ -189,7 +193,8 @@ PlasmaCore.Dialog {
                 : (hovered ? "#69606976" : "#42606976")
             readonly property real savedOpacity: popup.dark ? popup.optics.darkOpacity : popup.optics.lightOpacity
             readonly property real fillOpacity: savedOpacity >= 0 ? savedOpacity : 0.67
-            readonly property color topFill: popup.smartSearch ? SiriGlass.top(savedOpacity)
+            readonly property color topFill: popup.chat ? Qt.rgba(0.035, 0.035, 0.04, 0.90 + 0.10 * Math.max(0, savedOpacity))
+                : popup.smartSearch ? SiriGlass.top(savedOpacity)
                 : popup.dark ? Qt.rgba(0.035, 0.035, 0.038, Math.min(1, fillOpacity + 0.14)) : Qt.rgba(1, 1, 1, fillOpacity)
             readonly property color bottomFill: popup.smartSearch ? SiriGlass.bottom(savedOpacity)
                 : popup.dark ? Qt.rgba(0.14, 0.14, 0.15, fillOpacity) : Qt.rgba(0.94, 0.97, 1, fillOpacity)
@@ -241,12 +246,40 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
-            visible: !popup.previewing
+            visible: !popup.previewing && !popup.conversation
             capsule: popup.smartSearch || !popup.hasResults
             width: canvas.width - (popup.modeButtonSize + popup.modeButtonGap) * buttons.count
-            y: popup.chat ? canvas.height - popup.barHeight : 0
+            y: 0
             height: !popup.smartSearch && popup.hasResults ? popup.barHeight + popup.bodyHeight : popup.barHeight
 
+        }
+        Row {
+            id: workingContent
+            visible: popup.working
+            anchors.centerIn: field
+            spacing: 10
+            Item {
+                width: 24; height: 24
+                RotationAnimator on rotation {
+                    from: 0; to: 360; duration: 1100
+                    loops: Animation.Infinite
+                    running: popup.visible && popup.working && kicker.switchDuration > 0
+                }
+                Repeater {
+                    model: 8
+                    Rectangle {
+                        required property int index
+                        width: 4; height: width; radius: width / 2
+                        x: 10 + 9 * Math.cos(index * Math.PI / 4)
+                        y: 10 + 9 * Math.sin(index * Math.PI / 4)
+                        color: "white"; opacity: (index + 1) / 8
+                    }
+                }
+            }
+            SearchLabel {
+                anchors.verticalCenter: parent.verticalCenter
+                text: i18n("Working"); color: popup.ink; font.pixelSize: 16
+            }
         }
         Repeater {
             id: buttons
@@ -282,17 +315,25 @@ PlasmaCore.Dialog {
         }
         GlassPane {
             id: body
-            visible: !popup.previewing && popup.bodyHeight > 0 && popup.smartSearch
+            visible: !popup.previewing && popup.smartSearch && (popup.conversation || (!popup.working && popup.bodyHeight > 0))
             y: popup.chat ? 0 : popup.barHeight + popup.gap
             width: canvas.width
-            height: popup.bodyHeight
-            radius: 38
+            height: popup.conversation ? canvas.height : popup.bodyHeight
+            radius: popup.conversation ? 24 : 38
         }
         Item {
             id: inputRow
-            opacity: popup.previewing ? 0 : 1
-            y: field.y
-            width: field.width; height: popup.barHeight
+            opacity: popup.previewing || popup.working ? 0 : popup.conversation ? Math.min(1, Math.max(0, (canvas.height - 96) / 64)) : 1
+            x: popup.conversation ? 18 : 0
+            y: popup.conversation ? canvas.height - height - 16 : field.y
+            width: popup.conversation ? canvas.width - 2 * x : field.width
+            height: popup.barHeight
+            Rectangle {
+                visible: popup.conversation
+                anchors.fill: parent; radius: height / 2; antialiasing: true
+                color: "#24000000"; border.color: "#50ffffff"
+                border.width: 0.5; border.pixelAligned: false
+            }
             HoverHandler {
                 onHoveredChanged: if (hovered && !popup.smartSearch && popup.canChooseMode) popup.choosing = true
             }
@@ -310,8 +351,9 @@ PlasmaCore.Dialog {
             Controls.TextField {
                 id: input
                 anchors.fill: parent
-                leftPadding: leading.visible ? (popup.smartSearch ? 72 : 60) : 38
-                rightPadding: popup.smartSearch ? 70 : 16
+                readOnly: popup.working
+                leftPadding: popup.conversation ? 14 : leading.visible ? (popup.smartSearch ? 72 : 60) : 38
+                rightPadding: popup.conversation ? 42 : popup.smartSearch ? 70 : 16
                 topPadding: 0; bottomPadding: 0
                 background: null
                 color: popup.ink
@@ -323,12 +365,13 @@ PlasmaCore.Dialog {
                 Component { id: illuminatedCaret; SearchCursor { field: input } }
                 Binding { target: input; property: "cursorDelegate"; when: popup.smartSearch; value: illuminatedCaret }
                 font.family: popup.smartSearch ? popup.textFamily : "SF Pro Display"
-                font.pixelSize: popup.smartSearch ? 18 : 25
+                font.pixelSize: popup.conversation ? 15 : popup.smartSearch ? 18 : 25
                 selectByMouse: true
                 verticalAlignment: TextInput.AlignVCenter
                 onTextChanged: { popup.showAllMatches = false; popup.choosing = false; popup.updateSearch(); }
                 TapHandler { onTapped: if (popup.canChooseMode) popup.choosing = true }
                 Keys.onPressed: event => {
+                    if (popup.working && event.key !== Qt.Key_Escape) return;
                     const n = event.key - Qt.Key_1;
                     if (popup.previewing && (event.key === Qt.Key_Escape || event.key === Qt.Key_Space)) popup.previewUrl = "";
                     else if ((event.key === Qt.Key_Space && (list.keyboardSelection || popup.fileGrid))
@@ -359,10 +402,10 @@ PlasmaCore.Dialog {
                 }
             }
             ControlsImpl.IconImage {
-                visible: popup.smartSearch && popup.scope === Native.SpotlightModel.Everywhere
-                anchors.right: parent.right; anchors.rightMargin: 32
+                visible: popup.smartSearch && !popup.working && popup.scope === Native.SpotlightModel.Everywhere && (!popup.chat || input.text.length > 0)
+                anchors.right: parent.right; anchors.rightMargin: popup.conversation ? 10 : 32
                 anchors.verticalCenter: parent.verticalCenter
-                width: 28; height: width
+                width: popup.conversation ? 22 : 28; height: width
                 name: input.text ? "go-up-symbolic" : "audio-input-microphone-symbolic"
                 color: "white"; opacity: askPointer.hovered ? 1 : .85
                 HoverHandler { id: askPointer }
@@ -582,23 +625,41 @@ PlasmaCore.Dialog {
                 text: i18n("No matches"); color: popup.ink; opacity: .65
             }
         }
+        Controls.AbstractButton {
+            id: closeChat
+            visible: popup.conversation
+            x: 16; y: 16; width: 32; height: width
+            Accessible.name: i18n("Close")
+            background: Rectangle { radius: width / 2; color: closeChat.hovered || closeChat.visualFocus ? "#42ffffff" : "#24ffffff" }
+            contentItem: ControlsImpl.IconImage { name: "window-close-symbolic"; color: "white"; sourceSize: Qt.size(16, 16); fillMode: Image.Pad }
+            onClicked: popup.visible = false
+        }
+        SearchLabel {
+            visible: popup.conversation
+            x: closeChat.x + closeChat.width + 10
+            width: canvas.width - 2 * x
+            anchors.verticalCenter: closeChat.verticalCenter
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 13
+            text: popup.question; textFormat: Text.PlainText; elide: Text.ElideRight
+            color: "#c9c9cc"
+        }
         Controls.ScrollView {
             id: chatScroll
-            visible: popup.chat
-            x: 30; y: 24; width: canvas.width - 60; height: Math.max(0, popup.bodyHeight - 48)
+            visible: popup.conversation
+            x: 30; y: 78; width: canvas.width - 60; height: Math.max(0, inputRow.y - y - 16)
             contentWidth: availableWidth
             clip: true
             Column {
                 width: chatScroll.availableWidth
                 spacing: 16
-                SearchLabel { width: parent.width; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText; text: popup.question; color: popup.ink; font.pixelSize: 16; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight }
                 TextEdit {
                     width: parent.width
                     readOnly: true
                     selectByMouse: true
                     textFormat: TextEdit.PlainText
                     wrapMode: TextEdit.Wrap
-                    text: matches.asking ? i18n("Waiting for the local model…") : matches.answerError || matches.answer
+                    text: matches.answerError || matches.answer
                     color: popup.ink
                     font.family: popup.textFamily
                     font.letterSpacing: -0.22

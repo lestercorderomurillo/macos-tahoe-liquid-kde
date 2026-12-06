@@ -227,8 +227,8 @@ msgstr "Использовать системные настройки шриф�
 msgid "View content as"
 msgstr "Показывать содержимое как"
 
-msgid "Waiting for the local model…"
-msgstr "Ожидание ответа локальной модели…"
+msgid "Working"
+msgstr "Обработка"
 
 msgctxt "@info:status"
 msgid "No matches"

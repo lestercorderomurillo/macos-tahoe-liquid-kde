@@ -227,8 +227,8 @@ msgstr "استخدم إعدادات الخط النظام"
 msgid "View content as"
 msgstr "عرض المحتوى على"
 
-msgid "Waiting for the local model…"
-msgstr "في انتظار النموذج المحلي…"
+msgid "Working"
+msgstr "جارٍ المعالجة"
 
 msgctxt "@info:status"
 msgid "No matches"

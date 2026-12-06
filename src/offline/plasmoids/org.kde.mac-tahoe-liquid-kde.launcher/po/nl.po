@@ -227,8 +227,8 @@ msgstr "Systeemlettertype gebruiken"
 msgid "View content as"
 msgstr "Zie de inhoud als"
 
-msgid "Waiting for the local model…"
-msgstr "Wachten op het lokale model…"
+msgid "Working"
+msgstr "Bezig"
 
 msgctxt "@info:status"
 msgid "No matches"

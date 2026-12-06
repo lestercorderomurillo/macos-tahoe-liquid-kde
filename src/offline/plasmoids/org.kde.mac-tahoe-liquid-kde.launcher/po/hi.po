@@ -227,8 +227,8 @@ msgstr "सिस्टम फ़ॉन्ट सेटिंग्स का �
 msgid "View content as"
 msgstr "सामग्री को इस प्रकार देखें"
 
-msgid "Waiting for the local model…"
-msgstr "स्थानीय मॉडल की प्रतीक्षा है…"
+msgid "Working"
+msgstr "प्रोसेस हो रहा है"
 
 msgctxt "@info:status"
 msgid "No matches"
