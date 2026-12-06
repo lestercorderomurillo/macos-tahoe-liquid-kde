@@ -67,8 +67,7 @@ class GlassSample(QWidget):
             p.fillRect(badge, QColor(32,32,32,205))
             p.setPen(Qt.GlobalColor.white)
             p.drawText(badge, Qt.AlignmentFlag.AlignCenter, self.unavailable)
-        if not dark:
-            p.setBrush(QColor(255, 255, 255, 142))
+        p.setBrush(QColor(12, 10, 24, 88))
         for capsule in self.capsules:
             edge = capsule.adjusted(.5, .5, -.5, -.5)
             rim = QLinearGradient(edge.topLeft(), edge.bottomLeft())
@@ -79,8 +78,7 @@ class GlassSample(QWidget):
             p.drawRoundedRect(edge, edge.height() / 2, edge.height() / 2)
 
         p.setBrush(Qt.BrushStyle.NoBrush)
-        ink = QColor("white" if dark else "#1c1c1e")
-        p.setPen(QPen(ink, 1.45, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+        p.setPen(QPen(Qt.GlobalColor.white, 1.45, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
                       Qt.PenJoinStyle.RoundJoin))
         share, tabs, search = self.capsules
         center = share.center()
