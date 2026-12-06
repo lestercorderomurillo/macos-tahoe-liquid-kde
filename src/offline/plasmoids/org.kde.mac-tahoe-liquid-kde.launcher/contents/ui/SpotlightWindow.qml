@@ -144,7 +144,7 @@ PlasmaCore.Dialog {
         resultOpacity = 1;
         if (index === 0 || index === 3) {
             choosing = false;
-            browsing = true;
+            browsing = smartSearch;
             previewUrl = "";
             if (chat) { question = ""; matches.clearAnswer(); }
             scope = Native.SpotlightModel.Everywhere;
@@ -237,7 +237,7 @@ PlasmaCore.Dialog {
             property color rim: hovered ? "#58ffffff" : "#30ffffff"
             readonly property real savedOpacity: popup.dark ? popup.optics.darkOpacity : popup.optics.lightOpacity
             readonly property color bottomFill: LauncherGlass.base(savedOpacity)
-            readonly property color topFill: popup.smartSearch ? LauncherGlass.top(bottomFill) : bottomFill
+            property color topFill: popup.smartSearch ? LauncherGlass.top(bottomFill) : bottomFill
             property real rimWidth: popup.smartSearch ? 0.5 : 1
             property real radius: capsule ? Math.min(width, height) / 2 : 38
             readonly property var glassRegion: {
@@ -286,6 +286,7 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
+            topFill: popup.smartSearch ? Qt.tint(bottomFill, Qt.rgba(0, 0, 0, 0.34)) : bottomFill
             visible: !popup.previewing
             capsule: popup.smartSearch || popup.bodyHeight === 0
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
@@ -551,15 +552,56 @@ PlasmaCore.Dialog {
             y: popup.barHeight + popup.gap + kicker.categoryTopInset
             width: canvas.width - 2 * x
             height: kicker.categoryHeight
-            visible: !popup.previewing && popup.resultsPanel && !popup.inlineAnswer && matches.filters.length > 0 && popup.scope !== Native.SpotlightModel.Actions
+            visible: !popup.previewing && popup.resultsPanel && !popup.inlineAnswer && (classicFiles || matches.filters.length > 0) && popup.scope !== Native.SpotlightModel.Actions
             orientation: ListView.Horizontal; spacing: kicker.categorySpacing; clip: true
-            model: matches.filters
+            // Keep the Tahoe format bar useful when the recent files have few extensions.
+            readonly property bool classicFiles: popup.fileGrid && !popup.smartSearch
+            readonly property var commonFormats: ["PDF", "TXT", "PNG", "JPG", "DOCX", "XLSX", "CSV", "MD", "ZIP"]
+            model: classicFiles ? [...new Set([...matches.filters, ...commonFormats])] : matches.filters
             delegate: CategoryPill {
                 required property string modelData
                 text: modelData
+                width: filters.classicFiles ? Math.max(implicitWidth, Math.floor((filters.width - 4 * filters.spacing) / 5)) : implicitWidth
                 selected: matches.selectedFilter === modelData
                 onClicked: { matches.selectedFilter = matches.selectedFilter === modelData ? "" : modelData; input.forceActiveFocus(); }
             }
+        }
+        component FileTile: Controls.AbstractButton {
+            id: tile
+            required property int fileRow
+            required property url fileUrl
+            required property string fileIcon
+            required property string fileName
+            property bool marked: false
+            property bool suggestion: false
+            width: files.cellWidth; height: files.cellHeight
+            padding: 4
+            hoverEnabled: true
+            onHoveredChanged: if (hovered) {
+                if (!tile.suggestion) files.currentIndex = tile.fileRow;
+                list.keyboardSelection = false;
+            }
+            background: Rectangle {
+                radius: 9
+                color: (list.keyboardSelection ? tile.marked : tile.hovered)
+                    ? "#38ffffff" : "transparent"
+            }
+            contentItem: Column {
+                spacing: popup.smartSearch ? 6 : 4
+                Item {
+                    anchors.horizontalCenter: parent.horizontalCenter; width: popup.smartSearch ? 48 : Math.min(72, files.cellWidth - 8); height: width
+                    Native.FilePreview { id: thumbnail; anchors.fill: parent; source: tile.fileUrl }
+                    LauncherIcon {
+                        anchors.fill: parent
+                        visible: !thumbnail.ready
+                        source: tile.fileIcon
+                    }
+                }
+                SearchLabel { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tile.fileName; color: popup.ink; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight; font.pixelSize: 12 }
+            }
+            onClicked: if (matches.activate(tile.fileRow)) popup.visible = false
+            // The canvas outlives the result delegate while another app reads the drop.
+            DragHandler { target: null; onActiveChanged: if (active) dragHelper.startDrag(canvas, tile.fileUrl, tile.fileIcon) }
         }
         GridView {
             id: files
@@ -568,47 +610,56 @@ PlasmaCore.Dialog {
             readonly property int inset: popup.smartSearch ? 20 : 8
             readonly property int columns: popup.smartSearch ? 4 : 5
             readonly property int headingHeight: popup.smartSearch ? 30 : 25
-            x: popup.smartSearch ? inset : 12
+            x: popup.smartSearch ? inset : kicker.categorySideInset
             y: popup.barHeight + popup.gap + popup.filterHeight + inset
             width: canvas.width - 2 * x
             height: Math.max(0, popup.bodyHeight - popup.filterHeight - 2 * inset)
             cellWidth: width / columns
-            cellHeight: popup.smartSearch ? 92 : 100; clip: true
+            cellHeight: popup.smartSearch ? 92 : 126; clip: true
             model: popup.fileGrid ? matches : null
-            header: SearchLabel { text: i18n("Recents"); height: files.headingHeight; color: popup.ink; font.bold: true; leftPadding: popup.smartSearch ? 0 : 4 }
-            delegate: Controls.AbstractButton {
-                id: tile
-                required property var model
-                required property url url
-                required property int index
-                width: files.cellWidth; height: files.cellHeight
-                padding: 4
-                hoverEnabled: true
-                onHoveredChanged: if (hovered) {
-                    files.currentIndex = tile.index;
-                    list.keyboardSelection = false;
+            header: Column {
+                id: fileHeader
+                onHeightChanged: if (filters.classicFiles) Qt.callLater(files.positionViewAtBeginning)
+                width: files.width
+                readonly property var suggestions: filters.classicFiles ? matches.suggestedFiles : []
+                SearchLabel {
+                    visible: parent.suggestions.length > 0
+                    height: files.headingHeight
+                    text: i18n("Suggestions"); color: popup.ink; font.bold: true
                 }
-                background: Rectangle {
-                    radius: 9
-                    color: (list.keyboardSelection ? tile.GridView.isCurrentItem : tile.hovered)
-                        ? "#38ffffff" : "transparent"
-                }
-                contentItem: Column {
-                    spacing: popup.smartSearch ? 6 : 4
-                    Item {
-                        anchors.horizontalCenter: parent.horizontalCenter; width: popup.smartSearch ? 48 : 54; height: width
-                        Native.FilePreview { id: thumbnail; anchors.fill: parent; source: tile.url }
-                        LauncherIcon {
-                            anchors.fill: parent
-                            visible: !thumbnail.ready
-                            source: tile.model.decoration
+                Row {
+                    Repeater {
+                        model: fileHeader.suggestions
+                        FileTile {
+                            required property var modelData
+                            suggestion: true
+                            fileRow: modelData.row
+                            fileUrl: modelData.url
+                            fileName: modelData.name
+                            fileIcon: modelData.icon
                         }
                     }
-                    SearchLabel { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tile.model.display; color: popup.ink; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight; font.pixelSize: 12 }
                 }
-                onClicked: if (matches.activate(index)) popup.visible = false
-                // The canvas outlives the result delegate while another app reads the drop.
-                DragHandler { target: null; onActiveChanged: if (active) dragHelper.startDrag(canvas, tile.url, tile.model.decoration) }
+                Rectangle { visible: parent.suggestions.length > 0; width: parent.width; height: 1; color: "#30ffffff" }
+                SearchLabel {
+                    height: files.headingHeight
+                    text: i18n("Recents"); color: popup.ink; font.bold: true
+                }
+            }
+            delegate: FileTile {
+                required property var model
+                required property int index
+                fileRow: index
+                fileUrl: model.url
+                fileIcon: model.decoration
+                fileName: model.display
+                marked: GridView.isCurrentItem
+            }
+            SearchLabel {
+                anchors.centerIn: parent
+                visible: filters.classicFiles && !files.count && !matches.searchPending
+                text: i18n("No matches")
+                color: popup.ink
             }
         }
         Controls.AbstractButton {

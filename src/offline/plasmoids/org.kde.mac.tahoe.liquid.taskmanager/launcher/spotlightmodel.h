@@ -19,6 +19,7 @@ class SpotlightModel : public QAbstractListModel
 {
     Q_OBJECT
     QML_ELEMENT
+    Q_PROPERTY(QVariantList suggestedFiles READ suggestedFiles NOTIFY resultsChanged)
     Q_PROPERTY(QStringList filters READ filters NOTIFY resultsChanged)
     Q_PROPERTY(QString selectedFilter READ selectedFilter WRITE setSelectedFilter NOTIFY resultsChanged)
     Q_PROPERTY(bool searchPending READ searchPending NOTIFY resultsChanged)
@@ -51,6 +52,7 @@ public:
     bool asking() const { return m_reply != nullptr; }
     QString answer() const { return m_answer; }
     QString answerError() const { return m_answerError; }
+    QVariantList suggestedFiles() const;
     QStringList filters() const { return m_filters; }
     QString selectedFilter() const { return m_filter; }
     bool searchPending() const { return m_searchPending; }

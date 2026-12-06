@@ -51,12 +51,12 @@ Item {
     }
     property string searchText: ""
     onSearchTextChanged: {
-        if (root.fromSpotlight && kicker.spotlightWindow.inputField.text !== searchText)
+        if (smartSurface && kicker.spotlightWindow.inputField.text !== searchText)
             kicker.spotlightWindow.inputField.text = searchText;
     }
     readonly property Item browserKeyTarget: clipboardMode ? clipboardView : showingResults ? searchList : appList.viewItem
 	readonly property bool searching: searchText !== ""
-	readonly property var searchBar: root.fromSpotlight ? browserControls : detachedSearch ? detachedSearchBar : inlineSearchBar
+	readonly property var searchBar: smartSurface ? browserControls : detachedSearch ? detachedSearchBar : inlineSearchBar
 	readonly property bool detachedSearch: root.floatingSearch
 	readonly property bool tahoeStyle: true // Both entry points use the current Apps grid.
 	readonly property real inlineSearchHeight: 40
@@ -82,7 +82,7 @@ Item {
 
 	function focusSearch() {
 		if (!root.visible || kicker.outgoingWindow === root) return;
-        if (root.fromSpotlight) {
+        if (smartSurface) {
             kicker.spotlightWindow.requestActivate();
             kicker.spotlightWindow.inputField.forceActiveFocus(Qt.PopupFocusReason);
             root.openingSearchFocus = false;
@@ -130,8 +130,8 @@ Item {
     }
     Item {
         id: browserControls
-        parent: root.fromSpotlight ? kicker.spotlightWindow.browserOptionsSlot : main
-        visible: root.fromSpotlight
+        parent: main.smartSurface ? kicker.spotlightWindow.browserOptionsSlot : main
+        visible: main.smartSurface
         anchors.fill: parent
         readonly property var textField: kicker.spotlightWindow?.inputField
         readonly property bool menuOpen: browserMenu.menuOpen
@@ -289,7 +289,7 @@ Item {
 
 		Item {
 			id: inlineSearchSlot
-			visible: !root.fromSpotlight && !main.detachedSearch
+			visible: !main.detachedSearch
 			Layout.fillWidth: true
 			Layout.preferredHeight: main.inlineSearchHeight
 			Layout.maximumHeight: Layout.preferredHeight
@@ -304,7 +304,7 @@ Item {
 		}
 
 		Rectangle {
-			visible: !root.fromSpotlight && !main.detachedSearch
+			visible: !main.detachedSearch
 			Layout.fillWidth: true
 			Layout.leftMargin: main.clipboardMode ? 0 : 5
 			Layout.rightMargin: fs.innerPadding + (main.clipboardMode ? 0 : 5)

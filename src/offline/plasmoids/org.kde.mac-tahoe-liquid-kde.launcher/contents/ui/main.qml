@@ -137,9 +137,10 @@ PlasmoidItem {
         appsWindow.fromSpotlight = true;
         appsWindow.smartSearch = spotlightWindow.smartSearch;
         appsWindow.floatingSearch = spotlightWindow.smartSearch;
+        if (!spotlightWindow.smartSearch) prepareSwitch(spotlightWindow, appsWindow);
         appsWindow.openBrowser(clipboard);
         appsWindow.visible = true;
-        spotlightWindow.inputField.forceActiveFocus();
+        if (spotlightWindow.smartSearch) spotlightWindow.inputField.forceActiveFocus();
     }
     Component {
         id: spotlightComponent

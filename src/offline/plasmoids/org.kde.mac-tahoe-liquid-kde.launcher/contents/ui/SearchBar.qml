@@ -98,7 +98,13 @@ RowLayout {
         Keys.onPressed: event => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
                 && event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
-                main.selectCategory(event.key - Qt.Key_1);
+                const category = event.key - Qt.Key_1;
+                if (root.fromSpotlight && (category === MainView.Files || category === MainView.Actions)) {
+                    kicker.openFloatingSearch(root.smartSearch);
+                    kicker.spotlightWindow.choose(category);
+                } else {
+                    main.selectCategory(category);
+                }
                 event.accepted = true;
                 return;
             }

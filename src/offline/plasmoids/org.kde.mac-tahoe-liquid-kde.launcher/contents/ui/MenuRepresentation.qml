@@ -79,8 +79,7 @@ Window {
 	// Compress the column pitch when the preferred grid would exceed the available screen.
 	readonly property int cellSizeWidth: {
 		const pitch = Math.round(configuredIconSize * 115 / 64);
-		const available = (fromSpotlight && !floatingSearch
-            ? Math.min(workArea.width - 32, 640) : workArea.width - (fromSpotlight ? 32 : 0)) - gridFramePadding;
+		const available = workArea.width - (fromSpotlight ? 32 : 0) - gridFramePadding;
 		return available > 0 ? Math.max(1, Math.min(pitch, Math.floor(available / columns))) : pitch;
 	}
 	readonly property int gridFramePadding: 39
@@ -101,7 +100,7 @@ Window {
 			reset();
 		} else {
 			reposition();
-			if (!fromSpotlight) requestActivate();
+			if (!main.smartSurface) requestActivate();
 			Qt.callLater(main.focusSearch);
 		}
 	}
@@ -118,7 +117,7 @@ Window {
 	}
 
     readonly property rect workArea: kicker.workArea
-    readonly property int searchSpace: fromSpotlight ? kicker.spotlightWindow.barHeight + main.searchPopupGap : main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
+    readonly property int searchSpace: main.smartSurface ? kicker.spotlightWindow.barHeight + main.searchPopupGap : main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
     readonly property int gridHeight: rows * cellSizeHeight + Math.round(configuredIconSize / 2)
         + (floatingSearch ? 80 : 137)
     onWorkAreaChanged: if (visible) Qt.callLater(reposition)
@@ -126,7 +125,8 @@ Window {
 
 	function popupPosition(width) {
         if (fromSpotlight) {
-            return kicker.spotlightWindow.browserPanelPosition(width, main.searchPopupGap);
+            if (main.smartSurface) return kicker.spotlightWindow.browserPanelPosition(width, main.searchPopupGap);
+            return Qt.point(Math.round(kicker.searchAnchor.x - width / 2), kicker.searchAnchor.y);
         }
         // Keep the dock search field at its normal Apps position, even when
         // the clipboard has only one row or its history grows while visible.
@@ -191,10 +191,9 @@ Window {
 		id: fs
 		focus: true
 		// The seven-column reference frame is 844 logical pixels wide.
-        readonly property int preferredWidth: root.fromSpotlight && !main.detachedSearch ? 640
-            : root.fromSpotlight && main.clipboardMode ? 520 : root.cellSizeWidth * root.columns + root.gridFramePadding
+        readonly property int preferredWidth: root.fromSpotlight && main.clipboardMode ? (main.detachedSearch ? 520 : 640) : root.cellSizeWidth * root.columns + root.gridFramePadding
         readonly property int preferredHeight: main.clipboardMode
-            ? (main.detachedSearch ? 490 : (root.fromSpotlight ? 2 * fs.innerPadding : main.inlineSearchHeight + 30)
+            ? (main.detachedSearch ? 490 : main.inlineSearchHeight + 30
                 + Math.max(68, Math.min(8, main.clipboard.entries.length) * Math.round(main.textSize * 5.2)))
             : root.gridHeight
         anchors.fill: parent

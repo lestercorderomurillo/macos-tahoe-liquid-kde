@@ -434,6 +434,30 @@ void SpotlightModel::replace(QList<Result> rows)
     if (!m_searchPending && !m_filters.contains(m_filter)) m_filter.clear();
     applyFilter();
 }
+QVariantList SpotlightModel::suggestedFiles() const
+{
+    QVariantList suggestions;
+    if (m_scope != Files || !m_text.isEmpty()) return suggestions;
+
+    // Prefer recent files of different formats, then fill the row by recency.
+    QList<int> rows;
+    QSet<QString> formats;
+    for (int i = 0; i < m_results.size() && rows.size() < 5; ++i) {
+        const auto format = filterFor(m_results.at(i));
+        if (formats.contains(format)) continue;
+        formats.insert(format);
+        rows.append(i);
+    }
+    for (int i = 0; i < m_results.size() && rows.size() < 5; ++i)
+        if (!rows.contains(i)) rows.append(i);
+    for (int row : rows) {
+        const auto &file = m_results.at(row);
+        suggestions.append(QVariantMap{{u"row"_s, row}, {u"name"_s, file.name},
+                                       {u"icon"_s, file.icon}, {u"url"_s, file.url}});
+    }
+    return suggestions;
+}
+
 QString SpotlightModel::filterFor(const Result &result) const
 {
     if (result.kind == File) return QFileInfo(result.url.path()).suffix().toUpper();
