@@ -73,10 +73,6 @@
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Iridescence वॉलपेपर और Liquid Glass पूर्वावलोकन के साथ Golden Gate की दिखावट सेटिंग" width="1092">
 </p>
 
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="Tahoe इंस्टॉलर की स्वागत स्क्रीन से इंस्टॉलेशन सारांश तक" width="1000">
-</p>
-
 <br>
 
 Spotlight खोलने के लिए **Alt+Space** दबाएँ, या मेनू बार में Spotlight और Search or Ask इस्तेमाल करें।

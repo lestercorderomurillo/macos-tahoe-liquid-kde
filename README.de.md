@@ -73,10 +73,6 @@ Dieses Projekt passt das Erscheinungsbild deines KDE-Desktops unter Linux an. Es
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Darstellungseinstellungen von Golden Gate mit dem Hintergrundbild Iridescence und der Liquid-Glass-Vorschau" width="1092">
 </p>
 
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="Installationsprogramm für Tahoe vom Begrüßungsbildschirm bis zur Zusammenfassung" width="1000">
-</p>
-
 <br>
 
 Drücke **Alt+Space** für Spotlight oder nutze Spotlight und Search or Ask in der Menüleiste.
