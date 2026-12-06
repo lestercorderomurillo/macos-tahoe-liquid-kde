@@ -3643,8 +3643,7 @@ class InstallerWindow(OpaqueSurface):
         warning = self.label('Test the installer in a virtual machine with your distribution and Plasma version before running it on your PC.')
         warning.setAlignment(Qt.AlignmentFlag.AlignCenter)
         warning.setProperty("mutedText", True)
-        warning.setMaximumWidth(500)
-        self.body.addWidget(warning, alignment=Qt.AlignmentFlag.AlignHCenter)
+        self.body.addWidget(warning)
         if self.update_available:
             text = self.t("Update available:") + " " + self.update_available
             update = GlassButton(text)

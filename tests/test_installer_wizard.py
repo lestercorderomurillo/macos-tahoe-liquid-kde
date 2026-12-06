@@ -408,6 +408,8 @@ window.language.setCurrentIndex(window.language.findData('de')); app.processEven
 assert bridge.language == 'de'
 window.language.setCurrentIndex(window.language.findData('fr')); app.processEvents()
 assert bridge.language == 'fr'
+notice = next(label for label in window.content.findChildren(QLabel) if label.property('mutedText'))
+assert notice.height() >= notice.heightForWidth(notice.width())
 assert window.t('Next') == 'Suivant'
 assert window.t('Enable clipboard history?') == 'Activer l’historique du presse-papiers ?'
 for page, _ in STEPS:
