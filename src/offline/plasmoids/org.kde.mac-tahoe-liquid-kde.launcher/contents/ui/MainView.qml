@@ -50,7 +50,6 @@ Item {
 	readonly property real inlineSearchHeight: 40
 	readonly property real searchPopupHeight: searchPopup.height
 	readonly property real searchPopupGap: 11
-	readonly property real categoryHeight: detachedSearch ? 26 : 24
 	readonly property real gridTopSpacing: detachedSearch ? 31 : 14
 	// QWindow.active also includes transient parents/siblings, such as the panel.
 	readonly property bool popupHasFocus: {
@@ -276,7 +275,7 @@ Item {
 			Layout.leftMargin: main.clipboardMode ? 0 : 5
 			Layout.rightMargin: fs.innerPadding + (main.clipboardMode ? 0 : 5)
 			Layout.topMargin: main.clipboardMode ? 6 : 8
-			Layout.bottomMargin: main.clipboardMode ? 6 : 10
+			Layout.bottomMargin: main.clipboardMode ? 6 : kicker.categoryTopInset
 			height: main.clipboardMode ? 1.5 : 1
 			color: main.contrastBgColor
 		}

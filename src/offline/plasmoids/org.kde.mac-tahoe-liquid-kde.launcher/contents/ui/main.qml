@@ -63,6 +63,13 @@ PlasmoidItem {
         Math.round(workArea.y + Math.max(16, Math.min(workArea.height * 0.30,
             workArea.height - maximumPreviewHeight - 16))))
     readonly property int searchHeightLimit: Math.max(1, workArea.y + workArea.height - searchAnchor.y - 16)
+    readonly property FontMetrics categoryFont: FontMetrics {
+        font.family: "SF Pro Text"
+        font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.1
+    }
+    readonly property int categoryHeight: Math.max(24, Math.ceil(categoryFont.height) + 4)
+    readonly property int categoryTopInset: 10
+    readonly property int categorySpacing: 8
     property SpotlightWindow spotlightWindow
     property MenuRepresentation appsWindow
     // Keep the outgoing surface mapped until the destination has drawn a frame.

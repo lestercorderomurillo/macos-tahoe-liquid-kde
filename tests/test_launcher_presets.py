@@ -275,7 +275,7 @@ def test_native_launcher_popup_presets(repo, tmp_path, monkeypatch, launcher_pop
         ("AppGridViewDelegate.qml", "Item {", "Item { property alias testActionMenu: actionMenu"),
         ("MenuButton.qml", "Item {", "Item { readonly property var testMenu: activeMenu; property alias testButton: button"),
         ("SearchBar.qml", "RowLayout {", "RowLayout { property alias testMenuButton: menuButton"),
-        ("CategoryPill.qml", "Item {", "Item { property alias testBackground: pillBg"),
+        ("CategoryPill.qml", "Controls.AbstractButton {", "Controls.AbstractButton { property alias testBackground: pillBg"),
     ):
         path = ui / name
         path.write_text(path.read_text().replace(original, replacement, 1))

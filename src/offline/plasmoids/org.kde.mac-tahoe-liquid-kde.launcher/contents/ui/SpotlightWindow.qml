@@ -63,7 +63,7 @@ PlasmaCore.Dialog {
         && input.text.trim() !== "" && list.count === 1 && list.itemAtIndex(0)?.webResult === true
     readonly property bool offerResults: (questionOnly || inlineAnswer) && !chat
     readonly property bool inlineAnswer: smartSearch && !showAllMatches && matches.calculation !== ""
-    readonly property int filterHeight: filters.visible ? 31 : 0
+    readonly property int filterHeight: filters.visible ? kicker.categoryTopInset + filters.height : 0
     readonly property int browseHeight: Math.max(0, Math.min(490, kicker.searchHeightLimit - barHeight - (smartSearch ? 11 : 0)))
     readonly property int listHeight: smartSearch && fileGrid
         ? Math.min(browseHeight, filterHeight + 2 * files.inset + files.headingHeight
@@ -466,23 +466,17 @@ PlasmaCore.Dialog {
         ListView {
             id: filters
             opacity: popup.resultOpacity
-            x: 12; y: popup.barHeight + popup.gap + 5; width: canvas.width - 24; height: 26
+            x: 20
+            y: popup.barHeight + popup.gap + kicker.categoryTopInset
+            width: canvas.width - 2 * x
+            height: kicker.categoryHeight
             visible: !popup.previewing && popup.hasResults && !popup.inlineAnswer && matches.filters.length > 0 && popup.scope !== Native.SpotlightModel.Actions
-            orientation: ListView.Horizontal; spacing: 6; clip: true
+            orientation: ListView.Horizontal; spacing: kicker.categorySpacing; clip: true
             model: matches.filters
-            delegate: Controls.AbstractButton {
-                id: filterButton
+            delegate: CategoryPill {
                 required property string modelData
-                width: Math.max(64, label.implicitWidth + 20); height: 23
-                hoverEnabled: true
-                background: Rectangle {
-                    radius: 6
-                    color: matches.selectedFilter === filterButton.modelData ? "#80438be6" : "#28ffffff"
-                    border.pixelAligned: !popup.smartSearch
-                    border.width: filterButton.hovered ? (popup.smartSearch ? 0.5 : 1) : 0
-                    border.color: "#58ffffff"
-                }
-                contentItem: SearchLabel { id: label; text: modelData; color: popup.ink; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.pixelSize: 12 }
+                text: modelData
+                selected: matches.selectedFilter === modelData
                 onClicked: { matches.selectedFilter = matches.selectedFilter === modelData ? "" : modelData; input.forceActiveFocus(); }
             }
         }

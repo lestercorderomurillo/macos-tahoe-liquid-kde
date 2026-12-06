@@ -63,14 +63,13 @@ Timer {
             const label = findCategoryLabel(delegate);
             verify(label !== null, "category label available: " + i);
             const pill = label.parent;
-            const alpha = main.isDarkTheme ? (pill.selected ? 0.12 : 0.06)
-                : (pill.selected ? 0.68 : 0.52);
+            const alpha = pill.selected ? 0.16 : 0.06;
             verify(Math.abs(pill.testBackground.color.a - alpha) < 0.005,
                    "category opacity follows its surface");
             const tahoe = main.tahoeStyle;
             verify(pill.testBackground.border.width === (tahoe ? 1 : 0),
                    "Tahoe glass edge follows preset 1 in either edition");
-            verify(view.spacing === 8 && pill.height >= main.categoryHeight,
+            verify(view.spacing === 8 && pill.height === kicker.categoryHeight,
                    "category spacing and minimum height follow the active layout");
             verify(pill.testBackground.radius === 8, "category tabs have eight-pixel rounded corners");
             const position = pill.mapToItem(view, 0, 0);

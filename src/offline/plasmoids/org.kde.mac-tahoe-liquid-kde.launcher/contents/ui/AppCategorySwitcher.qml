@@ -13,20 +13,13 @@ Item {
 
     property alias model: categorySwitcher.model
     property alias currentIndex: categorySwitcher.currentIndex
-    implicitHeight: Math.max(main.categoryHeight, Math.ceil(categoryFont.height) + 4)
-
-    FontMetrics {
-        id: categoryFont
-        font.family: main.textFont
-        font.pointSize: main.appTextSize * 1.1
-    }
+    implicitHeight: kicker.categoryHeight
 
     signal categorySwitched(int index)
 
     ListView {
         id: categorySwitcher
-        spacing: 8
-        readonly property real pillPadding: main.detachedSearch ? 10 : 8
+        spacing: kicker.categorySpacing
         orientation: ListView.Horizontal
         interactive: contentWidth > width
         boundsBehavior: Flickable.StopAtBounds
@@ -42,31 +35,22 @@ Item {
                 if (child.pillSamples) result.push(...child.pillSamples);
             return result;
         }
-        delegate: Item {
-            id: del
-            readonly property alias pillSamples: pill.samples
+        delegate: CategoryPill {
+            id: pill
             required property var model
-            required property var index
-            implicitWidth: Math.ceil(categoryFont.advanceWidth(model.name)) + 2 * categorySwitcher.pillPadding
-            implicitHeight: pill.implicitHeight
+            required property int index
+            readonly property var pillSamples: main.categorySamples(labelItem, categorySwitcher,
+                main.layerOver(baseFill, feedbackFill))
             height: categorySwitcher.height
+            focusPolicy: Qt.TabFocus
+            text: model.name
+            textInk: main.categoryForeground(pill, categorySwitcher, pillSamples)
+            selected: categorySwitcher.currentIndex === index
 
-            // ListView owns the delegate position; center its contents instead.
-            CategoryPill {
-                id: pill
-                width: del.width
-                labelFont: categoryFont.font
-                anchors.verticalCenter: parent.verticalCenter
-                viewport: categorySwitcher
-                selected: categorySwitcher.currentIndex == del.index
-                text: del.model.name
-
-                // Emit on click only: currentIndex also moves when the
-                // category list rebuilds, and that must not switch views.
-                onClicked: {
-                    categorySwitcher.currentIndex = del.index
-                    scrollview.categorySwitched(del.model.modelIndex)
-                }
+            // Only clicks should switch views. Rebuilding the model also moves currentIndex.
+            onClicked: {
+                categorySwitcher.currentIndex = index
+                scrollview.categorySwitched(model.modelIndex)
             }
         }
 

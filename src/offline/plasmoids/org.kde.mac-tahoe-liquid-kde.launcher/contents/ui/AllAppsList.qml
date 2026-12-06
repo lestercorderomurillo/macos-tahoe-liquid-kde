@@ -157,9 +157,9 @@ ColumnLayout {
 		id: categorySwitcher
 
 		Layout.fillWidth: true
-		Layout.topMargin: main.detachedSearch ? 11 : 0
 		Layout.leftMargin: 5
-		Layout.preferredHeight: visible ? Math.max(main.categoryHeight, implicitHeight) : 0
+		Layout.preferredHeight: implicitHeight
+		Layout.maximumHeight: implicitHeight
 		Layout.minimumHeight: Layout.preferredHeight
 		model: main.tahoeStyle ? slicedCategories : appsCategoriesList
 		visible: true

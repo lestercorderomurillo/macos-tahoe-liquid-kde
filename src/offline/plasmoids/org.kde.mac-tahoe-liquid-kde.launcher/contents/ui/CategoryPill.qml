@@ -5,58 +5,45 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick
-import org.kde.kirigami as Kirigami
+import QtQuick.Controls as Controls
 
-Item {
+Controls.AbstractButton {
     id: pill
-    property alias text: label.text
-    required property font labelFont
-    implicitWidth: label.implicitWidth
-    implicitHeight: Math.max(main.categoryHeight, label.implicitHeight + 4)
-
-    required property Item viewport
-    readonly property color textInk: main.categoryForeground(pill, viewport, samples)
     property bool selected: false
+    property color textInk: "#f7f7f8"
+    readonly property alias labelItem: label
     readonly property color baseFill: Qt.rgba(1, 1, 1, selected ? 0.16 : 0.06)
-    readonly property var samples: main.categorySamples(label, viewport, main.layerOver(baseFill, Qt.rgba(feedback.color.r, feedback.color.g, feedback.color.b, feedback.visible ? feedback.opacity : 0)))
-    readonly property bool hovered: pointer.containsMouse
-    readonly property bool pressed: pointer.pressed
-    signal clicked
+    readonly property color feedbackFill: Qt.rgba(1, 1, 1, feedback.opacity)
+    implicitWidth: Math.ceil(label.implicitWidth) + 2 * horizontalPadding
+    implicitHeight: kicker.categoryHeight
+    horizontalPadding: 8
+    verticalPadding: 0
+    hoverEnabled: true
+    font: kicker.categoryFont.font
 
-    Text {
+    contentItem: Text {
         id: label
-        anchors.fill: parent
+        text: pill.text
+        font: pill.font
+        color: pill.textInk
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        font: pill.labelFont
-
-        color: pill.textInk
     }
 
-    Rectangle {
+    background: Rectangle {
         id: pillBg
-        anchors.fill: parent
-        z: -1
-        color: pill.baseFill
         radius: Math.min(height / 2, 8)
-        border.width: main.tahoeStyle ? 1 : 0
-        border.color: Qt.rgba(1, 1, 1, pill.selected ? 0.18 : 0.08)
+        color: pill.baseFill
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, pill.visualFocus ? 0.5 : pill.selected ? 0.18 : 0.08)
 
         Rectangle {
             id: feedback
             anchors.fill: parent
             radius: parent.radius
-            visible: main.tahoeStyle
             color: "white"
-            opacity: pill.pressed ? 0.14 : (pill.hovered ? 0.08 : 0)
+            opacity: pill.down ? 0.14 : pill.hovered ? 0.08 : 0
             Behavior on opacity { NumberAnimation { duration: 100 } }
         }
-    }
-
-    MouseArea {
-        id: pointer
-        hoverEnabled: main.tahoeStyle
-        anchors.fill: pill
-        onClicked: pill.clicked();
     }
 }
