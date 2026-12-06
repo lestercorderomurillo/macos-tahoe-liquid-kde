@@ -7,6 +7,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Controls.impl as ControlsImpl
 import org.kde.kirigami as Kirigami
 
 RowLayout {
@@ -32,7 +33,7 @@ RowLayout {
         ? textColor : Qt.rgba(textColor.r, textColor.g, textColor.b, 0.85)
     function closeMenu() { menuButton.closeMenu(); }
 
-    Kirigami.Icon {
+    ControlsImpl.IconImage {
         id: searchIcon
         opacity: main.clipboardMode ? 0.68 : 1
         scale: main.clipboardMode ? 1 : (searchFieldBar.detachedWindow ? 1.3 : 1.15)
@@ -41,8 +42,7 @@ RowLayout {
         Layout.preferredWidth: searchFieldBar.detachedWindow && !main.clipboardMode ? 42 : searchFieldBar.detachedWindow ? Kirigami.Units.gridUnit * 2 : 38
         Layout.preferredHeight: Layout.preferredWidth
         source: main.clipboardMode ? Qt.resolvedUrl('icons/ClipboardIcon.svg') : Qt.resolvedUrl('icons/AppsIcon.svg')
-        isMask: true
-        color: searchFieldBar.dimmedTextColor
+        color: smartCapsule ? "white" : searchFieldBar.dimmedTextColor
     }
 
     TextField {
@@ -50,8 +50,9 @@ RowLayout {
         Layout.fillHeight: true
         Layout.fillWidth: true
         Layout.leftMargin: !searchFieldBar.detachedWindow ? -2 : (main.clipboardMode ? 0 : -8)
-        font.family: !searchFieldBar.detachedWindow ? "SF Pro Display" : Kirigami.Theme.defaultFont.family
+        font.family: !searchFieldBar.detachedWindow ? "SF Pro Display" : main.textFont
         font.pointSize: main.textSize * (searchFieldBar.detachedWindow && !main.clipboardMode ? 1.65 : 2)
+        Binding { target: textField; property: "font.pixelSize"; when: searchFieldBar.smartCapsule; value: 18 }
         font.weight: Kirigami.Theme.defaultFont.weight
         font.letterSpacing: !searchFieldBar.detachedWindow ? -0.55 : 0
         color: searchFieldBar.textColor

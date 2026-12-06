@@ -74,7 +74,7 @@ def _write_svg(path: Path, root: ET.Element) -> None:
     path.write_bytes(gzip.compress(data, mtime=0) if path.suffix == ".svgz" else data)
 
 
-def _apps_frame(root: ET.Element) -> None:
+def _apps_frame(root: ET.Element, rim_width: float = 0.75) -> None:
     """Give the Apps frame a continuous 44 px corner, including its blur mask."""
     indexed = {node.get("id"): node for node in root.iter()}
     # Controls parallel to each straight edge let its curvature start at zero.
@@ -106,7 +106,7 @@ def _apps_frame(root: ET.Element) -> None:
                 ET.SubElement(tile, f"{{{_SVG}}}path", {"d": shape, **paint})
                 if masked:
                     continue
-                band = boundary(0) + " " + boundary(0.75) if corner else "M0 0 H20 V0.75 H0 Z"
+                band = boundary(0) + " " + boundary(rim_width) if corner else f"M0 0 H20 V{rim_width:g} H0 Z"
                 ET.SubElement(tile, f"{{{_SVG}}}path", {
                     "d": band, "fill-rule": "evenodd", "fill": edge.get("fill"),
                     "opacity": edge.get("opacity"),
@@ -129,7 +129,7 @@ def _search_corners(root: ET.Element) -> None:
                              48 - radius * math.cos(angle) ** (2 / 2.35)))
         return "M" + " L".join([point(52, inset), *arc, point(inset, 52), point(52, 52)]) + " Z"
 
-    rim = contour(0, (0, 0), (1, 1)) + " " + contour(.75, (0, 0), (1, 1))
+    rim = contour(0, (0, 0), (1, 1)) + " " + contour(.5, (0, 0), (1, 1))
     for corner, origin, direction in (
             ("topleft", (0, 0), (1, 1)), ("topright", (124, 0), (-1, 1)),
             ("bottomleft", (0, 105), (1, -1)), ("bottomright", (124, 105), (-1, -1))):
@@ -172,9 +172,10 @@ def apply_plasma_surface_defaults(theme: Path) -> None:
             })
         _write_svg(path, root)
         if name == "dialogs/background.svgz":
+            smart = deepcopy(root)
             _apps_frame(root)
             _write_svg(path.with_name("launcher-apps.svgz"), root)
-            smart = deepcopy(root)
+            _apps_frame(smart, rim_width=0.5)
             set_surface_fill(smart, _TILES, "0.66", "#101114", source_opacities=(float(opacity),))
             _write_svg(path.with_name("launcher-smart-apps.svgz"), smart)
 

@@ -17,7 +17,7 @@ Item {
 
     FontMetrics {
         id: categoryFont
-        font.family: Kirigami.Theme.defaultFont.family
+        font.family: main.textFont
         font.pointSize: main.appTextSize * 1.1
     }
 

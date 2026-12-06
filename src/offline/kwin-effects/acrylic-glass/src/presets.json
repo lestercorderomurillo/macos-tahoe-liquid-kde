@@ -50,11 +50,11 @@
         "SurfaceTransparencyLight": 91
       },
       "apps": {
-        "BlurStrength": 3.42,
+        "BlurStrength": 4.42,
         "DarkGradientStrength": 0.23,
         "GradientCenterPosition": 0.55,
         "GradientTopColor": "#ffffff",
-        "HighlightWidth": 12,
+        "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.094,
         "RefractionWidth": 40,
         "RgbDriftStrength": 2.99,
@@ -146,7 +146,7 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 3.42,
+        "BlurStrength": 4.42,
         "DarkGradientStrength": 1,
         "GradientBottomColor": "#725e3c",
         "GradientBottomDarkColor": "#725e3c",
@@ -155,7 +155,7 @@
         "GradientCenterPosition": 0.6,
         "GradientTopColor": "#060606",
         "GradientTopDarkColor": "#060606",
-        "HighlightWidth": 12,
+        "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.094,
         "RefractionWidth": 40,
         "RgbDriftStrength": 2.99,
@@ -219,14 +219,14 @@
         "SurfaceTransparencyLight": 10.63
       },
       "apps": {
-        "BlurStrength": 6.41,
+        "BlurStrength": 7.41,
         "DarkGradientOverlay": true,
         "DarkGradientStrength": 0.23,
         "GradientCenterOpacity": 0,
         "GradientCenterPosition": 0.55,
         "GradientTopColor": "#ffffff",
         "GradientTopOpacity": 0,
-        "HighlightWidth": 12,
+        "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.065,
         "RefractionWidth": 40,
         "SurfaceTransparencyDark": 99,
@@ -324,7 +324,7 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 6.41,
+        "BlurStrength": 7.41,
         "DarkGradientOverlay": true,
         "DarkGradientStrength": 1,
         "GradientBottomColor": "#725e3c",
@@ -337,7 +337,7 @@
         "GradientTopColor": "#060606",
         "GradientTopDarkColor": "#060606",
         "GradientTopOpacity": 0,
-        "HighlightWidth": 12,
+        "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.065,
         "RefractionWidth": 40,
         "SurfaceTransparencyDark": 99,
@@ -403,11 +403,11 @@
         "SurfaceTransparencyLight": 0
       },
       "apps": {
-        "BlurStrength": 15.98,
+        "BlurStrength": 16.98,
         "DarkGradientStrength": 0.23,
         "GradientCenterPosition": 0.55,
         "GradientTopColor": "#ffffff",
-        "HighlightWidth": 12,
+        "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.025,
         "RefractionWidth": 45,
         "SurfaceTransparencyDark": 84.06,
@@ -493,7 +493,7 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 15.98,
+        "BlurStrength": 16.98,
         "DarkGradientStrength": 1,
         "GradientBottomColor": "#725e3c",
         "GradientBottomDarkColor": "#725e3c",
@@ -502,7 +502,7 @@
         "GradientCenterPosition": 0.6,
         "GradientTopColor": "#060606",
         "GradientTopDarkColor": "#060606",
-        "HighlightWidth": 12,
+        "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.025,
         "RefractionWidth": 45,
         "SurfaceTransparencyDark": 84.06,

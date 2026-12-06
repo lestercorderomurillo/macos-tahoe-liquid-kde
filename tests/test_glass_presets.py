@@ -263,7 +263,7 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert components["dock"]["BlurStrength"] == 2.39
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == 6.41
+    assert components["apps"]["BlurStrength"] == 7.41
     assert saved == expected
     assert writes[-1] == "MaterialPreset"
     writes.clear()
@@ -274,7 +274,7 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert components["dock"]["BlurStrength"] == 2.39
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == 6.41
+    assert components["apps"]["BlurStrength"] == 7.41
     assert saved == expected
 
 
@@ -341,7 +341,7 @@ def test_installer_frost_glass_values(monkeypatch, edition, style):
     assert components["dock"]["BlurStrength"] == {"frosted": 4.73, "normal": 2.39, "water": .71}[style]
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == {"frosted": 15.98, "normal": 6.41, "water": 3.42}[style]
+    assert components["apps"]["BlurStrength"] == {"frosted": 16.98, "normal": 7.41, "water": 4.42}[style]
     if style == "normal":
         assert components["apps"]["SurfaceTransparencyLight"] == 98
         assert components["apps"]["SurfaceTransparencyDark"] == 99

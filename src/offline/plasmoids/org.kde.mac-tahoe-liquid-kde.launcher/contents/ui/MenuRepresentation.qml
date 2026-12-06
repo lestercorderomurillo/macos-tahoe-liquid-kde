@@ -221,6 +221,12 @@ PlasmaCore.Dialog {
 			width: parent.width + dialogSvg.margins.left + dialogSvg.margins.right
 			height: parent.height + dialogSvg.margins.top + dialogSvg.margins.bottom
 
+            SiriFrameTint {
+                visible: main.smartSurface
+                anchors.fill: parent
+                radius: 44
+            }
+
 			MainView {
 				id: main
 				width: mainItem.width - fs.innerPadding

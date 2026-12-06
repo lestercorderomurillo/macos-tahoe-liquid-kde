@@ -135,6 +135,14 @@ Item {
 
 		mainItem: FocusScope {
 			id: detachedSearchSlot
+            SiriFrameTint {
+                visible: main.smartSurface
+                x: -searchPopup.leftPadding
+                y: -searchPopup.topPadding
+                width: searchPopup.width
+                height: searchPopup.height
+                radius: height / 2
+            }
 			SearchBar {
 				id: detachedSearchBar
                 detachedWindow: true
@@ -221,7 +229,7 @@ Item {
             field ? "launcher.search" : "launcher.label", field ?? item, sampler.window.contentItem, fallback, sampleX, textWidth, overlay, null, -1, field || detached ? null : main.scrollingContent);
     }
 	readonly property color textColor: smartSurface ? "#f7f7f8" : glassPalette.Kirigami.Theme.textColor
-	readonly property string textFont: Kirigami.Theme.defaultFont.family
+	readonly property string textFont: smartSurface ? "SF Pro Text" : Kirigami.Theme.defaultFont.family
 	readonly property real textSize: Kirigami.Theme.defaultFont.pointSize
 	readonly property real appTextSize: textSize
 	readonly property color bgColor: Kirigami.Theme.backgroundColor
