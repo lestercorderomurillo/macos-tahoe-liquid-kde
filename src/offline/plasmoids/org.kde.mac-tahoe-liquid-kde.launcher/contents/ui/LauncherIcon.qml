@@ -9,9 +9,10 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 
 Kirigami.Icon {
-    // Keep the inner detail of full-colour artwork as variations in white ink coverage.
-    color: "white"
-    isMask: GraphicsInfo.api === GraphicsInfo.Software || String(source).endsWith("-symbolic")
-    layer.enabled: !isMask
+    property bool applicationIcon: false
+
+    color: applicationIcon ? Kirigami.Theme.textColor : "white"
+    isMask: !applicationIcon && (GraphicsInfo.api === GraphicsInfo.Software || String(source).endsWith("-symbolic"))
+    layer.enabled: !applicationIcon && !isMask
     layer.effect: WhiteInk {}
 }

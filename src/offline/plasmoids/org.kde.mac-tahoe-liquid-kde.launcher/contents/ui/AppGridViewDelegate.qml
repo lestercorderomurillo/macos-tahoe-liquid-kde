@@ -68,6 +68,7 @@ Item {
 	}
 
  	LauncherIcon {
+		applicationIcon: true
 		id: appicon
 		animated: false
 		y: main.detachedSearch || main.tahoeStyle ? 0 : 2 * highlightItemSvg.margins.top

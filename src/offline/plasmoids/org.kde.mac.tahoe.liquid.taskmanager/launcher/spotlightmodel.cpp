@@ -34,7 +34,7 @@
 using namespace Qt::StringLiterals;
 namespace {
 using Result = SpotlightModel::Result;
-enum Role { Description = Qt::UserRole + 1, Url, Group, FavoriteId, IsWeb, IsFile };
+enum Role { Description = Qt::UserRole + 1, Url, Group, FavoriteId, IsWeb, IsFile, ApplicationIcon };
 
 QString group(SpotlightModel::Kind kind)
 {
@@ -487,7 +487,7 @@ int SpotlightModel::rowCount(const QModelIndex &parent) const { return parent.is
 QHash<int, QByteArray> SpotlightModel::roleNames() const
 {
     return {{Qt::DisplayRole, "display"}, {Qt::DecorationRole, "decoration"}, {Description, "description"},
-            {Url, "url"}, {Group, "group"}, {IsWeb, "webResult"}, {IsFile, "fileResult"}, {FavoriteId, "favoriteId"}};
+            {Url, "url"}, {Group, "group"}, {IsWeb, "webResult"}, {IsFile, "fileResult"}, {ApplicationIcon, "applicationIcon"}, {FavoriteId, "favoriteId"}};
 }
 QVariant SpotlightModel::data(const QModelIndex &index, int role) const
 {
@@ -499,6 +499,7 @@ QVariant SpotlightModel::data(const QModelIndex &index, int role) const
     case Description: return r.description;
     case Url: return r.url;
     case IsWeb: return r.kind == Web;
+    case ApplicationIcon: return r.kind == Application || r.kind == DesktopAction;
     case IsFile: return r.kind == File;
     case Group: return group(r.kind);
     case FavoriteId: return r.kind == Application ? QVariant(r.id) : QVariant();

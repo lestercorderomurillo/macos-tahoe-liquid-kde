@@ -762,7 +762,12 @@ PlasmaCore.Dialog {
                 background: Rectangle { radius: 9; color: row.ListView.isCurrentItem ? "#38ffffff" : "transparent" }
                 contentItem: Row {
                     spacing: 12
-                    LauncherIcon { width: 26; height: parent.height; source: row.decoration }
+                    LauncherIcon {
+                        width: 26
+                        height: parent.height
+                        source: row.decoration
+                        applicationIcon: row.model.applicationIcon
+                    }
                     Column {
                         width: parent.width - 48
                         anchors.verticalCenter: parent.verticalCenter
