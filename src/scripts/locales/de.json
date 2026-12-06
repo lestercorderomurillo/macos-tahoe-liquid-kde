@@ -1200,6 +1200,7 @@
   "Recovered {size} MiB. Git ancestry and local recovery data were preserved.": "{size} MiB freigegeben. Die Git-Abstammung und lokalen Wiederherstellungsdaten wurden beibehalten.",
   "Recovered {size} MiB. Git history and recovery data were preserved.": "{size} MiB freigegeben. Git-Verlauf und Wiederherstellungsdaten wurden beibehalten.",
   "Red": "Rot",
+  "The desktop demo now follows the recommended release and shows the current Settings window.": "Die Desktop-Demo verwendet jetzt die empfohlene Version und zeigt das aktuelle Einstellungsfenster.",
   "Redesigned installer with compact pages, wallpaper previews and clearer installation reviews.": "Neu gestaltetes Installationsprogramm mit kompakten Seiten, Hintergrundbildvorschauen und einer übersichtlicheren Zusammenfassung.",
   "Reduce Transparency": "Transparenz reduzieren",
   "Refraction": "Lichtbrechung",

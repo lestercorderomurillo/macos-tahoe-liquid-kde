@@ -70,7 +70,7 @@ Ce projet personnalise l’apparence de votre bureau KDE sous Linux. Il n’incl
 ### Démo
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Réglages d’apparence de Golden Gate avec un paysage alpin dans l’aperçu Liquid Glass, sur le bureau Big Sur Iridescence" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Réglages d’apparence de Golden Gate avec le fond d’écran Iridescence et l’aperçu Liquid Glass" width="1092">
 </p>
 
 <br>

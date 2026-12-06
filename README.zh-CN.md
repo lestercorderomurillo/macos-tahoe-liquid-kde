@@ -70,7 +70,7 @@
 ### 演示
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Big Sur Iridescence 桌面上的 Golden Gate 外观设置，Liquid Glass 预览中显示着高山草甸" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="采用 Iridescence 壁纸并显示 Liquid Glass 预览的 Golden Gate 外观设置" width="1092">
 </p>
 
 <br>

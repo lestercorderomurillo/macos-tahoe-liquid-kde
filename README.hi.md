@@ -70,7 +70,7 @@
 ### डेमो
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Big Sur Iridescence डेस्कटॉप पर Golden Gate की दिखावट सेटिंग, जहाँ Liquid Glass के पूर्वावलोकन में पहाड़ी घास का मैदान दिखता है" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Iridescence वॉलपेपर और Liquid Glass पूर्वावलोकन के साथ Golden Gate की दिखावट सेटिंग" width="1092">
 </p>
 
 <br>

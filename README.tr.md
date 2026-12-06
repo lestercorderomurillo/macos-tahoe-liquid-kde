@@ -70,7 +70,7 @@ Bu proje, KDE masaüstü bilgisayarınızın görünümünü ve görünümünü 
 ### Demo
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Big Sur Iridescence masaüstünde Golden Gate görünüm ayarları ve Liquid Glass önizlemesinde Alp manzarası" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Iridescence duvar kâğıdı ve Liquid Glass önizlemesiyle Golden Gate görünüm ayarları" width="1092">
 </p>
 
 <br>

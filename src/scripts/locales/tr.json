@@ -1200,6 +1200,7 @@
   "Recovered {size} MiB. Git ancestry and local recovery data were preserved.": "{size} MiB'yi kurtarıldı Git köken ve yerel kurtarma verileri korunmuştur.",
   "Recovered {size} MiB. Git history and recovery data were preserved.": "{size} MiB'yi kurtarmış. Git geçmişi ve kurtarma verileri korunmuştur.",
   "Red": "Kırmızı",
+  "The desktop demo now follows the recommended release and shows the current Settings window.": "Masaüstü demosu artık önerilen sürümü kullanıyor ve güncel ayarlar penceresini gösteriyor.",
   "Redesigned installer with compact pages, wallpaper previews and clearer installation reviews.": "Yükleyici; daha derli toplu sayfalar, duvar kâğıdı önizlemeleri ve daha anlaşılır bir kurulum özetiyle yenilendi.",
   "Reduce Transparency": "Saydamlığı azalt",
   "Refraction": "Geri çekilme",

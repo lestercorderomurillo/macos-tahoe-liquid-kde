@@ -70,7 +70,7 @@
 ### 데모
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Big Sur Iridescence 바탕화면 위에 열린 Golden Gate 모양 설정과 Liquid Glass 미리보기의 고산 초원 풍경" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Iridescence 배경화면과 Liquid Glass 미리보기가 보이는 Golden Gate 모양 설정" width="1092">
 </p>
 
 <br>

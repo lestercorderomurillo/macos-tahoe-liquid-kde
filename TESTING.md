@@ -8,7 +8,7 @@
 -->
 
 
-**v0.96.0** was checked against the approved Spotlight and glass previews and the focused launcher, Clipboard, About, Files and native glass checks. [Release evidence](release-evidence.json).
+**v0.102.1** includes the approved Golden Gate Settings demo captured from v0.102.0 on KDE neon Wayland. [Demo capture record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-14f94fce526e.json) · [Release evidence](release-evidence.json).
 
 The photographs below retain their original capture provenance. [Installer photo evidence](src/screenshots/previews/wizard-tahoe-provenance-531f633f4ff6.json).
 

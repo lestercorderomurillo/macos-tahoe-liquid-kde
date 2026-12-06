@@ -70,7 +70,7 @@ Questo progetto personalizza l'aspetto e la sensazione del desktop KDE su Linux.
 ### Demo
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Impostazioni di aspetto di Golden Gate con un paesaggio alpino nell’anteprima Liquid Glass e lo sfondo Big Sur Iridescence" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Impostazioni di aspetto di Golden Gate con lo sfondo Iridescence e l’anteprima di Liquid Glass" width="1092">
 </p>
 
 <br>

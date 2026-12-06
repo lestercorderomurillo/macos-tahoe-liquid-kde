@@ -70,7 +70,7 @@ Dit project past het uiterlijk en het gevoel van uw KDE-desktop op Linux aan. He
 ### Demo
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Weergave-instellingen van Golden Gate met een alpenlandschap in de Liquid Glass-voorvertoning op de bureaubladachtergrond Big Sur Iridescence" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Weergave-instellingen van Golden Gate met de Iridescence-achtergrond en de Liquid Glass-voorvertoning" width="1092">
 </p>
 
 <br>
