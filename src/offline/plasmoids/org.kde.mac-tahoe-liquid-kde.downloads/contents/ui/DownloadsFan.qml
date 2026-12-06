@@ -25,16 +25,23 @@ FocusScope {
         (Screen.desktopAvailableHeight - 128) / (levels + 1)))
     readonly property real iconSize: Math.min(56, pitch - 4)
     readonly property real radiusOfArc: pitch / (1.4 * Math.PI / 180)
-    readonly property real arcWidth: radiusOfArc * (1 - Math.cos(tilt(levels) * Math.PI / 180))
+    readonly property real arcWidth: arcOffset(levels)
+    readonly property int arcDirection: width - originX < arcWidth + iconSize / 2 ? -1 : 1
+    readonly property real lastIconX: originX + arcDirection * arcWidth
     readonly property bool labelsOnRight: originX < iconSize / 2 + 96
     readonly property real labelLimit: Math.min(256, Math.max(48,
-        (labelsOnRight ? width - originX - arcWidth : originX) - iconSize / 2 - 14))
+        (labelsOnRight ? width - Math.max(originX, lastIconX) : Math.min(originX, lastIconX)) - iconSize / 2 - 14))
 
     implicitWidth: Math.min(Screen.desktopAvailableWidth, 600)
     // Clearance above the last icon includes the raised left end of its label.
     implicitHeight: pitch * (levels + 1) + Math.sin(tilt(levels) * Math.PI / 180) * 256 + 8
 
     function tilt(level: int): real { return 1.4 * (level + 1); }
+
+    function arcOffset(level: int): real {
+        // The lowest thumbnail stays on the selector axis throughout the animation.
+        return radiusOfArc * (Math.cos(tilt(0) * Math.PI / 180) - Math.cos(tilt(level) * Math.PI / 180));
+    }
 
     function showFan() {
         motion.stop();
@@ -72,7 +79,6 @@ FocusScope {
         id: item
         required property int level
         readonly property real angle: fan.tilt(level)
-        readonly property real radians: angle * Math.PI / 180
         readonly property real pivotX: labelsOnRight ? height / 2 : width - height / 2
         labelsOnRight: fan.labelsOnRight
         height: fan.iconSize
@@ -80,14 +86,14 @@ FocusScope {
         labelLimit: fan.labelLimit
         previewEnabled: fan.expanded || fan.spread > 0
         // The file icon is the pivot. Every filename follows its tangent.
-        x: fan.originX - pivotX + fan.radiusOfArc * (1 - Math.cos(radians)) * fan.spread
+        x: fan.originX - pivotX + fan.arcDirection * fan.arcOffset(level) * fan.spread
         y: fan.height - height / 2 - ((level + 0.5) * fan.pitch) * fan.spread
         opacity: fan.spread
         enabled: fan.expanded
         transform: Rotation {
             origin.x: item.pivotX
             origin.y: item.height / 2
-            angle: item.angle * fan.spread
+            angle: fan.arcDirection * item.angle * fan.spread
         }
     }
 

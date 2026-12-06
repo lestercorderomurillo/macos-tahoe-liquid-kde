@@ -66,6 +66,7 @@ PlasmoidItem {
 
     fullRepresentation: NativeLauncher.DockIcon {
         id: downloadsIcon
+        readonly property alias fanAnchor: selector
         NativeLauncher.IconThemeWatcher {
             onChanged: {
                 downloadsIcon.source = "";
@@ -84,6 +85,9 @@ PlasmoidItem {
             value: popup.visible ? 0 : 1
         }
         Rectangle {
+            id: selector
+            Kirigami.ScenePosition.onXChanged: if (popup?.visible) Qt.callLater(popup.alignFan)
+            onWidthChanged: if (popup?.visible) Qt.callLater(popup.alignFan)
             parent: downloadsIcon.iconItem.parent
             anchors.centerIn: parent
             width: Math.min(downloadsIcon.iconItem.width, downloadsIcon.iconItem.height) * 0.88
@@ -124,7 +128,7 @@ PlasmoidItem {
     }
     PlasmaCore.Dialog {
         id: popup
-        visualParent: root.fullRepresentationItem
+        visualParent: root.fullRepresentationItem?.fanAnchor ?? null
         location: Plasmoid.location
         type: PlasmaCore.Dialog.AppletPopup
         backgroundHints: PlasmaCore.Dialog.NoBackground
@@ -132,11 +136,22 @@ PlasmoidItem {
         function alignFan() {
             if (!visible || !visualParent)
                 return;
-            const center = visualParent.mapToGlobal(visualParent.width / 2, 0).x - x;
-            fan.originX = Math.max(fan.iconSize / 2,
-                Math.min(fan.width - fan.iconSize / 2 - fan.arcWidth, center));
+            const center = visualParent.mapToGlobal(visualParent.width / 2, visualParent.height / 2);
+            const horizontal = location === PlasmaCore.Types.BottomEdge || location === PlasmaCore.Types.TopEdge;
+            if (horizontal) {
+                // Plasma can center an AppletPopup on the screen instead of over its Dock item.
+                const bounds = Plasmoid.screenGeometry;
+                const left = Math.round(Math.max(bounds.x, Math.min(center.x - width / 2,
+                    bounds.x + bounds.width - width)));
+                if (bounds.width > 0 && x !== left)
+                    x = left;
+            }
+            const localX = fan.mapFromGlobal(center.x, center.y).x;
+            fan.originX = horizontal ? localX
+                : Math.max(fan.iconSize / 2, Math.min(fan.width - fan.iconSize / 2, localX));
         }
         onXChanged: if (visible) Qt.callLater(alignFan)
+        onWidthChanged: if (visible) Qt.callLater(alignFan)
         onVisibleChanged: {
             if (visible) {
                 Qt.callLater(alignFan);
@@ -145,6 +160,10 @@ PlasmoidItem {
         }
         mainItem: DownloadsFan {
             id: fan
+            Connections {
+                target: popup.visualParent?.Window.window ?? null
+                function onXChanged() { if (popup.visible) Qt.callLater(popup.alignFan); }
+            }
             files: recent
             width: implicitWidth
             height: implicitHeight
