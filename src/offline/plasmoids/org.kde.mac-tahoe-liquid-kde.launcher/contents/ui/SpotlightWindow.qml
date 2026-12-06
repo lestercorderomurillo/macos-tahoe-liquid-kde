@@ -144,8 +144,11 @@ PlasmaCore.Dialog {
                 : (hovered ? "#69606976" : "#42606976")
             readonly property real savedOpacity: popup.dark ? popup.optics.darkOpacity : popup.optics.lightOpacity
             readonly property real fillOpacity: savedOpacity >= 0 ? savedOpacity : popup.smartSearch ? (capsule ? 0.94 : 0.76) : 0.67
-            readonly property color topFill: popup.dark ? Qt.rgba(0.035, 0.035, 0.038, Math.min(1, fillOpacity + 0.14)) : Qt.rgba(1, 1, 1, fillOpacity)
-            readonly property color bottomFill: popup.dark ? Qt.rgba(0.14, 0.14, 0.15, fillOpacity) : Qt.rgba(0.94, 0.97, 1, fillOpacity)
+            readonly property bool aiFill: popup.smartSearch && popup.chat && !popup.previewing
+            readonly property color topFill: aiFill ? Qt.rgba(0.06, 0.06, 0.06, Math.max(0.94, fillOpacity))
+                : popup.dark ? Qt.rgba(0.035, 0.035, 0.038, Math.min(1, fillOpacity + 0.14)) : Qt.rgba(1, 1, 1, fillOpacity)
+            readonly property color bottomFill: aiFill ? Qt.rgba(0.25, 0.25, 0.25, Math.max(0.86, fillOpacity))
+                : popup.dark ? Qt.rgba(0.14, 0.14, 0.15, fillOpacity) : Qt.rgba(0.94, 0.97, 1, fillOpacity)
             property real radius: capsule ? (popup.smartSearch ? 16 : Math.min(width, height) / 2) : 38
             readonly property var glassRegion: {
                 const region = {x: x, y: y, width: width, height: height, radius: radius};
