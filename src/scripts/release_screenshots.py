@@ -1012,6 +1012,15 @@ def verify_committed(repo: Path, ref: str, *, tahoe: Path | None = None) -> dict
     ref = commit_id(repo, ref)
     record = json.loads(blob(repo, ref, 'src/screenshots/release-capture.json'))
     version = git(repo, 'show', ref + ':VERSION')
+    retained = record['images']
+    archive = record.get('archived_gallery_commit')
+    if archive:
+        require(re.fullmatch('[0-9a-f]{40}', archive), 'Invalid archived gallery commit')
+        full = json.loads(blob(repo, archive, 'src/screenshots/release-capture.json'))
+        require(all(record[key] == full[key] for key in ('edition', 'version', 'source_commit')) and
+                retained and all(full['images'].get(name) == details for name, details in retained.items()),
+                'Retained gallery differs from its reviewed archive')
+        record = full
     capture_version = record['version']
     edition = record['edition']
     require(edition in EDITIONS, 'Unknown screenshot edition')
@@ -1072,17 +1081,19 @@ def verify_committed(repo: Path, ref: str, *, tahoe: Path | None = None) -> dict
     for name in committed_docs:
         required.update(re.findall(r'src/screenshots/([\w.-]+\.(?:png|webp))', blob(repo, ref, name).decode()))
     required -= STATIC_ART
-    require(required <= record['images'].keys(), 'Missing release screenshots')
+    require(required <= retained.keys(), 'Missing release screenshots')
     expected = {image_name(edition, m, c) for m in MODES for c in cases}
     expected.update(f'boot{s}_{EDITIONS[edition][2]}.png' for s in ('', '_shutdown'))
     expected.update(f'desktop_about_{mode}_4k.png' for mode in MODES)
     require(expected <= {original_image_name(name) for name in record['images']}, 'Missing release screenshots')
     readme_images = {original_image_name(name) for name in re.findall(
-        r'src/screenshots/([\w.-]+\.(?:png|webp))', blob(repo, ref, 'README.md').decode())}
+        r'src/screenshots/([\w.-]+\.(?:png|webp))', blob(repo, archive or ref, 'README.md').decode())}
     for name, image in record['images'].items():
         require(re.fullmatch(r'[\w.-]+\.(?:png|webp)', name) is not None, 'Invalid screenshot filename')
         require(name.endswith('-' + image['sha256'][:12] + Path(name).suffix), 'Screenshot URL is missing its content hash: ' + name)
-        require(hashlib.sha256(blob(repo, ref, 'src/screenshots/' + name)).hexdigest() == image['sha256'],
+        image_ref = ref if name in retained else archive
+        image_bytes = blob(repo, image_ref, 'src/screenshots/' + name)
+        require(hashlib.sha256(image_bytes).hexdigest() == image['sha256'],
                 'Screenshot changed after review: ' + name)
         if name.endswith('.webp'):
             from io import BytesIO
@@ -1095,7 +1106,7 @@ def verify_committed(repo: Path, ref: str, *, tahoe: Path | None = None) -> dict
                     export.get('max_edge') == limit and
                     export.get('source_sha256') == manifest['frames'][image['frame_name']]['sha256'],
                     'Invalid screenshot export provenance: ' + name)
-            with Image.open(BytesIO(blob(repo, ref, 'src/screenshots/' + name))) as exported:
+            with Image.open(BytesIO(image_bytes)) as exported:
                 require(exported.format == 'WEBP' and list(exported.size) == export.get('size') and
                         (limit is None or max(exported.size) <= limit),
                         'Invalid screenshot export dimensions: ' + name)
