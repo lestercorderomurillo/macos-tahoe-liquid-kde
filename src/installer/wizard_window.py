@@ -3546,8 +3546,8 @@ class InstallerWindow(OpaqueSurface):
         self.body.setSpacing(12)
         sections = SECTIONS if self.settings_mode else INSTALL_SECTIONS
         compact = not self.settings_mode and self.page in INSTALL_SECTIONS
-        if not self.settings_mode and self.page in INSTALL_SECTIONS:
-            self.body.setContentsMargins(28, 8 if compact else 16, 28, 8 if compact else 16)
+        if not self.settings_mode and self.page in INSTALL_FLOW:
+            self.body.setContentsMargins(44, 20, 44, 20)
         titles = {} if self.settings_mode else (dict(STEPS) | {key: value[0] for key, value in INSTALL_SECTIONS.items()})
         if self.reinstall_requested and self.page == "summary":
             titles["summary"] = (self.t("Software Update") + " · v" + self.review_version
