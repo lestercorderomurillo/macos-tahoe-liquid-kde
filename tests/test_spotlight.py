@@ -59,6 +59,41 @@ def test_eval_math_rejects_non_math_and_unsafe(expr: str) -> None:
     assert backends.eval_math(expr) is None
 
 
+def test_native_calculator_while_typing(sandbox, tmp_path, launcher_popup_module):
+    qml = tmp_path / "Calculator.qml"
+    qml.write_text("""
+import QtQuick
+import org.kde.mac.tahoe.launcher as Native
+Item {
+    property int step: 0
+    property var cases: [["2", ""], ["2 +", ""], ["2 + 2", "4"],
+                         ["2 * (", ""], ["sqrt(144)", "12"], ["2^-2", "0.25"],
+                         ["-2**2", "-4"], ["2^3^2", "512"], ["2/0", ""]]
+    function next() { model.search(cases[step][0], Native.SpotlightModel.Everywhere) }
+    Native.SpotlightModel {
+        id: model
+        onResultsChanged: {
+            if (searchPending) return
+            if (calculation !== cases[step][1]) {
+                console.error(cases[step][0], calculation)
+                Qt.exit(1)
+            } else if (++step === cases.length) {
+                Qt.exit(0)
+            } else {
+                Qt.callLater(next)
+            }
+        }
+    }
+    Component.onCompleted: Qt.callLater(next)
+}
+""")
+    env = os.environ | {"QML_IMPORT_PATH": str(launcher_popup_module), "QT_QPA_PLATFORM": "offscreen",
+                        "QT_QUICK_BACKEND": "software"}
+    probe = launcher_popup_module.parent / "dockgeometryprobe"
+    result = subprocess.run([str(probe), str(qml)], env=env, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 # ---- 2. AppIndex, File Categorization & System Actions Tests ----
 
 def test_app_index_parses_and_ranks_desktop_files(tmp_path: Path, monkeypatch) -> None:
