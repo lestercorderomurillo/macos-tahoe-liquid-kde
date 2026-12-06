@@ -56,6 +56,7 @@ def test_update_uses_verified_release_commit(tmp_path, monkeypatch, case):
     monkeypatch.setattr(cli.os, "execv", lambda *args: execs.append(args))
     monkeypatch.delenv("MAC_TAHOE_UPDATED", raising=False)
     monkeypatch.delenv("MAC_TAHOE_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.delenv("GOLDEN_GATE_TAHOE_SOURCE", raising=False)
     cli.auto_update_and_reexec([], prog="installer")
     assert not any(call[0] == "pull" for call in calls)
     if case == "published":
