@@ -1,6 +1,6 @@
 {
   "version": "0.102.1",
-  "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
+  "gallery_commit": "6786b027c17c041e653c9d2905b0cc01010245b6",
   "scope": "Demo VM follows the recommended Golden Gate release and pinned Tahoe source. Publish the approved Settings photo 3150d80e3a5b in all localized READMEs and retire 35 unused previews.",
   "checks": [
     {
@@ -10,10 +10,18 @@
     {
       "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
+    },
+    {
+      "command": "Audit retained screenshot hashes, archived sources and local links in all README editions, TESTING.md and GLASS_PRESETS.md.",
+      "result": "passed"
+    },
+    {
+      "command": "python3 -m pytest -q tests/test_release_screenshots.py tests/test_release_evidence.py tests/test_source_archive.py",
+      "result": "passed"
     }
   ],
   "captures": [],
   "approval": "The maintainer reviewed the 1920x1080 Golden Gate Appearance capture 3150d80e3a5b, approved it and requested paired publication.",
   "coverage_limits": "Photo captured using installed Golden Gate v0.102.0 on KDE neon Plasma 6.8.1 Wayland. The release changes capture tooling and documentation. No new cross-distribution installation matrix was run.",
-  "source_sha256": "2d01bd5dc2d5b6f483975b134af4e5cc5bd06b46b7a80ad14db128c2873394f0"
+  "source_sha256": "c235f2f3ae642619aabf166e4ff3fbab89189990e7dcc8bd013ac90469a3cf28"
 }

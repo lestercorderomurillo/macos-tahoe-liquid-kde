@@ -159,6 +159,26 @@ def test_capture_can_be_committed_without_invalidating_source(capture):
     assert 'installer-welcome_v4-' in (repo / 'TESTING.md').read_text()
 
 
+def test_archived_gallery_verifies_historical_and_retained_images(capture):
+    repo, _, bundle, manifest = capture
+    shots.stage(repo, 'tahoe', bundle, manifest)
+    archived = commit(repo, 'full gallery')
+    gallery = repo / 'src/screenshots'
+    index = gallery / 'release-capture.json'
+    full = json.loads(index.read_text())
+    retired = next(name for name in full['images'] if name.startswith('installer-fonts'))
+    (gallery / retired).unlink()
+    subset = dict(full['images'])
+    del subset[retired]
+    retained = {key: full[key] for key in ('version', 'edition', 'source_commit')}
+    write_json(index, dict(retained, archived_gallery_commit=archived, images=subset))
+    shots.verify_committed(repo, commit(repo), tahoe=None)
+    name = next(iter(subset))
+    (gallery / name).write_bytes(b'changed')
+    with pytest.raises(ValueError, match='Screenshot changed'):
+        shots.verify_committed(repo, commit(repo))
+
+
 @pytest.mark.parametrize('mode', shots.MODES)
 def test_base_icons_cannot_replace_the_installed_regular_appearance(capture, mode):
     repo, ref, bundle, manifest = capture
