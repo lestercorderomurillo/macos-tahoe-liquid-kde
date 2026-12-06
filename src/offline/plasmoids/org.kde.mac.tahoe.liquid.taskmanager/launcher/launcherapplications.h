@@ -43,6 +43,10 @@ public:
         return icon;
     }
 
+    Q_INVOKABLE void setActionIcon(QAction *action, const QString &name) const {
+        if (action) action->setIcon(menuIcon(name));
+    }
+
     Q_INVOKABLE bool smartSearchEnabled(bool editionDefault) const {
         const KConfig config(QStringLiteral("mactahoelauncherrc"), KConfig::SimpleConfig);
         return KConfigGroup(&config, QStringLiteral("Search")).readEntry("SmartSearchEnabled", editionDefault);

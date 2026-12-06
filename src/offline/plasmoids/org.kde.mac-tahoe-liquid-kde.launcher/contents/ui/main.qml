@@ -330,15 +330,14 @@ PlasmoidItem {
         PlasmaCore.Action {
             id: configureApps
             text: i18n("Configure Apps…")
-            icon.name: "configure"
-            icon.color: "white"
+            Component.onCompleted: NativeLauncher.LauncherApplications.setActionIcon(configureApps, "configure")
             visible: settingsRoute.available
             onTriggered: settingsRoute.connectSource(settingsRoute.program + "--section=dock_bar --widget=" + Plasmoid.id)
         },
         PlasmaCore.Action {
             text: i18n("Edit Applications…")
-            icon.name: "kmenuedit"
-            icon.color: "white"
+            id: editApps
+            Component.onCompleted: NativeLauncher.LauncherApplications.setActionIcon(editApps, "kmenuedit")
             visible: Plasmoid.immutability !== PlasmaCore.Types.SystemImmutable
             onTriggered: processRunner.runMenuEditor()
         }
