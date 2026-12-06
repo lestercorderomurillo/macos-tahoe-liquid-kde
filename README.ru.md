@@ -13,8 +13,6 @@
 
 <h1 align="center">macOS Tahoe: внешний вид и поведение для KDE в Linux</h1>
 
-<p align="center"><img src="docs/artwork/spotlight-notice.svg" alt="Spotlight is being worked on. PLEASE BE PATIENT!"></p>
-
 <p align="center">
   <a href="README.md" lang="en" hreflang="en">🇺🇸 English</a> ·
   <a href="README.es.md" lang="es" hreflang="es">🇪🇸 Español</a> ·
