@@ -561,6 +561,10 @@ def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool 
 
     if not _repo_is_clean_git_checkout():
         note(tr('Update available: {current} → {latest}', current=current, latest=latest))
+        if update_only and os.environ.get("MTTKDE_SETTINGS_UPDATE") == "1":
+            status = _git("status", "--porcelain", "--untracked-files=all", capture=True)
+            if status is not None and status.returncode == 0 and status.stdout.strip():
+                print("MTTKDE_UPDATE_DIRTY=Tahoe")
         note(tr('Keeping local source: changes present or not a clean git checkout'))
         return 1
 

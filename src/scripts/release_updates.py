@@ -49,6 +49,35 @@ def update_env():
     return env
 
 
+def save_local_changes(project):
+    """Stash tracked and untracked changes in the edition that blocked the update."""
+    from repository_history import _canonical_origin
+    launcher_root = update_launcher().parent.resolve()
+    golden = (REPO_ROOT / ".golden-gate-ready").is_file()
+    if os.environ.get("GOLDEN_GATE_TAHOE_SOURCE"):
+        raise ValueError("Explicit development checkout")
+    if project == "Golden Gate" and golden:
+        root, slug = launcher_root, "macos-golden-gate-liquid-kde"
+    elif project == "Tahoe":
+        slug = "macos-tahoe-liquid-kde"
+        root = launcher_root.parent / slug if golden else launcher_root
+    else:
+        raise ValueError("Unknown update checkout")
+
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], check=True, text=True,
+                              capture_output=True, timeout=120).stdout.strip()
+
+    if (not (root / ".git").exists() or Path(git("rev-parse", "--show-toplevel")) != root
+            or not _canonical_origin(git("remote", "get-url", "origin"), "lestercorderomurillo/" + slug)):
+        raise ValueError("The update checkout could not be verified.")
+    if git("status", "--porcelain", "--untracked-files=all"):
+        git("-c", "user.name=Liquid KDE Settings", "-c", "user.email=settings@localhost",
+            "stash", "push", "--include-untracked", "--message", "Liquid KDE Settings: before update")
+    if git("status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("The update checkout still contains local changes.")
+
+
 def installed_status():
     from cli import parse_semver
     from settings_launcher import _installed_source_record

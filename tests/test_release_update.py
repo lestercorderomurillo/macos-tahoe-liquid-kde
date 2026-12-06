@@ -133,3 +133,33 @@ def test_menu_badge_follows_installed_version_and_successful_checks(sandbox, mon
     status.update(latest="1.0.0", reachable=True)
     assert not release_updates.installed_status()["available"]
     assert not badge.exists()
+
+
+@pytest.mark.parametrize("project", ["Tahoe", "Golden Gate"])
+def test_save_local_update_changes_preserves_files_and_index(tmp_path, monkeypatch, project):
+    import release_updates
+    wrapper = tmp_path / "macos-golden-gate-liquid-kde"
+    staged = wrapper / "build/staged"
+    staged.mkdir(parents=True)
+    (staged / ".golden-gate-ready").touch()
+    monkeypatch.setattr(release_updates, "REPO_ROOT", staged)
+    monkeypatch.delenv("GOLDEN_GATE_TAHOE_SOURCE", raising=False)
+    target = wrapper if project == "Golden Gate" else tmp_path / "macos-tahoe-liquid-kde"
+    target.mkdir(exist_ok=True)
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(target), *args], text=True).strip()
+    git("init", "-q")
+    git("remote", "add", "origin", "https://github.com/lestercorderomurillo/" + target.name + ".git")
+    (target / ".gitignore").write_text("build/\n")
+    git("add", ".gitignore")
+    git("-c", "user.email=test@localhost", "-c", "user.name=Test", "commit", "-qm", "initial")
+    (target / "draft").write_text("staged")
+    git("add", "draft")
+    (target / "draft").write_text("unstaged")
+    (target / "notes").write_text("untracked")
+    release_updates.save_local_changes(project)
+    assert not git("status", "--porcelain")
+    git("stash", "apply", "--index")
+    assert git("show", ":draft") == "staged"
+    assert (target / "draft").read_text() == "unstaged"
+    assert (target / "notes").read_text() == "untracked"

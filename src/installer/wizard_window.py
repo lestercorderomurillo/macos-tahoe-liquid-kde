@@ -2006,6 +2006,9 @@ class InstallerWindow(OpaqueSurface):
         self.updating = False
         self.checking_updates = False
         self.update_message = ""
+        self.update_details = ""
+        self.blocked_update_project = ""
+        self.cleaning_update = False
         self.groups = []
         self.setObjectName("installerWindow")
         self.setWindowTitle(self.t("Install") + " " + self.edition)
@@ -2858,13 +2861,35 @@ class InstallerWindow(OpaqueSurface):
             self.render()
 
     def check_settings_updates(self):
+        if self.updating or self.cleaning_update or self.checking_updates:
+            return
+        self.update_details = ""
+        self.blocked_update_project = ""
+        self.update_message = ""
         self.checking_updates = True
         self.update_available = ""
         if self.page == "updates" and not self.inline_review:
             self.refresh_update_controls()
         self.bridge.checkForUpdates()
 
+    def clean_local_update(self):
+        if not self.blocked_update_project or self.cleaning_update or self.updating or self.checking_updates:
+            return
+        self.cleaning_update = True
+        self.refresh_update_controls()
+        self.bridge.cleanLocalUpdate(self.blocked_update_project)
+
     def settings_update_finished(self, error):
+        if self.cleaning_update:
+            self.cleaning_update = False
+            self.update_details = error
+            self.update_message = ("Could not save all local changes." if error else
+                                   "Local changes saved. You can update now.")
+            if not error:
+                self.blocked_update_project = ""
+            if self.page == "updates" and not self.inline_review:
+                self.refresh_update_controls()
+            return
         if not error:
             from release_updates import update_env, update_launcher
             import sys
@@ -2877,7 +2902,11 @@ class InstallerWindow(OpaqueSurface):
         self.updating = False
         self.set_inline_review(False)
         self.review_version = ""
-        self.update_message = error
+        self.update_details = error
+        self.blocked_update_project = next((name for name in ("Tahoe", "Golden Gate")
+                                            if "MTTKDE_UPDATE_DIRTY=" + name in error.splitlines()), "")
+        self.update_message = ("Save local changes before updating." if self.blocked_update_project
+                               else "Could not update. Refresh to try again.")
         self.render()
 
     def update_returned(self):
@@ -4243,9 +4272,22 @@ class InstallerWindow(OpaqueSurface):
         grid.addWidget(channels, 0, 0, 1, 2)
         action = GlassButton()
         action.setFont(control_font)
-        action.clicked.connect(lambda: self.update_installer() if self.update_available else self.check_settings_updates())
+        action.setText(self.t("Update now"))
+        action.clicked.connect(self.update_installer)
         grid.addWidget(action, 1, 1, Qt.AlignmentFlag.AlignRight)
+        clean = GlassButton(self.t("Save and clean local changes"))
+        clean.setFont(control_font)
+        clean.setToolTip(self.t("Keep a backup in Git stash so you can update."))
+        clean.clicked.connect(self.clean_local_update)
+        grid.addWidget(clean, 2, 1, Qt.AlignmentFlag.AlignRight)
+        refresh = GlassButton(self.t("Check for updates"))
+        refresh.setFont(control_font)
+        refresh.clicked.connect(self.check_settings_updates)
+        grid.addWidget(refresh, 3, 1, Qt.AlignmentFlag.AlignRight)
+        self.update_clean, self.update_refresh = clean, refresh
         message = self.label("")
+        message.setTextFormat(Qt.TextFormat.PlainText)
+        message.setProperty("mutedText", True)
         message.setFont(control_font)
         message.setWordWrap(True)
         grid.addWidget(message, 1, 0)
@@ -4279,15 +4321,23 @@ class InstallerWindow(OpaqueSurface):
     def refresh_update_controls(self):
         # QComboBox still owns the native popup event when the selection
         # changes. Update the existing controls without rebuilding its page.
-        enabled = not self.checking_updates and not self.updating
+        enabled = not (self.checking_updates or self.updating or self.cleaning_update)
         self.channel_selector.setEnabled(enabled)
-        self.update_action.setEnabled(enabled)
-        self.update_action.setText(self.t("Update now" if self.update_available else "Check for updates"))
+        self.update_action.setVisible(bool(self.update_available))
+        self.update_action.setEnabled(enabled and not self.blocked_update_project)
+        self.update_refresh.setEnabled(enabled)
+        self.update_clean.setVisible(bool(self.blocked_update_project))
+        self.update_clean.setEnabled(enabled)
+        self.update_status_label.setToolTip(self.update_details)
         status = (self.t("Updating…") if self.updating else self.t("Checking…") if self.checking_updates
                   else self.t("Update available:") + " " + self.update_available if self.update_available
                   else self.t(self.update_message) if self.update_message else "")
-        if self.update_message and self.update_available and not self.updating:
+        if self.cleaning_update:
+            status = self.t("Saving local changes…")
+        elif self.update_message and self.update_available and enabled:
             status += "\n" + self.t(self.update_message)
+            if self.blocked_update_project:
+                status += " (" + self.blocked_update_project + ")"
         self.update_status_label.setText(status)
         self.update_status_label.setVisible(bool(status))
 

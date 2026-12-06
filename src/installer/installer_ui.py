@@ -423,15 +423,23 @@ def _make_installer_bridge():
     class _UpdateInstallThread(QThread):
         result = pyqtSignal(str)
 
+        def __init__(self, parent, clean_project=None):
+            super().__init__(parent)
+            self.clean_project = clean_project
+
         def run(self) -> None:
             if self.parent().settings_updates:
-                from release_updates import update_env, update_launcher
+                from release_updates import save_local_changes, update_env, update_launcher
                 try:
+                    if self.clean_project:
+                        save_local_changes(self.clean_project)
+                        self.result.emit("")
+                        return
                     proc = subprocess.run([sys.executable, str(update_launcher()), "--update"],
-                                          env=update_env(), capture_output=True, text=True, timeout=180)
+                                          env=update_env() | {"MTTKDE_SETTINGS_UPDATE": "1"}, capture_output=True, text=True, timeout=180)
                     message = (proc.stdout + proc.stderr).strip()
                     self.result.emit("" if proc.returncode == 0 else message or "Update failed.")
-                except (OSError, subprocess.SubprocessError) as exc:
+                except (OSError, ValueError, subprocess.SubprocessError) as exc:
                     self.result.emit(str(exc))
                 return
             from cli import auto_update_and_reexec
@@ -739,9 +747,15 @@ def _make_installer_bridge():
 
         @pyqtSlot()
         def updateInstaller(self):
+            self._start_update_worker()
+
+        def cleanLocalUpdate(self, project):
+            self._start_update_worker(project)
+
+        def _start_update_worker(self, project=None):
             if self._running or (self._update_install_thread and self._update_install_thread.isRunning()):
                 return
-            self._update_install_thread = _UpdateInstallThread(self)
+            self._update_install_thread = _UpdateInstallThread(self, project)
             self._update_install_thread.result.connect(self.settingsUpdateFinished)
             if not self.settings_updates:
                 self._update_install_thread.finished.connect(self.updateReturned)
