@@ -1,23 +1,25 @@
 {
-  "version": "0.101.1",
+  "version": "0.101.2",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Fix native Spotlight arithmetic crashes and repair blur and installer CI fixtures.",
+  "scope": "Fix Spotlight button transitions and enlarge the search icon. Center the Actions glyph and update the localized README demos.",
   "checks": [
     {
-      "command": "Tahoe Actions run 47685665946: four pytest shards (2909 passed, six skipped), distribution simulations, Artix icons and Nix.",
+      "command": "Exercise the four classic chooser buttons through their click handlers in isolated plasmoidviewer and capture the transitions and larger search symbol.",
       "result": "passed"
     },
     {
-      "command": "Local native Spotlight expression entry including 2 + 2, blur regions and installer navigation (four passed).",
-      "result": "passed"
-    },
-    {
-      "command": "Golden Gate full local wrapper suite (113 passed) and Tahoe release localization checks (28 passed).",
+      "command": "Compare the accepted Spotlight capture and its recorded QML and SVG hashes against the release source.",
       "result": "passed"
     }
   ],
-  "captures": [],
-  "approval": "The maintainer requested a recommended bug-fix release after testing.",
-  "coverage_limits": "Six optional CI cases skipped for native archive, SDK, plugin or DRM prerequisites. The full local Tahoe suite initially had 21 failures. On isolated reruns 20 passed. The remaining two-output wallpaper Activity contrast probe failed locally when reversing wallpapers and passed on the CI runner. Local validation of that behavior remains inconclusive.",
-  "source_sha256": "97d75f1e64ec34f21911cb66c7baabcfad26ae6f9e8ed94455d852af77bf00c9"
+  "captures": [
+    {
+      "path": "src/screenshots/previews/spotlight-actions-e29610a03dc1.webp",
+      "sha256": "e29610a03dc131c0db9fdd76f259487854ef656366e4ed4a5985a337d168740e",
+      "reviewed": true
+    }
+  ],
+  "approval": "The maintainer reviewed the image and four-click animation and approved v0.101.2 as recommended for both editions.",
+  "coverage_limits": "Classic Spotlight in a dark, offscreen Qt session using the native launcher module. Full compositor and multi-monitor behavior were outside this visual review.",
+  "source_sha256": "be49971a4972a64a380eb24e3dad6e1427ba6c8ea8774c3f62745fe56d61ab68"
 }
