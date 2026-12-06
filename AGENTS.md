@@ -88,6 +88,9 @@ changes. Use the delivery rules below for other requests.
 | Brief nonvisual fix | Deliver the paired release after the human accepts the fix for release. |
 | Appearance, new photographs or a judgment call | Show the actual candidate with its reference where applicable. Obtain explicit approval of that result before merging, promoting or publishing. A material revision needs a new preview. |
 
+Release bug fixes on the recommended channel. Release new features on the
+experimental channel. Keep new features out of recommended bug-fix releases.
+
 For a release, record human-provided or existing CI evidence and its coverage
 limits in [release-evidence.json](release-evidence.json). Promote accepted
 commits to both branches and publish Tahoe first through the
