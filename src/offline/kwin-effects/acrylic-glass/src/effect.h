@@ -88,6 +88,7 @@ struct BlurEffectData
 {
     /** Subregion of the window content marked as blur-able by the client. */
     std::optional<Region> content;
+    bool implicitClient = false;
 
     /** Subregion of the server-side decoration marked as blur-able. */
     std::optional<Region> frame;

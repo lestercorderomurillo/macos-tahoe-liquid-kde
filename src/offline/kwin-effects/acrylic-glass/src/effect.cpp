@@ -1042,27 +1042,12 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         }
     }
 
-    // These clients can draw translucent backgrounds without publishing a blur region.
-    // Keep the fallback independent of the server-side decoration setting.
-    const auto needsClientBlur = [](const QString &name) {
-        return name.compare(QStringLiteral("org.gnome.Nautilus"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("nautilus"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("org.gnome.Showtime"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("showtime"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("org.gnome.Totem"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("totem"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("org.gnome.Console"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("kgx"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("org.kde.konsole"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("konsole"), Qt::CaseInsensitive) == 0;
-    };
-    if (!content.has_value() && w->isNormalWindow()
-        && (needsClientBlur(w->window()->resourceClass()) || needsClientBlur(w->window()->resourceName()))) {
-        // An empty request means the entire client, without applying the
-        // server-decoration content offset twice. It also avoids the
-        // ambiguous QRect -> Region conversion in KWin 6.6.
-        content = Region();
-    }
+    // Application windows may submit alpha buffers without a blur protocol.
+    // Decide which pixels need the fallback from the live surface at paint time.
+    const bool implicitClient = !content && (w->isNormalWindow() || w->isDialog())
+        && !w->isPopupWindow() && !w->isDock() && !w->isDesktop()
+        && resourceClass != QStringLiteral("plasmashell")
+        && resourceClass != QStringLiteral("org.kde.plasmashell");
 
     // Decoration-side blur: opt-in via the KDecoration3 protocol, else
     // implicit for server-framed windows. Client frames provide their own
@@ -1101,8 +1086,10 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
             frame.reset();
         }
     }
-    if (content.has_value() || frame.has_value()) {
+    const bool useImplicitClient = implicitClient && !(dark ? material.opaqueDark : material.opaqueLight);
+    if (useImplicitClient || content.has_value() || frame.has_value()) {
         BlurEffectData& data = m_windows[w];
+        data.implicitClient = useImplicitClient;
         data.content = content;
         data.frame = frame;
         data.clientShapes.clear();
@@ -1440,6 +1427,18 @@ Region BlurEffect::decorationBlurRegion(const EffectWindow* w) const
     return decorationRegion.intersected(Region(w->decoration()->blurRegion()));
 }
 
+// Older KWin SDKs expose the buffer format on SurfacePixmap.
+template<typename Surface>
+static bool clientHasAlpha(const Surface *surface)
+{
+    if constexpr (requires { surface->hasAlphaChannel(); }) {
+        return surface->hasAlphaChannel();
+    } else {
+        const auto *pixmap = surface->pixmap();
+        return pixmap && pixmap->hasAlphaChannel();
+    }
+}
+
 /// Compose the effective blur region from the cached per-window content
 /// + frame masks. An empty ``content`` is special-cased to mean "blur
 /// the whole window content rect" (Wayland blur protocol semantics).
@@ -1472,6 +1471,30 @@ Region BlurEffect::blurRegion(EffectWindow* w) const
         }
     }
 
+    if (auto it = m_windows.find(w); it != m_windows.end() && it->second.implicitClient) {
+        const auto *item = w->windowItem();
+        const auto *surface = item ? item->surfaceItem() : nullptr;
+        if (surface) {
+            const bool translucent = w->opacity() < 1.0 || item->opacity() < 1.0 || surface->opacity() < 1.0;
+            const Rect client(w->contentsRect().toRect());
+            // The implicit decoration fallback can include the client. Keep
+            // its frame, but apply the same opacity rules inside the client.
+            region -= client;
+            if (translucent || clientHasAlpha(surface)) {
+                Region glass(client);
+                if (!translucent) {
+                    const auto opaque = surface->opaque();
+                    for (const auto &rect : opaque.rects()) {
+                        const QRectF local = QRectF(surface->mapToScene(RectF(rect))).translated(-w->pos());
+                        // Only subtract whole pixels guaranteed to be opaque.
+                        const QPoint tl(qCeil(local.left()), qCeil(local.top()));
+                        glass -= Rect(tl.x(), tl.y(), qFloor(local.right()) - tl.x(), qFloor(local.bottom()) - tl.y());
+                    }
+                }
+                region += glass;
+            }
+        }
+    }
     return region;
 }
 

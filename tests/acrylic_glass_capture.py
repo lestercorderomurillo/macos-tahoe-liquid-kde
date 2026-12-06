@@ -337,8 +337,11 @@ def inside(output):
             time.sleep(1)
             vm_env = env | {"QT_QPA_PLATFORM": os.environ["MTTKDE_CAPTURE_BACKEND"]}
             app_command = [sys.executable, script, "--client", "vm", "-name", os.environ["MTTKDE_CAPTURE_IDENTITY"]]
-            if os.environ.get("MTTKDE_CAPTURE_APPLICATION") == "nautilus":
-                app_command = ["nautilus", "--new-window", str(output / "home")]
+            application = os.environ["MTTKDE_CAPTURE_APPLICATION"]
+            if application != "synthetic":
+                app_command = {"nautilus": ["nautilus", "--new-window", str(output / "home")],
+                               "showtime": ["showtime", "--new-window"],
+                               "calculator": ["gnome-calculator"]}[application]
                 vm_env.update(GDK_BACKEND="x11" if os.environ["MTTKDE_CAPTURE_BACKEND"] == "xcb" else "wayland", GSK_RENDERER="gl")
             vm = subprocess.Popen(app_command,
                                   env=vm_env, stdout=log, stderr=subprocess.STDOUT)
@@ -512,7 +515,7 @@ def run(plugin, output, scale, expected, backend, identity, renderer="software",
             config.write(f'MaterialPreset={preset["value"]}\nBackingTint={preset["variant"]}\n')
             for key, value in preset["values"].items():
                 config.write(f"{key}={str(value).lower() if isinstance(value, bool) else value}\n")
-    if application == "nautilus":
+    if application != "synthetic":
         assert not shader_dir and not damage, "Application probe requires Acrylic Glass without synthetic damage"
         gtk = Path(__file__).resolve().parents[1] / "src/offline/gtk" / ("MacTahoeLiquidKde-" + appearance.title()) / "gtk-4.0"
         shutil.copytree(gtk, output / "config/gtk-4.0")
@@ -565,6 +568,7 @@ def run(plugin, output, scale, expected, backend, identity, renderer="software",
                MTTKDE_CAPTURE_SCREENSHOT_API=screenshot_api,
                MTTKDE_CAPTURE_DAMAGE="1" if damage else "",
                MTTKDE_CAPTURE_DESKTOP="1" if desktop_surface else "", MTTKDE_CAPTURE_EFFECT=effect, MTTKDE_CAPTURE_COMPANION="1" if companion else "")
+    env["TMPDIR"] = tempfile.gettempdir()
     command = ["dbus-run-session", "--", sys.executable, str(Path(__file__).resolve()),
                "--inside", str(output)]
     if wobbly:
@@ -618,7 +622,7 @@ def run(plugin, output, scale, expected, backend, identity, renderer="software",
         compare_outline(output)
     elif wobbly:
         compare_wobbly(output)
-    elif application == "nautilus":
+    elif application != "synthetic":
         from PIL import Image, ImageChops
         before = Image.open(output / "effect-off.png").convert("RGB")
         after = Image.open(output / "effect-on.png").convert("RGB")
@@ -757,7 +761,7 @@ if __name__ == "__main__":
     parser.add_argument("--conflicts", action="store_true", help="Exercise installer handoff/reinstall/recovery against live built-in blur")
     parser.add_argument("--screenshot-api", choices=("spectacle", "dbus"), default="spectacle")
     parser.add_argument("--conflict-effect", choices=("blur", "glass", "glass_x11", "forceblur", "forceblur_x11", "better_blur_dx", "better_blur_dx_woapi"), default="blur")
-    parser.add_argument("--application", choices=("synthetic", "nautilus"), default="synthetic")
+    parser.add_argument("--application", choices=("synthetic", "nautilus", "showtime", "calculator"), default="synthetic")
     parser.add_argument("--material", choices=("water", "normal", "frosted"))
     parser.add_argument("--wobbly", action="store_true", help="Exercise moving glass in isolated X11; requires xdotool and xprop")
     parser.add_argument("--damage", action="store_true", help="Compare a partial backdrop update against a full repaint")
