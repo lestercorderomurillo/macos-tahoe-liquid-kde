@@ -1,19 +1,19 @@
 {
-  "version": "0.100.3",
+  "version": "0.100.4",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Recover unavailable Kitty packages in the CachyOS dependency transaction for the bundled Tahoe Terminal profile.",
+  "scope": "Restore terminal backdrop blur for Konsole and GNOME Console and translate the Kitty recovery message.",
   "checks": [
     {
-      "command": "CachyOS isolated pacman transaction with the reported mirror failures, install Kitty from archive, install bundled terminal profile, launch Kitty with profile and execute a shell command under Xvfb, then uninstall profile.",
+      "command": "Isolated KWin/Wayland capture with the candidate effect loaded and unloaded, using actual Konsole and GNOME Console windows against a checkerboard.",
       "result": "passed"
     },
     {
-      "command": "pytest tests/test_terminal.py tests/test_utils_deps.py tests/test_cli.py -k 'terminal or pkg_sync_install or cachyos_kitty or check_deps'",
+      "command": "python -m pytest -q tests/test_multilanguage.py::test_every_python_message_has_a_complete_catalog",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested the reported failure fixed, tested, and released as recommended.",
-  "coverage_limits": "13 focused tests passed. The shared implementation ran inside an isolated CachyOS filesystem with the host package index, repository signatures and software-rendered X11. Full Plasma installation and Wayland rendering were outside this check.",
-  "source_sha256": "68cc195e772fdfaa242445effbb263a557e748117695e257039356db09ad9ca3"
+  "approval": "The maintainer approved the side-by-side terminal preview and requested recommended publication.",
+  "coverage_limits": "Shared Wayland effect tested with a translucent Konsole profile and GNOME Console. Measured checkerboard edge contrast fell from 39 to 2.8 and from 18 to 0.9 respectively. X11 and full desktop reinstallation were not exercised for this fix.",
+  "source_sha256": "c294c2a01ee986b60f85326b428a5155cab2f0afcadc24f36e3b1fe5196a278b"
 }
