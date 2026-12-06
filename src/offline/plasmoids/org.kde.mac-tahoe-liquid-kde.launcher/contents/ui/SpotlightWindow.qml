@@ -286,7 +286,19 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
-            topFill: popup.smartSearch ? Qt.tint(bottomFill, Qt.rgba(0, 0, 0, 0.34)) : bottomFill
+            topFill: bottomFill
+            Rectangle {
+                anchors.fill: parent
+                z: 1
+                visible: popup.smartSearch
+                radius: field.radius
+                antialiasing: true
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.94) }
+                    GradientStop { position: 0.48; color: Qt.rgba(0.055, 0.055, 0.062, 0.72) }
+                    GradientStop { position: 1; color: Qt.rgba(0.15, 0.15, 0.16, 0.32) }
+                }
+            }
             visible: !popup.previewing
             capsule: popup.smartSearch || popup.bodyHeight === 0
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
