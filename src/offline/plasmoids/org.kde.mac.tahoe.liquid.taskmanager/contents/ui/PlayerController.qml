@@ -45,6 +45,8 @@ RowLayout {
 
             textItem: PlasmaComponents3.Label {
                 id: songText
+                color: toolTipDelegate.dockToolTip ? "white" : Kirigami.Theme.textColor
+                Binding on opacity { when: toolTipDelegate.dockToolTip; value: 1 }
                 maximumLineCount: artistText.visible ? 1 : 2
                 wrapMode: Text.NoWrap
                 elide: parent.state ? Text.ElideNone : Text.ElideRight
@@ -63,6 +65,8 @@ RowLayout {
 
             textItem: PlasmaExtras.DescriptiveLabel {
                 id: artistText
+                color: toolTipDelegate.dockToolTip ? "white" : Kirigami.Theme.textColor
+                Binding on opacity { when: toolTipDelegate.dockToolTip; value: 1 }
                 wrapMode: Text.NoWrap
                 elide: parent.state ? Text.ElideNone : Text.ElideRight
                 text: toolTipDelegate.playerData?.artist ?? ""

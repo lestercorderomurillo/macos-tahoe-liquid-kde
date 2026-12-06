@@ -19,7 +19,6 @@ pragma ComponentBehavior: Bound
 import QtCore
 import QtQuick
 import org.kde.ksvg as KSvg
-import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents3
 
 Item {
@@ -111,11 +110,6 @@ Item {
         visible: tip.compact && !!tip.popup
         horizontalAlignment: Text.AlignHCenter
         textFormat: Text.PlainText
-        Binding on color {
-            when: !!tile.item
-            value: tile.item ? AdaptiveContrast.resolve(sampler, label, "white",
-                tile.item.fillColor, "controlcenter.tile", tile.item, tip.popup?.contentItem,
-                label.Kirigami.Theme.textColor) : label.Kirigami.Theme.textColor
-        }
+        color: "white"
     }
 }

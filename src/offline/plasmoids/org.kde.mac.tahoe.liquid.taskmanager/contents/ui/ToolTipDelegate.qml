@@ -70,12 +70,13 @@ Loader {
     active: !blockingUpdates && rootIndex !== undefined && ((parentTask && parentTask.containsMouse) || Window.visibility !== Window.Hidden)
     asynchronous: true
 
-    readonly property bool compactDockLabel: isLauncher && parentTask?.tasksRoot.iconsOnly && !playerData
+    readonly property bool dockToolTip: parentTask?.tasksRoot.iconsOnly ?? false
+    readonly property bool compactDockLabel: isLauncher && dockToolTip && !playerData
     Native.DockToolTip {
         // Keep the interactive thumbnail, group and media delegates above the glass.
         z: -1
         compact: false
-        popupOwner: toolTipDelegate.parentTask?.tasksRoot.iconsOnly && !toolTipDelegate.compactDockLabel
+        popupOwner: toolTipDelegate.dockToolTip && !toolTipDelegate.compactDockLabel
             ? toolTipDelegate : null
     }
 

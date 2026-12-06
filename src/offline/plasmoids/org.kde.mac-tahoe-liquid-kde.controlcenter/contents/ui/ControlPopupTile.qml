@@ -11,8 +11,7 @@ import org.kde.mac.tahoe.launcher as Native
 ControlTile {
     id: popupTile
     property var backdrop: null
-    surfaceTint: Native.AdaptiveContrast.surfaceTint(backdrop, popupTile, "white", fillColor,
-                    "controlcenter.glass")
+    surfaceTint: Native.AdaptiveContrast.componentSurfaceTint(backdrop, popupTile, fillColor)
     palette.windowText: "white"
     palette.text: "white"
     palette.buttonText: "white"

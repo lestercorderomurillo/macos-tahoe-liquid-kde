@@ -2530,10 +2530,9 @@ void BlurEffect::blur(
     const bool plasma = resourceClass == QStringLiteral("plasmashell") || resourceClass == QStringLiteral("org.kde.plasmashell");
     const auto caption = w->caption();
     const bool notification = isProjectNotification(resourceClass, caption);
-    const bool componentTint = notification || (plasma && (caption == QStringLiteral("mttkde-control-center")
+    const bool componentTint = notification || (plasma && (usesControlCenterGlass(caption)
         || caption == QStringLiteral("mttkde-wifi") || caption == QStringLiteral("mttkde-bluetooth")
         || caption == QStringLiteral("mttkde-battery")));
-    const bool predictedPopup = componentTint || (plasma && usesControlCenterGlass(caption));
     const bool inPlace = qFuzzyIsNull(data.xTranslation()) && qFuzzyIsNull(data.yTranslation())
         && qFuzzyCompare(data.xScale(), 1.0) && qFuzzyCompare(data.yScale(), 1.0);
     const QRect sampleRect = backgroundRect.intersected(w->frameGeometry().toAlignedRect());
@@ -2541,13 +2540,12 @@ void BlurEffect::blur(
     const bool cardMenu = blurInfo.panelMenuCard;
     // Feed the client the untinted resting backdrop. Reading our own adjusted
     // output here would toggle the correction on and off over a white page.
-    const bool cardDue = (predictedPopup || cardMenu) && BlurConfig::dynamicTinting() && inPlace && !sampleRect.isEmpty()
+    const bool cardDue = (componentTint || cardMenu) && BlurConfig::dynamicTinting() && inPlace && !sampleRect.isEmpty()
         && (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= settledInterval);
     const QByteArray naturalGrid = cardDue ? readBackdropGrid(renderTarget, viewport, sampleRect, 64) : QByteArray();
     QVector4D cardContrast;
-    // The status and notification popups apply one client tint across each component.
-    if (!componentTint && (cardMenu || (predictedPopup && !blurInfo.clientShapes.isEmpty()))
-        && BlurConfig::dynamicTinting() && !wobblySurface) {
+    // Popups with a component-wide client tint already apply the full correction.
+    if (cardMenu && !componentTint && BlurConfig::dynamicTinting() && !wobblySurface) {
         const bool light = w->window()->palette().color(QPalette::WindowText).lightnessF() < 0.5;
         const float transmission = light ? m_cardTransmission.x() : m_cardTransmission.y();
         // Use the darker possible fill in dark mode. The client knows its
@@ -2757,14 +2755,14 @@ void BlurEffect::blur(
     const auto panelMaterial = m_componentMaterials.constFind(QStringLiteral("panel"));
     const bool panel = plasma && w->isDock() && panelMaterial != m_componentMaterials.cend() && &panelMaterial.value() == &material;
     const bool spatialBackdrop = (plasma && namedPopup) || shellMenu || about || notification || panel;
-    if ((panel || BlurConfig::dynamicTinting()) && spatialBackdrop && !sampleRect.isEmpty() && (!predictedPopup || inPlace)) {
+    if ((panel || BlurConfig::dynamicTinting()) && spatialBackdrop && !sampleRect.isEmpty() && (!componentTint || inPlace)) {
         constexpr int movingAboutInterval = 250;
         const int sampleInterval = about && w->isUserMove() ? movingAboutInterval : settledInterval;
-        if ((predictedPopup || cardMenu) ? cardDue : (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= sampleInterval)) {
+        if ((componentTint || cardMenu) ? cardDue : (!blurInfo.contrastTimer.isValid() || blurInfo.contrastTimer.elapsed() >= sampleInterval)) {
             blurInfo.contrastTimer.start();
             // Keep the spatial resolution independent of the sampling interval.
             constexpr int side = 64;
-            const auto pixels = (predictedPopup || cardMenu) ? naturalGrid : readBackdropGrid(renderTarget, viewport, sampleRect, side);
+            const auto pixels = (componentTint || cardMenu) ? naturalGrid : readBackdropGrid(renderTarget, viewport, sampleRect, side);
             if (!pixels.isEmpty()) {
                 const bool sameGrid = blurInfo.contrastGrid.size() == side * side * 3
                     && blurInfo.sampleBounds == sampleRect
