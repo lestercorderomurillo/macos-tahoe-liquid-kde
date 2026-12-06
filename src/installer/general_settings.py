@@ -19,9 +19,9 @@ COMPUTER_ART = SOURCE / "offline/plasmoids/org.kde.mac.tahoe.liquid.globalmenu/q
 SPECIFICATIONS = (("chip", "Chip"), ("graphics", "Graphics"), ("memory", "Memory"), ("disk", "Startup disk"))
 
 
-def show_device_information(window, information):
-    overview = window.content.findChild(QWidget, "general-device-overview")
-    if overview is None:
+def show_device_information(window, information, *, fade_in=False):
+    panel = window.content.findChild(QWidget, "general-page-panel")
+    if panel is None:
         return
 
     def set_text(key, value):
@@ -37,27 +37,23 @@ def show_device_information(window, information):
         value = information.get(key)
         set_text(key, value if value and value != "Unknown" else window.t("Unavailable"))
 
-    overview.show()
-    if window.device_overview_shown:
-        return
-    window.device_overview_shown = True
-    duration = overview.style().styleHint(QStyle.StyleHint.SH_Widget_Animation_Duration)
-    if duration > 0:
-        opacity = QGraphicsOpacityEffect(overview)
+    duration = panel.style().styleHint(QStyle.StyleHint.SH_Widget_Animation_Duration)
+    if fade_in and duration > 0:
+        opacity = QGraphicsOpacityEffect(panel)
         opacity.setOpacity(0)
-        overview.setGraphicsEffect(opacity)
-        fade = QPropertyAnimation(opacity, b"opacity", overview)
+        panel.setGraphicsEffect(opacity)
+        fade = QPropertyAnimation(opacity, b"opacity", panel)
         fade.setDuration(min(duration, 200))
         fade.setStartValue(0.0)
         fade.setEndValue(1.0)
         fade.setEasingCurve(QEasingCurve.Type.OutCubic)
         fade.finished.connect(opacity.deleteLater)
         fade.start()
+    panel.show()
 
 
 def load_device_information(window):
     window.general_device_information = None
-    window.device_overview_shown = False
     probe = QProcess(window)
 
     def finish(code):
@@ -70,7 +66,7 @@ def load_device_information(window):
             keys = ("vendor", "model", "os", *(name for name, _ in SPECIFICATIONS))
             window.general_device_information = {key: data[key] for key in keys if isinstance(data.get(key), str)}
         if window.page == "general" and hasattr(window, "content") and not window.inline_review:
-            show_device_information(window, window.general_device_information)
+            show_device_information(window, window.general_device_information, fade_in=True)
         probe.deleteLater()
 
     probe.finished.connect(lambda code, _status: finish(code))
@@ -108,6 +104,9 @@ def general_page(window, applications_title):
     from wizard_window import SETTINGS_ROW_INSET, relative_font
 
     panel = QWidget()
+    panel.setObjectName("general-page-panel")
+    if window.general_device_information is None:
+        panel.hide()
     panel.setMaximumWidth(520)
     outer = QHBoxLayout()
     outer.addStretch()
@@ -117,17 +116,6 @@ def general_page(window, applications_title):
     column = QVBoxLayout(panel)
     column.setContentsMargins(0, 6, 0, 0)
     column.setSpacing(12)
-
-    overview = QWidget()
-    overview.setObjectName("general-device-overview")
-    policy = overview.sizePolicy()
-    policy.setRetainSizeWhenHidden(True)
-    overview.setSizePolicy(policy)
-    overview.hide()
-    device = QVBoxLayout(overview)
-    device.setContentsMargins(0, 0, 0, 0)
-    device.setSpacing(column.spacing())
-    column.addWidget(overview)
 
     hero = QVBoxLayout()
     hero.setSpacing(3)
@@ -144,7 +132,7 @@ def general_page(window, applications_title):
     system.setProperty("mutedText", True)
     system.setAlignment(Qt.AlignmentFlag.AlignHCenter)
     hero.addWidget(system)
-    device.addLayout(hero)
+    column.addLayout(hero)
 
     card = window.option_card()
     details = QGridLayout(card)
@@ -160,7 +148,7 @@ def general_page(window, applications_title):
         value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         details.addWidget(value, index, 1)
-    device.addWidget(card)
+    column.addWidget(card)
 
     def group(first, second):
         card = window.option_card()
@@ -204,7 +192,7 @@ def general_page(window, applications_title):
     badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
     diameter = max(18, badge.fontMetrics().height() + 2)
     badge.setFixedSize(diameter, diameter)
-    badge.setStyleSheet(f"background: #c93630; color: white; border-radius: {diameter // 2}px;")
+    badge.setStyleSheet(f"background: #66666b; color: white; border-radius: {diameter // 2}px;")
     updates.layout().insertWidget(1, badge)
     group(updates, settings_link(window, report_title, "general-report", open_issue, external=True))
     refresh_update_badge(window)
