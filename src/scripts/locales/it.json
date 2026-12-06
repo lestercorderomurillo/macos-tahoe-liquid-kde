@@ -566,6 +566,7 @@
   "Firefox: incomplete managed marker in {path}; profile skipped": "Firefox: incompleto marcatore gestito in {path}; profilo saltato",
   "Firefox: {value1} was not themed ({exc})": "Firefox: {value1} non era a tema ({exc})",
   "Fix Tahoe Terminal installation when CachyOS mirrors return 404 for Kitty.": "Corretta l’installazione di Tahoe Terminal quando i mirror di CachyOS restituiscono un errore 404 per Kitty.",
+  "Fix Spotlight button transitions and enlarge the search icon.": "Corregge le transizioni dei pulsanti di Spotlight e ingrandisce l’icona di ricerca.",
   "Fix a Plasma crash when typing calculations in Spotlight.": "Risolve un arresto anomalo di Plasma durante la digitazione di calcoli in Spotlight.",
   "Flat": "Piatti",
   "Flatpak apps may use their own appearance. No system remote is changed.": "Le app Flatpak possono usare il proprio aspetto. Nessun telecomando del sistema è cambiato.",

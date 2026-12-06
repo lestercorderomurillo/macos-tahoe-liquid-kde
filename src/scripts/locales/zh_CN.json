@@ -566,6 +566,7 @@
   "Firefox: incomplete managed marker in {path}; profile skipped": "Firefox:未完成管理标记在 {path};",
   "Firefox: {value1} was not themed ({exc})": "Firefox: {value1} 不有主题 ({exc})",
   "Fix Tahoe Terminal installation when CachyOS mirrors return 404 for Kitty.": "修复 CachyOS 镜像下载 Kitty 时返回 404 错误导致 Tahoe 终端安装失败的问题。",
+  "Fix Spotlight button transitions and enlarge the search icon.": "修复了聚焦搜索按钮的过渡动画，并放大了搜索图标。",
   "Fix a Plasma crash when typing calculations in Spotlight.": "修复在 Spotlight 中输入算式时 Plasma 崩溃的问题。",
   "Flat": "扁平",
   "Flatpak apps may use their own appearance. No system remote is changed.": "Flatpak 应用的外观可能不同。不会更改系统级远程仓库。",
