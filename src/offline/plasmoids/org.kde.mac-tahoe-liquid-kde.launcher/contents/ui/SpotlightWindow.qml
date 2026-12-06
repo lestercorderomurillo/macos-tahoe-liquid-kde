@@ -49,7 +49,7 @@ PlasmaCore.Dialog {
     readonly property color ink: "#f7f7f8"
     readonly property var modes: [i18n("Applications"), i18n("Files"), i18n("Actions"), i18n("Clipboard")]
     readonly property var icons: [Qt.resolvedUrl("icons/AppsIcon.svg"), Qt.resolvedUrl("icons/files.svg"),
-                                  Qt.resolvedUrl("icons/actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
+                                  Qt.resolvedUrl(smartSearch ? "icons/actions.svg" : "icons/classic-actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
     readonly property var modeIconSizes: [34, 26, 28, 25]
     property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
     Behavior on barHeight { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
@@ -176,11 +176,14 @@ PlasmaCore.Dialog {
             requestActivate();
         }
         nextScope = index === 1 ? Native.SpotlightModel.Files : Native.SpotlightModel.Actions;
-        if (fromBrowser || kicker.incomingWindow === popup || kicker.switchDuration === 0) applyScope();
+        // Start growing the classic field as soon as the four bubbles retract,
+        // just as Applications and Clipboard do when opening their browser.
+        if (modeButtons || fromBrowser || kicker.incomingWindow === popup || kicker.switchDuration === 0) applyScope();
         else if (nextScope !== scope || choosing || input.text) scopeChange.start();
     }
     property int nextScope: Native.SpotlightModel.Everywhere
     property real resultOpacity: 1
+    readonly property real scopeContentOpacity: resultOpacity * (1 - chooserProgress)
     function applyScope() {
         choosing = false;
         input.clear();
@@ -381,7 +384,7 @@ PlasmaCore.Dialog {
                 ControlsImpl.IconImage {
                     anchors.centerIn: parent
                     width: Math.min(button.width, popup.modeIconSizes[button.index] * popup.chooserProgress); height: width
-                    source: popup.icons[index]
+                    source: popup.icons[button.index]
                     color: "white"
                 }
                 MouseArea {
@@ -435,13 +438,15 @@ PlasmaCore.Dialog {
             ControlsImpl.IconImage {
                 id: leading
                 visible: popup.browsing || !popup.smartSearch || popup.scope !== Native.SpotlightModel.Everywhere
-                anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : 15
+                anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : classicMagnifier ? 18 : 15
                 anchors.verticalCenter: parent.verticalCenter
-                width: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? 34 : !popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 32 : 29; height: width
-                source: popup.browsing ? popup.icons[kicker.appsWindow.clipboardMode ? 3 : 0]
+                readonly property bool classicMagnifier: !popup.smartSearch && !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere
+                width: classicMagnifier ? 28 : !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? 34 : !popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 32 : 29; height: width
+                source: classicMagnifier ? Qt.resolvedUrl("../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/symbols/mttkde-control-search.svg")
+                        : popup.browsing ? popup.icons[kicker.appsWindow.clipboardMode ? 3 : 0]
                         : popup.scope === Native.SpotlightModel.Files ? popup.icons[1]
-                        : popup.scope === Native.SpotlightModel.Actions ? (popup.smartSearch ? popup.icons[2] : Qt.resolvedUrl("icons/classic-actions.svg")) : ""
-                name: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? "search" : ""
+                        : popup.scope === Native.SpotlightModel.Actions ? popup.icons[2] : ""
+                name: !classicMagnifier && !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? "search" : ""
                 color: "white"
             }
             Controls.TextField {
@@ -585,7 +590,7 @@ PlasmaCore.Dialog {
         }
         ListView {
             id: filters
-            opacity: popup.resultOpacity
+            opacity: popup.scopeContentOpacity
             x: kicker.categorySideInset + (classicFiles ? 4 : 0)
             y: popup.barHeight + popup.gap + (popup.smartSearch && popup.fileGrid ? kicker.siriCategoryTopInset : kicker.categoryTopInset)
             width: canvas.width - 2 * x
@@ -643,7 +648,7 @@ PlasmaCore.Dialog {
         }
         GridView {
             id: files
-            opacity: popup.resultOpacity
+            opacity: popup.scopeContentOpacity
             visible: !popup.previewing && popup.fileGrid
             readonly property int inset: popup.smartSearch ? 20 : 8
             readonly property int columns: popup.smartSearch ? 4 : 5
@@ -727,7 +732,7 @@ PlasmaCore.Dialog {
         }
         ListView {
             id: list
-            opacity: popup.resultOpacity
+            opacity: popup.scopeContentOpacity
             visible: !popup.previewing && popup.resultsPanel && !popup.fileGrid && !popup.inlineAnswer
             readonly property int topInset: popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 15 : 8
             y: popup.barHeight + popup.gap + popup.filterHeight + topInset; x: 8
