@@ -455,6 +455,8 @@ PlasmaCore.Dialog {
                             anchors.fill: parent
                             visible: !thumbnail.ready
                             name: tile.model.decoration
+                            sourceSize: Qt.size(width, height)
+                            fillMode: Image.PreserveAspectFit
                             color: popup.smartSearch ? "white" : "transparent"
                         }
                     }
@@ -547,7 +549,7 @@ PlasmaCore.Dialog {
         Controls.ScrollView {
             id: chatScroll
             visible: popup.chat
-            x: 28; y: 24; width: canvas.width - 56; height: Math.max(0, popup.bodyHeight - 48)
+            x: 30; y: 24; width: canvas.width - 60; height: Math.max(0, popup.bodyHeight - 48)
             contentWidth: availableWidth
             clip: true
             Column {
@@ -563,6 +565,7 @@ PlasmaCore.Dialog {
                     text: matches.asking ? i18n("Waiting for the local model…") : matches.answerError || matches.answer
                     color: popup.ink
                     font.family: popup.textFamily
+                    font.letterSpacing: -0.22
                     font.pixelSize: 15
                 }
                 Controls.Button {
