@@ -22,9 +22,13 @@ Item {
 	id: main
 	readonly property QtObject iconThemeWatcher: Tahoe.IconThemeWatcher {}
 	readonly property bool goldenGateEdition: false
-	readonly property bool smartSurface: detachedSearch && root.smartSearch
+	readonly property bool smartSurface: root.fromSpotlight && root.smartSearch
 	readonly property bool lightSurface: !isDarkTheme
-	property bool clipboardMode: false
+	enum Category { Applications, Files, Actions, Clipboard }
+    property int category: MainView.Applications
+    readonly property bool clipboardMode: category === MainView.Clipboard
+    readonly property bool scopedResults: category === MainView.Files || category === MainView.Actions
+    readonly property bool showingResults: scopedResults || searching
     property real clipboardProgress: clipboardMode ? 1 : 0
     Behavior on clipboardProgress {
         enabled: root.visible
@@ -38,7 +42,10 @@ Item {
         onCopied: root.visible = false
     }
     function showClipboard(value) {
-        clipboardMode = value;
+        selectCategory(value ? MainView.Clipboard : MainView.Applications);
+    }
+    function selectCategory(next) {
+        category = next;
         searchText = "";
         focusSearch();
     }
@@ -47,7 +54,7 @@ Item {
         if (root.fromSpotlight && kicker.spotlightWindow.inputField.text !== searchText)
             kicker.spotlightWindow.inputField.text = searchText;
     }
-    readonly property Item browserKeyTarget: clipboardMode ? clipboardView : searching ? searchList : appList.viewItem
+    readonly property Item browserKeyTarget: clipboardMode ? clipboardView : showingResults ? searchList : appList.viewItem
 	readonly property bool searching: searchText !== ""
 	readonly property var searchBar: root.fromSpotlight ? browserControls : detachedSearch ? detachedSearchBar : inlineSearchBar
 	readonly property bool detachedSearch: root.floatingSearch
@@ -175,7 +182,7 @@ Item {
                 detachedWindow: true
 				anchors.fill: parent
 				Keys.priority: Keys.AfterItem
-				Keys.forwardTo: clipboardMode ? clipboardView : searching ? searchList : appList.viewItem
+				Keys.forwardTo: clipboardMode ? clipboardView : showingResults ? searchList : appList.viewItem
 			}
 		}
 	}
@@ -217,7 +224,7 @@ Item {
     }
     // Moving glyphs immediately leave their sampled backdrop. Keep their last
     // tint during a flick and sample the final position when scrolling settles.
-    readonly property var appsViewport: searching ? searchList : appList.viewItem
+    readonly property var appsViewport: showingResults ? searchList : appList.viewItem
     readonly property Item scrollingContent: root.visible && !clipboardMode && root.glassSettings.dynamicTinting
         && (appsViewport?.moving || appsViewport?.movedWithWheel) ? appsViewport.contentItem : null
     readonly property color appMaterialFill: materialFill(root.glassSettings)
@@ -266,7 +273,7 @@ Item {
 		appList.reset()
 	}
 	function reset(){
-        clipboardMode = false;
+        category = MainView.Applications;
 		searchBar.textField.clear()
 		appList.reset()
 	}
@@ -292,7 +299,7 @@ Item {
 				id: inlineSearchBar
 				anchors.fill: parent
 				Keys.priority: Keys.AfterItem
-				Keys.forwardTo: clipboardMode ? clipboardView : searching ? searchList : appList.viewItem
+				Keys.forwardTo: clipboardMode ? clipboardView : showingResults ? searchList : appList.viewItem
 			}
 		}
 
@@ -322,9 +329,9 @@ Item {
 				AllAppsList {
 					id: appList
 					anchors.fill: parent
-					opacity: main.searching ? 0 : 1
+					opacity: main.showingResults ? 0 : 1
 					visible: opacity > 0
-					enabled: !main.searching
+					enabled: !main.showingResults
 					Behavior on opacity { NumberAnimation { duration: 100; easing.type: Easing.OutQuart } }
 					Keys.priority: Keys.AfterItem
 					Keys.forwardTo: searchBar.textField
@@ -333,9 +340,9 @@ Item {
 				SearchList {
 					id: searchList
 					anchors.fill: parent
-					opacity: main.searching ? 1 : 0
+					opacity: main.showingResults ? 1 : 0
 					visible: opacity > 0
-					enabled: main.searching
+					enabled: main.showingResults
 					Behavior on opacity { NumberAnimation { duration: 100; easing.type: Easing.OutQuart } }
 					Keys.priority: Keys.AfterItem
 					Keys.forwardTo: searchBar.textField

@@ -12,18 +12,28 @@ import org.kde.plasma.extras as PlasmaExtras
 AppListView {
     id: searchList
     model: Native.SpotlightModel { id: matches }
+    function updateResults() {
+        const active = root.visible && !main.clipboardMode;
+        const text = active ? main.searchText : "";
+        const scope = active && main.category === MainView.Files ? Native.SpotlightModel.Files
+            : active && main.category === MainView.Actions ? Native.SpotlightModel.Actions
+            : text ? Native.SpotlightModel.Applications : Native.SpotlightModel.Everywhere;
+        matches.search(text, scope);
+        deferHoverAtCurrentPosition();
+    }
     Connections {
         target: main
-        function onSearchTextChanged() {
-            const text = main.clipboardMode ? "" : main.searchText;
-            matches.search(text, text ? Native.SpotlightModel.Applications : Native.SpotlightModel.Everywhere);
-            searchList.deferHoverAtCurrentPosition();
-        }
+        function onSearchTextChanged() { searchList.updateResults(); }
+        function onCategoryChanged() { searchList.updateResults(); }
+    }
+    Connections {
+        target: root
+        function onVisibleChanged() { searchList.updateResults(); }
     }
     onCountChanged: currentIndex = count ? 0 : -1
     PlasmaExtras.PlaceholderMessage {
         anchors.centerIn: parent
-        visible: !searchList.count
+        visible: !searchList.count && !matches.searchPending
         text: i18nc("@info:status", "No matches")
         Kirigami.Theme.textColor: "white"
         iconName: "edit-none-symbolic"

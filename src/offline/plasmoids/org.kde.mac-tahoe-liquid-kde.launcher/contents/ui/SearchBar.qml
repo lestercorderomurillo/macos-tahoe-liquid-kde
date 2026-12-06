@@ -40,7 +40,8 @@ RowLayout {
         Layout.rightMargin: 0
         Layout.preferredWidth: searchFieldBar.detachedWindow ? 29 : 25
         Layout.preferredHeight: Layout.preferredWidth
-        source: main.clipboardMode ? Qt.resolvedUrl('icons/ClipboardIcon.svg') : Qt.resolvedUrl('icons/AppsIcon.svg')
+        source: main.clipboardMode ? Qt.resolvedUrl('icons/ClipboardIcon.svg') : main.category === MainView.Files ? Qt.resolvedUrl('icons/files.svg')
+            : main.category === MainView.Actions ? Qt.resolvedUrl('icons/actions.svg') : Qt.resolvedUrl('icons/AppsIcon.svg')
         color: "white"
     }
 
@@ -80,7 +81,8 @@ RowLayout {
                 main.focusSearch();
             }
         }
-        placeholderText: main.clipboardMode ? i18n("Clipboard") : i18n("Applications")
+        placeholderText: main.clipboardMode ? i18n("Clipboard") : main.category === MainView.Files ? i18n("Files")
+            : main.category === MainView.Actions ? i18n("Actions") : i18n("Applications")
         placeholderTextColor: searchFieldBar.dimmedTextColor
         background: Rectangle{
             color: "transparent"
@@ -94,19 +96,9 @@ RowLayout {
         }
 
         Keys.onPressed: event => {
-            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_4) {
-                main.showClipboard(true);
-                event.accepted = true;
-                return;
-            }
-            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_1) {
-                main.showClipboard(false);
-                event.accepted = true;
-                return;
-            }
-            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && (event.key === Qt.Key_2 || event.key === Qt.Key_3)) {
-                kicker.openFloatingSearch(root.smartSearch);
-                kicker.spotlightWindow.choose(event.key - Qt.Key_1);
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+                && event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
+                main.selectCategory(event.key - Qt.Key_1);
                 event.accepted = true;
                 return;
             }
@@ -116,7 +108,7 @@ RowLayout {
                     clear();
                 } else if (root.fromSpotlight) {
                     kicker.openFloatingSearch(root.smartSearch);
-                } else if (main.clipboardMode) {
+                } else if (main.category !== MainView.Applications) {
                     main.showClipboard(false);
                 } else {
                     root.toggle()

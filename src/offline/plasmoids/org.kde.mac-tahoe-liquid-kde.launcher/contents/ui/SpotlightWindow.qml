@@ -55,9 +55,10 @@ PlasmaCore.Dialog {
     // before the other set appears, including when a switch is reversed.
     property real trailingControls: modeButtons ? 1 : browsing ? -1 : 0
     Behavior on trailingControls { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
-    readonly property int modeButtonGap: 6
-    readonly property int modeButtonSize: Math.max(1, Math.min(barHeight - 14,
-        Math.floor((surfaceWidth - 96) / modes.length) - modeButtonGap))
+    readonly property real chooserProgress: smartSearch ? 0 : Math.max(0, trailingControls)
+    readonly property int modeButtonGap: Math.round(8 * chooserProgress)
+    readonly property int modeButtonSize: Math.round(chooserProgress * Math.max(0,
+        Math.min(barHeight, Math.floor((surfaceWidth - 96) / modes.length) - 8)))
     readonly property bool canChooseMode: !browsing && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
     readonly property bool modeChooserVisible: choosing && canChooseMode
     readonly property bool modeMenu: modeChooserVisible && smartSearch
@@ -88,6 +89,12 @@ PlasmaCore.Dialog {
         window: popup
         surfaces: {
             const regions = popup.previewing ? [previewPane.glassRegion] : field.visible ? [field.glassRegion] : [];
+            if (!popup.previewing && popup.modeButtonSize > 0) {
+                for (let i = 0; i < buttons.count; ++i) {
+                    const button = buttons.itemAt(i);
+                    if (button) regions.push(button.glassRegion);
+                }
+            }
             if (!popup.previewing && offerResults) regions.push({x: showResults.x, y: showResults.y, width: showResults.width, height: showResults.height, radius: showResults.height / 2});
             if (body.visible) regions.push(body.glassRegion);
             const origin = canvas.windowOrigin;
@@ -102,7 +109,7 @@ PlasmaCore.Dialog {
         }
     }
     function browserPanelPosition(panelWidth, panelGap) {
-        const center = field.mapToGlobal(field.width / 2, barHeight);
+        const center = canvas.mapToGlobal(canvas.width / 2, barHeight);
         return Qt.point(Math.round(center.x - panelWidth / 2), Math.round(center.y + panelGap));
     }
     function position() {
@@ -227,11 +234,11 @@ PlasmaCore.Dialog {
             readonly property bool circularCorners: capsule || popup.smartSearch
             readonly property real power: popup.smartSearch ? 2.35 : 3.3
             property bool hovered: false
-            readonly property color rim: hovered ? "#58ffffff" : "#30ffffff"
+            property color rim: hovered ? "#58ffffff" : "#30ffffff"
             readonly property real savedOpacity: popup.dark ? popup.optics.darkOpacity : popup.optics.lightOpacity
             readonly property color bottomFill: LauncherGlass.base(savedOpacity)
             readonly property color topFill: popup.smartSearch ? LauncherGlass.top(bottomFill) : bottomFill
-            readonly property real rimWidth: popup.smartSearch ? 0.5 : 1
+            property real rimWidth: popup.smartSearch ? 0.5 : 1
             property real radius: capsule ? Math.min(width, height) / 2 : 38
             readonly property var glassRegion: {
                 const region = {x: x, y: y, width: width, height: height, radius: radius};
@@ -282,7 +289,7 @@ PlasmaCore.Dialog {
             visible: !popup.previewing
             capsule: popup.smartSearch || popup.bodyHeight === 0
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
-            width: canvas.width
+            width: canvas.width - buttons.count * (popup.modeButtonSize + popup.modeButtonGap)
             y: 0
             height: popup.chat || (!popup.smartSearch && !popup.browsing) ? popup.barHeight + popup.bodyHeight : popup.barHeight
 
@@ -318,24 +325,24 @@ PlasmaCore.Dialog {
         Repeater {
             id: buttons
             model: popup.modes.length
-            Rectangle {
+            GlassPane {
                 id: button
                 z: 1
                 required property int index
-                x: field.width - 8 - width - (buttons.count - index - 1) * (width + popup.modeButtonGap)
+                x: field.width + popup.modeButtonGap + index * (width + popup.modeButtonGap)
                 y: Math.round((popup.barHeight - height) / 2)
                 width: popup.modeButtonSize; height: width
-                radius: width / 2
-                antialiasing: true
-                visible: opacity > 0
+                capsule: true
+                visible: width > 0
                 enabled: popup.modeButtons
-                opacity: Math.max(0, popup.trailingControls)
-                color: pointer.containsMouse || popup.modeIndex === index ? "#24ffffff" : "#0dffffff"
-                border.width: 1
-                border.color: popup.modeIndex === index ? field.Kirigami.Theme.highlightColor : "#30ffffff"
+                opacity: popup.chooserProgress
+                hovered: pointer.containsMouse
+                rim: popup.modeIndex === index ? field.Kirigami.Theme.highlightColor
+                    : hovered ? "#58ffffff" : "#30ffffff"
+                rimWidth: popup.modeIndex === index ? 2 : 1
                 ControlsImpl.IconImage {
                     anchors.centerIn: parent
-                    width: Math.max(0, Math.min(button.width - 2, popup.modeIconSizes[button.index])); height: width
+                    width: Math.min(button.width, popup.modeIconSizes[button.index] * popup.chooserProgress); height: width
                     source: popup.icons[index]
                     color: "white"
                 }
@@ -404,7 +411,7 @@ PlasmaCore.Dialog {
                 anchors.fill: parent
                 readOnly: popup.working
                 leftPadding: popup.conversation ? 14 : popup.smartSearch ? 72 : 60
-                rightPadding: popup.conversation ? 42 : popup.smartSearch ? 70 : popup.browsing ? 54 : 16 + (popup.trailingControls > 0 ? buttons.count * (popup.modeButtonSize + popup.modeButtonGap) : 0)
+                rightPadding: popup.conversation ? 42 : popup.smartSearch ? 70 : popup.browsing ? 54 : 16
                 topPadding: 0; bottomPadding: 0
                 background: null
                 color: popup.ink

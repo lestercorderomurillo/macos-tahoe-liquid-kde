@@ -104,6 +104,21 @@ Item {
         },
         PlasmaExtras.MenuItem { separator: true },
         PlasmaExtras.MenuItem {
+            text: i18n("Applications")
+            visible: !root.fromSpotlight && main.scopedResults
+            onClicked: main.selectCategory(MainView.Applications)
+        },
+        PlasmaExtras.MenuItem {
+            text: i18n("Files")
+            visible: !root.fromSpotlight
+            onClicked: main.selectCategory(MainView.Files)
+        },
+        PlasmaExtras.MenuItem {
+            text: i18n("Actions")
+            visible: !root.fromSpotlight
+            onClicked: main.selectCategory(MainView.Actions)
+        },
+        PlasmaExtras.MenuItem {
             objectName: "clipboard"
             text: i18n("Clipboard")
             onClicked: main.showClipboard(true)
