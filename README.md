@@ -67,6 +67,20 @@ This project customizes the look and feel of your KDE desktop on Linux. It does 
 
 <br>
 
+![Features and screenshots](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
+
+### Showcase
+
+<p align="center">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Golden Gate Settings in light appearance over Big Sur Iridescence" width="1092">
+</p>
+
+<br>
+
+Press **Alt+Space** for Spotlight, or use Spotlight and Search or Ask in the menu bar.
+
+<br>
+
 ![Contributing](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)
 
 Bug reports, fixes, testing and documentation: see the [contribution guide](CONTRIBUTING.md).
@@ -141,20 +155,6 @@ Code contributors and issue reporters across Tahoe and Golden Gate:
   <a href="https://github.com/TejasLamba2006"><img src="src/screenshots/contributors/TejasLamba2006-437a2fdaa744.svg" width="40" height="40" alt="@TejasLamba2006" title="@TejasLamba2006"></a>
   <a href="https://github.com/Windows-10X"><img src="src/screenshots/contributors/Windows-10X-d735c1af34a7.svg" width="40" height="40" alt="@Windows-10X" title="@Windows-10X"></a>
 </p>
-
-<br>
-
-![Features and screenshots](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### Showcase
-
-<p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Golden Gate Settings in light appearance over Big Sur Iridescence" width="1092">
-</p>
-
-<br>
-
-Press **Alt+Space** for Spotlight, or use Spotlight and Search or Ask in the menu bar.
 
 <br>
 
