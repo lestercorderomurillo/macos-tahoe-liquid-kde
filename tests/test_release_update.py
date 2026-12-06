@@ -30,6 +30,7 @@ def test_update_uses_verified_release_commit(tmp_path, monkeypatch, case):
     commit(remote, "1.0.0")
     checkout = tmp_path / "checkout"
     git(tmp_path, "clone", "-q", str(remote), str(checkout))
+    git(checkout, "remote", "set-url", "origin", cli.TAHOE_FETCH_URL)
     release = commit(remote, "2.0.0" if case != "wrong-version" else "1.5.0")
     git(remote, "tag", "v2.0.0")
     commit(remote, "3.0.0")  # unpublished branch tip must never be installed

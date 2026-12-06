@@ -40,6 +40,13 @@ cd macos-tahoe-liquid-kde
 ./test --vm          # plymouth render harness (requires root, see tests/vm/)
 ```
 
+### Official updates and downstream packages
+
+The release workflow publishes only in `lestercorderomurillo/macos-tahoe-liquid-kde`.
+In-place installer updates require the matching GitHub origin (HTTPS or SSH).
+Forks and archive installations receive updates from their distributor.
+Downstream maintainers can package a new upstream release on their own schedule.
+
 ### Installer storage maintenance
 
 Recommended clones use `--filter=blob:none`: full commit ancestry is available

@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.repository == 'lestercorderomurillo/macos-tahoe-liquid-kde'
     runs-on: ubuntu-latest
     steps:
       - name: Start the Tahoe source download before checkout

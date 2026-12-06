@@ -1022,7 +1022,10 @@ def update_status() -> dict[str, object]:
     pieces so GUI and CLI never disagree. Network failures and the
     MAC_TAHOE_NO_UPDATE_CHECK opt-out resolve to ``reachable=False``
     rather than raising — a flaky GitHub must never break the window."""
+    from cli import _official_checkout
     current = read_version()
+    if not (REPO_ROOT / ".golden-gate-ready").is_file() and not _official_checkout():
+        return dict(current=current, latest="", available=False, reachable=False, managed_externally=True)
     latest = fetch_latest_release()
     if latest is None:
         return {

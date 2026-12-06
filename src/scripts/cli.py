@@ -372,10 +372,9 @@ def parse_args(argv: list[str]) -> ParsedArgs:
 
 
 # ── version checker ─────────────────────────────────────────────────────
-GITHUB_RELEASES_URL = (
-    "https://api.github.com/repos/"
-    "lestercorderomurillo/macos-tahoe-liquid-kde/releases"
-)
+TAHOE_REPOSITORY = "lestercorderomurillo/macos-tahoe-liquid-kde"
+TAHOE_FETCH_URL = f"https://github.com/{TAHOE_REPOSITORY}.git"
+GITHUB_RELEASES_URL = f"https://api.github.com/repos/{TAHOE_REPOSITORY}/releases"
 
 
 def parse_semver(version: str) -> tuple[int, int, int, int, int]:
@@ -435,6 +434,10 @@ def check_for_updates(verbose: bool = False, inline: bool = False) -> bool:
     ``inline`` overwrites a transient status line in place and pauses ~2s so
     the verdict registers before install output scrolls it away; ``verbose``
     (standalone --check-update) always announces, without the pause."""
+    if not _official_checkout():
+        if verbose:
+            print("This copy is updated by its package or fork maintainer.")
+        return False
     if inline:
         # confirm() already trails a blank line.
         print(tr('  \x1b[2mChecking for updates…\x1b[0m'), end="", flush=True)
@@ -484,6 +487,17 @@ def _git(*args: str, capture: bool = False):
         return None
 
 
+def _official_checkout() -> bool:
+    from repository_history import _canonical_origin
+    if not (REPO_ROOT / ".git").exists():
+        return False
+    for args in (("remote", "get-url", "origin"), ("ls-remote", "--get-url", TAHOE_FETCH_URL)):
+        result = _git(*args, capture=True)
+        if result is None or result.returncode or not _canonical_origin(result.stdout.strip(), TAHOE_REPOSITORY):
+            return False
+    return True
+
+
 def _repo_is_clean_git_checkout() -> bool:
     """True only when REPO_ROOT is a git working tree with no uncommitted
     changes — never auto-pull over local edits."""
@@ -521,6 +535,10 @@ def auto_update_and_reexec(argv: list[str], prog: str = "install") -> None:
 
 
 def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool = False) -> int:
+    if not _official_checkout():
+        if update_only:
+            print("This copy is updated by its package or fork maintainer.", file=sys.stderr)
+        return 1
     current = read_version().strip()
     if not re.fullmatch(r"\d+\.\d+(?:\.\d+|rc[1-9]\d*)", current):
         return 1
@@ -547,10 +565,9 @@ def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool 
         result = _git(*args, capture=True)
         return result if result is not None and result.returncode == 0 else None
 
-    repository = "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde.git"
     partial = git_ok('config', '--get', 'remote.origin.partialclonefilter')
     filtering = ['--filter=blob:none'] if partial is not None and partial.stdout.strip() == 'blob:none' else []
-    fetched = git_ok("fetch", "--no-tags", *filtering, repository, "refs/tags/v" + latest)
+    fetched = git_ok("fetch", "--no-tags", *filtering, TAHOE_FETCH_URL, "refs/tags/v" + latest)
     target = git_ok("rev-parse", "FETCH_HEAD^{commit}") if fetched is not None else None
     commit = target.stdout.strip() if target is not None else ""
     version = git_ok("show", commit + ":VERSION") if re.fullmatch(r"[0-9a-f]{40}", commit) else None
@@ -561,7 +578,7 @@ def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool 
         note(tr('Update available: {current} → {latest}', current=current, latest=latest))
         note(tr('Keeping local commits: the release is not a fast-forward'))
         return 1
-    if (not _repo_is_clean_git_checkout()
+    if (not _official_checkout() or not _repo_is_clean_git_checkout()
             or git_ok("merge", "--ff-only", "--no-overwrite-ignore", commit) is None):
         warn(tr('Could not apply the published update — keeping the current checkout'))
         print("  https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v" + latest)

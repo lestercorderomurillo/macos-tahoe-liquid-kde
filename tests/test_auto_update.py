@@ -36,6 +36,7 @@ def releases(tmp_path, monkeypatch):
     old = commit(remote, 'old release')
     local = tmp_path / 'local'
     subprocess.run(['git', 'clone', '-q', str(remote), str(local)], check=True)
+    git(local, 'remote', 'set-url', 'origin', cli.TAHOE_FETCH_URL)
     (remote / 'VERSION').write_text('0.61.10\n')
     (remote / 'installer').write_text('# new installer\n')
     new = commit(remote, 'new release')
@@ -58,7 +59,7 @@ def releases(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize('state', ['clean', 'modified', 'staged', 'untracked', 'deleted',
                                   'local-commit', 'equal', 'newer', 'invalid', 'offline',
-                                  'mismatch', 'fetch-failed', 'disabled', 'explicit'])
+                                  'mismatch', 'fetch-failed', 'disabled', 'explicit', 'fork', 'redirect'])
 def test_version_update_preserves_development_work(releases, monkeypatch, state):
     local, remote, old, new, fetches, restarts = releases
     if state in ('modified', 'staged'):
@@ -70,6 +71,12 @@ def test_version_update_preserves_development_work(releases, monkeypatch, state)
         git(local, 'config', 'status.showUntrackedFiles', 'no')
     elif state == 'deleted':
         (local / 'installer').unlink()
+    elif state == 'fork':
+        git(local, 'remote', 'set-url', 'origin', 'https://github.com/downstream/tahoe.git')
+    elif state == 'redirect':
+        git(local, 'remote', 'set-url', 'origin', 'git@github.com:' + cli.TAHOE_REPOSITORY)
+        git(local, 'config', 'url.https://github.com/downstream/.insteadOf',
+            'https://github.com/lestercorderomurillo/')
     elif state == 'local-commit':
         (local / 'experiment.py').write_text('# committed test\n')
         commit(local, 'local experiment')
@@ -92,6 +99,8 @@ def test_version_update_preserves_development_work(releases, monkeypatch, state)
     status = git(local, 'status', '--porcelain', '--untracked-files=all')
     files = {p.name: p.read_bytes() for p in local.iterdir() if p.is_file()}
     cli.auto_update_and_reexec([], prog='installer')
+    if state in ('fork', 'redirect'):
+        assert fetches == []
     if state == 'clean':
         assert git(local, 'rev-parse', 'HEAD') == new
         assert (local / 'VERSION').read_text().strip() == '0.61.10'

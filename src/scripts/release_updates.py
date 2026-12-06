@@ -64,7 +64,7 @@ def installed_status():
         current = status["current"]
     status["current"] = current
     status["available"] = bool(status["latest"] and parse_semver(status["latest"]) > parse_semver(current))
-    if status.get("reachable") and channel() == selected:
+    if (status.get("reachable") or status.get("managed_externally")) and channel() == selected:
         badge = record.with_name("menu-update-" + selected)
         if status["available"]:
             atomic_write(badge, (str(REPO_ROOT.resolve()) + "\n" + current + "\n").encode())

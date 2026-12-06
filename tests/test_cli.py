@@ -546,7 +546,7 @@ def test_auto_update_bails_when_not_a_clean_git_checkout(cli_module, monkeypatch
                         lambda *a: execv_called.append(a))
 
     cli_module.auto_update_and_reexec([])
-    assert pull_calls == []      # never pulled
+    assert all(call[0] in ("remote", "ls-remote") for call in pull_calls)
     assert execv_called == []    # never re-exec'd
 
 
@@ -587,7 +587,9 @@ def test_auto_update_pulls_and_reexecs_install(cli_module, monkeypatch):
 
     def fake_git(*args, **kwargs):
         result = _Ok()
-        if args[0] == "rev-parse":
+        if args[0] in ("remote", "ls-remote"):
+            result.stdout = cli_module.TAHOE_FETCH_URL
+        elif args[0] == "rev-parse":
             result.stdout = "a" * 40
         elif args[0] == "show":
             result.stdout = "99.0.0"

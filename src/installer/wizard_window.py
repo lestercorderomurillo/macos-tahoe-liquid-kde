@@ -2849,7 +2849,8 @@ class InstallerWindow(OpaqueSurface):
     def update_checked(self, status):
         self.update_available = status.get("latest", "") if status.get("available") else ""
         self.checking_updates = False
-        self.update_message = ("Could not check for updates." if not status.get("reachable")
+        self.update_message = ("This copy is updated by its package or fork maintainer." if status.get("managed_externally")
+                               else "Could not check for updates." if not status.get("reachable")
                                else "Up to date" if not self.update_available else "")
         if self.page == "updates" and not self.inline_review:
             self.refresh_update_controls()
