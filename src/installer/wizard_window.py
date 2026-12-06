@@ -5559,8 +5559,6 @@ class InstallerWindow(OpaqueSurface):
             )
             notice.setObjectName("detail")
             self.body.addWidget(notice)
-        summary = QHBoxLayout()
-        summary.setSpacing(14)
         c = self.choices
         names = {"auto": "Automatic", "light": "Light", "dark": "Dark",
                  "glass": "Tinted", "regular": "Default", "clear": "Clear", "keep": "Keep", "golden": "Golden Gate", "tahoe": "Tahoe",
@@ -5604,49 +5602,58 @@ class InstallerWindow(OpaqueSurface):
             ("plymouth", "Boot", enabled("plymouth"), "boot"),
             ("oled_care", "OLED", enabled("oled_care"), "oled"),
         )
+        card = self.option_card()
+        self.body.addWidget(card)
+        grid = QGridLayout(card)
+        grid.setContentsMargins(12, 7, 12, 7)
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(1)
+        grid.setColumnStretch(2, 1)
         sections = {}
-        for ordered_sections in (("theme", "dock_bar", "applications"), ("desktop", "windows", "startup")):
-            stack = QVBoxLayout()
-            stack.setSpacing(7)
-            for section in ordered_sections:
-                card = self.option_card()
-                column = QVBoxLayout(card)
-                column.setContentsMargins(10, 5, 10, 5)
-                column.setSpacing(0)
-                heading = self.label("Startup & Display" if section == "startup" else SECTIONS[section][0])
-                heading.setFont(relative_font(self, .82, QFont.Weight.DemiBold))
-                column.addWidget(heading)
-                sections[section] = column
-                stack.addWidget(card)
-            stack.addStretch()
-            summary.addLayout(stack, 1)
-        sections["display"] = sections["startup"]
         for key, title, text, step in rows:
-            entry = QWidget()
-            entry.setObjectName("summaryEntry")
-            row = QHBoxLayout(entry); row.setContentsMargins(0, 1, 0, 1); row.setSpacing(9)
-            label = self.label(title); label.setObjectName("detail"); label.setFixedWidth(94)
-            label.setFont(relative_font(self, .81)); row.addWidget(label)
-            choice = self.label(text); choice.setFont(relative_font(self, .81)); row.addWidget(choice, 1)
-            button = QPushButton(self.t("Change")); button.setFlat(True)
-            button.setFont(relative_font(self, .79))
-            button.setStyleSheet(f"border:0; background:transparent; color:{self.accent}; padding:0;")
-            button.setObjectName("edit-"+key); button.setAccessibleName(self.t("Change")+" "+self.t(title))
-            button.clicked.connect(lambda _, page=step: self.edit(page)); row.addWidget(button)
-            sections[PANEL_SECTIONS[step]].addWidget(entry)
-        self.body.addLayout(summary)
+            section = PANEL_SECTIONS[step]
+            sections.setdefault("startup" if section == "display" else section, []).append((key, title, text, step))
+        index = 0
+        for section in ("theme", "desktop", "dock_bar", "windows", "applications", "startup"):
+            if index:
+                line = QFrame()
+                line.setFixedHeight(1)
+                line.setStyleSheet(f"background: {self.line};")
+                grid.addWidget(line, index, 0, 1, 4)
+                index += 1
+            entries = sections[section]
+            heading = self.label("Startup & Display" if section == "startup" else SUMMARY_SECTIONS[section][0])
+            heading.setFont(relative_font(self, .82, QFont.Weight.DemiBold))
+            grid.addWidget(heading, index, 0, len(entries), 1, Qt.AlignmentFlag.AlignTop)
+            for key, title, text, step in entries:
+                label = self.label(title)
+                label.setObjectName("detail")
+                label.setFont(relative_font(self, .81))
+                grid.addWidget(label, index, 1)
+                choice = self.label(text)
+                choice.setFont(relative_font(self, .81))
+                grid.addWidget(choice, index, 2)
+                button = QPushButton(self.t("Change"))
+                button.setFlat(True)
+                button.setFont(relative_font(self, .79))
+                button.setStyleSheet(f"border:0; background:transparent; color:{self.accent}; padding:0;")
+                button.setObjectName("edit-" + key)
+                button.setAccessibleName(self.t("Change") + " " + self.t(title))
+                button.clicked.connect(lambda _, page=step: self.edit(page))
+                grid.addWidget(button, index, 3)
+                index += 1
         notices = []
         if c["launcher"] == "keep" and (launcher_warning := self.launcher_notice()):
-            notices.append(launcher_warning)
+            notices.append(self.t(launcher_warning))
         if c["reset_layout"] and (c["panel"] or c["dock"]):
-            notices.append("Reset Dock and panel customization")
+            notices.append(self.t("Reset Dock and panel customization"))
+        if c["files"] in ("nautilus", "dolphin"):
+            notices.append(self.t("{manager} will be set as your default file manager.").format(manager=value("files")))
+        if c["plymouth"]:
+            notices.append(self.t("The theme will replace your boot animation."))
         if notices:
-            warning = self.label("")
-            warning.setObjectName("summaryWarning")
-            warning.setText("\n".join(self.t(message) for message in notices))
             dark = self.palette().window().color().lightnessF() <= .5
             red = "#ff9994" if dark else "#a32322"
-            warning.setStyleSheet(f"color: {red};")
             marker = QPixmap(32, 32)
             marker.fill(Qt.GlobalColor.transparent)
             marker.setDevicePixelRatio(2)
@@ -5661,15 +5668,20 @@ class InstallerWindow(OpaqueSurface):
             painter.drawLine(QPointF(8, 6), QPointF(8, 9.2))
             painter.drawPoint(QPointF(8, 11.8))
             painter.end()
-            icon = QLabel()
-            icon.setPixmap(marker)
-            notice_row = QHBoxLayout()
-            notice_row.setSpacing(7)
-            notice_row.addWidget(icon, 0, Qt.AlignmentFlag.AlignTop)
-            notice_row.addWidget(warning, 1)
-            self.body.addLayout(notice_row)
-
-
+            warnings = QGridLayout()
+            warnings.setHorizontalSpacing(7)
+            warnings.setVerticalSpacing(2)
+            warnings.setColumnStretch(1, 1)
+            for index, message in enumerate(notices):
+                icon = QLabel()
+                icon.setPixmap(marker)
+                warnings.addWidget(icon, index, 0, Qt.AlignmentFlag.AlignTop)
+                warning = self.label("")
+                warning.setObjectName("summaryWarning")
+                warning.setText(message)
+                warning.setStyleSheet(f"color: {red};")
+                warnings.addWidget(warning, index, 1)
+            self.body.addLayout(warnings)
 
     def edit(self, page):
         self.editing = True
