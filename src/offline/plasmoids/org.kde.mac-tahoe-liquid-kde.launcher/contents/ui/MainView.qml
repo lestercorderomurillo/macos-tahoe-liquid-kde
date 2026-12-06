@@ -108,7 +108,6 @@ Item {
 	Tahoe.LauncherSearchPopup {
 		id: searchPopup
 		objectName: "launcherSearchPopup"
-        readonly property Binding switchOpacity: Binding { target: searchPopup.contentItem; property: "opacity"; value: kicker.surfaceOpacity(root) }
 		visualParent: root.contentItem
 		popupDirection: Qt.TopEdge
 		margin: main.searchPopupGap

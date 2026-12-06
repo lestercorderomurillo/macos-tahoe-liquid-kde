@@ -947,6 +947,12 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
     std::optional<qreal> saturation;
     std::optional<qreal> contrast;
 
+    const auto resourceClass = w->window()->resourceClass();
+    const bool launcherPopup = (resourceClass == QStringLiteral("plasmashell") || resourceClass == QStringLiteral("org.kde.plasmashell"))
+        && (GlassMaterials::isSearch(w->caption()) || w->caption() == QStringLiteral("mttkde-apps"));
+    // Closing animations retain the last buffer. Keep the blur mask from that buffer too.
+    if (launcherPopup && w->isDeleted()) return;
+
     // Xwayland still advertises blur through the X11 property on KWin 6.7+,
     // even though EffectWindow::readProperty was removed from that SDK.
 #if KWIN_BUILD_X11
@@ -985,7 +991,7 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
     // property on X11. Only synthesize a full-client region for alpha
     // visuals belonging to plasmashell popup windows; opaque menus and
     // application popups keep their existing rendering path.
-    if (legacyBlurPropertyMissing && !content.has_value() && effects->xcbConnection() && w->windowId()
+    if (!launcherPopup && legacyBlurPropertyMissing && !content.has_value() && effects->xcbConnection() && w->windowId()
         && w->window()->resourceClass() == QStringLiteral("plasmashell")
         && (w->isMenu() || w->isDropdownMenu() || w->isPopupMenu() || (w->isAppletPopup() || w->isNotification() || w->isCriticalNotification()))) {
         const auto attributesCookie = xcb_get_window_attributes(
@@ -1060,6 +1066,19 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         frame = Rect(w->frameGeometry().translated(-w->x(), -w->y()).toRect());
     }
 
+    // Plasma can briefly request an empty or full rectangular mask during a configure.
+    // No launcher view paints the window corners. Wait for its shaped client region.
+    if (launcherPopup && content && (content->isEmpty() || *content == Region(w->contentsRect().toRect()))) {
+        content.reset();
+        // The single-frame SVG windows keep their outline across a same-size reconfigure.
+        if (w->caption() != QStringLiteral("mttkde-spotlight")) {
+            const auto previous = m_windows.find(w);
+            if (previous != m_windows.end() && previous->second.content
+                && previous->second.content->boundingRect() == Rect(w->contentsRect().toRect())) {
+                content = previous->second.content;
+            }
+        }
+    }
     // Commit (or evict).
     const auto &material = materialFor(w);
     const bool dark = w->window()->palette().color(QPalette::Window).lightnessF() < 0.5;
@@ -1098,7 +1117,7 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
                 && isProjectNotification(w->window()->resourceClass(), w->caption());
             const bool notificationControls = isProjectNotification(w->window()->resourceClass(), w->caption())
                 || usesControlCenterGlass(w->caption());
-            data.clientShapes = clientBlurShapes(clientRegion & w->contentsRect().toRect(), history, notificationControls);
+            data.clientShapes = clientBlurShapes(clientRegion & w->contentsRect().toRect(), history || launcherPopup, notificationControls);
         }
         data.colorMatrix = colorTransformMatrix(saturation.value_or(1.0), contrast.value_or(1.0), 1.0);
         data.windowEffect = ItemEffect(w->windowItem());
@@ -2443,7 +2462,8 @@ void BlurEffect::blur(
     const auto &gradientTop = gradientColorForPalette(material.top, material.topDark, windowPalette);
     const auto &gradientCenter = gradientColorForPalette(material.center, material.centerDark, windowPalette);
     const auto &gradientBottom = gradientColorForPalette(material.bottom, material.bottomDark, windowPalette);
-    const float modulation = opacity * opacity * blurInfo.glassReveal;
+    const float surfaceOpacity = material.launcherTint ? opacity : opacity * opacity;
+    const float modulation = surfaceOpacity * blurInfo.glassReveal;
 
     // 7. Resolve per-window corner radius
     const QMatrix4x4 colorMatrix = material.color;
@@ -2664,7 +2684,7 @@ void BlurEffect::blur(
 
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cornerSquircleLocation, cornerSquircle);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cornerRadiusLocation, nativeCornerRadius.toVector());
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.opacityLocation, float(opacity * opacity));
+        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.opacityLocation, surfaceOpacity);
         glUniform1f(m_roundedOnscreenPass.shader->uniformLocation("glassReveal"), blurInfo.glassReveal);
         glUniform1i(m_roundedOnscreenPass.shader->uniformLocation("sharpBackdrop"), 1);
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.blurSizeLocation, QVector2D(nativeBox.width(), nativeBox.height()));

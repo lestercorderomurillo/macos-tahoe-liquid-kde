@@ -12,7 +12,7 @@ import org.kde.kirigami as Kirigami
 
 RowLayout {
     id: searchFieldBar
-	spacing: !searchFieldBar.detachedWindow ? 0 : Kirigami.Units.smallSpacing
+	spacing: searchFieldBar.detachedWindow ? 12 : 8
 
     property alias textField: textField
     readonly property bool menuOpen: menuButton.menuOpen
@@ -36,10 +36,9 @@ RowLayout {
     ControlsImpl.IconImage {
         id: searchIcon
         opacity: main.clipboardMode ? 0.68 : 1
-        scale: main.clipboardMode ? 1 : (searchFieldBar.detachedWindow ? 1.3 : 1.15)
         Layout.leftMargin: searchFieldBar.detachedWindow ? 5 : 1
         Layout.rightMargin: 0
-        Layout.preferredWidth: searchFieldBar.detachedWindow ? 42 : 38
+        Layout.preferredWidth: searchFieldBar.detachedWindow ? 29 : 25
         Layout.preferredHeight: Layout.preferredWidth
         source: main.clipboardMode ? Qt.resolvedUrl('icons/ClipboardIcon.svg') : Qt.resolvedUrl('icons/AppsIcon.svg')
         color: "white"
@@ -49,7 +48,7 @@ RowLayout {
         id: textField
         Layout.fillHeight: true
         Layout.fillWidth: true
-        Layout.leftMargin: searchFieldBar.detachedWindow ? -8 : -2
+        leftPadding: 0
         font: searchFieldBar.smartCapsule
             ? Qt.font({family: main.textFont, pixelSize: 18, weight: Font.Normal})
             : Qt.font({family: searchFieldBar.detachedWindow ? main.textFont : "SF Pro Display",

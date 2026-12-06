@@ -35,7 +35,6 @@ PlasmaCore.Dialog {
 
 	location: Plasmoid.configuration.floating || Plasmoid.configuration.launcherPosition == 2 ? "Floating" : Plasmoid.location
 	hideOnWindowDeactivate: false
-    readonly property Binding switchOpacity: Binding { target: root.contentItem; property: "opacity"; value: kicker.surfaceOpacity(root) }
 
 	function checkDismissal() {
 		if (visible) {

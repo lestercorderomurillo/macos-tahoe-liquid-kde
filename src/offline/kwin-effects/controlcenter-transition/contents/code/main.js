@@ -9,51 +9,39 @@
 "use strict";
 
 // Values chosen on the tuning bench.
-const OPEN_MS = 150;
 const CLOSE_MS = 120;
 // Match the 220 ms opening zoom in Control Center, including the system motion factor.
 const GLASS_REVEAL_ROLE = 0x4d54475a;
 const PANEL = "mttkde-control-center";
-const SEARCH = "mttkde-search";
+const LAUNCHER_MS = 340;
 
-function fadeSearch(w, opening) {
-    if (effects.hasActiveFullScreenEffect || (opening ? !w.visible : w.skipsCloseAnimation)) return;
+function isLauncher(w) {
+    return w && (w.windowClass || "").split(" ").some(name => name === "plasmashell" || name === "org.kde.plasmashell")
+        && ["mttkde-search", "mttkde-spotlight", "mttkde-apps"].includes(w.caption);
+}
 
-    // Supersede Plasma's generic popup transition for this capsule.
+function fadeLauncher(w, opening) {
     const role = opening ? Effect.WindowAddedGrabRole : Effect.WindowClosedGrabRole;
     effect.grab(w, role, true);
-    const duration = animationTime(opening ? OPEN_MS : CLOSE_MS);
-
+    if (effects.hasActiveFullScreenEffect || (opening ? !w.visible : w.skipsCloseAnimation)) return;
+    const duration = animationTime(LAUNCHER_MS);
+    if (!duration) return;
     if (opening) {
-        w.searchFadeIn = animate({
-            window: w,
-            duration: duration,
-            curve: QEasingCurve.OutCubic,
-            type: Effect.Opacity,
-            from: 0.0,
-            to: 1.0
-        });
-        w.searchFadeStarted = Date.now();
-        w.searchFadeDuration = duration;
-    } else {
-        let opacity = 1.0;
-        if (w.searchFadeIn) {
-            const elapsed = Date.now() - w.searchFadeStarted;
-            const progress = Math.min(1, elapsed / Math.max(1, w.searchFadeDuration));
-            opacity = 1 - Math.pow(1 - progress, 3);
-            cancel(w.searchFadeIn);
-            delete w.searchFadeIn;
-        }
-        animate({
-            window: w,
-            duration: duration,
-            curve: QEasingCurve.InCubic,
-            type: Effect.Opacity,
-            from: opacity,
-            to: 0.0,
-            keepAlive: true
-        });
+        w.launcherFadeStarted = Date.now();
+        w.launcherFadeDuration = duration;
+        w.launcherFadeIn = animate({window: w, type: Effect.Opacity, duration: duration,
+            curve: QEasingCurve.InOutSine, from: 0.0, to: 1.0});
+        return;
     }
+    let opacity = 1.0;
+    if (w.launcherFadeIn) {
+        const progress = Math.min(1, (Date.now() - w.launcherFadeStarted) / w.launcherFadeDuration);
+        opacity = 0.5 - 0.5 * Math.cos(Math.PI * progress);
+        cancel(w.launcherFadeIn);
+        delete w.launcherFadeIn;
+    }
+    if (opacity > 0) animate({window: w, type: Effect.Opacity, duration: Math.max(1, Math.round(duration * opacity)),
+        curve: QEasingCurve.InOutSine, from: opacity, to: 0.0, keepAlive: true});
 }
 
 function isPanel(w) { return w && w.caption === PANEL; }
@@ -68,8 +56,8 @@ function opened(w) {
         effect.grab(w, Effect.WindowClosedGrabRole, true);
         return;
     }
-    if (w && w.caption === SEARCH) {
-        fadeSearch(w, true);
+    if (isLauncher(w)) {
+        fadeLauncher(w, true);
         return;
     }
     if (!isPanel(w)) return;
@@ -94,8 +82,8 @@ function closed(w) {
         }
         return;
     }
-    if (w && w.caption === SEARCH) {
-        fadeSearch(w, false);
+    if (isLauncher(w)) {
+        fadeLauncher(w, false);
         return;
     }
     if (!isPanel(w)) return;

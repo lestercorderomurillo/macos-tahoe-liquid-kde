@@ -22,7 +22,6 @@ PlasmaCore.Dialog {
     location: PlasmaCore.Types.Floating
     backgroundHints: PlasmaCore.Dialog.NoBackground
     hideOnWindowDeactivate: kicker.outgoingWindow !== popup
-    readonly property Binding switchOpacity: Binding { target: popup.contentItem; property: "opacity"; value: kicker.surfaceOpacity(popup) }
 
     property bool smartSearch: false
     property bool choosing: false
@@ -44,10 +43,11 @@ PlasmaCore.Dialog {
     readonly property var icons: [Qt.resolvedUrl("icons/AppsIcon.svg"), Qt.resolvedUrl("icons/files.svg"),
                                   Qt.resolvedUrl("icons/actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
     readonly property var modeIconSizes: [34, 26, 28, 25]
-    readonly property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
+    property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
+    Behavior on barHeight { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     readonly property size previewSize: smartSearch ? Qt.size(816, kicker.maximumPreviewHeight) : Qt.size(637, 620)
     property real surfaceWidth: Math.min(workArea.width - 32, working ? workingContent.implicitWidth + 40 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
-    Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     property real modeProgress: modeButtons ? 1 : 0
     Behavior on modeProgress { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     readonly property int modeButtonSize: Math.round(barHeight * modeProgress)
@@ -72,7 +72,7 @@ PlasmaCore.Dialog {
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
     property int bodyHeight: working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, kicker.searchHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, kicker.searchHeightLimit) - barHeight) : questionOnly ? 0 : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : hasResults ? listHeight : 0
     Behavior on bodyHeight {
-        enabled: popup.visible && !popup.working
+        enabled: popup.visible
         NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
     }
     readonly property int gap: smartSearch && bodyHeight && !chat && !previewing ? 11 : 0
@@ -176,7 +176,7 @@ PlasmaCore.Dialog {
     mainItem: FocusScope {
         id: canvas
         width: popup.surfaceWidth
-        height: popup.working ? popup.barHeight : popup.barHeight + popup.gap + popup.bodyHeight + (popup.offerResults ? showResults.topGap + showResults.height : 0)
+        height: popup.barHeight + popup.gap + popup.bodyHeight + (popup.offerResults ? showResults.topGap + showResults.height : 0)
         Native.SpotlightModel { id: matches }
         component SearchLabel: Text { font.family: popup.textFamily }
         component GlassPane: Item {
@@ -239,11 +239,12 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
-            visible: !popup.previewing && !popup.conversation
-            capsule: popup.smartSearch || !popup.hasResults
+            visible: !popup.previewing
+            capsule: popup.smartSearch || popup.bodyHeight === 0
+            radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
             width: canvas.width - (popup.modeButtonSize + popup.modeButtonGap) * buttons.count
             y: 0
-            height: !popup.smartSearch && popup.hasResults ? popup.barHeight + popup.bodyHeight : popup.barHeight
+            height: popup.chat || !popup.smartSearch ? popup.barHeight + popup.bodyHeight : popup.barHeight
 
         }
         Row {
@@ -308,11 +309,11 @@ PlasmaCore.Dialog {
         }
         GlassPane {
             id: body
-            visible: !popup.previewing && popup.smartSearch && (popup.conversation || (!popup.working && popup.bodyHeight > 0))
-            y: popup.chat ? 0 : popup.barHeight + popup.gap
+            visible: !popup.previewing && popup.smartSearch && !popup.chat && popup.bodyHeight > 0
+            y: popup.barHeight + popup.gap
             width: canvas.width
-            height: popup.conversation ? canvas.height : popup.bodyHeight
-            radius: popup.conversation ? 24 : 38
+            height: popup.bodyHeight
+            radius: Math.min(38, width / 2, height / 2)
         }
         Item {
             id: inputRow

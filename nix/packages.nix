@@ -103,6 +103,8 @@ in rec {
       mkdir -p "$out/share/kwin/effects" "$out/share/locale"
       cp -r ${offline + "/kwin-effects/acrylic-glass/locale"}/. "$out/share/locale/"
       cp -r ${offline + "/kwin-effects/controlcenter-transition"} "$out/share/kwin/effects/mttkde_controlcenter_transition"
+      mkdir -p "$out/share/kwin-x11/effects"
+      ln -s ../../kwin/effects/mttkde_controlcenter_transition "$out/share/kwin-x11/effects/mttkde_controlcenter_transition"
     '';
   };
   rounded-corners = buildPlugin "rounded-corners" (pkgs.fetchurl {

@@ -66,50 +66,28 @@ PlasmoidItem {
     property SpotlightWindow spotlightWindow
     property MenuRepresentation appsWindow
     // Keep the outgoing surface mapped until the destination has drawn a frame.
-    // Both native windows and the detached field follow the same progress.
+    // KWin fades the captured windows, including their blur, in one paint pass.
     property var outgoingWindow: null
     property var incomingWindow: null
-    property real switchProgress: 1
-    readonly property int switchDuration: Kirigami.Units.longDuration
+    readonly property int switchDuration: Math.round(Kirigami.Units.longDuration * 1.6)
     function prepareSwitch(source, destination) {
         if (destination === incomingWindow) return;
-        const reversing = destination === outgoingWindow;
-        const start = reversing ? 1 - switchProgress : 0;
-        switchAnimation.stop();
         outgoingWindow = source?.visible ? source : null;
         incomingWindow = outgoingWindow ? destination : null;
-        switchProgress = incomingWindow ? start : 1;
-        if (reversing && incomingWindow) switchAnimation.start();
-    }
-    function surfaceOpacity(surface) {
-        if (surface === incomingWindow) return switchProgress;
-        if (surface === outgoingWindow) return 1 - switchProgress;
-        return 1;
+        if (incomingWindow?.visible) incomingWindow.requestUpdate();
     }
     Connections {
         target: kicker.incomingWindow
-        function onFrameSwapped() {
-            if (kicker.incomingWindow && !switchAnimation.running) switchAnimation.start();
-        }
+        function onFrameSwapped() { kicker.finishSwitch(); }
         function onVisibleChanged() {
             if (kicker.incomingWindow && !kicker.incomingWindow.visible) kicker.finishSwitch();
         }
     }
     function finishSwitch() {
-        switchAnimation.stop();
-        if (outgoingWindow) outgoingWindow.visible = false;
+        const previous = outgoingWindow;
         outgoingWindow = null;
         incomingWindow = null;
-        switchProgress = 1;
-    }
-    NumberAnimation {
-        id: switchAnimation
-        target: kicker
-        property: "switchProgress"
-        to: 1
-        duration: kicker.switchDuration
-        easing.type: Easing.InOutCubic
-        onFinished: kicker.finishSwitch()
+        if (previous) previous.visible = false;
     }
     function ensureAppsWindow() {
         if (!appsWindow) appsWindow = menuRepresentation.createObject(kicker);

@@ -39,6 +39,9 @@ def _install_transition(*, existing_only: bool = False) -> None:
         return
     if not install_tree(TRANSITION_SRC, TRANSITION_DEST, "Control Center transition"):
         return
+    # The split X11 compositor discovers scripted effects in its own data namespace.
+    if not install_tree(TRANSITION_SRC, DATA_HOME / "kwin-x11/effects" / TRANSITION_ID, "Launcher and Control Center transition (X11)"):
+        return
     if existing_only:
         if TRANSITION_ID not in (_loaded_effects() or ()):
             return
@@ -58,6 +61,7 @@ def _uninstall_transition() -> None:
     kw_write("--file", "kwinrc", "--group", "Plugins", "--key", f"{TRANSITION_ID}Enabled", "false")
     qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.unloadEffect", TRANSITION_ID)
     remove_tree(TRANSITION_DEST, "Control Center transition")
+    remove_tree(DATA_HOME / "kwin-x11/effects" / TRANSITION_ID, "Launcher and Control Center transition (X11)")
 BUILD = build_dir("kwin-effects/acrylic-glass")
 HOME = Path.home()
 LEGACY_USER_PLUGIN_DIR = HOME / ".local/lib/qt6/plugins"

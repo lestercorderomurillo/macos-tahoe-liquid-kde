@@ -111,18 +111,29 @@ public:
             }
             object->setProperty("_mttkde_glass_source", source);
             if (object->property("imagePath").toString() != path) object->setProperty("imagePath", path);
-            // Dialog manages blur from a separate default frame. Submit the
-            // visible replacement's mask so glass ends at the painted edge.
+            // Apply the painted frame's mask after Qt Quick advances its geometry,
+            // including the detached field, whose native popup owns a separate frame.
             auto *item = qobject_cast<QQuickItem *>(object);
-            if (item && item->isVisible() && item->size().toSize() == window->size()
-                && source == QStringLiteral("dialogs/background")
-                && (!frameSource.isEmpty() || window->property("_mttkde_custom_frame_mask").toBool())) {
-                const QRegion region = item->property("mask").value<QRegion>();
-                if (!region.isEmpty()) {
-                    if (window->mask() != region) window->setMask(region);
-                    KWindowEffects::enableBlurBehind(window, true, region);
-                    window->setProperty("_mttkde_custom_frame_mask", !frameSource.isEmpty());
+            auto *quick = qobject_cast<QQuickWindow *>(window);
+            const bool field = component == QStringLiteral("search") && source == QStringLiteral("dialogs/launcher-search");
+            const bool panel = source == QStringLiteral("dialogs/background")
+                && (!frameSource.isEmpty() || window->property("_mttkde_custom_frame_mask").toBool());
+            if (quick && item && (field || panel) && item->isVisible() && item->size().toSize() == window->size()) {
+                const auto applyMask = [quick, item] {
+                    if (!quick->isVisible() || !item->isVisible() || item->window() != quick
+                        || item->size().toSize() != quick->size()
+                        || item->property("imagePath") == item->property("_mttkde_glass_source")) return;
+                    const QRegion region = item->property("mask").value<QRegion>();
+                    if (region.isEmpty()) return;
+                    if (quick->mask() != region) quick->setMask(region);
+                    KWindowEffects::enableBlurBehind(quick, true, region);
+                };
+                if (!item->property("_mttkde_tracks_frame_mask").toBool()) {
+                    connect(quick, &QQuickWindow::afterAnimating, item, applyMask);
+                    item->setProperty("_mttkde_tracks_frame_mask", true);
                 }
+                applyMask();
+                window->setProperty("_mttkde_custom_frame_mask", !frameSource.isEmpty());
             }
         }
     }
