@@ -72,7 +72,7 @@
 ### Демонстрация
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Настройки оформления Golden Gate с альпийским пейзажем в окне предпросмотра Liquid Glass на рабочем столе Big Sur Iridescence" width="1092">
+  <img src="src/screenshots/previews/spotlight-actions-e29610a03dc1.webp" alt="Spotlight с выбранной кнопкой действий" width="640">
 </p>
 
 <br>

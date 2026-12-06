@@ -72,7 +72,7 @@ Este projeto personaliza a aparência do seu desktop KDE no Linux. Ele não incl
 ### Demonstração
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Ajustes de aparência do Golden Gate com uma paisagem alpina na prévia do Liquid Glass e o papel de parede Big Sur Iridescence" width="1092">
+  <img src="src/screenshots/previews/spotlight-actions-e29610a03dc1.webp" alt="Spotlight com o botão Ações selecionado" width="640">
 </p>
 
 <br>

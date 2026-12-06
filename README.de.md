@@ -72,7 +72,7 @@ Dieses Projekt passt das Erscheinungsbild deines KDE-Desktops unter Linux an. Es
 ### Demo
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Erscheinungsbild von Golden Gate mit Alpenlandschaft in der Liquid-Glass-Vorschau vor dem Schreibtischhintergrund Big Sur Iridescence" width="1092">
+  <img src="src/screenshots/previews/spotlight-actions-e29610a03dc1.webp" alt="Spotlight mit ausgewählter Aktionstaste" width="640">
 </p>
 
 <br>

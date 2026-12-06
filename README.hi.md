@@ -72,7 +72,7 @@
 ### डेमो
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-f98c651b4d1c.webp" alt="Big Sur Iridescence डेस्कटॉप पर Golden Gate की दिखावट सेटिंग, जहाँ Liquid Glass के पूर्वावलोकन में पहाड़ी घास का मैदान दिखता है" width="1092">
+  <img src="src/screenshots/previews/spotlight-actions-e29610a03dc1.webp" alt="Spotlight में कार्रवाइयाँ बटन चयनित है" width="640">
 </p>
 
 <br>
