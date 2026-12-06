@@ -160,22 +160,24 @@ Code contributors and issue reporters across Tahoe and Golden Gate:
 
 <br>
 
-![Features](https://img.shields.io/badge/features-6B4B8A?style=for-the-badge&logo=github&logoColor=white)
+### Features
 
-- **Appearance:** Coordinated light and dark themes for the desktop, apps, icons and window decorations, with automatic switching and per-monitor wallpapers.
-- **Glass effects:** The Liquid Glass slider blends the three editable presets. The preview renders the shader as you adjust it, and each component has its own gradient switch.
-- **Dock:** Pinned apps, hover zoom, notification badges and configurable hiding. The Dock follows you between displays.
-- **Menu bar and Control Center:** Global app menus and quick system controls, with shared menu bar settings across displays.
-- **Launchpad:** Search apps, browse categories and save favorites.
-- **Desktop widgets:** Add and arrange the bundled Liquid Glass widgets on your desktop.
-- **Notifications:** Glass banners and grouped history, with quick actions and replies where apps support them.
-- **Clipboard history:** Find and reuse copied text and images, and pin items you want to keep.
-- **App integration:** Finder-style browsing in Nautilus, GTK menu integration and Firefox theming with profile backups. Open **Tahoe Terminal** from Applications for the glass Kitty profile, live Bash title and Finder folder glyphs by [bytedump](https://github.com/bytedump/macos-tahoe-terminal-kde). The installer accepts `--no-terminal` to skip it.
-- **System information and startup:** A themed system information window and an optional matching boot splash.
-- **Setup and recovery:** A graphical installer with bundled theme assets, updates and settings backups that can be restored on uninstall.
-- **Languages:** Choose the installer language in Settings. Plasma widgets follow the desktop language.
-- **Compatibility:** Plasma 6.6–6.8 on Arch- and Fedora-based systems, openSUSE, Debian and KDE neon.
-- **Optional features:** OLED panel protection and experimental NixOS and Home Manager support.
+1. **Appearance.** Coordinate light and dark themes across apps, icons, cursors and window decorations. Switch automatically and choose a wallpaper for each monitor.
+2. **Liquid Glass.** Blend the Water, Normal and Frosted presets with a slider and see the shader update in the preview. Adjust blur, tint and gradients separately for the Dock, panels, menus and other surfaces.
+3. **Dock.** Pin apps, zoom icons on hover, see notification badges and choose when the Dock hides. It follows you between displays. The installer and Settings both let you show or hide the three most recent apps.
+4. **Menu bar and Control Center.** Use the active app’s menus and reach Wi-Fi, Bluetooth and sound controls from the panel. Menu bar settings apply across displays.
+5. **Launchpad and Spotlight.** Browse apps by category and save favorites in Launchpad. Press **Alt+Space** to open Spotlight for app searches, calculations and system actions.
+6. **Desktop widgets.** Arrange calendars, weather, photos, media players and lyrics on the desktop. Choose a photo folder, filter media players or change which calendar events appear.
+7. **Notifications.** Review grouped notification history, act on glass banners and reply directly when the app supports it.
+8. **Clipboard history.** Find copied text and images, reuse an earlier item or pin something you want to keep.
+9. **Files and apps.** Browse files with the Finder-style Nautilus layout, use supported GTK app menus in the menu bar and apply the Firefox theme with a backup of your profile.
+10. **Tahoe Terminal.** Open Tahoe Terminal from Applications for bytedump’s glass Kitty profile, Finder folder glyphs and a Bash title that follows the current directory. Use `--no-terminal` to skip it during installation.
+11. **System information and startup.** View hardware and system details in About This Computer and choose an optional matching boot splash.
+12. **Installation and recovery.** Choose components in the graphical installer, keep your existing panel layout and restore backed-up settings on uninstall.
+13. **Software updates.** Choose the recommended or experimental channel in Settings. See the edition, version and release summary, then update or check again. If local changes block an update, you can save them in a Git stash from the same panel.
+14. **Languages.** Choose the installer language in Settings. Plasma widgets follow the desktop language.
+15. **Compatibility.** Supports Plasma 6.6–6.8 on Arch- and Fedora-based systems, openSUSE, Debian and KDE neon. NixOS and Home Manager support is experimental.
+16. **OLED care.** Enable periodic pixel shifting for the Dock and panels and choose how often they move.
 
 <br>
 
