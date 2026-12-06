@@ -157,7 +157,7 @@ Code contributors and issue reporters across Tahoe and Golden Gate:
 ### Showcase
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-showcase-88d9e4b3e249.gif" alt="Desktop showcase with Spotlight, menu-bar controls, and light and dark appearances" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-settings-0663e2730145.webp" alt="Golden Gate Settings in light appearance over Big Sur Iridescence" width="1092">
   <br>
   <a href="https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/blob/v0.91.7/src/screenshots/previews/golden-gate-icon-appearance-a35a3cb29b48.gif">Golden Gate · Icon appearance</a>
 </p>

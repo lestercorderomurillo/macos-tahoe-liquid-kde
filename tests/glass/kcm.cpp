@@ -220,9 +220,9 @@ int main(int argc, char **argv)
     }
     // Groups share individual edits within a profile.
     auto *components = control<QComboBox>(module.get(), QStringLiteral("componentSelector"));
-    const QStringList groups{QStringLiteral("general"), QStringLiteral("finder"), QStringLiteral("menus"),
+    const QStringList groups{QStringLiteral("general"), QStringLiteral("about"), QStringLiteral("finder"), QStringLiteral("menus"),
         QStringLiteral("control-center"), QStringLiteral("apps"), QStringLiteral("dock")};
-    require(components->count() == groups.size(), QStringLiteral("expected six material groups"));
+    require(components->count() == groups.size(), QStringLiteral("unexpected material group count"));
     for (int i = 0; i < groups.size(); ++i)
         require(components->itemData(i).toString() == groups.at(i), QStringLiteral("incorrect material group order"));
     for (int presetIndex = 0; presetIndex < selector->count(); ++presetIndex) {
