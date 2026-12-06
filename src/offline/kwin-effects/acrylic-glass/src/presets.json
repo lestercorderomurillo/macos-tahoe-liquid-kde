@@ -59,7 +59,7 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.094,
         "RefractionWidth": 40,
-        "RgbDriftStrength": 0,
+        "RgbDriftStrength": 2.99,
         "SurfaceTransparencyDark": 96,
         "SurfaceTransparencyLight": 96
       },
@@ -162,7 +162,7 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.094,
         "RefractionWidth": 40,
-        "RgbDriftStrength": 0,
+        "RgbDriftStrength": 2.99,
         "SurfaceTransparencyDark": 96,
         "SurfaceTransparencyLight": 96
       }

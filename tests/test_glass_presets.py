@@ -362,7 +362,7 @@ def test_installer_frost_glass_values(monkeypatch, edition, style):
     for key in ("apps", "search"):
         profile = components[key]
         assert profile["BlurStrength"] == {"water": 2.5, "normal": 6, "frosted": 8}[style]
-        assert profile["RgbDriftStrength"] == 0
+        assert profile["RgbDriftStrength"] == (2.99 if style == "water" else 0)
         assert profile["SurfaceTransparencyLight"] == profile["SurfaceTransparencyDark"] == 96
         assert profile["DarkGradientOverlay"] is False
     assert saved == expected
