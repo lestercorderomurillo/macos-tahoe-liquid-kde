@@ -67,9 +67,7 @@ This project customizes the look and feel of your KDE desktop on Linux. It does 
 
 <br>
 
-![Features and screenshots](https://img.shields.io/badge/features-%26%20screenshots-4B6B8A?style=for-the-badge&logo=kde&logoColor=white)
-
-### Showcase
+### Demo
 
 <p align="center">
   <img src="src/screenshots/previews/golden-gate-iridescence-settings-073348c1748a.webp" alt="Golden Gate Settings in light appearance over Big Sur Iridescence" width="1092">
