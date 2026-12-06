@@ -74,7 +74,7 @@ Ce projet personnalise l’apparence de votre bureau KDE sous Linux. Il n’incl
 </p>
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Installateur de Tahoe, de l’accueil au récapitulatif de l’installation" width="1000">
+  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="Installateur de Tahoe, de l’accueil au récapitulatif de l’installation" width="1000">
 </p>
 
 <br>

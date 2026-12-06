@@ -74,7 +74,7 @@ Dieses Projekt passt das Erscheinungsbild deines KDE-Desktops unter Linux an. Es
 </p>
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Installationsprogramm für Tahoe vom Begrüßungsbildschirm bis zur Zusammenfassung" width="1000">
+  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="Installationsprogramm für Tahoe vom Begrüßungsbildschirm bis zur Zusammenfassung" width="1000">
 </p>
 
 <br>

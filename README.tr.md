@@ -74,7 +74,7 @@ Bu proje, KDE masaüstü bilgisayarınızın görünümünü ve görünümünü 
 </p>
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Karşılama ekranından kurulum özetine kadar Tahoe yükleyicisi" width="1000">
+  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="Karşılama ekranından kurulum özetine kadar Tahoe yükleyicisi" width="1000">
 </p>
 
 <br>

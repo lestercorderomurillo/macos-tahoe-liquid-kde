@@ -74,7 +74,7 @@ Dit project past het uiterlijk en het gevoel van uw KDE-desktop op Linux aan. He
 </p>
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Installatieprogramma van Tahoe, van het welkomstscherm tot het installatieoverzicht" width="1000">
+  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="Installatieprogramma van Tahoe, van het welkomstscherm tot het installatieoverzicht" width="1000">
 </p>
 
 <br>

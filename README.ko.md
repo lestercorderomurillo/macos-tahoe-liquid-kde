@@ -74,7 +74,7 @@
 </p>
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="시작 화면부터 설치 요약까지의 Tahoe 설치 프로그램" width="1000">
+  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="시작 화면부터 설치 요약까지의 Tahoe 설치 프로그램" width="1000">
 </p>
 
 <br>

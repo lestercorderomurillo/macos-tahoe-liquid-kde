@@ -74,7 +74,7 @@ Ten projekt dostosowuje wygląd i wrażenie Twojego desktopu KDE na Linuxie. Nie
 </p>
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Instalator Tahoe, od ekranu powitalnego po podsumowanie instalacji" width="1000">
+  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="Instalator Tahoe, od ekranu powitalnego po podsumowanie instalacji" width="1000">
 </p>
 
 <br>

@@ -74,7 +74,7 @@
 </p>
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Tahoe इंस्टॉलर की स्वागत स्क्रीन से इंस्टॉलेशन सारांश तक" width="1000">
+  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="Tahoe इंस्टॉलर की स्वागत स्क्रीन से इंस्टॉलेशन सारांश तक" width="1000">
 </p>
 
 <br>

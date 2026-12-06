@@ -74,7 +74,7 @@
 </p>
 
 <p align="center">
-  <img src="src/screenshots/previews/tahoe-installer-d184361b1997.gif" alt="Tahoe 安装程序，从欢迎页到安装摘要" width="1000">
+  <img src="src/screenshots/previews/tahoe-installer-1a53a29a99d6.gif" alt="Tahoe 安装程序，从欢迎页到安装摘要" width="1000">
 </p>
 
 <br>
