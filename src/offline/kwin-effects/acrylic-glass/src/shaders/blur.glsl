@@ -33,6 +33,15 @@ float lgCardLuminance(vec3 rgb)
     return dot(linear, vec3(0.2126, 0.7152, 0.0722));
 }
 
+// Roll off bright backdrops under white launcher glyphs. Leave shadows and hue intact.
+vec3 lgLauncherTint(vec3 rgb)
+{
+    float light = sqrt(lgCardLuminance(clamp(rgb, 0.0, 1.0)));
+    float above = max(light - 0.28, 0.0);
+    float target = min(light, 0.28) + above / (1.0 + above / 0.17);
+    return rgb * (target / max(light, 0.00001));
+}
+
 float lgCardGain(sampler2D texUnit, vec2 center, vec2 delta, mat4 matrix, vec3 materialOffset, vec4 contrast)
 {
     vec3 mean = (LG_SAMPLE(texUnit, center + delta).rgb + LG_SAMPLE(texUnit, center - delta).rgb

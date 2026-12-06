@@ -67,7 +67,7 @@ T.ItemDelegate {
  	contentItem: RowLayout {
 		id: row
 		spacing: 8
-		Kirigami.Icon {
+		LauncherIcon {
 			id: icon
 			implicitWidth: compact ? Kirigami.Units.iconSizes.smallMedium : Kirigami.Units.iconSizes.medium
 			implicitHeight: implicitWidth

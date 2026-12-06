@@ -391,6 +391,7 @@ BlurEffect::BlurEffect()
         m_roundedOnscreenPass.edgeLensDepthLocation = m_roundedOnscreenPass.shader->uniformLocation("edgeLensDepth");
         m_roundedOnscreenPass.highlightWidthLocation = m_roundedOnscreenPass.shader->uniformLocation("highlightWidth");
         m_roundedOnscreenPass.highlightStrengthLocation = m_roundedOnscreenPass.shader->uniformLocation("highlightStrength");
+        m_roundedOnscreenPass.launcherTintLocation = m_roundedOnscreenPass.shader->uniformLocation("launcherTint");
         m_roundedOnscreenPass.darkGradientOverlayLocation = m_roundedOnscreenPass.shader->uniformLocation("darkGradientOverlay");
         m_roundedOnscreenPass.cardContrastLocation = m_roundedOnscreenPass.shader->uniformLocation("cardContrast");
         m_roundedOnscreenPass.dockSurfaceLocation = m_roundedOnscreenPass.shader->uniformLocation("dockSurface");
@@ -879,6 +880,7 @@ void BlurEffect::configureComponentMaterials()
         const auto v = it.value().toObject();
         ComponentMaterial material;
         const bool opaque = finderOpaque && it.key() == QStringLiteral("finder");
+        material.launcherTint = it.key() == QStringLiteral("apps") || it.key() == QStringLiteral("search");
         material.opaqueLight = opaque || v.value(QStringLiteral("SurfaceTransparencyLight")).toDouble(-1) == 0;
         material.opaqueDark = opaque || v.value(QStringLiteral("SurfaceTransparencyDark")).toDouble(-1) == 0;
         const auto n = [&](const char *key, double fallback, double lo, double hi) {
@@ -2673,6 +2675,7 @@ void BlurEffect::blur(
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.edgeLensDepthLocation, float(optics.edgeLens * viewport.scale()));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.highlightWidthLocation, float(optics.highlightWidth * viewport.scale()));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.highlightStrengthLocation, optics.highlightStrength);
+        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.launcherTintLocation, int(material.launcherTint));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.darkGradientOverlayLocation,
             int(material.gradient));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.dockSurfaceLocation, int(dockSurface));

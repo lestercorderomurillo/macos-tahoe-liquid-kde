@@ -17,9 +17,7 @@ Item {
     required property Item viewport
     readonly property color textInk: main.categoryForeground(pill, viewport, samples)
     property bool selected: false
-    readonly property color baseFill: main.isDarkTheme
-            ? Qt.rgba(1, 1, 1, selected ? 0.12 : 0.06)
-            : Qt.rgba(1, 1, 1, selected ? 0.68 : 0.52)
+    readonly property color baseFill: Qt.rgba(1, 1, 1, selected ? 0.16 : 0.06)
     readonly property var samples: main.categorySamples(label, viewport, main.layerOver(baseFill, Qt.rgba(feedback.color.r, feedback.color.g, feedback.color.b, feedback.visible ? feedback.opacity : 0)))
     readonly property bool hovered: pointer.containsMouse
     readonly property bool pressed: pointer.pressed
@@ -49,7 +47,7 @@ Item {
             anchors.fill: parent
             radius: parent.radius
             visible: main.tahoeStyle
-            color: main.isDarkTheme ? "white" : main.textColor
+            color: "white"
             opacity: pill.pressed ? 0.14 : (pill.hovered ? 0.08 : 0)
             Behavior on opacity { NumberAnimation { duration: 100 } }
         }

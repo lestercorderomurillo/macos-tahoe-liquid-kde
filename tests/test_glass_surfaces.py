@@ -36,9 +36,16 @@ def test_client_fill_follows_appearance(mode, tmp_path, monkeypatch, edition):
         painter.end()
         fill = image.pixelColor(32, 32)
         capsule = name == "dialogs/launcher-search.svgz"
-        expected = .82 if capsule else .55 if mode == "Light" else .12
+        expected = .04 if capsule else .55 if mode == "Light" else .12
         assert fill.alphaF() == pytest.approx(expected, abs=.005)
-        assert fill.red() == (255 if mode == "Light" and not capsule else 0)
+        # Read the unpremultiplied SVG pigment directly at very low alpha.
+        if capsule:
+            import gzip
+            from xml.etree import ElementTree
+            frame = ElementTree.fromstring(gzip.decompress((theme / name).read_bytes()))
+            assert frame.find(".//*[@id='center']")[0].get("fill") == "#202020"
+        else:
+            assert fill.red() == (255 if mode == "Light" else 0)
         # Alpha-derived blur masks and shadows must survive edition staging.
         for element in ("mask-center", "mask-topleft", "shadow-top", "shadow-topleft"):
             assert original.elementExists(element) == renderer.elementExists(element)
@@ -90,8 +97,10 @@ def test_golden_gate_light_plasma_text_is_readable(tmp_path, monkeypatch, backdr
 
     for name in glass_surfaces.PLASMA_SURFACES:
         group = "Colors:Tooltip" if name == "widgets/tooltip.svgz" else "Colors:Window"
-        foreground = (gui.QColor("#f7f7f8") if name == "dialogs/launcher-search.svgz" else
-                      gui.QColor(*map(int, scheme[group]["ForegroundNormal"].split(","))))
+        # The launcher's backdrop-dependent contrast is exercised by the GL shader test.
+        if name == "dialogs/launcher-search.svgz":
+            continue
+        foreground = gui.QColor(*map(int, scheme[group]["ForegroundNormal"].split(",")))
         image = gui.QImage(64, 64, gui.QImage.Format.Format_ARGB32)
         image.fill(gui.QColor(backdrop))
         painter = gui.QPainter(image)

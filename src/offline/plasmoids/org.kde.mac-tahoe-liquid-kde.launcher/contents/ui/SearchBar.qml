@@ -42,7 +42,7 @@ RowLayout {
         Layout.preferredWidth: searchFieldBar.detachedWindow ? 42 : 38
         Layout.preferredHeight: Layout.preferredWidth
         source: main.clipboardMode ? Qt.resolvedUrl('icons/ClipboardIcon.svg') : Qt.resolvedUrl('icons/AppsIcon.svg')
-        color: smartCapsule ? "white" : searchFieldBar.dimmedTextColor
+        color: "white"
     }
 
     TextField {
@@ -129,7 +129,6 @@ RowLayout {
 
     MenuButton {
         id: menuButton
-        foregroundColor: searchFieldBar.textColor
         Layout.alignment: Qt.AlignVCenter
         Layout.rightMargin: !searchFieldBar.detachedWindow ? -3.5 : (main.clipboardMode ? 0 : -8)
     }

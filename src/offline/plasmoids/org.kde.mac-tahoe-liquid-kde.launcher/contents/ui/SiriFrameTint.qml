@@ -6,12 +6,12 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import "js/SiriGlass.js" as SiriGlass
+import "js/LauncherGlass.js" as LauncherGlass
 
 Rectangle {
     antialiasing: true
     gradient: Gradient {
-        GradientStop { position: 0; color: SiriGlass.top(0) }
-        GradientStop { position: 1; color: SiriGlass.bottom(0) }
+        GradientStop { position: 0; color: LauncherGlass.top("transparent") }
+        GradientStop { position: 1; color: "transparent" }
     }
 }

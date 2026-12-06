@@ -15,6 +15,11 @@ import org.kde.mac.tahoe.launcher as NativeLauncher
 
 NativeLauncher.DockIcon {
     id: root
+    // Only tint this launcher entry. Other DockIcon clients retain their own artwork.
+    iconItem.color: "white"
+    iconItem.isMask: GraphicsInfo.api === GraphicsInfo.Software
+    layer.enabled: !iconItem.isMask
+    layer.effect: WhiteInk {}
 
     readonly property bool useCustomButtonImage: (Plasmoid.configuration.useCustomButtonImage && Plasmoid.configuration.customButtonImage.length != 0)
 

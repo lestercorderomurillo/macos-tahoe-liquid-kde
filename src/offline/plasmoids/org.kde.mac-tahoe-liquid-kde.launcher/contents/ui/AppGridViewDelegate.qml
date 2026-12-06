@@ -6,7 +6,6 @@
 
 import org.kde.mac.tahoe.launcher as Ink
 import QtQuick 2.15
-import Qt5Compat.GraphicalEffects
 import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import QtQuick.Controls 2.15
@@ -68,7 +67,7 @@ Item {
 		}
 	}
 
- 	Kirigami.Icon {
+ 	LauncherIcon {
 		id: appicon
 		animated: false
 		y: main.detachedSearch || main.tahoeStyle ? 0 : 2 * highlightItemSvg.margins.top
@@ -85,22 +84,6 @@ Item {
             }
         }
 	}
-
-    // Follow the icon's alpha silhouette, including non-square third-party icons.
-    // A narrow upper rim catches the light without adding a tile behind the artwork.
-    InnerShadow {
-        z: 1 // Render above the existing shadow effect, which also composites the source.
-        anchors.fill: appicon
-        visible: main.tahoeStyle
-        source: appicon
-        horizontalOffset: 0.5
-        verticalOffset: 1
-        radius: 1.5
-        samples: 5
-        spread: 0.35
-        color: Qt.rgba(1, 1, 1, main.isDarkTheme ? 0.60 : 0.40)
-        cached: true
-    }
 
 	PlasmaComponents.Label {
 		id: appname
@@ -137,36 +120,21 @@ Item {
 		width: parent.width - Kirigami.Units.smallSpacing * 2
 		height: parent.height - Kirigami.Units.smallSpacing * 2
 		radius: 22
-		color: main.isDarkTheme ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.12)
+		color: main.contrastBgColor
 		border.width: 0.5
-		border.color: main.isDarkTheme ? Qt.rgba(1, 1, 1, 0.15) : Qt.rgba(0, 0, 0, 0.08)
+		border.color: Qt.rgba(1, 1, 1, 0.15)
 
 		anchors.centerIn: parent
 	}
 
-	DropShadow {
-		id: appIconShadow
-		visible: true
-		anchors.fill: appicon
-	 	// cached: true
-		horizontalOffset: 0
-		verticalOffset: 0
-		radius: 15.0
-		samples: 16
-		color: "#000000"//main.glowColor1
-		source: appicon
-
-	}
 	state: "default"
 	states: [
 		State {
 			name: "highlight"; when: main.tahoeStyle ? (highlighted || (activeFocus && view.movedWithKeyboard)) : (view.canMoveWithKeyboard ? activeFocus : highlighted)
-			PropertyChanges { target: appIconShadow;  color: "#4D000000"}
 			PropertyChanges { target: appiconHighlight;  opacity: main.tahoeStyle ? 1 : 0.4}
 		},
 		State {
 			name: "default"; when: main.tahoeStyle ? (!highlighted && !(activeFocus && view.movedWithKeyboard)) : (view.canMoveWithKeyboard ? !activeFocus : !highlighted)
-			PropertyChanges { target: appIconShadow; color: "#33000000"}
 			PropertyChanges { target: appiconHighlight;  opacity: 0}
 		}
 	]

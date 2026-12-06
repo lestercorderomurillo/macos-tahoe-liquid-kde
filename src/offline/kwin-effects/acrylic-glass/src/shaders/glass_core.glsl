@@ -46,6 +46,7 @@ uniform vec4 gradientTop;
 uniform vec4 gradientCenter;
 uniform float gradientCenterPosition;
 uniform vec4 gradientBottom;
+uniform bool launcherTint;
 uniform bool darkGradientOverlay;
 
 in vec2 uv;
@@ -151,6 +152,7 @@ void main()
     }
 
     vec4 surface = vec4(col, 1.0) * colorMatrix;
+    if (launcherTint) surface.rgb = lgLauncherTint(surface.rgb);
     if (darkGradientOverlay) {
         // Frame-local geometry keeps top/bottom upright on all backends.
         // Tint changes color only: the bottom retains the same blurred glass.

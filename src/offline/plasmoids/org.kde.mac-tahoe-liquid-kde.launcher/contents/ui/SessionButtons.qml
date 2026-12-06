@@ -5,8 +5,10 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components 3.0 as PC3
+import org.kde.mac.tahoe.launcher as Native
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.kitemmodels as KItemModels
@@ -63,7 +65,9 @@ Item {
         // Make it look pressed while the menu is open
         down: contextMenu.status === PlasmaExtras.Menu.Open || pressed
         
-        icon.name: "system-shutdown"
+        Kirigami.Theme.textColor: "white"
+        icon.color: "white"
+        icon.name: "system-shutdown-symbolic"
 
         background: Rectangle {
             color: button.down ? main.contrastBgColor : "transparent"
@@ -79,7 +83,7 @@ Item {
             required property var model
 
             text: model.display
-            icon: model.decoration
+            icon: Native.LauncherApplications.menuIcon(model.decoration)
             onClicked: {
                 root.toggle();
                 filteredMenuItemsModel.trigger(index);

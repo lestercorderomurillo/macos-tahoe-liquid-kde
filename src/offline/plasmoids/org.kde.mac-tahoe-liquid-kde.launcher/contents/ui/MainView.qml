@@ -16,6 +16,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.mac.tahoe.launcher as Tahoe
 
 import "js/colorType.js" as ColorType
+import "js/LauncherGlass.js" as LauncherGlass
 
 Item {
 	id: main
@@ -154,19 +155,12 @@ Item {
 		}
 	}
 
-	Item {
-		id: glassPalette
-		Kirigami.Theme.inherit: false
-		Kirigami.Theme.colorSet: Kirigami.Theme.Window
-	}
     Tahoe.PopupBackdrop { id: appBackdrop; window: root }
     Tahoe.PopupBackdrop { id: searchBackdrop; window: searchPopup }
     Tahoe.GlassSettings { id: searchMaterial; component: "search" }
     function materialFill(settings) {
         const saved = isDarkTheme ? settings.darkOpacity : settings.lightOpacity;
-        const alpha = saved >= 0 ? saved : isDarkTheme ? (smartSurface ? 0.66 : 0.12) : 0.55;
-        const tint = isDarkTheme ? 0 : 1;
-        return Qt.rgba(tint, tint, tint, alpha);
+        return LauncherGlass.base(saved);
     }
     // Compose translucent fills in premultiplied space, as Qt Quick renders them.
     function layerOver(base, top) {
@@ -229,7 +223,7 @@ Item {
         return Tahoe.AdaptiveContrast.resolve(sampler, item, fallback, materialFill(settings),
             field ? "launcher.search" : "launcher.label", field ?? item, sampler.window.contentItem, fallback, sampleX, textWidth, overlay, null, -1, field || detached ? null : main.scrollingContent);
     }
-	readonly property color textColor: smartSurface ? "#f7f7f8" : glassPalette.Kirigami.Theme.textColor
+	readonly property color textColor: "#f7f7f8"
 	readonly property string textFont: smartSurface ? "SF Pro Text" : Kirigami.Theme.defaultFont.family
 	readonly property real textSize: Kirigami.Theme.defaultFont.pointSize
 	readonly property real appTextSize: textSize
@@ -238,8 +232,8 @@ Item {
 	readonly property color highlightedTextColor: Kirigami.Theme.highlightedTextColor
 	readonly property bool isTop: plasmoid.location == PlasmaCore.Types.TopEdge & plasmoid.configuration.launcherPosition != 2 & !plasmoid.configuration.floating
 
-	property bool isDarkTheme: smartSurface || ColorType.isDark(bgColor)
-	property color contrastBgColor: isDarkTheme ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.1)
+	property bool isDarkTheme: ColorType.isDark(bgColor)
+	property color contrastBgColor: Qt.rgba(1, 1, 1, 0.12)
 	property color dimmedTextColor: Qt.rgba(textColor.r, textColor.g, textColor.b, 0.85)
 
 	function reload() {

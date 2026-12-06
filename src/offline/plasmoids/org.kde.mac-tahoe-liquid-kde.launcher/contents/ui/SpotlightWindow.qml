@@ -8,7 +8,7 @@
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Controls.impl as ControlsImpl
-import "js/SiriGlass.js" as SiriGlass
+import "js/LauncherGlass.js" as LauncherGlass
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
@@ -37,9 +37,9 @@ PlasmaCore.Dialog {
     readonly property bool working: chat && matches.asking
     readonly property bool conversation: chat && !working
     readonly property rect workArea: kicker.workArea
-    readonly property bool dark: smartSearch || field.Kirigami.Theme.backgroundColor.hslLightness < 0.5
+    readonly property bool dark: field.Kirigami.Theme.backgroundColor.hslLightness < 0.5
     readonly property string textFamily: smartSearch ? "SF Pro Text" : Qt.application.font.family
-    readonly property color ink: dark ? "#f7f7f8" : "#22272d"
+    readonly property color ink: "#f7f7f8"
     readonly property var modes: [i18n("Applications"), i18n("Files"), i18n("Actions"), i18n("Clipboard")]
     readonly property var icons: [Qt.resolvedUrl("icons/AppsIcon.svg"), Qt.resolvedUrl("icons/files.svg"),
                                   Qt.resolvedUrl("icons/actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
@@ -187,15 +187,10 @@ PlasmaCore.Dialog {
             property bool highlighted: false
             property bool hovered: false
             readonly property color rim: highlighted ? field.Kirigami.Theme.highlightColor
-                : popup.dark ? (hovered ? "#58ffffff" : "#30ffffff")
-                : (hovered ? "#69606976" : "#42606976")
+                : (hovered ? "#58ffffff" : "#30ffffff")
             readonly property real savedOpacity: popup.dark ? popup.optics.darkOpacity : popup.optics.lightOpacity
-            readonly property real fillOpacity: savedOpacity >= 0 ? savedOpacity : 0.67
-            readonly property color topFill: popup.chat ? Qt.rgba(0.035, 0.035, 0.04, 0.90 + 0.10 * Math.max(0, savedOpacity))
-                : popup.smartSearch ? SiriGlass.top(savedOpacity)
-                : popup.dark ? Qt.rgba(0.035, 0.035, 0.038, Math.min(1, fillOpacity + 0.14)) : Qt.rgba(1, 1, 1, fillOpacity)
-            readonly property color bottomFill: popup.smartSearch ? SiriGlass.bottom(savedOpacity)
-                : popup.dark ? Qt.rgba(0.14, 0.14, 0.15, fillOpacity) : Qt.rgba(0.94, 0.97, 1, fillOpacity)
+            readonly property color bottomFill: LauncherGlass.base(savedOpacity)
+            readonly property color topFill: popup.smartSearch ? LauncherGlass.top(bottomFill) : bottomFill
             readonly property real rimWidth: popup.smartSearch ? 0.5 : 1
             property real radius: capsule ? Math.min(width, height) / 2 : 38
             readonly property var glassRegion: {
@@ -297,7 +292,7 @@ PlasmaCore.Dialog {
                     anchors.centerIn: parent
                     width: popup.modeIconSizes[button.index] * popup.modeProgress; height: width
                     source: popup.icons[index]
-                    color: popup.smartSearch ? "white" : popup.ink
+                    color: "white"
                 }
                 MouseArea {
                     id: pointer
@@ -344,7 +339,7 @@ PlasmaCore.Dialog {
                 source: popup.scope === Native.SpotlightModel.Files ? popup.icons[1]
                         : popup.scope === Native.SpotlightModel.Actions ? popup.icons[2] : ""
                 name: popup.scope === Native.SpotlightModel.Everywhere ? "search" : ""
-                color: popup.smartSearch ? "white" : popup.ink
+                color: "white"
             }
             Controls.TextField {
                 id: input
@@ -355,7 +350,7 @@ PlasmaCore.Dialog {
                 topPadding: 0; bottomPadding: 0
                 background: null
                 color: popup.ink
-                placeholderTextColor: popup.dark ? "#bbbcc0" : "#555d65"
+                placeholderTextColor: "#dadddf"
                 placeholderText: popup.chat ? i18n("Ask a follow-up")
                     : popup.scope === Native.SpotlightModel.Files ? popup.modes[1]
                     : popup.scope === Native.SpotlightModel.Actions ? popup.modes[2]
@@ -481,10 +476,10 @@ PlasmaCore.Dialog {
                 hoverEnabled: true
                 background: Rectangle {
                     radius: 6
-                    color: matches.selectedFilter === filterButton.modelData ? "#80438be6" : popup.dark ? "#28ffffff" : "#6affffff"
+                    color: matches.selectedFilter === filterButton.modelData ? "#80438be6" : "#28ffffff"
                     border.pixelAligned: !popup.smartSearch
                     border.width: filterButton.hovered ? (popup.smartSearch ? 0.5 : 1) : 0
-                    border.color: popup.dark ? "#58ffffff" : "#69606976"
+                    border.color: "#58ffffff"
                 }
                 contentItem: SearchLabel { id: label; text: modelData; color: popup.ink; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.pixelSize: 12 }
                 onClicked: { matches.selectedFilter = matches.selectedFilter === modelData ? "" : modelData; input.forceActiveFocus(); }
@@ -520,20 +515,17 @@ PlasmaCore.Dialog {
                 background: Rectangle {
                     radius: 9
                     color: (list.keyboardSelection ? tile.GridView.isCurrentItem : tile.hovered)
-                        ? (popup.dark ? "#38ffffff" : "#18000000") : "transparent"
+                        ? "#38ffffff" : "transparent"
                 }
                 contentItem: Column {
                     spacing: popup.smartSearch ? 6 : 4
                     Item {
                         anchors.horizontalCenter: parent.horizontalCenter; width: popup.smartSearch ? 48 : 54; height: width
                         Native.FilePreview { id: thumbnail; anchors.fill: parent; source: tile.url }
-                        ControlsImpl.IconImage {
+                        LauncherIcon {
                             anchors.fill: parent
                             visible: !thumbnail.ready
-                            name: tile.model.decoration
-                            sourceSize: Qt.size(width, height)
-                            fillMode: Image.PreserveAspectFit
-                            color: popup.smartSearch ? "white" : "transparent"
+                            source: tile.model.decoration
                         }
                     }
                     SearchLabel { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tile.model.display; color: popup.ink; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight; font.pixelSize: 12 }
@@ -550,7 +542,7 @@ PlasmaCore.Dialog {
             readonly property int topGap: 12
             y: popup.barHeight + popup.gap + popup.bodyHeight + topGap; width: 150; height: 43
             hoverEnabled: true
-            background: Rectangle { radius: height / 2; color: "#bc242429"; border.pixelAligned: false; border.width: 0.5; border.color: showResults.hovered ? "#58ffffff" : "#32ffffff" }
+            background: GlassPane { capsule: true; hovered: showResults.hovered }
             contentItem: SearchLabel { text: i18n("Show Results"); color: "#eeeeef"; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
             onClicked: { popup.showAllMatches = true; input.forceActiveFocus(); }
         }
@@ -600,10 +592,10 @@ PlasmaCore.Dialog {
                 height: classicCalculation ? (index === 0 ? 64 : 56) : 42
                 hoverEnabled: true
                 onHoveredChanged: if (hovered) list.currentIndex = row.index
-                background: Rectangle { radius: 9; color: row.ListView.isCurrentItem ? popup.dark ? "#38ffffff" : "#18000000" : "transparent" }
+                background: Rectangle { radius: 9; color: row.ListView.isCurrentItem ? "#38ffffff" : "transparent" }
                 contentItem: Row {
                     spacing: 12
-                    Kirigami.Icon { width: 26; height: parent.height; source: row.decoration }
+                    LauncherIcon { width: 26; height: parent.height; source: row.decoration }
                     Column {
                         width: parent.width - 48
                         anchors.verticalCenter: parent.verticalCenter

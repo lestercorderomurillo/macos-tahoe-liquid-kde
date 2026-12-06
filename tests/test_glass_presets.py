@@ -40,6 +40,24 @@ def test_reduce_transparency_preserves_custom_blend_on_restore(monkeypatch):
     assert glass._edition_preset(restored) == regular
 
 
+@pytest.mark.parametrize(("revision", "old_strength"), [("1", 6.41), ("2", 7.41)])
+def test_launcher_upgrade_preserves_custom_optics(monkeypatch, revision, old_strength):
+    import theme_switch
+    from material_templates import live_blend, material
+
+    old = dict(BlurStrength=old_strength, DarkGradientOverlay=True, Brightness=1.1,
+               SurfaceTransparencyLight=98, SurfaceTransparencyDark=99)
+    saved = {"2:1": {"apps": old, "search": old | {"SurfaceTransparencyLight": 81}}}
+    group = {"MaterialTemplateRevision": revision, "MaterialBlendPosition": "50",
+             "ComponentMaterialProfiles": json.dumps(saved)}
+    monkeypatch.setattr(theme_switch, "_appearance_kconfig", lambda _: {"Effect-liquidglass": group})
+    profiles = material(live_blend({}, for_install=True))["components"]
+    assert profiles["apps"]["BlurStrength"] == profiles["search"]["BlurStrength"] == 16
+    assert profiles["apps"]["DarkGradientOverlay"] is False
+    assert profiles["apps"]["SurfaceTransparencyLight"] == profiles["search"]["SurfaceTransparencyDark"] == 96
+    assert profiles["search"]["SurfaceTransparencyLight"] == 81
+
+
 def test_retired_blur_coverage_does_not_change_old_materials():
     from material_templates import initial, material, validate_material
 
@@ -263,7 +281,7 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert components["dock"]["BlurStrength"] == 2.39
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == 7.41
+    assert components["apps"]["BlurStrength"] == 16
     assert saved == expected
     assert writes[-1] == "MaterialPreset"
     writes.clear()
@@ -274,7 +292,7 @@ def test_installation_reapplies_complete_edition_material(monkeypatch, edition, 
     assert components["dock"]["BlurStrength"] == 2.39
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == 7.41
+    assert components["apps"]["BlurStrength"] == 16
     assert saved == expected
 
 
@@ -341,12 +359,9 @@ def test_installer_frost_glass_values(monkeypatch, edition, style):
     assert components["dock"]["BlurStrength"] == {"frosted": 4.73, "normal": 2.39, "water": .71}[style]
     assert components["dock"]["DarkGradientOverlay"] is False
     assert components["control-center"]["DarkGradientOverlay"] is False
-    assert components["apps"]["BlurStrength"] == {"frosted": 16.98, "normal": 7.41, "water": 4.42}[style]
-    if style == "normal":
-        assert components["apps"]["SurfaceTransparencyLight"] == 98
-        assert components["apps"]["SurfaceTransparencyDark"] == 99
-        search = components["search"]
-        for stop in ("Top", "Center", "Bottom"):
-            assert search[f"Gradient{stop}Color"] == search[f"Gradient{stop}DarkColor"]
-        assert search["DarkGradientStrength"] == 1
+    for key in ("apps", "search"):
+        profile = components[key]
+        assert profile["BlurStrength"] == {"water": 12, "normal": 16, "frosted": 20}[style]
+        assert profile["SurfaceTransparencyLight"] == profile["SurfaceTransparencyDark"] == 96
+        assert profile["DarkGradientOverlay"] is False
     assert saved == expected

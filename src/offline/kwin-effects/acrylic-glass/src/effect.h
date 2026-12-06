@@ -339,6 +339,7 @@ private:
         int edgeLensDepthLocation = -1;
         int highlightWidthLocation;
         int highlightStrengthLocation;
+        int launcherTintLocation;
         int darkGradientOverlayLocation;
         int dockSurfaceLocation;
         int cardContrastLocation;
@@ -424,6 +425,7 @@ private:
     QVector4D m_gradientBottomDark;
 
     struct ComponentMaterial {
+        bool launcherTint = false;
         bool opaqueLight = false;
         bool opaqueDark = false;
         SurfaceOptics optics;

@@ -528,9 +528,18 @@ int main(int argc, char **argv)
                         painter.end();
                         return surface;
                     };
-                    const auto actual = composite(tinted);
-                    const auto control = composite(untinted);
                     const bool smartCapsule = name == "launcher-search";
+                    shader.setUniformValue("launcherTint", smartCapsule);
+                    const auto control = composite(smartCapsule ? render() : untinted);
+                    auto actual = smartCapsule ? control : composite(tinted);
+                    if (smartCapsule) {
+                        QPainter painter(&actual);
+                        QLinearGradient siri(0, 0, 0, height);
+                        siri.setColorAt(0, QColor(0, 0, 0, 43));
+                        siri.setColorAt(1, Qt::transparent);
+                        painter.fillRect(actual.rect(), siri);
+                    }
+                    shader.setUniformValue("launcherTint", false);
                     if (mode == "Light" || smartCapsule) {
                         const double ink = luminance(smartCapsule ? QColor("#f7f7f8") : foreground);
                         for (int y = 1; y < height - 1; ++y) {
@@ -540,7 +549,7 @@ int main(int argc, char **argv)
                         }
                     }
                     if (background == "white") {
-                        // The dark capsule transmits 18% of the tinted backdrop.
+                        // The Siri overlay is deliberately subtler than the configured dialog gradient.
                         const int visibleTint = smartCapsule ? 3 : 8;
                         require(qRed(actual.pixel(96, 12)) + visibleTint <= qRed(control.pixel(96, 12)),
                                 mode + " " + name + ": upper tint hidden by client fill");

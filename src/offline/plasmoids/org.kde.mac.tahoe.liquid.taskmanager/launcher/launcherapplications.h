@@ -13,6 +13,8 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 #include <QAction>
+#include <QIcon>
+#include <QPainter>
 #include <QQuickItem>
 #include <QVariantList>
 #include <qqmlregistration.h>
@@ -23,6 +25,24 @@ class LauncherApplications : public QObject {
     QML_ELEMENT
     QML_SINGLETON
 public:
+    Q_INVOKABLE QIcon menuIcon(const QVariant &decoration) const {
+        const QIcon source = decoration.canConvert<QIcon>() ? decoration.value<QIcon>()
+            : QIcon::fromTheme(decoration.toString());
+        QIcon icon;
+        if (source.isNull()) return icon;
+        // Native QAction menus consume pixmaps, independently of the QML icon palette.
+        for (const int size : {16, 22, 32, 44, 64}) {
+            auto pixmap = source.pixmap(size, size);
+            QPainter painter(&pixmap);
+            painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            painter.fillRect(pixmap.rect(), Qt::white);
+            painter.end();
+            for (const auto mode : {QIcon::Normal, QIcon::Active, QIcon::Selected, QIcon::Disabled})
+                icon.addPixmap(pixmap, mode);
+        }
+        return icon;
+    }
+
     Q_INVOKABLE bool smartSearchEnabled(bool editionDefault) const {
         const KConfig config(QStringLiteral("mactahoelauncherrc"), KConfig::SimpleConfig);
         return KConfigGroup(&config, QStringLiteral("Search")).readEntry("SmartSearchEnabled", editionDefault);

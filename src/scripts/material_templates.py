@@ -15,7 +15,7 @@ PRESETS = json.loads((Path(__file__).resolve().parents[1] /
     "offline/kwin-effects/acrylic-glass/src/presets.json").read_text())
 TITLES = tuple(p["title"] for p in PRESETS)
 TEMPLATE_REVISION_KEY = "MaterialTemplateRevision"
-TEMPLATE_REVISION = "2"
+TEMPLATE_REVISION = "3"
 LEGACY_STYLES = {"classic": "normal", "official": "normal", "tinted": "frosted"}
 # Bounds and increments used by the native material editor.
 PARAMETERS = {
@@ -132,7 +132,7 @@ def live_blend(options, *, for_install=False):
     previous = options.get("material_blend") or initial(options.get("glass_style", "normal"))
     flags = {"reduce_transparency": True} if group.get("OriginalTransparency") else {}
     revision = group.get(TEMPLATE_REVISION_KEY)
-    refresh = for_install and revision not in ("1", TEMPLATE_REVISION)
+    refresh = for_install and revision not in ("1", "2", TEMPLATE_REVISION)
     if "ComponentMaterialProfiles" not in group:
         if not refresh:
             return previous
@@ -167,10 +167,19 @@ def live_blend(options, *, for_install=False):
                 if component == "popups":
                     continue
                 baseline = anchor_values(state, index, component)
-                if revision == "1" and component in ("apps", "search"):
-                    # Compare against the installed defaults so custom strengths survive the upgrade.
-                    baseline["BlurStrength"] = (3.42, 6.41, 15.98)[index]
-                    baseline["HighlightWidth"] = 12
+                if revision in ("1", "2") and component in ("apps", "search"):
+                    # Recover edits relative to the defaults that produced this saved profile.
+                    light = 98 if component == "apps" else 99
+                    baseline.update(
+                        BlurStrength=(4.42, 7.41, 16.98)[index],
+                        Brightness=preset["values"]["Brightness"],
+                        DarkGradientOverlay=index == 1,
+                        SurfaceTransparencyLight=83.44 if index == 2 else light,
+                        SurfaceTransparencyDark=84.06 if index == 2 else 99,
+                    )
+                    if revision == "1":
+                        baseline["BlurStrength"] = (3.42, 6.41, 15.98)[index]
+                        baseline["HighlightWidth"] = 12
                 values = saved.get(component, {})
                 edits = {key: value for key, value in values.items()
                          if key in {*PARAMETERS, *GRADIENT_KEYS, "DarkGradientOverlay"}

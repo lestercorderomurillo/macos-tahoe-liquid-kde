@@ -5,6 +5,7 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick
+import org.kde.kirigami as Kirigami
 import org.kde.mac.tahoe.launcher as Native
 import org.kde.plasma.extras as PlasmaExtras
 
@@ -24,6 +25,7 @@ AppListView {
         anchors.centerIn: parent
         visible: !searchList.count
         text: i18nc("@info:status", "No matches")
-        iconName: "edit-none"
+        Kirigami.Theme.textColor: "white"
+        iconName: "edit-none-symbolic"
     }
 }

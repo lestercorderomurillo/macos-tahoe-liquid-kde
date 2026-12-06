@@ -16,7 +16,7 @@ Item {
     readonly property var activeMenu: tahoeMenu
 
     readonly property bool menuOpen: tahoeMenu.status !== PlasmaExtras.Menu.Closed
-    property color foregroundColor: main.textColor
+    readonly property color foregroundColor: "white"
 
     width: button.width
     height: button.height

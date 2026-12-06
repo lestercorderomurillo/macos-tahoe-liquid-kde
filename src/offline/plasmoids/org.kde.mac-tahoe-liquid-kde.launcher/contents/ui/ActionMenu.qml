@@ -6,6 +6,7 @@
 
 import QtQuick 2.15
 
+import org.kde.mac.tahoe.launcher as Native
 import org.kde.plasma.extras 2.0 as PlasmaExtras
 
 Item {
@@ -91,7 +92,7 @@ Item {
             property variant actionItem
 
             text: actionItem.text ? actionItem.text : ""
-            icon: actionItem.icon ? actionItem.icon : null
+            icon: Native.LauncherApplications.menuIcon(actionItem.icon)
 
             property PlasmaExtras.Menu submenu: PlasmaExtras.Menu {
                 visualParent: submenuItem.action
@@ -109,7 +110,7 @@ Item {
             enabled   : actionItem.type !== "title" && ("enabled" in actionItem ? actionItem.enabled : true)
             separator : actionItem.type === "separator"
             section   : actionItem.type === "title"
-            icon      : actionItem.icon ? actionItem.icon : null
+            icon      : Native.LauncherApplications.menuIcon(actionItem.icon)
             checkable : actionItem.checkable ? actionItem.checkable : false
             checked   : actionItem.checked ? actionItem.checked : false
 

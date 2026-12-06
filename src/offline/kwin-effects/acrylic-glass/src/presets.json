@@ -50,7 +50,9 @@
         "SurfaceTransparencyLight": 91
       },
       "apps": {
-        "BlurStrength": 4.42,
+        "BlurStrength": 12,
+        "Brightness": 1,
+        "DarkGradientOverlay": false,
         "DarkGradientStrength": 0.23,
         "GradientCenterPosition": 0.55,
         "GradientTopColor": "#ffffff",
@@ -58,8 +60,8 @@
         "MagnifyGlassStrength": 0.094,
         "RefractionWidth": 40,
         "RgbDriftStrength": 2.99,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 98
+        "SurfaceTransparencyDark": 96,
+        "SurfaceTransparencyLight": 96
       },
       "control-center": {
         "BackdropCurve": 1.1,
@@ -146,7 +148,9 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 4.42,
+        "BlurStrength": 12,
+        "Brightness": 1,
+        "DarkGradientOverlay": false,
         "DarkGradientStrength": 1,
         "GradientBottomColor": "#725e3c",
         "GradientBottomDarkColor": "#725e3c",
@@ -159,8 +163,8 @@
         "MagnifyGlassStrength": 0.094,
         "RefractionWidth": 40,
         "RgbDriftStrength": 2.99,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 99
+        "SurfaceTransparencyDark": 96,
+        "SurfaceTransparencyLight": 96
       }
     },
     "dark_shell_menu": {
@@ -219,8 +223,9 @@
         "SurfaceTransparencyLight": 10.63
       },
       "apps": {
-        "BlurStrength": 7.41,
-        "DarkGradientOverlay": true,
+        "BlurStrength": 16,
+        "Brightness": 1,
+        "DarkGradientOverlay": false,
         "DarkGradientStrength": 0.23,
         "GradientCenterOpacity": 0,
         "GradientCenterPosition": 0.55,
@@ -229,8 +234,8 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.065,
         "RefractionWidth": 40,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 98
+        "SurfaceTransparencyDark": 96,
+        "SurfaceTransparencyLight": 96
       },
       "control-center": {
         "BackdropCurve": 1.1,
@@ -324,8 +329,9 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 7.41,
-        "DarkGradientOverlay": true,
+        "BlurStrength": 16,
+        "Brightness": 1,
+        "DarkGradientOverlay": false,
         "DarkGradientStrength": 1,
         "GradientBottomColor": "#725e3c",
         "GradientBottomDarkColor": "#725e3c",
@@ -340,8 +346,8 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.065,
         "RefractionWidth": 40,
-        "SurfaceTransparencyDark": 99,
-        "SurfaceTransparencyLight": 99
+        "SurfaceTransparencyDark": 96,
+        "SurfaceTransparencyLight": 96
       }
     },
     "dark_shell_menu": {
@@ -403,15 +409,17 @@
         "SurfaceTransparencyLight": 0
       },
       "apps": {
-        "BlurStrength": 16.98,
+        "BlurStrength": 20,
+        "Brightness": 1,
+        "DarkGradientOverlay": false,
         "DarkGradientStrength": 0.23,
         "GradientCenterPosition": 0.55,
         "GradientTopColor": "#ffffff",
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.025,
         "RefractionWidth": 45,
-        "SurfaceTransparencyDark": 84.06,
-        "SurfaceTransparencyLight": 83.44
+        "SurfaceTransparencyDark": 96,
+        "SurfaceTransparencyLight": 96
       },
       "control-center": {
         "BackdropCurve": 1.1,
@@ -493,7 +501,9 @@
         "SurfaceTransparencyLight": 94
       },
       "search": {
-        "BlurStrength": 16.98,
+        "BlurStrength": 20,
+        "Brightness": 1,
+        "DarkGradientOverlay": false,
         "DarkGradientStrength": 1,
         "GradientBottomColor": "#725e3c",
         "GradientBottomDarkColor": "#725e3c",
@@ -505,8 +515,8 @@
         "HighlightWidth": 8,
         "MagnifyGlassStrength": 0.025,
         "RefractionWidth": 45,
-        "SurfaceTransparencyDark": 84.06,
-        "SurfaceTransparencyLight": 83.44
+        "SurfaceTransparencyDark": 96,
+        "SurfaceTransparencyLight": 96
       }
     },
     "dark_shell_menu": {

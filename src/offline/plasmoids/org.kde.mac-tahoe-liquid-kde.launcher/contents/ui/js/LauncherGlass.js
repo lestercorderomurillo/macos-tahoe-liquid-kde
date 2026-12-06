@@ -7,10 +7,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 .pragma library
 
-// Compose the Siri tint over the configured surface opacity in either appearance.
-function top(opacity) {
-    return Qt.rgba(0.08, 0.08, 0.08, 0.60 + 0.40 * Math.max(0, opacity));
+// Matches the launcher SVG frame paint. KWin tints the blurred backdrop itself.
+function base(opacity) {
+    return Qt.rgba(32 / 255, 32 / 255, 32 / 255, opacity >= 0 ? opacity : 0.04);
 }
-function bottom(opacity) {
-    return Qt.rgba(0.19, 0.19, 0.19, 0.39 + 0.61 * Math.max(0, opacity));
+
+function top(baseColor) {
+    return Qt.tint(baseColor, Qt.rgba(0, 0, 0, 0.17));
 }

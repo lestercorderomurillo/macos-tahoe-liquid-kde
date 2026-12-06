@@ -87,7 +87,7 @@ FocusScope {
                 Item {
                     Layout.preferredWidth: 36
                     Layout.preferredHeight: 40
-                    Kirigami.Icon {
+                    LauncherIcon {
                         anchors.fill: parent
                         source: row.modelData.kind === "image" ? "image-x-generic" : "text-plain"
                         visible: thumbnail.status !== Image.Ready
@@ -150,7 +150,7 @@ FocusScope {
                     contentItem: Kirigami.Icon {
                         source: Qt.resolvedUrl("icons/ClipboardCopy.svg")
                         isMask: true
-                        color: main.textColor
+                        color: "white"
                     }
                     Accessible.name: i18n("Copy")
                     Controls.ToolTip.visible: hovered

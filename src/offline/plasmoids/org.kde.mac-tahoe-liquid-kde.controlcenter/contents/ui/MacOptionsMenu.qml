@@ -28,6 +28,8 @@ PlasmaCore.Dialog {
     property bool isDarkTheme: textColor.r * 0.2126 + textColor.g * 0.7152 + textColor.b * 0.0722 > 0.5
     property int preferredWidth: 154
     property bool fitContents: false
+    property Component glassSurface: Component { NotificationSurface { cornerRadius: Math.min(16, height / 2) } }
+    property color checkColor: "transparent"
     property bool notificationGlass: false
     backgroundHints: notificationGlass ? PlasmaCore.Dialog.NoBackground : PlasmaCore.Dialog.StandardBackground
     property NativeGlass.ControlGlass glass: NativeGlass.ControlGlass {
@@ -125,9 +127,7 @@ PlasmaCore.Dialog {
             id: surface
             anchors.fill: parent
             active: menu.notificationGlass
-            sourceComponent: Component {
-                NotificationSurface { cornerRadius: Math.min(16, height / 2) }
-            }
+            sourceComponent: menu.glassSurface
         }
         focus: true
         Keys.onPressed: event => {
@@ -195,7 +195,7 @@ PlasmaCore.Dialog {
 
                             ShapePath {
                                 fillColor: "transparent"
-                                strokeColor: label.color
+                                strokeColor: menu.checkColor.a ? menu.checkColor : label.color
                                 strokeWidth: 1.4
                                 capStyle: ShapePath.RoundCap
                                 joinStyle: ShapePath.RoundJoin

@@ -6,11 +6,28 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import "js/LauncherGlass.js" as LauncherGlass
 import "../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Controls
 
 Controls.MacOptionsMenu {
     id: launcherMenu
     notificationGlass: true
+    checkColor: "white"
+    glassSurface: Component {
+        Rectangle {
+            id: menuSurface
+            readonly property real cornerRadius: Math.min(16, height / 2)
+            readonly property color fill: main.materialFill(root.glassSettings)
+            radius: cornerRadius
+            border.width: 0.5
+            border.pixelAligned: false
+            border.color: "#30ffffff"
+            gradient: Gradient {
+                GradientStop { position: 0; color: main.smartSurface ? LauncherGlass.top(menuSurface.fill) : menuSurface.fill }
+                GradientStop { position: 1; color: menuSurface.fill }
+            }
+        }
+    }
     title: "mttkde-launcher-options"
     property MouseArea outsidePress: MouseArea {
         id: dismissalArea
