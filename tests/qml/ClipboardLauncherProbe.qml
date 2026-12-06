@@ -35,7 +35,10 @@ Timer {
                 LauncherInteraction.key(Qt.Key_Return);
                 verify(main.clipboardMode, "options menu opens clipboard history");
             } else if (phase === 1) {
-                if (!main.clipboard.available && ++waits < 20) return;
+                // The daemon can reply while the applications view is still fading out.
+                const transitionFinished = main.clipboardProgress === 1;
+                if ((!main.clipboard.available || !transitionFinished) && ++waits < 20) return;
+                verify(transitionFinished, "clipboard transition completed");
                 verify(root.width === appsSize.width
                        && root.height < appsSize.height, "clipboard opens in its compact frame");
                 verify(main.clipboard.available, "real daemon available");
