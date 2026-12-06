@@ -50,11 +50,11 @@ RowLayout {
         Layout.fillHeight: true
         Layout.fillWidth: true
         Layout.leftMargin: !searchFieldBar.detachedWindow ? -2 : (main.clipboardMode ? 0 : -8)
-        font.family: !searchFieldBar.detachedWindow ? "SF Pro Display" : main.textFont
-        font.pointSize: main.textSize * (searchFieldBar.detachedWindow && !main.clipboardMode ? 1.65 : 2)
-        Binding { target: textField; property: "font.pixelSize"; when: searchFieldBar.smartCapsule; value: 18 }
-        font.weight: Kirigami.Theme.defaultFont.weight
-        font.letterSpacing: !searchFieldBar.detachedWindow ? -0.55 : 0
+        font: searchFieldBar.smartCapsule
+            ? Qt.font({family: main.textFont, pixelSize: 18, weight: Font.Normal})
+            : Qt.font({family: searchFieldBar.detachedWindow ? main.textFont : "SF Pro Display",
+                       pointSize: main.textSize * (searchFieldBar.detachedWindow && !main.clipboardMode ? 1.65 : 2),
+                       weight: Font.Normal, letterSpacing: searchFieldBar.detachedWindow ? 0 : -0.55})
         color: searchFieldBar.textColor
 
         Component {

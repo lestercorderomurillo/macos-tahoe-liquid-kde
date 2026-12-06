@@ -86,7 +86,7 @@ PlasmaCore.Dialog {
 	// Compress the column pitch when the preferred grid would exceed the available screen.
 	readonly property int cellSizeWidth: {
 		const pitch = Math.round(configuredIconSize * 115 / 64);
-		const available = kicker.screenGeometry.width - gridFramePadding;
+		const available = workArea.width - gridFramePadding;
 		return available > 0 ? Math.max(1, Math.min(pitch, Math.floor(available / columns))) : pitch;
 	}
 	readonly property int gridFramePadding: 39
@@ -127,17 +127,20 @@ PlasmaCore.Dialog {
 		main.reset()
 	}
 
+    readonly property rect workArea: {
+        const screen = kicker.screenGeometry;
+        const available = kicker.plasmoid.containment?.availableScreenRect;
+        return available && available.width > 0 && available.height > 0
+            ? Qt.rect(screen.x + available.x, screen.y + available.y, available.width, available.height)
+            : screen;
+    }
+    readonly property int searchSpace: main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
+    onWorkAreaChanged: if (visible) Qt.callLater(syncSize)
+
 	function popupPosition(width, height) {
 		const anchor = dockAnchor || parent;
-		var searchHeight = main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0;
-		height += searchHeight;
-		var screenAvail = Plasmoid.availableScreenRect;
-		var screen/*Geom*/ = kicker.screenGeometry;
-		//QtBug - QTBUG-64115
-		/*var screen = Qt.rect(screenAvail.x + screenGeom.x,
-				screenAvail.y + screenGeom.y,
-				screenAvail.width,
-				screenAvail.height);*/
+        height += searchSpace;
+        const screen = kicker.screenGeometry;
 
 		var offset = 0
 
@@ -152,7 +155,6 @@ PlasmaCore.Dialog {
 		var horizMidPoint = screen.x + (screen.width / 2);
 		var vertMidPoint = screen.y + (screen.height / 2);
 		var appletTopLeft = anchor.mapToGlobal(0, 0);
-		var appletBottomLeft = anchor.mapToGlobal(0, anchor.height);
 
 		if (Plasmoid.configuration.launcherPosition != 0){
 			x = horizMidPoint - width / 2;
@@ -188,20 +190,26 @@ PlasmaCore.Dialog {
 			y = vertMidPoint - height / 2
 		}
 
-		return Qt.point(x, y + searchHeight);
+		const left = Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - width));
+		const top = Math.max(workArea.y, Math.min(y, workArea.y + workArea.height - height));
+		return Qt.point(Math.round(left), Math.round(top + searchSpace));
 	}
 
 	FocusScope {
 		id: fs
 		focus: true
 		// The seven-column reference frame is 844 logical pixels wide.
-		implicitWidth: main.clipboardMode ? Math.min(main.detachedSearch ? 520 : 640, kicker.screenGeometry.width - 32) - root.margins.left - root.margins.right
-            : root.cellSizeWidth * root.columns + root.gridFramePadding - root.margins.left - root.margins.right
-		implicitHeight: main.clipboardMode ? (main.detachedSearch ? Math.min(490, kicker.screenGeometry.height - main.searchPopupHeight - 40) - root.margins.top - root.margins.bottom : main.inlineSearchHeight + 30 + Math.max(68, Math.min(8, main.clipboard.entries.length) * Math.round(main.textSize * 5.2)))
-            // Four regular rows plus a glimpse of the next row. Keep window size
-            // independent of the first tile's position under each edition's header.
+        readonly property int preferredWidth: main.clipboardMode ? (main.detachedSearch ? 520 : 640)
+            : root.cellSizeWidth * root.columns + root.gridFramePadding
+        readonly property int preferredHeight: main.clipboardMode
+            ? (main.detachedSearch ? 490 : main.inlineSearchHeight + 30
+                + Math.max(68, Math.min(8, main.clipboard.entries.length) * Math.round(main.textSize * 5.2)))
             : root.rows * root.cellSizeHeight + Math.round(root.configuredIconSize / 2)
-                + (main.detachedSearch ? 80 : 137) - root.margins.top - root.margins.bottom
+                + (main.detachedSearch ? 80 : 137)
+        implicitWidth: Math.max(1, Math.min(preferredWidth, main.clipboardMode ? root.workArea.width - 32 : root.workArea.width)
+            - root.margins.left - root.margins.right)
+        implicitHeight: Math.max(1, Math.min(preferredHeight, root.workArea.height - root.searchSpace)
+            - root.margins.top - root.margins.bottom)
         Behavior on implicitWidth {
             enabled: root.visible
             NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
