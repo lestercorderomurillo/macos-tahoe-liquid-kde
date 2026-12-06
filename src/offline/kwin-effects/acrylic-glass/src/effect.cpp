@@ -1042,14 +1042,18 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         }
     }
 
-    // GTK does not publish a blur protocol region. Keep its client blur
-    // independent of the server-side decoration setting.
-    const auto isNautilus = [](const QString &name) {
+    // These clients can draw translucent backgrounds without publishing a blur region.
+    // Keep the fallback independent of the server-side decoration setting.
+    const auto needsClientBlur = [](const QString &name) {
         return name.compare(QStringLiteral("org.gnome.Nautilus"), Qt::CaseInsensitive) == 0
-            || name.compare(QStringLiteral("nautilus"), Qt::CaseInsensitive) == 0;
+            || name.compare(QStringLiteral("nautilus"), Qt::CaseInsensitive) == 0
+            || name.compare(QStringLiteral("org.gnome.Console"), Qt::CaseInsensitive) == 0
+            || name.compare(QStringLiteral("kgx"), Qt::CaseInsensitive) == 0
+            || name.compare(QStringLiteral("org.kde.konsole"), Qt::CaseInsensitive) == 0
+            || name.compare(QStringLiteral("konsole"), Qt::CaseInsensitive) == 0;
     };
     if (!content.has_value() && w->isNormalWindow()
-        && (isNautilus(w->window()->resourceClass()) || isNautilus(w->window()->resourceName()))) {
+        && (needsClientBlur(w->window()->resourceClass()) || needsClientBlur(w->window()->resourceName()))) {
         // An empty request means the entire client, without applying the
         // server-decoration content offset twice. It also avoids the
         // ambiguous QRect -> Region conversion in KWin 6.6.
