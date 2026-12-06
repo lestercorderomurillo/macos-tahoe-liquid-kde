@@ -1,15 +1,23 @@
 {
-  "version": "0.100.6",
+  "version": "0.101.0",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "General settings now preload device details and show available updates. General uses full-width row highlights and a conditional page fade.",
+  "scope": "Backdrop blur for transparent apps and a new glass preview.",
   "checks": [
     {
-      "command": "Offscreen Qt capture of dc91be59 with a delayed device result, a simulated available update and re-entry with cached hardware details.",
+      "command": "Compile the native Wayland and X11 liquidglass modules with CMake.",
+      "result": "passed"
+    },
+    {
+      "command": "Isolated KWin 6.7.4 Wayland compositor captures with GNOME Showtime and Calculator using the built liquidglass plugin. Compared effect-off and effect-on pixels.",
+      "result": "passed"
+    },
+    {
+      "command": "Render the shared GlassSample shoreline with the Water and Frosted presets using its OpenGL shader.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer reviewed the revised General preview and approved experimental publication.",
-  "coverage_limits": "The preview used real hardware details, simulated timing and update availability, and offscreen rendering. It did not exercise an installed upgrade or a live compositor.",
-  "source_sha256": "272f981e63de442fde42db46344bc898bd2b88869f4d7bd3b27eb79650b3101c"
+  "approval": "The maintainer requested v0.101.0 as recommended after seeing the application blur and shoreline previews.",
+  "coverage_limits": "Wayland pixel comparisons changed 394616 pixels for Showtime and 89915 for Calculator. Native X11 was compiled. No installed upgrade or X11 visual walkthrough was exercised.",
+  "source_sha256": "7abbcd53408936588c7780f3a4d52d044b078fd4a92325bbc82d4b7d14725b7e"
 }
