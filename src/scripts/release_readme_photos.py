@@ -17,9 +17,9 @@ PREFIX = "src/screenshots/previews/"
 
 
 def demo_assets(edition, content):
-    # The desktop photo is shared. Each edition has its own installer walkthrough.
+    # The desktop photo is shared. Each edition has its own Dock color animation.
     return re.findall(re.escape(PREFIX) + rf'(golden-gate-iridescence-appearance-[0-9a-f]{{12}}\.webp|'
-                      rf'{re.escape(edition)}-installer-[0-9a-f]{{12}}\.gif)(?=")', content)
+                      rf'{re.escape(edition)}-(?:dock-settings|installer)-[0-9a-f]{{12}}\.gif)(?=")', content)
 
 
 def inventory(repo):
@@ -208,6 +208,8 @@ def stage_installer_gallery(repo, edition, bundle):
     batch = json.loads((bundle / "manifest.json").read_text())
     testing = repo / "TESTING.md"
     text = testing.read_text()
+    require("## Installation steps" in text and "</table>" in text,
+            "This edition keeps installer captures in the private review bundle")
     begin = text.index("## Installation steps")
     table_end = text.index("</table>", begin) + len("</table>")
     gallery = repo / "src/screenshots/previews"

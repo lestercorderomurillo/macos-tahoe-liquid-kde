@@ -1,6 +1,7 @@
 """Check local documentation links and reject newly orphaned capture files in Git."""
 
 import argparse
+import json
 import posixpath
 from pathlib import PurePosixPath
 import re
@@ -60,6 +61,25 @@ def main():
     args = parser.parse_args()
     old, _ = inventory(args.base)
     new, missing = inventory(args.head)
+    # Only the two public demos belong in the capture directories.
+    manifest = json.loads(git("show", args.head + ":src/screenshots/readme-capture.json"))
+    dock = "src/screenshots/" + manifest["dock_settings_animation"]["path"]
+    files = git("ls-tree", "-r", "--name-only", args.head).decode().splitlines()
+    covers = [p for p in files if re.fullmatch(
+        r"src/screenshots/previews/golden-gate-iridescence-appearance-[a-f0-9]{12}\.webp", p)]
+    if len(covers) != 1 or dock not in files:
+        raise SystemExit("Missing Iridescence cover or Dock animation")
+    demos = {covers[0], dock}
+    for path in files:
+        if path.startswith(("src/screenshots/", "docs/evidence/", "tests/native/status-icons/")):
+            if (PurePosixPath(path).suffix.lower() in {".webp", ".gif", ".jpg", ".jpeg", ".png", ".mp4"}
+                    and path not in demos | {"src/screenshots/banner.png", "src/screenshots/banner_v3.png"}):
+                missing.add("Unexpected public capture: " + path)
+        if re.fullmatch(r"README(?:\.[\w-]+)?\.md", path):
+            previews = re.findall(r'<img\b[^>]*\bsrc="(src/screenshots/previews/[^"]+)"',
+                                  git("show", args.head + ":" + path).decode())
+            if previews != [covers[0], dock]:
+                missing.add("Unexpected README gallery: " + path)
     errors = sorted(missing | (new - old))
     if errors:
         raise SystemExit("Broken links or unused gallery files:\n" + "\n".join(errors))

@@ -99,11 +99,7 @@ and the human's evidence for Tahoe's tag, commit, version and archive SHA-256
 before updating Golden Gate's pin. Respect failed prerequisites. Sync the
 working checkouts while preserving unrelated work.
 
-Keep approved desktop photographs in the README and installer photographs in
-[TESTING.md](TESTING.md). Use each edition’s defaults and original capture
-provenance. Include the first 12 SHA-256 hex characters in published screenshot
-filenames. Preserve unrelated photographs, manually maintained credits and
-license notices. Keep TESTING.md focused on the latest verified release.
+Publish only the Iridescence Appearance photo and the edition’s color-changing Dock GIF in the README and its translations. Keep installer and VM captures in ignored build directories. Keep test results in TESTING.md and retain capture provenance, manually maintained credits and license notices. Use the first 12 SHA-256 hex characters in published screenshot filenames.
 
 ## Mistake dictionary
 

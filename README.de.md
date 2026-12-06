@@ -73,6 +73,10 @@ Dieses Projekt passt das Erscheinungsbild deines KDE-Desktops unter Linux an. Es
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Darstellungseinstellungen von Golden Gate mit dem Hintergrundbild Iridescence und der Liquid-Glass-Vorschau" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 Drücke **Alt+Space** für Spotlight oder nutze Spotlight und Search or Ask in der Menüleiste.
@@ -267,7 +271,7 @@ Das Design in einem isolierten Plasma-Desktop ausprobieren.
 
 `./vm debian` verwendet das offizielle Debian-testing-Cloud-Abbild (Forky), prüft dessen SHA-512-Prüfsumme und richtet einen Plasma-Desktop ein. Als `tester` mit Passwort `tester` anmelden; SSH ist unter `127.0.0.1:2232` erreichbar. Das Installationsprogramm startet aus einer beschreibbaren Gastkopie unter `/home/tester/macos-tahoe-liquid-kde`; das Host-Repository wird schreibgeschützt eingebunden. Mit `./vm debian --clean` lässt sich der temporäre Gast von Grund auf neu erstellen.
 
-Alle elf Distributionen in dieser Tabelle haben die Live-VM-Prüfung bestanden. Ein Statusabzeichen auswählen, um geprüfte Bildschirmfotos und Testergebnisse zu sehen.
+Alle elf Distributionen in dieser Tabelle haben die Live-VM-Prüfung bestanden.
 
 | | Name | Status |
 |:--:|------|---------|
@@ -397,4 +401,4 @@ Falls eine Danksagung fehlt, bitte [ein Issue eröffnen](https://github.com/lest
 </details>
 
 
-[Installer-Bildschirmfotos und Tests](TESTING.md).
+[Installer-Tests](TESTING.md).

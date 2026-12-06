@@ -10,12 +10,7 @@
 
 Validated on 2026-10-30 (America/Costa_Rica). Runtime source:
 `fb06ee7ab44cf55c283e585cd94aaa469d8eca37`, included in v0.61.11.
-The images below are native rendering test artifacts produced inside the
-checksum-pinned disposable VM, not photographs of a laptop battery.
-
-![Mac-style battery levels, charging, light/dark/light](status-icons/battery-states-842c4b99b92b.png)
-
-![Status icons in light, dark and light again](status-icons/status-icons-3b3bc46d0047.png)
+The rendering checks ran inside the checksum-pinned disposable VM.
 
 ## Changed behavior and scope
 

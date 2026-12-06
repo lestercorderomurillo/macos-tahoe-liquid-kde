@@ -73,6 +73,10 @@
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="إعدادات مظهر Golden Gate مع خلفية Iridescence ومعاينة Liquid Glass" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 اضغط **Alt+Space** لفتح Spotlight، أو استخدم Spotlight وSearch or Ask من شريط القوائم.
@@ -267,7 +271,7 @@ mac-tahoe-oled-care status
 
 `./vm debian` يستخدم صورة سحابة ديبيان الرسمية للتجربة (فوركي) ، ويتحقق من مبلغ التحقق من SHA-512 ، ويتيح مكتب بلازما. تسجيل الدخول `tester` مع كلمة مرور `tester`(إنجليزية) الـ SSH متوفرة على `127.0.0.1:2232`. . يفتح التركيب من نسخة ضيفة يمكن كتابتها في `/home/tester/macos-tahoe-liquid-kde`(إنجليزية) يتم تركيب مخزن المضيف للقراءة فقط. الاستخدام `./vm debian --clean` لإعادة بناء الضيف القابل للتخلص منه من الصفر
 
-جميع التوزيعات الـ 11 في هذا الجدول اجتازت مؤهلات VM مباشرة. حدد شارة حالة لقطات الشاشة المراجعة ونتائج الاختبار.
+جميع التوزيعات الـ 11 في هذا الجدول اجتازت مؤهلات VM مباشرة.
 
 | | الاسم | الحالة |
 |:--:|------|---------|
@@ -396,4 +400,4 @@ OpenRC و dinit يتطلبون إشعار cron يعمل [نتائج اختبار
 </details>
 
 
-[صور الشاشة و اختبارات الجهاز](TESTING.md).
+[اختبارات المثبّت](TESTING.md).

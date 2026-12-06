@@ -73,6 +73,10 @@ Este proyecto personaliza la apariencia de tu escritorio KDE en Linux. No incluy
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Ajustes de apariencia de Golden Gate con el fondo Iridescence y la vista previa de Liquid Glass" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 Pulsa **Alt+Espacio** para abrir Spotlight o usa Spotlight y Search or Ask en la barra de menús.
@@ -267,7 +271,7 @@ Prueba el tema en un escritorio Plasma aislado.
 
 `./vm debian` utiliza la imagen de nube oficial de Debian testing (Forky), verifica su suma SHA-512 y prepara un escritorio Plasma. Inicia sesión como `tester` con contraseña `tester`; SSH está disponible en `127.0.0.1:2232`. El instalador se abre desde una copia escribible del invitado en `/home/tester/macos-tahoe-liquid-kde`; el repositorio del anfitrión se monta como solo lectura. Usa `./vm debian --clean` para reconstruir el invitado desechable desde cero.
 
-Las 11 distribuciones de esta tabla pasaron la validación en VM en vivo. Selecciona una insignia de estado para ver capturas revisadas y resultados de pruebas.
+Las 11 distribuciones de esta tabla pasaron la validación en VM en vivo.
 
 | | Nombre | Estado |
 |:--:|------|---------|
@@ -399,4 +403,4 @@ Si falta algún crédito, [abre una incidencia](https://github.com/lestercordero
 </details>
 
 
-[Capturas del instalador y pruebas](TESTING.md).
+[Pruebas del instalador](TESTING.md).

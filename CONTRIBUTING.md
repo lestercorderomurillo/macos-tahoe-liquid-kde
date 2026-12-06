@@ -570,15 +570,12 @@ for a visible tint on Apps and each pinned application, including System
 Settings. Review the full-size photographs before staging.
 
 ```bash
-./release-screenshots stage-readme-photos --bundle "$PHOTO_BUNDLE" --edition tahoe --destination "$TAHOE"
-./release-screenshots stage-readme-installer --bundle "$PHOTO_BUNDLE" --edition tahoe --destination "$TAHOE"
 ./release-screenshots readme-photos --destination "$TAHOE"
 ```
 
 Use `golden-gate` and its own checkout for the second edition.
 
-Keep the installer gallery in [TESTING.md](TESTING.md); the README links to it
-without embedding installer screenshots. Desktop and Dock photographs stay in the README.
+Record installer test results in [TESTING.md](TESTING.md).
 
 Publish a fix after focused local checks and any component-scoped VM review.
 Record commands, results, coverage limits and source fingerprint in
@@ -822,6 +819,6 @@ experimental updates afterward to receive only recommended versions.
 
 ## Archived screenshots
 
-The active gallery keeps images used by the documentation, installer artwork and capture tools. The complete historical export, its original review records and retired diagnostic screenshots are available in the [v0.102.1 source tree](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/tree/4caa093b566162fd18da1e238acfb25295291693). The current gallery index identifies the retained exports by their original hashes.
+The public gallery contains the Iridescence Appearance photo and the edition’s Dock color animation. Keep other capture files under the ignored build directory.
 
 Desktop VM launches and capture batches resolve the current recommended release before mounting its source. Golden Gate uses the Tahoe commit and defaults from its published wrapper. For qualification of local changes, set `VM_SOURCE_DIR` to the prepared source directory, or pass an explicit `--ref` to `release-screenshots`. Keep trial frames under the ignored build directory. When replacing a published image, update its documentation links and remove superseded files that have no remaining consumer. The Gallery workflow checks these changes.

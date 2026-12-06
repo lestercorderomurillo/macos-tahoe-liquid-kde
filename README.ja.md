@@ -73,6 +73,10 @@
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Iridescence の壁紙と Liquid Glass のプレビューを表示した Golden Gate の外観設定" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 **Alt+Space** で Spotlight を開くか、メニューバーの Spotlight と Search or Ask を使います。
@@ -267,7 +271,7 @@ mac-tahoe-oled-care status
 
 `./vm debian` 公式の Debian テスト (Forky) クラウドイメージを使用し,SHA-512 チェックサムを確認し,Plasma デスクトップを用意します. ログインする `tester` パスワード `tester`について SSH は `127.0.0.1:2232`やってみよう インストーラが書き込み可能なゲストコピーから開きます `/home/tester/macos-tahoe-liquid-kde`について ホストリポジトリは読み込みのみに搭載されている. 使用 `./vm debian --clean` 捨て客をゼロから再構築する
 
-この表の11つの配分は全て VM資格を通過した. レビューされたスクリーンショットとテスト結果のためのステータスバッジを選択します.
+この表の11つの配分は全て VM資格を通過した.
 
 | | 名前 | 状態 |
 |:--:|------|---------|
@@ -396,4 +400,4 @@ macOS のエンブレム、同梱の壁紙、システムサウンド、SF Pro �
 </details>
 
 
-[インストーラースクリーンショットとテスト](TESTING.md).
+[インストーラーのテスト](TESTING.md).

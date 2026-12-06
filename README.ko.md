@@ -73,6 +73,10 @@
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Iridescence 배경화면과 Liquid Glass 미리보기가 보이는 Golden Gate 모양 설정" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 **Alt+Space**를 눌러 Spotlight를 열거나 메뉴 막대의 Spotlight와 Search or Ask를 사용하세요.
@@ -267,7 +271,7 @@ mac-tahoe-oled-care status
 
 `./vm debian` 공식적인 데비안 테스트 (포키) 클라우드 이미지를 사용하고, SHA-512 체크섬을 확인하고, 플라즈마 데스크톱을 제공합니다. 로그인 `tester` 비밀번호 `tester`[중고] SSH는 `127.0.0.1:2232`. 설치 프로그램은 글쓰기 가능한 게스트 복사본에서 열립니다 `/home/tester/macos-tahoe-liquid-kde`[중고] 호스트 저장소는 읽기 전용으로 설치되어 있습니다. 사용 `./vm debian --clean` 일회용 손님을 처음부터 다시 만들 수 있게 해주는 거죠.
 
-이 테이블의 11개의 배포 모두 실시간 VM 자격증을 통과했습니다. 검토된 스크린샷과 테스트 결과를 위한 상태 배지를 선택하십시오.
+이 테이블의 11개의 배포 모두 실시간 VM 자격증을 통과했습니다.
 
 | | 이름 | 상태 |
 |:--:|------|---------|
@@ -396,4 +400,4 @@ macOS 엠블럼과 함께 제공되는 배경 화면, 시스템 사운드, SF Pr
 </details>
 
 
-[설치자 스크린샷 및 테스트](TESTING.md).
+[설치 프로그램 테스트](TESTING.md).

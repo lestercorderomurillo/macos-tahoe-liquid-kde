@@ -73,6 +73,10 @@
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="采用 Iridescence 壁纸并显示 Liquid Glass 预览的 Golden Gate 外观设置" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 按 **Alt+空格** 打开 Spotlight，或使用菜单栏中的 Spotlight 和 Search or Ask。
@@ -267,7 +271,7 @@ mac-tahoe-oled-care status
 
 `./vm debian` 使用官方 Debian testing（Forky）云镜像，验证 SHA-512 校验和并配置 Plasma 桌面。以 `tester` 登录，密码为 `tester`；SSH 位于 `127.0.0.1:2232`。安装程序从来宾内可写副本 `/home/tester/macos-tahoe-liquid-kde` 打开；宿主仓库以只读方式挂载。使用 `./vm debian --clean` 从头重建一次性来宾。
 
-此表中的全部 11 个发行版均通过实际虚拟机验证。选择状态徽章以查看已审阅截图和测试结果。
+此表中的全部 11 个发行版均通过实际虚拟机验证。
 
 | | 名称 | 状态 |
 |:--:|------|---------|
@@ -397,4 +401,4 @@ macOS 徽标、随附壁纸、系统声音及 SF Pro / SF Mono 字体仍属于 A
 </details>
 
 
-[安装程序截图与测试](TESTING.md)。
+[安装程序测试](TESTING.md)。

@@ -47,8 +47,6 @@ picture. That comparison opacity does not alter installed menu transparency.
 
 ## Reviewed comparison
 
-![Real macOS, KDE and 50/50 overlay](../src/screenshots/previews/menu-tahoe-comparison-fad8e594709f.png)
-
 [Capture and reference provenance](../src/screenshots/previews/menu-tahoe-provenance-6238e1806103.json)
 records original URLs and hashes, crop coordinates, measured edges and the exact
 implementation source. Both KDE appearance modes were reviewed in disposable VMs.

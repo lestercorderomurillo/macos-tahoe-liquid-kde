@@ -73,6 +73,10 @@ Ce projet personnalise l’apparence de votre bureau KDE sous Linux. Il n’incl
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Réglages d’apparence de Golden Gate avec le fond d’écran Iridescence et l’aperçu Liquid Glass" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 Appuyez sur **Alt+Espace** pour ouvrir Spotlight ou utilisez Spotlight et Search or Ask dans la barre de menus.
@@ -267,7 +271,7 @@ Essayez le thème dans un bureau Plasma isolé.
 
 `./vm debian` utilise l’image cloud officielle Debian testing (Forky), vérifie sa somme SHA-512 et configure un bureau Plasma. Connectez-vous comme `tester` avec le mot de passe `tester` ; SSH est disponible sur `127.0.0.1:2232`. L’installateur s’ouvre depuis une copie accessible en écriture dans l’invité à `/home/tester/macos-tahoe-liquid-kde` ; le dépôt hôte est monté en lecture seule. Utilisez `./vm debian --clean` pour reconstruire l’invité jetable depuis zéro.
 
-Les 11 distributions de ce tableau ont réussi la validation en VM réelle. Sélectionnez un badge d’état pour consulter les captures examinées et les résultats des tests.
+Les 11 distributions de ce tableau ont réussi la validation en VM réelle.
 
 | | Nom | État |
 |:--:|------|---------|
@@ -397,4 +401,4 @@ Si un crédit manque, veuillez [ouvrir un signalement](https://github.com/lester
 </details>
 
 
-[Captures de l’installateur et tests](TESTING.md).
+[Tests de l’installateur](TESTING.md).

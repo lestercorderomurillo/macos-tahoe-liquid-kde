@@ -69,8 +69,7 @@ David Edmundson's copyright and original SPDX alternatives remain in both files.
 ## Approval and limits
 
 The user approved the actual corrected-chevron preview on 2026-11-17 before
-paired release operations. The [approved Golden Gate hover](../src/screenshots/previews/notifications-golden-gate-hover-8908d4edf9c5.png)
-is retained separately from the unchanged documentation galleries. Measured comparisons establish geometry and text layout;
+paired release operations. Measured comparisons establish geometry and text layout;
 they do not establish identical CoreText/Qt rasterization or identical pixels
 under a different wallpaper. Existing bundled icon artwork is preserved.
 

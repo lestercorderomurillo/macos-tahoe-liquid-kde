@@ -1030,7 +1030,7 @@ def verify_committed(repo: Path, ref: str, *, tahoe: Path | None = None) -> dict
         require(re.fullmatch('[0-9a-f]{40}', archive), 'Invalid archived gallery commit')
         full = json.loads(blob(repo, archive, 'src/screenshots/release-capture.json'))
         require(all(record[key] == full[key] for key in ('edition', 'version', 'source_commit')) and
-                retained and all(full['images'].get(name) == details for name, details in retained.items()),
+                all(full['images'].get(name) == details for name, details in retained.items()),
                 'Retained gallery differs from its reviewed archive')
         record = full
     capture_version = record['version']

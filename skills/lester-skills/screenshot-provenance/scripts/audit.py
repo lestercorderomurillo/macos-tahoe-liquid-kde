@@ -20,6 +20,14 @@ def audit(repo, edition):
     if manifest.get('edition') != edition:
         raise ValueError('Screenshot edition does not match requested edition')
     images = manifest.get('images')
+    if images == {} and re.fullmatch('[a-f0-9]{40}', manifest.get('archived_gallery_commit', '')):
+        cover_path, = (directory / 'previews').glob('golden-gate-iridescence-appearance-provenance-*.json')
+        cover = json.loads(cover_path.read_text())
+        dock = json.loads((directory / 'readme-capture.json').read_text())['dock_settings_animation']
+        if dock['edition'] != edition:
+            raise ValueError('Dock edition does not match requested edition')
+        images = {'previews/' + cover['filename']: dict(cover, source_commit=cover['golden_gate_wrapper_commit']),
+                  dock['path']: dock}
     if not isinstance(images, dict) or not images:
         raise ValueError('Manifest has no image records')
     sources = set()
@@ -30,7 +38,7 @@ def audit(repo, edition):
         expected = record.get('sha256', '')
         if not re.fullmatch('[a-f0-9]{64}', expected):
             raise ValueError('Invalid image hash: ' + name)
-        if not re.search('-' + expected[:12] + r'\.(png|webp|jpe?g)$', name):
+        if not re.search('-' + expected[:12] + r'\.(png|webp|gif|jpe?g)$', name):
             raise ValueError('Filename does not carry its content hash: ' + name)
         with path.open('rb') as stream:
             actual = hashlib.sha256()

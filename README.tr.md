@@ -73,6 +73,10 @@ Bu proje, KDE masaüstü bilgisayarınızın görünümünü ve görünümünü 
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Iridescence duvar kâğıdı ve Liquid Glass önizlemesiyle Golden Gate görünüm ayarları" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 Spotlight'ı açmak için **Alt+Boşluk** tuşlarına basın veya menü çubuğunda Spotlight ve Search or Ask'ı kullanın.
@@ -267,7 +271,7 @@ Temayu izole bir Plasma masaüstü ile deneyin.
 
 `./vm debian` resmi Debian test (Forky) bulut görüntüsünü kullanır, SHA-512 kontrol toplamını doğruluyor ve bir Plasma masaüstü sağlar. Giriş yap . `tester` Parola ile `tester`Dönüşüm SSH: `127.0.0.1:2232`- Hayır , hayır . Kurulucu yazılabilir bir misafir kopyasından açılır `/home/tester/macos-tahoe-liquid-kde`Dönüşüm Host deposu sadece okunur. Kullanım `./vm debian --clean` Bir kenara atılacak misafirleri sıfırdan yeniden inşa etmek için.
 
-Bu tabloda yer alan 11 dağıtım canlı VM kalifikasyonunu geçti. Tekrar gözden geçirilmiş ekran görüntüleri ve test sonuçları için bir durum badge seçin.
+Bu tabloda yer alan 11 dağıtım canlı VM kalifikasyonunu geçti.
 
 | | Adı | Durum |
 |:--:|------|---------|
@@ -396,4 +400,4 @@ Eğer kredi eksikse, lütfen [bir sorun kaydı açın](https://github.com/lester
 </details>
 
 
-[Kurulum ekran görüntüleri ve test](TESTING.md).
+[Kurulum testleri](TESTING.md).

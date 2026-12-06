@@ -73,6 +73,10 @@
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Настройки оформления Golden Gate с обоями Iridescence и предпросмотром Liquid Glass" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 Нажмите **Alt+Пробел**, чтобы открыть Spotlight, или используйте Spotlight и Search or Ask в строке меню.
@@ -397,4 +401,4 @@ nixpkgs.config.allowUnfreePredicate = pkg:
 </details>
 
 
-[Снимки экрана установщика и тесты](TESTING.md).
+[Тестирование установщика](TESTING.md).

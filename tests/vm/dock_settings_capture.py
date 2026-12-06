@@ -8,6 +8,7 @@
 import argparse
 import contextlib
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import socket
@@ -182,10 +183,16 @@ def compare(actual, reference):
         gallery = reference / "src/screenshots"
         capture = json.loads((gallery / "readme-capture.json").read_text())["dock_settings_animation"]
         record = capture["baseline"]
-        reference = gallery / record["path"]
-        with reference.open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() != record["sha256"]:
-                raise ValueError(f"Baseline checksum differs: {reference}")
+        baseline = gallery / record["path"]
+        if baseline.exists():
+            data = baseline.read_bytes()
+        else:
+            # The final release containing the full Dock comparison atlas.
+            data = subprocess.check_output(["git", "-C", reference, "show",
+                                            "v0.103.0:src/screenshots/" + record["path"]])
+        if hashlib.sha256(data).hexdigest() != record["sha256"]:
+            raise ValueError(f"Baseline checksum differs: {baseline}")
+        reference = BytesIO(data)
     with Image.open(reference) as expected:
         compare_samples(actual, expected)
 

@@ -75,6 +75,10 @@ This project customizes the look and feel of your KDE desktop on Linux. It does 
   <img src="src/screenshots/previews/golden-gate-iridescence-appearance-3150d80e3a5b.webp" alt="Golden Gate Appearance settings with the Iridescence wallpaper and Liquid Glass preview" width="1092">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-dock-settings-13f7db52e866.gif" alt="Dock" width="1000">
+</p>
+
 <br>
 
 Press **Alt+Space** for Spotlight, or use Spotlight and Search or Ask in the menu bar.
@@ -285,7 +289,7 @@ desktop. Log in as `tester` with password `tester`; SSH is available on
 `/home/tester/macos-tahoe-liquid-kde`; the host repository is mounted read-only.
 Use `./vm debian --clean` to rebuild the disposable guest from scratch.
 
-All 11 distributions in this table passed live VM qualification. Select a status badge for reviewed screenshots and test results.
+All 11 distributions in this table passed live VM qualification.
 
 | | Name | Status |
 |:--:|------|---------|
@@ -429,4 +433,4 @@ If a credit is missing, please [open an issue](https://github.com/lestercorderom
 </details>
 
 
-[Installer screenshots and testing](TESTING.md).
+[Installer testing](TESTING.md).
