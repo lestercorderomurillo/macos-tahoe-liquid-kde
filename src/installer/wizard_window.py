@@ -3638,7 +3638,7 @@ class InstallerWindow(OpaqueSurface):
     def page_welcome(self):
         self.body.addStretch()
         dark = self.surface_color.lightnessF() <= .5
-        artwork = "iridescence-dark.jpg" if dark else "iridescence.jpg"
+        artwork = "big-sur-iridescence-dark.jpg" if dark else "big-sur-iridescence.jpg"
         scene = picture(artwork, 96, 96, cover=True)
         badge = QPixmap(scene.size())
         badge.setDevicePixelRatio(scene.devicePixelRatio())
