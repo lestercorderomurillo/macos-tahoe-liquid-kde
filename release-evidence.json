@@ -1,10 +1,10 @@
 {
-  "version": "0.102.0",
+  "version": "0.102.1",
   "gallery_commit": "f09780b200b79302e7c23ef9f6f74d94748bbea3",
-  "scope": "Redesigned shared installer, compact configuration pages, accessible navigation, wallpaper gallery, review warnings, translated update summary and removal of the retired Spotlight notice.",
+  "scope": "Demo VM follows the recommended Golden Gate release and pinned Tahoe source. Publish the approved Settings photo 3150d80e3a5b in all localized READMEs and retire 35 unused previews.",
   "checks": [
     {
-      "command": "/usr/bin/python3 -m pytest -p no:cacheprovider -q tests/test_multilanguage.py tests/test_localization.py tests/test_installer_wizard.py tests/test_installer_glass_step.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_screenshots.py tests/test_localization.py",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the rendered installer and explicitly requested the next 0.x release as recommended for Golden Gate and Tahoe, including removal of the old Spotlight warning.",
-  "coverage_limits": "The candidate installer was exercised in KDE neon Plasma in light and dark modes, including eight pages and minimum-size layout. Focused checks cover localization, installer interactions and wrapper behavior. A full install and rollback across all distributions were not repeated for this UI release.",
-  "source_sha256": "161d788bf17c0967dd205cb6ae82e7831737d345fd8c4b79d706499289e48b0e"
+  "approval": "The maintainer reviewed the 1920x1080 Golden Gate Appearance capture 3150d80e3a5b, approved it and requested paired publication.",
+  "coverage_limits": "Photo captured using installed Golden Gate v0.102.0 on KDE neon Plasma 6.8.1 Wayland. The release changes capture tooling and documentation. No new cross-distribution installation matrix was run.",
+  "source_sha256": "2d01bd5dc2d5b6f483975b134af4e5cc5bd06b46b7a80ad14db128c2873394f0"
 }
