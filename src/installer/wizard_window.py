@@ -875,8 +875,8 @@ class GlassComboBox(QComboBox):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        light = light_control_surface(self)
         ink = self.palette().text().color()
+        light = ink.lightnessF() < .5
         face = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor("#e3e3e3" if light else "#474747"))
