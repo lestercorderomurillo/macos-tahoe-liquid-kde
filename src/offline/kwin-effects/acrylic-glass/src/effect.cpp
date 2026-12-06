@@ -1066,15 +1066,16 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         frame = Rect(w->frameGeometry().translated(-w->x(), -w->y()).toRect());
     }
 
-    // Plasma can briefly request an empty or full rectangular mask during a configure.
-    // No launcher view paints the window corners. Wait for its shaped client region.
-    if (launcherPopup && content && (content->isEmpty() || *content == Region(w->contentsRect().toRect()))) {
-        content.reset();
-        // The single-frame SVG windows keep their outline across a same-size reconfigure.
-        if (w->caption() != QStringLiteral("mttkde-spotlight")) {
+    if (launcherPopup && content) {
+        const Rect bounds(w->contentsRect().toRect());
+        const bool singlePane = w->caption() != QStringLiteral("mttkde-spotlight");
+        // The X11 blur property and the window configure arrive independently.
+        // Clipping the old rounded frame to the new size leaves a square edge.
+        if (content->isEmpty() || *content == Region(bounds) || (singlePane && content->boundingRect() != bounds)) {
+            content.reset();
             const auto previous = m_windows.find(w);
-            if (previous != m_windows.end() && previous->second.content
-                && previous->second.content->boundingRect() == Rect(w->contentsRect().toRect())) {
+            if (singlePane && previous != m_windows.end() && previous->second.content
+                && previous->second.content->boundingRect() == bounds) {
                 content = previous->second.content;
             }
         }

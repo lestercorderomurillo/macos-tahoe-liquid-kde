@@ -110,6 +110,18 @@ inline std::optional<float> roundedBlurRadius(const QRegion &region, const QRect
             }
         }
     }
+    if (!bestRadius) {
+        // Qt Quick supplies polygonized QPainterPath curves. Their first scanline
+        // can differ from an alpha mask, particularly on larger rounded panels.
+        qint64 missing = qint64(bounds.width()) * bounds.height();
+        for (const QRect &rect : region) missing -= qint64(rect.width()) * rect.height();
+        const int areaRadius = qRound(std::sqrt(missing / (4.0 - std::acos(-1.0))));
+        for (int radius = std::max(1, areaRadius - 3); radius <= std::min(maximum, areaRadius + 3); ++radius) {
+            QPainterPath path;
+            path.addRoundedRect(QRectF(bounds), radius, radius);
+            if (QRegion(path.toFillPolygon().toPolygon()) == region) return float(radius);
+        }
+    }
     return bestRadius;
 }
 

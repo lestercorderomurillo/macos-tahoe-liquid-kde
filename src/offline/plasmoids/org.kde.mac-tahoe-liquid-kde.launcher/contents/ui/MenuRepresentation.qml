@@ -5,6 +5,7 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick
+import org.kde.ksvg as KSvg
 import org.kde.mac.tahoe.launcher as NativeGlass
 import QtQml
 import org.kde.plasma.core as PlasmaCore
@@ -32,6 +33,7 @@ PlasmaCore.Dialog {
 	objectName: "popupWindow"
 	type: PlasmaCore.Dialog.AppletPopup
 	flags: Qt.WindowStaysOnTopHint
+	backgroundHints: PlasmaCore.Dialog.NoBackground
 
 	location: Plasmoid.configuration.floating || Plasmoid.configuration.launcherPosition == 2 ? "Floating" : Plasmoid.location
 	hideOnWindowDeactivate: false
@@ -233,21 +235,23 @@ PlasmaCore.Dialog {
 		// We want the MainView to have an uniform margin through different plasma themes
 		property real innerPadding: 15
 
-        SiriFrameTint {
-            visible: main.smartSurface
-            x: -root.margins.left
-            y: -root.margins.top
-            width: root.width
-            height: root.height
-            radius: 44
+        KSvg.FrameSvgItem {
+            // Size the painted frame and its mask from the configured window.
+            // Dialog can negotiate a new size while the content layout is animating.
+            parent: root.contentItem
+            anchors.fill: parent
+            z: -1
+            imagePath: "dialogs/background"
+            SiriFrameTint {
+                visible: main.smartSurface
+                anchors.fill: parent
+                radius: Math.min(44, width / 2, height / 2)
+            }
         }
 
 		Item {
 			id: mainItem
-			x: - dialogSvg.margins.left
-			y: - dialogSvg.margins.top
-			width: parent.width + dialogSvg.margins.left + dialogSvg.margins.right
-			height: parent.height + dialogSvg.margins.top + dialogSvg.margins.bottom
+			anchors.fill: parent
 
 			MainView {
 				id: main

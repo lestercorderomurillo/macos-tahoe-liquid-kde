@@ -124,8 +124,13 @@ public:
                         || item->size().toSize() != quick->size()
                         || item->property("imagePath") == item->property("_mttkde_glass_source")) return;
                     const QRegion region = item->property("mask").value<QRegion>();
-                    if (region.isEmpty()) return;
-                    if (quick->mask() != region) quick->setMask(region);
+                    const QRect bounds(QPoint(), quick->size());
+                    if (region.boundingRect() != bounds) return;
+                    // X11 also clips the painted pixels to the binary input mask.
+                    // Leave room for the visible frame's antialiasing at its edge.
+                    const QRegion input = (region | region.translated(-1, 0) | region.translated(1, 0)
+                        | region.translated(0, -1) | region.translated(0, 1)) & bounds;
+                    if (quick->mask() != input) quick->setMask(input);
                     KWindowEffects::enableBlurBehind(quick, true, region);
                 };
                 if (!item->property("_mttkde_tracks_frame_mask").toBool()) {
