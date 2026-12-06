@@ -4845,6 +4845,10 @@ class InstallerWindow(OpaqueSurface):
         self.body.addWidget(toggle)
         if self.settings_mode:
             return
+        notice = self.label("Spotlight is being worked on. PLEASE BE PATIENT!")
+        notice.setWordWrap(True)
+        notice.setStyleSheet("color: #df4248; font-weight: bold;")
+        self.body.addWidget(notice)
         previews = QHBoxLayout()
         for state, title in (("off", "Disabled"), ("on", "Enabled")):
             column = QVBoxLayout()
