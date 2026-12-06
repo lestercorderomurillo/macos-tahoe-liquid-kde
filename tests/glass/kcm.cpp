@@ -254,7 +254,7 @@ int main(int argc, char **argv)
     control<QCheckBox>(module.get(), QStringLiteral("kcfg_DarkGradientOverlay"))->setChecked(true);
     control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_SurfaceTransparencyLight"))->setValue(72.5);
     components->setCurrentIndex(components->findData(QStringLiteral("apps")));
-    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == 7.41,
+    require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == presets.at(1).toObject()["components"].toObject()["apps"].toObject()["BlurStrength"].toDouble(),
             QStringLiteral("Dock settings leaked into Apps"));
     control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->setValue(3.25);
     auto *pasteValues = control<QPushButton>(module.get(), QStringLiteral("pasteComponentValues"));

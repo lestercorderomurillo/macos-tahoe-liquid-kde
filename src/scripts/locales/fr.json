@@ -1885,5 +1885,13 @@
   "Spotlight Search": "Recherche Spotlight",
   "Work in progress.": "En cours de développement.",
   "Menus and top panel": "Menus et barre supérieure",
-  "System popups": "Fenêtres contextuelles du système"
+  "System popups": "Fenêtres contextuelles du système",
+  "Choose a Focus profile": "Choisir un profil de concentration",
+  "Deep Work": "Travail intensif",
+  "Evening": "Soirée",
+  "Hide widgets and mute alerts": "Masquer les widgets et désactiver les alertes sonores",
+  "Mute notifications": "Mettre les notifications en sourdine",
+  "One hour": "Une heure",
+  "Presentation": "Présentation",
+  "Warm the display": "Réchauffer les couleurs de l’écran"
 }

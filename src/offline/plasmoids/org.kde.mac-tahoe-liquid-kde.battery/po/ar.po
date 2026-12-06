@@ -53,6 +53,9 @@ msgstr "إلغاء العمل"
 msgid "Charging"
 msgstr "تشحن"
 
+msgid "Choose a Focus profile"
+msgstr "اختيار ملف تعريف للتركيز"
+
 msgid "Clear History"
 msgstr "امحُ التاريخ"
 
@@ -79,6 +82,9 @@ msgstr "يتم التحكم بها من خلال طلب آخر"
 
 msgid "Dark Mode"
 msgstr "الوضع المظلم"
+
+msgid "Deep Work"
+msgstr "العمل بتركيز"
 
 msgid "Devices"
 msgstr "الأجهزة"
@@ -107,6 +113,9 @@ msgstr "وضع الطاقة"
 msgid "Ethernet"
 msgstr "إيثرنت"
 
+msgid "Evening"
+msgstr "المساء"
+
 msgid "Expand"
 msgstr "وسع"
 
@@ -122,6 +131,9 @@ msgstr "مشحونة بالكامل"
 msgid "Hide hidden icons"
 msgstr "إخفاء الرموز الخفية"
 
+msgid "Hide widgets and mute alerts"
+msgstr "إخفاء الودجات وكتم التنبيهات"
+
 msgid "High Power"
 msgstr "قوة عالية"
 
@@ -133,6 +145,9 @@ msgstr "فاتح"
 
 msgid "Low Power"
 msgstr "طاقة منخفضة"
+
+msgid "Mute notifications"
+msgstr "كتم الإشعارات"
 
 msgid "Mute sound"
 msgstr "صوت صامت"
@@ -185,6 +200,9 @@ msgstr "مغلق"
 msgid "On"
 msgstr "يعمل"
 
+msgid "One hour"
+msgstr "ساعة واحدة"
+
 msgid "Open"
 msgstr "افتح"
 
@@ -211,6 +229,9 @@ msgstr "مصدر الطاقة: بطارية"
 
 msgid "Power Source: Power Adapter"
 msgstr "مصدر الطاقة: جهاز تعديل الطاقة"
+
+msgid "Presentation"
+msgstr "عرض تقديمي"
 
 msgid "Previous track"
 msgstr "المقطوعة السابقة"
@@ -247,6 +268,9 @@ msgstr "غير متاح"
 
 msgid "Volume"
 msgstr "الصوت"
+
+msgid "Warm the display"
+msgstr "استخدام ألوان شاشة أكثر دفئًا"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"

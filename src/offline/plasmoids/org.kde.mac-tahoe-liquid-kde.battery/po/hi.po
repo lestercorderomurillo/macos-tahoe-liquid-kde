@@ -53,6 +53,9 @@ msgstr "नौकरी रद्द करें"
 msgid "Charging"
 msgstr "चार्ज कर रहा है"
 
+msgid "Choose a Focus profile"
+msgstr "फ़ोकस प्रोफ़ाइल चुनें"
+
 msgid "Clear History"
 msgstr "इतिहास साफ करें"
 
@@ -79,6 +82,9 @@ msgstr "किसी अन्य आवेदन द्वारा निय�
 
 msgid "Dark Mode"
 msgstr "अंधेरा मोड"
+
+msgid "Deep Work"
+msgstr "गहन कार्य"
 
 msgid "Devices"
 msgstr "डिवाइस"
@@ -107,6 +113,9 @@ msgstr "ऊर्जा मोड"
 msgid "Ethernet"
 msgstr "ईथरनेट"
 
+msgid "Evening"
+msgstr "शाम"
+
 msgid "Expand"
 msgstr "बढ़ाना"
 
@@ -122,6 +131,9 @@ msgstr "पूरी तरह से चार्ज"
 msgid "Hide hidden icons"
 msgstr "छिपे हुए आइकन छिपाएं"
 
+msgid "Hide widgets and mute alerts"
+msgstr "विजेट छिपाएँ और अलर्ट म्यूट करें"
+
 msgid "High Power"
 msgstr "उच्च शक्ति"
 
@@ -133,6 +145,9 @@ msgstr "हल्का"
 
 msgid "Low Power"
 msgstr "कम शक्ति"
+
+msgid "Mute notifications"
+msgstr "सूचनाएँ म्यूट करें"
 
 msgid "Mute sound"
 msgstr "मूक ध्वनि"
@@ -185,6 +200,9 @@ msgstr "बंद"
 msgid "On"
 msgstr "पर"
 
+msgid "One hour"
+msgstr "एक घंटा"
+
 msgid "Open"
 msgstr "खोलें"
 
@@ -211,6 +229,9 @@ msgstr "बिजली का स्रोतः बैटरी"
 
 msgid "Power Source: Power Adapter"
 msgstr "बिजली का स्रोतः पावर एडाप्टर"
+
+msgid "Presentation"
+msgstr "प्रस्तुति"
 
 msgid "Previous track"
 msgstr "पिछला ट्रैक"
@@ -247,6 +268,9 @@ msgstr "अनुपलब्ध"
 
 msgid "Volume"
 msgstr "मात्रा"
+
+msgid "Warm the display"
+msgstr "स्क्रीन के रंग गर्म करें"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"

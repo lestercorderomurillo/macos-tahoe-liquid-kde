@@ -36,9 +36,16 @@ Window {
 	objectName: "popupWindow"
     color: "transparent"
     flags: Qt.Dialog | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
-    width: Math.max(1, Math.min(fs.preferredWidth, workArea.width - (fromSpotlight ? 32 : 0)))
-    height: Math.max(1, Math.min(fs.preferredHeight, fromSpotlight
+    readonly property int popupWidth: Math.max(1, Math.min(fs.preferredWidth, workArea.width - (fromSpotlight ? 32 : 0)))
+    readonly property int popupHeight: Math.max(1, Math.min(fs.preferredHeight, fromSpotlight
         ? kicker.searchHeightLimit - searchSpace : Math.min(gridHeight, workArea.height - searchSpace)))
+
+    minimumWidth: popupWidth
+    maximumWidth: popupWidth
+    minimumHeight: popupHeight
+    maximumHeight: popupHeight
+    width: popupWidth
+    height: popupHeight
 
 	function checkDismissal() {
 		if (visible) {
@@ -105,8 +112,15 @@ Window {
 		}
 	}
 
-    onHeightChanged: reposition()
-    onWidthChanged: reposition()
+    function syncPopupSize() {
+        if (width !== popupWidth) width = popupWidth;
+        if (height !== popupHeight) height = popupHeight;
+        reposition();
+    }
+    onPopupWidthChanged: Qt.callLater(syncPopupSize)
+    onPopupHeightChanged: Qt.callLater(syncPopupSize)
+    onHeightChanged: Qt.callLater(syncPopupSize)
+    onWidthChanged: Qt.callLater(syncPopupSize)
 
 	function toggle() {
 		root.visible = false;
@@ -132,7 +146,7 @@ Window {
         // the clipboard has only one row or its history grows while visible.
         const height = Math.min(workArea.height, gridHeight + searchSpace);
 		const anchor = dockAnchor || kicker;
-        const screen = kicker.screenGeometry;
+        const screen = kicker.screenGeometry.width > 0 ? kicker.screenGeometry : workArea;
 
 		var offset = 0
 

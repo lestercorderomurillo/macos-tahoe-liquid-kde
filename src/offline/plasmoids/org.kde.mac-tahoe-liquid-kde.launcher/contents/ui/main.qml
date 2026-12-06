@@ -6,6 +6,7 @@
 
 import org.kde.mac.tahoe.launcher as NativeLauncher
 import QtQuick 2.15
+import QtQuick.Window 2.15
 import QtQuick.Layouts 1.15
 import org.kde.plasma.plasmoid 2.0
 
@@ -49,7 +50,8 @@ PlasmoidItem {
     }
     readonly property var dockButtonIcon: Plasmoid.icon
     readonly property rect workArea: {
-        const screen = screenGeometry;
+        const screen = screenGeometry.width > 0 && screenGeometry.height > 0 ? screenGeometry
+            : Qt.rect(Screen.virtualX, Screen.virtualY, Screen.width, Screen.height);
         const available = kicker.plasmoid.containment?.availableScreenRect;
         return available && available.width > 0 && available.height > 0
             ? Qt.rect(screen.x + available.x, screen.y + available.y, available.width, available.height)

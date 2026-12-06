@@ -50,6 +50,9 @@ msgstr "取消任务"
 msgid "Charging"
 msgstr "正在充电"
 
+msgid "Choose a Focus profile"
+msgstr "选择专注模式"
+
 msgid "Clear History"
 msgstr "清除历史记录"
 
@@ -76,6 +79,9 @@ msgstr "由其他应用控制"
 
 msgid "Dark Mode"
 msgstr "深色模式"
+
+msgid "Deep Work"
+msgstr "深度工作"
 
 msgid "Devices"
 msgstr "设备"
@@ -104,6 +110,9 @@ msgstr "电源模式"
 msgid "Ethernet"
 msgstr "以太网"
 
+msgid "Evening"
+msgstr "夜间"
+
 msgid "Expand"
 msgstr "展开"
 
@@ -119,6 +128,9 @@ msgstr "已充满"
 msgid "Hide hidden icons"
 msgstr "收起隐藏的图标"
 
+msgid "Hide widgets and mute alerts"
+msgstr "隐藏小组件并静音提醒"
+
 msgid "High Power"
 msgstr "高功率"
 
@@ -130,6 +142,9 @@ msgstr "浅色"
 
 msgid "Low Power"
 msgstr "低电量"
+
+msgid "Mute notifications"
+msgstr "静音通知"
 
 msgid "Mute sound"
 msgstr "静音"
@@ -182,6 +197,9 @@ msgstr "关闭"
 msgid "On"
 msgstr "开启"
 
+msgid "One hour"
+msgstr "一小时"
+
 msgid "Open"
 msgstr "Open"
 
@@ -208,6 +226,9 @@ msgstr "电源：电池"
 
 msgid "Power Source: Power Adapter"
 msgstr "电源：电源适配器"
+
+msgid "Presentation"
+msgstr "演示"
 
 msgid "Previous track"
 msgstr "上一首"
@@ -244,6 +265,9 @@ msgstr "不可用"
 
 msgid "Volume"
 msgstr "音量"
+
+msgid "Warm the display"
+msgstr "调暖屏幕色温"
 
 msgid "Wi-Fi"
 msgstr "无线网络"

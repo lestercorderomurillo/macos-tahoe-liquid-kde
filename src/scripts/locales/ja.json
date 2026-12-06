@@ -1885,5 +1885,13 @@
   "Spotlight Search": "Spotlight 検索",
   "Work in progress.": "開発中です。",
   "Menus and top panel": "メニューとトップバー",
-  "System popups": "システムのポップアップ"
+  "System popups": "システムのポップアップ",
+  "Choose a Focus profile": "集中モードのプロファイルを選択",
+  "Deep Work": "集中作業",
+  "Evening": "夕方",
+  "Hide widgets and mute alerts": "ウィジェットを隠してアラートを消音",
+  "Mute notifications": "通知を消音",
+  "One hour": "1時間",
+  "Presentation": "プレゼンテーション",
+  "Warm the display": "画面を暖色にする"
 }

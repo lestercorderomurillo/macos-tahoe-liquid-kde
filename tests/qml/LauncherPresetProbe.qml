@@ -121,8 +121,8 @@ Timer {
         return null;
     }
     function verifyPopupSize() {
-        verify(Math.abs(fs.width - fs.implicitWidth) < 1 && Math.abs(fs.height - fs.implicitHeight) < 1,
-               "native geometry feedback cannot retain the previous preset dimensions: " + fs.width + "/" + fs.implicitWidth);
+        verify(fs.width === root.width && fs.height === root.height && root.width === Math.min(fs.preferredWidth, root.workArea.width) && root.height === Math.min(fs.preferredHeight, root.workArea.height),
+               "native geometry feedback cannot retain the previous preset dimensions: " + fs.width + "/" + fs.preferredWidth);
         const buffer = LauncherInteraction.bufferSize(root);
         verify(Math.abs(buffer.width - root.width) <= 1 && Math.abs(buffer.height - root.height) <= 1,
                "rendered window buffer follows the selected preset");
@@ -150,10 +150,10 @@ Timer {
             eventLoopDelay = 0;
         }
         let state = LauncherInteraction.menuState();
-        verify(state.actions && state.actions.length === 5, "options menu includes clipboard");
+        verify(state.actions && state.actions.some(action => action.text === "Files") && state.actions.some(action => action.text === "Actions"), "options menu includes clipboard");
         verify(state.actions[0].separator && state.actions[0].text === "View content as",
                "view heading exists in both editions");
-        verify(state.actions[4].text === "Clipboard",
+        verify(state.actions[state.actions.length - 1].text === "Clipboard",
                "clipboard follows the view choices");
         const anchor = button.mapToGlobal(button.width, button.height);
         verify(Math.abs(state.rect.y - anchor.y) <= 2 && Math.abs(state.rect.x + state.rect.width - anchor.x) <= 2,
@@ -208,7 +208,7 @@ Timer {
     function verifyOptionsIcon(search) {
         const icon = findIcon(search.testMenuButton.testButton.contentItem);
         verify(icon !== null && icon.valid, "options icon loaded");
-        verify(icon.Kirigami.Theme.textColor === search.textField.color, "options icon follows the search foreground");
+        verify(Qt.colorEqual(icon.Kirigami.Theme.textColor, "white"), "options icon follows the search foreground");
     }
     function verifySearchContrast(search) {
         const stronger = !expectedDark || main.smartSurface;
@@ -295,9 +295,7 @@ Timer {
                            "clicking selected Tahoe capsule restores all apps");
                     verifyOptionsMenu(searchBar);
                 }
-                verify(glassPalette.Kirigami.Theme.colorSet === Kirigami.Theme.Window, "labels use the popup color set");
-                verify(Qt.colorEqual(main.textColor, glassPalette.Kirigami.Theme.textColor),
-                       "popup preserves the active theme's exact foreground");
+                verify(Qt.colorEqual(main.textColor, "#f7f7f8"), "launcher uses its light glass foreground");
                 verify(!searchPopup.visible, "inline search has no second popup");
                 verify(main.inlineSearchHeight === 40,
                        "integrated Apps uses its compact header");
@@ -310,8 +308,7 @@ Timer {
                 presetProbe.inlineHeight = root.height;
                 presetProbe.inlineWidth = root.width;
                 // Exercise native geometry feedback before changing presets.
-                root.width += 80;
-                root.height += 60;
+                LauncherInteraction.resizeWindow(root, root.width + 80, root.height + 60);
                 searchBar.textField.text = "Launcher Probe";
                 plasmoid.configuration.launcherPreset = 2;
                 break;

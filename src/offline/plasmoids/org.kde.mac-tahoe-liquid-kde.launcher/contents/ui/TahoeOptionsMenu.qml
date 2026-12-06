@@ -51,7 +51,7 @@ Controls.MacOptionsMenu {
         }
     }
     objectName: "launcherOptionsMenu"
-    availableGeometry: () => kicker.screenGeometry
+    availableGeometry: () => kicker.workArea
     textFont: main.textFont
     textSize: main.textSize
     textColor: main.textColor

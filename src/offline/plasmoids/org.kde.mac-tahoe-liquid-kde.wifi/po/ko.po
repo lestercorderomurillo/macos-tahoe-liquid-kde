@@ -50,6 +50,9 @@ msgstr "직장을 취소"
 msgid "Charging"
 msgstr "충전 중"
 
+msgid "Choose a Focus profile"
+msgstr "집중 모드 프로필 선택"
+
 msgid "Clear History"
 msgstr "과거 기록 비우기"
 
@@ -76,6 +79,9 @@ msgstr "다른 응용 프로그램에서 제어"
 
 msgid "Dark Mode"
 msgstr "어두운 모드"
+
+msgid "Deep Work"
+msgstr "몰입 작업"
 
 msgid "Devices"
 msgstr "기기"
@@ -104,6 +110,9 @@ msgstr "에너지 모드"
 msgid "Ethernet"
 msgstr "이더넷"
 
+msgid "Evening"
+msgstr "저녁"
+
 msgid "Expand"
 msgstr "펴기"
 
@@ -119,6 +128,9 @@ msgstr "충전 완료"
 msgid "Hide hidden icons"
 msgstr "숨겨진 아이콘을 숨기"
 
+msgid "Hide widgets and mute alerts"
+msgstr "위젯을 숨기고 알림음 끄기"
+
 msgid "High Power"
 msgstr "높은 힘"
 
@@ -130,6 +142,9 @@ msgstr "밝게"
 
 msgid "Low Power"
 msgstr "낮은 전력"
+
+msgid "Mute notifications"
+msgstr "알림 음소거"
 
 msgid "Mute sound"
 msgstr "무음 소리"
@@ -182,6 +197,9 @@ msgstr "꺼짐"
 msgid "On"
 msgstr "켜짐"
 
+msgid "One hour"
+msgstr "한 시간"
+
 msgid "Open"
 msgstr "열기"
 
@@ -208,6 +226,9 @@ msgstr "전력 공급원: 배터리"
 
 msgid "Power Source: Power Adapter"
 msgstr "전력 공급원: 전력 어댑터"
+
+msgid "Presentation"
+msgstr "프레젠테이션"
 
 msgid "Previous track"
 msgstr "이전 트랙"
@@ -244,6 +265,9 @@ msgstr "사용할 수 없음"
 
 msgid "Volume"
 msgstr "음량"
+
+msgid "Warm the display"
+msgstr "화면 색상을 따뜻하게"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"

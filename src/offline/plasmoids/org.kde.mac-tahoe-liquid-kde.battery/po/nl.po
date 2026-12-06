@@ -53,6 +53,9 @@ msgstr "Job annuleren"
 msgid "Charging"
 msgstr "Opladen"
 
+msgid "Choose a Focus profile"
+msgstr "Kies een focusprofiel"
+
 msgid "Clear History"
 msgstr "Geschiedenis wissen"
 
@@ -79,6 +82,9 @@ msgstr "Gecontroleerd door een andere aanvraag"
 
 msgid "Dark Mode"
 msgstr "Donkere modus"
+
+msgid "Deep Work"
+msgstr "Geconcentreerd werken"
 
 msgid "Devices"
 msgstr "Apparaten"
@@ -107,6 +113,9 @@ msgstr "Energie-modus"
 msgid "Ethernet"
 msgstr "Ethernet"
 
+msgid "Evening"
+msgstr "Avond"
+
 msgid "Expand"
 msgstr "Uitvouwen"
 
@@ -122,6 +131,9 @@ msgstr "Volledig opgeladen"
 msgid "Hide hidden icons"
 msgstr "Verberg verborgen iconen"
 
+msgid "Hide widgets and mute alerts"
+msgstr "Widgets verbergen en meldingsgeluiden dempen"
+
 msgid "High Power"
 msgstr "Hoogste kracht"
 
@@ -133,6 +145,9 @@ msgstr "Licht"
 
 msgid "Low Power"
 msgstr "Laag vermogen"
+
+msgid "Mute notifications"
+msgstr "Meldingen dempen"
 
 msgid "Mute sound"
 msgstr "Zwijg geluid"
@@ -185,6 +200,9 @@ msgstr "Uit"
 msgid "On"
 msgstr "Aan"
 
+msgid "One hour"
+msgstr "Eén uur"
+
 msgid "Open"
 msgstr "Openen"
 
@@ -211,6 +229,9 @@ msgstr "Energiebron: batterij"
 
 msgid "Power Source: Power Adapter"
 msgstr "Energiebron: Power Adapter"
+
+msgid "Presentation"
+msgstr "Presentatie"
 
 msgid "Previous track"
 msgstr "Vorige track"
@@ -247,6 +268,9 @@ msgstr "Niet beschikbaar"
 
 msgid "Volume"
 msgstr "Volume"
+
+msgid "Warm the display"
+msgstr "Warmere schermkleuren gebruiken"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"

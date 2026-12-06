@@ -53,6 +53,9 @@ msgstr "Auftrag abbrechen"
 msgid "Charging"
 msgstr "Wird geladen"
 
+msgid "Choose a Focus profile"
+msgstr "Fokusprofil auswählen"
+
 msgid "Clear History"
 msgstr "Verlauf löschen"
 
@@ -79,6 +82,9 @@ msgstr "Von einer anderen Anwendung gesteuert"
 
 msgid "Dark Mode"
 msgstr "Dunkler Modus"
+
+msgid "Deep Work"
+msgstr "Konzentriertes Arbeiten"
 
 msgid "Devices"
 msgstr "Geräte"
@@ -107,6 +113,9 @@ msgstr "Energiemodus"
 msgid "Ethernet"
 msgstr "Ethernet"
 
+msgid "Evening"
+msgstr "Abend"
+
 msgid "Expand"
 msgstr "Ausklappen"
 
@@ -122,6 +131,9 @@ msgstr "Vollständig geladen"
 msgid "Hide hidden icons"
 msgstr "Zusätzliche Symbole ausblenden"
 
+msgid "Hide widgets and mute alerts"
+msgstr "Widgets ausblenden und Hinweise stummschalten"
+
 msgid "High Power"
 msgstr "Hohe Leistung"
 
@@ -133,6 +145,9 @@ msgstr "Hell"
 
 msgid "Low Power"
 msgstr "Stromsparmodus"
+
+msgid "Mute notifications"
+msgstr "Benachrichtigungen stummschalten"
 
 msgid "Mute sound"
 msgstr "Ton stummschalten"
@@ -185,6 +200,9 @@ msgstr "Aus"
 msgid "On"
 msgstr "Ein"
 
+msgid "One hour"
+msgstr "Eine Stunde"
+
 msgid "Open"
 msgstr "Öffnen"
 
@@ -211,6 +229,9 @@ msgstr "Stromquelle: Batterie"
 
 msgid "Power Source: Power Adapter"
 msgstr "Stromquelle: Netzteil"
+
+msgid "Presentation"
+msgstr "Präsentation"
 
 msgid "Previous track"
 msgstr "Vorheriger Titel"
@@ -247,6 +268,9 @@ msgstr "Nicht verfügbar"
 
 msgid "Volume"
 msgstr "Lautstärke"
+
+msgid "Warm the display"
+msgstr "Wärmere Bildschirmfarben verwenden"
 
 msgid "Wi-Fi"
 msgstr "WLAN"

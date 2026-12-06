@@ -27,12 +27,16 @@ Timer {
             } else if (phase === 0) {
                 appsSize = Qt.size(root.width, root.height);
                 LauncherInteraction.click(main.searchBar.testMenuButton.testButton);
-                for (let i = 0; i < 3; ++i) LauncherInteraction.key(Qt.Key_Down);
+                const actions = LauncherInteraction.menuState().actions;
+                const index = actions.findIndex(action => action.text === "Clipboard");
+                verify(index >= 0, "clipboard option is present");
+                for (let i = 0; i < actions.length && LauncherInteraction.menuState().active !== "Clipboard"; ++i)
+                    LauncherInteraction.key(Qt.Key_Down);
                 LauncherInteraction.key(Qt.Key_Return);
                 verify(main.clipboardMode, "options menu opens clipboard history");
             } else if (phase === 1) {
                 if (!main.clipboard.available && ++waits < 20) return;
-                verify(root.width === Math.min(640, kicker.screenGeometry.width - 32)
+                verify(root.width === appsSize.width
                        && root.height < appsSize.height, "clipboard opens in its compact frame");
                 verify(main.clipboard.available, "real daemon available");
                 verify(main.clipboard.entries.length === 3, "history loaded");

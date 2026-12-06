@@ -53,6 +53,9 @@ msgstr "İşten vazgeç"
 msgid "Charging"
 msgstr "Şarj oluyor"
 
+msgid "Choose a Focus profile"
+msgstr "Bir odak profili seç"
+
 msgid "Clear History"
 msgstr "Geçmişi Temizle"
 
@@ -79,6 +82,9 @@ msgstr "Başka bir başvuru ile kontrol edilir"
 
 msgid "Dark Mode"
 msgstr "Koyu Kip"
+
+msgid "Deep Work"
+msgstr "Derin çalışma"
 
 msgid "Devices"
 msgstr "Aygıtlar"
@@ -107,6 +113,9 @@ msgstr "Enerji modusu"
 msgid "Ethernet"
 msgstr "Ethernet"
 
+msgid "Evening"
+msgstr "Akşam"
+
 msgid "Expand"
 msgstr "Genişlet"
 
@@ -122,6 +131,9 @@ msgstr "Tam dolu"
 msgid "Hide hidden icons"
 msgstr "Gizli simgeler gizle"
 
+msgid "Hide widgets and mute alerts"
+msgstr "Araç takımlarını gizle ve uyarıları sessize al"
+
 msgid "High Power"
 msgstr "Yüksek Güç"
 
@@ -133,6 +145,9 @@ msgstr "Açık"
 
 msgid "Low Power"
 msgstr "Düşük Güç"
+
+msgid "Mute notifications"
+msgstr "Bildirimleri sessize al"
 
 msgid "Mute sound"
 msgstr "Sessiz ses"
@@ -185,6 +200,9 @@ msgstr "Kapalı"
 msgid "On"
 msgstr "Açık"
 
+msgid "One hour"
+msgstr "Bir saat"
+
 msgid "Open"
 msgstr "Aç"
 
@@ -211,6 +229,9 @@ msgstr "Güç Kaynağı: Batarya"
 
 msgid "Power Source: Power Adapter"
 msgstr "Güç Kaynağı: Güç Adaptörü"
+
+msgid "Presentation"
+msgstr "Sunum"
 
 msgid "Previous track"
 msgstr "Önceki parça"
@@ -247,6 +268,9 @@ msgstr "Kullanılamıyor"
 
 msgid "Volume"
 msgstr "Ses Düzeyi"
+
+msgid "Warm the display"
+msgstr "Ekran renklerini ısıt"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"

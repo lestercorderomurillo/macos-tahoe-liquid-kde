@@ -913,7 +913,7 @@ Item {
 
 @pytest.mark.parametrize("delegate", ["AppGridViewDelegate.qml", "AppListViewDelegate.qml"])
 def test_launcher_icons_repaint_after_theme_change(repo, tmp_path, launcher_popup_module, delegate):
-    for name, color in (("probe-light", "#ff0000"), ("probe-dark", "#0000ff")):
+    for name, size in (("probe-light", 32), ("probe-dark", 8)):
         directory = tmp_path / name / "32x32/apps"
         directory.mkdir(parents=True)
         (directory.parent.parent / "index.theme").write_text(
@@ -921,10 +921,13 @@ def test_launcher_icons_repaint_after_theme_change(repo, tmp_path, launcher_popu
             "[32x32/apps]\nSize=32\nType=Fixed\nContext=Applications\n")
         (directory / "launcher-test.svg").write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">'
-            f'<rect width="32" height="32" fill="{color}"/></svg>')
+            f'<rect width="{size}" height="32" fill="white"/></svg>')
     source = (repo / "src/offline/plasmoids" / launcher_defaults.LAUNCHER_ID / "contents/ui" / delegate).read_text()
-    start = source.index("Kirigami.Icon {")
-    end = start + len("Kirigami.Icon {")
+    ui = repo / "src/offline/plasmoids" / launcher_defaults.LAUNCHER_ID / "contents/ui"
+    for name in ("LauncherIcon.qml", "WhiteInk.qml"):
+        shutil.copy2(ui / name, tmp_path / name)
+    start = source.index("LauncherIcon {")
+    end = start + len("LauncherIcon {")
     depth = 1
     while depth:
         depth += (source[end] == "{") - (source[end] == "}")
@@ -948,6 +951,7 @@ Item {
         property bool tahoeStyle: false
         property QtObject iconThemeWatcher: NativeLauncher.IconThemeWatcher {}
     }
+    Rectangle { anchors.fill: parent; color: "black"; z: -1 }
     ICON_BODY
     Timer {
         interval: 100; running: true; repeat: true
@@ -956,8 +960,8 @@ Item {
             const directory = DIRECTORY;
             if (phase > 0) {
                 const actual = LauncherInteraction.pixel(ICON_ID);
-                const expected = phase === 2 ? "#0000ff" : "#ff0000";
-                if (actual.toString() !== expected) {
+                const white = actual.r > 0.95 && actual.g > 0.95 && actual.b > 0.95 && actual.a > 0.95;
+                if (white !== (phase !== 2)) {
                     console.error("ICON_REPAINT_FAILED", phase, actual); Qt.exit(1); return;
                 }
             }

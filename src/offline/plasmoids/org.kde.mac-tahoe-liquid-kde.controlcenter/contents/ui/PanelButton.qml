@@ -36,7 +36,7 @@ QQC.AbstractButton {
     PlasmaCore.ToolTipArea {
         id: tip
         anchors.fill: parent
-        location: Plasmoid.location
+        location: Plasmoid.location ?? PlasmaCore.Types.Floating
         active: button.toolTipEnabled
         mainText: button.label
         property Item glassLabel: Native.DockToolTip { text: button.label }

@@ -50,6 +50,9 @@ msgstr "Отменить задание"
 msgid "Charging"
 msgstr "Заряжается"
 
+msgid "Choose a Focus profile"
+msgstr "Выбрать профиль концентрации"
+
 msgid "Clear History"
 msgstr "Очистить историю"
 
@@ -76,6 +79,9 @@ msgstr "Управляется другим приложением"
 
 msgid "Dark Mode"
 msgstr "Тёмный режим"
+
+msgid "Deep Work"
+msgstr "Сосредоточенная работа"
 
 msgid "Devices"
 msgstr "Устройства"
@@ -104,6 +110,9 @@ msgstr "Режим энергопотребления"
 msgid "Ethernet"
 msgstr "Ethernet"
 
+msgid "Evening"
+msgstr "Вечер"
+
 msgid "Expand"
 msgstr "Развернуть"
 
@@ -119,6 +128,9 @@ msgstr "Полностью заряжен"
 msgid "Hide hidden icons"
 msgstr "Свернуть список значков"
 
+msgid "Hide widgets and mute alerts"
+msgstr "Скрыть виджеты и отключить звуки оповещений"
+
 msgid "High Power"
 msgstr "Высокая производительность"
 
@@ -130,6 +142,9 @@ msgstr "Светлый"
 
 msgid "Low Power"
 msgstr "Энергосбережение"
+
+msgid "Mute notifications"
+msgstr "Отключить звуки уведомлений"
 
 msgid "Mute sound"
 msgstr "Выключить звук"
@@ -182,6 +197,9 @@ msgstr "Выкл."
 msgid "On"
 msgstr "Вкл."
 
+msgid "One hour"
+msgstr "Один час"
+
 msgid "Open"
 msgstr "Открыть"
 
@@ -208,6 +226,9 @@ msgstr "Источник питания: аккумулятор"
 
 msgid "Power Source: Power Adapter"
 msgstr "Источник питания: адаптер питания"
+
+msgid "Presentation"
+msgstr "Презентация"
 
 msgid "Previous track"
 msgstr "Предыдущий трек"
@@ -244,6 +265,9 @@ msgstr "Недоступно"
 
 msgid "Volume"
 msgstr "Громкость"
+
+msgid "Warm the display"
+msgstr "Сделать цвета экрана теплее"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"

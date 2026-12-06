@@ -53,6 +53,9 @@ msgstr "仕事をキャンセル"
 msgid "Charging"
 msgstr "充電中"
 
+msgid "Choose a Focus profile"
+msgstr "集中モードのプロファイルを選択"
+
 msgid "Clear History"
 msgstr "履歴を消去"
 
@@ -79,6 +82,9 @@ msgstr "他のアプリケーションで制御される"
 
 msgid "Dark Mode"
 msgstr "ダークモード"
+
+msgid "Deep Work"
+msgstr "集中作業"
 
 msgid "Devices"
 msgstr "デバイス"
@@ -107,6 +113,9 @@ msgstr "エネルギーモード"
 msgid "Ethernet"
 msgstr "Ethernet"
 
+msgid "Evening"
+msgstr "夕方"
+
 msgid "Expand"
 msgstr "展開する"
 
@@ -122,6 +131,9 @@ msgstr "フル充電"
 msgid "Hide hidden icons"
 msgstr "隠されたアイコンを隠す"
 
+msgid "Hide widgets and mute alerts"
+msgstr "ウィジェットを隠してアラートを消音"
+
 msgid "High Power"
 msgstr "高権"
 
@@ -133,6 +145,9 @@ msgstr "ライト"
 
 msgid "Low Power"
 msgstr "低電力"
+
+msgid "Mute notifications"
+msgstr "通知を消音"
 
 msgid "Mute sound"
 msgstr "静かな音"
@@ -185,6 +200,9 @@ msgstr "OFF"
 msgid "On"
 msgstr "ON"
 
+msgid "One hour"
+msgstr "1時間"
+
 msgid "Open"
 msgstr "開く"
 
@@ -211,6 +229,9 @@ msgstr "電源: バッテリー"
 
 msgid "Power Source: Power Adapter"
 msgstr "電力源: 電源アダプター"
+
+msgid "Presentation"
+msgstr "プレゼンテーション"
 
 msgid "Previous track"
 msgstr "前のトラック"
@@ -247,6 +268,9 @@ msgstr "利用できません"
 
 msgid "Volume"
 msgstr "音量"
+
+msgid "Warm the display"
+msgstr "画面を暖色にする"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"

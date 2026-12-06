@@ -1885,5 +1885,13 @@
   "Spotlight Search": "بحث Spotlight",
   "Work in progress.": "قيد التطوير.",
   "Menus and top panel": "القوائم والشريط العلوي",
-  "System popups": "نوافذ النظام المنبثقة"
+  "System popups": "نوافذ النظام المنبثقة",
+  "Choose a Focus profile": "اختيار ملف تعريف للتركيز",
+  "Deep Work": "العمل بتركيز",
+  "Evening": "المساء",
+  "Hide widgets and mute alerts": "إخفاء الودجات وكتم التنبيهات",
+  "Mute notifications": "كتم الإشعارات",
+  "One hour": "ساعة واحدة",
+  "Presentation": "عرض تقديمي",
+  "Warm the display": "استخدام ألوان شاشة أكثر دفئًا"
 }

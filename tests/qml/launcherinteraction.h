@@ -99,6 +99,9 @@ public:
             QTest::qWait(30);
         }
     }
+    Q_INVOKABLE void resizeWindow(QQuickWindow *window, int width, int height) {
+        window->resize(width, height);
+    }
     Q_INVOKABLE QSize bufferSize(QQuickWindow *window) {
         return window->grabWindow().size() / window->devicePixelRatio();
     }
