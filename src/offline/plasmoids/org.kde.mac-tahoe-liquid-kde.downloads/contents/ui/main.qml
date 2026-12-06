@@ -72,14 +72,21 @@ PlasmoidItem {
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: i18n("Downloads")
+        Accessible.description: root.toolTipSubText
         Accessible.onPressAction: Plasmoid.activated()
         Keys.onSpacePressed: Plasmoid.activated()
         Keys.onReturnPressed: Plasmoid.activated()
-        MouseArea {
-            id: pointer
+        PlasmaCore.ToolTipArea {
             anchors.fill: parent
-            hoverEnabled: true
-            onClicked: Plasmoid.activated()
+            active: dockCell.active && !popup.visible
+            location: Plasmoid.location
+            mainItem: NativeLauncher.DockToolTip { text: root.toolTipMainText }
+            MouseArea {
+                id: pointer
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: Plasmoid.activated()
+            }
         }
     }
     PlasmaCore.Dialog {

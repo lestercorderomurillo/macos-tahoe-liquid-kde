@@ -33,7 +33,7 @@ qt_add_qml_module(mactahoelauncher
     VERSION 1.0
     PLUGIN_TARGET mactahoelauncher
     OUTPUT_DIRECTORY "${launcher_module_dir}"
-    QML_FILES InkGradient.qml AdaptiveWidgetText.qml AdaptiveContrast.qml DockIcon.qml DockCell.qml DockMetrics.qml WallpaperInk.qml
+    QML_FILES InkGradient.qml AdaptiveWidgetText.qml AdaptiveContrast.qml DockIcon.qml DockToolTip.qml DockCell.qml DockMetrics.qml WallpaperInk.qml
     SOURCES shelldialog.h shelldialog.cpp desktopwidgetsettings.h focussettings.h settingsroute.cpp settingsroute.h inkcolorramp.h materialsample.cpp materialsample.h appearancecontrol.h launcherapplications.h spotlightmodel.cpp spotlightmodel.h filepreview.cpp filepreview.h notificationbanner.cpp notificationbanner.h launchersearchpopup.cpp launchersearchpopup.h iconthemewatcher.h clipboardmodel.h controlglass.cpp controlglass.h glasssettings.cpp glasssettings.h panelwallpaper.cpp panelwallpaper.h
 )
 qt_add_resources(mactahoelauncher "ink_gradient" PREFIX "/org/kde/mac/tahoe/ink" FILES inkgradient.frag.qsb)

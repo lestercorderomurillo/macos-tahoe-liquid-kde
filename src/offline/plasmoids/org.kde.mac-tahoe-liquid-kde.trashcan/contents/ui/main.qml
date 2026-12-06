@@ -278,6 +278,12 @@ PlasmoidItem {
 
         PlasmaCore.ToolTipArea {
             anchors.fill: parent
+            id: trashTip
+            location: Plasmoid.location
+            property Item dockLabel: NativeLauncher.DockToolTip {
+                text: trashTip.mainText + "\n" + trashTip.subText
+            }
+            mainItem: root.inPanel ? dockLabel : null
             mainText: Plasmoid.title
             subText: root.toolTipSubText
         }

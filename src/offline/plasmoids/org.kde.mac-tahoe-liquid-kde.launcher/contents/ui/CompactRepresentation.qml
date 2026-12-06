@@ -33,15 +33,18 @@ NativeLauncher.DockIcon {
     active: mouseArea.containsMouse
     hovered: mouseArea.containsMouse
 
-    MouseArea
-    {
-        id: mouseArea
-
+    PlasmaCore.ToolTipArea {
         anchors.fill: parent
+        active: root.inPanel && !kicker.appsWindow?.visible && !kicker.spotlightWindow?.visible
+        location: Plasmoid.location
+        mainItem: NativeLauncher.DockToolTip { text: kicker.toolTipMainText }
 
-        hoverEnabled: true
-
-        onClicked: kicker.toggleDockApps(root)
+        MouseArea {
+            id: mouseArea
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: kicker.toggleDockApps(root)
+        }
     }
 
     Component.onCompleted: kicker.ensureAppsWindow()

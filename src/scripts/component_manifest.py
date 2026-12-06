@@ -101,7 +101,13 @@ def component_inputs(root):
             if path.name == 'plasmoids' and payload.name == 'org.kde.mac-tahoe-liquid-kde.launcher':
                 controls = path / 'org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui'
                 inputs.append(('shared-options-menu', controls / 'MacOptionsMenu.qml'))
-            if name == 'plasmoids/org.kde.mac.tahoe.liquid.taskmanager':
+            if path.name == 'plasmoids' and payload.name in (
+                'org.kde.mac.tahoe.liquid.taskmanager',
+                'org.kde.mac-tahoe-liquid-kde.launcher',
+                'org.kde.mac-tahoe-liquid-kde.downloads',
+                'org.kde.mac-tahoe-liquid-kde.trashcan',
+                'org.kde.mac-tahoe-liquid-kde.dockseparator',
+            ):
                 controls = path / 'org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui'
                 for filename in ('ControlPopupTile.qml', 'ControlTile.qml', 'GlassRim.qml', 'ControlStyle.js'):
                     inputs.append(('dock-label/' + filename, controls / filename))
@@ -116,6 +122,9 @@ def component_inputs(root):
                 shared = path / 'org.kde.mac-tahoe-liquid-kde.controlcenter'
                 inputs.append(('desktop-controls', shared))
             if path.name == 'plasmoids' and payload.name in (
+                'org.kde.mac-tahoe-liquid-kde.downloads',
+                'org.kde.mac-tahoe-liquid-kde.trashcan',
+                'org.kde.mac-tahoe-liquid-kde.dockseparator',
                 'org.kde.mac.tahoe.liquid.globalmenu',
                 'org.kde.mac-tahoe-liquid-kde.acrylicglass',
                 'org.kde.mac-tahoe-liquid-kde.launcher',

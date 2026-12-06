@@ -32,7 +32,8 @@ inline QVector4D gradientOverlayAt(float height, float centerPosition, const QVe
 
 inline bool usesControlCenterGlass(const QString &caption)
 {
-    return caption == QStringLiteral("mttkde-control-center") || caption == QStringLiteral("mttkde-dock-label");
+    return caption == QStringLiteral("mttkde-control-center") || caption == QStringLiteral("mttkde-dock-label")
+        || caption == QStringLiteral("mttkde-dock-preview");
 }
 
 inline bool gradientEnabledForSurface(bool enabled, bool dock, const QString &resourceClass,

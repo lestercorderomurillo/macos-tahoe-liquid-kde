@@ -86,6 +86,8 @@ PlasmoidItem {
                 id: recent
                 required property var modelData
                 mainText: modelData.name
+                location: Plasmoid.location
+                mainItem: NativeLauncher.DockToolTip { text: recent.mainText }
                 width: root.vertical ? root.width : root.cellSize
                 height: root.vertical ? root.cellSize : root.height
                 activeFocusOnTab: true
