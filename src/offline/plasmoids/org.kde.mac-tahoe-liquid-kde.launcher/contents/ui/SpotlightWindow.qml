@@ -149,7 +149,7 @@ PlasmaCore.Dialog {
                 : popup.dark ? Qt.rgba(0.035, 0.035, 0.038, Math.min(1, fillOpacity + 0.14)) : Qt.rgba(1, 1, 1, fillOpacity)
             readonly property color bottomFill: aiFill ? Qt.rgba(0.25, 0.25, 0.25, Math.max(0.86, fillOpacity))
                 : popup.dark ? Qt.rgba(0.14, 0.14, 0.15, fillOpacity) : Qt.rgba(0.94, 0.97, 1, fillOpacity)
-            property real radius: capsule ? (popup.smartSearch ? 16 : Math.min(width, height) / 2) : 38
+            property real radius: capsule ? Math.min(width, height) / 2 : 38
             readonly property var glassRegion: {
                 const region = {x: x, y: y, width: width, height: height, radius: radius};
                 // Acrylic Glass can recover circular edges from the rounded blur region.
