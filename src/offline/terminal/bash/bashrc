@@ -1,0 +1,3 @@
+# Startup file for the themed Kitty launcher only.
+[[ -r "$HOME/.bashrc" ]] && source "$HOME/.bashrc"
+source "${BASH_SOURCE[0]%/*}/terminal-title.bash"

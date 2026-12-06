@@ -6,7 +6,11 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
-# v0.100.0
+# v0.100.1
+
+- Add Tahoe Terminal for Kitty with glass, Finder-style title glyphs and reversible installation, based on bytedump’s terminal profile.
+
+## v0.100.0
 
 - Show or hide the three most recent Dock apps from the installer and Settings.
 - Keep the glass launcher options menu consistent across browser modes and editions.

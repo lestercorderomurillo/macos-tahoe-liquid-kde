@@ -759,6 +759,13 @@ _PACKAGE_MAP: dict[str, dict[str, str]] = {
         "alpine":   "desktop-file-utils",
         "void":     "desktop-file-utils",
     },
+    "kitty": dict.fromkeys(("arch", "debian", "ubuntu", "fedora", "rhel", "centos", "opensuse", "alpine", "void"), "kitty"),
+    "hack-font": {
+        "arch": "ttf-hack", "debian": "fonts-hack", "ubuntu": "fonts-hack",
+        "fedora": "source-foundry-hack-fonts", "rhel": "source-foundry-hack-fonts",
+        "centos": "source-foundry-hack-fonts", "opensuse": "hack-fonts",
+        "alpine": "font-hack", "void": "font-hack-ttf",
+    },
     "fc-cache": {
         "arch":     "fontconfig",
         "debian":   "fontconfig",

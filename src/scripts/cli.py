@@ -69,7 +69,7 @@ ALL_FEATURES = [
     "wallpapers", "fonts", "cursors", "plasma_theme", "window_decorations",
     "kvantum", "color_schemes", "icons", "plasmoids", "globalmenu", "acrylic_glass",
     "rounded_corners",
-    "global_theme", "layout", "sounds", "gtk", "firefox", "sddm", "plymouth", "apps",
+    "global_theme", "layout", "sounds", "gtk", "terminal", "firefox", "sddm", "plymouth", "apps",
     "nautilus", "nautilus_bookmarks", "portals", "oled_care", "clipboard", "apply_theme",
     "kconf_update",
 ]
@@ -78,7 +78,7 @@ ALL_FEATURES = [
 # sees the new panel/dock packages, and may be retried once after the restart.
 INSTALL_ORDER = [
     "fonts", "color_schemes", "plasma_theme", "window_decorations",
-    "kvantum", "gtk", "firefox", "icons", "cursors", "global_theme", "wallpapers",
+    "kvantum", "gtk", "terminal", "firefox", "icons", "cursors", "global_theme", "wallpapers",
     "sounds",
     "kconf_update",
     "plasmoids", "globalmenu", "acrylic_glass", "rounded_corners",
@@ -102,6 +102,7 @@ FEATURE_DESC = {
     "layout": "Top bar and Dock",
     "sounds": "System sound theme",
     "gtk": "GTK app styling",
+    "terminal": "Tahoe Terminal for Kitty",
     "firefox": "Browser theme",
     "sddm": "Login screen",
     "plymouth": "Boot animation",
@@ -144,6 +145,7 @@ Options:
     --layout           Panel layout (top bar + dock)
     --sounds           Notification and event sounds
     --gtk              GTK 2/3/4 theme
+    --terminal         Tahoe Terminal profile and application entry for Kitty
     --firefox          Matching Firefox browser CSS (native, Flatpak,
                        and Snap; backs up every profile before changing it)
     --sddm             Login screen theme
@@ -209,6 +211,7 @@ Options:
     --layout           Reset panel layout to default
     --sounds           Remove notification sounds
     --gtk              Remove GTK theme
+    --terminal         Remove the Tahoe Terminal profile and restore replaced files
     --firefox          Restore every themed browser profile (backups retained)
     --sddm             Remove login screen theme
     --plymouth         Restore previous boot splash and rebuild initramfs

@@ -168,7 +168,7 @@ Code contributors and issue reporters across Tahoe and Golden Gate:
 - **Desktop widgets:** Add and arrange the bundled Liquid Glass widgets on your desktop.
 - **Notifications:** Glass banners and grouped history, with quick actions and replies where apps support them.
 - **Clipboard history:** Find and reuse copied text and images, and pin items you want to keep.
-- **App integration:** Finder-style browsing in Nautilus, GTK menu integration and Firefox theming with profile backups.
+- **App integration:** Finder-style browsing in Nautilus, GTK menu integration and Firefox theming with profile backups. Open **Tahoe Terminal** from Applications for the glass Kitty profile, live Bash title and Finder folder glyphs by [bytedump](https://github.com/bytedump/macos-tahoe-terminal-kde). The installer accepts `--no-terminal` to skip it.
 - **System information and startup:** A themed system information window and an optional matching boot splash.
 - **Setup and recovery:** A graphical installer with bundled theme assets, updates and settings backups that can be restored on uninstall.
 - **Languages:** Choose the installer language in Settings. Plasma widgets follow the desktop language.
