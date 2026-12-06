@@ -27,7 +27,7 @@ class LauncherInteraction : public QObject {
         return nullptr;
     }
     static void collectRows(QQuickItem *item, QMap<int, QVariantMap> &rows) {
-        if (item->objectName() == "launcherOption") {
+        if (item->isVisible() && item->objectName() == "launcherOption") {
             auto *action = item->property("modelData").value<QObject *>();
             if (action) rows.insert(item->property("index").toInt(), {
                 {"text", action->property("text")},
