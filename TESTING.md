@@ -7,6 +7,14 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Launcher category widths on dev
+
+In a disposable Plasma Wayland guest, KWin reported the same widths in the
+standalone launcher and Search or Ask. At 1.0× the seven-column Applications
+grid measured 844 logical pixels. Clipboard, Actions and Files each measured
+520. At 1.25× the corresponding widths were 1055 and 650. Switching back to
+Applications restored its full width in both modes and at both scales.
+
 ## Applications inside Search or Ask on dev
 
 On a 3840 × 2160 Plasma Wayland guest, the mode selector and Applications grid

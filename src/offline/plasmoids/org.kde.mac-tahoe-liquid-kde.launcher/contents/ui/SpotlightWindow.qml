@@ -57,7 +57,10 @@ PlasmaCore.Dialog {
     readonly property size previewSize: smartSearch ? Qt.size(816, kicker.maximumPreviewHeight) : Qt.size(637, 620)
     readonly property real uiScale: kicker.interfaceScale
     readonly property real logicalHeightLimit: kicker.searchHeightLimit / uiScale
-    property real surfaceWidth: Math.min((workArea.width - 32) / uiScale, openingBrowser ? kicker.appsWindow.popupWidth / uiScale : working ? workingContent.implicitWidth + 106 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
+    property real surfaceWidth: Math.min(kicker.availableLauncherWidth,
+        openingBrowser || browsing ? kicker.appsWindow.popupWidth / uiScale
+        : working ? workingContent.implicitWidth + 106 : previewing ? previewSize.width
+        : chat ? 420 : smartSearch ? kicker.appsWindow.compactWidth : 640)
     Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     // Both sets of controls use the trailing edge. Pass through zero opacity
     // before the other set appears, including when a switch is reversed.

@@ -39,7 +39,7 @@ Timer {
                 const transitionFinished = main.clipboardProgress === 1;
                 if ((!main.clipboard.available || !transitionFinished) && ++waits < 20) return;
                 verify(transitionFinished, "clipboard transition completed");
-                verify(root.width === appsSize.width
+                verify(root.width === Math.round(root.compactWidth * kicker.interfaceScale) && root.width < appsSize.width
                        && root.height < appsSize.height, "clipboard opens in its compact frame");
                 verify(main.clipboard.available, "real daemon available");
                 verify(main.clipboard.entries.length === 3, "history loaded");

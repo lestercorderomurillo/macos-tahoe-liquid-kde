@@ -59,6 +59,7 @@ PlasmoidItem {
     }
     // Keep the bar above center while its results expand into the remaining space.
     readonly property real interfaceScale: Plasmoid.configuration.interfaceScale >= 125 ? 1.25 : 1
+    readonly property real availableLauncherWidth: Math.max(1, (workArea.width - 32) / interfaceScale)
     readonly property int maximumPreviewHeight: 621
     readonly property point searchAnchor: Qt.point(
         workArea.x + workArea.width / 2,
