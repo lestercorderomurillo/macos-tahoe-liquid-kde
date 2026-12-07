@@ -81,6 +81,16 @@ Dieses Projekt passt das Erscheinungsbild deines KDE-Desktops unter Linux an. Es
 
 Drücke **Alt+Space** für Spotlight oder nutze Spotlight und Search or Ask in der Menüleiste.
 
+### Theme aktualisieren
+
+Öffne im Apple-Menü **Systemeinstellungen…** → **Allgemein** → **Softwareaktualisierung**. Klicke auf **Nach Updates suchen** und bei einem verfügbaren Update auf **Jetzt aktualisieren**.
+
+![Softwareaktualisierung](src/screenshots/previews/software-update-1b8584e1bfbd.png)
+
+Im Beispiel bedeutet **Up to date**, dass das Theme für den gewählten Kanal aktuell ist.
+
+Die klassischen KDE-Einstellungen erreichst du über **Systemeinstellungen…** → **Allgemein** → **KDE-Systemeinstellungen öffnen**.
+
 <br>
 
 ![Mitwirken](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

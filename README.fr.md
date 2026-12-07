@@ -81,6 +81,16 @@ Ce projet personnalise l’apparence de votre bureau KDE sous Linux. Il n’incl
 
 Appuyez sur **Alt+Espace** pour ouvrir Spotlight ou utilisez Spotlight et Search or Ask dans la barre de menus.
 
+### Mettre à jour le thème
+
+Dans le menu Apple, ouvrez **Réglages système…** → **Général** → **Mise à jour logicielle**. Cliquez sur **Rechercher des mises à jour**, puis sur **Mettre à jour** si une mise à jour est disponible.
+
+![Mise à jour logicielle](src/screenshots/previews/software-update-1b8584e1bfbd.png)
+
+Dans cet exemple, **Up to date** indique que le thème est à jour pour le canal sélectionné.
+
+Pour ouvrir la configuration classique de KDE, allez dans **Réglages système…** → **Général** → **Ouvrir la configuration du système de KDE**.
+
 <br>
 
 ![Contribuer](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

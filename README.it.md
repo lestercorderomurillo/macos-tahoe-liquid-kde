@@ -81,6 +81,16 @@ Questo progetto personalizza l'aspetto e la sensazione del desktop KDE su Linux.
 
 Premi **Alt+Spazio** per aprire Spotlight oppure usa Spotlight e Search or Ask nella barra dei menu.
 
+### Aggiornare il tema
+
+Dal menu Apple apri **Impostazioni di sistema...** → **Generale** → **Aggiornamento software**. Seleziona **Cerca aggiornamenti**, poi **Aggiorna ora** se è disponibile un aggiornamento.
+
+![Aggiornamento software](src/screenshots/previews/software-update-1b8584e1bfbd.png)
+
+In questo esempio, **Up to date** indica che il tema è aggiornato per il canale selezionato.
+
+Per aprire le impostazioni classiche di KDE, vai a **Impostazioni di sistema...** → **Generale** → **Apri le impostazioni di sistema di KDE**.
+
 <br>
 
 ![Contributi](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

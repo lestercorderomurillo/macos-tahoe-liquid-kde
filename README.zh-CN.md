@@ -81,6 +81,16 @@
 
 按 **Alt+空格** 打开 Spotlight，或使用菜单栏中的 Spotlight 和 Search or Ask。
 
+### 更新主题
+
+从 Apple 菜单进入**系统设置…** → **常规** → **软件更新**，点击**检查更新**。如有更新，请点击**立即更新**。
+
+![软件更新](src/screenshots/previews/software-update-1b8584e1bfbd.png)
+
+图中的 **Up to date** 表示当前主题已是所选渠道的最新版本。
+
+要打开经典 KDE 设置，请进入**系统设置…** → **常规** → **打开 KDE 系统设置**。
+
 <br>
 
 ![贡献](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)
