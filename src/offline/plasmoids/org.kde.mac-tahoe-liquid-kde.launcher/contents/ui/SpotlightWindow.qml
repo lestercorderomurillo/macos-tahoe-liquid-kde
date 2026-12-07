@@ -22,7 +22,7 @@ PlasmaCore.Dialog {
     flags: Qt.WindowStaysOnTopHint
     location: PlasmaCore.Types.Floating
     backgroundHints: PlasmaCore.Dialog.NoBackground
-    hideOnWindowDeactivate: !browsing && kicker.outgoingWindow !== popup
+    hideOnWindowDeactivate: !kicker.appsWindow?.spotlightMenuOpen && !browsing && kicker.outgoingWindow !== popup
 
     property bool browsing: false
     readonly property alias inputField: input
@@ -56,7 +56,7 @@ PlasmaCore.Dialog {
     readonly property size previewSize: smartSearch ? Qt.size(816, kicker.maximumPreviewHeight) : Qt.size(637, 620)
     readonly property real uiScale: kicker.interfaceScale
     readonly property real logicalHeightLimit: kicker.searchHeightLimit / uiScale
-    property real surfaceWidth: Math.min((workArea.width - 32) / uiScale, openingBrowser ? kicker.appsWindow.popupWidth / uiScale : working ? workingContent.implicitWidth + 40 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
+    property real surfaceWidth: Math.min((workArea.width - 32) / uiScale, openingBrowser ? kicker.appsWindow.popupWidth / uiScale : working ? workingContent.implicitWidth + 106 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
     Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     // Both sets of controls use the trailing edge. Pass through zero opacity
     // before the other set appears, including when a switch is reversed.
@@ -158,10 +158,10 @@ PlasmaCore.Dialog {
         openingBrowser = false;
         scopeChange.stop();
         resultOpacity = 1;
+        previewUrl = "";
+        if (chat) { question = ""; matches.clearAnswer(); }
         if (index === 0 || index === 3) {
             browsing = smartSearch;
-            previewUrl = "";
-            if (chat) { question = ""; matches.clearAnswer(); }
             scope = Native.SpotlightModel.Everywhere;
             input.clear();
             updateSearch();
@@ -332,6 +332,7 @@ PlasmaCore.Dialog {
             id: workingContent
             visible: popup.working
             anchors.centerIn: field
+            anchors.horizontalCenterOffset: -21
             spacing: 10
             Item {
                 width: 24; height: 24
@@ -402,12 +403,12 @@ PlasmaCore.Dialog {
         }
         Item {
             id: optionsSlot
-            opacity: Math.max(0, -popup.trailingControls)
-            visible: popup.browsing && opacity > 0
+            visible: popup.smartSearch
             anchors.right: field.right
-            anchors.rightMargin: popup.smartSearch ? 23 : 12
+            anchors.rightMargin: popup.previewing ? 56 : popup.conversation ? 19 : 23
             width: 36
-            height: popup.barHeight
+            y: popup.conversation ? inputRow.y : 0
+            height: popup.previewing ? 40 : popup.barHeight
             z: 2
         }
         Item {
@@ -459,7 +460,7 @@ PlasmaCore.Dialog {
                 anchors.fill: parent
                 readOnly: popup.working
                 leftPadding: popup.conversation ? 14 : popup.smartSearch ? 72 : 60
-                rightPadding: popup.conversation ? 42 : popup.smartSearch ? 70 : popup.browsing ? 54 : 16
+                rightPadding: popup.conversation ? 86 : popup.smartSearch ? 114 : popup.browsing ? 54 : 16
                 topPadding: 0; bottomPadding: 0
                 background: null
                 color: popup.ink
@@ -527,7 +528,7 @@ PlasmaCore.Dialog {
             }
             ControlsImpl.IconImage {
                 visible: !popup.browsing && popup.smartSearch && !popup.working && popup.scope === Native.SpotlightModel.Everywhere && (!popup.chat || input.text.length > 0)
-                anchors.right: parent.right; anchors.rightMargin: popup.conversation ? 10 : 32
+                anchors.right: parent.right; anchors.rightMargin: popup.conversation ? 46 : 76
                 anchors.verticalCenter: parent.verticalCenter
                 width: popup.conversation ? 22 : 28; height: width
                 name: input.text ? "go-up-symbolic" : "audio-input-microphone-symbolic"
@@ -853,7 +854,7 @@ PlasmaCore.Dialog {
             radius: 16
             MouseArea { anchors.fill: parent }
             SearchLabel {
-                x: 18; y: 12; width: parent.width - 68; height: 26
+                x: 18; y: 12; width: parent.width - 114; height: 26
                 text: decodeURIComponent(popup.previewUrl.toString().split("/").pop())
                 color: popup.ink; font.bold: true; elide: Text.ElideMiddle
             }

@@ -24,6 +24,7 @@ Window {
     readonly property bool goldenGateEdition: main.goldenGateEdition
     readonly property alias clipboardMode: main.clipboardMode
     property alias browserQuery: main.searchText
+    readonly property alias spotlightMenuOpen: main.spotlightMenuOpen
     readonly property alias browserKeyTarget: main.browserKeyTarget
     function openBrowser(clipboard) {
         main.showClipboard(clipboard);

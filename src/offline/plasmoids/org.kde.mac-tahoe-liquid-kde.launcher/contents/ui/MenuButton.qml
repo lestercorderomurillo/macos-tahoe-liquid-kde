@@ -84,7 +84,7 @@ Item {
         property bool confirmClear: false
 
         function openScope(category, spotlightIndex) {
-            if (root.fromSpotlight) {
+            if (kicker.spotlightWindow?.visible) {
                 kicker.spotlightWindow.choose(spotlightIndex);
             } else {
                 main.selectCategory(category);
@@ -115,8 +115,13 @@ Item {
         },
         PlasmaExtras.MenuItem { separator: true },
         PlasmaExtras.MenuItem {
+            enabled: !!kicker.spotlightWindow?.visible
+            text: i18n("Search or Ask")
+            onClicked: kicker.spotlightWindow.openSearch(true)
+        },
+        PlasmaExtras.MenuItem {
             text: i18n("Applications")
-            onClicked: main.selectCategory(MainView.Applications)
+            onClicked: tahoeMenu.openScope(MainView.Applications, 0)
         },
         PlasmaExtras.MenuItem {
             text: i18n("Files")
@@ -129,17 +134,18 @@ Item {
         PlasmaExtras.MenuItem {
             objectName: "clipboard"
             text: i18n("Clipboard")
-            onClicked: main.showClipboard(true)
+            onClicked: tahoeMenu.openScope(MainView.Clipboard, 3)
         },
         PlasmaExtras.MenuItem {
-            visible: main.clipboardMode
-            enabled: main.clipboard.available
+            enabled: main.clipboard.serviceAvailable
             text: tahoeMenu.confirmClear ? i18n("Confirm clear history") : i18n("Clear history")
             onClicked: {
-                if (tahoeMenu.confirmClear) main.clipboard.clear();
-                else {
+                if (tahoeMenu.confirmClear) {
+                    tahoeMenu.confirmClear = false;
+                    main.clipboard.clear();
+                } else {
                     tahoeMenu.confirmClear = true;
-                    Qt.callLater(() => { if (button.visible && main.clipboardMode) tahoeMenu.openRelative(); });
+                    Qt.callLater(() => { if (button.visible && button.Window.window?.visible) tahoeMenu.openRelative(); });
                 }
             }
         }

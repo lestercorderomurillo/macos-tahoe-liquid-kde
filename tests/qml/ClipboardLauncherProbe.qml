@@ -73,13 +73,18 @@ Timer {
                     && Qt.size(root.width, root.height) === appsSize;
                 if (!returned && ++waits < 8) return;
                 verify(returned, "return to applications");
-                main.showClipboard(true);
+                const menu = main.searchBar.testMenuButton.testMenu;
+                menu.openRelative();
+                const clear = menu.actions.findIndex(action => action.text === "Clear history");
+                verify(clear >= 0 && menu.actions[clear].visible && menu.actions[clear].enabled,
+                       "clear history is available directly in Applications");
+                menu.activate(clear);
             } else if (phase === 7) {
-                const loaded = main.clipboard.active && main.clipboard.available
-                    && main.clipboard.entries.length === 3;
-                if (!loaded && ++waits < 20) return;
-                verify(loaded, "history reloaded before clear");
-                main.clipboard.clear();
+                const menu = main.searchBar.testMenuButton.testMenu;
+                const confirm = menu.actions.findIndex(action => action.text === "Confirm clear history");
+                verify(menu.visible && confirm >= 0, "clear requires confirmation");
+                menu.activate(confirm);
+                main.showClipboard(true);
             } else if (phase === 8) {
                 // The D-Bus action and its subsequent list notification are asynchronous.
                 // Assert the final state, not whether both replies arrived within one timer tick.

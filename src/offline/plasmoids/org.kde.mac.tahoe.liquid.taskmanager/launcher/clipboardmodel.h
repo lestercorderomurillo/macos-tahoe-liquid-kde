@@ -8,6 +8,7 @@
 #pragma once
 #include <QObject>
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
@@ -24,6 +25,7 @@ class ClipboardModel : public QObject
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
+    Q_PROPERTY(bool serviceAvailable READ serviceAvailable NOTIFY serviceAvailableChanged)
     Q_PROPERTY(bool available READ available NOTIFY changed)
     Q_PROPERTY(QVariantList entries READ entries NOTIFY changed)
     Q_PROPERTY(QString error READ error NOTIFY changed)
@@ -33,10 +35,17 @@ public:
     {
         QDBusConnection::sessionBus().connect(service(), QStringLiteral("/Clipboard"), service(),
             QStringLiteral("changed"), this, SLOT(refresh()));
+        auto *bus = QDBusConnection::sessionBus().interface();
+        m_serviceAvailable = bus && bus->isServiceRegistered(service()).value();
         connect(&m_service, &QDBusServiceWatcher::serviceOwnerChanged, this,
-            [this] { refresh(); });
+            [this](const QString &, const QString &, const QString &owner) {
+                m_serviceAvailable = !owner.isEmpty();
+                Q_EMIT serviceAvailableChanged();
+                refresh();
+            });
     }
     bool active() const { return m_active; }
+    bool serviceAvailable() const { return m_serviceAvailable; }
     bool available() const { return m_available; }
     QVariantList entries() const { return m_entries; }
     QString error() const { return m_error; }
@@ -83,6 +92,7 @@ public Q_SLOTS:
     }
 Q_SIGNALS:
     void activeChanged();
+    void serviceAvailableChanged();
     void changed();
     void copied();
 private:
@@ -93,7 +103,7 @@ private:
         return msg;
     }
     void action(const QString &method, const QVariantList &args, bool copying = false) {
-        if (!m_active || !m_available) return;
+        if (method == QStringLiteral("clearHistory") ? !m_serviceAvailable : (!m_active || !m_available)) return;
         const auto activation = m_activation;
         auto msg = message(method); msg.setArguments(args);
         auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
@@ -111,5 +121,6 @@ private:
     QVariantList m_entries;
     QString m_error;
     quint64 m_generation = 0, m_activation = 0;
+    bool m_serviceAvailable = false;
     bool m_active = false, m_available = false;
 };

@@ -7,6 +7,15 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Launcher options menu on dev
+
+In a disposable Plasma Wayland guest, the shared options menu opened Files,
+Clipboard, Actions and Applications in both launcher modes, and returned to
+Search or Ask when that preference was enabled. Each page exposed the same
+eight actions. With the real clipboard daemon running, the probe seeded an
+unpinned entry, selected Clear history from outside Clipboard, confirmed, and
+verified the entry was removed. Reopening the menu still showed Clear history.
+
 ## Applications and Search or Ask on dev
 
 A disposable Plasma Wayland guest exercised the candidate native launcher module

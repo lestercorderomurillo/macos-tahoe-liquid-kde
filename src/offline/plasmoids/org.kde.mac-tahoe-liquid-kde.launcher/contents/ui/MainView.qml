@@ -77,6 +77,7 @@ Item {
 		return false;
 	}
 	onPopupHasFocusChanged: root.checkDismissal()
+	readonly property alias spotlightMenuOpen: browserMenu.menuOpen
 	readonly property bool menuOpen: searchBar.menuOpen || clipboardView.menuOpen
 
 	function focusSearch() {
@@ -99,8 +100,8 @@ Item {
 
     Item {
         id: browserControls
-        parent: main.smartSurface ? kicker.spotlightWindow.browserOptionsSlot : main
-        visible: main.smartSurface
+        parent: kicker.spotlightWindow ? kicker.spotlightWindow.browserOptionsSlot : main
+        visible: !!kicker.spotlightWindow?.visible
         anchors.fill: parent
         readonly property var textField: kicker.spotlightWindow?.inputField
         readonly property bool menuOpen: browserMenu.menuOpen

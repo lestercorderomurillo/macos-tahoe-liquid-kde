@@ -32,7 +32,7 @@ Controls.MacOptionsMenu {
     title: "mttkde-launcher-options"
     property MouseArea outsidePress: MouseArea {
         id: dismissalArea
-        parent: launcherMenu.visible ? root.contentItem : null
+        parent: launcherMenu.visible ? launcherMenu.transientParent?.contentItem : null
         anchors.fill: parent
         z: 1000
         acceptedButtons: Qt.AllButtons
@@ -40,15 +40,15 @@ Controls.MacOptionsMenu {
             const anchor = launcherMenu.anchorItem;
             const onAnchor = anchor && anchor.contains(anchor.mapFromItem(dismissalArea, mouse.x, mouse.y));
             launcherMenu.visible = false;
-            root.requestActivate();
+            launcherMenu.transientParent?.requestActivate();
             // Let the same press reach the textbox, category or app underneath.
             mouse.accepted = onAnchor;
         }
     }
     property Connections launcherVisibility: Connections {
-        target: root
+        target: launcherMenu.transientParent
         function onVisibleChanged() {
-            if (!root.visible) launcherMenu.close();
+            if (!launcherMenu.transientParent?.visible) launcherMenu.close();
         }
     }
     objectName: "launcherOptionsMenu"
@@ -57,5 +57,10 @@ Controls.MacOptionsMenu {
     textSize: main.textSize
     textColor: main.textColor
     isDarkTheme: main.isDarkTheme
-    onRestoreFocusRequested: if (root.visible) main.focusSearch()
+    onRestoreFocusRequested: {
+        if (kicker.spotlightWindow?.visible) {
+            kicker.spotlightWindow.requestActivate();
+            kicker.spotlightWindow.inputField.forceActiveFocus();
+        } else if (root.visible) main.focusSearch();
+    }
 }
