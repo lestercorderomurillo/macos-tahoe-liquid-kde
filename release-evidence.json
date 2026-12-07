@@ -1,18 +1,10 @@
 {
-  "version": "0.103.2",
+  "version": "0.103.3",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Fix desktop widget contrast, analog clock dial and panel weather loading. Use current candidate sources for VM tests and show the approved single-pointer desktop tour.",
+  "scope": "Golden Gate launches verified releases alongside local changes and reuses the updated installer. Tahoe supplies the matching version of the shared installer.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_desktop_widgets.py tests/test_vm_harness.py tests/test_vm_qualification.py tests/test_release_screenshots.py",
-      "result": "passed"
-    },
-    {
-      "command": "python3 .github/scripts/check_gallery.py v0.103.1 HEAD",
-      "result": "passed"
-    },
-    {
-      "command": "python3 skills/lester-skills/screenshot-provenance/scripts/audit.py --repo . --edition tahoe",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_update.py",
       "result": "passed"
     },
     {
@@ -21,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the continuous desktop tour, requested the single-pointer correction and then authorized this release.",
-  "coverage_limits": "Tahoe CI run 47765992142 passed all three unit test shards and the Fedora and Nobara cross-distro jobs before publication. All 15 installed widgets opened under isolated Wayland, including panel weather. The native two-output, two-Activity contrast probe passed. Visual coverage was a KDE neon Plasma 6.8.1 Wayland guest at 1920x1080. The GIF contains 1,496 frames and spans 49.86 seconds. The recording included separate local Dock work outside this release. Static and animated sampling was exercised on PNG and GIF backgrounds; other wallpaper providers were not individually qualified.",
-  "source_sha256": "3e34d3349a5fa15ec6d934a28bc5f42762e6b28354312d37f28f1c5c7adbf4c7"
+  "approval": "The maintainer requested release after reviewing the three installer launch checks.",
+  "coverage_limits": "The tested Golden Gate updater opened the published v0.103.2 Qt window from v0.103.1 with local files, reopened it with update checks disabled, and opened it with a locally modified older Tahoe sibling. Checks used isolated checkouts and Qt offscreen and ended before applying desktop changes. The standalone Tahoe updater implementation is unchanged.",
+  "source_sha256": "f5c33c09d7537c9008950c5d01a702090eea84f5636aaac28681a7e5732a8287"
 }
