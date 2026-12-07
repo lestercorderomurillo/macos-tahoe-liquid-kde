@@ -586,7 +586,13 @@ def _install_distinct_build(effect: Path, plugin: Path) -> Path | None:
     # Qt retains a library by canonical path after unloading its effect.
     # Keep the plugin basename (its KPlugin ID), but give each build its
     # own canonical path outside KWin's plugin discovery directory.
-    library = plugin.parent.parent / "mttkde-rounded-builds" / _sha256(effect) / plugin.name
+    versions = plugin.parent.parent / "mttkde-rounded-builds"
+    generation = _sha256(effect)
+    library = versions / generation / plugin.name
+    if library.exists():
+        # A previous install may already have loaded this canonical name.
+        # Qt can keep that handle even after KWin destroys the effect instance.
+        library = versions / f"{generation}-{uuid.uuid4().hex}" / plugin.name
     if not sudo_install_file(effect, library, "KDE Rounded Corners effect installed"):
         return None
     link = plugin.with_name(f".{plugin.name}.{uuid.uuid4().hex}")
@@ -645,6 +651,9 @@ def install() -> None:
         # is not reported as a stale build after a plain reinstall.
         if _same_contents(source, destination.resolve() if source == effect else destination):
             ok(tr(label))
+        elif source == effect and destination.exists():
+            if _install_distinct_build(source, destination) is None:
+                return
         elif not sudo_install_file(source, destination, label):
             return
 
@@ -684,13 +693,13 @@ def install() -> None:
         "org.kde.kwin.Effects.loadEffect", EFFECT_ID,
     )
     plugin = destinations[0][1]
-    matches = running_kwin_plugin_matches(plugin.resolve())
     active = _settled_effect_active()
+    matches = running_kwin_plugin_matches(plugin.resolve())
     if matches is False or active is False:
+        qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.unloadEffect", EFFECT_ID)
         library = _install_distinct_build(effect, plugin)
         if library is None:
             return
-        qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.unloadEffect", EFFECT_ID)
         qdbus_call("org.kde.KWin", "/Effects", "org.kde.kwin.Effects.loadEffect", EFFECT_ID)
         # The installed files are ready for the next KWin session even if
         # this compositor cannot load or identify the new library in place.
@@ -745,7 +754,7 @@ def uninstall() -> None:
             cleanup_ok = False
     versions = _plugin_dir() / "kwin/effects/mttkde-rounded-builds"
     for library in versions.glob("*/kwin4_effect_shapecorners.so"):
-        if re.fullmatch("[0-9a-f]{64}", library.parent.name):
+        if re.fullmatch(r"[0-9a-f]{64}(?:-[0-9a-f]{32})?", library.parent.name):
             cleanup_ok = sudo_remove(library) and cleanup_ok
             if library.parent.is_dir() and not any(library.parent.iterdir()):
                 with _as_root():

@@ -6,13 +6,16 @@
 
 from distro import nautilus_python_available
 from localization import tr
+import gettext
+import hashlib
+import os
 import re
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
-from urllib.parse import quote
 
-from steps._helpers import DATA_HOME, HOME, fail, feat_enabled, have, kw_write, ok, offline, warn
+from steps._helpers import DATA_HOME, HOME, fail, feat_enabled, have, info, kw_write, ok, offline, warn
 import owned_assets
 from glass_surface_settings import atomic_write
 from utils import is_plasma_session, run_user
@@ -46,56 +49,74 @@ def _set_default(desktop_id: str, mime: str) -> bool:
     )
 
 
+def _config_home() -> Path:
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or "")
+    return config if config.is_absolute() else HOME / ".config"
+
+
 def _generate_bookmarks() -> None:
-    """Write ~/.config/gtk-3.0/bookmarks from the user's XDG dirs (labels
-    follow the on-disk folder names, i.e. the system language). The
-    pre-existing file is backed up once and restored on uninstall."""
     if not feat_enabled("nautilus_bookmarks"):
         return
-    src = HOME / ".config/user-dirs.dirs"
-    if not src.is_file():
-        warn(tr('~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks'))
-        return
+    config = _config_home()
+    src = config / "user-dirs.dirs"
+    dirs = {}
+    if src.is_file():
+        for line in src.read_text(encoding="utf-8").splitlines():
+            match = re.fullmatch(r"\s*XDG_(\w+)_DIR\s*=\s*(.+)", line)
+            if not match:
+                continue
+            try:
+                values = shlex.split(match[2], comments=True)
+            except ValueError:
+                continue
+            if len(values) == 1:
+                value = re.sub(r"^\$(?:HOME|\{HOME\})(?=/|$)", lambda _: str(HOME), values[0])
+                dirs[match[1]] = Path(value)
 
-    dirs: dict[str, Path] = {}
-    for line in src.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
+    # Existing localized folders can outlive their XDG configuration.
+    # user-dirs.locale records the folder language even after a locale switch.
+    locale_file = config / "user-dirs.locale"
+    language = locale_file.read_text().strip() if locale_file.is_file() else ""
+    translate_dir = gettext.translation("xdg-user-dirs", languages=[language] if language else None,
+                                        fallback=True).gettext
+    names = ("Desktop", "Documents", "Downloads", "Pictures", "Videos", "Music")
+    lines = []
+    seen = set()
+    for key, name in zip(_XDG_SIDEBAR_ORDER, names):
+        configured = dirs.get(key)
+        if configured == HOME:
             continue
-        m = re.match(r'^XDG_(\w+)_DIR="(.+)"$', line)
-        if m:
-            key = m.group(1)
-            path_str = m.group(2).replace("$HOME", str(HOME))
-            dirs[key] = Path(path_str)
-
-    lines: list[str] = []
-    for key in _XDG_SIDEBAR_ORDER:
-        path = dirs.get(key)
-        if path is None or not path.is_dir():
-            continue
-        # xdg-user-dirs disables a dir by pointing it at $HOME itself —
-        # never bookmark the whole home directory.
-        if path == HOME:
-            continue
-        uri = "file://" + quote(str(path), safe="/")
-        lines.append(f"{uri} {path.name}")
+        candidates = [configured, HOME / translate_dir(name), HOME / name]
+        path = next((p for p in candidates if p and p.is_absolute() and p.is_dir()), None)
+        if path and path.resolve() != HOME.resolve() and path not in seen:
+            lines.append(f"{path.as_uri()} {path.name}")
+            seen.add(path)
 
     if not lines:
-        warn(tr('No XDG directories found — skipping Nautilus bookmarks'))
+        info(tr('No XDG directories found — skipping Nautilus bookmarks'))
         return
 
-    dest = HOME / ".config/gtk-3.0"
+    dest = config / "gtk-3.0"
     dest.mkdir(parents=True, exist_ok=True)
     bookmarks = dest / "bookmarks"
     backup = dest / "bookmarks.mac-tahoe-backup"
     # Back up the user's own bookmarks once; reinstalls must not clobber
     # the true original with our generated file.
-    if bookmarks.is_file() and not backup.is_file():
+    receipt = dest / "bookmarks.mac-tahoe-generated"
+    if receipt.is_file() and bookmarks.is_file():
+        previous = receipt.read_text()
+        if hashlib.sha256(bookmarks.read_bytes()).hexdigest() != previous:
+            # A user edited the sidebar since installation. Keep their changes.
+            return
+    elif bookmarks.is_file() and not backup.is_file():
         try:
             shutil.copy2(bookmarks, backup)
-        except OSError:
-            pass
-    bookmarks.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        except OSError as exc:
+            warn(str(exc))
+            return
+    payload = ("\n".join(lines) + "\n").encode()
+    atomic_write(bookmarks, payload)
+    atomic_write(receipt, hashlib.sha256(payload).hexdigest().encode())
     ok(tr('Bookmarks written ({value1} entries)', value1=len(lines)))
 
 
@@ -185,14 +206,19 @@ def uninstall() -> None:
 def _restore_bookmarks() -> None:
     """Undo _generate_bookmarks(): put back the backed-up bookmarks, or
     remove the generated file when the user had none before install."""
-    dest = HOME / ".config/gtk-3.0"
+    dest = _config_home() / "gtk-3.0"
     bookmarks = dest / "bookmarks"
     backup = dest / "bookmarks.mac-tahoe-backup"
+    receipt = dest / "bookmarks.mac-tahoe-generated"
     try:
+        if receipt.is_file() and bookmarks.is_file():
+            if hashlib.sha256(bookmarks.read_bytes()).hexdigest() != receipt.read_text():
+                return
         if backup.is_file():
             shutil.move(str(backup), str(bookmarks))
             ok(tr('Nautilus bookmarks restored'))
-        elif bookmarks.is_file():
-            bookmarks.unlink()
+        elif receipt.is_file():
+            bookmarks.unlink(missing_ok=True)
+        receipt.unlink(missing_ok=True)
     except OSError:
         pass
