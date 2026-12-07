@@ -13,7 +13,6 @@ _ROWS = '''Keep the current launcher and clipboard history.|Conservar el lanzado
 Clear this option to keep your panels, widgets and pinned apps.|Desmarca esta opción para conservar tus paneles, widgets y aplicaciones fijadas.|取消勾选此项以保留面板、组件和固定的应用。|Desmarque esta opção para manter seus painéis, widgets e aplicativos fixados.|Deaktiviere diese Option, um deine Leisten, Miniprogramme und angehefteten Anwendungen zu behalten.
 Remove the installed Launchpad widget.|Eliminar el widget de Launchpad instalado.|移除已安装的启动台组件。|Remover o widget do Launchpad instalado.|Das installierte Launchpad-Miniprogramm entfernen.
 Remove Launchpad and its saved clipboard history.|Eliminar Launchpad y su historial del portapapeles guardado.|移除启动台及其保存的剪贴板历史记录。|Remover o Launchpad e seu histórico salvo da área de transferência.|Launchpad und seinen gespeicherten Zwischenablageverlauf entfernen.
-Show the three most recent apps in the Dock|Mostrar las tres aplicaciones recientes en el Dock|在程序坞中显示最近使用的三个应用|Mostrar os três aplicativos recentes no Dock|Die drei zuletzt verwendeten Apps im Dock anzeigen
 Could not save the Dock preference.|No se pudo guardar la preferencia del Dock.|无法保存程序坞偏好设置。|Não foi possível salvar a preferência do Dock.|Die Dock-Einstellung konnte nicht gespeichert werden.
 Performance improvements|Mejoras de rendimiento|性能改进|Melhorias de desempenho|Leistungsverbesserungen
 Save and clean local changes|Guardar y limpiar cambios locales|保存并清理本地更改|Salvar e limpar alterações locais|Lokale Änderungen sichern und bereinigen
@@ -451,7 +450,6 @@ Search|Buscar|搜索|Buscar|Suchen
 Search settings|Buscar ajustes|搜索设置|Buscar ajustes|Einstellungen suchen
 Clear search|Borrar búsqueda|清除搜索|Limpar busca|Suche löschen
 No matching settings|No se encontraron ajustes|未找到匹配的设置|Nenhum ajuste encontrado|Keine passenden Einstellungen
-Use Liquid KDE Settings in the Apple menu|Usar los ajustes de Liquid KDE en el menú Apple|在苹果菜单中使用 Liquid KDE 设置|Usar as configurações do Liquid KDE no menu Apple|Liquid-KDE-Einstellungen im Apple-Menü verwenden
 Turn off to open KDE System Settings.|Desactiva esta opción para abrir las preferencias del sistema de KDE.|关闭后将打开 KDE 系统设置。|Desative para abrir as configurações do sistema do KDE.|Ausschalten, um die KDE-Systemeinstellungen zu öffnen.
 Open KDE System Settings|Abrir las preferencias del sistema de KDE|打开 KDE 系统设置|Abrir as configurações do sistema do KDE|KDE-Systemeinstellungen öffnen
 Could not save the Apple menu preference.|No se pudo guardar la preferencia del menú Apple.|无法保存苹果菜单偏好设置。|Não foi possível salvar a preferência do menu Apple.|Die Einstellung für das Apple-Menü konnte nicht gespeichert werden.
