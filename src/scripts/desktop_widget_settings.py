@@ -197,7 +197,7 @@ def stage_glass_blur(source):
 
 
 def stage_glass_text(package):
-    """Adapt painted Text elements in the bundled widget, preserving each color binding."""
+    """Share one contrast decision across the painted text of each widget."""
     ui = package / "contents/ui"
     profile = "widget." + package.name.removeprefix(PREFIX)
     for filename in ("LiquidGlass.qml", "TextGlass.qml"):
@@ -219,22 +219,24 @@ def stage_glass_text(package):
     readonly property size edgeTextureSize: Qt.size(nativeSurfaceSize.width * (supersampleSurface ? 2 : 1),
                                                     nativeSurfaceSize.height * (supersampleSurface ? 2 : 1))
     readonly property NativeInk.GlassSettings contrastSettings: NativeInk.GlassSettings {}
-    readonly property NativeInk.MaterialSample contrastMaterial: NativeInk.MaterialSample {
-        source: glass.contrastSettings.dynamicTinting ? glass : null
+    readonly property NativeInk.WallpaperInk widgetInk: NativeInk.WallpaperInk {
+        item: glass
+        profileId: "WIDGET_PROFILE"
+        profile: Object.assign({}, settings.contrastProfiles[profileId], {scope: "component", correction: "flip"})
+        base: "black"
+        fill: glass.solidMode ? glass.solidColor : Qt.rgba(glass.tint.r, glass.tint.g, glass.tint.b, glass.tintAlpha)
+        active: glass.visible && glass.contrastSettings.dynamicTinting
+        panelPalette: false
     }
+    readonly property bool useWidgetInk: widgetInk.active && !!widgetInk.panelSource
     Connections {
-        target: glass
-        function onTintChanged() { glass.contrastMaterial.invalidate() }
-        function onTintAlphaChanged() { glass.contrastMaterial.invalidate() }
-        function onSolidColorChanged() { glass.contrastMaterial.invalidate() }
-        function onSolidModeChanged() { glass.contrastMaterial.invalidate() }
+        target: glass.widgetInk.panelSource
+        function onWallpaperFrameReady() { glass.REFRESH_CAPTURE() }
     }
 """
-        # Generated bindings run only on the material; foreground changes
-        # never trigger a readback of the text.
+        refresh = "invalidateBackdrop" if filename == "TextGlass.qml" else "refreshWallpaperCapture"
+        props = props.replace("WIDGET_PROFILE", profile).replace("REFRESH_CAPTURE", refresh)
         source = source.replace("id: glass", "id: glass" + props, 1)
-        source = source.replace("function invalidateBackdrop() {", "function invalidateBackdrop() {\n        contrastMaterial.invalidate()")
-        source = source.replace("function markDirty() {", "function markDirty() {\n        contrastMaterial.invalidate()")
         source = source.replace("id: glassShader", """id: glassShader
         layer.enabled: glass.supersampleSurface
         layer.textureSize: glass.edgeTextureSize
@@ -249,6 +251,7 @@ def stage_glass_text(package):
             mask = mask.replace("textureSize: glass.nativeSurfaceSize", "textureSize: glass.edgeTextureSize", 1)
             mask = mask.replace("id: sdfTexSrc", "id: sdfTexSrc\n        format: ShaderEffectSource.RGBA16F")
             source = source[:start] + mask + source[end:]
+            source = source.replace("fill: glass.solidMode ? glass.solidColor : ", "fill: ")
         material.write_text("import org.kde.mac.tahoe.launcher as NativeInk\n" + source)
     # Upstream puts each Text declaration and its closing brace at the same
     # indentation. Match its own color, leaving nested effects and icons alone.
@@ -261,17 +264,7 @@ def stage_glass_text(package):
                               match["body"], count=1, flags=re.M)
         if not count:
             return match[0]
-        member = re.escape(indent + "    ")
-        # Stored upstream rich-text bindings keep their markup and links.
-        if (not re.search(r"^" + member + "textFormat:", body, re.M)
-                and not package.name.endswith(".clock-glass-text")):
-            body, found = re.subn("^" + member + "text:", indent + "    sourceText:", body, count=1, flags=re.M)
-            if found:
-                body += (indent + "    textFormat: useRuns ? Text.StyledText : Text.AutoText\n"
-                         + indent + "    text: useRuns ? glyphText() : sourceText\n")
-        return (indent + match["prefix"] + "NativeInk.AdaptiveWidgetText {\n"
-                + indent + f'    contrastProfile: "{profile}"\n' + body + indent + "}")
-
+        return indent + match["prefix"] + "NativeInk.AdaptiveWidgetText {\n" + body + indent + "}"
 
     for file in (ui / "main.qml", *(ui / "widget").glob("*.qml")):
         if not file.is_file():
@@ -281,27 +274,25 @@ def stage_glass_text(package):
             continue
         adapted = element.sub(adapt, source).replace("renderType: Text.NativeRendering",
             "renderType: GraphicsInfo.api === GraphicsInfo.Software ? Text.QtRendering : Text.CurveRendering")
-        if package.name.endswith(".clock-glass-text") and file.name == "GlassClockText.qml":
-            # Visibility feeds the ink binding, so it must depend on the source string.
-            adapted = adapted.replace("visible: text.length > 0", "visible: sourceText.length > 0")
-            adapted = adapted.replace("property int hour12:", "property bool adaptOverlay: false\n    property int hour12:")
-            # Keep the clock's implicit dimensions driven by the plain text.
-            # Its centered row positions supply the input coordinates for the ink.
-            def clock_label(match):
-                prefix, indent, value = match.groups()
-                owner = re.search(r"\bid: (\w+)", prefix).group(1)
-                return (prefix + indent + "clockOverlay: root.adaptOverlay" + indent + "sourceText: " + value
-                        + indent + "textFormat: Text.PlainText" + indent + "text: sourceText"
-                        + indent + "color: softwareInk" + owner + ".visible ? \"transparent\" : baseColor"
-                        + indent + "Text {" + indent + "    id: softwareInk" + owner
-                        + indent + "    anchors.fill: parent" + indent + "    font: parent.font"
-                        + indent + "    visible: parent.useRuns && GraphicsInfo.api === GraphicsInfo.Software"
-                        + indent + "    textFormat: Text.StyledText"
-                        + indent + "    text: visible ? parent.glyphText() : \"\"" + indent + "}")
-            adapted = re.sub(r"(NativeInk.AdaptiveWidgetText \{.*?)(\n +)text: ([^\n]+)",
-                             clock_label, adapted, flags=re.S)
-        if package.name.endswith(".clock-glass-text") and file.name == "main.qml":
-            adapted = adapted.replace("id: overlay", "id: overlay\n            adaptOverlay: true")
+        if package.name.endswith(".calendar") and file.name == "main.qml":
+            # TodayBadge paints its number on a Canvas instead of using Text.
+            adapted = adapted.replace("badgeColor: colors.todayAccent",
+                                      "badgeColor: glass.useWidgetInk ? colors.accentRed : colors.todayAccent")
+            adapted = adapted.replace('textColor: "#ffffff"',
+                                      'textColor: glass.useWidgetInk ? glass.widgetInk.foreground : "#ffffff"')
+            adapted = adapted.replace("punchOutText: colors.punchOutText",
+                                      "punchOutText: !glass.useWidgetInk && colors.punchOutText")
+        if package.name.endswith(".clock-glass-text"):
+            if file.name == "GlassClockText.qml":
+                # Both the mask and the visible overlay already inherit glyphColor.
+                adapted = source
+            elif file.name == "main.qml":
+                adapted = adapted.replace("visible: colors.isGlass &&", "visible: glass.useWidgetInk || colors.isGlass &&")
+                adapted = re.sub(r"(id: overlay\b.*?)glyphOpacity: ([^\n]+)",
+                                 r"\1glyphOpacity: glass.useWidgetInk ? 1 : \2", adapted, flags=re.S)
+                adapted = re.sub(r"(id: overlay\b.*?)glyphColor: ([^\n]+)",
+                                 r"\1glyphColor: glass.useWidgetInk ? glass.widgetInk.foreground : \2",
+                                 adapted, flags=re.S)
         if adapted != source:
             file.write_text("import org.kde.mac.tahoe.launcher as NativeInk\n" + adapted)
 

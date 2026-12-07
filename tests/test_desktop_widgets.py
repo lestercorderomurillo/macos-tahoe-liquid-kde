@@ -68,6 +68,15 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         assert "blurRadius: contrastSettings.applicationBlurStrength" in updated
         palette = (package / "contents/ui/components/MacOSColors.qml").read_text()
         assert "color labelPrimary:    effectiveLight ?" in palette
+        glass_file = "TextGlass.qml" if variant == "clock-glass-text" else "LiquidGlass.qml"
+        glass = (package / "contents/ui/components" / glass_file).read_text()
+        assert glass.count("widgetInk: NativeInk.WallpaperInk") == 1
+        assert f'profileId: "widget.{variant}"' in glass
+        assert 'scope: "component", correction: "flip"' in glass
+        assert "contrastMaterial.invalidate()" not in glass
+        if variant == "clock-glass-text":
+            assert 'glyphColor: glass.useWidgetInk ? glass.widgetInk.foreground' in updated
+            assert 'glyphColor: "#ffffff"' in updated  # keep the hidden mask opaque
         if variant == "weather":
             assert "weatherForeground: isGlass ? foreground" in palette
             assert "color: colors.weatherForeground" in updated.split("MacSpinner {", 1)[1]

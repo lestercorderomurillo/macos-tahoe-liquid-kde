@@ -8,4 +8,6 @@
 -->
 
 
+**Desktop widget text on dev.** On KDE neon with Plasma 6.8.1, Qt 6.11.1 and Wayland, the native launcher module built and the staged calendar, analog clock, glass text clock and weather widget displayed white text on a dark wallpaper and black text on a light wallpaper. A probe on their shared sampler observed one capture in 35 seconds on a static PNG, two captures 29.4 seconds apart on an animated GIF, and one capture in 34 seconds after switching back to a static PNG. On the GIF, 1,729 interior clock pixels remained white after the wallpaper brightened and turned black after the next sample. All 14 bundled widget packages passed the staging regression and were added to the guest desktop. Third-party wallpaper providers and X11 were outside this run.
+
 **v0.103.1** keeps the Appearance card at a fixed height while switching modes. The localized READMEs show the shared Iridescence cover captured with v0.103.0 and each edition’s Dock recorded on KDE neon with the fix. Both recordings return to blue in dark mode before switching back to light. [Cover capture record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-cc3cd9620269.json) · [Dock capture record](src/screenshots/readme-capture.json) · [Release evidence](release-evidence.json).

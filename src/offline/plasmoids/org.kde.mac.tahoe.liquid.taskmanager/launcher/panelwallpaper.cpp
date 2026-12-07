@@ -164,8 +164,11 @@ public:
             m_foreground = m_candidate;
             samplesChanged();
         });
-        m_videoTimer.setInterval(80);
-        connect(&m_videoTimer, &QTimer::timeout, this, &PanelInk::sampleVideo);
+        m_videoTimer.setInterval(panel->containmentType() == Plasma::Containment::Desktop ? 30000 : 80);
+        m_stillTimer.setSingleShot(true);
+        m_stillTimer.setInterval(1000); // Coalesce Plasma's wallpaper load and fade notifications.
+        connect(&m_stillTimer, &QTimer::timeout, this, &PanelInk::sampleWallpaperFrame);
+        connect(&m_videoTimer, &QTimer::timeout, this, &PanelInk::sampleWallpaperFrame);
         connect(&m_settings, &GlassSettings::changed, this, [this] {
             if (!m_settings.dynamicTinting()) m_pixels.locate({}, {});
             schedule();
@@ -217,15 +220,23 @@ public:
         const auto settings = ContrastPreset::settings(profile);
         const auto corrected = m_history.tone(samples, reference, settings, owner, run);
         const QColor target = GlassInk::applyRoleCorrection(base, reference, corrected);
-        return ContrastPreset::settings(profile).mode == GlassInk::Correction::Flip
+        if (m_panel && m_panel->containmentType() == Plasma::Containment::Desktop) return target;
+        return settings.mode == GlassInk::Correction::Flip
             ? m_ink.color(owner, base, target, true, run) : target;
     }
     bool observes(Plasma::Containment *panel) const { return m_panel == panel; }
 
 Q_SIGNALS:
     void changed();
+    void wallpaperFrameReady();
 
 private Q_SLOTS:
+    void stillWallpaperChanged()
+    {
+        if (m_requested && m_wallpaper && m_panel && m_panel->containmentType() == Plasma::Containment::Desktop
+            && !m_videoTimer.isActive() && !m_wallpaper->property("loading").toBool())
+            m_stillTimer.start();
+    }
     void pixelReply(int pid, const QRect &frame, const QString &role, const QByteArray &data)
     {
         if (m_pixels.receive(pid, frame, role, data)) samplesChanged();
@@ -275,7 +286,7 @@ private:
         }
     }
 
-    void sampleVideo()
+    void sampleWallpaperFrame()
     {
         auto *item = qobject_cast<QQuickItem *>(m_wallpaper.data());
         if (!item || !m_requested || m_videoFrame) return;
@@ -286,6 +297,12 @@ private:
             if (!m_requested || frame->image().isNull()) return;
             const auto &image = frame->image();
             const auto spec = *m_requested;
+            if (m_panel && m_panel->containmentType() == Plasma::Containment::Desktop) {
+                m_wallpaperPixels = Wallpaper{spec.screen, image, spec.color, 0, false};
+                Q_EMIT wallpaperFrameReady();
+                samplesChanged();
+                return;
+            }
             updatePanelInk(spec.panel, [&](QPointF point) {
                 const int x = std::clamp(int(point.x() * image.width() / spec.screen.width()), 0, image.width() - 1);
                 const int y = std::clamp(int(point.y() * image.height() / spec.screen.height()), 0, image.height() - 1);
@@ -322,6 +339,7 @@ private:
         m_requested.reset();
         m_wallpaperPixels.reset();
         m_confirmation.stop();
+        m_stillTimer.stop();
         m_videoTimer.stop();
         m_videoFrame.reset();
         m_pixels.locate({}, {});
@@ -333,6 +351,10 @@ private:
     void refresh()
     {
         if (!m_panel || !m_window->screen() || m_window->size().isEmpty()) return;
+        if (m_panel->containmentType() == Plasma::Containment::Desktop && !m_settings.dynamicTinting()) {
+            if (m_requested) clearSamples();
+            return;
+        }
         Plasma::Containment *desktop = nullptr;
         const auto currentActivity = m_activities.currentActivity();
         for (auto *containment : m_panel->corona()->containments()) {
@@ -356,7 +378,13 @@ private:
         if (sourceChanged) {
             if (m_wallpaper) disconnect(m_wallpaper, nullptr, this, nullptr);
             m_wallpaper = wallpaper;
-            if (wallpaper) QQmlProperty(wallpaper, u"configuration"_s).connectNotifySignal(this, SLOT(schedule()));
+            if (wallpaper) {
+                QQmlProperty(wallpaper, u"configuration"_s).connectNotifySignal(this, SLOT(schedule()));
+                if (m_panel->containmentType() == Plasma::Containment::Desktop) {
+                    QQmlProperty(wallpaper, u"loading"_s).connectNotifySignal(this, SLOT(stillWallpaperChanged()));
+                    QQmlProperty(wallpaper, u"accentColor"_s).connectNotifySignal(this, SLOT(stillWallpaperChanged()));
+                }
+            }
         }
         auto *config = wallpaper ? wallpaper->property("configuration").value<QObject *>() : nullptr;
         if (config != m_config) {
@@ -392,13 +420,25 @@ private:
         // Keep the displayed ink while decoding. A superseded job cannot publish.
         const auto generation = ++m_generation;
         m_confirmation.stop();
+        m_stillTimer.stop();
         m_videoTimer.stop();
         m_videoFrame.reset();
         const bool panel = m_panel->containmentType() != Plasma::Containment::Desktop;
-        if (panel && (!video.isEmpty() || plugin.contains(u"video", Qt::CaseInsensitive))) {
+        const bool videoPlugin = !video.isEmpty() || plugin.contains(u"video", Qt::CaseInsensitive);
+        if (!panel) {
+            QImageReader imageReader(url.isLocalFile() ? url.toLocalFile() : source);
+            const bool animated = videoPlugin || plugin == u"org.kde.haenau" || plugin == u"org.kde.hunyango"
+                || plugin.contains(u"animated", Qt::CaseInsensitive) || plugin.contains(u"shader", Qt::CaseInsensitive)
+                || plugin.contains(u"wallpaperengine", Qt::CaseInsensitive)
+                || (imageReader.supportsAnimation() && imageReader.imageCount() > 1);
+            if (animated) m_videoTimer.start();
+            m_stillTimer.start();
+            return;
+        }
+        if (videoPlugin) {
             m_wallpaperPixels.reset();
             m_videoTimer.start();
-            sampleVideo();
+            sampleWallpaperFrame();
             return;
         }
         auto *job = new QFutureWatcher<std::optional<Wallpaper>>(this);
@@ -418,7 +458,7 @@ private:
     QPointer<QObject> m_wallpaper, m_config;
     KActivities::Consumer m_activities;
     GlassSettings m_settings;
-    QTimer m_refresh, m_confirmation, m_videoTimer;
+    QTimer m_refresh, m_confirmation, m_videoTimer, m_stillTimer;
     QColor m_foreground = Qt::black;
     QColor m_candidate;
     QSharedPointer<QQuickItemGrabResult> m_videoFrame;

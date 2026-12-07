@@ -28,7 +28,7 @@ inline QJsonObject defaults()
                            {u"maxChannelShift255"_s, 112}, {u"targetSeparationLstar"_s, 33}};
     };
     const auto letterFlip = entry(u"letter"_s, 1, u"flip"_s);
-    const auto line = entry(u"line"_s, 15), tile = entry(u"bubble"_s, 15), face = entry(u"component"_s, 15);
+    const auto line = entry(u"line"_s, 15), tile = entry(u"bubble"_s, 15), face = entry(u"component"_s, 15, u"flip"_s);
     const auto lineFlip = entry(u"line"_s, 15, u"flip"_s);
     auto statusLine = lineFlip;
     statusLine.insert(u"range"_s, 0.25);
@@ -44,14 +44,12 @@ inline QJsonObject defaults()
         {u"panel.symbol"_s, entry(u"component"_s, 5, u"flip"_s)},
         {u"controlcenter.tile"_s, tileFlip}, {u"status.menu"_s, statusLine}, {u"notifications.card"_s, statusLine},
         {u"launcher.label"_s, line}, {u"launcher.search"_s, tile}, {u"launcher.categories"_s, entry(u"component"_s, 5)},
-        {u"menu.options"_s, tile}, {u"menu.native"_s, tile}, {u"about.window"_s, entry(u"component"_s, 45)},
-        {u"widget.clock-glass-text"_s, letterFlip}, {u"widget.photos"_s, line}
+        {u"menu.options"_s, tile}, {u"menu.native"_s, tile}, {u"about.window"_s, entry(u"component"_s, 45)}
     };
     for (const auto name : {"clock-analog", "clock-analog-2", "clock-analog-3", "clock-square",
-                            "city-1", "city-2", "city-3", "city-digital", "timer"})
+                            "city-1", "city-2", "city-3", "city-digital", "timer",
+                            "clock-glass-text", "photos", "calendar", "music", "weather"})
         profiles.insert(u"widget."_s + QString::fromLatin1(name), face);
-    for (const auto name : {"calendar", "music", "weather"})
-        profiles.insert(u"widget."_s + QString::fromLatin1(name), tile);
     return profiles;
 }
 

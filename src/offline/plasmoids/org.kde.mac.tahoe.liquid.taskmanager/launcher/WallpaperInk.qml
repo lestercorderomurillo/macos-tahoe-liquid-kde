@@ -13,6 +13,7 @@ PanelWallpaper {
     required property Item item
     required property color base
     property string profileId: "panel.symbol"
+    property var profile: settings.contrastProfiles[profileId]
     property MaterialSample material: null
     property color groupReference: base
     property Item surface: item
@@ -34,7 +35,6 @@ PanelWallpaper {
             return panelSource?.baseForeground ?? "black";
         if (!panelSource || !settings.dynamicTinting) return base;
         panelSource.revision;
-        const profile = settings.contrastProfiles[profileId];
         if (!profile) return base;
         const group = profile.scope === "component" ? componentSurface : profile.scope === "bubble" ? surface : null;
         const rect = group ? AdaptiveContrast.surfaceBounds(group) : AdaptiveContrast.bounds(item);
