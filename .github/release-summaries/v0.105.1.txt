@@ -1,0 +1,1 @@
+Fresh installations now back up desktop settings before applying the theme. Reinstalling preserves the original backup, and full removal restores the previous configuration and supported theme assets. Older installations use their existing recovery data.
