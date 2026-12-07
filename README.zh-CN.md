@@ -70,7 +70,7 @@
 ### 演示
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-1b8679ffebd5.webp" alt="采用 Iridescence 壁纸并显示 Liquid Glass 预览的 Golden Gate 外观设置" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-447fca39e7d7.webp" alt="采用 Iridescence 壁纸并显示 Liquid Glass 预览的 Golden Gate 外观设置，控制中心已打开" width="1092">
 </p>
 
 <p align="center">

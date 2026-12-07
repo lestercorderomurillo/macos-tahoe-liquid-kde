@@ -70,7 +70,7 @@
 ### डेमो
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-1b8679ffebd5.webp" alt="Iridescence वॉलपेपर और Liquid Glass पूर्वावलोकन के साथ Golden Gate की दिखावट सेटिंग" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-447fca39e7d7.webp" alt="Iridescence वॉलपेपर और Liquid Glass पूर्वावलोकन के साथ Golden Gate की दिखावट सेटिंग और खुला नियंत्रण केंद्र" width="1092">
 </p>
 
 <p align="center">

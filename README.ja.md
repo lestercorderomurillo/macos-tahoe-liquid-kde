@@ -70,7 +70,7 @@
 ### デモ
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-1b8679ffebd5.webp" alt="Iridescence の壁紙と Liquid Glass のプレビューを表示した Golden Gate の外観設定" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-447fca39e7d7.webp" alt="Iridescence の壁紙と Liquid Glass のプレビューを表示した Golden Gate の外観設定と、開いたコントロールセンター" width="1092">
 </p>
 
 <p align="center">
