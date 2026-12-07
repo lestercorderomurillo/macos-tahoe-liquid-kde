@@ -359,6 +359,12 @@ def stage_configuration_route(package):
             albumArt = ""
             return
         }""")
+    if variant in ("clock-analog", "clock-analog-2"):
+        # The dial sits above the sampled surface. Tint it away from the shared ink.
+        original = "color: colors.isGlass\n                    ? Qt.rgba(1, 1, 1, 0.20)"
+        text = text.replace(original, "color: colors.adaptive\n"
+                            "                    ? (colors.foreground.r > 0.5 ? Qt.rgba(0, 0, 0, 0.20) : Qt.rgba(1, 1, 1, 0.20))\n"
+                            "                    : colors.isGlass ? Qt.rgba(1, 1, 1, 0.20)")
     if variant == "clock-analog":
         text = text.replace('color _dialColor: _realLight ? "#000000" : "#ffffff"',
                             'color _dialColor: colors.foreground')

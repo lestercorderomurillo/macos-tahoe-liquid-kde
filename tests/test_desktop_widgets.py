@@ -77,6 +77,8 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         assert "glass.darkenSurface" in glass
         assert "widgetSurface.widgetForeground" in palette
         assert "contrastMaterial.invalidate()" not in glass
+        if variant in ("clock-analog", "clock-analog-2"):
+            assert "color: colors.adaptive" in updated.split("id: faceBackground", 1)[1]
         if variant == "clock-glass-text":
             assert 'glyphColor: glass.useWidgetInk ? glass.widgetForeground' in updated
             assert 'glyphColor: "#ffffff"' in updated  # keep the hidden mask opaque
