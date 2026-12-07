@@ -1,10 +1,10 @@
 {
-  "version": "0.103.3",
+  "version": "0.104.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Golden Gate launches verified releases alongside local changes and reuses the updated installer. Tahoe supplies the matching version of the shared installer.",
+  "scope": "Static distribution-aware Plymouth boot icons, a compact Appearance-style selector, and installer and Settings controls for the Apple menu and Dock.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_update.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_plymouth_step.py tests/test_vm_harness.py tests/test_plasmoid_settings.py tests/test_localization.py tests/test_installer_wizard.py",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested release after reviewing the three installer launch checks.",
-  "coverage_limits": "The tested Golden Gate updater opened the published v0.103.2 Qt window from v0.103.1 with local files, reopened it with update checks disabled, and opened it with a locally modified older Tahoe sibling. Checks used isolated checkouts and Qt offscreen and ended before applying desktop changes. The standalone Tahoe updater implementation is unchanged.",
-  "source_sha256": "f5c33c09d7537c9008950c5d01a702090eea84f5636aaac28681a7e5732a8287"
+  "approval": "The maintainer reviewed the final installer preview, requested integration and testing, and explicitly chose the recommended channel.",
+  "coverage_limits": "Both edition wizard flows and the Golden Gate wrapper were tested in isolation. The menu plugin compiled locally. The KDE neon VM exercised both menu destinations and checked Plymouth rendering, the initramfs icon and restoration of Breeze. This is not a cold-boot test on every distribution. Full remote CI is tracked separately.",
+  "source_sha256": "189d6b31fd2bcc1ad1b4e63e72a3ab67e9a64c1ca50f4d0cd9ba4455be3c2031"
 }
