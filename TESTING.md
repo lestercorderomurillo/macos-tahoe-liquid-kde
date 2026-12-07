@@ -23,6 +23,13 @@ The full installer stopped
 during package setup because the guest clock predated repository metadata.
 The installer UI, wizard and personalization suites passed 128 cases.
 
+A second guest run opened the installer with fresh preferences at 1920 × 1080
+and at 3840 × 2160 with Plasma display scaling set to 200%. The initial Dock
+and launcher choices were 1.0× and 1.25× respectively. The window's Scale menu
+opened each installer control and restored both choices after independent edits.
+The installed Settings window also opened its Dock control and restored both
+scales on the 4K display.
+
 ## Pre-install desktop recovery on dev
 
 On KDE neon with Plasma 6.8.1, Wayland and Nautilus 46.4, tests exercised the

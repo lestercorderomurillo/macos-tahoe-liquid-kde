@@ -1966,6 +1966,16 @@ class ApplyScreen(QWidget):
         event.ignore()
 
 
+def default_component_scale(screen):
+    """Choose the initial size from the output mode, including rotated HiDPI screens."""
+    if screen is None:
+        return "1.0"
+    size = screen.size()
+    ratio = screen.devicePixelRatio()
+    short, long = sorted(round(edge * ratio) for edge in (size.width(), size.height()))
+    return "1.25" if short == 2160 and long in (3840, 4096) else "1.0"
+
+
 class InstallerWindow(OpaqueSurface):
     def __init__(self, bridge, *, uninstall=False, mode="install", section="appearance", widget=None):
         # Fusion ships with Qt. Use it only in this installer process so native
@@ -2001,6 +2011,9 @@ class InstallerWindow(OpaqueSurface):
         self.defaults = defaults()
         existing_install = _theme_is_already_installed()
         self.existing_install = existing_install
+        self.display_scale_default = default_component_scale(self.screen())
+        if not existing_install:
+            self.defaults.update(dock_scale=self.display_scale_default, launcher_scale=self.display_scale_default)
         self.defaults["appearance_explicit"] = False
         if existing_install:
             switching = default_layout_reset(existing_install)
@@ -2108,7 +2121,7 @@ class InstallerWindow(OpaqueSurface):
         self.header = WindowHeader(self)
         self.header.setFixedHeight(44)
         lights = QHBoxLayout(self.header)
-        lights.setContentsMargins(14, 14, 14, 14)
+        lights.setContentsMargins(14, 4, 14, 4)
         lights.setSpacing(8)
         self.close_button = WindowLight(self.header, "close")
         self.close_button.setObjectName("closeButton")
@@ -2249,6 +2262,11 @@ class InstallerWindow(OpaqueSurface):
         self.settings_title = self.label("")
         self.settings_title.setFont(relative_font(self, 1, QFont.Weight.Medium))
         toolbar.addWidget(self.settings_title, 1)
+        self.scale_button = GlassButton()
+        self.scale_button.setObjectName("scaleMenuButton")
+        self.scale_menu = QMenu(self.scale_button)
+        self.scale_menu.aboutToShow.connect(self.populate_scale_menu)
+        self.scale_button.setMenu(self.scale_menu)
         toolbar.addWidget(self.settings_review)
         content_column.addWidget(self.settings_toolbar)
         self.scroll = PageScrollArea()
@@ -2376,6 +2394,8 @@ class InstallerWindow(OpaqueSurface):
         self.main_row.setSpacing(4 if inset_sidebar else 0)
         self.sidebar.setVisible(self.settings_mode)
         self.settings_toolbar.setVisible(self.settings_mode)
+        scale_row = self.settings_toolbar.layout() if self.settings_mode else self.header.layout()
+        scale_row.addWidget(self.scale_button)
         self.footer.setVisible(not self.settings_mode)
         font = QFont(self.settings_font)
         font.setPointSizeF(max(8.5, font.pointSizeF() * (1.18 if self.settings_mode else .96)))
@@ -3213,7 +3233,7 @@ class InstallerWindow(OpaqueSurface):
             self.refresh_accent(animate=self.settings_mode)
         if key == "appearance":
             self.choices["appearance_explicit"] = True
-        if key == "dock_scale":
+        if key == "dock_scale" and not self.settings_mode:
             self.choices["dock_scale_explicit"] = True
         if key == "wallpaper":
             self.choices["wallpaper_explicit"] = True
@@ -3357,6 +3377,11 @@ class InstallerWindow(OpaqueSurface):
             self.setUpdatesEnabled(updates_enabled)
 
     def _render(self):
+        self.scale_button.setText(self.t("Scale") + " ▾")
+        self.scale_button.setAccessibleName(self.t("Scale"))
+        self.scale_button.setVisible(
+            (self.settings_mode and self.settings_baseline is not None and not self.inline_review)
+            or (not self.settings_mode and self.page in INSTALL_FLOW and not (self.reconfiguring or self.editing or self.updating)))
         if self.material_native is not None and self.material_native.parentWidget() is not self:
             self.material_native.hide()
             self.material_native.setParent(self)
@@ -5110,6 +5135,34 @@ class InstallerWindow(OpaqueSurface):
         return self.live_preference_switch("always_show_spotlight", label, smart_search_enabled,
                                            save_smart_search, "Could not save the Spotlight search preference.")
 
+    def populate_scale_menu(self):
+        menu = self.scale_menu
+        menu.clear()
+        for key, title, section, page in (
+            ("dock_scale", "Dock scale", "dock_bar", "desktop"),
+            ("launcher_scale", "Spotlight and launcher scale", "spotlight", "applications"),
+        ):
+            action = menu.addAction(f"{self.t(title)} · {self.choices[key]}×…")
+            if self.settings_mode:
+                action.triggered.connect(lambda checked=False, target=section: self.navigate_settings(target))
+            else:
+                action.triggered.connect(lambda checked=False, target=page: self.open_install_section(target))
+        menu.addSeparator()
+        reset = menu.addAction(self.t("Restore both scales") + f" ({self.display_scale_default}×)")
+        reset.triggered.connect(self.restore_component_scales)
+        self.settings_menus.prepare(menu)
+
+    def restore_component_scales(self):
+        for key in ("dock_scale", "launcher_scale"):
+            if self.choices[key] != self.display_scale_default:
+                self.select(key, self.display_scale_default)
+            combo = self.content.findChild(GlassComboBox, key.replace("_", "-"))
+            if combo:
+                with QSignalBlocker(combo):
+                    combo.setCurrentIndex(combo.findData(self.display_scale_default))
+        if self.page == "summary":
+            self.render()
+
     def scale_selector(self, key, title):
         from installer_choices import ENUMS
         row = QHBoxLayout()
@@ -5120,9 +5173,13 @@ class InstallerWindow(OpaqueSurface):
             combo.setFixedWidth(PREFERENCE_SELECTOR_WIDTH)
         combo.setFont(relative_font(self, .76 if self.settings_mode else .86))
         combo.setAccessibleName(label.text())
+        combo.setToolTip(self.t("4K displays start at 1.25×. Other displays start at 1.0×."))
         label.setBuddy(combo)
         for value in ENUMS[key]:
-            combo.addItem(value + "×", value)
+            caption = value + "×"
+            if value == self.display_scale_default:
+                caption += " (" + self.t("Default") + ")"
+            combo.addItem(caption, value)
         combo.setCurrentIndex(combo.findData(self.choices[key]))
         combo.currentIndexChanged.connect(lambda: self.select(key, combo.currentData()))
         row.addWidget(label, 1)
