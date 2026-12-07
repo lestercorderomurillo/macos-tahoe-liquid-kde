@@ -70,7 +70,7 @@
 ### Демонстрация
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-4e69e5d012cb.gif" alt="Настройки оформления Golden Gate с обоями Iridescence и предпросмотром Liquid Glass с открытым Пунктом управления" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-c772e6c09be4.gif" alt="Настройки оформления Golden Gate с обоями Iridescence и предпросмотром Liquid Glass с открытым Пунктом управления" width="1092">
 </p>
 
 <p align="center">

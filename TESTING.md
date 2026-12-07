@@ -7,7 +7,7 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
-The README tour shows centered Appearance settings, Control Center and a single pass through the menus. Each retained frame was compared with its screen recording. [Animation record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-19ffb260e693.json).
+The README tour shows centered Appearance settings, Control Center and a single pass through the menus. The continuous take uses the guest compositor’s pointer in light and dark modes. The GIF retains the timing of the recording. [Animation record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-b5e8a8ae54f8.json).
 
 **Local dev candidate.** A clean KDE neon Wayland overlay installed the committed Tahoe source with Golden Gate defaults. The previous README photo showed Appearance and the active Control Center. The guest compared the installed QML for the calendar, analog clock, photos and weather with the staged candidate before capture. [Capture record](src/screenshots/previews/history/golden-gate-iridescence-appearance-provenance-e5e3d382225f.json).
 
