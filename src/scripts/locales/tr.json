@@ -1985,5 +1985,8 @@
   "{value1} sound theme removed": "{value1} Ses teması kaldırıldı",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} duvar kağıtları — {n_inst} kurulmuştur. {n_re} yeniden yüklenmiş",
   "{v} removed": "{v} kaldırıldı",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs bulunamadı — Nautilus kitaplık işaretlerini atlamak"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs bulunamadı — Nautilus kitaplık işaretlerini atlamak",
+  "Open KDE System Settings": "KDE Sistem Ayarlarını aç",
+  "Turn off to open KDE System Settings.": "KDE Sistem Ayarlarını açmak için bu seçeneği kapatın.",
+  "Could not save the Apple menu preference.": "Apple menüsü tercihi kaydedilemedi."
 }

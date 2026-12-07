@@ -1985,5 +1985,8 @@
   "{value1} sound theme removed": "{value1} 声主题删除",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} 壁纸 — {n_inst} 装备 {n_re} 重新安装",
   "{v} removed": "{v} 删除",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 没有找到 — 跳过Nautilus 书签"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 没有找到 — 跳过Nautilus 书签",
+  "Open KDE System Settings": "打开 KDE 系统设置",
+  "Turn off to open KDE System Settings.": "关闭后将打开 KDE 系统设置。",
+  "Could not save the Apple menu preference.": "无法保存苹果菜单偏好设置。"
 }

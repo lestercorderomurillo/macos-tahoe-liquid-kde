@@ -1985,5 +1985,8 @@
   "{value1} sound theme removed": "{value1} 음향 테마 제거",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} 벽화 — {n_inst} 설치된 {n_re} 다시 설치",
   "{v} removed": "{v} 삭제",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 발견되지 않았습니다 — 점프 Nautilus 북마크"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 발견되지 않았습니다 — 점프 Nautilus 북마크",
+  "Open KDE System Settings": "KDE 시스템 설정 열기",
+  "Turn off to open KDE System Settings.": "이 옵션을 끄면 KDE 시스템 설정이 열립니다.",
+  "Could not save the Apple menu preference.": "Apple 메뉴 설정을 저장할 수 없습니다."
 }
