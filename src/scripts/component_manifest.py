@@ -93,6 +93,8 @@ def component_inputs(root):
                 launcher = offline / 'plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher'
                 for header in ('glassink.h', 'contrastpreset.h'):
                     inputs.append(('adaptive-contrast/' + header, launcher / header))
+            if path.name == 'plymouth':
+                inputs.append(('boot-icons', offline / 'plasmoids/org.kde.mac.tahoe.liquid.globalmenu/qml/menu-icons'))
             if path.name == 'desktop-widgets':
                 for filename in ('desktop_widget_settings.py', 'weather_panel_settings.py'):
                     source = scripts / filename

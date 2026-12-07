@@ -434,6 +434,13 @@ def install() -> None:
     with temp_dir("mttkde-plymouth") as temporary:
         staged = temporary / THEME_NAME
         shutil.copytree(offline("plymouth", THEME_NAME), staged)
+        from installer_choices import selected
+        choice = selected().get("boot_icon", "apple")
+        if choice != "apple":
+            from boot_icons import render
+            if not render(choice, 1024).save(str(staged / "boot.png")):
+                fail(tr("Could not save the boot icon."))
+                return
         script = staged / f"{THEME_NAME}.script"
         prompt = json.dumps(tr("Password:"), ensure_ascii=False)
         script.write_text(script.read_text(encoding="utf-8").replace(

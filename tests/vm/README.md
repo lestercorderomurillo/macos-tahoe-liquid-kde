@@ -192,7 +192,7 @@ sudo ./test --vm
 
 Two pixel-validated PNG screenshots land in `tests/vm/output/`:
 
-- `plymouth-boot-splash.png` — boot mode (logo + progress bar)
+- `plymouth-boot-splash.png` — boot mode (static logo)
 - `plymouth-shutdown-splash.png` — shutdown mode (logo only)
 
 Open with `xdg-open tests/vm/output/plymouth-boot-splash.png`.
@@ -220,15 +220,11 @@ with OSC133, sandboxed shells).
      `mkinitcpio -P` and don’t rewrite your real initramfs.
    - `plymouth show-splash` renders only inside the nested framebuffer; the
      host desktop never flashes or changes focus.
-   - The temporary staged script forces 65% boot progress without modifying
-     the source theme. This makes a missing progress bar a deterministic test
-     failure instead of relying on Plymouth's timing.
    - `scrot --window <plymouth-window-id> …` captures Plymouth's own X11
      test-window pixmap. It does not depend on the host compositor,
      screenshot permission, active application, or monitor layout.
-   - ImageMagick rejects the capture unless the frame is black, the logo
-     is centred, boot has a visible fill, and shutdown
-     has no bar. A desktop/app screenshot is a hard failure.
+   - ImageMagick checks for a centred logo on black in both modes and verifies
+     that the area below the logo stays dark.
    - The daemon log is scanned for script errors before
      `plymouth --quit` brings your desktop back.
 3. Cleanup trap on `EXIT/INT/TERM` removes the copied theme dir

@@ -6,26 +6,10 @@
 
 """Preferences for the system menu and the About window."""
 
-from pathlib import Path
 from xml.etree import ElementTree
 
-PLUGIN = "org.kde.mac.tahoe.liquid.globalmenu"
-PACKAGE = Path(__file__).resolve().parents[1] / "offline/plasmoids" / PLUGIN
-ICON_DIR = PACKAGE / "qml/menu-icons"
-DISTRO_ICONS = {
-    "arch": "Arch Linux",
-    "artix": "Artix Linux",
-    "cachyos": "CachyOS",
-    "debian": "Debian",
-    "endeavouros": "EndeavourOS",
-    "fedora": "Fedora",
-    "garuda": "Garuda Linux",
-    "neon": "KDE neon",
-    "manjaro": "Manjaro",
-    "nixos": "NixOS",
-    "nobara": "Nobara Linux",
-    "opensuse-tumbleweed": "openSUSE Tumbleweed",
-}
+from menu_icons import DISTRO_ICONS, ICON_DIR, PACKAGE, PLUGIN
+
 FORMS = {
     "General": {
         "menuIconPreset": "Menu icon",

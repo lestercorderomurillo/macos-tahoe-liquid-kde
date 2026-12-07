@@ -33,6 +33,7 @@ from PyQt6.QtWidgets import (
 from glass_sample import GlassSample
 from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views
 from theme_switch import FIXED_ICON_STYLES, icon_appearance
+from boot_icons import LABELS as BOOT_ICONS, selected_icon
 from installer_choices import COLORS, GLASS_PRESETS, defaults, validate
 from localization import effective_language
 from window_controls import button_svg
@@ -83,7 +84,7 @@ STEPS = (
     ("firefox", "Apply the theme to Firefox?"),
     ("files", "Install Nautilus as your file manager?"),
     ("glass_style", "Which window glass would you like?"),
-    ("boot", "Change the boot animation?"),
+    ("boot", "Boot icon"),
     ("oled", "Enable OLED protection?"),
     ("summary", "Review your installation"),
 )
@@ -118,7 +119,7 @@ PANEL_LABELS = {
     "window_controls": "Window controls", "button_position": "Window buttons",
     "shadows": "Window shadows", "files": "Files", "firefox": "Firefox",
     "glass_style": "Liquid Glass",
-    "boot": "Boot animation", "oled": "OLED protection",
+    "boot": "Boot icon", "oled": "OLED protection",
 }
 SECTIONS = {
     "theme": ("Appearance", "appearance", ("appearance", "theme_choices")),
@@ -2688,8 +2689,12 @@ class InstallerWindow(OpaqueSurface):
     def pending_components(self):
         if self.settings_baseline is None:
             return []
-        return [key for key, value in self.choices.items()
-                if key not in self.personalization_baseline and self.settings_baseline[key] != value]
+        changed = [key for key, value in self.choices.items()
+                   if key not in ("plymouth", "boot_icon") and key not in self.personalization_baseline
+                   and self.settings_baseline[key] != value]
+        if selected_icon(self.settings_baseline) != selected_icon(self.choices):
+            changed.append("boot_icon")
+        return changed
 
     def has_pending_settings_save(self):
         return any(dirty() for _, dirty, _ in self.immediate_forms.values())
@@ -4782,7 +4787,7 @@ class InstallerWindow(OpaqueSurface):
 
         self.user_wallpaper_buttons = {}
         self.user_wallpaper_images = {}
-        self.wallpaper_strip, self.wallpaper_tiles = self.wallpaper_gallery()
+        self.wallpaper_strip, self.wallpaper_tiles = self.image_gallery("Wallpaper")
         options.addWidget(self.wallpaper_strip)
         group = self.cards("wallpaper", self.wallpaper_items(WALLPAPER_ORDER, 232, 130),
                            columns=len(WALLPAPER_ORDER), compact=True, layout=self.wallpaper_tiles,
@@ -4794,9 +4799,9 @@ class InstallerWindow(OpaqueSurface):
             self.add_user_wallpaper(path)
         self.refresh_wallpaper_controls()
 
-    def wallpaper_gallery(self):
+    def image_gallery(self, title):
         strip = WallpaperStrip()
-        strip.setAccessibleName(self.t("Wallpaper"))
+        strip.setAccessibleName(self.t(title))
         content = QWidget()
         content.setObjectName("wallpaperStripContent")
         layout = QHBoxLayout(content)
@@ -5409,37 +5414,57 @@ class InstallerWindow(OpaqueSurface):
         self.bookmarks = self.checkbox("nautilus_bookmarks", "Add folder shortcuts to the sidebar")
         self.bookmarks.setVisible(self.choices["files"] == "nautilus")
 
-    def settings_switch(self, key, title, *, layout=None):
+    def settings_switch(self, key, title):
         switch = SettingsSwitch(self.t(title))
         switch.setFont(relative_font(self, .78, QFont.Weight.Medium))
         switch.setObjectName(f"choice-{key}")
         switch.setChecked(self.choices[key])
         self.bind_choice(key, True, switch)
         switch.clicked.connect(lambda value: self.select(key, value))
-        (self.body if layout is None else layout).addWidget(switch)
-        return switch
+        self.body.addWidget(switch)
 
     def page_boot(self):
-        if self.settings_mode:
-            self.settings_switch("plymouth", "Use the theme animation")
-        size = 120 if self.settings_mode else 80
-        preview = self.image("boot-preview.png", width=size, height=size)
-        preview.setObjectName("bootAnimationPreview")
-        if self.settings_mode:
-            self.body.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
-            return
-        row = QHBoxLayout()
-        title = "Use the theme animation"
-        label = self.label(title)
-        row.addWidget(label, 1)
-        preview.setFixedWidth(size)
-        row.addWidget(preview)
-        switch = self.settings_switch("plymouth", title, layout=row)
-        label.setFont(switch.font())
-        label.setBuddy(switch)
-        switch.setAccessibleName(label.text())
-        switch.setText("")
-        self.body.addLayout(row)
+        from boot_icons import render
+
+        strip, row = self.image_gallery("Boot icon")
+        group = QButtonGroup(self.content)
+        self.groups.append(group)
+        current = selected_icon(self.choices)
+
+        def choose(value):
+            if value != "keep":
+                self.update_choice("boot_icon", value)
+            self.update_choice("plymouth", value != "keep")
+
+        for value, title in BOOT_ICONS.items():
+            button = AppearanceSample()
+            button.setObjectName("choice-boot_icon-" + value)
+            button.setText(self.t(title))
+            button.setAccessibleName(button.text())
+            button.setFont(relative_font(self, .76))
+            size = QSize(78, 48)
+            sample = QPixmap(size * 2)
+            sample.fill(QColor("#191919"))
+            painter = QPainter(sample)
+            if value == "keep":
+                icon = QIcon.fromTheme("edit-undo")
+                icon.paint(painter, 54, 24, 48, 48)
+            else:
+                painter.drawImage(50, 20, render(value, 56))
+            painter.end()
+            button.setIcon(QIcon(sample))
+            button.setIconSize(size)
+            button.setFixedSize(max(84, button.fontMetrics().horizontalAdvance(button.text()) + 10),
+                                size.height() + button.fontMetrics().height() + 12)
+            button.setCheckable(True)
+            group.addButton(button)
+            button.setChecked(value == current)
+            button.clicked.connect(lambda _, key=value: choose(key))
+            row.addWidget(button)
+        strip.setFixedHeight(button.height() + strip.horizontalScrollBar().sizeHint().height() + 2)
+        self.body.addWidget(strip)
+        QTimer.singleShot(0, lambda: strip.ensureWidgetVisible(group.checkedButton())
+                          if not sip.isdeleted(strip) else None)
 
     def page_oled(self):
         if self.settings_mode:
@@ -5506,11 +5531,13 @@ class InstallerWindow(OpaqueSurface):
                 "dock_apps": "Dock apps", "dock_appearance": "Dock appearance",
                 "dock_apps_source": "Dock apps", "dock_add_flathub": "Allow adding Flathub for my user if it is missing",
                 "desktop_widget_selection": "Widgets to install",
-                "plymouth": "Boot animation", "oled_care": "OLED protection",
+                "boot_icon": "Boot icon", "oled_care": "OLED protection",
                 "oled_interval": "Interval (minutes)", "oled_max_shift": "Maximum shift (pixels)",
                 "nautilus_bookmarks": "Add folder shortcuts to the sidebar",
             }
             def caption(key, value):
+                if key == "boot_icon":
+                    return self.t(BOOT_ICONS[value])
                 if key == "fonts":
                     return self.t("SF Pro" if value else "Keep my fonts")
                 if isinstance(value, bool):
@@ -5531,6 +5558,8 @@ class InstallerWindow(OpaqueSurface):
                 line = QHBoxLayout()
                 line.addWidget(self.label(labels.get(key, key)), 1)
                 before, after = self.settings_baseline[key], self.choices[key]
+                if key == "boot_icon":
+                    before, after = selected_icon(self.settings_baseline), selected_icon(self.choices)
                 value = self.label("")
                 value.setTextFormat(Qt.TextFormat.PlainText)
                 value.setText(caption(key, before) + " → " + caption(key, after))
@@ -5605,7 +5634,7 @@ class InstallerWindow(OpaqueSurface):
             ("firefox", "Firefox", enabled("firefox"), "firefox"),
             ("files", "Files", self.t("Keep my file manager") if c["files"] == "keep" else value("files"), "files"),
             ("glass_style", "Glass", glass_label, "glass_style"),
-            ("plymouth", "Boot", enabled("plymouth"), "boot"),
+            ("plymouth", "Boot icon", self.t(BOOT_ICONS[selected_icon(c)]), "boot"),
             ("oled_care", "OLED", enabled("oled_care"), "oled"),
         )
         card = self.option_card()
@@ -5656,7 +5685,7 @@ class InstallerWindow(OpaqueSurface):
         if c["files"] in ("nautilus", "dolphin"):
             notices.append(self.t("{manager} will be set as your default file manager.").format(manager=value("files")))
         if c["plymouth"]:
-            notices.append(self.t("The theme will replace your boot animation."))
+            notices.append(self.t("The selected icon will appear at startup."))
         if notices:
             dark = self.palette().window().color().lightnessF() <= .5
             red = "#ff9994" if dark else "#a32322"
