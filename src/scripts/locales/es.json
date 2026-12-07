@@ -1266,6 +1266,7 @@
   "Restarts Plasma shell — no install, no config changes": "Reinicio de la actividad Plasma concha — No hay instalación, no hay cambios en la configuración",
   "Restart…": "Reiniciar…",
   "Restoration": "Restauración",
+  "Restore the saved desktop settings? Older installations without a backup use Breeze.": "¿Restaurar los ajustes de escritorio guardados? Las instalaciones antiguas sin copia de seguridad volverán a Breeze.",
   "Restore": "Restaurar",
   "Restore Transparency": "Restaurar transparencia",
   "Restore background blur in translucent Konsole and GNOME Console windows.": "Se restaura el desenfoque del fondo en las ventanas translúcidas de Konsole y GNOME Console.",

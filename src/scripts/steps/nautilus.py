@@ -129,12 +129,10 @@ def _apply_overrides() -> None:
         if item.name.startswith("README"):
             continue
         if item.name == "gtk.css":
-            (HOME / ".config/nautilus").mkdir(parents=True, exist_ok=True)
-            try:
-                shutil.copy2(item, HOME / ".config/nautilus/gtk.css")
-                copied += 1
-            except OSError:
-                pass
+            target = HOME / ".config/nautilus/gtk.css"
+            owned_assets.install("nautilus-css", item, target,
+                                 lambda source, dest: atomic_write(dest, source.read_bytes()))
+            copied += 1
     extension = src / "mactahoe_finder_material.py"
     if extension.is_file():
         target = DATA_HOME / "nautilus-python/extensions" / extension.name
@@ -197,9 +195,7 @@ def uninstall() -> None:
         _set_default(DOLPHIN_DESKTOP, MIME_SEARCH)
     nautilus_css = HOME / ".config/nautilus/gtk.css"
     owned_assets.remove_owned("nautilus-material", DATA_HOME / "nautilus-python/extensions")
-    if nautilus_css.is_file():
-        try: nautilus_css.unlink()
-        except OSError: pass
+    owned_assets.remove_owned("nautilus-css", nautilus_css.parent)
     _restore_bookmarks()
 
 

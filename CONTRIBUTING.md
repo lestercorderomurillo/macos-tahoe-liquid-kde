@@ -40,6 +40,24 @@ cd macos-tahoe-liquid-kde
 ./test --vm          # plymouth render harness (requires root, see tests/vm/)
 ```
 
+### Desktop recovery on removal
+
+A fresh install saves the managed Plasma, GTK and file-manager preferences in
+`$XDG_STATE_HOME/mac-tahoe-liquid-kde/desktop-recovery/` (normally under
+`~/.local/state/`). Reinstalling either edition keeps that first snapshot.
+A full uninstall restores the saved configuration files, including the panels,
+wallpaper, shortcuts and folder handler. It restarts a running Plasma shell to
+load the restored layout. Partial removal keeps the recovery point active.
+
+Restoration replaces whole managed configuration files. The latest completed
+uninstall keeps their pre-removal contents in `last-before-removal.json` and
+the restored baseline in `last-restored.json`. Both snapshots are private to
+the user. Existing browser and boot-splash recovery remain component-specific.
+Dependencies and user-installed applications stay installed. A pre-existing
+installation from an older release can save its current setup at upgrade time.
+Its original desktop can only be recovered from a backup made before that
+installation.
+
 ### Official updates and downstream packages
 
 The release workflow publishes only in `lestercorderomurillo/macos-tahoe-liquid-kde`.

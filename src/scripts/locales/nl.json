@@ -1266,6 +1266,7 @@
   "Restarts Plasma shell — no install, no config changes": "Aanvang Plasma schelp — Geen installatie, geen config wijzigingen",
   "Restart…": "Herstart…",
   "Restoration": "Herstel",
+  "Restore the saved desktop settings? Older installations without a backup use Breeze.": "De opgeslagen bureaubladinstellingen herstellen? Oudere installaties zonder reservekopie gebruiken Breeze.",
   "Restore": "Herstellen",
   "Restore Transparency": "Transparantie herstellen",
   "Restore background blur in translucent Konsole and GNOME Console windows.": "De achtergrondvervaging van doorschijnende vensters van Konsole en GNOME Console is hersteld.",

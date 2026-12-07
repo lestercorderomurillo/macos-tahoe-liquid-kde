@@ -186,7 +186,7 @@ def test_failed_layout_read_stops_before_reset(monkeypatch, live_layout):
             pytest.fail("Must not change the desktop after a failed snapshot")
 
 
-def test_keep_preserves_layout_before_gtk_module_activation(monkeypatch, live_layout):
+def test_keep_preserves_layout_before_gtk_module_activation(monkeypatch, live_layout, sandbox):
     import cli
     monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", '{"button_position":"keep"}')
     original = dict(live_layout)

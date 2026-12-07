@@ -6030,7 +6030,7 @@ class InstallerWindow(OpaqueSurface):
             line = self.label("•  " + self.t(text))
             self.body.addWidget(line)
         self.body.addSpacing(8)
-        self.body.addWidget(self.label("The desktop will return to Breeze. Previous settings are restored where a backup exists."))
+        self.body.addWidget(self.label("Restore the saved desktop settings? Older installations without a backup use Breeze."))
         note = self.label("Your documents and personal applications are kept.")
         note.setObjectName("detail"); self.body.addWidget(note)
 

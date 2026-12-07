@@ -791,7 +791,7 @@ def test_check_deps_collects_deps_from_separately_run_steps(
 
 
 def test_run_install_body_stops_before_download_when_deps_fail(
-        monkeypatch, cli_module):
+        monkeypatch, cli_module, sandbox):
     monkeypatch.setattr(cli_module, "run_preflight", lambda _operation: True)
     monkeypatch.setattr(cli_module, "verify_plasma", lambda: True)
     monkeypatch.setattr(cli_module, "_check_deps", lambda _feat: False)
@@ -813,11 +813,13 @@ def test_run_install_body_stops_before_download_when_deps_fail(
 ])
 @pytest.mark.parametrize("file_manager", ["nautilus", "dolphin", "keep"])
 def test_wizard_update_preserves_layout_and_respects_file_manager(
-        monkeypatch, cli_module, existing, reset, layout_runs, file_manager):
+        monkeypatch, cli_module, sandbox, existing, reset, layout_runs, file_manager):
+    import desktop_backup
     import json
     import installer_choices
     from steps import nautilus
 
+    monkeypatch.setattr(desktop_backup, "_theme_targets", lambda name: [])
     selected = installer_choices.defaults() | {"reset_layout": reset, "files": file_manager}
     monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(selected))
     features = installer_choices.features(selected, cli_module.DEFAULT_FEATURES,

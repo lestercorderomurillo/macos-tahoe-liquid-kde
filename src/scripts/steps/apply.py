@@ -322,7 +322,7 @@ def _live_plasma_ready_quick() -> bool:
         return False
     try:
         return subprocess.run(
-            ["pgrep", "-x", "plasmashell"],
+            ["pgrep", "-u", str(os.geteuid()), "-x", "plasmashell"],
             check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             timeout=3,
         ).returncode == 0
@@ -396,7 +396,7 @@ def _run_quick(cmd: list[str], *, capture_output: bool = False):
 
 
 def _plasma_pids() -> set[int]:
-    result = _run_quick(["pgrep", "-x", "plasmashell"], capture_output=True)
+    result = _run_quick(["pgrep", "-u", str(os.geteuid()), "-x", "plasmashell"], capture_output=True)
     pids: set[int] = set()
     for line in result.stdout.splitlines():
         try:
@@ -454,6 +454,23 @@ def _start_plasma(systemd: bool) -> bool:
         return True
     except OSError:
         return False
+
+
+def restore_desktop() -> None:
+    from desktop_backup import restore
+
+    pids = _plasma_pids()
+    command = user_service_manager_command("stop", "plasma-plasmashell")
+    if pids:
+        _run_quick(command or ["kquitapp6", "plasmashell"])
+        if not _wait_for_old_plasma_exit(pids) or _plasma_pids():
+            raise RuntimeError("Cannot restore panel layout while Plasma is running")
+    try:
+        restore()
+        qdbus_call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
+    finally:
+        if pids and not (_start_plasma(command is not None) and _wait_for_plasma_start()):
+            raise RuntimeError("Could not restart Plasma after desktop restoration")
 
 
 def restart_plasma() -> None:

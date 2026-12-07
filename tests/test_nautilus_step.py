@@ -402,3 +402,23 @@ def test_absent_xdg_folders_preserve_personal_bookmarks(tmp_path, monkeypatch):
     nautilus._restore_bookmarks()
     assert bookmarks.read_text() == "file:///srv/projects Projects\n"
     assert not warnings
+
+
+def test_finder_css_restores_previous_and_preserves_edits(sandbox, monkeypatch):
+    from steps import nautilus
+
+    monkeypatch.setattr(nautilus, "HOME", sandbox)
+    monkeypatch.setattr(nautilus, "DATA_HOME", sandbox / ".local/share")
+    monkeypatch.setattr(nautilus, "is_plasma_session", lambda: True)
+    monkeypatch.setattr(nautilus, "have", lambda _: False)
+    css = sandbox / ".config/nautilus/gtk.css"
+    css.parent.mkdir(parents=True)
+    css.write_text("original")
+    nautilus._apply_overrides()
+    nautilus._apply_overrides()
+    nautilus.uninstall()
+    assert css.read_text() == "original"
+    nautilus._apply_overrides()
+    css.write_text("subsequent user edit")
+    nautilus.uninstall()
+    assert css.read_text() == "subsequent user edit"

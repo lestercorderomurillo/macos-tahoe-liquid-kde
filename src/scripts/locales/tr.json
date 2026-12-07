@@ -1266,6 +1266,7 @@
   "Restarts Plasma shell — no install, no config changes": "Yeniden başlıyor Plasma kargaşa — Kurulum yok, yapılandırma değişiklikleri yok",
   "Restart…": "Yeniden başlat…",
   "Restoration": "Restorasyon",
+  "Restore the saved desktop settings? Older installations without a backup use Breeze.": "Kaydedilen masaüstü ayarları geri yüklensin mi? Yedeği olmayan eski kurulumlarda Breeze kullanılacak.",
   "Restore": "Eski Haline Döndür",
   "Restore Transparency": "Saydamlığı geri yükle",
   "Restore background blur in translucent Konsole and GNOME Console windows.": "Konsole ve GNOME Console’un yarı saydam pencerelerinde arka plan bulanıklığı geri getirildi.",

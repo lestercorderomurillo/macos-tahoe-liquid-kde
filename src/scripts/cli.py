@@ -778,7 +778,9 @@ def _theme_is_already_installed() -> bool:
     data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share")
     # Uninstall retains wallpaper history so a future install can preserve
     # user choices. That history alone does not make this an active install.
-    if (state_dir() / "wallpapers.json").exists():
+    from desktop_backup import baseline
+    if ((state_dir() / "wallpapers.json").exists()
+            and (baseline().exists() or not baseline().with_name("last-restored.json").exists())):
         try:
             previous = json.loads((state_dir() / "last-run.json").read_text())
         except (OSError, UnicodeError, ValueError):
@@ -1212,6 +1214,13 @@ def _run_install_body(feat: dict[str, object]) -> int:
 
     from steps._native_build import installation_build_cleanup
 
+    from desktop_backup import prepare_install
+    try:
+        prepare_install(bool(feat.get("_existing_install")))
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        fail(f"Could not secure the pre-install desktop backup: {exc}")
+        return 1
+
     with installation_build_cleanup() as cleanup, preserve_button_layout(button_position() == "keep"):
         result = _run_install_steps(feat)
         if result == 0:
@@ -1285,6 +1294,7 @@ def _run_install_steps(feat: dict[str, object]) -> int:
     if keep_layout and should_process("plasmoids", feat):
         if not run_phase("layout", "refresh_installed_packages"):
             return 1
+    from desktop_backup import record_component
     for feature in INSTALL_ORDER:
         check_cancelled()
         if feature == "layout":
@@ -1297,6 +1307,7 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         step('Installing {label}', label=label)
         note(tr(FEATURE_DESC.get(feature, "")))
 
+        record_component(feature)
         installed = run_phase(feature, "install")
         if not installed and feature in CRITICAL_INSTALL_FEATURES:
             fail(tr('{label} install failed — aborting (critical compiled component)', label=label))
@@ -1311,10 +1322,12 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         from steps.nautilus import _set_default, DOLPHIN_DESKTOP, MIME_FOLDER, MIME_SEARCH
         if not all(_set_default(DOLPHIN_DESKTOP, mime) for mime in (MIME_FOLDER, MIME_SEARCH)):
             fail("Could not select Dolphin as the default file manager")
+    record_component("theme_switch")
     run_phase("theme_switch", "install")
 
     step('Installing OLED Care')
     note(tr('Opt-in pixel shift that guards OLED panels against burn-in'))
+    record_component("oled_care")
     run_phase("oled_care", "install")
 
     if errors:
@@ -1343,6 +1356,7 @@ def _run_install_steps(feat: dict[str, object]) -> int:
             return 1
 
         if feat.get("layout", True) and step_exists("layout"):
+            record_component("layout")
             step('Installing Layout')
             note(tr(FEATURE_DESC["layout"]))
             if not run_phase("layout", "install"):
@@ -1410,10 +1424,21 @@ def _run_uninstall_body(feat: dict[str, object]) -> int:
     from theme_switch import preserve_button_layout
     from window_controls import buttons_kept, forget_button_position
 
-    with preserve_button_layout(buttons_kept()):
+    from desktop_backup import baseline, complete, prepare_uninstall
+    try:
+        backed_up = not feat.get("_partial_removal") and prepare_uninstall()
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        fail(f"Could not verify the desktop recovery point: {exc}")
+        return 1
+    if (not baseline().exists() and baseline().with_name("last-restored.json").exists()
+            and not _theme_is_already_installed()):
+        return 0
+    with preserve_button_layout(not backed_up and not feat.get("_partial_removal") and buttons_kept()):
         result = _run_uninstall_steps(feat)
-    if result == 0:
+    if result == 0 and not feat.get("_partial_removal"):
         forget_button_position()
+        if backed_up:
+            complete()
     return result
 
 
@@ -1434,33 +1459,47 @@ def _run_uninstall_steps(feat: dict[str, object]) -> int:
     if not plasma_ok:
         return 1
 
-    # Two-stage: restore a working Breeze state while our assets still
-    # exist on disk, then remove the payload.
+    from desktop_backup import baseline, forget_component, recorded_components, restore_component
+    owned = recorded_components() if baseline().exists() else None
+    if feat.get("_partial_removal"):
+        for feature in INSTALL_ORDER:
+            if (should_process(feature, feat) and step_exists(feature)
+                    and (owned is None or feature in owned)):
+                if run_phase(feature, "uninstall") and owned is not None:
+                    restore_component(feature)
+                    forget_component(feature)
+        return 1 if errors else 0
+
+    # Stop theme writers before touching their files or restoring the desktop.
     progress_event('phase', id='system', state='done')
     progress_event('phase', id='restore', state='running')
     step('Removing Theme Switcher')
     note(tr('Stops and removes the auto light/dark theme switcher'))
-    run_phase("theme_switch", "uninstall")
+    if owned is None or "theme_switch" in owned:
+        run_phase("theme_switch", "uninstall")
 
     step('Removing OLED Care')
     note(tr('Stops the pixel shift and restores panel geometry'))
-    run_phase("oled_care", "uninstall")
+    if owned is None or "oled_care" in owned:
+        run_phase("oled_care", "uninstall")
 
     step('Removing Clipboard')
     note(tr('Stops the clipboard service, returns Meta+V to Plasma and deletes its history'))
-    run_phase("clipboard", "uninstall")
+    if owned is None or "clipboard" in owned:
+        run_phase("clipboard", "uninstall")
 
     # Always remove MacTahoe's top bar/Dock, even when the saved feature
     # selection has since disabled layout.
-    if step_exists("layout"):
+    if step_exists("layout") and (owned is None or "layout" in owned):
         step('Resetting Layout')
         note(tr('Removes the Mac top bar/Dock and preserves pinned applications'))
         run_phase("layout", "uninstall")
 
-    step('Applying Changes')
-    note(tr('Resets to Breeze defaults before removing theme assets'))
-    restored = run_phase("apply", "uninstall")
-    if not restored or errors:
+    if owned is None:
+        step('Applying Changes')
+        note(tr('Resets to Breeze defaults before removing theme assets'))
+        run_phase("apply", "uninstall")
+    if errors:
         progress_event("phase", id="restore", state="failed")
         return 1
 
@@ -1470,18 +1509,25 @@ def _run_uninstall_steps(feat: dict[str, object]) -> int:
         check_cancelled()
         if feature in ("layout", "clipboard"):   # both are removed explicitly above
             continue
-        if not should_process(feature, feat):
+        selected = feature in owned if owned is not None else should_process(feature, feat)
+        if not selected:
             continue
         if not step_exists(feature):
             continue
         label = feature_label(feature)
         step('Removing {label}', label=label)
         note(tr(FEATURE_DESC.get(feature, "")))
-        run_phase(feature, "uninstall")
+        if run_phase(feature, "uninstall") and owned is not None:
+            restore_component(feature)
+            forget_component(feature)
 
     step('Restarting Plasma')
     note(tr('Restarts Plasma shell to finalize changes'))
-    run_phase("apply", "restart_plasma")
+    if owned is not None:
+        if errors or not run_phase("apply", "restore_desktop"):
+            return 1
+    else:
+        run_phase("apply", "restart_plasma")
 
     progress_event("phase", id="remove", state="failed" if errors else "done")
     _print_done("uninstalled")
@@ -1671,6 +1717,10 @@ def run_uninstall(argv: list[str],
 
     feat = (dict(DEFAULT_FEATURES) if parsed.wizard_options is not None
             else apply_overrides({} if parsed.do_reset else load_features(), parsed))
+    feat["_partial_removal"] = parsed.only_mode or bool(parsed.cli_overrides)
+    if parsed.cli_overrides and all(parsed.cli_overrides.values()):
+        for feature in INSTALL_ORDER:
+            feat[feature] = feature in parsed.cli_overrides
     export_env(feat)
 
     tracker = RunTracker("uninstall", argv, str(feat.get("theme_mode", "auto")))
@@ -1685,7 +1735,9 @@ def run_uninstall(argv: list[str],
             return rc
 
         banner(read_version())
-        if not confirm(tr('This will reset your desktop to Breeze defaults.')):
+        prompt = (tr('Uninstall') if feat["_partial_removal"] else
+                  tr('Restore the saved desktop settings? Older installations without a backup use Breeze.'))
+        if not confirm(prompt):
             tracker.mark_aborted()
             rc = 130
             return rc
