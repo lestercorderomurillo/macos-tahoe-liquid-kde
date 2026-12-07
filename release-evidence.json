@@ -1,14 +1,14 @@
 {
-  "version": "0.103.1",
+  "version": "0.103.2",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Keep Appearance controls in place during a mode switch and publish the approved Iridescence cover and per-edition Dock color loops.",
+  "scope": "Fix desktop widget contrast, analog clock dial and panel weather loading. Use current candidate sources for VM tests and show the approved single-pointer desktop tour.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_installer_wizard.py::test_native_wizard_navigation_preserves_choices_and_waits_for_completion tests/test_localization.py tests/test_release_evidence.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_desktop_widgets.py tests/test_vm_harness.py tests/test_vm_qualification.py tests/test_release_screenshots.py",
       "result": "passed"
     },
     {
-      "command": "python3 .github/scripts/check_gallery.py v0.103.0 HEAD",
+      "command": "python3 .github/scripts/check_gallery.py v0.103.1 HEAD",
       "result": "passed"
     },
     {
@@ -21,7 +21,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the two final VM recordings, the cover and the Appearance fix, and requested a recommended paired release.",
-  "coverage_limits": "Verified the fixed card height and control availability for both editions. The Dock was recorded on KDE neon Wayland with the fix at 9096fae4, starting and ending light blue, playing at 1.25x. The cover was recorded on v0.103.0. These focused checks do not qualify other desktop backends.",
-  "source_sha256": "1e2b25a1d72a254f103f34e3bf99ebe67ac586ba44cd92b616794cdc94928ef7"
+  "approval": "The maintainer approved the continuous desktop tour, requested the single-pointer correction and then authorized this release.",
+  "coverage_limits": "Tahoe CI run 47765992142 passed all three unit test shards and the Fedora and Nobara cross-distro jobs before publication. All 15 installed widgets opened under isolated Wayland, including panel weather. The native two-output, two-Activity contrast probe passed. Visual coverage was a KDE neon Plasma 6.8.1 Wayland guest at 1920x1080. The GIF contains 1,496 frames and spans 49.86 seconds. The recording included separate local Dock work outside this release. Static and animated sampling was exercised on PNG and GIF backgrounds; other wallpaper providers were not individually qualified.",
+  "source_sha256": "3e34d3349a5fa15ec6d934a28bc5f42762e6b28354312d37f28f1c5c7adbf4c7"
 }
