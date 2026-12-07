@@ -1,10 +1,10 @@
 {
-  "version": "0.104.1",
+  "version": "0.104.2",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Complete the three Apple menu settings translations in all fourteen catalogs for the recommended boot icon and Settings update.",
+  "scope": "KWin live plugin upgrade and rollback on KDE neon Wayland, XDG bookmarks discovery and preservation, log sharing and direct boot icon selection in both editions.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_multilanguage.py tests/test_installer_wizard.py tests/test_plymouth_step.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_nautilus_step.py tests/test_rounded_corners_step.py tests/test_installer_wizard.py tests/test_installer_progress.py tests/test_plymouth_step.py tests/test_multilanguage.py",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "Maintainer requested the reviewed settings and boot icon changes as recommended.",
-  "coverage_limits": "Catalog and installer checks run in isolation. Desktop routing and Plymouth rendering exercised on KDE neon for v0.104.0. No cold boot on hardware.",
-  "source_sha256": "1bfe16de514688f576fde16347f4e9bab4632eeff598c8bc21c4527505a726d0"
+  "approval": "Maintainer explicitly approved the preview showing the horizontal boot logo selector with Apple selected and authorized recommended publication in both editions.",
+  "coverage_limits": "Client Debian hardware was not available. Live native upgrade and uninstall tested on KDE neon Wayland. Browser submission simulated.",
+  "source_sha256": "484625643ca4fa1c2b8265957fc8a31c547ac00d4d5ca976ba279f8c69ba0ef2"
 }
