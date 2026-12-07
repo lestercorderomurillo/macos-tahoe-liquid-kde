@@ -70,7 +70,7 @@ Ce projet personnalise l’apparence de votre bureau KDE sous Linux. Il n’incl
 ### Démo
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-4e69e5d012cb.gif" alt="Réglages d’apparence de Golden Gate avec le fond d’écran Iridescence et l’aperçu Liquid Glass et le Centre de contrôle ouvert" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-c772e6c09be4.gif" alt="Réglages d’apparence de Golden Gate avec le fond d’écran Iridescence et l’aperçu Liquid Glass et le Centre de contrôle ouvert" width="1092">
 </p>
 
 <p align="center">
