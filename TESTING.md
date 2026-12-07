@@ -9,6 +9,14 @@
 
 ## Launcher category widths on dev
 
+A follow-up Wayland run measured the search control and content independently
+across Applications, Clipboard, Actions, Files and a return to Applications.
+The Search or Ask capsule stayed 520 logical pixels wide at 1.0× and 650 at
+1.25×. The standalone inline search stayed 490 and 612.5 respectively,
+including its existing side insets in the layout. At each scale, its edges and
+those of the capsule stayed within half a logical pixel of their initial screen
+positions while the content changed width.
+
 In a disposable Plasma Wayland guest, KWin reported the same widths in the
 standalone launcher and Search or Ask. At 1.0× the seven-column Applications
 grid measured 844 logical pixels. Clipboard, Actions and Files each measured

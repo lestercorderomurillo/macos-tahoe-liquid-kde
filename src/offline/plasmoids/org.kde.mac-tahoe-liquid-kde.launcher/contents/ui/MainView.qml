@@ -205,6 +205,8 @@ Item {
 
 		Item {
 			id: inlineSearchSlot
+			Layout.maximumWidth: Math.max(1, root.compactWidth - 2 * fs.innerPadding)
+			Layout.alignment: Qt.AlignHCenter
 			visible: !main.detachedSearch
 			Layout.fillWidth: true
 			Layout.preferredHeight: main.inlineSearchHeight
@@ -222,6 +224,8 @@ Item {
 		Rectangle {
 			visible: !main.detachedSearch
 			Layout.fillWidth: true
+			Layout.maximumWidth: Math.max(1, inlineSearchSlot.width - (main.clipboardMode ? 0 : 10))
+			Layout.alignment: Qt.AlignHCenter
 			Layout.leftMargin: main.clipboardMode ? 0 : 5
 			Layout.rightMargin: fs.innerPadding + (main.clipboardMode ? 0 : 5)
 			Layout.topMargin: main.clipboardMode ? 6 : 8

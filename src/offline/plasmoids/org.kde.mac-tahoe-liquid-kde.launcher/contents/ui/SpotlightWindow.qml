@@ -324,7 +324,10 @@ PlasmaCore.Dialog {
             visible: !popup.previewing
             capsule: popup.smartSearch || popup.bodyHeight === 0
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
-            width: canvas.width - buttons.count * (popup.modeButtonSize + popup.modeButtonGap)
+            width: popup.smartSearch && !popup.chat && !popup.previewing
+                ? Math.min(canvas.width, kicker.appsWindow.compactWidth)
+                : canvas.width - buttons.count * (popup.modeButtonSize + popup.modeButtonGap)
+            x: popup.smartSearch ? (canvas.width - width) / 2 : 0
             y: 0
             height: popup.chat || (!popup.smartSearch && !popup.browsing) ? popup.barHeight + popup.bodyHeight : popup.barHeight
 
@@ -423,7 +426,7 @@ PlasmaCore.Dialog {
             Keys.priority: Keys.AfterItem
             Keys.forwardTo: popup.browsing ? [kicker.appsWindow.browserKeyTarget] : []
             opacity: popup.previewing || popup.working ? 0 : popup.conversation ? Math.min(1, Math.max(0, (canvas.paintedHeight - 96) / 64)) : 1
-            x: popup.conversation ? 18 : 0
+            x: popup.conversation ? 18 : field.x
             y: popup.conversation ? canvas.paintedHeight - height - 16 : field.y
             width: popup.conversation ? canvas.width - 2 * x : field.width
             height: popup.barHeight
