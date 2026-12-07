@@ -2471,7 +2471,7 @@ class InstallerWindow(OpaqueSurface):
             elif page == "updates":
                 terms += ("Also include experimental updates",)
             elif page == "general":
-                terms += ("Open KDE System Settings", "Use Liquid KDE Settings in the Apple menu",
+                terms += ("Open KDE System Settings", "Use themed settings in the Apple menu",
                           "Report a bug", "GitHub", "Chip", "Graphics", "Memory", "Startup disk")
             elif page == "applications":
                 terms += ("System Settings", "KDE")
@@ -2490,7 +2490,7 @@ class InstallerWindow(OpaqueSurface):
                 from system_menu_preferences import FORMS as system_menu_forms
 
                 terms += tuple(label for form in system_menu_forms.values() for label in form.values())
-                terms += ("Dock visibility", "Dock apps", "Show the three most recent apps in the Dock", "Reset Dock and panel customization",
+                terms += ("Dock visibility", "Dock apps", "Show recent apps in the Dock", "Reset Dock and panel customization",
                           "Trash", "Empty trash icon", "Full trash icon", "Dock icons",
                           "System menu",
                           "Activation shortcut", "Hover magnification", "Control Center", "Widget shortcuts",
@@ -5072,14 +5072,13 @@ class InstallerWindow(OpaqueSurface):
         layout.setContentsMargins(SETTINGS_ROW_INSET, 4, SETTINGS_ROW_INSET, 4)
         layout.setSpacing(0)
         toggle = self.live_preference_switch(
-            "liquid_menu_settings", "Use Liquid KDE Settings in the Apple menu",
+            "liquid_menu_settings", "Use themed settings in the Apple menu",
             liquid_menu_settings, save_liquid_menu_settings, "Could not save the Apple menu preference.",
             live=self.page == "done")
-        hint = self.label("Turn off to open KDE System Settings.")
-        hint.setProperty("mutedText", True)
-        toggle.setAccessibleDescription(hint.text())
+        hint = self.t("Turn off to open KDE System Settings.")
+        toggle.setToolTip(hint)
+        toggle.setAccessibleDescription(hint)
         layout.addWidget(toggle)
-        layout.addWidget(hint)
         return panel
 
     def spotlight_switch(self, label):
@@ -5142,7 +5141,7 @@ class InstallerWindow(OpaqueSurface):
 
         from installer_choices import dock_recents_enabled, save_dock_recents
         self.body.addWidget(self.live_preference_switch(
-            "dock_show_recents", "Show the three most recent apps in the Dock",
+            "dock_show_recents", "Show recent apps in the Dock",
             dock_recents_enabled, save_dock_recents, "Could not save the Dock preference."))
 
         button = GlassButton(self.t("Edit…" if self.settings_mode else "Dock apps…"))
@@ -5592,7 +5591,7 @@ class InstallerWindow(OpaqueSurface):
             ("wallpaper", "Background", value("wallpaper"), "wallpaper"),
             ("desktop_widgets", "Desktop widgets", enabled("desktop_widgets"), "desktop_widgets"),
             ("launcher", "Always show smart Spotlight", enabled("always_show_spotlight"), "launcher"),
-            ("liquid_menu_settings", "Apple menu", self.t("Liquid KDE Settings" if c["liquid_menu_settings"]
+            ("liquid_menu_settings", "Apple menu", self.t("Themed settings" if c["liquid_menu_settings"]
                                                        else "KDE System Settings"), "layout"),
             ("panel", "Desktop", desktop or self.t("Keep"), "layout"),
             ("dock_apps", "Dock apps", self.dock_app_summary() + (" · " + self.t("macOS-style Dock icons" if c["dock_appearance"] == "macos" else "Application icons") if not keep_layout and c["dock"] and c["dock_appearance"] not in ("auto", "keep") else ""), "layout"),
