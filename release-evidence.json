@@ -1,10 +1,10 @@
 {
-  "version": "0.104.0",
+  "version": "0.104.1",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Static distribution-aware Plymouth boot icons, a compact Appearance-style selector, and installer and Settings controls for the Apple menu and Dock.",
+  "scope": "Complete the three Apple menu settings translations in all fourteen catalogs for the recommended boot icon and Settings update.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_plymouth_step.py tests/test_vm_harness.py tests/test_plasmoid_settings.py tests/test_localization.py tests/test_installer_wizard.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_multilanguage.py tests/test_installer_wizard.py tests/test_plymouth_step.py",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer reviewed the final installer preview, requested integration and testing, and explicitly chose the recommended channel.",
-  "coverage_limits": "Both edition wizard flows and the Golden Gate wrapper were tested in isolation. The menu plugin compiled locally. The KDE neon VM exercised both menu destinations and checked Plymouth rendering, the initramfs icon and restoration of Breeze. This is not a cold-boot test on every distribution. Full remote CI is tracked separately.",
-  "source_sha256": "189d6b31fd2bcc1ad1b4e63e72a3ab67e9a64c1ca50f4d0cd9ba4455be3c2031"
+  "approval": "Maintainer requested the reviewed settings and boot icon changes as recommended.",
+  "coverage_limits": "Catalog and installer checks run in isolation. Desktop routing and Plymouth rendering exercised on KDE neon for v0.104.0. No cold boot on hardware.",
+  "source_sha256": "1bfe16de514688f576fde16347f4e9bab4632eeff598c8bc21c4527505a726d0"
 }
