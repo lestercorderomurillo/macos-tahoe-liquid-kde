@@ -181,8 +181,12 @@ def general_page(window, applications_title):
     group(language_row, settings_link(window, applications_title, "general-applications",
                                       lambda: window.navigate_settings("applications")))
 
-    group(window.apple_menu_settings(), settings_link(window, "Open KDE System Settings", "general-kde-settings",
-                                                  window.open_system_settings, external=True))
+    menu_row = QWidget()
+    menu_layout = QHBoxLayout(menu_row)
+    menu_layout.setContentsMargins(SETTINGS_ROW_INSET, 4, SETTINGS_ROW_INSET, 4)
+    menu_layout.addWidget(window.apple_menu_settings())
+    group(menu_row, settings_link(window, "Open KDE System Settings", "general-kde-settings",
+                                  window.open_system_settings, external=True))
 
     report_title = "Report a bug"
     issue = QUrl(f"https://github.com/lestercorderomurillo/macos-{window.asset_edition}-liquid-kde/issues/new")

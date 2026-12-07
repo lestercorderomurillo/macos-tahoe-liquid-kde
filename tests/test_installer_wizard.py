@@ -1003,6 +1003,9 @@ for section in INSTALL_FLOW[1:]:
         window.resize(window.minimumSize()); app.processEvents()
     if section == 'desktop':
         switch = window.content.findChild(QCheckBox, 'choice-liquid_menu_settings')
+        recents = window.content.findChild(QCheckBox, 'choice-dock_show_recents')
+        assert switch.mapTo(window, QPoint()).x() == recents.mapTo(window, QPoint()).x()
+        assert switch.width() == recents.width()
         switch.click()
         assert not window.choices['liquid_menu_settings'] and installer_choices.liquid_menu_settings()
         switch.click()

@@ -5067,10 +5067,6 @@ class InstallerWindow(OpaqueSurface):
     def apple_menu_settings(self):
         from installer_choices import liquid_menu_settings, save_liquid_menu_settings
 
-        panel = QWidget()
-        layout = QVBoxLayout(panel)
-        layout.setContentsMargins(SETTINGS_ROW_INSET, 4, SETTINGS_ROW_INSET, 4)
-        layout.setSpacing(0)
         toggle = self.live_preference_switch(
             "liquid_menu_settings", "Use themed settings in the Apple menu",
             liquid_menu_settings, save_liquid_menu_settings, "Could not save the Apple menu preference.",
@@ -5078,8 +5074,7 @@ class InstallerWindow(OpaqueSurface):
         hint = self.t("Turn off to open KDE System Settings.")
         toggle.setToolTip(hint)
         toggle.setAccessibleDescription(hint)
-        layout.addWidget(toggle)
-        return panel
+        return toggle
 
     def spotlight_switch(self, label):
         from installer_choices import smart_search_enabled, save_smart_search
@@ -5422,6 +5417,7 @@ class InstallerWindow(OpaqueSurface):
         self.bind_choice(key, True, switch)
         switch.clicked.connect(lambda value: self.select(key, value))
         (self.body if layout is None else layout).addWidget(switch)
+        return switch
 
     def page_boot(self):
         if self.settings_mode:
@@ -5433,9 +5429,16 @@ class InstallerWindow(OpaqueSurface):
             self.body.addWidget(preview, alignment=Qt.AlignmentFlag.AlignHCenter)
             return
         row = QHBoxLayout()
+        title = "Use the theme animation"
+        label = self.label(title)
+        row.addWidget(label, 1)
         preview.setFixedWidth(size)
         row.addWidget(preview)
-        self.settings_switch("plymouth", "Use the theme animation", layout=row)
+        switch = self.settings_switch("plymouth", title, layout=row)
+        label.setFont(switch.font())
+        label.setBuddy(switch)
+        switch.setAccessibleName(label.text())
+        switch.setText("")
         self.body.addLayout(row)
 
     def page_oled(self):
