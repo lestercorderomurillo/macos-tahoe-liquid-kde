@@ -77,10 +77,6 @@
   <img src="src/screenshots/previews/tahoe-dock-settings-53fdcbb9826b.gif" alt="Dock" width="1000">
 </p>
 
-<p align="center">
-  <img src="src/screenshots/previews/tahoe-finder-settings-6cc3b3292320.gif" alt="Finder · Tahoe" width="416">
-</p>
-
 <br>
 
 **Alt+Space**를 눌러 Spotlight를 열거나 메뉴 막대의 Spotlight와 Search or Ask를 사용하세요.
