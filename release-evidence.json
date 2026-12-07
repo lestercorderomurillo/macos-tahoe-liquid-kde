@@ -1,18 +1,18 @@
 {
-  "version": "0.103.0",
-  "gallery_commit": "6786b027c17c041e653c9d2905b0cc01010245b6",
-  "scope": "Recommended VM and documentation capture sources, linked-only gallery refresh, gallery CI and smooth installer walkthroughs in the localized READMEs.",
+  "version": "0.103.1",
+  "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
+  "scope": "Keep Appearance controls in place during a mode switch and publish the approved Iridescence cover and per-edition Dock color loops.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_vm_harness.py tests/test_vm_qualification.py tests/test_release_screenshots.py tests/test_release_evidence.py tests/test_localization.py tests/test_release_update.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_installer_wizard.py::test_native_wizard_navigation_preserves_choices_and_waits_for_completion tests/test_localization.py tests/test_release_evidence.py",
       "result": "passed"
     },
     {
-      "command": "python3 .github/scripts/check_gallery.py v0.102.1 HEAD",
+      "command": "python3 .github/scripts/check_gallery.py v0.103.0 HEAD",
       "result": "passed"
     },
     {
-      "command": "./release-screenshots readme-photos",
+      "command": "python3 skills/lester-skills/screenshot-provenance/scripts/audit.py --repo . --edition tahoe",
       "result": "passed"
     },
     {
@@ -21,7 +21,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer accepted the smooth installer GIFs and cleanup, and explicitly requested 0.103.0 as recommended for both editions.",
-  "coverage_limits": "Verified the recommended-source mount in a prepared Plasma neon VM, edition selection, gallery audit and localized documentation. Full desktop installation and rollback were not repeated on every distribution.",
-  "source_sha256": "8c4350b0f1bb8a61a804095f73b84130c013cc6f97273de8390bf8da5eb652b5"
+  "approval": "The maintainer approved the two final VM recordings, the cover and the Appearance fix, and requested a recommended paired release.",
+  "coverage_limits": "Verified the fixed card height and control availability for both editions. The Dock was recorded on KDE neon Wayland with the fix at 9096fae4, starting and ending light blue, playing at 1.25x. The cover was recorded on v0.103.0. These focused checks do not qualify other desktop backends.",
+  "source_sha256": "1e2b25a1d72a254f103f34e3bf99ebe67ac586ba44cd92b616794cdc94928ef7"
 }
