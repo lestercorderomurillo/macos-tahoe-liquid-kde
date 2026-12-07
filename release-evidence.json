@@ -1,19 +1,23 @@
 {
-  "version": "0.105.0",
+  "version": "0.105.1",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Edition-specific Finder and Settings sidebars and the corresponding four-frame README GIF for each edition. Each README frame matched the approved comparison crop pixel for pixel.",
+  "scope": "Restore desktop preferences and supported asset collisions on removal; retain the original recovery point on reinstalls. Extended KDE neon Wayland backend exercise passed two full recovery cycles, including refusal and retry after deliberate snapshot corruption.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_installer_wizard.py::test_settings_sidebar_tracks_finder_transparency tests/test_gtk_upgrade.py tests/test_gtk_uninstall.py tests/test_nautilus_step.py tests/test_nautilus_styles.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_desktop_backup.py tests/test_cli.py tests/test_owned_assets.py tests/test_theme_switch.py tests/test_layout_step.py tests/test_gtk_uninstall.py tests/test_sounds_step.py tests/test_acrylic_glass_uninstall.py tests/test_nautilus_step.py tests/test_plymouth_step.py tests/test_storage_cleanup.py tests/test_step_guards.py tests/test_icons_step.py tests/test_clipboard_step.py tests/test_install_build_cleanup.py tests/test_installer_wizard.py (489 passed on first run; remaining Unix socket test passed with a repository-backed short temporary path)",
       "result": "passed"
     },
     {
       "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
+    },
+    {
+      "command": "KDE neon Plasma Wayland: install, reinstall, reject corrupted backup, repair and retry removal, create a new baseline on the next install, and restore it on a second removal.",
+      "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the side-by-side Finder and Settings GIF and requested publication and a separate README GIF for both editions, following the request for a recommended upgrade.",
-  "coverage_limits": "Visual comparison and component installation, edition switch and removal exercised on KDE neon Plasma 6.8.1 Wayland with Nautilus 46.4. No X11 or additional distribution capture.",
-  "source_sha256": "9fcc39932e9f64da8527bf4bdabc1fbf54b09917e1c59117402c30aa1c26296e"
+  "approval": "The maintainer requested additional testing and authorized publication as the next recommended 0.x release after qualification.",
+  "coverage_limits": "Live recovery ran on KDE neon Plasma Wayland. The new two-cycle fault test selected the sound theme; the prior wizard cycles covered both editions with Plymouth disabled. X11 and boot splash rollback were not exercised live.",
+  "source_sha256": "3e74eb96f77ce2f812483a68c5c89fe346d4838ec6b4583933e478c97730fbd2"
 }
