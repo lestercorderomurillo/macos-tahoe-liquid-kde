@@ -1985,5 +1985,8 @@
   "{value1} sound theme removed": "{value1} tema sonoro rimosso",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} sfondi — {n_inst} installato, {n_re} reinstallato",
   "{v} removed": "{v} rimosso",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs non trovato — saltando i segnalibri Nautilus"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs non trovato — saltando i segnalibri Nautilus",
+  "Open KDE System Settings": "Apri le impostazioni di sistema di KDE",
+  "Turn off to open KDE System Settings.": "Disattiva questa opzione per aprire le impostazioni di sistema di KDE.",
+  "Could not save the Apple menu preference.": "Impossibile salvare la preferenza del menu Apple."
 }

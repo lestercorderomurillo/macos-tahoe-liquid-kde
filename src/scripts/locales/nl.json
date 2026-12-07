@@ -1985,5 +1985,8 @@
   "{value1} sound theme removed": "{value1} geluidsthema verwijderd",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} behang — {n_inst} geïnstalleerd, {n_re} opnieuw geïnstalleerd",
   "{v} removed": "{v} verwijderd",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs niet gevonden — Nautilus-boekwijzers overspringen"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs niet gevonden — Nautilus-boekwijzers overspringen",
+  "Open KDE System Settings": "KDE-systeeminstellingen openen",
+  "Turn off to open KDE System Settings.": "Schakel deze optie uit om de KDE-systeeminstellingen te openen.",
+  "Could not save the Apple menu preference.": "De voorkeur voor het Apple-menu kon niet worden opgeslagen."
 }

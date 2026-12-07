@@ -1,0 +1,1 @@
+Complete translations for opening KDE System Settings and changing the Apple menu preference.

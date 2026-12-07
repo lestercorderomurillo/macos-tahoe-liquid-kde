@@ -1985,5 +1985,8 @@
   "{value1} sound theme removed": "Звуковая тема {value1} удалена",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "Обои ({value1}) — установлено: {n_inst}, переустановлено: {n_re}",
   "{v} removed": "{v}: удалено",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs не найден — закладки Nautilus пропущены"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs не найден — закладки Nautilus пропущены",
+  "Open KDE System Settings": "Открыть параметры системы KDE",
+  "Turn off to open KDE System Settings.": "Отключите этот параметр, чтобы открывать параметры системы KDE.",
+  "Could not save the Apple menu preference.": "Не удалось сохранить настройку меню Apple."
 }
