@@ -1,0 +1,1 @@
+This Tahoe version supplies the matching shared installer for the Golden Gate updater fix.
