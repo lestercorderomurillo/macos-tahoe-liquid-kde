@@ -1266,6 +1266,7 @@
   "Restarts Plasma shell — no install, no config changes": "復元 Plasma 殻 — インストール,設定変更はありません",
   "Restart…": "再起動…",
   "Restoration": "復元",
+  "Restore the saved desktop settings? Older installations without a backup use Breeze.": "保存したデスクトップ設定を復元しますか？バックアップのない旧バージョンの環境では Breeze を使用します。",
   "Restore": "復元",
   "Restore Transparency": "透明度を元に戻す",
   "Restore background blur in translucent Konsole and GNOME Console windows.": "Konsole と GNOME Console の半透明ウィンドウで背景のぼかしが再び適用されます。",

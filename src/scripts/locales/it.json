@@ -1266,6 +1266,7 @@
   "Restarts Plasma shell — no install, no config changes": "Riavvia la shell di Plasma — nessuna installazione, nessuna modifica di configurazione",
   "Restart…": "Riavvia…",
   "Restoration": "Ripristino",
+  "Restore the saved desktop settings? Older installations without a backup use Breeze.": "Ripristinare le impostazioni del desktop salvate? Le installazioni precedenti senza backup useranno Breeze.",
   "Restore": "Ripristina",
   "Restore Transparency": "Ripristina trasparenza",
   "Restore background blur in translucent Konsole and GNOME Console windows.": "Ripristinata la sfocatura dello sfondo nelle finestre traslucide di Konsole e GNOME Console.",

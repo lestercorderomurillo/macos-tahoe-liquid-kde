@@ -7,6 +7,25 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Pre-install desktop recovery on dev
+
+On KDE neon with Plasma 6.8.1, Wayland and Nautilus 46.4, tests exercised the
+shared installer backend in disposable VM overlays. Both editions installed
+with the wizard’s light appearance and panel reset choices, with Plymouth
+disabled. After changing the live panel height, full removal restored the
+original panel ID, location and 40-pixel height in the replacement shell.
+It also restored the custom folder handler, Finder stylesheet and Nautilus
+click policy. Tahoe restored a lock-screen configuration value changed after
+installation. Partial sound-theme removal restored the original payload and
+left the desktop recovery point active. A repeated full removal succeeded.
+
+Focused install and reinstall runs verified that the first backup survived
+both invocations. The final shared Python run passed 516 tests, including
+backup corruption, configuration path changes, shell shutdown failure, asset
+collisions, localization and the installer wizard. Four Golden Gate wrapper
+tests passed, and staging selected its defaults with the shared recovery code.
+These runs did not exercise boot-splash rollback, X11 or other distributions.
+
 ## Finder and Settings sidebars on dev
 
 On KDE neon with Plasma 6.8.1, Wayland and Nautilus 46.4, the GTK and Nautilus installer steps applied Golden Gate’s flat sidebar and then restored Tahoe’s rounded sidebar in the same guest. Finder and the Settings Appearance page opened in light and dark mode for each edition. The component uninstaller removed both installed GTK themes and restored Dolphin as the folder handler. The capture covered the component lifecycle in an existing Plasma installation.

@@ -1266,6 +1266,7 @@
   "Restarts Plasma shell — no install, no config changes": "Odbudowa Plasma łuszczyka — brak instalacji, żadnych zmian konfiguracji",
   "Restart…": "Odtwarzanie…",
   "Restoration": "Restauracja",
+  "Restore the saved desktop settings? Older installations without a backup use Breeze.": "Przywrócić zapisane ustawienia pulpitu? Starsze instalacje bez kopii zapasowej użyją motywu Breeze.",
   "Restore": "Przywróć",
   "Restore Transparency": "Przywróć przezroczystość",
   "Restore background blur in translucent Konsole and GNOME Console windows.": "Przywrócono rozmycie tła półprzezroczystych okien Konsole i GNOME Console.",

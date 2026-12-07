@@ -17,7 +17,7 @@ from steps import _native_build as native
 
 
 @pytest.mark.parametrize('outcome', ['success', 'failure', 'cancel'])
-def test_real_build_install_cleanup_and_reinstall(tmp_path, monkeypatch, outcome):
+def test_real_build_install_cleanup_and_reinstall(tmp_path, monkeypatch, sandbox, outcome):
     if not all(shutil.which(tool) for tool in ('cmake', 'make', 'c++')):
         pytest.skip('Native build tools unavailable')
     source = tmp_path / 'source'; source.mkdir()
@@ -87,7 +87,7 @@ def test_cleanup_preserves_changed_foreign_and_linked_files(tmp_path):
 
 
 @pytest.mark.parametrize('outcome', [0, 1])
-def test_previous_successful_build_cleaned_when_component_reused(tmp_path, monkeypatch, outcome):
+def test_previous_successful_build_cleaned_when_component_reused(tmp_path, monkeypatch, sandbox, outcome):
     if not all(shutil.which(tool) for tool in ('cmake', 'make', 'c++')):
         pytest.skip('Native build tools unavailable')
     monkeypatch.setenv('BUILD', str(tmp_path / 'build'))
