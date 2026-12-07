@@ -1238,14 +1238,18 @@ window.refresh_settings_appearance()
 assert window.choices['appearance'] == 'light'
 window.update_choice('fonts', not window.settings_baseline['fonts'])
 assert window.settings_review.text() == 'Aplicar'
+card_height = window.panel_frames['appearance'].sizeHint().height()
 window.select('appearance', 'dark')
 assert window.appearance_process is not None and window.choices['appearance'] == 'light'
+assert not window.panel_frames['glass_style'].isEnabled()
+assert window.panel_frames['appearance'].sizeHint().height() == card_height
 assert window.settings_review.text() == 'Aplicar'
 for _ in range(100):
     if window.appearance_process is None:
         break
     QTest.qWait(10)
 assert window.choices['appearance'] == 'dark' and not window.appearance_error
+assert window.panel_frames['glass_style'].isEnabled()
 assert window.settings_mode and window.page == 'theme'
 # Inspect the painted sidebar: Qt can cache stale stylesheet colors even
 # when the application's highlight palette already contains the new accent.
