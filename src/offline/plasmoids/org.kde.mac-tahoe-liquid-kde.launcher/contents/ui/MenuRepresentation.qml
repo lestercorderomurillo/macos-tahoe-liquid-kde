@@ -36,8 +36,8 @@ Window {
 	objectName: "popupWindow"
     color: "transparent"
     flags: Qt.Dialog | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
-    readonly property int popupWidth: Math.max(1, Math.min(fs.preferredWidth, workArea.width - (fromSpotlight ? 32 : 0)))
-    readonly property int popupHeight: Math.max(1, Math.min(fs.preferredHeight, fromSpotlight
+    readonly property int popupWidth: Math.max(1, Math.min(Math.round(fs.preferredWidth * kicker.interfaceScale), workArea.width - (fromSpotlight ? 32 : 0)))
+    readonly property int popupHeight: Math.max(1, Math.min(Math.round(fs.preferredHeight * kicker.interfaceScale), fromSpotlight
         ? kicker.searchHeightLimit - searchSpace : Math.min(gridHeight, workArea.height - searchSpace)))
 
     minimumWidth: popupWidth
@@ -86,7 +86,7 @@ Window {
 	// Compress the column pitch when the preferred grid would exceed the available screen.
 	readonly property int cellSizeWidth: {
 		const pitch = Math.round(configuredIconSize * 115 / 64);
-		const available = workArea.width - (fromSpotlight ? 32 : 0) - gridFramePadding;
+		const available = workArea.width / kicker.interfaceScale - (fromSpotlight ? 32 : 0) - gridFramePadding;
 		return available > 0 ? Math.max(1, Math.min(pitch, Math.floor(available / columns))) : pitch;
 	}
 	readonly property int gridFramePadding: 39
@@ -131,9 +131,9 @@ Window {
 	}
 
     readonly property rect workArea: kicker.workArea
-    readonly property int searchSpace: main.smartSurface ? kicker.spotlightWindow.barHeight + main.searchPopupGap : main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
-    readonly property int gridHeight: rows * cellSizeHeight + Math.round(configuredIconSize / 2)
-        + (floatingSearch ? 80 : 137)
+    readonly property int searchSpace: main.smartSurface ? kicker.spotlightWindow.barHeight * kicker.interfaceScale + main.searchPopupGap : main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
+    readonly property int gridHeight: Math.round(kicker.interfaceScale * (rows * cellSizeHeight + Math.round(configuredIconSize / 2)
+        + (floatingSearch ? 80 : 137)))
     onWorkAreaChanged: if (visible) Qt.callLater(reposition)
     onFromSpotlightChanged: if (visible) Qt.callLater(reposition)
 
@@ -159,7 +159,6 @@ Window {
 		var x = offset;
 		var y = screen.height - height - offset;
 		var horizMidPoint = screen.x + (screen.width / 2);
-		var vertMidPoint = screen.y + (screen.height / 2);
 		var appletTopLeft = anchor.mapToGlobal(0, 0);
 
 		if (Plasmoid.configuration.launcherPosition != 0){
@@ -193,7 +192,7 @@ Window {
 				y = screen.y + screen.height - anchor.height - height - panelSvg.margins.top - offset * 2.5;
 			}
 		} else {
-			y = vertMidPoint - height / 2
+			y = workArea.y + (workArea.height - height) * 0.40
 		}
 
 		const left = Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - width));
@@ -209,8 +208,11 @@ Window {
         readonly property int preferredHeight: main.clipboardMode
             ? (main.detachedSearch ? 490 : main.inlineSearchHeight + 30
                 + Math.max(68, Math.min(8, main.clipboard.entries.length) * Math.round(main.textSize * 5.2)))
-            : root.gridHeight
-        anchors.fill: parent
+            : root.gridHeight / kicker.interfaceScale
+        width: root.width / kicker.interfaceScale
+        height: root.height / kicker.interfaceScale
+        transformOrigin: Item.TopLeft
+        scale: kicker.interfaceScale
 		// We want the MainView to have an uniform margin through different plasma themes
 		property real innerPadding: 15
 

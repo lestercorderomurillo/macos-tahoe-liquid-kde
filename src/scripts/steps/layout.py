@@ -317,6 +317,48 @@ def set_dock_visibility(mode):
     atomic_write(dock_visibility_preference(), (mode + "\n").encode())
 
 
+def apply_component_scales(choices):
+    from installer_choices import ENUMS
+    scales = {}
+    for key in ("dock_scale", "launcher_scale"):
+        if key in choices:
+            if choices[key] not in ENUMS[key]:
+                raise ValueError(f"Invalid scale: {choices[key]}")
+            scales[key] = float(choices[key])
+    script = """
+    (function () {
+        const sizes = SCALES;
+        for (const container of [...panels(), ...desktops()]) {
+            const widgets = container.widgets();
+            if (sizes.dock_scale && container.location === "bottom" && widgets.some(w =>
+                w.type === "org.kde.mac.tahoe.liquid.icontasks" || w.type === "org.kde.mac.tahoe.liquid.taskmanager"))
+                container.height = Math.round(68 * sizes.dock_scale);
+            for (const widget of widgets) {
+                if (sizes.launcher_scale && widget.type === "org.kde.mac-tahoe-liquid-kde.launcher") {
+                    widget.currentConfigGroup = ["General"];
+                    widget.writeConfig("interfaceScale", Math.round(100 * sizes.launcher_scale));
+                    widget.reloadConfig();
+                }
+            }
+        }
+    })()
+    """.replace("SCALES", json.dumps(scales))
+    if scales and not _evaluate_layout_script(script):
+        raise RuntimeError(tr("Dock preset update failed"))
+
+
+def configure_component_scales():
+    from installer_choices import selected
+    options = selected()
+    scales = {}
+    if options.get("dock") and (options.get("reset_layout") or options.get("dock_scale_explicit")
+                                or options["dock_scale"] != "1.0"):
+        scales["dock_scale"] = options["dock_scale"]
+    if options.get("launcher") == "tahoe":
+        scales["launcher_scale"] = options["launcher_scale"]
+    apply_component_scales(scales)
+
+
 def configure_dock() -> None:
     from installer_choices import dock_visibility, dock_visibility_preference, selected
     choices = selected()

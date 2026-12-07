@@ -7,6 +7,22 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Dock and launcher scaling on dev
+
+A disposable KDE neon Plasma 6.8.1 Wayland guest rendered the Golden Gate installer,
+Settings, Apps and Spotlight on a 1920 × 1080 output. At 1.0×, 1.25× and 1.5×
+the bottom panel measured 68, 85 and 102 logical pixels high. The Apps window
+measured 844, 1055 and 1266 pixels wide, and Spotlight measured 520, 650 and
+780. Each window stayed horizontally centered. Changing either preference
+preserved the other, and returning both to 1.0× restored the original dimensions.
+
+The guest exercised the installation scale phase and live Settings worker
+with the candidate launcher package and native launcher module installed directly.
+The guest retained its installed native task manager during the panel-height check.
+The full installer stopped
+during package setup because the guest clock predated repository metadata.
+The installer UI, wizard and personalization suites passed 128 cases.
+
 ## Pre-install desktop recovery on dev
 
 On KDE neon with Plasma 6.8.1, Wayland and Nautilus 46.4, tests exercised the

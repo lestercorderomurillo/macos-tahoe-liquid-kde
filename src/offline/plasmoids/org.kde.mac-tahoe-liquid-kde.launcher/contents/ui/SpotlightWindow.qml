@@ -54,7 +54,9 @@ PlasmaCore.Dialog {
     property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
     Behavior on barHeight { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     readonly property size previewSize: smartSearch ? Qt.size(816, kicker.maximumPreviewHeight) : Qt.size(637, 620)
-    property real surfaceWidth: Math.min(workArea.width - 32, openingBrowser ? kicker.appsWindow.popupWidth : working ? workingContent.implicitWidth + 40 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
+    readonly property real uiScale: kicker.interfaceScale
+    readonly property real logicalHeightLimit: kicker.searchHeightLimit / uiScale
+    property real surfaceWidth: Math.min((workArea.width - 32) / uiScale, openingBrowser ? kicker.appsWindow.popupWidth / uiScale : working ? workingContent.implicitWidth + 40 : previewing ? previewSize.width : chat ? 420 : smartSearch ? 520 : 640)
     Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     // Both sets of controls use the trailing edge. Pass through zero opacity
     // before the other set appears, including when a switch is reversed.
@@ -80,14 +82,14 @@ PlasmaCore.Dialog {
     readonly property bool offerResults: (questionOnly || inlineAnswer) && !chat
     readonly property bool inlineAnswer: smartSearch && !showAllMatches && matches.calculation !== ""
     readonly property int filterHeight: filters.visible ? filters.y - popup.barHeight - popup.gap + filters.height : 0
-    readonly property int browseHeight: Math.max(0, Math.min(490, kicker.searchHeightLimit - barHeight - (smartSearch ? 11 : 0)))
+    readonly property int browseHeight: Math.max(0, Math.min(490, logicalHeightLimit - barHeight - (smartSearch ? 11 : 0)))
     readonly property int listHeight: smartSearch && fileGrid
         ? Math.min(browseHeight, filterHeight + 2 * files.inset + files.headingHeight
             + Math.ceil(files.count / files.columns) * files.cellHeight)
         : (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions))
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
-    property int bodyHeight: openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight - barHeight)
-        : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, kicker.searchHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, kicker.searchHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : resultsPanel ? listHeight : 0
+    property int bodyHeight: openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight / uiScale - barHeight)
+        : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, logicalHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, logicalHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : resultsPanel ? listHeight : 0
     Behavior on bodyHeight {
         enabled: popup.visible
         NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
@@ -107,7 +109,10 @@ PlasmaCore.Dialog {
             if (!popup.previewing && offerResults) regions.push({x: showResults.x, y: showResults.y, width: showResults.width, height: showResults.height, radius: showResults.height / 2});
             if (body.visible) regions.push(body.glassRegion);
             const origin = canvas.windowOrigin;
-            const windowRegions = regions.map(r => Object.assign({}, r, {x: r.x + origin.x, y: r.y + origin.y}));
+            const windowRegions = regions.map(r => Object.assign({}, r, {
+                x: r.x * uiScale + origin.x, y: r.y * uiScale + origin.y,
+                width: r.width * uiScale, height: r.height * uiScale, radius: r.radius * uiScale
+            }));
             if (!popup.smartSearch) return windowRegions;
             // Keep the native integer input mask just outside the antialiased edge.
             // Only the original regions receive blur; the gap stays transparent.
@@ -227,13 +232,24 @@ PlasmaCore.Dialog {
         matches.search("", Native.SpotlightModel.Everywhere);
     }
     // Plasma can reposition a floating dialog when its results change size.
-    readonly property int anchoredLeft: Math.round(kicker.searchAnchor.x - surfaceWidth / 2)
+    readonly property int anchoredLeft: Math.round(kicker.searchAnchor.x - surfaceWidth * uiScale / 2)
     onAnchoredLeftChanged: if (visible) position()
     onXChanged: if (visible && x !== anchoredLeft) position()
     onYChanged: if (visible && y !== kicker.searchAnchor.y) position()
     onWorkAreaChanged: if (visible) position()
 
-    mainItem: FocusScope {
+    mainItem: Item {
+        id: dialogSurface
+        width: Math.round(canvas.width * popup.uiScale)
+        height: kicker.searchHeightLimit
+        Layout.minimumWidth: canvas.classicResults ? Math.round(canvas.classicWidth * popup.uiScale) : 0
+        Layout.maximumWidth: canvas.classicResults ? Math.round(canvas.classicWidth * popup.uiScale) : Infinity
+    }
+    readonly property Item scaledContent: FocusScope {
+        parent: dialogSurface
+        focus: true
+        scale: popup.uiScale
+        transformOrigin: Item.TopLeft
         id: canvas
         readonly property point windowOrigin: {
             for (let item = canvas; item && item !== popup.contentItem; item = item.parent) {
@@ -245,13 +261,11 @@ PlasmaCore.Dialog {
         // opens, its content and native bounds must agree on the final width.
         readonly property bool classicResults: !popup.smartSearch && !popup.previewing
             && (popup.scope === Native.SpotlightModel.Files || popup.scope === Native.SpotlightModel.Actions)
-        readonly property int classicWidth: Math.max(1, Math.min(640, popup.workArea.width - 32))
-        Layout.minimumWidth: classicResults ? classicWidth : 0
-        Layout.maximumWidth: classicResults ? classicWidth : Infinity
+        readonly property int classicWidth: Math.max(1, Math.min(640, (popup.workArea.width - 32) / popup.uiScale))
         width: classicResults ? classicWidth : popup.surfaceWidth
         // Keep the native surface configured while result cards animate. The
         // glass and input regions above cover only the visible controls.
-        height: kicker.searchHeightLimit
+        height: popup.logicalHeightLimit
         readonly property int paintedHeight: popup.barHeight + popup.gap + popup.bodyHeight
             + (popup.offerResults ? showResults.topGap + showResults.height : 0)
         Native.SpotlightModel { id: matches }

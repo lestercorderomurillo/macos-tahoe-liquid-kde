@@ -57,13 +57,12 @@ PlasmoidItem {
             ? Qt.rect(screen.x + available.x, screen.y + available.y, available.width, available.height)
             : screen;
     }
-    // Reserve room below the search bar for the largest file preview. Typing,
-    // changing scope and waiting for the assistant must not move its anchor.
+    // Keep the bar above center while its results expand into the remaining space.
+    readonly property real interfaceScale: [125, 150].includes(Plasmoid.configuration.interfaceScale) ? Plasmoid.configuration.interfaceScale / 100 : 1
     readonly property int maximumPreviewHeight: 621
     readonly property point searchAnchor: Qt.point(
         workArea.x + workArea.width / 2,
-        Math.round(workArea.y + Math.max(16, Math.min(workArea.height * 0.30,
-            workArea.height - maximumPreviewHeight - 16))))
+        Math.round(workArea.y + Math.max(0, (workArea.height - 86 * interfaceScale) * 0.40)))
     readonly property int searchHeightLimit: Math.max(1, workArea.y + workArea.height - searchAnchor.y - 16)
     readonly property FontMetrics categoryFont: FontMetrics {
         font.family: "SF Pro Text"

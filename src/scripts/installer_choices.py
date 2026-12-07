@@ -26,6 +26,8 @@ ENUMS = {
     "boot_icon": tuple(key for key in BOOT_ICONS if key != "keep"),
     "appearance": ("auto", "light", "dark"),
     "widget_dimming": ("auto", "always", "never"),
+    "dock_scale": ("1.0", "1.25", "1.5"),
+    "launcher_scale": ("1.0", "1.25", "1.5"),
     "dock_visibility": ("autohide", "none", "dodgewindows"),
     "dock_appearance": ("auto", "keep", "macos", "native"),
     "dock_apps_source": ("native", "flatpak"),
@@ -148,7 +150,8 @@ def defaults() -> dict:
         oled_care=False, oled_interval=5, oled_max_shift=8,
         desktop_widgets=True, widget_dimming=widget_dimming(), desktop_widget_selection=["calendar", "clock-analog", "photos"],
         liquid_menu_settings=liquid_menu_settings(),
-        dock_show_recents=dock_recents_enabled(), dock_visibility=dock_visibility(), dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
+        dock_show_recents=dock_recents_enabled(), dock_visibility=dock_visibility(), dock_scale="1.0", dock_scale_explicit=False,
+        launcher_scale="1.0", dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
     )
 
 

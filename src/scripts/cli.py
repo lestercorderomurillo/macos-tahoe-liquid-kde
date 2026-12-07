@@ -1391,6 +1391,8 @@ def _run_install_steps(feat: dict[str, object]) -> int:
                 return 1
         elif step_exists("layout") and (feat.get("layout", True) or _layout_is_installed()):
             run_phase("layout", "configure_dock")
+        if selected() and step_exists("layout"):
+            run_phase("layout", "configure_component_scales")
         run_phase("theme_switch", "start_schedule")
         if not keep_layout and (feat.get("layout", True) or _layout_is_installed()):
             run_phase("layout", "verify_installed_dock" if feat.get("layout", True) else "verify_dock_glass")

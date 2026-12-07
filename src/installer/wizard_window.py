@@ -2467,7 +2467,7 @@ class InstallerWindow(OpaqueSurface):
             terms = (title, *(PANEL_LABELS[panel] for panel in panels))
             terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
             if page == "spotlight":
-                terms += ("Always show smart Spotlight", "Always show Spotlight search")
+                terms += ("Always show smart Spotlight", "Always show Spotlight search", "Spotlight and launcher scale")
             elif page == "siri":
                 terms += ("Ollama", "llama.cpp", "Server address", "Local model")
             elif page == "restoration":
@@ -2494,7 +2494,7 @@ class InstallerWindow(OpaqueSurface):
                 from system_menu_preferences import FORMS as system_menu_forms
 
                 terms += tuple(label for form in system_menu_forms.values() for label in form.values())
-                terms += ("Dock visibility", "Dock apps", "Show recent apps in the Dock", "Reset Dock and panel customization",
+                terms += ("Dock scale", "Dock visibility", "Dock apps", "Show recent apps in the Dock", "Reset Dock and panel customization",
                           "Trash", "Empty trash icon", "Full trash icon", "Dock icons",
                           "System menu",
                           "Activation shortcut", "Hover magnification", "Control Center", "Widget shortcuts",
@@ -3213,6 +3213,8 @@ class InstallerWindow(OpaqueSurface):
             self.refresh_accent(animate=self.settings_mode)
         if key == "appearance":
             self.choices["appearance_explicit"] = True
+        if key == "dock_scale":
+            self.choices["dock_scale_explicit"] = True
         if key == "wallpaper":
             self.choices["wallpaper_explicit"] = True
         if key == "window_controls":
@@ -5108,7 +5110,27 @@ class InstallerWindow(OpaqueSurface):
         return self.live_preference_switch("always_show_spotlight", label, smart_search_enabled,
                                            save_smart_search, "Could not save the Spotlight search preference.")
 
+    def scale_selector(self, key, title):
+        from installer_choices import ENUMS
+        row = QHBoxLayout()
+        label = self.label(title)
+        combo = GlassComboBox()
+        combo.setObjectName(key.replace("_", "-"))
+        if self.settings_mode:
+            combo.setFixedWidth(PREFERENCE_SELECTOR_WIDTH)
+        combo.setFont(relative_font(self, .76 if self.settings_mode else .86))
+        combo.setAccessibleName(label.text())
+        label.setBuddy(combo)
+        for value in ENUMS[key]:
+            combo.addItem(value + "×", value)
+        combo.setCurrentIndex(combo.findData(self.choices[key]))
+        combo.currentIndexChanged.connect(lambda: self.select(key, combo.currentData()))
+        row.addWidget(label, 1)
+        row.addWidget(combo)
+        self.body.addLayout(row)
+
     def page_launcher(self):
+        self.scale_selector("launcher_scale", "Spotlight and launcher scale")
         title = "Always show smart Spotlight"
         toggle = self.spotlight_switch(title)
         if self.settings_mode:
@@ -5143,6 +5165,7 @@ class InstallerWindow(OpaqueSurface):
         self.body.addLayout(row)
 
     def page_layout(self):
+        self.scale_selector("dock_scale", "Dock scale")
         row = QHBoxLayout()
         label = self.label("Dock visibility")
         row.addWidget(label, 1)
@@ -5650,6 +5673,8 @@ class InstallerWindow(OpaqueSurface):
             ("color", "Color", value("color"), "icons"),
             ("wallpaper", "Background", value("wallpaper"), "wallpaper"),
             ("desktop_widgets", "Desktop widgets", enabled("desktop_widgets"), "desktop_widgets"),
+            ("launcher_scale", "Spotlight and launcher scale", c["launcher_scale"] + "×", "launcher"),
+            ("dock_scale", "Dock scale", c["dock_scale"] + "×", "layout"),
             ("launcher", "Always show smart Spotlight", enabled("always_show_spotlight"), "launcher"),
             ("liquid_menu_settings", "Apple menu", self.t("Themed settings" if c["liquid_menu_settings"]
                                                        else "KDE System Settings"), "layout"),

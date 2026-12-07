@@ -61,7 +61,7 @@ Item {
 	readonly property bool tahoeStyle: true // Both entry points use the current Apps grid.
 	readonly property real inlineSearchHeight: 40
 	readonly property real searchPopupHeight: searchPopup.height
-	readonly property real searchPopupGap: 11
+	readonly property real searchPopupGap: Math.round(11 * kicker.interfaceScale)
 	readonly property real gridTopSpacing: detachedSearch ? 31 : 14
 	// QWindow.active also includes transient parents/siblings, such as the panel.
 	readonly property bool popupHasFocus: {
@@ -154,8 +154,8 @@ Item {
 		}
 		// PopupPlasmaWindow stays open by default. Its hideOnWindowDeactivate
 		// property only exists in Plasma 6.7+; our focus group handles dismissal.
-		readonly property int requestedWidth: Math.min(520, root.width)
-		readonly property int requestedHeight: 86
+		readonly property int requestedWidth: Math.round(Math.min(520 * kicker.interfaceScale, root.width))
+		readonly property int requestedHeight: Math.round(86 * kicker.interfaceScale)
 		function syncSize() {
 			width = requestedWidth;
 			height = requestedHeight;
@@ -180,7 +180,10 @@ Item {
 			SearchBar {
 				id: detachedSearchBar
                 detachedWindow: true
-				anchors.fill: parent
+                width: parent.width / kicker.interfaceScale
+                height: parent.height / kicker.interfaceScale
+                scale: kicker.interfaceScale
+                transformOrigin: Item.TopLeft
 				Keys.priority: Keys.AfterItem
 				Keys.forwardTo: clipboardMode ? clipboardView : showingResults ? searchList : appList.viewItem
 			}

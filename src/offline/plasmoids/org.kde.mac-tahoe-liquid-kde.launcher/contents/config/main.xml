@@ -46,6 +46,9 @@
       <label>Show apps in a grid.</label>
       <default>true</default>
     </entry>
+    <entry name="interfaceScale" type="Int">
+      <default>100</default>
+    </entry>
     <entry name="launcherPosition" type="Int">
       <label>Where is the launcher supposed to open? 1: Auto (Bottom or Top panel) 2: Bottom or top center 3: Screen center</label>
       <default>2</default>

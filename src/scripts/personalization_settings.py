@@ -23,7 +23,7 @@ from material_templates import PRESETS, live_blend
 
 WALLPAPER = ("wallpaper", "wallpaper_path", "wallpaper_explicit")
 ICONS = ("icons", "icon_appearance", "color")
-GROUPS = (WALLPAPER, ICONS, ("material_blend", "finder_opaque"), ("button_position",), ("dock_visibility",))
+GROUPS = (WALLPAPER, ICONS, ("material_blend", "finder_opaque"), ("button_position",), ("dock_visibility",), ("dock_scale",), ("launcher_scale",))
 LIVE_KEYS = frozenset(key for group in GROUPS for key in group)
 
 
@@ -321,6 +321,9 @@ def apply(changes, *, material_position=None, reduce_transparency=None):
         if "dock_visibility" in changes:
             from steps.layout import set_dock_visibility
             set_dock_visibility(options["dock_visibility"])
+        if "dock_scale" in changes or "launcher_scale" in changes:
+            from steps.layout import apply_component_scales
+            apply_component_scales(changes)
         saved = switch.personalization() | changes
         if "icons" in changes or "icon_appearance" in changes:
             saved["icon_appearance"] = options["icon_appearance"]

@@ -72,6 +72,8 @@ def personalization() -> dict:
         "icon_appearance": ("auto", "light", "dark"),
         "color": ("blue", "purple", "pink", "red", "orange", "yellow", "green", "gray"),
         "button_position": ("left", "right", "keep"),
+        "dock_scale": ("1.0", "1.25", "1.5"),
+        "launcher_scale": ("1.0", "1.25", "1.5"),
         "dock_visibility": ("autohide", "none", "dodgewindows"),
     }
     result = {key: saved[key] for key, values in allowed.items() if saved.get(key) in values}
