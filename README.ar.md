@@ -70,7 +70,7 @@
 ### عرض توضيحي
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-447fca39e7d7.webp" alt="إعدادات مظهر Golden Gate مع خلفية Iridescence ومعاينة Liquid Glass ومركز التحكم مفتوح" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-4e69e5d012cb.gif" alt="إعدادات مظهر Golden Gate مع خلفية Iridescence ومعاينة Liquid Glass ومركز التحكم مفتوح" width="1092">
 </p>
 
 <p align="center">

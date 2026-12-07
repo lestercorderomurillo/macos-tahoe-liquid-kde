@@ -1,0 +1,30 @@
+{
+  "edition": "golden-gate",
+  "filename": "golden-gate-iridescence-appearance-4e69e5d012cb.gif",
+  "sha256": "4e69e5d012cbc06efff13d4e0c09d4e83c909cbb1b54cc159443b0a2545fee3c",
+  "golden_gate_wrapper_commit": "a167bf6209f6ac769a1889e0120673e377c144e5",
+  "tahoe_source_commit": "889abbba00792e2a85f3daec10be0e4c0bd198b2",
+  "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+  "session": "wayland",
+  "plasma": "plasmashell 6.8.1",
+  "desktop_size": [
+    1920,
+    1080
+  ],
+  "settings_geometry": {
+    "x": 460,
+    "y": 230,
+    "width": 1000,
+    "height": 620
+  },
+  "animation_duration_factor": 4,
+  "source_gif_sha256": "e51d8d62ffe6a85482fd234c58a138162b17b5f02a796fbf2e0839dff88f9755",
+  "edit": "Shorten the system-menu fade and cut from File to Edit for one menu tour.",
+  "size": [
+    1280,
+    720
+  ],
+  "frames": 1294,
+  "duration_ms": 42990,
+  "loop": 0
+}

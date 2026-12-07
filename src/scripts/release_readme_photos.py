@@ -18,7 +18,7 @@ PREFIX = "src/screenshots/previews/"
 
 def demo_assets(edition, content):
     # The desktop photo is shared. Each edition has its own Dock color animation.
-    return re.findall(re.escape(PREFIX) + rf'(golden-gate-iridescence-appearance-[0-9a-f]{{12}}\.webp|'
+    return re.findall(re.escape(PREFIX) + rf'(golden-gate-iridescence-appearance-[0-9a-f]{{12}}\.(?:webp|gif)|'
                       rf'{re.escape(edition)}-(?:dock-settings|installer)-[0-9a-f]{{12}}\.gif)(?=")', content)
 
 

@@ -7,7 +7,9 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
-**Local dev candidate.** A clean KDE neon Wayland overlay installed the committed Tahoe source with Golden Gate defaults. The first README photo shows Appearance and the active Control Center. The guest compared the installed QML for the calendar, analog clock, photos and weather with the staged candidate before capture. [Capture record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-e5e3d382225f.json).
+The README tour shows centered Appearance settings, Control Center and a single pass through the menus. Each retained frame was compared with its screen recording. [Animation record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-19ffb260e693.json).
+
+**Local dev candidate.** A clean KDE neon Wayland overlay installed the committed Tahoe source with Golden Gate defaults. The previous README photo showed Appearance and the active Control Center. The guest compared the installed QML for the calendar, analog clock, photos and weather with the staged candidate before capture. [Capture record](src/screenshots/previews/history/golden-gate-iridescence-appearance-provenance-e5e3d382225f.json).
 
 
 **Desktop widget contrast on dev.** A KDE neon Plasma 6.8.1 Wayland guest displayed the staged weather widget on alternating light and dark bands, a dark PNG and a light PNG. The bands triggered a darkened glass surface with white labels and icons. The uniform backgrounds produced white and black content respectively. The weather provider had no live readings during capture. All 14 packages were staged in the desktop widget regression.

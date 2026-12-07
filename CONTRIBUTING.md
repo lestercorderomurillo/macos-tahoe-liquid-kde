@@ -819,6 +819,6 @@ experimental updates afterward to receive only recommended versions.
 
 ## Archived screenshots
 
-The public gallery contains the Iridescence Appearance photo and the edition’s Dock color animation. Keep other capture files under the ignored build directory.
+The public gallery contains the Iridescence Appearance cover and the edition’s Dock color animation. Keep other capture files under the ignored build directory.
 
 Desktop VM launches mount the current local candidate. Golden Gate stages the local Tahoe checkout with its edition defaults. Set `VM_SOURCE_DIR` to select another prepared source. Photography defaults to local HEAD and records the selected commit. Keep trial frames under the ignored build directory. When replacing a published image, update its documentation links and remove superseded files that have no remaining consumer. The Gallery workflow checks these changes.
