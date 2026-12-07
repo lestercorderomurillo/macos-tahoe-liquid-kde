@@ -30,7 +30,7 @@ def main(argv=None):
     parser.add_argument('--repo', type=Path, default=ROOT)
     sub = parser.add_subparsers(dest='command', required=True)
     capture = sub.add_parser('capture', help='Capture all required frames in fresh disposable VMs')
-    capture.add_argument('--ref', help='Tahoe source ref (default: current recommended release)')
+    capture.add_argument('--ref', default='HEAD', help='Tahoe candidate commit (default: local HEAD)')
     capture.add_argument('--vm-image', type=Path, required=True)
     capture.add_argument('--output', type=Path, required=True)
     capture.add_argument('--reuse', type=Path, help='Reuse reviewed frames whose visual inputs are unchanged')
@@ -53,13 +53,13 @@ def main(argv=None):
     photos.add_argument('--slot', action='append', help='Exact slot name; repeat to select multiple')
     shell = sub.add_parser('capture-readme-photos', help='Photograph the README and installer on each edition wallpaper')
     shell.add_argument('--dock-only', action='store_true', help='Capture the two multicolor Dock animations only')
-    shell.add_argument('--ref', help='Tahoe source ref (default: current recommended release)')
+    shell.add_argument('--ref', default='HEAD', help='Tahoe candidate commit (default: local HEAD)')
     shell.add_argument('--vm-image', type=Path, required=True)
     shell.add_argument('--output', type=Path, required=True)
     shell.add_argument('--edition', choices=EDITIONS, action='append')
     shell.add_argument('--guest-package', type=Path, action='append', default=[], help='Offline SDK dependency for the prepared guest')
     previews = sub.add_parser('file-previews', help='Capture focused Nautilus/Dolphin installer previews only')
-    previews.add_argument('--ref', help='Tahoe source ref (default: current recommended release)')
+    previews.add_argument('--ref', default='HEAD', help='Tahoe candidate commit (default: local HEAD)')
     previews.add_argument('--resume', action='store_true', help='Reuse this failed capture overlay with the identical source archive')
     previews.add_argument('--vm-image', type=Path, required=True)
     previews.add_argument('--output', type=Path, required=True)
@@ -83,13 +83,6 @@ def main(argv=None):
         command.add_argument('--tahoe-repo', type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.command in ('capture', 'capture-readme-photos', 'file-previews') and args.ref is None:
-            from vm_release import recommended_ref, TAHOE_REPOSITORY
-            _, args.ref = recommended_ref(TAHOE_REPOSITORY)
-            if subprocess.run(['git', '-C', args.repo, 'cat-file', '-e', args.ref + '^{commit}'],
-                              stderr=subprocess.DEVNULL).returncode:
-                subprocess.run(['git', '-C', args.repo, 'fetch', '--no-tags',
-                                'https://github.com/' + TAHOE_REPOSITORY + '.git', args.ref], check=True)
         if args.command in ('stage', 'review') and args.ref is None:
             args.ref = json.loads((args.bundle / 'manifest.json').read_text())['source_commit']
         if args.command == 'capture-readme-photos':

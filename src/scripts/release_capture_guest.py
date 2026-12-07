@@ -163,7 +163,7 @@ def setup(repo, profile, edition, scope=None):
     choices = defaults() | {'appearance': 'light', 'reset_layout': True}
     if scope == 'demo':
         choices['desktop_widget_selection'] = ['calendar', 'clock-analog', 'photos', 'weather']
-    if scope in ('dock', 'menu', 'installer', 'demo'):
+    if scope in ('dock', 'menu', 'installer'):
         choices['icons'] = 'keep'
     if scope == 'menu':
         choices['plymouth'] = False

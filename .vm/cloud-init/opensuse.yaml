@@ -163,7 +163,7 @@ write_files:
       done
       [[ -f "$source_dir/install" ]] || exit 1
       mkdir -p "$worktree"
-      rsync -a --delete \
+      rsync -a --checksum --delete \
           --exclude=.git --exclude=.vm --exclude=build \
           "$source_dir/" "$worktree/"
       cd "$worktree"
