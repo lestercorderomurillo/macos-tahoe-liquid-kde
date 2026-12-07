@@ -1988,5 +1988,8 @@
   "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 발견되지 않았습니다 — 점프 Nautilus 북마크",
   "Open KDE System Settings": "KDE 시스템 설정 열기",
   "Turn off to open KDE System Settings.": "이 옵션을 끄면 KDE 시스템 설정이 열립니다.",
-  "Could not save the Apple menu preference.": "Apple 메뉴 설정을 저장할 수 없습니다."
+  "Could not save the Apple menu preference.": "Apple 메뉴 설정을 저장할 수 없습니다.",
+  "Share log…": "로그 공유…",
+  "Review the log, then paste it into a public GitHub issue.": "로그를 검토한 후 GitHub의 공개 이슈에 붙여 넣으세요.",
+  "Copy and open GitHub": "복사하고 GitHub 열기"
 }

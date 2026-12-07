@@ -1988,5 +1988,8 @@
   "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs niet gevonden — Nautilus-boekwijzers overspringen",
   "Open KDE System Settings": "KDE-systeeminstellingen openen",
   "Turn off to open KDE System Settings.": "Schakel deze optie uit om de KDE-systeeminstellingen te openen.",
-  "Could not save the Apple menu preference.": "De voorkeur voor het Apple-menu kon niet worden opgeslagen."
+  "Could not save the Apple menu preference.": "De voorkeur voor het Apple-menu kon niet worden opgeslagen.",
+  "Share log…": "Logboek delen…",
+  "Review the log, then paste it into a public GitHub issue.": "Controleer het logboek en plak het vervolgens in een openbaar GitHub-issue.",
+  "Copy and open GitHub": "Kopiëren en GitHub openen"
 }

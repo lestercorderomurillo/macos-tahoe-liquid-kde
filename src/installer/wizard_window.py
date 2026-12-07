@@ -14,6 +14,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import unicodedata
 import subprocess
@@ -22,7 +23,7 @@ import time
 
 from PyQt6 import sip
 from PyQt6.QtCore import QObject, QPersistentModelIndex, QSignalBlocker, QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
-from PyQt6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
+from PyQt6.QtGui import QDesktopServices, QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
 from PyQt6.QtWidgets import (
     QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
     QGraphicsColorizeEffect, QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
@@ -5772,7 +5773,14 @@ class InstallerWindow(OpaqueSurface):
         save.setObjectName("saveInstallationLog")
         save.clicked.connect(self.save_log)
         controls.addWidget(save)
-        for button in (self.details_toggle, copy, save):
+        actions = [self.details_toggle, copy, save]
+        if self.page != "progress":
+            share = QPushButton(self.t("Share log…"))
+            share.setObjectName("shareInstallationLog")
+            share.clicked.connect(self.report_bug)
+            controls.addWidget(share)
+            actions.append(share)
+        for button in actions:
             button.setFlat(True)
             button.setFont(relative_font(self, .85))
             button.setStyleSheet(f"border:0; background:transparent; color:{self.accent}; padding:4px 0;")
@@ -5822,6 +5830,35 @@ class InstallerWindow(OpaqueSurface):
         self.details_toggle.toggled.connect(expanded)
         self.details_toggle.setChecked(self._details_expanded)
         expanded(self._details_expanded)
+
+    def report_bug(self):
+        dialog = self.settings_dialog("Report a bug")
+        dialog.resize(580, 400)
+        body = QVBoxLayout(dialog)
+        body.addWidget(self.label("Review the log, then paste it into a public GitHub issue."))
+        preview = QPlainTextEdit(dialog)
+        preview.setAccessibleName(self.t("Installation details"))
+        preview.setFont(self._log_font)
+        text = self.bridge.diagnosticText()
+        home = str(Path.home())
+        if home != "/":
+            text = re.sub(re.escape(home) + r"(?=/|\s|$)", "~", text)
+        preview.setPlainText(text)
+        body.addWidget(preview)
+        buttons = QDialogButtonBox(dialog)
+        cancel = GlassButton(self.t("Cancel"))
+        share = GlassButton(self.t("Copy and open GitHub"))
+        buttons.addButton(cancel, QDialogButtonBox.ButtonRole.RejectRole)
+        buttons.addButton(share, QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.rejected.connect(dialog.reject)
+        buttons.accepted.connect(dialog.accept)
+        body.addWidget(buttons)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            QApplication.clipboard().setText(preview.toPlainText())
+            issue = QUrl(f"https://github.com/lestercorderomurillo/macos-{self.asset_edition}-liquid-kde/issues/new")
+            if not QDesktopServices.openUrl(issue):
+                QMessageBox.warning(self, self.t("Report a bug"), issue.toString())
+        dialog.deleteLater()
 
     def save_log(self):
         path, _ = QFileDialog.getSaveFileName(self, self.t("Save installation log"), "installation.log", self.t("Log files (*.log);;All files (*)"))
