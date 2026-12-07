@@ -991,3 +991,27 @@ def test_upgrade_radius_only_snapshot_preserves_existing_outline(monkeypatch, tm
     snapshot = rounded._load_round_corners_snapshot()
     assert snapshot["Size"] == legacy["keys"]["Size"]
     assert snapshot["OutlineThickness"] == {"present": True, "value": "3"}
+
+
+def test_reload_never_replaces_a_previously_mapped_generation(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    import shutil
+
+    effect = tmp_path / "new.so"
+    effect.write_bytes(b"candidate")
+    plugin = tmp_path / "effects/plugins/kwin4_effect_shapecorners.so"
+    plugin.parent.mkdir(parents=True)
+    monkeypatch.setattr(rounded, "_as_root", nullcontext)
+
+    def copy(source, target, label):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        return True
+
+    monkeypatch.setattr(rounded, "sudo_install_file", copy)
+    first = rounded._install_distinct_build(effect, plugin)
+    first_inode = first.stat().st_ino
+    retry = rounded._install_distinct_build(effect, plugin)
+    assert retry == plugin.resolve() and retry != first
+    assert first.stat().st_ino == first_inode
+    assert first.read_bytes() == retry.read_bytes() == effect.read_bytes()

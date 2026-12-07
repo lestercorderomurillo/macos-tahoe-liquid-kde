@@ -67,6 +67,7 @@ def _run_generate_bookmarks(
     written bookmarks path."""
     from steps import nautilus
 
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
 
@@ -147,6 +148,7 @@ def test_bookmarks_missing_user_dirs_is_silent(tmp_path, monkeypatch):
     should be written and no crash should occur."""
     from steps import nautilus
 
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     home = tmp_path / "home"
     home.mkdir()
 
@@ -205,6 +207,7 @@ def test_bookmarks_flag_disabled_skips_generation(tmp_path, monkeypatch):
 def test_bookmarks_backup_created_before_overwrite(tmp_path, monkeypatch):
     """A pre-existing bookmarks file is backed up (content intact)
     before ours is written over it."""
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     home = tmp_path / "home"
     (home / ".config/gtk-3.0").mkdir(parents=True)
     original = "file:///home/user/MyStuff MyStuff\n"
@@ -223,6 +226,7 @@ def test_bookmarks_backup_created_before_overwrite(tmp_path, monkeypatch):
 def test_bookmarks_backup_not_clobbered_on_reinstall(tmp_path, monkeypatch):
     """A second install must not overwrite the backup with our own
     generated file — the true original survives reinstalls."""
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     home = tmp_path / "home"
     (home / ".config/gtk-3.0").mkdir(parents=True)
     original = "file:///home/user/MyStuff MyStuff\n"
@@ -243,6 +247,7 @@ def _run_uninstall_bookmarks(tmp_path, monkeypatch):
     (bookmarks, backup) paths."""
     from steps import nautilus
 
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     home = tmp_path / "home"
     (home / ".config/gtk-3.0").mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(nautilus, "HOME", home)
@@ -261,6 +266,7 @@ def _run_uninstall_bookmarks(tmp_path, monkeypatch):
 def test_uninstall_restores_backed_up_bookmarks(tmp_path, monkeypatch):
     """uninstall() puts the original bookmarks back and removes the
     backup file."""
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     home = tmp_path / "home"
     (home / ".config/gtk-3.0").mkdir(parents=True)
     original = "file:///home/user/MyStuff MyStuff\n"
@@ -276,9 +282,10 @@ def test_uninstall_restores_backed_up_bookmarks(tmp_path, monkeypatch):
 def test_uninstall_removes_generated_bookmarks_without_backup(tmp_path, monkeypatch):
     """When no backup exists (the user had no bookmarks pre-install),
     uninstall() removes the generated file instead of leaving ours."""
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     home = tmp_path / "home"
     (home / ".config/gtk-3.0").mkdir(parents=True)
-    (home / ".config/gtk-3.0/bookmarks").write_text("file:///gen Generated\n")
+    _run_generate_bookmarks(tmp_path, monkeypatch, _EN_DIRS)
 
     bookmarks, backup = _run_uninstall_bookmarks(tmp_path, monkeypatch)
 
@@ -357,3 +364,41 @@ def test_bookmarks_disabled_xdg_dir_is_skipped(tmp_path, monkeypatch):
     assert labels == ["Desktop"], (
         f"disabled dirs must be skipped, got: {labels}"
     )
+
+
+def test_custom_xdg_config_and_existing_fallbacks(tmp_path, monkeypatch):
+    from steps import nautilus
+
+    home = tmp_path / "home"
+    config = tmp_path / "configuration"
+    config.mkdir()
+    for name in ("Mes documents", "Downloads", "Music"):
+        (home / name).mkdir(parents=True)
+    (config / "user-dirs.dirs").write_text(
+        'XDG_DOCUMENTS_DIR="${HOME}/Mes documents" # configured\n'
+        'XDG_DOWNLOAD_DIR="$HOME/ancien"\n'
+        'XDG_MUSIC_DIR="$HOME"\n'
+    )
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(config))
+    monkeypatch.setattr(nautilus, "HOME", home)
+    nautilus._generate_bookmarks()
+    assert (config / "gtk-3.0/bookmarks").read_text().splitlines() == [
+        f"{(home / 'Mes documents').as_uri()} Mes documents",
+        f"{(home / 'Downloads').as_uri()} Downloads",
+    ]
+
+
+def test_absent_xdg_folders_preserve_personal_bookmarks(tmp_path, monkeypatch):
+    from steps import nautilus
+
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setattr(nautilus, "HOME", tmp_path)
+    bookmarks = tmp_path / "config/gtk-3.0/bookmarks"
+    bookmarks.parent.mkdir(parents=True)
+    bookmarks.write_text("file:///srv/projects Projects\n")
+    warnings = []
+    monkeypatch.setattr(nautilus, "warn", warnings.append)
+    nautilus._generate_bookmarks()
+    nautilus._restore_bookmarks()
+    assert bookmarks.read_text() == "file:///srv/projects Projects\n"
+    assert not warnings
