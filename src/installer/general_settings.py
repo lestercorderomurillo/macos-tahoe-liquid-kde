@@ -181,6 +181,9 @@ def general_page(window, applications_title):
     group(language_row, settings_link(window, applications_title, "general-applications",
                                       lambda: window.navigate_settings("applications")))
 
+    group(window.apple_menu_settings(), settings_link(window, "Open KDE System Settings", "general-kde-settings",
+                                                  window.open_system_settings, external=True))
+
     report_title = "Report a bug"
     issue = QUrl(f"https://github.com/lestercorderomurillo/macos-{window.asset_edition}-liquid-kde/issues/new")
 

@@ -451,6 +451,10 @@ Search|Buscar|搜索|Buscar|Suchen
 Search settings|Buscar ajustes|搜索设置|Buscar ajustes|Einstellungen suchen
 Clear search|Borrar búsqueda|清除搜索|Limpar busca|Suche löschen
 No matching settings|No se encontraron ajustes|未找到匹配的设置|Nenhum ajuste encontrado|Keine passenden Einstellungen
+Use Liquid KDE Settings in the Apple menu|Usar los ajustes de Liquid KDE en el menú Apple|在苹果菜单中使用 Liquid KDE 设置|Usar as configurações do Liquid KDE no menu Apple|Liquid-KDE-Einstellungen im Apple-Menü verwenden
+Turn off to open KDE System Settings.|Desactiva esta opción para abrir las preferencias del sistema de KDE.|关闭后将打开 KDE 系统设置。|Desative para abrir as configurações do sistema do KDE.|Ausschalten, um die KDE-Systemeinstellungen zu öffnen.
+Open KDE System Settings|Abrir las preferencias del sistema de KDE|打开 KDE 系统设置|Abrir as configurações do sistema do KDE|KDE-Systemeinstellungen öffnen
+Could not save the Apple menu preference.|No se pudo guardar la preferencia del menú Apple.|无法保存苹果菜单偏好设置。|Não foi possível salvar a preferência do menu Apple.|Die Einstellung für das Apple-Menü konnte nicht gespeichert werden.
 Open Settings|Abrir Ajustes|打开设置|Abrir Ajustes|Einstellungen öffnen
 Welcome|Bienvenida|欢迎|Boas-vindas|Willkommen
 Dock|Dock|程序坞|Dock|Dock
