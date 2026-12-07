@@ -658,6 +658,11 @@ original_size = window.size()
 window.showMinimized()
 bridge._running = False; bridge.finished.emit(0); app.processEvents()
 assert window.page == 'done' and window.isVisible()
+switch = window.content.findChild(QCheckBox, 'choice-liquid_menu_settings')
+switch.click()
+assert not installer_choices.liquid_menu_settings()
+switch.click()
+assert installer_choices.liquid_menu_settings()
 assert not (window.isMaximized() or window.isMinimized() or window.isFullScreen())
 assert window.size() == original_size
 assert not window.transition_screens
@@ -997,6 +1002,10 @@ for section in INSTALL_FLOW[1:]:
         assert window.scroll.verticalScrollBar().maximum() == 0, section
         window.resize(window.minimumSize()); app.processEvents()
     if section == 'desktop':
+        switch = window.content.findChild(QCheckBox, 'choice-liquid_menu_settings')
+        switch.click()
+        assert not window.choices['liquid_menu_settings'] and installer_choices.liquid_menu_settings()
+        switch.click()
         assert set(window.panel_frames) == {'wallpaper', 'layout'}
 assert 'widget_setup' in INSTALL_FLOW
 assert not scrollable_steps.intersection({'theme', 'window_details', 'startup', 'summary'}), scrollable_steps
@@ -1100,10 +1109,17 @@ bridge.updateChecked.emit({'reachable': True, 'available': True, 'latest': 'v1.0
 assert badge.isVisible() and badge.text() == window.locale().toString(1)
 window.render()
 assert update_requests == ['general']
-assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 3
+assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 4
 assert 'support' not in window.section_buttons
 general_links = {button.objectName(): button for button in window.content.findChildren(QPushButton)}
-assert set(general_links) == {'general-applications', 'general-updates', 'general-report'}
+assert set(general_links) == {'general-applications', 'general-updates', 'general-report', 'general-kde-settings'}
+toggle = window.content.findChild(QCheckBox, 'choice-liquid_menu_settings')
+assert toggle.isChecked()
+toggle.click()
+assert not installer_choices.liquid_menu_settings()
+assert not toggle.isChecked()
+toggle.click()
+assert installer_choices.liquid_menu_settings()
 assert general_links['general-applications'].parentWidget().findChild(QComboBox, 'languageSelector')
 assert general_links['general-updates'].parentWidget() is general_links['general-report'].parentWidget()
 assert general_links['general-updates'].y() < general_links['general-report'].y()

@@ -20,6 +20,8 @@
 
 #include <Plasma/Containment>
 #include <Plasma/Corona>
+#include <KConfig>
+#include <KIO/CommandLauncherJob>
 #include <KLocalizedString>
 #include <KWindowSystem>
 #include <KUser>
@@ -756,13 +758,23 @@ void AppMenuApplet::triggerSystemMenu(QQuickItem* ctx)
 
     menu->addSeparator();
 
-    const bool update = hasSettingsUpdate();
+    const KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
+    const bool liquidSettings = preferences.group(QStringLiteral("SystemMenu")).readEntry("UseLiquidSettings", true);
+    const bool update = liquidSettings && hasSettingsUpdate();
     const QString badge = update ? i18n("1 update") : QString();
     static_cast<SystemMenuStyle*>(menu->style())->setUpdateBadge(badge);
     QString settingsLabel = i18n("System Settings…");
     if (update) settingsLabel += QLatin1Char('\t') + badge;
     menu->addAction(icon("iconSystemSettings", QStringLiteral("preferences-system")), settingsLabel,
-        this, [this, update]() { Q_EMIT systemSettingsRequested(update); });
+        this, [this, liquidSettings, update]() {
+            if (liquidSettings) {
+                Q_EMIT systemSettingsRequested(update);
+            } else {
+                auto *job = new KIO::CommandLauncherJob(QStringLiteral("systemsettings"), QStringList{});
+                job->setDesktopName(QStringLiteral("systemsettings"));
+                job->start();
+            }
+        });
     const QString storeCommand = readSetting("cmdAppStore", QString()).trimmed();
     QStringList storeArgs = QProcess::splitCommand(storeCommand.isEmpty() ? QStringLiteral("plasma-discover") : storeCommand);
     if (!storeArgs.isEmpty()) {

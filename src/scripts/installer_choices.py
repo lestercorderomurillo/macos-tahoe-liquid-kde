@@ -90,6 +90,17 @@ def save_widget_dimming(mode: str) -> bool:
         "--file", "mactahoewidgetsrc", "--group", "Desktop", "--key", "DimMode", mode)
 
 
+def liquid_menu_settings() -> bool:
+    menu = _appearance_kconfig("mactahoewidgetsrc").get("SystemMenu", {})
+    return menu.get("UseLiquidSettings", "true").lower() == "true"
+
+
+def save_liquid_menu_settings(enabled: bool) -> bool:
+    from utils import kw_write
+    return kw_write("--file", "mactahoewidgetsrc", "--group", "SystemMenu", "--key",
+                    "UseLiquidSettings", "--type", "bool", str(enabled).lower())
+
+
 def dock_recents_enabled() -> bool:
     dock = _appearance_kconfig("mactahoewidgetsrc").get("Dock", {})
     return dock.get("ShowRecentApps", "true").lower() == "true"
@@ -134,6 +145,7 @@ def defaults() -> dict:
         files="nautilus", nautilus_bookmarks=True, plymouth=True, glass_style="normal",
         oled_care=False, oled_interval=5, oled_max_shift=8,
         desktop_widgets=True, widget_dimming=widget_dimming(), desktop_widget_selection=["calendar", "clock-analog", "photos"],
+        liquid_menu_settings=liquid_menu_settings(),
         dock_show_recents=dock_recents_enabled(), dock_visibility=dock_visibility(), dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
     )
 
@@ -194,6 +206,7 @@ def installed_choices() -> dict | None:
                     if not isinstance(stored, dict) or not stored:
                         return None
                     stored.pop("preserved_icon", None)
+                    stored["liquid_menu_settings"] = liquid_menu_settings()
                     stored["widget_dimming"] = widget_dimming()
                     stored["always_show_spotlight"] = always_show_spotlight()
                     from material_templates import live_blend

@@ -2471,7 +2471,8 @@ class InstallerWindow(OpaqueSurface):
             elif page == "updates":
                 terms += ("Also include experimental updates",)
             elif page == "general":
-                terms += ("Report a bug", "GitHub", "Chip", "Graphics", "Memory", "Startup disk")
+                terms += ("Open KDE System Settings", "Use Liquid KDE Settings in the Apple menu",
+                          "Report a bug", "GitHub", "Chip", "Graphics", "Memory", "Startup disk")
             elif page == "applications":
                 terms += ("System Settings", "KDE")
             elif page == "theme":
@@ -4376,8 +4377,10 @@ class InstallerWindow(OpaqueSurface):
         process.start(picker, ["--geticon", "Desktop", "--title", self.t("Choose an icon")])
 
     def open_system_settings(self):
-        if not QProcess.startDetached("systemsettings", [])[0]:
-            QMessageBox.warning(self, self.t("System Settings"), self.t("Unavailable"))
+        if QProcess.startDetached("systemsettings", [])[0]:
+            return True
+        QMessageBox.warning(self, self.t("System Settings"), self.t("Unavailable"))
+        return False
 
     def page_general(self):
         from general_settings import general_page
@@ -5041,14 +5044,15 @@ class InstallerWindow(OpaqueSurface):
         switch.clicked.connect(lambda keep: self.select(key, "keep" if keep else theme_value()))
         return switch
 
-    def live_preference_switch(self, key, label, read, save, error):
+    def live_preference_switch(self, key, label, read, save, error, *, live=False):
         toggle = SettingsSwitch(self.t(label))
         toggle.setObjectName("choice-" + key)
-        value = read() if self.settings_mode else self.choices[key]
+        live = live or self.settings_mode
+        value = read() if live else self.choices[key]
         toggle.setChecked(value)
 
         def choose(enabled):
-            if self.settings_mode:
+            if live:
                 if not save(enabled):
                     toggle.setChecked(read())
                     QMessageBox.warning(self, self.t("Save failed"), self.t(error))
@@ -5059,6 +5063,24 @@ class InstallerWindow(OpaqueSurface):
 
         toggle.clicked.connect(choose)
         return toggle
+
+    def apple_menu_settings(self):
+        from installer_choices import liquid_menu_settings, save_liquid_menu_settings
+
+        panel = QWidget()
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(SETTINGS_ROW_INSET, 4, SETTINGS_ROW_INSET, 4)
+        layout.setSpacing(0)
+        toggle = self.live_preference_switch(
+            "liquid_menu_settings", "Use Liquid KDE Settings in the Apple menu",
+            liquid_menu_settings, save_liquid_menu_settings, "Could not save the Apple menu preference.",
+            live=self.page == "done")
+        hint = self.label("Turn off to open KDE System Settings.")
+        hint.setProperty("mutedText", True)
+        toggle.setAccessibleDescription(hint.text())
+        layout.addWidget(toggle)
+        layout.addWidget(hint)
+        return panel
 
     def spotlight_switch(self, label):
         from installer_choices import smart_search_enabled, save_smart_search
@@ -5130,6 +5152,7 @@ class InstallerWindow(OpaqueSurface):
         reset.setObjectName("reset-dock")
         reset.clicked.connect(self.edit_layout_reset)
         if not self.settings_mode and self.page == "desktop":
+            self.body.addWidget(self.apple_menu_settings())
             actions = QHBoxLayout()
             actions.addStretch()
             actions.addWidget(button)
@@ -5569,6 +5592,8 @@ class InstallerWindow(OpaqueSurface):
             ("wallpaper", "Background", value("wallpaper"), "wallpaper"),
             ("desktop_widgets", "Desktop widgets", enabled("desktop_widgets"), "desktop_widgets"),
             ("launcher", "Always show smart Spotlight", enabled("always_show_spotlight"), "launcher"),
+            ("liquid_menu_settings", "Apple menu", self.t("Liquid KDE Settings" if c["liquid_menu_settings"]
+                                                       else "KDE System Settings"), "layout"),
             ("panel", "Desktop", desktop or self.t("Keep"), "layout"),
             ("dock_apps", "Dock apps", self.dock_app_summary() + (" · " + self.t("macOS-style Dock icons" if c["dock_appearance"] == "macos" else "Application icons") if not keep_layout and c["dock"] and c["dock_appearance"] not in ("auto", "keep") else ""), "layout"),
             ("window_controls", "Window controls", value("window_controls"), "window_controls"),
@@ -5889,6 +5914,7 @@ class InstallerWindow(OpaqueSurface):
         self.body.addWidget(self.label(title, heading=True))
         if skipped:
             self.body.addWidget(self.label("Desktop preferences were left unchanged."))
+        self.body.addWidget(self.apple_menu_settings())
         self.completion()
 
     def page_removed(self):
@@ -5975,6 +6001,11 @@ class InstallerWindow(OpaqueSurface):
         if self.page in MATERIAL_PAGES:
             return
         if self.page == "done" and self.install_activated():
+            from installer_choices import liquid_menu_settings
+            if not liquid_menu_settings():
+                if self.open_system_settings():
+                    self.close()
+                return
             self.reopen_settings_section = self.settings_history[self.settings_index][0] if self.reconfiguring else "theme"
             if self.reopen_settings_section in MATERIAL_PAGES:
                 self.reopen_settings_section = "theme"
