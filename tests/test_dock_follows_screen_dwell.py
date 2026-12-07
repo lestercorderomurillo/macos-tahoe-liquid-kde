@@ -53,7 +53,7 @@ def run(steps, prelude=""):
 
 def test_moves_after_edge_dwell_and_departure_animation():
     out = run('point(2500, 1079); const before = moves.length; timers[0].fire(); moves.unshift(before);')
-    assert out["interval"] == 1500
+    assert out["interval"] == 1000
     assert out["moves"] == [0, "B"]
 
 

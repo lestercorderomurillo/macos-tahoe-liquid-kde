@@ -12,7 +12,7 @@
 // The pointer must rest on another screen's bottom edge this long before the
 // Dock moves there, so a click near the bottom of a window, such as a chat
 // input, does not pull the Dock over it.
-const DWELL_MS = 1280;
+const DWELL_MS = 780;
 // The mttkde_dock_flush effect slides the Dock down off its screen once the
 // rest is over; move the panel only after that slide, so the Dock then rises
 // from below the new screen's edge.
