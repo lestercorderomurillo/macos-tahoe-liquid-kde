@@ -70,7 +70,7 @@ Dieses Projekt passt das Erscheinungsbild deines KDE-Desktops unter Linux an. Es
 ### Demo
 
 <p align="center">
-  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-447fca39e7d7.webp" alt="Darstellungseinstellungen von Golden Gate mit dem Hintergrundbild Iridescence und der Liquid-Glass-Vorschau bei geöffnetem Kontrollzentrum" width="1092">
+  <img src="src/screenshots/previews/golden-gate-iridescence-appearance-4e69e5d012cb.gif" alt="Darstellungseinstellungen von Golden Gate mit dem Hintergrundbild Iridescence und der Liquid-Glass-Vorschau bei geöffnetem Kontrollzentrum" width="1092">
 </p>
 
 <p align="center">

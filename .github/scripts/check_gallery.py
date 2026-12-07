@@ -66,7 +66,7 @@ def main():
     dock = "src/screenshots/" + manifest["dock_settings_animation"]["path"]
     files = git("ls-tree", "-r", "--name-only", args.head).decode().splitlines()
     covers = [p for p in files if re.fullmatch(
-        r"src/screenshots/previews/golden-gate-iridescence-appearance-[a-f0-9]{12}\.webp", p)]
+        r"src/screenshots/previews/golden-gate-iridescence-appearance-[a-f0-9]{12}\.(?:webp|gif)", p)]
     if len(covers) != 1 or dock not in files:
         raise SystemExit("Missing Iridescence cover or Dock animation")
     demos = {covers[0], dock}
