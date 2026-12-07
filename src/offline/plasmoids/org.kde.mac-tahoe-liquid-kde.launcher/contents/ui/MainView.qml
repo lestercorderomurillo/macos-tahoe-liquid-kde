@@ -31,15 +31,15 @@ Item {
     readonly property bool showingResults: scopedResults || searching
     property real clipboardProgress: clipboardMode ? 1 : 0
     Behavior on clipboardProgress {
-        enabled: root.visible
+        enabled: root.browserVisible
         NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
     }
     readonly property var clipboard: clipboardModel
     readonly property var clipboardList: clipboardView
     Tahoe.ClipboardModel {
         id: clipboardModel
-        active: root.visible && (main.clipboardMode || main.clipboardProgress > 0)
-        onCopied: root.visible = false
+        active: root.browserVisible && (main.clipboardMode || main.clipboardProgress > 0)
+        onCopied: root.toggle()
     }
     function showClipboard(value) {
         selectCategory(value ? MainView.Clipboard : MainView.Applications);
@@ -60,7 +60,6 @@ Item {
 	readonly property bool detachedSearch: root.floatingSearch
 	readonly property bool tahoeStyle: true // Both entry points use the current Apps grid.
 	readonly property real inlineSearchHeight: 40
-	readonly property real searchPopupGap: Math.round(11 * kicker.interfaceScale)
 	readonly property real gridTopSpacing: detachedSearch ? 31 : 14
 	// QWindow.active also includes transient parents/siblings, such as the panel.
 	readonly property bool popupHasFocus: {
@@ -81,7 +80,7 @@ Item {
 	readonly property bool menuOpen: searchBar.menuOpen || clipboardView.menuOpen
 
 	function focusSearch() {
-		if (!root.visible || kicker.outgoingWindow === root) return;
+		if (!root.browserVisible || kicker.outgoingWindow === root) return;
         if (smartSurface) {
             kicker.spotlightWindow.requestActivate();
             kicker.spotlightWindow.inputField.forceActiveFocus(Qt.PopupFocusReason);
@@ -93,7 +92,7 @@ Item {
         if (inlineSearchBar.textField.activeFocus) root.openingSearchFocus = false;
     }
 	onMenuOpenChanged: {
-		if (!menuOpen && root.visible) {
+		if (!menuOpen && root.browserVisible) {
 			root.checkDismissal();
 		}
 	}
@@ -108,7 +107,7 @@ Item {
         MenuButton { id: browserMenu; anchors.centerIn: parent }
     }
 
-    Tahoe.PopupBackdrop { id: appBackdrop; window: root }
+    Tahoe.PopupBackdrop { id: appBackdrop; window: main.smartSurface ? kicker.spotlightWindow : root }
     function materialFill(settings) {
         const saved = isDarkTheme ? settings.darkOpacity : settings.lightOpacity;
         return LauncherGlass.base(saved);
@@ -128,7 +127,7 @@ Item {
             profile.scope === "component" ? view.visibleSamples : samples, profile) : textColor;
     }
     function categorySamples(label, view, backing) {
-        if (!root.glassSettings.dynamicTinting || !root.visible) return [];
+        if (!root.glassSettings.dynamicTinting || !root.browserVisible) return [];
         appBackdrop.backdropRevision;
         view.contentX;
         for (let ancestor = label; ancestor; ancestor = ancestor.parent) {
@@ -144,12 +143,12 @@ Item {
     // Moving glyphs immediately leave their sampled backdrop. Keep their last
     // tint during a flick and sample the final position when scrolling settles.
     readonly property var appsViewport: showingResults ? searchList : appList.viewItem
-    readonly property Item scrollingContent: root.visible && !clipboardMode && root.glassSettings.dynamicTinting
+    readonly property Item scrollingContent: root.browserVisible && !clipboardMode && root.glassSettings.dynamicTinting
         && (appsViewport?.moving || appsViewport?.movedWithWheel) ? appsViewport.contentItem : null
     readonly property color appMaterialFill: materialFill(root.glassSettings)
     readonly property var labelProfile: root.glassSettings.contrastProfiles["launcher.label"]
     function useTextRuns(label) {
-        return root.visible && root.glassSettings.dynamicTinting && (labelProfile.scope === "letter"
+        return root.browserVisible && root.glassSettings.dynamicTinting && (labelProfile.scope === "letter"
             || (labelProfile.scope === "line" && label.wrapMode !== Text.NoWrap && label.maximumLineCount > 1));
     }
     function labelRuns(item, value) {

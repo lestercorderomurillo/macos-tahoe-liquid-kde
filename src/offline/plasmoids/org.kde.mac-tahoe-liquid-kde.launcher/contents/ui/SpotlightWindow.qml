@@ -22,10 +22,11 @@ PlasmaCore.Dialog {
     flags: Qt.WindowStaysOnTopHint
     location: PlasmaCore.Types.Floating
     backgroundHints: PlasmaCore.Dialog.NoBackground
-    hideOnWindowDeactivate: !kicker.appsWindow?.spotlightMenuOpen && !browsing && kicker.outgoingWindow !== popup
+    hideOnWindowDeactivate: !kicker.appsWindow?.spotlightMenuOpen && !kicker.appsWindow?.browserMenuOpen && kicker.outgoingWindow !== popup
 
     property bool browsing: false
     readonly property alias inputField: input
+    readonly property alias browserContent: browserContent
     readonly property alias browserOptionsSlot: optionsSlot
     property bool smartSearch: false
     property bool choosing: false
@@ -89,7 +90,7 @@ PlasmaCore.Dialog {
         : (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions))
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
     property int bodyHeight: openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight / uiScale - barHeight)
-        : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, logicalHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, logicalHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : resultsPanel ? listHeight : 0
+        : browsing ? browseHeight : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, logicalHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, logicalHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : resultsPanel ? listHeight : 0
     Behavior on bodyHeight {
         enabled: popup.visible
         NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
@@ -122,10 +123,6 @@ PlasmaCore.Dialog {
             })));
         }
     }
-    function browserPanelPosition(panelWidth, panelGap) {
-        const center = canvas.mapToGlobal(canvas.width / 2, barHeight);
-        return Qt.point(Math.round(center.x - panelWidth / 2), Math.round(center.y + panelGap));
-    }
     function position() {
         x = anchoredLeft;
         y = kicker.searchAnchor.y;
@@ -133,7 +130,8 @@ PlasmaCore.Dialog {
     function leaveBrowser() {
         if (!browsing) return;
         browsing = false;
-        kicker.appsWindow.visible = false;
+        kicker.appsWindow.fromSpotlight = false;
+        kicker.appsWindow.reset();
         input.clear();
     }
     function openSearch(smart) {
@@ -395,11 +393,17 @@ PlasmaCore.Dialog {
         }
         GlassPane {
             id: body
-            visible: !popup.previewing && popup.smartSearch && (popup.modeMenu || popup.resultsPanel || popup.inlineAnswer) && popup.bodyHeight > 0
+            visible: !popup.previewing && popup.smartSearch && (popup.browsing || popup.modeMenu || popup.resultsPanel || popup.inlineAnswer) && popup.bodyHeight > 0
             y: popup.barHeight + popup.gap
             width: canvas.width
             height: popup.bodyHeight
             radius: Math.min(38, width / 2, height / 2)
+        }
+        Item {
+            id: browserContent
+            anchors.fill: body
+            visible: popup.browsing
+            clip: true
         }
         Item {
             id: optionsSlot
@@ -423,7 +427,7 @@ PlasmaCore.Dialog {
             Rectangle {
                 anchors.fill: parent
                 z: -1
-                visible: popup.smartSearch && !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere
+                visible: popup.smartSearch && popup.scope === Native.SpotlightModel.Everywhere
                 radius: height / 2
                 antialiasing: true
                 gradient: Gradient {
@@ -443,7 +447,7 @@ PlasmaCore.Dialog {
             }
             ControlsImpl.IconImage {
                 id: leading
-                visible: popup.browsing || !popup.smartSearch || popup.scope !== Native.SpotlightModel.Everywhere
+                visible: (popup.browsing && kicker.appsWindow.clipboardMode) || !popup.smartSearch || popup.scope !== Native.SpotlightModel.Everywhere
                 anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : classicMagnifier ? 18 : 15
                 anchors.verticalCenter: parent.verticalCenter
                 readonly property bool classicMagnifier: !popup.smartSearch && !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere
@@ -465,7 +469,7 @@ PlasmaCore.Dialog {
                 background: null
                 color: popup.ink
                 placeholderTextColor: "#dadddf"
-                placeholderText: popup.browsing ? popup.modes[kicker.appsWindow.clipboardMode ? 3 : 0] : popup.chat ? i18n("Ask a follow-up")
+                placeholderText: popup.browsing && kicker.appsWindow.clipboardMode ? popup.modes[3] : popup.chat ? i18n("Ask a follow-up")
                     : popup.scope === Native.SpotlightModel.Files ? popup.modes[1]
                     : popup.scope === Native.SpotlightModel.Actions ? popup.modes[2]
                     : popup.smartSearch ? i18n("Search or Ask") : i18n("Spotlight Search")
@@ -527,14 +531,21 @@ PlasmaCore.Dialog {
                 }
             }
             ControlsImpl.IconImage {
-                visible: !popup.browsing && popup.smartSearch && !popup.working && popup.scope === Native.SpotlightModel.Everywhere && (!popup.chat || input.text.length > 0)
+                visible: (!popup.browsing || !kicker.appsWindow.clipboardMode) && popup.smartSearch && !popup.working && popup.scope === Native.SpotlightModel.Everywhere && (!popup.chat || input.text.length > 0)
                 anchors.right: parent.right; anchors.rightMargin: popup.conversation ? 46 : 76
                 anchors.verticalCenter: parent.verticalCenter
                 width: popup.conversation ? 22 : 28; height: width
                 name: input.text ? "go-up-symbolic" : "audio-input-microphone-symbolic"
                 color: "white"; opacity: askPointer.hovered ? 1 : .85
                 HoverHandler { id: askPointer }
-                TapHandler { onTapped: if (input.text) popup.ask(); else popup.choosing = !popup.choosing }
+                TapHandler {
+                    onTapped: {
+                        const question = input.text.trim();
+                        if (popup.browsing) popup.leaveBrowser();
+                        if (question) popup.submitQuestion(question);
+                        else popup.choosing = !popup.choosing;
+                    }
+                }
             }
         }
         Column {

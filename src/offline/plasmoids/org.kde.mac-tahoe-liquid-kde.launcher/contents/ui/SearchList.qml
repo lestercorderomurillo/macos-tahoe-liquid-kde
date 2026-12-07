@@ -13,7 +13,7 @@ AppListView {
     id: searchList
     model: Native.SpotlightModel { id: matches }
     function updateResults() {
-        const active = root.visible && !main.clipboardMode;
+        const active = root.browserVisible && !main.clipboardMode;
         const text = active ? main.searchText : "";
         const scope = active && main.category === MainView.Files ? Native.SpotlightModel.Files
             : active && main.category === MainView.Actions ? Native.SpotlightModel.Actions
@@ -28,7 +28,7 @@ AppListView {
     }
     Connections {
         target: root
-        function onVisibleChanged() { searchList.updateResults(); }
+        function onBrowserVisibleChanged() { searchList.updateResults(); }
     }
     onCountChanged: currentIndex = count ? 0 : -1
     PlasmaExtras.PlaceholderMessage {

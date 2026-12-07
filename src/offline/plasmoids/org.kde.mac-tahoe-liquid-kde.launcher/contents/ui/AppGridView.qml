@@ -135,8 +135,8 @@ GridView {
 
     Connections {
         target: root
-        function onVisibleChanged() {
-            if (!root.visible) {
+        function onBrowserVisibleChanged() {
+            if (!root.browserVisible) {
                 grid.currentIndex = 0
                 grid.positionViewAtBeginning()
             } else {

@@ -7,6 +7,15 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Applications inside Search or Ask on dev
+
+On a 3840 × 2160 Plasma Wayland guest, the mode selector and Applications grid
+rendered in the same lower glass panel. KWin reported only the Search or Ask
+window while opening Applications, filtering the grid, clearing a query,
+and moving to Clipboard and Files. Typing Kate in the expanded browser and
+pressing Enter launched the editor and dismissed the launcher. With Search or
+Ask disabled, the Dock opened the standalone Applications window.
+
 ## Launcher options menu on dev
 
 In a disposable Plasma Wayland guest, the shared options menu opened Files,

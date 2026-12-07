@@ -140,9 +140,12 @@ PlasmoidItem {
         appsWindow.openBrowser(clipboard);
     }
     function showSpotlightBrowser() {
-        if (!spotlightWindow.smartSearch) prepareSwitch(spotlightWindow, appsWindow);
-        appsWindow.visible = true;
-        if (spotlightWindow.smartSearch) spotlightWindow.inputField.forceActiveFocus();
+        if (spotlightWindow.smartSearch) {
+            spotlightWindow.inputField.forceActiveFocus();
+        } else {
+            prepareSwitch(spotlightWindow, appsWindow);
+            appsWindow.visible = true;
+        }
     }
     Component {
         id: spotlightComponent

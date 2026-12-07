@@ -17,8 +17,8 @@ Window {
 	id: root
 	title: "mttkde-apps"
 	readonly property bool floatingSearch: fromSpotlight && smartSearch
-    transientParent: floatingSearch ? kicker.spotlightWindow : kicker.Window.window
-    onFloatingSearchChanged: NativeGlass.ShellDialog.setLauncherTakesFocus(root, !floatingSearch)
+    readonly property bool browserVisible: visible || (floatingSearch && !!kicker.spotlightWindow?.visible)
+    readonly property alias browserMenuOpen: main.menuOpen
     property bool smartSearch: false
     property bool fromSpotlight: false
     readonly property bool goldenGateEdition: main.goldenGateEdition
@@ -39,10 +39,9 @@ Window {
 	objectName: "popupWindow"
     color: "transparent"
     flags: Qt.Dialog | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
-        | (floatingSearch ? Qt.WindowDoesNotAcceptFocus : 0)
     readonly property int popupWidth: Math.max(1, Math.min(Math.round(fs.preferredWidth * kicker.interfaceScale), workArea.width - (fromSpotlight ? 32 : 0)))
     readonly property int popupHeight: Math.max(1, Math.min(Math.round(fs.preferredHeight * kicker.interfaceScale), fromSpotlight
-        ? kicker.searchHeightLimit - searchSpace : Math.min(gridHeight, workArea.height - searchSpace)))
+        ? kicker.searchHeightLimit : Math.min(gridHeight, workArea.height)))
 
     minimumWidth: popupWidth
     maximumWidth: popupWidth
@@ -86,11 +85,15 @@ Window {
 		}
 	}
 	readonly property int iconSize: Math.min(cellSizeWidth, Math.round(configuredIconSize * 70 / 64))
-	readonly property int columns: Math.max(1, Math.min(8, Plasmoid.configuration.numberColumns))
+	readonly property int columns: {
+        const limit = floatingSearch ? Math.floor((kicker.spotlightWindow.surfaceWidth - gridFramePadding)
+            / (configuredIconSize * 1.5)) : 8;
+        return Math.max(1, Math.min(8, Plasmoid.configuration.numberColumns, limit));
+    }
 	// Compress the column pitch when the preferred grid would exceed the available screen.
 	readonly property int cellSizeWidth: {
 		const pitch = Math.round(configuredIconSize * 115 / 64);
-		const available = workArea.width / kicker.interfaceScale - (fromSpotlight ? 32 : 0) - gridFramePadding;
+		const available = (floatingSearch ? kicker.spotlightWindow.surfaceWidth : workArea.width / kicker.interfaceScale) - gridFramePadding;
 		return available > 0 ? Math.max(1, Math.min(pitch, Math.floor(available / columns))) : pitch;
 	}
 	readonly property int gridFramePadding: 39
@@ -126,7 +129,8 @@ Window {
     onWidthChanged: Qt.callLater(syncPopupSize)
 
 	function toggle() {
-		root.visible = false;
+        if (floatingSearch) kicker.spotlightWindow.visible = false;
+        else root.visible = false;
 	}
 
 	function reset() {
@@ -134,7 +138,6 @@ Window {
 	}
 
     readonly property rect workArea: kicker.workArea
-    readonly property int searchSpace: main.smartSurface ? kicker.spotlightWindow.barHeight * kicker.interfaceScale + main.searchPopupGap : 0
     readonly property int gridHeight: Math.round(kicker.interfaceScale * (rows * cellSizeHeight + Math.round(configuredIconSize / 2)
         + (floatingSearch ? 80 : 137)))
     onWorkAreaChanged: if (visible) Qt.callLater(reposition)
@@ -142,12 +145,11 @@ Window {
 
 	function popupPosition(width) {
         if (fromSpotlight) {
-            if (main.smartSurface) return kicker.spotlightWindow.browserPanelPosition(width, main.searchPopupGap);
             return Qt.point(Math.round(kicker.searchAnchor.x - width / 2), kicker.searchAnchor.y);
         }
         // Keep the dock search field at its normal Apps position, even when
         // the clipboard has only one row or its history grows while visible.
-        const height = Math.min(workArea.height, gridHeight + searchSpace);
+        const height = Math.min(workArea.height, gridHeight);
 		const anchor = dockAnchor || kicker;
         const screen = kicker.screenGeometry.width > 0 ? kicker.screenGeometry : workArea;
 
@@ -200,7 +202,7 @@ Window {
 
 		const left = Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - width));
 		const top = Math.max(workArea.y, Math.min(y, workArea.y + workArea.height - height));
-		return Qt.point(Math.round(left), Math.round(top + searchSpace));
+		return Qt.point(Math.round(left), Math.round(top));
 	}
 
 	FocusScope {
@@ -233,8 +235,9 @@ Window {
 
 			MainView {
 				id: main
-				width: mainItem.width - fs.innerPadding
-				height: mainItem.height - fs.innerPadding * (main.tahoeStyle ? 1 : 2)
+				parent: root.floatingSearch ? kicker.spotlightWindow.browserContent : mainItem
+                width: parent.width - fs.innerPadding
+				height: Math.max(0, parent.height - fs.innerPadding - (root.floatingSearch ? y : 0))
 				x: fs.innerPadding
 				y: main.smartSurface && !main.clipboardMode ? kicker.siriCategoryTopInset : main.detachedSearch && !main.clipboardMode ? kicker.categoryTopInset : main.tahoeStyle ? 8 : fs.innerPadding
 			}

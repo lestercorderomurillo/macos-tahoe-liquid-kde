@@ -106,8 +106,8 @@ ListView {
 
     Connections {
 		target: root
-		function onVisibleChanged() {
-			if (!root.visible) {
+		function onBrowserVisibleChanged() {
+			if (!root.browserVisible) {
 				listView.currentIndex = 0
 				listView.positionViewAtBeginning()
 			}
