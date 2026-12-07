@@ -484,15 +484,14 @@ assert all(label.pixmap().isNull() for label in window.content.findChildren(QLab
 options[1].click(); assert not window.choices['firefox']
 from wizard_window import SettingsSwitch
 window.page = 'boot'; window.render(); app.processEvents()
-boot = window.content.findChild(SettingsSwitch, 'choice-plymouth')
-preview = window.content.findChild(QLabel, 'bootAnimationPreview')
-size = preview.pixmap().deviceIndependentSize()
-assert (size.width(), size.height()) == (80, 80)
-assert preview.pixmap().toImage().pixelColor(0, 0).alpha() == 0
-assert preview.geometry().right() < boot.geometry().left()
-assert boot.isChecked() == window.choices['plymouth']
-initial = boot.isChecked()
-boot.click(); assert window.choices['plymouth'] is not initial
+from wizard_window import AppearanceSample
+for choice in ('keep', 'auto', 'debian', 'apple'):
+    tile = window.content.findChild(AppearanceSample, 'choice-boot_icon-' + choice)
+    assert not tile.icon().isNull()
+    tile.click()
+    assert tile.isChecked() and window.choices['plymouth'] == (choice != 'keep')
+    if choice != 'keep':
+        assert window.choices['boot_icon'] == choice
 window.page = 'launcher'; window.render(); app.processEvents()
 toggle = window.content.findChild(SettingsSwitch, 'choice-always_show_spotlight')
 preview = window.content.findChild(QLabel, 'spotlightPreview')

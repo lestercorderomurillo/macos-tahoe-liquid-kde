@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 
 from desktop_widget_settings import NAMES as DESKTOP_WIDGET_NAMES
+from boot_icons import LABELS as BOOT_ICONS
 from accent_colors import COLORS
 from launcher_defaults import edition_name
 from theme_switch import icon_appearance, WALLPAPER_PAIRS as WALLPAPERS, _appearance_kconfig, _named_mode, _read_appearance_state
@@ -22,6 +23,7 @@ from theme_switch import icon_appearance, WALLPAPER_PAIRS as WALLPAPERS, _appear
 from material_templates import LEGACY_STYLES, PRESETS as GLASS_PRESETS, validate_material
 
 ENUMS = {
+    "boot_icon": tuple(key for key in BOOT_ICONS if key != "keep"),
     "appearance": ("auto", "light", "dark"),
     "widget_dimming": ("auto", "always", "never"),
     "dock_visibility": ("autohide", "none", "dodgewindows"),
@@ -142,7 +144,7 @@ def defaults() -> dict:
         wallpaper_explicit=True, wallpaper_path="", launcher="tahoe", panel=True, dock=True, reset_layout=True,
         backdrop_blur_mix=True, acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
-        files="nautilus", nautilus_bookmarks=True, plymouth=True, glass_style="normal",
+        files="nautilus", nautilus_bookmarks=True, plymouth=True, boot_icon="apple", glass_style="normal",
         oled_care=False, oled_interval=5, oled_max_shift=8,
         desktop_widgets=True, widget_dimming=widget_dimming(), desktop_widget_selection=["calendar", "clock-analog", "photos"],
         liquid_menu_settings=liquid_menu_settings(),

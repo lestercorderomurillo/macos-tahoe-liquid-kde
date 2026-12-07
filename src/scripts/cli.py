@@ -105,7 +105,7 @@ FEATURE_DESC = {
     "terminal": "Tahoe Terminal for Kitty",
     "firefox": "Browser theme",
     "sddm": "Login screen",
-    "plymouth": "Boot animation",
+    "plymouth": "Boot icon",
     "apps": "Application settings",
     "nautilus": "File manager",
     "nautilus_bookmarks": "Sidebar shortcuts",

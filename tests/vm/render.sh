@@ -148,15 +148,8 @@ validate_capture() {
         -crop "${bar_w}x${bar_h}+${bar_x}+${bar_y}" +repage \
         -colorspace Gray -format '%[fx:mean]' info:)
 
-    if [[ "$mode" == "boot" ]]; then
-        # The staged test hook drives 65% progress. A missing fill is far below
-        # this threshold, so a logo-only boot frame cannot pass silently.
-        if ! metric_at_least "$bar_mean" 0.45; then
-            ui_fail "boot progress fill is missing (mean=$bar_mean)"
-            return 1
-        fi
-    elif ! metric_at_most "$bar_mean" 0.04; then
-        ui_fail "shutdown unexpectedly shows a progress bar (mean=$bar_mean)"
+    if ! metric_at_most "$bar_mean" 0.04; then
+        ui_fail "$mode unexpectedly shows a progress bar (mean=$bar_mean)"
         return 1
     fi
 
@@ -221,22 +214,6 @@ ui_ok "nested X framebuffer ready"
 
 ui_step "copying theme source into /usr/share/plymouth/themes/"
 cp -r "$SRC" "$DEST"
-
-# Exercise a state a normal preview does not reach deterministically: a
-# non-zero boot progress fill. This modifies only the temporary test copy and
-# is removed by cleanup; the shipped OG script remains byte-for-byte intact.
-printf '%s\n' \
-    '' \
-    '# MTTKDE render-harness hook (temporary staged copy only).' \
-    'fun mttkde_harness_progress(duration, ignored)' \
-    '{' \
-    '  on_boot_progress(duration, 0.65);' \
-    '}' \
-    'if (show_progress)' \
-    '{' \
-    '  Plymouth.SetBootProgressFunction(mttkde_harness_progress);' \
-    '  on_boot_progress(0, 0.65);' \
-    '}' >> "$DEST/MacTahoeLiquidKde.script"
 
 # ── render boot + shutdown ──────────────────────────────────────────────
 

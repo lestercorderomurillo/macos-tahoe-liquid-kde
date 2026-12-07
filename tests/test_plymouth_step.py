@@ -99,22 +99,12 @@ def test_plymouth_script_brackets_balanced():
 
 
 def test_plymouth_theme_directory_is_minimal():
-    """The theme ships exactly: metadata, the .script, the logo
-    (PNG + SVG source), and the two progress-bar assets (PNG + SVG
-    source for each). Anything else (LICENSE-* attribution leftovers,
-    dialog PNGs, the upstream's progress_box / progress_bar names)
-    would be dead weight — and worse, would imply behaviour the
-    .script doesn't actually implement."""
     actual = {p.name for p in THEME_SRC.iterdir() if p.is_file()}
     expected = {
         "MacTahoeLiquidKde.plymouth",
         "MacTahoeLiquidKde.script",
         "boot.png",
         "boot.svg",
-        "progress_track.png",
-        "progress_track.svg",
-        "progress_fill.png",
-        "progress_fill.svg",
     }
     assert actual == expected, (
         f"theme dir drift: extra={actual - expected} "
@@ -185,26 +175,14 @@ def test_plymouth_script_handles_portrait_orientation():
 
 
 def test_plymouth_script_loads_each_image_only_once():
-    """Image() reads from disk every call. Calling it inside a callback
-    or per-monitor loop would re-read the file on every tick / window.
-    Pin the load-once invariant for all three sources."""
-    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text(encoding="utf-8")
-    for name in ("boot.png", "progress_track.png", "progress_fill.png"):
-        refs = re.findall(rf'Image\("{re.escape(name)}"\)', text)
-        assert len(refs) == 1, (
-            f"{name} must be loaded exactly once, found {len(refs)} calls"
-        )
+    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text()
+    assert text.count('Image("boot.png")') == 1
 
 
 def test_plymouth_script_wires_required_callbacks():
-    """Plymouth invokes named callbacks for quit + boot progress +
-    message display. Without them the splash either crashes or
-    silently shows a stale frame when the boot path tries to surface
-    fsck/recovery messages or progress."""
-    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text(encoding="utf-8")
+    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text()
     for cb in (
         "Plymouth.SetQuitFunction",
-        "Plymouth.SetBootProgressFunction",
         "Plymouth.SetDisplayMessageFunction",
         "Plymouth.SetHideMessageFunction",
     ):
@@ -226,15 +204,9 @@ def test_plymouth_script_does_not_implement_password_callback():
 
 
 def test_plymouth_script_does_not_reference_deleted_assets():
-    """The dialog assets (box, lock, entry, bullet) AND the upstream's
-    progress_box / progress_bar PNG names were dropped. Our own
-    progress assets are progress_track.png + progress_fill.png — make
-    sure no stale Image() reference points at the old names, since
-    Plymouth would silently text-splash on the first boot that hit
-    the missing-asset path."""
     text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text(encoding="utf-8")
     for name in ("box.png", "lock.png", "entry.png", "bullet.png",
-                 "progress_box.png", "progress_bar.png"):
+                 "progress_track.png", "progress_fill.png", "progress_box.png", "progress_bar.png"):
         assert name not in text, (
             f"stale reference to deleted asset: {name}"
         )
@@ -275,81 +247,26 @@ def test_plymouth_script_uses_single_window_logic():
     )
 
 
-def test_plymouth_script_shutdown_layout_shares_boot_path():
-    """Mode-specific centering drift (the upstream bug where shutdown's
-    icon was slightly off from boot's) is impossible if BOTH modes go
-    through the same SetX/SetY math. Enforce that the script has no
-    mode-conditional logo positioning — the only mode branch should be
-    progress visibility."""
-    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text(encoding="utf-8")
-    # Mode literals appear only in: `mode = Plymouth.GetMode()` and the
-    # `show_progress = (mode == "boot")` predicate (and comments).
-    mode_string_uses = [
-        ln for ln in text.splitlines()
-        if re.search(r'mode\s*==\s*"(boot|shutdown|reboot)"', ln)
-    ]
-    # Only one comparison: the show_progress predicate. Anything else
-    # would be a per-mode layout branch.
-    assert len(mode_string_uses) == 1, (
-        f"unexpected mode-conditional code: {mode_string_uses}"
-    )
-    assert "show_progress" in mode_string_uses[0]
+def test_auto_boot_icon_resolves_vendor_art_and_falls_back_to_linux(tmp_path, monkeypatch):
+    import boot_icons
+
+    monkeypatch.setattr(boot_icons, "SYSTEM_DATA", (tmp_path,))
+    release = {"ID": "neon"}
+    monkeypatch.setattr(boot_icons.platform, "freedesktop_os_release", lambda: release)
+    assert boot_icons.artwork("auto") == boot_icons.artwork("neon")
+    release.update(ID="example", LOGO="example-logo")
+    assert boot_icons.artwork("auto") == boot_icons.artwork("penguin")
+    vendor = tmp_path / "icons/hicolor/scalable/apps/example-logo.svg"
+    vendor.parent.mkdir(parents=True)
+    vendor.write_bytes(boot_icons.artwork("pear").read_bytes())
+    assert boot_icons.artwork("auto") == vendor
+    assert boot_icons.render("auto", 96) == boot_icons.render("pear", 96)
 
 
-def test_plymouth_script_progress_visibility_gated_by_mode():
-    """The progress bar is conceptually only meaningful on boot —
-    shutdown/reboot have no monotonic completion to track. Both the
-    SetBootProgressFunction binding AND the track's visibility must
-    be gated on the boot-mode predicate."""
-    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text(encoding="utf-8")
-    assert re.search(
-        r'show_progress\s*=\s*\(\s*mode\s*==\s*"boot"\s*\)', text,
-    ), "show_progress must derive from mode == 'boot'"
-    # The callback binding only runs when show_progress is true.
-    assert re.search(
-        r"if\s*\(\s*show_progress\s*\)\s*\n?\s*Plymouth\.SetBootProgressFunction",
-        text,
-    ), "SetBootProgressFunction must be guarded by show_progress"
-    # The track sprite is hidden on non-boot modes.
-    assert "!show_progress" in text, (
-        "track sprite visibility must invert show_progress on non-boot"
-    )
-
-
-def test_plymouth_script_progress_bar_scales_horizontally():
-    """The fill grows in WIDTH only — height stays fixed. If you scale
-    both axes, the bar warps as progress advances."""
-    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text(encoding="utf-8")
-    assert re.search(
-        r"fill_source\.Scale\(\s*Math\.Int\(\s*bar_w\s*\*\s*progress\s*\)"
-        r"\s*,\s*bar_h\s*\)",
-        text,
-    ), "fill.Scale must be (bar_w * progress, bar_h) — width only"
-
-
-def test_plymouth_script_clamps_progress_range():
-    """Plymouth occasionally sends progress values slightly outside
-    [0, 1] near the boot-finished tick. Without clamps the fill ends
-    up wider than the track, or Scale() is called with a negative
-    width which silently produces a zero-sized image."""
-    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text(encoding="utf-8")
-    assert re.search(r"if\s*\(\s*progress\s*<\s*0\s*\)", text), (
-        "missing lower-bound clamp on progress"
-    )
-    assert re.search(r"if\s*\(\s*progress\s*>\s*1\s*\)", text), (
-        "missing upper-bound clamp on progress"
-    )
-
-
-def test_plymouth_script_progress_bar_positioned_below_logo():
-    """The bar's Y must derive from the logo sprite — not from a
-    screen-percentage constant. That keeps the bar at a fixed gap
-    below the logo regardless of resolution / aspect ratio."""
-    text = (THEME_SRC / "MacTahoeLiquidKde.script").read_text(encoding="utf-8")
-    assert re.search(
-        r"bar_y\s*=\s*logo\.GetY\(\)\s*\+\s*logo_image\.GetHeight\(\)",
-        text,
-    ), "bar_y must be derived from logo sprite + logo image height"
+def test_boot_and_shutdown_use_a_static_logo():
+    script = (THEME_SRC / "MacTahoeLiquidKde.script").read_text()
+    assert "Plymouth.GetMode" not in script
+    assert "SetBootProgressFunction" not in script
 
 
 def test_plymouth_step_module_has_install_paths_pinned():
