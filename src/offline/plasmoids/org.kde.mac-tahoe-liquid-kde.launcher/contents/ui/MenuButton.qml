@@ -85,7 +85,6 @@ Item {
 
         function openScope(category, spotlightIndex) {
             if (root.fromSpotlight) {
-                if (!kicker.spotlightWindow.browsing) kicker.openFloatingSearch(root.smartSearch);
                 kicker.spotlightWindow.choose(spotlightIndex);
             } else {
                 main.selectCategory(category);

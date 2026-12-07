@@ -56,20 +56,19 @@ Item {
     }
     readonly property Item browserKeyTarget: clipboardMode ? clipboardView : showingResults ? searchList : appList.viewItem
 	readonly property bool searching: searchText !== ""
-	readonly property var searchBar: smartSurface ? browserControls : detachedSearch ? detachedSearchBar : inlineSearchBar
+	readonly property var searchBar: smartSurface ? browserControls : inlineSearchBar
 	readonly property bool detachedSearch: root.floatingSearch
 	readonly property bool tahoeStyle: true // Both entry points use the current Apps grid.
 	readonly property real inlineSearchHeight: 40
-	readonly property real searchPopupHeight: searchPopup.height
 	readonly property real searchPopupGap: Math.round(11 * kicker.interfaceScale)
 	readonly property real gridTopSpacing: detachedSearch ? 31 : 14
 	// QWindow.active also includes transient parents/siblings, such as the panel.
 	readonly property bool popupHasFocus: {
-		var window = searchPopup.focusWindow;
+		var window = Tahoe.ShellDialog.focusWindow;
 		const visited = new Set();
 		while (window && !visited.has(window)) {
 			visited.add(window);
-			if (window === root || (root.fromSpotlight && window === kicker.spotlightWindow) || (searchPopup.visible && window === searchPopup)) {
+			if (window === root || (root.fromSpotlight && window === kicker.spotlightWindow)) {
 				return true;
 			}
 			// Include our context menus, but never the panel or its other popups.
@@ -88,46 +87,16 @@ Item {
             root.openingSearchFocus = false;
             return;
         }
-		if (detachedSearch) {
-			// Map the child only after the app panel has opened. Native parent
-			// visibility changes can otherwise hide it during a rapid reopen.
-			searchPopup.visible = true;
-			searchPopup.activate();
-		} else {
-			root.requestActivate();
-		}
-		searchBar.textField.forceActiveFocus(Qt.PopupFocusReason);
-		if (!detachedSearch && searchBar.textField.activeFocus) root.openingSearchFocus = false;
-	}
-
-	function closeSearchPopup() {
-		searchPopup.visible = false;
-	}
-
-	onDetachedSearchChanged: {
-		if (!detachedSearch) closeSearchPopup();
-		inlineSearchBar.closeMenu();
-		detachedSearchBar.closeMenu();
-		Qt.callLater(function() {
-			root.reposition();
-			if (root.visible) {
-				focusSearch();
-			}
-		});
-	}
-	onSearchPopupHeightChanged: root.reposition()
+        root.requestActivate();
+        inlineSearchBar.textField.forceActiveFocus(Qt.PopupFocusReason);
+        if (inlineSearchBar.textField.activeFocus) root.openingSearchFocus = false;
+    }
 	onMenuOpenChanged: {
 		if (!menuOpen && root.visible) {
 			root.checkDismissal();
 		}
 	}
 
-    Connections {
-        target: root
-        function onFromSpotlightChanged() {
-            if (root.fromSpotlight) main.closeSearchPopup();
-        }
-    }
     Item {
         id: browserControls
         parent: main.smartSurface ? kicker.spotlightWindow.browserOptionsSlot : main
@@ -138,61 +107,7 @@ Item {
         MenuButton { id: browserMenu; anchors.centerIn: parent }
     }
 
-	Tahoe.LauncherSearchPopup {
-		id: searchPopup
-		objectName: "launcherSearchPopup"
-		visualParent: root.contentItem
-		popupDirection: Qt.TopEdge
-		margin: main.searchPopupGap
-		transientParent: root
-		visible: false
-		onFocusWindowChanged: {
-			if (focusWindow === searchPopup && root.openingSearchFocus) {
-				detachedSearchBar.textField.forceActiveFocus(Qt.PopupFocusReason);
-				root.openingSearchFocus = false;
-			}
-		}
-		// PopupPlasmaWindow stays open by default. Its hideOnWindowDeactivate
-		// property only exists in Plasma 6.7+; our focus group handles dismissal.
-		readonly property int requestedWidth: Math.round(Math.min(520 * kicker.interfaceScale, root.width))
-		readonly property int requestedHeight: Math.round(86 * kicker.interfaceScale)
-		function syncSize() {
-			width = requestedWidth;
-			height = requestedHeight;
-		}
-		width: requestedWidth
-		height: requestedHeight
-		onRequestedWidthChanged: Qt.callLater(syncSize)
-		onRequestedHeightChanged: Qt.callLater(syncSize)
-		onWidthChanged: if (width !== requestedWidth) Qt.callLater(syncSize)
-		onHeightChanged: if (height !== requestedHeight) Qt.callLater(syncSize)
-
-		mainItem: FocusScope {
-			id: detachedSearchSlot
-            SiriFrameTint {
-                visible: main.smartSurface
-                x: -searchPopup.leftPadding
-                y: -searchPopup.topPadding
-                width: searchPopup.width
-                height: searchPopup.height
-                radius: height / 2
-            }
-			SearchBar {
-				id: detachedSearchBar
-                detachedWindow: true
-                width: parent.width / kicker.interfaceScale
-                height: parent.height / kicker.interfaceScale
-                scale: kicker.interfaceScale
-                transformOrigin: Item.TopLeft
-				Keys.priority: Keys.AfterItem
-				Keys.forwardTo: clipboardMode ? clipboardView : showingResults ? searchList : appList.viewItem
-			}
-		}
-	}
-
     Tahoe.PopupBackdrop { id: appBackdrop; window: root }
-    Tahoe.PopupBackdrop { id: searchBackdrop; window: searchPopup }
-    Tahoe.GlassSettings { id: searchMaterial; component: "search" }
     function materialFill(settings) {
         const saved = isDarkTheme ? settings.darkOpacity : settings.lightOpacity;
         return LauncherGlass.base(saved);
@@ -253,10 +168,8 @@ Item {
     }
     function labelColor(item, sampleX = item.width / 2, overlay = "transparent", detached = false, fallback = main.textColor, textWidth = item.contentWidth, field = null) {
         if (!root.glassSettings.dynamicTinting) return fallback;
-        const sampler = detached ? searchBackdrop : appBackdrop;
-        const settings = detached ? searchMaterial : root.glassSettings;
-        return Tahoe.AdaptiveContrast.resolve(sampler, item, fallback, materialFill(settings),
-            field ? "launcher.search" : "launcher.label", field ?? item, sampler.window.contentItem, fallback, sampleX, textWidth, overlay, null, -1, field || detached ? null : main.scrollingContent);
+        return Tahoe.AdaptiveContrast.resolve(appBackdrop, item, fallback, appMaterialFill,
+            field ? "launcher.search" : "launcher.label", field ?? item, root.contentItem, fallback, sampleX, textWidth, overlay, null, -1, field || detached ? null : main.scrollingContent);
     }
 	readonly property color textColor: "#f7f7f8"
 	readonly property string textFont: smartSurface ? "SF Pro Text" : Kirigami.Theme.defaultFont.family

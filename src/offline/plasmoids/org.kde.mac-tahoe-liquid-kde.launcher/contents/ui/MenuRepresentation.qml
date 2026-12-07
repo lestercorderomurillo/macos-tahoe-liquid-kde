@@ -16,7 +16,9 @@ import org.kde.kirigami as Kirigami
 Window {
 	id: root
 	title: "mttkde-apps"
-	property bool floatingSearch: false
+	readonly property bool floatingSearch: fromSpotlight && smartSearch
+    transientParent: floatingSearch ? kicker.spotlightWindow : kicker.Window.window
+    onFloatingSearchChanged: NativeGlass.ShellDialog.setLauncherTakesFocus(root, !floatingSearch)
     property bool smartSearch: false
     property bool fromSpotlight: false
     readonly property bool goldenGateEdition: main.goldenGateEdition
@@ -30,12 +32,13 @@ Window {
 	readonly property NativeGlass.GlassSettings glassSettings: NativeGlass.GlassSettings {
 		component: "apps"
 		window: root
-		frameSource: main.smartSurface ? "dialogs/launcher-smart-apps" : "dialogs/launcher-apps"
+		frameSource: "dialogs/launcher-apps"
 	}
 
 	objectName: "popupWindow"
     color: "transparent"
     flags: Qt.Dialog | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+        | (floatingSearch ? Qt.WindowDoesNotAcceptFocus : 0)
     readonly property int popupWidth: Math.max(1, Math.min(Math.round(fs.preferredWidth * kicker.interfaceScale), workArea.width - (fromSpotlight ? 32 : 0)))
     readonly property int popupHeight: Math.max(1, Math.min(Math.round(fs.preferredHeight * kicker.interfaceScale), fromSpotlight
         ? kicker.searchHeightLimit - searchSpace : Math.min(gridHeight, workArea.height - searchSpace)))
@@ -95,12 +98,11 @@ Window {
 	
 	property bool openingSearchFocus: false
 	onActiveChanged: {
-		if (active && openingSearchFocus) Qt.callLater(main.focusSearch);
+		if (active && (floatingSearch || openingSearchFocus)) Qt.callLater(main.focusSearch);
 	}
 	onVisibleChanged: {
 		openingSearchFocus = visible;
 		if (!visible) {
-			main.closeSearchPopup();
             const closeSearch = fromSpotlight && kicker.spotlightWindow?.browsing;
             fromSpotlight = false;
             if (closeSearch) kicker.spotlightWindow.visible = false;
@@ -131,7 +133,7 @@ Window {
 	}
 
     readonly property rect workArea: kicker.workArea
-    readonly property int searchSpace: main.smartSurface ? kicker.spotlightWindow.barHeight * kicker.interfaceScale + main.searchPopupGap : main.detachedSearch ? main.searchPopupHeight + main.searchPopupGap : 0
+    readonly property int searchSpace: main.smartSurface ? kicker.spotlightWindow.barHeight * kicker.interfaceScale + main.searchPopupGap : 0
     readonly property int gridHeight: Math.round(kicker.interfaceScale * (rows * cellSizeHeight + Math.round(configuredIconSize / 2)
         + (floatingSearch ? 80 : 137)))
     onWorkAreaChanged: if (visible) Qt.callLater(reposition)
@@ -222,11 +224,6 @@ Window {
             anchors.fill: parent
             z: -1
             imagePath: "dialogs/background"
-            SiriFrameTint {
-                visible: main.smartSurface
-                anchors.fill: parent
-                radius: Math.min(44, width / 2, height / 2)
-            }
         }
 
 		Item {

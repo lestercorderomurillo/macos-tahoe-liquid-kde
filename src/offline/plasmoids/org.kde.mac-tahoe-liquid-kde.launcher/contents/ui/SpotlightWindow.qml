@@ -278,8 +278,7 @@ PlasmaCore.Dialog {
             property bool hovered: false
             property color rim: hovered ? "#58ffffff" : "#30ffffff"
             readonly property real savedOpacity: popup.dark ? popup.optics.darkOpacity : popup.optics.lightOpacity
-            readonly property color bottomFill: LauncherGlass.base(savedOpacity)
-            property color topFill: popup.smartSearch ? LauncherGlass.top(bottomFill) : bottomFill
+            readonly property color fill: LauncherGlass.base(savedOpacity)
             property real rimWidth: popup.smartSearch ? 0.5 : 1
             property real radius: capsule ? Math.min(width, height) / 2 : 38
             readonly property var glassRegion: {
@@ -301,10 +300,7 @@ PlasmaCore.Dialog {
                     border.pixelAligned: !popup.smartSearch
                     border.width: pane.rimWidth
                     border.color: pane.rim
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: pane.topFill }
-                        GradientStop { position: 1; color: pane.bottomFill }
-                    }
+                    color: pane.fill
                 }
             }
             Component {
@@ -315,11 +311,7 @@ PlasmaCore.Dialog {
                         strokeWidth: pane.rimWidth
                         strokeColor: pane.rim
                         joinStyle: ShapePath.RoundJoin
-                        fillGradient: LinearGradient {
-                            x1: 0; y1: 0; x2: 0; y2: pane.height
-                            GradientStop { position: 0; color: pane.topFill }
-                            GradientStop { position: 1; color: pane.bottomFill }
-                        }
+                        fillColor: pane.fill
                         PathPolyline { path: popup.glass.cornerOutline(pane.width, pane.height, pane.radius, pane.power) }
                     }
                 }
@@ -328,19 +320,6 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
-            topFill: bottomFill
-            Rectangle {
-                anchors.fill: parent
-                z: 1
-                visible: popup.smartSearch
-                radius: field.radius
-                antialiasing: true
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.94) }
-                    GradientStop { position: 0.48; color: Qt.rgba(0.055, 0.055, 0.062, 0.72) }
-                    GradientStop { position: 1; color: Qt.rgba(0.15, 0.15, 0.16, 0.32) }
-                }
-            }
             visible: !popup.previewing
             capsule: popup.smartSearch || popup.bodyHeight === 0
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
@@ -440,6 +419,18 @@ PlasmaCore.Dialog {
             y: popup.conversation ? canvas.paintedHeight - height - 16 : field.y
             width: popup.conversation ? canvas.width - 2 * x : field.width
             height: popup.barHeight
+            Rectangle {
+                anchors.fill: parent
+                z: -1
+                visible: popup.smartSearch && !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere
+                radius: height / 2
+                antialiasing: true
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.94) }
+                    GradientStop { position: 0.48; color: Qt.rgba(0.055, 0.055, 0.062, 0.72) }
+                    GradientStop { position: 1; color: Qt.rgba(0.15, 0.15, 0.16, 0.32) }
+                }
+            }
             Rectangle {
                 visible: popup.conversation
                 anchors.fill: parent; radius: height / 2; antialiasing: true

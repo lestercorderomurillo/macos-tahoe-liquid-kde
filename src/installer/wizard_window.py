@@ -76,7 +76,7 @@ STEPS = (
     ("icons", "Which icons and color would you like?"),
     ("wallpaper", "Which wallpaper would you like?"),
     ("desktop_widgets", "Desktop widgets"),
-    ("launcher", "Always show Spotlight search"),
+    ("launcher", "Spotlight"),
     ("layout", "What would you like to add to your desktop?"),
     ("window_controls", "Which window controls would you like?"),
     ("button_position", "Where should the window buttons go?"),
@@ -2487,7 +2487,7 @@ class InstallerWindow(OpaqueSurface):
             terms = (title, *(PANEL_LABELS[panel] for panel in panels))
             terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
             if page == "spotlight":
-                terms += ("Always show smart Spotlight", "Always show Spotlight search", "Spotlight and launcher scale")
+                terms += ("Search or Ask", "Always show smart Spotlight", "Always show Spotlight search", "Spotlight and launcher scale")
             elif page == "siri":
                 terms += ("Ollama", "llama.cpp", "Server address", "Local model")
             elif page == "restoration":
@@ -5188,10 +5188,15 @@ class InstallerWindow(OpaqueSurface):
 
     def page_launcher(self):
         self.scale_selector("launcher_scale", "Spotlight and launcher scale")
-        title = "Always show smart Spotlight"
+        title = "Search or Ask"
         toggle = self.spotlight_switch(title)
+        hint = self.label("Turn on to open Search or Ask. Turn off to search inside Applications.")
+        hint.setObjectName("detail")
+        hint.setWordWrap(True)
+        toggle.setAccessibleDescription(hint.text())
         if self.settings_mode:
             self.body.addWidget(toggle)
+            self.body.addWidget(hint)
             return
 
         row = QHBoxLayout()
@@ -5210,7 +5215,7 @@ class InstallerWindow(OpaqueSurface):
         preview.setStyleSheet("QLabel#spotlightPreview { background: palette(base); "
                               "color: palette(text); border: 1px solid palette(mid); border-radius: 13px; }")
         # Keep the sample steady when switching between the two localized prompts.
-        prompts = (self.t("Spotlight Search"), self.t("Search or Ask"))
+        prompts = (self.t("Applications"), self.t("Search or Ask"))
         preview.setFixedWidth(max(preview.fontMetrics().horizontalAdvance(text) for text in prompts) + 24)
         def show_mode(smart):
             preview.setText(prompts[smart])
@@ -5220,8 +5225,10 @@ class InstallerWindow(OpaqueSurface):
         row.addWidget(preview)
         row.addWidget(toggle)
         self.body.addLayout(row)
+        self.body.addWidget(hint)
 
     def page_layout(self):
+        self.body.addWidget(hint)
         self.scale_selector("dock_scale", "Dock scale")
         row = QHBoxLayout()
         label = self.label("Dock visibility")
@@ -5732,7 +5739,7 @@ class InstallerWindow(OpaqueSurface):
             ("desktop_widgets", "Desktop widgets", enabled("desktop_widgets"), "desktop_widgets"),
             ("launcher_scale", "Spotlight and launcher scale", c["launcher_scale"] + "×", "launcher"),
             ("dock_scale", "Dock scale", c["dock_scale"] + "×", "layout"),
-            ("launcher", "Always show smart Spotlight", enabled("always_show_spotlight"), "launcher"),
+            ("launcher", "Search or Ask", enabled("always_show_spotlight"), "launcher"),
             ("liquid_menu_settings", "Apple menu", self.t("Themed settings" if c["liquid_menu_settings"]
                                                        else "KDE System Settings"), "layout"),
             ("panel", "Desktop", desktop or self.t("Keep"), "layout"),
@@ -6058,7 +6065,7 @@ class InstallerWindow(OpaqueSurface):
             title = self.t("Removing {edition}" if self.action == "uninstall" else "Installing {edition}").format(edition=self.edition)
             spotlight = self.t("Enabled" if self.choices["always_show_spotlight"] else "Disabled")
             context = " · ".join((self.t(self.choices["appearance"].capitalize()),
-                                  self.t("Always show smart Spotlight"), spotlight))
+                                  self.t("Search or Ask"), spotlight))
             if self.review_version:
                 title = self.t("Software Update") + " · " + self.update_title()
             text = title + '\n' + context + '\n\n' + self.bridge.summary.text(self.t)

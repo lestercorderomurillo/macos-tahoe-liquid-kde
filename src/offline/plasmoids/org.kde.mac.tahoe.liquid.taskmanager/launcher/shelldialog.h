@@ -17,7 +17,12 @@ class ShellDialog : public QObject
     QML_SINGLETON
 
 public:
-    using QObject::QObject;
+    explicit ShellDialog(QObject *parent = nullptr);
+    Q_PROPERTY(QWindow *focusWindow READ focusWindow NOTIFY focusWindowChanged)
+    QWindow *focusWindow() const;
     Q_INVOKABLE void prepare(QWindow *window);
+    Q_INVOKABLE void setLauncherTakesFocus(QWindow *window, bool takesFocus);
     Q_INVOKABLE void prepareLauncher(QWindow *window);
+Q_SIGNALS:
+    void focusWindowChanged();
 };

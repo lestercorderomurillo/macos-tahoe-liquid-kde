@@ -7,9 +7,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shelldialog.h"
 
+#include <QGuiApplication>
 #include <KWindowSystem>
 #include <KX11Extras>
 #include <PlasmaQuick/PlasmaShellWaylandIntegration>
+
+ShellDialog::ShellDialog(QObject *parent) : QObject(parent)
+{
+    connect(qGuiApp, &QGuiApplication::focusWindowChanged, this, &ShellDialog::focusWindowChanged);
+}
+
+QWindow *ShellDialog::focusWindow() const
+{
+    return QGuiApplication::focusWindow();
+}
 
 void ShellDialog::prepare(QWindow *window)
 {
@@ -22,6 +33,12 @@ void ShellDialog::prepare(QWindow *window)
     } else if (KWindowSystem::isPlatformX11()) {
         KX11Extras::setState(window->winId(), NET::SkipTaskbar);
     }
+}
+
+void ShellDialog::setLauncherTakesFocus(QWindow *window, bool takesFocus)
+{
+    if (window && KWindowSystem::isPlatformWayland())
+        PlasmaShellWaylandIntegration::get(window)->setTakesFocus(takesFocus);
 }
 
 void ShellDialog::prepareLauncher(QWindow *window)

@@ -52,12 +52,6 @@ public:
         return KConfigGroup(&config, QStringLiteral("Search")).readEntry("SmartSearchEnabled", editionDefault);
     }
 
-    Q_INVOKABLE bool detachedSearchEnabled(bool editionDefault) const {
-        const KConfig config(QStringLiteral("mactahoelauncherrc"), KConfig::SimpleConfig);
-        const KConfigGroup search(&config, QStringLiteral("Search"));
-        return search.readEntry("SmartSearchEnabled", search.readEntry("AlwaysShowSpotlight", editionDefault));
-    }
-
     Q_INVOKABLE void registerSearchShortcut(QQuickItem *launcher, const QString &label) {
         // Plasma may load more than one launcher or recreate its QML engine.
         // Keep one shortcut and let a surviving applet handle activation.

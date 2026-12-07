@@ -18,7 +18,7 @@ import pytest
 import installer_choices as choices
 
 
-@pytest.mark.parametrize("edition, default", [("MacTahoe", False), ("MacGoldenGate", True)])
+@pytest.mark.parametrize("edition, default", [("MacTahoe", False), ("MacGoldenGate", False)])
 def test_spotlight_ai_default_and_override(monkeypatch, edition, default):
     search = {"AlwaysShowSpotlight": str(not default).lower()}
     monkeypatch.setattr(choices, "edition_name", lambda: edition)
@@ -511,7 +511,7 @@ window.page = 'launcher'; window.render(); app.processEvents()
 toggle = window.content.findChild(SettingsSwitch, 'choice-always_show_spotlight')
 preview = window.content.findChild(QLabel, 'spotlightPreview')
 initial = toggle.isChecked()
-prompts = (window.t("Spotlight Search"), window.t("Search or Ask"))
+prompts = (window.t("Applications"), window.t("Search or Ask"))
 assert preview.text() == prompts[initial] and not toggle.icon().isNull()
 toggle.setFocus(); QTest.keyClick(toggle, Qt.Key.Key_Space); app.processEvents()
 assert window.choices['always_show_spotlight'] is not initial
@@ -1224,7 +1224,7 @@ assert window.page == 'siri' and not window.panel_frames
 assistant_cards = window.content.findChildren(QFrame, 'settingsOptionPanel')
 assert len(assistant_cards) == 1
 assistant = assistant_cards[0]
-assert len(assistant.findChildren(SettingsSwitch)) == 1
+assert not assistant.findChildren(SettingsSwitch)
 explanation = window.t('Spotlight uses your local model to answer the questions and follow-ups you submit.')
 assert any(label.text() == explanation for label in assistant.findChildren(QLabel, 'detail'))
 server = assistant.findChild(QComboBox, 'local-ai-server')

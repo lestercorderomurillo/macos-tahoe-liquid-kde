@@ -104,34 +104,32 @@ PlasmoidItem {
         if (!appsWindow) appsWindow = menuRepresentation.createObject(kicker);
     }
     function toggleDockApps(anchor) {
-        if (spotlightWindow?.browsing) spotlightWindow.leaveBrowser();
-        if (appsWindow) appsWindow.fromSpotlight = false;
         const app = Plasmoid.configuration.launcherApplication;
         if (app && NativeLauncher.LauncherApplications.open(app)) {
             if (spotlightWindow) spotlightWindow.visible = false;
+            if (appsWindow) appsWindow.visible = false;
+            return;
+        }
+        toggleLauncher(anchor);
+    }
+    function toggleLauncher(anchor) {
+        if (spotlightWindow?.visible || appsWindow?.visible) {
+            if (spotlightWindow) spotlightWindow.visible = false;
+            if (appsWindow) appsWindow.visible = false;
             return;
         }
         ensureAppsWindow();
         if (!appsWindow) return;
-        const detached = NativeLauncher.LauncherApplications.detachedSearchEnabled(appsWindow.goldenGateEdition);
-        if (spotlightWindow?.visible) prepareSwitch(spotlightWindow, appsWindow);
-        toggleAppsWindow(anchor, detached);
-    }
-    function toggleFloatingSearch() {
-        if (spotlightWindow?.visible) {
-            spotlightWindow.visible = false;
-            return;
+        appsWindow.dockAnchor = anchor || fullRepresentationItem || kicker;
+        if (NativeLauncher.LauncherApplications.smartSearchEnabled(false)) {
+            if (!spotlightWindow) spotlightWindow = spotlightComponent.createObject(kicker);
+            if (spotlightWindow) spotlightWindow.openSearch(true);
+        } else {
+            appsWindow.visible = true;
         }
-        openFloatingSearch();
     }
-    function openFloatingSearch(smartSearch) {
-        ensureAppsWindow();
-        if (!spotlightWindow) spotlightWindow = spotlightComponent.createObject(kicker);
-        if (!spotlightWindow || !appsWindow) return;
-        if (!spotlightWindow.browsing) prepareSwitch(appsWindow, spotlightWindow);
-        spotlightWindow.openSearch(smartSearch ??
-            NativeLauncher.LauncherApplications.smartSearchEnabled(appsWindow.goldenGateEdition));
-    }
+    // Keep the existing shortcut target for installed native launcher modules.
+    function toggleFloatingSearch() { toggleLauncher(); }
     function prepareSpotlightBrowser(clipboard) {
         if (outgoingWindow === appsWindow && incomingWindow === spotlightWindow) {
             outgoingWindow = null;
@@ -139,7 +137,6 @@ PlasmoidItem {
         }
         appsWindow.fromSpotlight = true;
         appsWindow.smartSearch = spotlightWindow.smartSearch;
-        appsWindow.floatingSearch = spotlightWindow.smartSearch;
         appsWindow.openBrowser(clipboard);
     }
     function showSpotlightBrowser() {
@@ -150,19 +147,6 @@ PlasmoidItem {
     Component {
         id: spotlightComponent
         SpotlightWindow { }
-    }
-    function toggleAppsWindow(anchor, floatingSearch, smartSearch) {
-        ensureAppsWindow();
-        if (appsWindow) {
-            appsWindow.dockAnchor = anchor || fullRepresentationItem || kicker;
-            if (appsWindow.visible && appsWindow !== incomingWindow && appsWindow.floatingSearch === floatingSearch) {
-                appsWindow.visible = false;
-                return;
-            }
-            appsWindow.smartSearch = smartSearch ?? NativeLauncher.LauncherApplications.smartSearchEnabled(appsWindow.goldenGateEdition);
-            appsWindow.floatingSearch = floatingSearch;
-            appsWindow.visible = true;
-        }
     }
     readonly property bool usesAppsPin: NativeLauncher.DockMetrics.cells.some(cell =>
         cell.taskManager && cell.panelWindow && cell.panelWindow === dockCell.panelWindow

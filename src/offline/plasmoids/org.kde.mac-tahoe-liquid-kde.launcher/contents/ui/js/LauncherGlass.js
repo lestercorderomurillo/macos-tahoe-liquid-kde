@@ -11,7 +11,3 @@
 function base(opacity) {
     return Qt.rgba(32 / 255, 32 / 255, 32 / 255, opacity >= 0 ? opacity : 0.04);
 }
-
-function top(baseColor) {
-    return Qt.tint(baseColor, Qt.rgba(0, 0, 0, 0.17));
-}

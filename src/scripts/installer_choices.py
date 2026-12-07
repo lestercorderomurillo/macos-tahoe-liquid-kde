@@ -118,7 +118,7 @@ def save_dock_recents(enabled: bool) -> bool:
 
 def smart_search_enabled() -> bool:
     search = _appearance_kconfig("mactahoelauncherrc").get("Search", {})
-    return search.get("SmartSearchEnabled", str(edition_name() == "MacGoldenGate")).lower() == "true"
+    return search.get("SmartSearchEnabled", "false").lower() == "true"
 
 
 def save_smart_search(enabled: bool) -> bool:
@@ -132,9 +132,7 @@ def always_show_spotlight() -> bool:
 
 
 def save_spotlight(enabled: bool) -> bool:
-    # An installation using its suggested value should still follow the incoming
-    # edition on a later switch. An explicitly saved toggle always takes priority.
-    if enabled == (edition_name() == "MacGoldenGate") and "SmartSearchEnabled" not in _appearance_kconfig("mactahoelauncherrc").get("Search", {}):
+    if not enabled and "SmartSearchEnabled" not in _appearance_kconfig("mactahoelauncherrc").get("Search", {}):
         return True
     return save_smart_search(enabled)
 

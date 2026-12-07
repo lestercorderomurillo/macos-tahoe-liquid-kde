@@ -7,6 +7,19 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Applications and Search or Ask on dev
+
+A disposable Plasma Wayland guest exercised the candidate native launcher module
+and applets under both edition presets at 3840 × 2160, with 200% display scale
+and 1.25× launcher and Dock scale. With Search or Ask off, Dock activation and
+the global shortcut opened Applications with its own search field. With it on,
+both entry points opened Search or Ask. The run expanded the mode menu, opened
+Applications and Files, typed into the Applications search field and used Escape
+to clear the query, return to Search or Ask and dismiss it. The capture checked
+the mapped launcher windows at each transition. The menu and grid use ordinary
+glass below the search field. This run covered the launcher UI without a model
+response or an X11 session.
+
 ## Dock and launcher scaling on dev
 
 The current installer offers 1.0× and 1.25× independently for the Dock and

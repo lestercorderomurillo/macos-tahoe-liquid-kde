@@ -19,8 +19,10 @@ from wizard_window import GlassButton, GlassComboBox, GlassLineEdit, PREFERENCE_
 def assistant_page(host):
     card, form = host.preference_card()
     host.body.addWidget(card)
-    enabled = host.spotlight_switch("Search or Ask")
-    form.addWidget(enabled)
+    from installer_choices import smart_search_enabled
+    launcher = GlassButton(host.t("Search or Ask settings…"))
+    launcher.clicked.connect(lambda: host.navigate_settings("spotlight"))
+    form.addWidget(launcher)
 
     def detail(text):
         label = host.label(text)
@@ -35,8 +37,7 @@ def assistant_page(host):
     rows.setContentsMargins(0, 0, 0, 0)
     rows.setSpacing(6)
     form.addWidget(settings)
-    settings.setEnabled(enabled.isChecked())
-    enabled.toggled.connect(settings.setEnabled)
+    settings.setEnabled(smart_search_enabled())
     saved = local_assistant.load()
 
     def field_row(label, field, *, stretch=0, action=None):

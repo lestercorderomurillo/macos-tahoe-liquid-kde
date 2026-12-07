@@ -43,7 +43,7 @@ Timer {
     }
     function awaitingDismissal() {
         // X11 delivers focus asynchronously, then the launcher runs its dismissal timer.
-        if ((root.visible || searchPopup.visible) && Date.now() < dismissalDeadline) {
+        if (root.visible && Date.now() < dismissalDeadline) {
             --phase;
             return true;
         }
@@ -227,8 +227,8 @@ Timer {
     }
     onTriggered: {
         try {
-            console.log("PROBE_PHASE", phase, root.visible, plasmoid.configuration.launcherPreset, root.width, root.height, searchPopup.width, searchPopup.height, root.active, main.popupHasFocus, searchBar.textField.activeFocus);
-            console.log("PROBE_GEOMETRY", root.x, root.y, searchPopup.x, searchPopup.y);
+            console.log("PROBE_PHASE", phase, root.visible, plasmoid.configuration.launcherPreset, root.width, root.height, root.active, main.popupHasFocus, searchBar.textField.activeFocus);
+            console.log("PROBE_GEOMETRY", root.x, root.y);
             switch (phase++) {
             case -2:
                 kicker.testAppsPin = true;
@@ -239,8 +239,7 @@ Timer {
             case -1:
                 verify(plasmoid.status === PlasmaCore.Types.HiddenStatus, "opening Apps keeps the backing applet hidden");
                 verify(searchBar.textField.activeFocus, "opening focuses the search input");
-                verify(!main.detachedSearch || searchPopup.visible, "opening shows the capsule");
-                verify(!main.detachedSearch || searchPopup.height === 86, "the detached search field keeps its resting height");
+                verify(!main.detachedSearch && searchBar === inlineSearchBar, "Apps uses the integrated input");
                 kicker.toggleDockApps();
                 verify(!root.visible, "a second activation closes the same popup");
                 kicker.testAppsPin = false;
@@ -248,8 +247,6 @@ Timer {
                 break;
             case 0:
                 root.title = "Launcher app role probe";
-                searchPopup.title = "Launcher search role probe";
-                root.floatingSearch = false;
                 plasmoid.configuration.launcherPreset = legacyPreset;
                 plasmoid.configuration.launcherPosition = 2;
                 root.visible = true;
@@ -296,7 +293,7 @@ Timer {
                     verifyOptionsMenu(searchBar);
                 }
                 verify(Qt.colorEqual(main.textColor, "#f7f7f8"), "launcher uses its light glass foreground");
-                verify(!searchPopup.visible, "inline search has no second popup");
+                verify(!kicker.spotlightWindow?.visible, "inline search has no second popup");
                 verify(main.inlineSearchHeight === 40,
                        "integrated Apps uses its compact header");
                 verify(searchBar.textField.font.pointSize === main.textSize * 2,
@@ -316,7 +313,7 @@ Timer {
                 verifyPopupSize();
                 verify(root.width === inlineWidth && root.height === inlineHeight, "late resize restored");
                 verify(searchList.count === 9, "native application search returns the nine seeded desktop entries");
-                verify(root.visible && !searchPopup.visible, "legacy preset keeps a single window");
+                verify(root.visible && !kicker.spotlightWindow?.visible, "legacy preset keeps a single window");
                 verify(searchBar.textField.text === "Launcher Probe", "legacy preset preserves inline query");
                 searchBar.textField.clear();
                 plasmoid.configuration.numberColumns = 6;
@@ -343,7 +340,7 @@ Timer {
                 break;
             case 6:
                 if (awaitingDismissal()) break;
-                verify(!root.visible && !searchPopup.visible, "outside focus dismisses launcher");
+                verify(!root.visible && !kicker.spotlightWindow?.visible, "outside focus dismisses launcher");
                 outsideProbe.close();
                 console.log("LAUNCHER_PROBE_OK");
                 finished = true;
