@@ -299,7 +299,7 @@ def stage_glass_text(package):
             continue
         adapted = element.sub(adapt, source).replace("renderType: Text.NativeRendering",
             "renderType: GraphicsInfo.api === GraphicsInfo.Software ? Text.QtRendering : Text.CurveRendering")
-        if file.name == "main.qml":
+        if file.name == "main.qml" and re.search(r"\bid:\s*glass\b", source):
             adapted = adapted.replace("fullRepresentation: Item {", "fullRepresentation: Item {\n        readonly property alias widgetSurface: glass")
             adapted = adapted.replace("MacOSColors {", "MacOSColors {\n        widgetSurface: root.fullRepresentationItem?.widgetSurface ?? null")
             adapted = adapted.replace("iconColor: colors.isGlass ?", "iconColor: colors.adaptive ? colors.foreground : colors.isGlass ?")
