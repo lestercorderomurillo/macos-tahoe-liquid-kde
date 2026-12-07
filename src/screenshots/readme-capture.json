@@ -4212,463 +4212,124 @@
     "source_commit": "df3fc87299e6c4913170db24fcb285a961c93ffe"
   },
   "dock_settings_animation": {
-    "path": "previews/tahoe-dock-settings-13f7db52e866.gif",
-    "sha256": "13f7db52e866c5b4e4d56b7bb40f46fa726239356c69b86df20707a398d0a1bc",
     "edition": "tahoe",
-    "source_commit": "3c7811b4384fe9f96a90a814fd0f782b26e1de3b",
-    "capture_environment": "Full suite installed in KDE neon 24.04, Plasma 6.8.1 / Qt 6.11.1 Wayland, virtio-gpu GL, 3840x2160 at 2x; lossless RGB scanout",
-    "wallpaper": [
-      {
-        "screen": 0,
-        "image": "file:///home/tester/.local/share/wallpapers/MacTahoe"
-      }
-    ],
-    "crop": [
-      868,
-      370,
-      2972,
-      2160
-    ],
-    "size": [
-      1660,
-      1412
-    ],
-    "source_frames": 488,
-    "settings_events": [
-      [
-        "appearance",
-        "light",
-        1.3595343389970367,
-        6.327187593000417
-      ],
-      [
-        "color",
-        "blue",
-        10.271394825002062,
-        11.097141906000616
-      ],
-      [
-        "color",
-        "purple",
-        14.440269623999484,
-        16.956529465998756
-      ],
-      [
-        "color",
-        "pink",
-        20.97759310499532,
-        23.548888974000874
-      ],
-      [
-        "color",
-        "red",
-        27.562662931995874,
-        30.199273168000218
-      ],
-      [
-        "color",
-        "orange",
-        34.12128956599918,
-        36.590614838001784
-      ],
-      [
-        "color",
-        "yellow",
-        40.61767502899602,
-        43.21189025299827
-      ],
-      [
-        "color",
-        "green",
-        47.074773702996026,
-        49.642503873998066
-      ],
-      [
-        "color",
-        "gray",
-        53.53883354199934,
-        55.998172431995044
-      ],
-      [
-        "icons",
-        "regular",
-        60.105916366999736,
-        61.78919917799794
-      ],
-      [
-        "icons",
-        "dark",
-        65.39234132700221,
-        67.09524604799662
-      ],
-      [
-        "icons",
-        "clear",
-        70.87386547799542,
-        72.52044837699941
-      ],
-      [
-        "icons",
-        "glass",
-        76.18347466900013,
-        77.81978742499632
-      ],
-      [
-        "appearance",
-        "dark",
-        81.54449019100139,
-        86.52479410899832
-      ],
-      [
-        "color",
-        "blue",
-        91.00725508799951,
-        93.58136149199709
-      ],
-      [
-        "color",
-        "purple",
-        97.55512135999743,
-        100.05000806699536
-      ],
-      [
-        "color",
-        "pink",
-        104.09546216099989,
-        106.59690923499875
-      ],
-      [
-        "color",
-        "red",
-        110.7218881680019,
-        113.29051511600119
-      ],
-      [
-        "color",
-        "orange",
-        117.21214741499716,
-        119.79099790899636
-      ],
-      [
-        "color",
-        "yellow",
-        123.83006383799511,
-        126.28325391899853
-      ],
-      [
-        "color",
-        "green",
-        130.29547674599598,
-        132.80644911099807
-      ],
-      [
-        "color",
-        "gray",
-        136.8576031019984,
-        139.41278727499594
-      ],
-      [
-        "icons",
-        "regular",
-        143.49460318799538,
-        145.15459583100164
-      ],
-      [
-        "icons",
-        "dark",
-        148.8250719619973,
-        150.51060278600198
-      ],
-      [
-        "icons",
-        "clear",
-        154.10430785900098,
-        155.77311590500176
-      ],
-      [
-        "icons",
-        "glass",
-        159.49794774100155,
-        161.1902009760015
-      ],
-      [
-        "color",
-        "blue",
-        164.87577031800174,
-        167.42937363500096
-      ],
-      [
-        "appearance",
-        "auto",
-        171.48979353100003,
-        176.74285581799631
-      ]
-    ],
-    "animation_duration_factor": 1,
-    "screenshot": {
-      "path": "previews/tahoe-dock-settings-2831cc4a4491.png",
-      "sha256": "2831cc4a4491f541d826291a3ac37faf58f78970b6884192ec734dc772820963",
-      "size": [
-        2104,
-        1790
+    "source_commit": "9096fae4ac2665c62f4df7661d59e46c3b99f166",
+    "plasma": "plasmashell 6.8.1",
+    "filename": "tahoe-dock-settings-53fdcbb9826b.gif",
+    "sha256": "53fdcbb9826b04c6f6c5e4261ae7824ded2fcf950e43f1b13c4bcbe1a4a56d67",
+    "initial": {
+      "appearance": "light",
+      "mode": "light",
+      "color": "blue",
+      "icons": "glass",
+      "icon_appearance": "auto",
+      "wallpaper": [
+        {
+          "screen": 0,
+          "image": "file:///home/tester/.local/share/wallpapers/MacTahoe"
+        }
       ]
     },
-    "settings_window_class": "org.kde.mac-tahoe-liquid-kde.settings",
-    "checked_accent_pixels": {
-      "controls": [
-        "selected sidebar row",
-        "enabled switch",
-        "checked appearance card",
-        "selected radio"
-      ],
-      "colors": {
-        "purple": [
-          "af52de",
-          "af52de",
-          "af52de",
-          "af52de"
-        ],
-        "pink": [
-          "ff2d55",
-          "ff2d55",
-          "ff2d55",
-          "ff2d55"
-        ],
-        "orange": [
-          "ff9500",
-          "ff9500",
-          "ff9500",
-          "ff9500"
-        ],
-        "yellow": [
-          "ffcc00",
-          "ffcc00",
-          "ffcc00",
-          "ffcc00"
-        ],
-        "gray": [
-          "8e8e93",
-          "8e8e93",
-          "8e8e93",
-          "8e8e93"
-        ],
-        "red": [
-          "ff3b30",
-          "ff3b30",
-          "ff3b30",
-          "ff3b30"
-        ],
-        "green": [
-          "28cd41",
-          "28cd41",
-          "28cd41",
-          "28cd41"
-        ],
-        "blue": [
-          "007aff",
-          "007aff",
-          "007aff",
-          "007aff"
-        ]
-      },
-      "source_commit": "aea57ce6f4f04d6d253ebb2f5b0fe38bdddcdcd5"
-    },
-    "blur_check": {
-      "effect": "liquidglass",
-      "mean_sidebar_rgb_difference": 7.39,
-      "mean_content_rgb_difference": 0.0,
-      "source_commit": "aea57ce6f4f04d6d253ebb2f5b0fe38bdddcdcd5"
-    },
-    "settled_states": [
+    "events": [
       {
-        "mode": "light",
-        "choice": "light",
-        "last_change": 6.914562330995977,
-        "hold": 3.288193530999706
-      },
-      {
-        "mode": "light",
-        "choice": "blue",
-        "last_change": 10.271394825002062,
-        "hold": 4.133072084994637
-      },
-      {
-        "mode": "light",
-        "choice": "purple",
-        "last_change": 17.602151865998167,
-        "hold": 3.3249569320032606
-      },
-      {
-        "mode": "light",
-        "choice": "pink",
-        "last_change": 24.21758236199821,
-        "hold": 3.2782042940016254
-      },
-      {
-        "mode": "light",
-        "choice": "red",
-        "last_change": 30.752357266996114,
-        "hold": 3.3007507210058975
-      },
-      {
-        "mode": "light",
-        "choice": "orange",
-        "last_change": 37.29121481599577,
-        "hold": 3.2773247080040164
-      },
-      {
-        "mode": "light",
-        "choice": "yellow",
-        "last_change": 43.78343997000047,
-        "hold": 3.2534223049951834
-      },
-      {
-        "mode": "light",
-        "choice": "green",
-        "last_change": 50.18768236199685,
-        "hold": 3.287390088000393
-      },
-      {
-        "mode": "light",
-        "choice": "gray",
-        "last_change": 56.79258301899972,
-        "hold": 3.2738122399969143
-      },
-      {
-        "mode": "light",
-        "choice": "regular",
-        "last_change": 62.089810136996675,
-        "hold": 3.2604859130005934
-      },
-      {
-        "mode": "light",
-        "choice": "dark",
-        "last_change": 67.46843143899605,
-        "hold": 3.3243332050042227
-      },
-      {
-        "mode": "light",
-        "choice": "clear",
-        "last_change": 72.8342171799959,
-        "hold": 3.290392212002189
-      },
-      {
-        "mode": "light",
-        "choice": "glass",
-        "last_change": 78.15978022100171,
-        "hold": 3.3290961620004964
-      },
-      {
+        "key": "appearance",
+        "value": "dark",
         "mode": "dark",
-        "choice": "dark",
-        "last_change": 87.69529506899562,
-        "hold": 3.25936209000065
+        "color": "blue",
+        "click": 1.8850785859976895,
+        "held_until": 10.219067309997627
       },
       {
+        "key": "color",
+        "value": "purple",
         "mode": "dark",
-        "choice": "blue",
-        "last_change": 94.20474432799529,
-        "hold": 3.279045635004877
+        "color": "purple",
+        "click": 10.754705935993115,
+        "held_until": 16.718149032996735
       },
       {
+        "key": "color",
+        "value": "pink",
         "mode": "dark",
-        "choice": "purple",
-        "last_change": 100.759909487002,
-        "hold": 3.2769546159979654
+        "color": "pink",
+        "click": 17.30949129999499,
+        "held_until": 23.12001550099376
       },
       {
+        "key": "color",
+        "value": "red",
         "mode": "dark",
-        "choice": "pink",
-        "last_change": 107.35010251299536,
-        "hold": 3.3112088670022786
+        "color": "red",
+        "click": 23.775708170993312,
+        "held_until": 29.58374188799644
       },
       {
+        "key": "color",
+        "value": "orange",
         "mode": "dark",
-        "choice": "red",
-        "last_change": 113.87421317800181,
-        "hold": 3.261515286998474
+        "color": "orange",
+        "click": 30.243466924999666,
+        "held_until": 36.24228458399739
       },
       {
+        "key": "color",
+        "value": "yellow",
         "mode": "dark",
-        "choice": "orange",
-        "last_change": 120.5155682869954,
-        "hold": 3.2793201690001297
+        "color": "yellow",
+        "click": 36.902630785996735,
+        "held_until": 42.88545290199545
       },
       {
+        "key": "color",
+        "value": "green",
         "mode": "dark",
-        "choice": "yellow",
-        "last_change": 126.95704508999916,
-        "hold": 3.2737337430007756
+        "color": "green",
+        "click": 43.439266107998264,
+        "held_until": 49.50469862699538
       },
       {
+        "key": "color",
+        "value": "gray",
         "mode": "dark",
-        "choice": "green",
-        "last_change": 133.54404135799996,
-        "hold": 3.2502299350016983
+        "color": "gray",
+        "click": 50.16011326099397,
+        "held_until": 56.1880875719944
       },
       {
+        "key": "color",
+        "value": "blue",
         "mode": "dark",
-        "choice": "gray",
-        "last_change": 140.11651919900032,
-        "hold": 3.3183946610006387
+        "color": "blue",
+        "click": 56.862621634994866,
+        "held_until": 62.864097783000034
       },
       {
-        "mode": "dark",
-        "choice": "regular",
-        "last_change": 145.47936721600126,
-        "hold": 3.2944964349953807
-      },
-      {
-        "mode": "dark",
-        "choice": "dark",
-        "last_change": 150.78711925300013,
-        "hold": 3.276676815999963
-      },
-      {
-        "mode": "dark",
-        "choice": "clear",
-        "last_change": 156.1003372510022,
-        "hold": 3.3222795149995363
-      },
-      {
-        "mode": "dark",
-        "choice": "glass",
-        "last_change": 161.53137977000006,
-        "hold": 3.2718111680005677
-      },
-      {
-        "mode": "dark",
-        "choice": "blue",
-        "last_change": 168.11965138199594,
-        "hold": 3.304299474999425
-      },
-      {
+        "key": "appearance",
+        "value": "light",
         "mode": "light",
-        "choice": "auto",
-        "last_change": 178.19329149599798,
-        "hold": 3.301563890003308
+        "color": "blue",
+        "click": 63.52511218099971,
+        "held_until": 71.5035328889935
       }
     ],
+    "playback_speed": 1.25,
+    "playback_seconds": 58.67999999999996,
+    "frames": 233,
+    "loop_seam_rgb_mean_error": [
+      2.1241795356543536e-06,
+      2.1241795356543536e-06,
+      1.8586570936975594e-06
+    ],
+    "path": "previews/tahoe-dock-settings-53fdcbb9826b.gif",
     "baseline": {
       "path": "previews/tahoe-dock-baseline-15964cc78368.png",
       "sha256": "15964cc78368e020b5de06eddf44542e3b5c4096ebc58a31b0d80e6361236d52",
       "size": [
         448,
         1218
-      ]
+      ],
+      "archive_tag": "v0.103.0"
     },
-    "duration_seconds": 181.5622516759977,
-    "color_latency": {
-      "before": {
-        "samples": 14,
-        "first_dock_seconds": 2.431,
-        "settled_seconds": 3.948
-      },
-      "after": {
-        "samples": 14,
-        "first_dock_seconds": 0.809,
-        "settled_seconds": 3.197
-      }
-    }
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
   }
 }
