@@ -60,6 +60,15 @@ def personalization_file() -> Path:
     return _wallpaper_state_file().with_name("personalization.json")
 
 
+COMPONENT_SCALES = ("1.0", "1.25")
+
+
+def migrate_component_scales(options):
+    for key in ("dock_scale", "launcher_scale"):
+        if options.get(key) == "1.5":
+            options[key] = "1.25"
+
+
 def personalization() -> dict:
     try:
         saved = json.loads(personalization_file().read_text())
@@ -67,13 +76,14 @@ def personalization() -> dict:
         return {}
     if not isinstance(saved, dict):
         return {}
+    migrate_component_scales(saved)
     allowed = {
         "icons": ("regular", "dark", "clear", "glass", "keep"),
         "icon_appearance": ("auto", "light", "dark"),
         "color": ("blue", "purple", "pink", "red", "orange", "yellow", "green", "gray"),
         "button_position": ("left", "right", "keep"),
-        "dock_scale": ("1.0", "1.25", "1.5"),
-        "launcher_scale": ("1.0", "1.25", "1.5"),
+        "dock_scale": COMPONENT_SCALES,
+        "launcher_scale": COMPONENT_SCALES,
         "dock_visibility": ("autohide", "none", "dodgewindows"),
     }
     result = {key: saved[key] for key, values in allowed.items() if saved.get(key) in values}

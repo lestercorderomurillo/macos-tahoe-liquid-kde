@@ -14,6 +14,20 @@ import personalization_settings as settings
 import theme_switch
 
 
+@pytest.mark.parametrize("old_key,other_key", [("dock_scale", "launcher_scale"), ("launcher_scale", "dock_scale")])
+def test_retired_scale_preserves_independent_choice(sandbox, old_key, other_key):
+    options = {old_key: "1.5", other_key: "1.0"}
+    expected = {old_key: "1.25", other_key: "1.0"}
+    for key in options:
+        assert installer_choices.ENUMS[key] == ("1.0", "1.25")
+    validated = installer_choices.validate(options)
+    assert {key: validated[key] for key in options} == expected
+    saved = theme_switch.personalization_file()
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    saved.write_text(json.dumps(options))
+    assert theme_switch.personalization() == expected
+
+
 @pytest.mark.parametrize("legacy", [True, False])
 def test_saved_choices_survive_reopen_and_scheduled_switch(sandbox, monkeypatch, legacy):
     binary = sandbox / ".local/bin/mac-tahoe-theme-switch"

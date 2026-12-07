@@ -9,7 +9,13 @@
 
 ## Dock and launcher scaling on dev
 
-A disposable KDE neon Plasma 6.8.1 Wayland guest rendered the Golden Gate installer,
+The current installer offers 1.0× and 1.25× independently for the Dock and
+launcher. The Golden Gate 4K reference run exercised all four combinations at
+200% display scaling, then changed Spotlight between both sizes with the Dock
+fixed at 1.25×. The guest used the bundled regular icon theme and macOS Dock
+icons. Before each frame the capture checked for open application windows.
+
+An earlier three-size prototype in a disposable KDE neon Plasma 6.8.1 Wayland guest rendered the Golden Gate installer,
 Settings, Apps and Spotlight on a 1920 × 1080 output. At 1.0×, 1.25× and 1.5×
 the bottom panel measured 68, 85 and 102 logical pixels high. The Apps window
 measured 844, 1055 and 1266 pixels wide, and Spotlight measured 520, 650 and

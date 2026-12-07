@@ -18,7 +18,7 @@ from desktop_widget_settings import NAMES as DESKTOP_WIDGET_NAMES
 from boot_icons import LABELS as BOOT_ICONS
 from accent_colors import COLORS
 from launcher_defaults import edition_name
-from theme_switch import icon_appearance, WALLPAPER_PAIRS as WALLPAPERS, _appearance_kconfig, _named_mode, _read_appearance_state
+from theme_switch import COMPONENT_SCALES, migrate_component_scales, icon_appearance, WALLPAPER_PAIRS as WALLPAPERS, _appearance_kconfig, _named_mode, _read_appearance_state
 
 from material_templates import LEGACY_STYLES, PRESETS as GLASS_PRESETS, validate_material
 
@@ -26,8 +26,8 @@ ENUMS = {
     "boot_icon": tuple(key for key in BOOT_ICONS if key != "keep"),
     "appearance": ("auto", "light", "dark"),
     "widget_dimming": ("auto", "always", "never"),
-    "dock_scale": ("1.0", "1.25", "1.5"),
-    "launcher_scale": ("1.0", "1.25", "1.5"),
+    "dock_scale": COMPONENT_SCALES,
+    "launcher_scale": COMPONENT_SCALES,
     "dock_visibility": ("autohide", "none", "dodgewindows"),
     "dock_appearance": ("auto", "keep", "macos", "native"),
     "dock_apps_source": ("native", "flatpak"),
@@ -161,6 +161,7 @@ def validate(value: object) -> dict:
     if not isinstance(value, dict) or set(value) - defaults().keys():
         raise ValueError("Invalid installer choices")
     result = defaults() | {"appearance_explicit": "appearance" in value} | value
+    migrate_component_scales(result)
     if result["launcher"] == "golden":
         result["launcher"] = "tahoe"
     if isinstance(result["glass_style"], str):
