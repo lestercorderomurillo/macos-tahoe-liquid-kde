@@ -81,6 +81,16 @@ Dit project past het uiterlijk en het gevoel van uw KDE-desktop op Linux aan. He
 
 Druk op **Alt+Spatie** voor Spotlight of gebruik Spotlight en Search or Ask in de menubalk.
 
+### Het thema bijwerken
+
+Open **Systeminstellingen…** → **Algemeen** → **Software-update** via het Apple-menu. Klik op **Naar updates zoeken** en kies **Nu bijwerken** als er een update beschikbaar is.
+
+![Software-update](src/screenshots/previews/software-update-1b8584e1bfbd.png)
+
+In dit voorbeeld betekent **Up to date** dat je de nieuwste themaversie voor het gekozen kanaal hebt.
+
+Ga voor de klassieke KDE-instellingen naar **Systeminstellingen…** → **Algemeen** → **KDE-systeeminstellingen openen**.
+
 <br>
 
 ![De bijdrage](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

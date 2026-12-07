@@ -81,6 +81,16 @@
 
 **Alt+Space** で Spotlight を開くか、メニューバーの Spotlight と Search or Ask を使います。
 
+### テーマを更新する
+
+Apple メニューから **システム設定…** → **全般** → **ソフトウェアアップデート** を開き、**アップデートを確認** をクリックします。更新がある場合は **今すぐ更新** を選びます。
+
+![ソフトウェアアップデート](src/screenshots/previews/software-update-1b8584e1bfbd.png)
+
+この例の **Up to date** は、選択したチャンネルの最新版がインストールされていることを示します。
+
+従来の KDE の設定を開くには、**システム設定…** → **全般** → **KDE システム設定を開く** を選びます。
+
 <br>
 
 ![貢献する](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

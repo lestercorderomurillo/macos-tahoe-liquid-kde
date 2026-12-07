@@ -81,6 +81,16 @@ Ten projekt dostosowuje wygląd i wrażenie Twojego desktopu KDE na Linuxie. Nie
 
 Naciśnij **Alt+Spacja**, aby otworzyć Spotlight, lub użyj Spotlight i Search or Ask na pasku menu.
 
+### Aktualizacja motywu
+
+W menu Apple wybierz **Ustawienia systemu…** → **Ogólne** → **Aktualizacja oprogramowania**. Kliknij **Sprawdź aktualizacje**, a jeśli aktualizacja jest dostępna, wybierz **Aktualizuj teraz**.
+
+![Aktualizacja oprogramowania](src/screenshots/previews/software-update-1b8584e1bfbd.png)
+
+W tym przykładzie **Up to date** oznacza, że masz najnowszą wersję motywu z wybranego kanału.
+
+Aby otworzyć klasyczne ustawienia KDE, wybierz **Ustawienia systemu…** → **Ogólne** → **Otwórz ustawienia systemowe KDE**.
+
 <br>
 
 ![Wpływ](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

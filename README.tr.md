@@ -81,6 +81,16 @@ Bu proje, KDE masaüstü bilgisayarınızın görünümünü ve görünümünü 
 
 Spotlight'ı açmak için **Alt+Boşluk** tuşlarına basın veya menü çubuğunda Spotlight ve Search or Ask'ı kullanın.
 
+### Temayı güncelleme
+
+Apple menüsünden **Sistem Ayarları…** → **Genel** → **Yazılım Güncellemesi** yolunu izleyin. **Güncellemeleri denetle** düğmesine, güncelleme varsa ardından **Şimdi güncelle** düğmesine tıklayın.
+
+![Yazılım Güncellemesi](src/screenshots/previews/software-update-1b8584e1bfbd.png)
+
+Bu örnekte **Up to date**, seçili kanal için temanın güncel olduğunu gösterir.
+
+Klasik KDE ayarlarını açmak için **Sistem Ayarları…** → **Genel** → **KDE Sistem Ayarlarını aç** yolunu izleyin.
+
 <br>
 
 ![Katkı](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

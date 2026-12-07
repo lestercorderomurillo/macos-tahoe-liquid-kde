@@ -81,6 +81,16 @@
 
 اضغط **Alt+Space** لفتح Spotlight، أو استخدم Spotlight وSearch or Ask من شريط القوائم.
 
+### تحديث السمة
+
+من قائمة Apple افتح **إعدادات النظام…** ← **عامّ** ← **تحديث البرنامج**. اضغط على **تحقق من التحديثات**، ثم على **حدّث الآن** إذا توفر تحديث.
+
+![تحديث البرنامج](src/screenshots/previews/software-update-1b8584e1bfbd.png)
+
+في هذا المثال، تعني عبارة **Up to date** أن أحدث إصدار من السمة للقناة المحددة مثبّت بالفعل.
+
+لفتح إعدادات KDE التقليدية، انتقل إلى **إعدادات النظام…** ← **عامّ** ← **فتح إعدادات نظام KDE**.
+
 <br>
 
 ![المساهمة](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)
