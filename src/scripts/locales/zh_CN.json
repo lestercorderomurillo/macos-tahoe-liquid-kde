@@ -1988,5 +1988,8 @@
   "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 没有找到 — 跳过Nautilus 书签",
   "Open KDE System Settings": "打开 KDE 系统设置",
   "Turn off to open KDE System Settings.": "关闭后将打开 KDE 系统设置。",
-  "Could not save the Apple menu preference.": "无法保存苹果菜单偏好设置。"
+  "Could not save the Apple menu preference.": "无法保存苹果菜单偏好设置。",
+  "Share log…": "分享日志…",
+  "Review the log, then paste it into a public GitHub issue.": "请检查日志，然后将其粘贴到 GitHub 的公开议题中。",
+  "Copy and open GitHub": "复制并打开 GitHub"
 }

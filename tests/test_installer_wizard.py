@@ -662,6 +662,7 @@ original_size = window.size()
 window.showMinimized()
 bridge._running = False; bridge.finished.emit(0); app.processEvents()
 assert window.page == 'done' and window.isVisible()
+assert window.content.findChild(QPushButton, 'shareInstallationLog').isVisible()
 switch = window.content.findChild(QCheckBox, 'choice-liquid_menu_settings')
 switch.click()
 assert not installer_choices.liquid_menu_settings()
@@ -674,6 +675,12 @@ window.page = 'uninstall'; window.render(); window.advance()
 assert calls[-1][0] == 'uninstall' and window.page == 'progress'
 bridge._running = False; bridge.finished.emit(1)
 assert window.page == 'error'
+from PyQt6.QtCore import QTimer
+from PyQt6.QtWidgets import QDialogButtonBox, QPlainTextEdit
+app.clipboard().setText('previous clipboard')
+QTimer.singleShot(0, lambda: app.activeModalWidget().reject())
+window.content.findChild(QPushButton, 'shareInstallationLog').click()
+assert app.clipboard().text() == 'previous clipboard'
 window.advance()
 assert calls[-1][0] == 'uninstall'
 bridge.runningChanged.emit()
@@ -1143,7 +1150,18 @@ open_url = QDesktopServices.openUrl
 reported = []
 QDesktopServices.openUrl = lambda url: reported.append(url.toString()) or True
 try:
+    bridge._append_log(str(Path.home() / 'sample') + ' diagnostics')
+    def review_report():
+        dialog = app.activeModalWidget()
+        editor = dialog.findChild(QPlainTextEdit)
+        assert '~/sample diagnostics' in editor.toPlainText()
+        assert 'Kernel:' in editor.toPlainText()
+        editor.setPlainText('Reviewed log')
+        buttons = dialog.findChild(QDialogButtonBox)
+        next(b for b in buttons.buttons() if buttons.buttonRole(b) == QDialogButtonBox.ButtonRole.AcceptRole).click()
+    QTimer.singleShot(0, review_report)
     window.content.findChild(QPushButton, 'general-report').click()
+    assert app.clipboard().text() == 'Reviewed log'
 finally:
     QDesktopServices.openUrl = open_url
 assert reported == [f'https://github.com/lestercorderomurillo/macos-{window.asset_edition}-liquid-kde/issues/new']
