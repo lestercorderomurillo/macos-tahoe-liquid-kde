@@ -36,6 +36,7 @@ def test_panel_weather_route_preserves_existing_context_actions(tmp_path):
     stage_configuration_route(tmp_path / PLUGIN)
     updated = main.read_text()
     assert MARKER in updated
+    assert "alias widgetSurface: glass" not in updated
     assert "section: \"weather_panel\"" in updated
     assert "[refreshAction, settingsEntry].concat(commonActions.list)" in updated
     assert "settingsEntry.available ? Qt.NoButton : Qt.RightButton" in updated

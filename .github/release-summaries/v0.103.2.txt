@@ -1,0 +1,1 @@
+Desktop widget text and icons adapt together to the wallpaper. Mixed backgrounds use white content on a darkened surface. Test VMs use the local candidate, and the README shows the continuous desktop tour.
