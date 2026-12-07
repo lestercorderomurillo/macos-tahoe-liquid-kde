@@ -77,6 +77,10 @@ Este projeto personaliza a aparência do seu desktop KDE no Linux. Ele não incl
   <img src="src/screenshots/previews/tahoe-dock-settings-53fdcbb9826b.gif" alt="Dock" width="1000">
 </p>
 
+<p align="center">
+  <img src="src/screenshots/previews/tahoe-finder-settings-6cc3b3292320.gif" alt="Finder · Tahoe" width="416">
+</p>
+
 <br>
 
 Pressione **Alt+Espaço** para abrir o Spotlight ou use Spotlight e Search or Ask na barra de menus.

@@ -1,10 +1,10 @@
 {
-  "version": "0.104.2",
+  "version": "0.105.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "KWin live plugin upgrade and rollback on KDE neon Wayland, XDG bookmarks discovery and preservation, log sharing and direct boot icon selection in both editions.",
+  "scope": "Edition-specific Finder and Settings sidebars and the corresponding four-frame README GIF for each edition. Each README frame matched the approved comparison crop pixel for pixel.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_nautilus_step.py tests/test_rounded_corners_step.py tests/test_installer_wizard.py tests/test_installer_progress.py tests/test_plymouth_step.py tests/test_multilanguage.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_installer_wizard.py::test_settings_sidebar_tracks_finder_transparency tests/test_gtk_upgrade.py tests/test_gtk_uninstall.py tests/test_nautilus_step.py tests/test_nautilus_styles.py",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "Maintainer explicitly approved the preview showing the horizontal boot logo selector with Apple selected and authorized recommended publication in both editions.",
-  "coverage_limits": "Client Debian hardware was not available. Live native upgrade and uninstall tested on KDE neon Wayland. Browser submission simulated.",
-  "source_sha256": "484625643ca4fa1c2b8265957fc8a31c547ac00d4d5ca976ba279f8c69ba0ef2"
+  "approval": "The maintainer approved the side-by-side Finder and Settings GIF and requested publication and a separate README GIF for both editions, following the request for a recommended upgrade.",
+  "coverage_limits": "Visual comparison and component installation, edition switch and removal exercised on KDE neon Plasma 6.8.1 Wayland with Nautilus 46.4. No X11 or additional distribution capture.",
+  "source_sha256": "9fcc39932e9f64da8527bf4bdabc1fbf54b09917e1c59117402c30aa1c26296e"
 }
