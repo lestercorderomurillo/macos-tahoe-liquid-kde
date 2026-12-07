@@ -30,7 +30,8 @@ def test_spotlight_ai_default_and_override(monkeypatch, edition, default):
         assert choices.smart_search_enabled() is enabled
 
 
-def test_settings_sidebar_tracks_finder_transparency(repo, sandbox):
+@pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
+def test_settings_sidebar_tracks_finder_transparency(repo, sandbox, edition):
     script = """
 import json, os
 from pathlib import Path
@@ -46,10 +47,20 @@ def save(light, dark):
     pending.write_text('[Effect-liquidglass]\\nComponentMaterials=' + json.dumps({'finder': values}) + '\\n')
     pending.replace(config / 'kwinrc')
 
+import launcher_defaults
+launcher_defaults.DEFAULTS_FILE = config / 'defaults.json'
+launcher_defaults.DEFAULTS_FILE.write_text(json.dumps({'wallpaper': os.environ['TEST_EDITION']}))
 save(0, 100)
 app = QApplication([])
 window = InstallerWindow(_make_installer_bridge(), mode='settings', section='general')
 window.show()
+app.processEvents()
+flat = os.environ['TEST_EDITION'] == 'MacGoldenGate'
+rect = window.sidebar.geometry()
+from PyQt6.QtCore import QPointF
+assert window.sidebar_outline().contains(QPointF(rect.topLeft()) + QPointF(1, 1)) == flat
+assert rect.top() == (0 if flat else 6)
+assert window.main_row.spacing() == (0 if flat else 4)
 def alpha():
     app.processEvents()
     rect = window.sidebar.geometry()
@@ -76,7 +87,7 @@ from PyQt6 import sip
 sip.delete(window)
 sip.delete(app)
 """
-    env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "MAC_TAHOE_NO_UPDATE_CHECK": "true",
+    env = os.environ | {"TEST_EDITION": edition, "QT_QPA_PLATFORM": "offscreen", "MAC_TAHOE_NO_UPDATE_CHECK": "true",
                         "PYTHONPATH": os.pathsep.join(str(repo / "src" / name) for name in ("installer", "scripts"))}
     subprocess.run([sys.executable, "-c", script], cwd=repo, env=env, check=True, timeout=30)
 

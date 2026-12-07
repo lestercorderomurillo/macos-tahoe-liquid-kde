@@ -1,0 +1,17 @@
+
+/* Golden Gate Finder navigation meets the window edges. */
+window.nautilus-window .sidebar-pane:not(.end),
+window.nautilus-window .sidebar-pane:not(.end):backdrop {
+  margin: 0;
+  border-radius: 0;
+  border-image-source: none;
+  box-shadow: none;
+}
+
+window.nautilus-window .sidebar-pane:not(.end):dir(ltr) {
+  border-right: 1px solid alpha(currentColor, 0.16);
+}
+
+window.nautilus-window .sidebar-pane:not(.end):dir(rtl) {
+  border-left: 1px solid alpha(currentColor, 0.16);
+}

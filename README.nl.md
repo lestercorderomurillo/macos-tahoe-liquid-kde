@@ -170,7 +170,7 @@ Code-medewerkers en journalisten in Tahoe en Golden Gate:
 - **Desktop widgets:** Voeg de bundelde Liquid Glass-widgets toe en regel ze op je desktop.
 - **Meldingen:** Glasbanner en geaggregeerde geschiedenis, met snelle acties en antwoorden waar apps ze ondersteunen.
 - **Verleden van het clipboard:** Zoek en gebruik gekopieerde tekst en afbeeldingen opnieuw en pin items die je wilt bewaren.
-- **App-integratie:** Browsing in de stijl van Finder in Nautilus, GTK-menu-integratie en Firefox-thema met profielbackups.
+- **App-integratie:** Browsing in de stijl van Finder in Nautilus, GTK-menu-integratie en Firefox-thema met profielbackups. In Nautilus en Instellingen staat de afgeronde zijbalk iets naar binnen ten opzichte van de vensterrand.
 - **Systeminformatie en opstart:** Een thematisch systeeminformatievenster en een optionele matchende bootsplash.
 - **Installatie en herstel:** Een grafische installatie met bundelde thema-acties, updates en settings back-ups die bij het verwijderen van de installatie kunnen worden hersteld.
 - **Taal:** Kies de installatiel in Instellingen. Plasma widgets volgen de desktop taal.

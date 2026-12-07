@@ -2044,6 +2044,7 @@ class InstallerWindow(OpaqueSurface):
         self.theme_icon_style = self.defaults["icons"]
         self.theme_wallpaper = self.defaults["wallpaper"] if self.defaults["wallpaper"] != "keep" else defaults()["wallpaper"]
         self.edition = "Golden Gate" if bridge.editionName == "MacGoldenGate" else "Tahoe"
+        self.flat_sidebar = bridge.editionName == "MacGoldenGate"
         self.asset_edition = "golden-gate" if self.edition == "Golden Gate" else "tahoe"
         self.settings_mode = mode == "settings"
         self.settings_menus = SettingsMenus(self)
@@ -2370,8 +2371,9 @@ class InstallerWindow(OpaqueSurface):
 
     def configure_window_mode(self):
         self.resize_border.setVisible(self.settings_mode and not self.isMaximized() and not self.isFullScreen())
-        self.main_row.setContentsMargins(*((6, 6, 0, 6) if self.settings_mode else (0, 0, 0, 0)))
-        self.main_row.setSpacing(4 if self.settings_mode else 0)
+        inset_sidebar = self.settings_mode and not self.flat_sidebar
+        self.main_row.setContentsMargins(*((6, 6, 0, 6) if inset_sidebar else (0, 0, 0, 0)))
+        self.main_row.setSpacing(4 if inset_sidebar else 0)
         self.sidebar.setVisible(self.settings_mode)
         self.settings_toolbar.setVisible(self.settings_mode)
         self.footer.setVisible(not self.settings_mode)
@@ -2828,7 +2830,10 @@ class InstallerWindow(OpaqueSurface):
         bounds = QRectF(self.sidebar.geometry()).adjusted(inset, inset, -inset, -inset)
         radius = SETTINGS_SIDEBAR_RADIUS - inset
         path = QPainterPath()
-        path.addRoundedRect(bounds, radius, radius)
+        if self.flat_sidebar:
+            path.addRect(bounds)
+        else:
+            path.addRoundedRect(bounds, radius, radius)
         return path
 
     def paintEvent(self, event):
@@ -2837,16 +2842,23 @@ class InstallerWindow(OpaqueSurface):
             painter = QPainter(self)
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
             path = self.sidebar_outline()
-            shadow = path.translated(0, 1)
-            for width, opacity in ((8, 3), (6, 5), (4, 7), (2, 12)):
-                painter.strokePath(shadow, QPen(QColor(0, 0, 0, opacity), width))
+            if not self.flat_sidebar:
+                shadow = path.translated(0, 1)
+                for width, opacity in ((8, 3), (6, 5), (4, 7), (2, 12)):
+                    painter.strokePath(shadow, QPen(QColor(0, 0, 0, opacity), width))
             # Clear the interior so the blur and tint show through without a shadow behind the text.
             painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
             painter.fillPath(path, Qt.GlobalColor.black)
             painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
             painter.fillPath(path, self.sidebar_tint)
-            draw_window_keyline(painter, self.sidebar_outline(WINDOW_KEYLINE_WIDTH / 2),
-                                QRectF(self.sidebar.geometry()))
+            if self.flat_sidebar:
+                edge = self.sidebar.geometry()
+                x = edge.left() if self.isRightToLeft() else edge.right()
+                painter.setPen(QColor(self.line))
+                painter.drawLine(x, edge.top(), x, edge.bottom())
+            else:
+                draw_window_keyline(painter, self.sidebar_outline(WINDOW_KEYLINE_WIDTH / 2),
+                                    QRectF(self.sidebar.geometry()))
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

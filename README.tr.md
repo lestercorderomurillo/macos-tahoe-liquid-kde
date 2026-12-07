@@ -170,7 +170,7 @@ Tahoe ve Golden Gate'daki kod katılımcıları ve gazeteci yayınları:
 - **Masaüstü widgetleri:** Masaüstünüzde paketli Liquid Glass widgetlerini ekleyin ve düzenleyin.
 - **İletişimler:** Cam pankartlar ve gruplanmış geçmiş, uygulamaların desteklediği hızlı eylemler ve cevaplar ile.
 - **Kayıt tablosu geçmişi:** Kopyalandığınız metinleri, resimleri ve saklamak istediğiniz eşyaları bul ve tekrar kullanın.
-- **Uygulama entegrasyonu:** Nautilus'ta Finder tarzı tarama, GTK menü entegrasyonu ve profil yedeklemeleri ile Firefox teması.
+- **Uygulama entegrasyonu:** Nautilus'ta Finder tarzı tarama, GTK menü entegrasyonu ve profil yedeklemeleri ile Firefox teması. Nautilus ve Ayarlar’da köşeleri yuvarlatılmış kenar çubuğu ile pencere kenarı arasında boşluk bulunur.
 - **Sistem bilgisi ve başlatma:** Temalı bir sistem bilgi penceresi ve seçeneği eşleşen bir başlangıç sıçrayışı.
 - **Kurulum ve kurtarma:** Birleştirilmiş tema varlıkları, güncellemeler ve ayarların yedekleme yapısı ile bir grafik yükleyici, kurulumdan çıkarıldığında geri yüklenebilir.
 - **Diller:** Ayarlar'da kurulum dilini seçin. Plasma widgetleri masaüstü dilini izler.

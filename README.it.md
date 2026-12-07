@@ -170,7 +170,7 @@ I collaboratori del codice e i giornalisti di emissione in Tahoe e Golden Gate:
 - **Widget desktop:** Aggiungi e organizza i widget di Liquid Glass sul tuo desktop.
 - **Notifiche:** Banner di vetro e storia raggruppata, con azioni veloci e risposte in cui le app li supportano.
 - **Storia della clipboard:** Trova e riutilizza il testo copiato, le immagini e i punti di pin che vuoi conservare.
-- **Integrazione delle applicazioni:** Navigare in stile Finder in Nautilus, integrazione del menu GTK e Firefox con backup di profilo.
+- **Integrazione delle applicazioni:** Navigare in stile Finder in Nautilus, integrazione del menu GTK e Firefox con backup di profilo. In Nautilus e nelle Impostazioni, la barra laterale arrotondata è leggermente rientrata rispetto al bordo della finestra.
 - **Informazioni sul sistema e avvio:** Una finestra di informazioni a tema e un'opzione di accoppiamento.
 - **Impostazione e recupero:** Un'installazione grafica con risorse di tema, aggiornamenti e backup delle impostazioni che possono essere ripristinati dopo la disinstallazione.
 - **Lingue:** Scegli il linguaggio di installazione nelle impostazioni. I widget plasma seguono il linguaggio del desktop.

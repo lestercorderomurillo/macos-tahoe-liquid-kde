@@ -170,7 +170,7 @@ Współpracownicy kodów i reporterzy w Tahoe i Golden Gate:
 - **Widgety do pracy:** Dodaj i zorganizuj pakiety widżetów Liquid Glass na komputerze.
 - **Powiadomienia:** Szklane banery i zgrupowana historia, z szybkimi działaniami i odpowiedziami, gdzie aplikacje je wspierają.
 - **Historia płyty:** Znajdź i ponownie użyj kopiowanego tekstu i obrazów oraz przyciskaj elementy, które chcesz zachować.
-- **Integracja aplikacji:** Browsing w stylu Finder w Nautilus, integracja menu GTK i Firefox tematyczne z kopii zapasowych profilu.
+- **Integracja aplikacji:** Browsing w stylu Finder w Nautilus, integracja menu GTK i Firefox tematyczne z kopii zapasowych profilu. W Nautilusie i Ustawieniach zaokrąglony panel boczny jest odsunięty od krawędzi okna.
 - **Informacje o systemie i uruchomienie:** Tematyczne okno informacyjne systemu i opcjonalny dopasowany rozbłysk.
 - **Wykład i odzyskanie:** Graficzny instalator z zestawionymi zasobami tematycznymi, aktualizacjami i kopii zapasowymi ustawień, które można przywrócić po odinstalowaniu.
 - **Języki:** Wybierz język instalacji w ustawieniach. Widgety plasmowe śledzą język desktopa.

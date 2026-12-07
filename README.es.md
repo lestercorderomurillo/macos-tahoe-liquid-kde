@@ -170,7 +170,7 @@ Colaboradores de código y personas que informan de errores en Tahoe y Golden Ga
 - **Widgets de escritorio:** Añade widgets de Liquid Glass directamente al escritorio.
 - **Notificaciones:** Avisos de cristal e historial agrupado, con acciones rápidas y respuestas en las aplicaciones compatibles.
 - **Historial del portapapeles:** Busca y reutiliza texto e imágenes copiados y fija los elementos que quieras conservar.
-- **Integración de aplicaciones:** Navegación al estilo Finder en Nautilus, integración de menús GTK y tema de Firefox con copias de seguridad de los perfiles.
+- **Integración de aplicaciones:** Navegación al estilo Finder en Nautilus, integración de menús GTK y tema de Firefox con copias de seguridad de los perfiles. En Nautilus y en Ajustes, la barra lateral tiene esquinas redondeadas y un margen que la separa del borde de la ventana.
 - **Información del sistema y arranque:** Ventana de información del sistema y pantalla de arranque opcional a juego con el tema.
 - **Instalación y recuperación:** Instalador gráfico con los recursos del tema, actualizaciones y copias de los ajustes que se pueden restaurar al desinstalar.
 - **Idiomas:** El idioma del instalador se elige en Ajustes. Los widgets de Plasma usan el idioma del escritorio.

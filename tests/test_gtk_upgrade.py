@@ -6,6 +6,8 @@
 
 """Recognize an owned GTK override while its old installed source still exists."""
 
+import json
+
 import pytest
 
 from steps import gtk
@@ -62,3 +64,40 @@ def test_accent_upgrade_after_kde_copies_adaptive_css(tmp_path, monkeypatch, cus
     assert css.is_symlink() is not custom
     assert css.read_bytes() == (original if custom else gtk4_legacy_adaptive_css(new, "dark").encode())
     assert (config / "gtk-Light.css").read_text() == new
+
+
+def test_finder_sidebar_follows_edition_on_reinstall(repo, sandbox, monkeypatch):
+    import shutil
+    import launcher_defaults
+    import theme_accent
+    import window_controls
+    import window_shadows
+
+    # Exercise the install step with small GTK sheets and no session services.
+    source = sandbox / "offline/gtk"
+    source.mkdir(parents=True)
+    flat = repo / "src/offline/gtk/finder-flat.css"
+    shutil.copyfile(flat, source / flat.name)
+    base = "window.nautilus-window .sidebar-pane { border-radius: 18px; }\n"
+    for variant in gtk.VARIANTS:
+        folder = source / variant / "gtk-4.0"
+        folder.mkdir(parents=True)
+        for name in ("gtk-Light.css", "gtk-Dark.css", "gtk.css", "gtk-dark.css"):
+            (folder / name).write_text(base)
+    defaults = sandbox / "defaults.json"
+    monkeypatch.setattr(launcher_defaults, "DEFAULTS_FILE", defaults)
+    monkeypatch.setenv("OFFLINE", str(source.parent))
+    monkeypatch.setattr(gtk, "DEST_DIR", sandbox / ".themes")
+    monkeypatch.setattr(gtk, "GTK4_DEST", sandbox / ".config/gtk-4.0")
+    monkeypatch.setattr(gtk, "qdbus_call", lambda *args: None)
+    monkeypatch.setattr(gtk, "have", lambda name: False)
+    monkeypatch.setattr(window_controls, "apply_gtk_controls", lambda path: None)
+    monkeypatch.setattr(window_shadows, "apply_gtk", lambda path: None)
+    monkeypatch.setattr(theme_accent, "apply", lambda *args, **kwargs: None)
+    for edition in ("MacTahoe", "MacGoldenGate", "MacGoldenGate", "MacTahoe"):
+        defaults.write_text(json.dumps({"wallpaper": edition}))
+        gtk.install()
+        expected = base + (flat.read_text() if edition == "MacGoldenGate" else "")
+        sheets = list(gtk.DEST_DIR.glob("*/gtk-4.0/*.css"))
+        assert len(sheets) == 8
+        assert all(sheet.read_text() == expected for sheet in sheets)
