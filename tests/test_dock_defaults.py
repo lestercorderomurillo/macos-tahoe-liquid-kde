@@ -520,3 +520,59 @@ try {
 if (created.length !== 1 || created[0] !== original) throw Error("Partial layout after repair");
 """
     execute(scenario, [])
+
+
+def test_repair_waits_for_existing_dock_on_disconnected_screen():
+    repair = layout.panel_repair_script({"launcher": "keep"})
+    scenario = existing_dock([], screen=-1) + "try {" + repair + """
+        throw Error("Expected repair to wait");
+    } catch (error) {
+        if (!String(error).includes("Dock screen is unavailable")) throw error;
+    }
+    if (created.length !== 1) throw Error("Repair created a duplicate");
+    """
+    execute(scenario, [])
+
+
+def test_failed_reinstall_removes_new_panels_and_keeps_original_dock():
+    scenario = existing_dock(["preferred://browser"]) + """
+    var original = dock;
+    var makePanel = Panel;
+    Panel = function () {
+        const panel = new makePanel();
+        const add = panel.addWidget;
+        panel.addWidget = type => type.includes("trashcan") ? null : add.call(panel, type);
+        return panel;
+    };
+    try {
+    """ + layout.LAYOUT_SCRIPT.read_text() + """
+    } catch (error) {}
+    if (created.length !== 1 || created[0] !== original) throw Error("Partial reinstall");
+    """
+    assert execute(scenario, APPS)[0][0]["pins"] == ["preferred://browser"]
+
+
+@pytest.mark.parametrize("screens", [1, 2, 4])
+def test_dock_lifecycle_survives_screen_changes_and_dock_disabled(screens):
+    install = layout.LAYOUT_SCRIPT.read_text()
+    uninstall = layout.LAYOUT_RESET.read_text()
+    scenario = f"screenCount = {screens};" + """
+function assertLayout(bars, dockType) {
+    const bottom = panels().filter(p => p.location === "bottom");
+    if (panels().length !== bars + (dockType ? 1 : 0) ||
+            bottom.length !== (dockType ? 1 : 0)) throw Error("Unexpected panel count");
+    if (dockType && !bottom[0].widgetIds.some(id => bottom[0].widgetById(id).type === dockType))
+        throw Error("Unexpected Dock");
+    if (dockType === project && !bottom[0].floating) throw Error("Dock is not floating");
+}
+var project = "org.kde.mac.tahoe.liquid.icontasks";
+var stock = "org.kde.plasma.icontasks";
+"""
+    scenario += install + "assertLayout(screenCount, project);"
+    scenario += "screenCount = 1;" + uninstall + "assertLayout(0, stock);"
+    scenario += uninstall + "assertLayout(0, stock);"
+    scenario += "var mttkdeDock = false;" + install + "assertLayout(1, null);"
+    scenario += "mttkdeDock = true;" + install + "assertLayout(1, project);"
+    scenario += existing_dock([], screen=-1) + "dock.floating = false;"
+    scenario += install + "assertLayout(1, project);"
+    execute(scenario, APPS)

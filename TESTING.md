@@ -7,6 +7,8 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+**Dock installer lifecycle on dev.** On KDE neon with Plasma 6.8.1 and Wayland, the shared installer backend restored one Breeze panel on removal. Installing the Golden Gate layout again created one floating Dock. A reinstall starting with two project Docks, one explicitly nonfloating, restored one floating Dock. The preserve-layout install and a guest reboot retained the same Dock ID and its widget geometry passed the live check. Twice, an injected failure during Trash widget creation left the original panel IDs intact. The VM used one virtual output. Automated layout tests covered one, two and four outputs, a disconnected Dock, a disabled Dock, and a floating setter that failed to take effect. X11 and physical display hotplug were outside this run.
+
 The README tour shows centered Appearance settings, Control Center and a single pass through the menus. The continuous take uses the guest compositor’s pointer in light and dark modes. The GIF retains the timing of the recording. [Animation record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-b5e8a8ae54f8.json).
 
 **Local dev candidate.** A clean KDE neon Wayland overlay installed the committed Tahoe source with Golden Gate defaults. The previous README photo showed Appearance and the active Control Center. The guest compared the installed QML for the calendar, analog clock, photos and weather with the staged candidate before capture. [Capture record](src/screenshots/previews/history/golden-gate-iridescence-appearance-provenance-e5e3d382225f.json).

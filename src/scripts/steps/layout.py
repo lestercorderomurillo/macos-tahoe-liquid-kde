@@ -364,28 +364,37 @@ def _install_dock_motion() -> None:
         qdbus_call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
 
 
-def verify_dock_glass() -> None:
-    """Set and verify opacity on the live PanelView after it has been created."""
+def verify_installed_dock() -> None:
+    verify_dock_glass(required=True)
+
+
+def verify_dock_glass(required: bool = False) -> None:
+    """Verify the managed Dock after Plasma has restored its PanelView."""
     from installer_choices import selected
     choices = selected()
     if not choices.get("dock", True):
         return
-    docks = ('panels().filter(p => p.screen >= 0 && p.screen < screenCount && '
-             'p.location === "bottom" && p.widgets().some(w => w.type === "org.kde.mac.tahoe.liquid.icontasks"))')
-    required = choices.get("reset_layout", False)
+    docks = ('panels().filter(p => p.widgets().some(w => '
+             'w.type === "org.kde.mac.tahoe.liquid.icontasks"))')
+    required = required or choices.get("reset_layout", False)
+    check = f'const docks = {docks};'
+    check += 'if (docks.length > 1) throw new Error("Multiple project Docks");'
+    if required:
+        check += 'if (!docks.length) throw new Error("Missing Dock");'
+    check += ('if (docks.some(p => p.screen < 0 || p.screen >= screenCount)) '
+              'throw new Error("Dock view pending");')
+    apply_modes = check + 'for (const p of docks) { p.floating = true; p.opacity = "translucent"; }'
+    verify = check + ('if (docks.some(p => !p.floating || p.opacity !== "translucent")) '
+                      'throw new Error("Dock view mode");')
     for attempt in range(4):
-        if evaluate_panel_transaction(f'for (const p of {docks}) p.opacity = "translucent";'):
-            check = f'const docks = {docks};'
-            if required:
-                check += 'if (!docks.length) throw new Error("Missing Dock");'
-            check += 'if (docks.some(p => p.opacity !== "translucent")) throw new Error("Dock opacity");'
-            if evaluate_panel_transaction(check):
+        if evaluate_panel_transaction(apply_modes):
+            if evaluate_panel_transaction(verify):
                 return
             # Plasma 6.7.4's scripting setter calls QWindow::setOpacity.
             # PanelView reads the real opacity mode from plasmashellrc when
             # its view is restored. Persist only existing project Dock IDs.
             if attempt == 3:
-                _restore_dock_view_mode(docks, check)
+                _restore_dock_view_mode(docks, verify)
                 return
         if attempt < 3:
             time.sleep(0.5)
@@ -403,18 +412,19 @@ def _restore_dock_view_mode(docks: str, check: str) -> None:
         ids = json.loads(result.stdout) if result.returncode == 0 else None
     except (OSError, subprocess.SubprocessError, ValueError):
         ids = None
-    if not isinstance(ids, list) or not ids or not all(type(i) is int and i > 0 for i in ids):
+    if not isinstance(ids, list) or len(ids) != 1 or type(ids[0]) is not int or ids[0] <= 0:
         fail(tr("Dock preset update failed"))
         return
-    for panel_id in ids:
+    panel_id = ids[0]
+    for key, value in (("floating", "1"), ("panelOpacity", "2")):
         if not kw_write("--file", "plasmashellrc", "--group", "PlasmaViews", "--group",
-                        f"Panel {panel_id}", "--key", "panelOpacity", "2"):
-            fail(f"Dock {panel_id}: plasmashellrc panelOpacity")
+                        f"Panel {panel_id}", "--key", key, value):
+            fail(f"Dock {panel_id}: plasmashellrc {key}")
             return
     restart_plasma()
-    require_docks = f'if ({docks}.length !== {len(ids)}) throw new Error("Missing Dock");'
-    if not evaluate_panel_transaction(require_docks + check):
-        fail(f"Dock {ids}: {tr('Dock preset update failed')} (panelOpacity)")
+    same_dock = f'if (!docks.some(p => p.id === {panel_id})) throw new Error("Missing Dock");'
+    if not evaluate_panel_transaction(check + same_dock):
+        fail(f"Dock {panel_id}: {tr('Dock preset update failed')}")
 
 
 def _dock_migration_script(choices=None) -> str:
@@ -682,11 +692,12 @@ def _wait_for_layout_install(timeout_seconds: float = 15.0) -> bool:
         checks.append('for (let screen = 0; screen < screenCount; ++screen) '
                       'requirePanel(screen, "top", "org.kde.mac.tahoe.liquid.globalmenu");')
     if choices.get("dock", True):
-        checks.append('requirePanel(0, "bottom", "org.kde.mac.tahoe.liquid.icontasks");')
+        checks.append('requirePanel(null, "bottom", "org.kde.mac.tahoe.liquid.icontasks");')
     script = """
         if (!screenCount) throw Error("No screens");
         function requirePanel(screen, edge, plugin) {
-            if (!panels().some(p => p.screen === screen && p.location === edge &&
+            if (!panels().some(p => p.screen >= 0 && p.screen < screenCount &&
+                    (screen === null || p.screen === screen) && p.location === edge &&
                     p.widgets().some(w => w.type === plugin))) throw Error("Panel view pending");
         }
     """ + "\n".join(checks)
@@ -779,8 +790,12 @@ def finish_reset() -> None:
         const replacements = panels().filter(panel => !retired.includes(panel.id));
         function replaced(panel) {
             const types = panel.widgets().map(w => w.type);
-            if (!types.includes("org.kde.mac.tahoe.liquid.globalmenu") &&
-                    !types.includes("org.kde.mac.tahoe.liquid.icontasks")) return false;
+            if (types.includes("org.kde.mac.tahoe.liquid.icontasks")) {
+                // A retired Dock may have different widgets or a disconnected screen.
+                return replacements.filter(p => p.location === "bottom" &&
+                    p.widgets().some(w => w.type === "org.kde.mac.tahoe.liquid.icontasks")).length === 1;
+            }
+            if (!types.includes("org.kde.mac.tahoe.liquid.globalmenu")) return false;
             return replacements.some(p => p.location === panel.location && p.screen === panel.screen &&
                 JSON.stringify(p.widgets().map(w => w.type)) === JSON.stringify(types));
         }
@@ -809,8 +824,7 @@ def finish_reset() -> None:
 
 
 def install() -> None:
-    # A failed rebuild must leave is_installed() false so cli.py retries after
-    # Plasma restarts instead of trusting a marker from the previous run.
+    # A failed rebuild must not leave a success marker from the previous run.
     _clear_layout_marker()
     remember_installed_edition(HOME, DATA_HOME / "plasma/plasmoids" / LAUNCHER_ID)
     _ensure_panel_colorizer()

@@ -83,14 +83,14 @@ function addMenuControls(bar) {
     return controls;
 }
 
-for (var screen = 0; screen < screenCount; screen++) {
+var newPanels = repairing ? repairPlan.created : [];
+function buildBar(screen) {
     // ── top menu bar ────────────────────────────────
     // Top bar, flush panel with applets-only floating. floatingApplets=1 is
     // reasserted via plasmashellrc after layout apply and every theme switch.
-    if ((typeof mttkdeTopPanel === "undefined" || mttkdeTopPanel) && (!repairing || repairPlan.bars.includes(screen))) {
     var bar = new Panel("org.kde.panel");
+    newPanels.push(bar);
     if (repairing) {
-        repairPlan.created.push(bar);
         var barView = ConfigFile(ConfigFile("plasmashellrc", "PlasmaViews"), "Panel " + bar.id);
         barView.writeEntry("floatingApplets", 1);
         barView.writeEntry("panelOpacity", 2);
@@ -107,10 +107,6 @@ for (var screen = 0; screen < screenCount; screen++) {
     // floating and produce a full-width gray strip plus dark blocks behind
     // individual applets. Plasma's own floating-applet surfaces provide the
     // intended light/dark-aware glass treatment.
-    if (typeof userLauncherTypes !== "undefined" && typeof mttkdeDock !== "undefined" && !mttkdeDock) {
-        var savedScreenLaunchers = userLaunchers[screen] || [];
-        for (var n = 0; n < savedScreenLaunchers.length; n++) bar.addWidget(savedScreenLaunchers[n]);
-    }
     var colorizer = !repairing || knownWidgetTypes.includes("luisbocanegra.panel.colorizer")
         ? bar.addWidget("luisbocanegra.panel.colorizer") : null;
     if (colorizer) {
@@ -179,16 +175,16 @@ for (var screen = 0; screen < screenCount; screen++) {
         if (controls) controls.index = controlPosition;
     }
 
-    // ── bottom dock ─────────────────────────────────
-    // floating, centered, large icons like macOS
-    }
-    if (screen === 0 && (typeof mttkdeDock === "undefined" || mttkdeDock)) {
+}
+
+function buildDock(screen) {
     var dock = new Panel("org.kde.panel");
-    if (repairing) repairPlan.created.push(dock);
+    newPanels.push(dock);
     // Set the new PanelView mode before assigning its edge. Older Plasma
     // scripting setters only change the window opacity once the view exists.
     var dockView = ConfigFile(ConfigFile("plasmashellrc", "PlasmaViews"), "Panel " + dock.id);
     dockView.writeEntry("panelOpacity", 2);
+    dockView.writeEntry("floating", 1);
     dock.location = "bottom";
     dock.screen = screen;
     dock.alignment = "center";
@@ -198,10 +194,7 @@ for (var screen = 0; screen < screenCount; screen++) {
     dock.hiding = "none";
     dock.height = 68;
 
-    if (typeof userLauncherTypes !== "undefined") {
-        var savedScreenLaunchers = userLaunchers[dock.screen] || [];
-        for (var n = 0; n < savedScreenLaunchers.length; n++) dock.addWidget(savedScreenLaunchers[n]);
-    } else {
+    if (typeof userLauncherTypes === "undefined") {
         var launcher = dock.addWidget("org.kde.mac-tahoe-liquid-kde.launcher");
         launcher.currentConfigGroup = ["General"];
         launcher.writeConfig("icon", "view-app-grid");
@@ -248,15 +241,34 @@ for (var screen = 0; screen < screenCount; screen++) {
     var trash = dock.addWidget("org.kde.mac-tahoe-liquid-kde.trashcan");
     trash.currentConfigGroup = ["General"];
     trash.writeConfig("showSeparator", false);
+    return dock;
 }
-}
-if (repairing) {
-    for (const panel of repairPlan.created) {
+try {
+    var dock = null;
+    for (var screen = 0; screen < screenCount; screen++) {
+        if ((typeof mttkdeTopPanel === "undefined" || mttkdeTopPanel) && (!repairing || repairPlan.bars.includes(screen))) {
+            buildBar(screen);
+        }
+        if (screen === 0 && (typeof mttkdeDock === "undefined" || mttkdeDock)) dock = buildDock(screen);
+    }
+    for (const panel of newPanels) {
         const expected = panel === dock ? dockWidgets : barWidgets;
         const types = panel.widgetIds.map(id => panel.widgetById(id).type);
         const missing = expected.filter(id => !types.includes(id));
         if (missing.length) throw new Error("Missing panel widgets: " + missing.join(", "));
     }
-} else {
+    if (typeof userLauncherTypes !== "undefined") for (const target of dock ? [dock] : newPanels) {
+        var savedScreenLaunchers = userLaunchers[target.screen] || [];
+        for (var n = 0; n < savedScreenLaunchers.length; n++) {
+            target.addWidget(savedScreenLaunchers[n]);
+            savedScreenLaunchers[n].index = n;
+        }
+    }
+} catch (error) {
+    // The repair caller also handles failures in the subsequent migration.
+    if (!repairing) for (const panel of newPanels) panel.remove();
+    throw error;
+}
+if (!repairing) {
     for (var i = 0; i < old.length; i++) old[i].remove();
 }

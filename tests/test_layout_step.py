@@ -502,6 +502,7 @@ def test_finish_reset_only_removes_panels_retired_by_this_install(monkeypatch, t
         "[Containments][10]\nplugin=org.kde.panel\n"
         "[Containments][11]\nplugin=org.kde.panel\n"
         "[Containments][12]\nplugin=org.kde.plasma.folder\n"
+        "[Containments][13]\nplugin=org.kde.panel\n"
     ))
     monkeypatch.setattr(layout, "_evaluate_layout_with_launchers", lambda *_: True)
     monkeypatch.setattr(layout, "_wait_for_layout_install", lambda: True)
@@ -515,10 +516,16 @@ def test_finish_reset_only_removes_panels_retired_by_this_install(monkeypatch, t
                 widgets: () => widgetIds.map(() => ({type: "org.kde.mac.tahoe.liquid.globalmenu"})),
                 remove() { live = live.filter(p => p.id !== id); }
             }));
+        const tasks = "org.kde.mac.tahoe.liquid.icontasks";
+        for (const [id, screen, types] of [[13, -1, [tasks, "custom.widget"]], [22, 1, [tasks]]]) {
+            live.push({id, screen, location: "bottom", widgetIds: types.map((_, i) => i),
+                widgets: () => types.map(type => ({type})),
+                remove() { live = live.filter(p => p.id !== id); }});
+        }
         const panels = () => [...live];
         ''' + script + "\nconsole.log(JSON.stringify(panels().map(p => p.id)));"
         result = subprocess.run([node, "-e", program], check=True, text=True, capture_output=True)
-        assert json.loads(result.stdout) == [20, 21]
+        assert json.loads(result.stdout) == [20, 21, 22]
         (tmp_path / ".config/plasma-org.kde.plasma.desktop-appletsrc").write_text(
             "[Containments][20]\nplugin=org.kde.panel\n"
             "[Containments][21]\nplugin=org.kde.panel\n"
@@ -552,9 +559,43 @@ def test_live_dock_verification_restores_saved_mode(monkeypatch, restored):
     monkeypatch.setattr(layout, "fail", failures.append)
     layout.verify_dock_glass()
     assert writes == [("--file", "plasmashellrc", "--group", "PlasmaViews", "--group",
-                       "Panel 32", "--key", "panelOpacity", "2")]
+                       "Panel 32", "--key", key, value)
+                      for key, value in (("floating", "1"), ("panelOpacity", "2"))]
     assert restarts == [True]
     assert bool(failures) == (not restored)
+
+
+@pytest.mark.parametrize(("screens", "stuck", "passes"), [
+    ([1], False, True),
+    ([], False, False),
+    ([0, 1], False, False),
+    ([0, -1], False, False),
+    ([-1], False, False),
+    ([0], True, False),
+])
+def test_required_dock_verifies_count_screen_and_floating(monkeypatch, screens, stuck, passes):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is unavailable")
+    monkeypatch.setattr("installer_choices.selected", lambda: {"dock": True})
+    prelude = """
+        const screenCount = 2;
+        const panels = () => SCREENS.map(screen => ({
+            screen, floating: FLOATING, opacity: "translucent",
+            widgets: () => [{type: "org.kde.mac.tahoe.liquid.icontasks"}]
+        }));
+    """.replace("SCREENS", json.dumps(screens)).replace("FLOATING", json.dumps(not stuck))
+    failures = []
+    def transaction(script):
+        return subprocess.run([node, "-e", prelude + script], capture_output=True).returncode == 0
+    monkeypatch.setattr(layout, "evaluate_panel_transaction", transaction)
+    monkeypatch.setattr(layout, "_restore_dock_view_mode", lambda docks, check: failures.append("restore"))
+    monkeypatch.setattr(layout.time, "sleep", lambda _: None)
+    monkeypatch.setattr(layout, "fail", failures.append)
+    layout.verify_installed_dock()
+    assert (not failures) == passes
+    if stuck:
+        assert failures == ["restore"]
 
 
 def test_layout_rejects_incomplete_sibling_qml_before_plasma_edit(monkeypatch, tmp_path):

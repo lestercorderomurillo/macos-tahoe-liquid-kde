@@ -1358,10 +1358,6 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         if not keep_layout and step_exists("layout"):
             run_phase("layout", "migrate_status_controls")
 
-        if feat.get("layout", True) and step_exists("layout") and not _layout_is_installed():
-            step('Retrying Layout')
-            note(tr('Retries the panel layout after Plasma reloads new plasmoids'))
-            run_phase("layout", "install")
         if feat.get("layout", True) and step_exists("layout"):
             # Removing the stock notification applet leaves its popup singleton
             # listening until Plasma exits. Reload the saved replacement panel
@@ -1383,7 +1379,7 @@ def _run_install_steps(feat: dict[str, object]) -> int:
             run_phase("layout", "configure_dock")
         run_phase("theme_switch", "start_schedule")
         if not keep_layout and (feat.get("layout", True) or _layout_is_installed()):
-            run_phase("layout", "verify_dock_glass")
+            run_phase("layout", "verify_installed_dock" if feat.get("layout", True) else "verify_dock_glass")
         if feat.get("acrylic_glass", True):
             run_phase("acrylic_glass", "verify_active")
         progress_event("phase", id="verify", state="failed" if errors else "done")
@@ -1497,9 +1493,7 @@ def _count_feature_steps(feat: dict[str, object]) -> int:
 
 def _estimate_install_steps(feat: dict[str, object]) -> int:
     """Best-effort count of the step() records _run_install_body will
-    emit, so the graphical progress bar shows a meaningful percentage. The
-    layout retry only runs on failure and is deliberately not counted —
-    the progress screen clamps the counter and bar at the total."""
+    emit, so the graphical progress bar shows a meaningful percentage."""
     total = 1  # run_preflight emits step("Preflight")
     total += 4  # Verification, Dependencies, Downloading, Building
     total += _count_feature_steps(feat)

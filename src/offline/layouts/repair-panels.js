@@ -11,11 +11,15 @@ function repairMissingPanels(build) {
     var hasDock = false;
     var barScreens = [];
     for (const panel of panels()) {
-        if (panel.screen < 0 || panel.screen >= screenCount) continue;
         const widgets = panel.widgetIds.map(id => panel.widgetById(id).type);
         const dock = widgets.some(type => ["org.kde.mac.tahoe.liquid.icontasks",
             "org.kde.mac-tahoe-liquid-kde.dockseparator", "org.kde.mac-tahoe-liquid-kde.downloads",
             "org.kde.mac-tahoe-liquid-kde.trashcan"].includes(type));
+        if (panel.screen < 0 || panel.screen >= screenCount) {
+            // A saved Dock can regain its view after Plasma restores the output.
+            if (dock) throw new Error("Dock screen is unavailable");
+            continue;
+        }
         const bar = widgets.some(type => ["org.kde.mac.tahoe.liquid.globalmenu",
             "org.kde.plasma.appmenu", "org.kde.mac-tahoe-liquid-kde.controlcenter"].includes(type));
         // Recognize moved project panels. A customized panel on the usual edge
