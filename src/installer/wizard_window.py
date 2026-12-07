@@ -3734,7 +3734,7 @@ class InstallerWindow(OpaqueSurface):
             layout = QVBoxLayout(section)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.setSpacing(6)
-            untitled = ("appearance", "launcher", "wallpaper") if self.settings_mode else ("appearance", "glass_style", "icons", "fonts", "wallpaper")
+            untitled = ("appearance", "launcher", "wallpaper", "boot") if self.settings_mode else ("appearance", "glass_style", "icons", "fonts", "wallpaper", "boot")
             caption = "Screen Configuration" if self.settings_mode and panel == "oled" else PANEL_LABELS[panel]
             if not self.settings_mode and panel not in untitled and len(panels) > 1:
                 title = self.label(caption)
@@ -4526,41 +4526,50 @@ class InstallerWindow(OpaqueSurface):
         self.update_status_label.setText(status)
         self.update_status_label.setVisible(bool(status))
 
-    def page_appearance(self):
-        if self.page not in SECTIONS and self.page not in INSTALL_SECTIONS:
-            self.body.addSpacing(10)
+    def image_choice_row(self, title):
         layout = QHBoxLayout()
-        layout.addWidget(self.label("Appearance"), 1, Qt.AlignmentFlag.AlignTop)
+        layout.addWidget(self.label(title), 1, Qt.AlignmentFlag.AlignTop)
         samples = QWidget()
         samples.setFixedWidth(GlassSample.preview_width)
         selector = QHBoxLayout(samples)
         selector.setContentsMargins(0, 0, 0, 0)
         selector.setSpacing(0)
-        sample_size = QSize(78, 48)
-        group = QButtonGroup(self.content)
+        layout.addWidget(samples)
+        self.body.addLayout(layout)
+        group = QButtonGroup(samples)
         self.groups.append(group)
+        return selector, group
+
+    def image_choice(self, selector, group, name, title, icon):
+        button = AppearanceSample()
+        button.setObjectName(name)
+        button.setText(self.t(title))
+        button.setAccessibleName(button.text())
+        button.setFont(relative_font(self, .76))
+        button.setIcon(icon)
+        size = QSize(78, 48)
+        button.setIconSize(size)
+        button.setFixedSize(size.width() + 6, size.height() + 12 + button.fontMetrics().height())
+        button.setCheckable(True)
+        group.addButton(button)
+        if selector.count():
+            selector.addStretch()
+        selector.addWidget(button)
+        return button
+
+    def page_appearance(self):
+        if self.page not in SECTIONS and self.page not in INSTALL_SECTIONS:
+            self.body.addSpacing(10)
+        selector, group = self.image_choice_row("Appearance")
         modes = (("light", "Light"), ("dark", "Dark"), ("auto", "Auto"))
         if not self.settings_mode:
             modes = (modes[2], *modes[:2])
         for mode, caption in modes:
-            button = AppearanceSample()
-            button.setObjectName("choice-appearance-" + mode)
-            button.setText(self.t(caption))
-            button.setAccessibleName(button.text())
-            button.setFont(relative_font(self, .76))
-            button.setIcon(appearance_art(self.asset_edition, mode))
-            button.setIconSize(sample_size)
-            button.setFixedSize(sample_size.width() + 6, sample_size.height() + 12 + button.fontMetrics().height())
-            button.setCheckable(True)
-            group.addButton(button)
+            button = self.image_choice(selector, group, "choice-appearance-" + mode, caption,
+                                       appearance_art(self.asset_edition, mode))
             self.bind_choice("appearance", mode, button)
             button.setChecked(mode == (self.queued_appearance or self.pending_appearance or self.choices["appearance"]))
             button.clicked.connect(lambda _, choice=mode: self.select("appearance", choice))
-            if selector.count():
-                selector.addStretch()
-            selector.addWidget(button)
-        layout.addWidget(samples)
-        self.body.addLayout(layout)
         if self.settings_mode:
             from material_controls import material_controls
             self.panel_frames["glass_style"] = material_controls(self, inline=True)
@@ -5426,45 +5435,68 @@ class InstallerWindow(OpaqueSurface):
     def page_boot(self):
         from boot_icons import render
 
-        strip, row = self.image_gallery("Boot icon")
-        group = QButtonGroup(self.content)
-        self.groups.append(group)
+        selector, group = self.image_choice_row("Boot icon")
         current = selected_icon(self.choices)
+
+        def sample(value):
+            canvas = QPixmap(156, 96)
+            canvas.fill(QColor("#191919"))
+            painter = QPainter(canvas)
+            if value == "keep":
+                undo = QIcon.fromTheme("edit-undo", self.style().standardIcon(QStyle.StandardPixmap.SP_ArrowBack))
+                glyph = undo.pixmap(48, 48)
+                ink = QPainter(glyph)
+                ink.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+                ink.fillRect(glyph.rect(), Qt.GlobalColor.white)
+                ink.end()
+                painter.drawPixmap(54, 24, 48, 48, glyph)
+            else:
+                painter.drawImage(50, 20, render(value, 56))
+            painter.end()
+            return QIcon(canvas)
 
         def choose(value):
             if value != "keep":
                 self.update_choice("boot_icon", value)
             self.update_choice("plymouth", value != "keep")
 
-        for value, title in BOOT_ICONS.items():
-            button = AppearanceSample()
-            button.setObjectName("choice-boot_icon-" + value)
-            button.setText(self.t(title))
-            button.setAccessibleName(button.text())
-            button.setFont(relative_font(self, .76))
-            size = QSize(78, 48)
-            sample = QPixmap(size * 2)
-            sample.fill(QColor("#191919"))
-            painter = QPainter(sample)
-            if value == "keep":
-                icon = QIcon.fromTheme("edit-undo")
-                icon.paint(painter, 54, 24, 48, 48)
+        manual = self.choices["boot_icon"]
+        if manual == "auto":
+            manual = "apple"
+        for key, caption, artwork in (("auto", "Auto", "auto"), ("logo", "Choose…", manual),
+                                     ("keep", "Keep", "keep")):
+            button = self.image_choice(selector, group, "choice-boot_icon-" + key, caption, sample(artwork))
+            button.setChecked(current == artwork)
+            if key == "logo":
+                picker = button
             else:
-                painter.drawImage(50, 20, render(value, 56))
-            painter.end()
-            button.setIcon(QIcon(sample))
-            button.setIconSize(size)
-            button.setFixedSize(max(84, button.fontMetrics().horizontalAdvance(button.text()) + 10),
-                                size.height() + button.fontMetrics().height() + 12)
-            button.setCheckable(True)
-            group.addButton(button)
-            button.setChecked(value == current)
-            button.clicked.connect(lambda _, key=value: choose(key))
-            row.addWidget(button)
-        strip.setFixedHeight(button.height() + strip.horizontalScrollBar().sizeHint().height() + 2)
-        self.body.addWidget(strip)
-        QTimer.singleShot(0, lambda: strip.ensureWidgetVisible(group.checkedButton())
-                          if not sip.isdeleted(strip) else None)
+                button.clicked.connect(lambda _, value=key: choose(value))
+
+        menu = SettingsChoiceMenu(picker)
+        picker.setMenu(menu)
+        picker.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        picker.setToolTip(self.t(BOOT_ICONS[manual]))
+        self.settings_menus.prepare(menu)
+        for value, title in BOOT_ICONS.items():
+            if value in ("auto", "keep"):
+                continue
+            action = menu.addAction(sample(value), self.t(title))
+            action.setData(value)
+            action.setCheckable(True)
+
+        def update_menu():
+            selected = selected_icon(self.choices)
+            for action in menu.actions():
+                action.setChecked(action.data() == selected)
+
+        def select_logo(action):
+            choose(action.data())
+            picker.setIcon(action.icon())
+            picker.setToolTip(action.text())
+            picker.setChecked(True)
+
+        menu.aboutToShow.connect(update_menu)
+        menu.triggered.connect(select_logo)
 
     def page_oled(self):
         if self.settings_mode:

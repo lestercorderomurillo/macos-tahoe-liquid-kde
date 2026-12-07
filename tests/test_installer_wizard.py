@@ -485,13 +485,18 @@ options[1].click(); assert not window.choices['firefox']
 from wizard_window import SettingsSwitch
 window.page = 'boot'; window.render(); app.processEvents()
 from wizard_window import AppearanceSample
-for choice in ('keep', 'auto', 'debian', 'apple'):
+tiles = window.content.findChildren(AppearanceSample)
+assert len(tiles) == 3
+for choice in ('keep', 'auto'):
     tile = window.content.findChild(AppearanceSample, 'choice-boot_icon-' + choice)
     assert not tile.icon().isNull()
     tile.click()
     assert tile.isChecked() and window.choices['plymouth'] == (choice != 'keep')
-    if choice != 'keep':
-        assert window.choices['boot_icon'] == choice
+picker = window.content.findChild(AppearanceSample, 'choice-boot_icon-logo')
+for choice in ('debian', 'apple'):
+    action = next(action for action in picker.menu().actions() if action.data() == choice)
+    action.trigger()
+    assert picker.isChecked() and window.choices['boot_icon'] == choice
 window.page = 'launcher'; window.render(); app.processEvents()
 toggle = window.content.findChild(SettingsSwitch, 'choice-always_show_spotlight')
 preview = window.content.findChild(QLabel, 'spotlightPreview')
