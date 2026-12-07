@@ -4556,8 +4556,7 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode:
             from material_controls import material_controls
             self.panel_frames["glass_style"] = material_controls(self, inline=True)
-            if self.appearance_process:
-                self.body.addWidget(self.label("Applying appearance…"))
+            self.panel_frames["glass_style"].setEnabled(self.appearance_process is None)
             if self.appearance_error:
                 self.body.addWidget(self.label(self.appearance_error))
             return
