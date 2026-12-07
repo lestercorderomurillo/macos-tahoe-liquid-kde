@@ -5436,21 +5436,32 @@ class InstallerWindow(OpaqueSurface):
     def page_boot(self):
         from boot_icons import render
 
-        selector, group = self.image_choice_row("Boot icon")
+        self.body.addWidget(self.label("Boot icon"))
+        strip, selector = self.image_gallery("Boot icon")
+        selector.setSpacing(3)
+        self.body.addWidget(strip)
+        group = QButtonGroup(strip)
+        self.groups.append(group)
         current = selected_icon(self.choices)
 
         def sample(value):
             canvas = QPixmap(156, 96)
             canvas.fill(QColor("#191919"))
             painter = QPainter(canvas)
-            if value == "keep":
-                undo = QIcon.fromTheme("edit-undo", self.style().standardIcon(QStyle.StandardPixmap.SP_ArrowBack))
-                glyph = undo.pixmap(48, 48)
-                ink = QPainter(glyph)
-                ink.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
-                ink.fillRect(glyph.rect(), Qt.GlobalColor.white)
-                ink.end()
-                painter.drawPixmap(54, 24, 48, 48, glyph)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(QPen(Qt.GlobalColor.white, 2.2, cap=Qt.PenCapStyle.RoundCap))
+            if value == "auto":
+                for radius in (20, 14, 4):
+                    painter.drawEllipse(QPointF(78, 48), radius, radius)
+            elif value == "keep":
+                path = QPainterPath(QPointF(64, 40))
+                path.lineTo(83, 40)
+                path.cubicTo(101, 40, 101, 65, 83, 65)
+                path.lineTo(75, 65)
+                path.moveTo(70, 33)
+                path.lineTo(63, 40)
+                path.lineTo(70, 47)
+                painter.drawPath(path)
             else:
                 painter.drawImage(50, 20, render(value, 56))
             painter.end()
@@ -5461,43 +5472,15 @@ class InstallerWindow(OpaqueSurface):
                 self.update_choice("boot_icon", value)
             self.update_choice("plymouth", value != "keep")
 
-        manual = self.choices["boot_icon"]
-        if manual == "auto":
-            manual = "apple"
-        for key, caption, artwork in (("auto", "Auto", "auto"), ("logo", "Choose…", manual),
-                                     ("keep", "Keep", "keep")):
-            button = self.image_choice(selector, group, "choice-boot_icon-" + key, caption, sample(artwork))
-            button.setChecked(current == artwork)
-            if key == "logo":
-                picker = button
-            else:
-                button.clicked.connect(lambda _, value=key: choose(value))
-
-        menu = SettingsChoiceMenu(picker)
-        picker.setMenu(menu)
-        picker.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        picker.setToolTip(self.t(BOOT_ICONS[manual]))
-        self.settings_menus.prepare(menu)
-        for value, title in BOOT_ICONS.items():
-            if value in ("auto", "keep"):
-                continue
-            action = menu.addAction(sample(value), self.t(title))
-            action.setData(value)
-            action.setCheckable(True)
-
-        def update_menu():
-            selected = selected_icon(self.choices)
-            for action in menu.actions():
-                action.setChecked(action.data() == selected)
-
-        def select_logo(action):
-            choose(action.data())
-            picker.setIcon(action.icon())
-            picker.setToolTip(action.text())
-            picker.setChecked(True)
-
-        menu.aboutToShow.connect(update_menu)
-        menu.triggered.connect(select_logo)
+        for key, caption in BOOT_ICONS.items():
+            button = self.image_choice(selector, group, "choice-boot_icon-" + key, caption, sample(key))
+            button.setFixedWidth(max(button.width(), button.fontMetrics().horizontalAdvance(button.text()) + 8))
+            button.setChecked(key == current)
+            button.clicked.connect(lambda _, value=key: choose(value))
+            if key == current:
+                QTimer.singleShot(0, lambda target=button: strip.ensureWidgetVisible(target, 4, 0)
+                                  if not sip.isdeleted(target) else None)
+        strip.setFixedHeight(button.height() + strip.horizontalScrollBar().sizeHint().height())
 
     def page_oled(self):
         if self.settings_mode:
