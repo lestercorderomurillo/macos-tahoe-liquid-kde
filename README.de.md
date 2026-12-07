@@ -170,7 +170,7 @@ Code-Mitwirkende und Personen, die Fehler in Tahoe und Golden Gate melden:
 - **Desktop-Widgets:** Liquid-Glass-Widgets direkt auf dem Desktop platzieren.
 - **Benachrichtigungen:** Glasbanner und gruppierter Verlauf mit Schnellaktionen und Antworten in unterstützten Apps.
 - **Zwischenablageverlauf:** Kopierte Texte und Bilder wiederfinden, erneut verwenden und bei Bedarf anheften.
-- **Anwendungsintegration:** Dateiverwaltung im Finder-Stil mit Nautilus, GTK-Menüintegration und Firefox-Design mit Profilsicherung.
+- **Anwendungsintegration:** Dateiverwaltung im Finder-Stil mit Nautilus, GTK-Menüintegration und Firefox-Design mit Profilsicherung. In Nautilus und den Einstellungen ist die abgerundete Seitenleiste vom Fensterrand abgesetzt.
 - **Systeminformationen und Start:** Systeminformationsfenster und optionaler Startbildschirm im passenden Design.
 - **Installation und Wiederherstellung:** Grafisches Installationsprogramm mit mitgeliefertem Design, Updates und Einstellungssicherungen, die sich bei der Deinstallation wiederherstellen lassen.
 - **Sprachen:** Die Sprache des Installationsprogramms lässt sich in den Einstellungen wählen. Plasma-Widgets verwenden die Sprache des Desktops.

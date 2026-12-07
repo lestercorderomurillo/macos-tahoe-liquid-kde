@@ -176,7 +176,7 @@ Thanks to everyone who contributed code or reported issues across Tahoe and Gold
 6. **Desktop widgets.** Arrange calendars, weather, photos, media players and lyrics on the desktop. Choose a photo folder, filter media players or change which calendar events appear.
 7. **Notifications.** Review grouped notification history, act on glass banners and reply directly when the app supports it.
 8. **Clipboard history.** Find copied text and images, reuse an earlier item or pin something you want to keep.
-9. **Files and apps.** Browse files with the Finder-style Nautilus layout, use supported GTK app menus in the menu bar and apply the Firefox theme with a backup of your profile.
+9. **Files and apps.** Finder (Nautilus) and Settings use a rounded sidebar inset from the window edge. Use supported GTK app menus in the menu bar and apply the Firefox theme with a backup of your profile.
 10. **Tahoe Terminal.** Open Tahoe Terminal from Applications for bytedump’s glass Kitty profile, Finder folder glyphs and a Bash title that follows the current directory. Use `--no-terminal` to skip it during installation.
 11. **System information and startup.** View hardware and system details in About This Computer and choose an optional matching boot splash.
 12. **Installation and recovery.** Choose components in the graphical installer, keep your existing panel layout and restore backed-up settings on uninstall.

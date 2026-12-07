@@ -170,7 +170,7 @@ Contributeurs au code et personnes signalant des bogues dans Tahoe et Golden Gat
 - **Widgets de bureau :** Ajoutez des widgets Liquid Glass directement sur votre bureau.
 - **Notifications :** Bannières en verre et historique groupé, avec actions rapides et réponses dans les applications compatibles.
 - **Historique du presse-papiers :** Retrouvez et réutilisez le texte et les images copiés, et épinglez les éléments à conserver.
-- **Intégration des applications :** Navigation façon Finder dans Nautilus, intégration des menus GTK et thème Firefox avec sauvegarde des profils.
+- **Intégration des applications :** Navigation façon Finder dans Nautilus, intégration des menus GTK et thème Firefox avec sauvegarde des profils. Dans Nautilus et les Réglages, la barre latérale arrondie est en retrait du bord de la fenêtre.
 - **Informations système et démarrage :** Fenêtre d’informations système et écran de démarrage facultatif assortis au thème.
 - **Installation et restauration :** Installateur graphique avec les ressources du thème, les mises à jour et la sauvegarde des paramètres, restaurables lors de la désinstallation.
 - **Langues :** La langue de l’installateur se choisit dans les réglages. Les composants graphiques Plasma suivent la langue du bureau.

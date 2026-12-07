@@ -7,6 +7,12 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Finder and Settings sidebars on dev
+
+On KDE neon with Plasma 6.8.1, Wayland and Nautilus 46.4, the GTK and Nautilus installer steps applied Golden Gate’s flat sidebar and then restored Tahoe’s rounded sidebar in the same guest. Finder and the Settings Appearance page opened in light and dark mode for each edition. The component uninstaller removed both installed GTK themes and restored Dolphin as the folder handler. The capture covered the component lifecycle in an existing Plasma installation.
+
+The 72 shared regression cases covered GTK theme installation, upgrade and removal, Nautilus styling and Settings transparency. Five Golden Gate wrapper cases passed. Staging the candidate with the wrapper selected Golden Gate and preserved the source checkout’s Tahoe defaults.
+
 **Dock installer lifecycle on dev.** On KDE neon with Plasma 6.8.1 and Wayland, the shared installer backend restored one Breeze panel on removal. Installing the Golden Gate layout again created one floating Dock. A reinstall starting with two project Docks, one explicitly nonfloating, restored one floating Dock. The preserve-layout install and a guest reboot retained the same Dock ID and its widget geometry passed the live check. Twice, an injected failure during Trash widget creation left the original panel IDs intact. The VM used one virtual output. Automated layout tests covered one, two and four outputs, a disconnected Dock, a disabled Dock, and a floating setter that failed to take effect. X11 and physical display hotplug were outside this run.
 
 The README tour shows centered Appearance settings, Control Center and a single pass through the menus. The continuous take uses the guest compositor’s pointer in light and dark modes. The GIF retains the timing of the recording. [Animation record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-b5e8a8ae54f8.json).
