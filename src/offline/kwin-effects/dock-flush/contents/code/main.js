@@ -21,7 +21,7 @@
 "use strict";
 
 const GAP = 10;              // px between the floating Dock frame and the screen edge
-const DWELL_MS = 2000;       // the script moves the Dock DWELL_MS + SLIDE_MS after
+const DWELL_MS = 1280;       // the script moves the Dock DWELL_MS + SLIDE_MS after
 const SLIDE_MS = 220;
 const EDGE = 2;              // px from the bottom edge that count as the edge
 const flushEnabled = effect.readConfig("FitAboveDock", false);

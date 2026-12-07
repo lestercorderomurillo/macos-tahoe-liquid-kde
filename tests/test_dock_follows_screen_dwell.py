@@ -51,9 +51,9 @@ def run(steps, prelude=""):
                                      text=True, check=True).stdout)
 
 
-def test_waits_two_seconds_on_the_bottom_edge_before_moving():
+def test_moves_after_edge_dwell_and_departure_animation():
     out = run('point(2500, 1079); const before = moves.length; timers[0].fire(); moves.unshift(before);')
-    assert out["interval"] >= 2000
+    assert out["interval"] == 1500
     assert out["moves"] == [0, "B"]
 
 
