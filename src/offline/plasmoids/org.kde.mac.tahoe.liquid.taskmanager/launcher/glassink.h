@@ -134,6 +134,22 @@ public:
         m_samples.append({surface, weight});
     }
 
+    // Transparent requests a dark surface behind opaque white widget content.
+    QColor widgetInk(QColor fallback) const
+    {
+        if (!m_weight) return fallback;
+        bool white = true, black = true;
+        for (const auto &sample : m_samples) {
+            const double background = luminance(sample.color) + .05;
+            white &= 1.05 / background >= 4.5;
+            black &= background / .05 >= 4.5;
+        }
+        if (white && black) return maximumContrast(fallback);
+        if (white) return Qt::white;
+        if (black) return Qt::black;
+        return Qt::transparent;
+    }
+
     QColor maximumContrast(QColor fallback, QColor previous = {}) const
     {
         if (!m_weight) return previous.isValid() ? previous : fallback;

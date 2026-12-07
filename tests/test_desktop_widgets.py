@@ -72,17 +72,20 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         glass = (package / "contents/ui/components" / glass_file).read_text()
         assert glass.count("widgetInk: NativeInk.WallpaperInk") == 1
         assert f'profileId: "widget.{variant}"' in glass
-        assert 'scope: "component", correction: "flip"' in glass
+        assert 'scope: "component", correction: "flip", widgetSurface: true' in glass
+        assert "readonly property alias widgetSurface: glass" in updated
+        assert "glass.darkenSurface" in glass
+        assert "widgetSurface.widgetForeground" in palette
         assert "contrastMaterial.invalidate()" not in glass
         if variant == "clock-glass-text":
-            assert 'glyphColor: glass.useWidgetInk ? glass.widgetInk.foreground' in updated
+            assert 'glyphColor: glass.useWidgetInk ? glass.widgetForeground' in updated
             assert 'glyphColor: "#ffffff"' in updated  # keep the hidden mask opaque
         if variant == "weather":
-            assert "weatherForeground: isGlass ? foreground" in palette
+            assert "adaptive ? foreground : isGlass ? foreground" in palette
             assert "color: colors.weatherForeground" in updated.split("MacSpinner {", 1)[1]
         if variant == "photos":
             assert 'solidColor: root.currentPhoto === "" ? colors.solidBackground : colors.photosSolidBackground' in updated
-            assert "opacity: colors.isSolid ? 1.0 : colors.photosPlaceholderOpacity" in updated
+            assert "(colors.isSolid ? 1.0 : colors.photosPlaceholderOpacity)" in updated
         stage_configuration_route(package)
         assert main.read_text() == updated
 

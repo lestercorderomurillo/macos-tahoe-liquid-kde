@@ -174,6 +174,13 @@ def stage_appearance(package, variant):
     if variant == "weather":
         text = text.replace('color weatherForeground: "#ffffff"',
                             'color weatherForeground: isGlass ? foreground : "#ffffff"')
+    if "property var widgetSurface:" not in text:
+        text = text.replace("    readonly property color foreground:", """    property var widgetSurface: null
+    readonly property bool adaptive: !!widgetSurface?.useWidgetInk
+    readonly property color foreground: adaptive ? widgetSurface.widgetForeground :""")
+        for token in ("weatherForeground", "buttonIcon"):
+            text = re.sub(r"(color " + token + r": +)", r"\1adaptive ? foreground : ", text)
+    text = text.replace("string weatherIconSet: isGlass", 'string weatherIconSet: adaptive ? (foreground.r > 0.5 ? "mono-light" : "mono-dark") : isGlass')
     palette.write_text(text, encoding="utf-8")
 
 
@@ -222,16 +229,33 @@ def stage_glass_text(package):
     readonly property NativeInk.WallpaperInk widgetInk: NativeInk.WallpaperInk {
         item: glass
         profileId: "WIDGET_PROFILE"
-        profile: Object.assign({}, settings.contrastProfiles[profileId], {scope: "component", correction: "flip"})
+        profile: Object.assign({}, settings.contrastProfiles[profileId], {scope: "component", correction: "flip", widgetSurface: true})
         base: "black"
         fill: glass.solidMode ? glass.solidColor : Qt.rgba(glass.tint.r, glass.tint.g, glass.tint.b, glass.tintAlpha)
         active: glass.visible && glass.contrastSettings.dynamicTinting
         panelPalette: false
     }
     readonly property bool useWidgetInk: widgetInk.active && !!widgetInk.panelSource
+    readonly property color widgetForeground: widgetInk.foreground.a ? widgetInk.foreground : "white"
+    readonly property bool darkenSurface: useWidgetInk && !widgetInk.foreground.a
     Connections {
         target: glass.widgetInk.panelSource
         function onWallpaperFrameReady() { glass.REFRESH_CAPTURE() }
+    }
+"""
+        if filename == "LiquidGlass.qml":
+            source = source.replace("property vector4d tint: glass.solidMode",
+                                    "property vector4d tint: glass.darkenSurface ? Qt.vector4d(0, 0, 0, 0.60) : glass.solidMode")
+            source = source.replace("tintBottom: glass.solidMode", "tintBottom: !glass.darkenSurface && glass.solidMode")
+        else:
+            # The glass clock material only paints the glyph silhouettes.
+            props += """
+    Rectangle {
+        anchors.fill: parent
+        z: -1
+        radius: Math.min(width, height) * 0.18
+        color: "#99000000"
+        visible: glass.darkenSurface
     }
 """
         refresh = "invalidateBackdrop" if filename == "TextGlass.qml" else "refreshWallpaperCapture"
@@ -264,6 +288,7 @@ def stage_glass_text(package):
                               match["body"], count=1, flags=re.M)
         if not count:
             return match[0]
+        body = re.sub(r"^(" + indent + r"    opacity: )([^\n]+)", r"\1glass?.useWidgetInk ? ((\2) > 0 ? 1 : 0) : (\2)", body, flags=re.M)
         return indent + match["prefix"] + "NativeInk.AdaptiveWidgetText {\n" + body + indent + "}"
 
     for file in (ui / "main.qml", *(ui / "widget").glob("*.qml")):
@@ -274,12 +299,16 @@ def stage_glass_text(package):
             continue
         adapted = element.sub(adapt, source).replace("renderType: Text.NativeRendering",
             "renderType: GraphicsInfo.api === GraphicsInfo.Software ? Text.QtRendering : Text.CurveRendering")
+        if file.name == "main.qml":
+            adapted = adapted.replace("fullRepresentation: Item {", "fullRepresentation: Item {\n        readonly property alias widgetSurface: glass")
+            adapted = adapted.replace("MacOSColors {", "MacOSColors {\n        widgetSurface: root.fullRepresentationItem?.widgetSurface ?? null")
+            adapted = adapted.replace("iconColor: colors.isGlass ?", "iconColor: colors.adaptive ? colors.foreground : colors.isGlass ?")
         if package.name.endswith(".calendar") and file.name == "main.qml":
             # TodayBadge paints its number on a Canvas instead of using Text.
             adapted = adapted.replace("badgeColor: colors.todayAccent",
                                       "badgeColor: glass.useWidgetInk ? colors.accentRed : colors.todayAccent")
             adapted = adapted.replace('textColor: "#ffffff"',
-                                      'textColor: glass.useWidgetInk ? glass.widgetInk.foreground : "#ffffff"')
+                                      'textColor: glass.useWidgetInk ? glass.widgetForeground : "#ffffff"')
             adapted = adapted.replace("punchOutText: colors.punchOutText",
                                       "punchOutText: !glass.useWidgetInk && colors.punchOutText")
         if package.name.endswith(".clock-glass-text"):
@@ -291,7 +320,7 @@ def stage_glass_text(package):
                 adapted = re.sub(r"(id: overlay\b.*?)glyphOpacity: ([^\n]+)",
                                  r"\1glyphOpacity: glass.useWidgetInk ? 1 : \2", adapted, flags=re.S)
                 adapted = re.sub(r"(id: overlay\b.*?)glyphColor: ([^\n]+)",
-                                 r"\1glyphColor: glass.useWidgetInk ? glass.widgetInk.foreground : \2",
+                                 r"\1glyphColor: glass.useWidgetInk ? glass.widgetForeground : \2",
                                  adapted, flags=re.S)
         if adapted != source:
             file.write_text("import org.kde.mac.tahoe.launcher as NativeInk\n" + adapted)

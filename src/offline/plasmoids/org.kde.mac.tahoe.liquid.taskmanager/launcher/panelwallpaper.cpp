@@ -217,6 +217,7 @@ public:
                 samples.add(GlassInk::composite(surface, foreground));
             }
         });
+        if (profile.value(u"widgetSurface"_s).toBool()) return samples.widgetInk(base);
         const auto settings = ContrastPreset::settings(profile);
         const auto corrected = m_history.tone(samples, reference, settings, owner, run);
         const QColor target = GlassInk::applyRoleCorrection(base, reference, corrected);

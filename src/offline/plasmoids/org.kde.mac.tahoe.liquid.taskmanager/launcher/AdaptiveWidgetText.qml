@@ -26,6 +26,5 @@ Text {
         }
         return null;
     }
-    color: glass?.useWidgetInk ? Qt.rgba(glass.widgetInk.foreground.r, glass.widgetInk.foreground.g,
-                                       glass.widgetInk.foreground.b, baseColor.a) : baseColor
+    color: glass?.useWidgetInk ? glass.widgetForeground : baseColor
 }
