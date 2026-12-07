@@ -43,6 +43,21 @@ CONTEXT_ACTIONS = {
 WEATHER_FIELDS = ("location", "latitude", "longitude", "temperatureUnit")
 # Present in the upstream schema without a widget binding or a config control.
 INACTIVE_FIELDS = {"music": {"spectrumBars", "lyricsFont"}}
+# Staged keys that Settings writes directly instead of through a form field.
+STAGED_FIELDS = {"calendar": {"pimCalendarsSync"}}
+PIM_SYNC_ENTRY = """        <entry name="pimCalendarsSync" type="StringList">
+            <default></default>
+        </entry>
+"""
+PIM_SYNC_LOADER = """    // Settings saves PIM calendar choices outside plasmashell; apply them here.
+    Loader {
+        active: plasmoid.configuration.pimCalendarsSync.length > 0
+        source: Qt.resolvedUrl("../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/PimCalendarSync.qml")
+        onLoaded: item.request = Qt.binding(() => plasmoid.configuration.pimCalendarsSync)
+    }
+
+"""
+PIM_SYNC_ANCHOR = "    // --- Plasma Calendar backends ---\n"
 CALENDAR_SOURCES = {
     "pimevents": "PIM Events (Akonadi)",
     "holidaysevents": "Holidays",
@@ -368,6 +383,13 @@ def stage_configuration_route(package):
     if variant == "clock-analog":
         text = text.replace('color _dialColor: _realLight ? "#000000" : "#ffffff"',
                             'color _dialColor: colors.foreground')
+    if variant == "calendar" and "pimCalendarsSync" not in text and text.count(PIM_SYNC_ANCHOR) == 1:
+        config = package / "contents/config/main.xml"
+        schema_text = config.read_text(encoding="utf-8")
+        anchor = '        <entry name="enabledCalendarPlugins"'
+        if schema_text.count(anchor) == 1:
+            config.write_text(schema_text.replace(anchor, PIM_SYNC_ENTRY + anchor), encoding="utf-8")
+            text = text.replace(PIM_SYNC_ANCHOR, PIM_SYNC_LOADER + PIM_SYNC_ANCHOR)
     main.write_text(text, encoding="utf-8")
     actions = CONTEXT_ACTIONS.get(variant, "timeAction")
     anchor = f"    Plasmoid.contextualActions: [{actions}]"
@@ -377,7 +399,7 @@ def stage_configuration_route(package):
     schema = read_schema(package)
     all_keys = {entry.attrib["name"] for entry in ElementTree.parse(
         package / "contents/config/main.xml").findall(".//{*}entry")}
-    if schema.DEFAULTS.keys() != all_keys - INACTIVE_FIELDS.get(variant, set()):
+    if schema.DEFAULTS.keys() != all_keys - INACTIVE_FIELDS.get(variant, set()) - STAGED_FIELDS.get(variant, set()):
         return
     text = text.replace(component_import, component_import +
                         'import "../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Settings\n')
