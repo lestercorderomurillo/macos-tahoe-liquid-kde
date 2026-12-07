@@ -1,0 +1,1 @@
+Tahoe keeps its rounded, inset sidebars in Finder and Settings. The shared installer now supports the flat Golden Gate variant. The README shows both apps in light and dark mode.

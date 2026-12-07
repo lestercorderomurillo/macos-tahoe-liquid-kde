@@ -1,0 +1,19 @@
+{
+  "edition": "tahoe",
+  "source_commit": "face060a",
+  "environment": "KDE neon, Plasma 6.8.1, Wayland, Nautilus 46.4",
+  "source_comparison_sha256": "a552147c38875b636bae6e33e3f5fe9aaba8d78712bd48b35d27019723be5704",
+  "crop": [
+    416,
+    0,
+    832,
+    734
+  ],
+  "frames": [
+    "Finder light",
+    "Settings light",
+    "Finder dark",
+    "Settings dark"
+  ],
+  "gif_sha256": "6cc3b32923205795c862d5a819a648578c13b26e3ae9f36a48668560b42691e4"
+}
