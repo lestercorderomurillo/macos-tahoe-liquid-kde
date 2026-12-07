@@ -30,12 +30,6 @@ SYSTEMD_CLOUD_PATHS = tuple(
 )
 
 
-@pytest.fixture(autouse=True)
-def local_vm_source(monkeypatch):
-    # These harness tests exercise QEMU and image verification against a local fixture.
-    monkeypatch.setenv("VM_SOURCE_DIR", str(REPO))
-
-
 def _provision_script(path: Path) -> str:
     """Return cloud-init's YAML block scalar exactly as bash receives it."""
     content = path.read_text().split("    content: |\n", 1)[1]

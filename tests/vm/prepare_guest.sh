@@ -78,6 +78,7 @@ if ! mountpoint -q /home/tester/repo; then
         mount /home/tester/repo
     fi
 fi
+findmnt --mountpoint /home/tester/repo --source repo --types 9p --options ro >/dev/null
 sudo -u tester rsync -a --checksum --delete --exclude=.git --exclude=.vm --exclude=build \
     /home/tester/repo/ /home/tester/macos-tahoe-liquid-kde/
 # Test theme rendering with a clean GTK profile. Preserve the ISO's overrides

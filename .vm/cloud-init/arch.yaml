@@ -140,12 +140,14 @@ write_files:
           [[ -f "$source_dir/install" ]] && break
           sleep 1
       done
+      findmnt --mountpoint "$source_dir" --source repo --types 9p --options ro >/dev/null
       [[ -f "$source_dir/install" ]] || exit 1
       mkdir -p "$worktree"
       rsync -a --checksum --delete \
           --exclude=.git --exclude=.vm --exclude=build \
           "$source_dir/" "$worktree/"
       cd "$worktree"
+      export MAC_TAHOE_NO_UPDATE_CHECK=true
       exec ./installer
       EOF
       chmod 0755 /usr/local/bin/mttkde-vm-installer
