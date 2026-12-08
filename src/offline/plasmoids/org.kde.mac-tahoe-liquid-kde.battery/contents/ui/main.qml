@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import org.kde.plasma.private.battery as Power
+import org.kde.plasma.private.batterymonitor as Profiles
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Controls
@@ -17,11 +18,24 @@ PlasmoidItem {
     Plasmoid.contextualActions: [settingsEntry]
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     Power.BatteryControlModel { id: power }
+    Profiles.PowerProfilesControl { id: profiles }
     preferredRepresentation: fullRepresentation
     compactRepresentation: null
     fullRepresentation: Controls.PanelButton {
+        id: button
         wallpaperTint: Plasmoid.location === PlasmaCore.Types.TopEdge
-        symbol: !power.hasInternalBatteries ? "battery-missing" : "battery-" + Math.max(0, Math.min(100, Math.round(power.percent / 10) * 10)) + (power.pluggedIn ? "-charging" : "")
+        implicitWidth: power.hasInternalBatteries ? 40 : 30
+        symbol: "battery-missing"
+        glyph: power.hasInternalBatteries ? batteryGlyph : null
+        Component {
+            id: batteryGlyph
+            Controls.BatteryGlyph {
+                percent: power.percent
+                charging: power.pluggedIn
+                lowPower: profiles.activeProfile === "power-saver"
+                color: button.glyphColor
+            }
+        }
         label: power.hasInternalBatteries ? i18n("Battery — %1%", power.percent) : i18n("Battery")
         selected: popup.visible
         onClicked: popup.togglePrepared()
