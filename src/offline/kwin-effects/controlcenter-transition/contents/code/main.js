@@ -23,6 +23,7 @@ function isLauncher(w) {
 function fadeLauncher(w, opening) {
     const role = opening ? Effect.WindowAddedGrabRole : Effect.WindowClosedGrabRole;
     effect.grab(w, role, true);
+    if (w.caption === "mttkde-apps") return;
     if (effects.hasActiveFullScreenEffect || (opening ? !w.visible : w.skipsCloseAnimation)) return;
     const duration = animationTime(LAUNCHER_MS);
     if (!duration) return;

@@ -45,7 +45,14 @@ PlasmoidItem {
             toolTipEnabled: !popup.visible
             onClicked: popup.toggle()
         }
-
+        PanelButton {
+            visible: root.inMenuBar && !!root.searchLauncher
+            symbol: Qt.resolvedUrl("ai-assistance.svg")
+            templateIcon: false
+            iconSize: 18
+            label: "Siri AI"
+            onClicked: root.searchLauncher?.openFloatingSearch(true)
+        }
     }
     toolTipMainText: ""
     toolTipSubText: ""
@@ -53,6 +60,10 @@ PlasmoidItem {
     // Keep the menu bar the same on every screen: tray icons and widget settings.
     property var menuBar: null
     readonly property bool inMenuBar: Plasmoid.location === PlasmaCore.Types.TopEdge && !!Plasmoid.containment
+    readonly property var searchLauncher: {
+        const launchers = Native.DockMetrics.cells.filter(cell => cell.applet?.openFloatingSearch);
+        return (launchers.find(cell => cell.applet.screenGeometry === root.screenGeometry) ?? launchers[0])?.applet;
+    }
     function joinMenuBar() {
         if (Plasmoid.containment) Native.PresentationWidgets.observe(Plasmoid.containment.corona);
         if (menuBar) MenuBarSync.unregister(menuBar);

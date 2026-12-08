@@ -114,20 +114,30 @@ PlasmoidItem {
         toggleLauncher(anchor);
     }
     function toggleLauncher(anchor) {
-        if (spotlightWindow?.visible || appsWindow?.visible) {
-            if (spotlightWindow) spotlightWindow.visible = false;
-            if (appsWindow) appsWindow.visible = false;
+        if (NativeLauncher.LauncherApplications.smartSearchEnabled(false)) {
+            openFloatingSearch(true);
+            return;
+        }
+        if (appsWindow?.visible) {
+            appsWindow.visible = false;
+            return;
+        }
+        if (spotlightWindow?.visible) spotlightWindow.visible = false;
+        ensureAppsWindow();
+        if (!appsWindow) return;
+        appsWindow.dockAnchor = anchor || fullRepresentationItem || kicker;
+        appsWindow.visible = true;
+    }
+    function openFloatingSearch(smart) {
+        if (spotlightWindow?.visible) {
+            spotlightWindow.visible = false;
             return;
         }
         ensureAppsWindow();
         if (!appsWindow) return;
-        appsWindow.dockAnchor = anchor || fullRepresentationItem || kicker;
-        if (NativeLauncher.LauncherApplications.smartSearchEnabled(false)) {
-            if (!spotlightWindow) spotlightWindow = spotlightComponent.createObject(kicker);
-            if (spotlightWindow) spotlightWindow.openSearch(true);
-        } else {
-            appsWindow.visible = true;
-        }
+        if (appsWindow.visible) appsWindow.visible = false;
+        if (!spotlightWindow) spotlightWindow = spotlightComponent.createObject(kicker);
+        if (spotlightWindow) spotlightWindow.openSearch(smart);
     }
     // Keep the existing shortcut target for installed native launcher modules.
     function toggleFloatingSearch() { toggleLauncher(); }

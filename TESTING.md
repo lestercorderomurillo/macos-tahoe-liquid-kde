@@ -7,6 +7,15 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Direct Apps opening and menu bar Siri AI on dev
+
+With Search or Ask disabled, a click on the colored menu bar icon in a
+Golden Gate Plasma Wayland guest opened the existing Siri search window.
+Activating the Dock launcher then switched directly to Applications and
+kept the preference disabled. On the maintainer's CachyOS Wayland desktop,
+the first observed Apps frame measured 844 × 577 logical pixels and retained
+that size throughout opening.
+
 ## Independent Siri AI and Apps glass on dev
 
 On KDE neon with Plasma Wayland at 3840 × 2160 and 200% desktop scale,
