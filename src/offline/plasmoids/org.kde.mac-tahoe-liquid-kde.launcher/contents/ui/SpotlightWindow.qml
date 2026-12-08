@@ -431,7 +431,7 @@ PlasmaCore.Dialog {
             Rectangle {
                 anchors.fill: parent
                 z: -1
-                visible: popup.smartSearch && popup.scope === Native.SpotlightModel.Everywhere
+                visible: popup.smartSearch
                 radius: height / 2
                 antialiasing: true
                 gradient: Gradient {
@@ -451,16 +451,15 @@ PlasmaCore.Dialog {
             }
             ControlsImpl.IconImage {
                 id: leading
-                visible: (popup.browsing && kicker.appsWindow.clipboardMode) || !popup.smartSearch || popup.scope !== Native.SpotlightModel.Everywhere
-                anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : classicMagnifier ? 18 : 15
+                visible: !popup.chat && !popup.working
+                anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : magnifier ? 18 : 15
                 anchors.verticalCenter: parent.verticalCenter
-                readonly property bool classicMagnifier: !popup.smartSearch && !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere
-                width: classicMagnifier ? 28 : !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? 34 : !popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 32 : 29; height: width
-                source: classicMagnifier ? Qt.resolvedUrl("../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/symbols/mttkde-control-search.svg")
+                readonly property bool magnifier: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere
+                width: magnifier ? 28 : !popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 32 : 29
+                height: width
+                source: magnifier ? Qt.resolvedUrl("../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/symbols/mttkde-control-search.svg")
                         : popup.browsing ? popup.icons[kicker.appsWindow.clipboardMode ? 3 : 0]
-                        : popup.scope === Native.SpotlightModel.Files ? popup.icons[1]
-                        : popup.scope === Native.SpotlightModel.Actions ? popup.icons[2] : ""
-                name: !classicMagnifier && !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere ? "search" : ""
+                        : popup.scope === Native.SpotlightModel.Files ? popup.icons[1] : popup.icons[2]
                 color: "white"
             }
             Controls.TextField {

@@ -7,6 +7,16 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Launcher search bar appearance on dev
+
+In a Golden Gate Plasma Wayland guest at 1.0×, the integrated Applications
+search filled 814 logical pixels of an 844-pixel panel with 15-pixel side
+insets. With Search or Ask enabled, the search capsule stayed 520 pixels wide
+at the same coordinates on all four category pages. Capture checks verified
+that the bundled magnifier and four category glyphs loaded. Files and Actions
+use the same input gradient as Applications and Clipboard. The lower panels
+retain their own material.
+
 ## Launcher category height on dev
 
 On a 3840 × 2160 Plasma Wayland guest with animations enabled, opening Files

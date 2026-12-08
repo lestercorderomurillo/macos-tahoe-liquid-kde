@@ -14,7 +14,6 @@ Timer {
     property int phase: -1
     property int waits: 0
     property bool processing: false
-    property real searchWidth
     property size appsSize
     property string pinnedId: ""
     function verify(ok, message) { if (!ok) throw new Error(message); }
@@ -26,7 +25,8 @@ Timer {
             if (phase === -1) {
                 root.visible = true;
             } else if (phase === 0) {
-                searchWidth = main.searchBar.width;
+                verify(main.searchBar.width === root.width / kicker.interfaceScale - 2 * fs.innerPadding,
+                       "Applications search fills the panel between its content margins");
                 appsSize = Qt.size(root.width, root.height);
                 LauncherInteraction.click(main.searchBar.testMenuButton.testButton);
                 const actions = LauncherInteraction.menuState().actions;
@@ -43,7 +43,8 @@ Timer {
                 verify(transitionFinished, "clipboard transition completed");
                 verify(root.width === Math.round(root.compactWidth * kicker.interfaceScale) && root.width < appsSize.width
                        && root.height === appsSize.height, "clipboard narrows while keeping the category height");
-                verify(main.searchBar.width === searchWidth, "shrinking the body preserves the search width");
+                verify(main.searchBar.width === root.width / kicker.interfaceScale - 2 * fs.innerPadding,
+                       "Clipboard search fills the compact panel");
                 verify(main.clipboard.available, "real daemon available");
                 verify(main.clipboard.entries.length === 3, "history loaded");
                 verify(!main.detachedSearch, "history shares its search surface");
