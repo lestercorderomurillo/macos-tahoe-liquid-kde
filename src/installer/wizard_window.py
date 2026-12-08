@@ -2265,11 +2265,32 @@ class InstallerWindow(OpaqueSurface):
         toolbar.addWidget(self.settings_title, 1)
         self.scale_button = GlassButton()
         self.scale_button.setObjectName("scaleMenuButton")
-        self.scale_menu = QMenu(self.scale_button)
-        self.scale_menu.aboutToShow.connect(self.populate_scale_menu)
-        self.scale_button.setMenu(self.scale_menu)
+        self.scale_button.setCheckable(True)
         toolbar.addWidget(self.settings_review)
         content_column.addWidget(self.settings_toolbar)
+        self.scale_panel = QFrame()
+        self.scale_panel.hide()
+        scale_grid = QGridLayout(self.scale_panel)
+        scale_grid.setContentsMargins(16, 6, 16, 8)
+        scale_grid.setColumnStretch(0, 1)
+        self.scale_rows = {}
+        from installer_choices import ENUMS
+        for row, (key, title) in enumerate((("dock_scale", "Dock scale"),
+                                             ("launcher_scale", "Spotlight and launcher scale"))):
+            label = QLabel()
+            scale_grid.addWidget(label, row, 0)
+            group = QButtonGroup(self.scale_panel)
+            for column, value in enumerate(ENUMS[key], 1):
+                button = QRadioButton(value + "×")
+                group.addButton(button)
+                scale_grid.addWidget(button, row, column)
+                button.clicked.connect(lambda _, k=key, v=value: self.set_panel_scale(k, v))
+            self.scale_rows[key] = (title, label, group)
+        self.scale_reset = QPushButton()
+        self.scale_reset.clicked.connect(self.restore_component_scales)
+        scale_grid.addWidget(self.scale_reset, 2, 0, 1, 3, Qt.AlignmentFlag.AlignRight)
+        content_column.addWidget(self.scale_panel)
+        self.scale_button.toggled.connect(self.refresh_scale_panel)
         self.scroll = PageScrollArea()
         self.scroll.setObjectName("pageScroll")
         self.scroll.setWidgetResizable(True)
@@ -3269,6 +3290,8 @@ class InstallerWindow(OpaqueSurface):
 
     def update_choice(self, key, value):
         self.choices[key] = value
+        if key in ("dock_scale", "launcher_scale"):
+            self.refresh_scale_panel()
         self.update_settings_review()
 
     def cards(self, key, items, *, columns=2, independent=False, compact=False, default_first=True,
@@ -3379,11 +3402,13 @@ class InstallerWindow(OpaqueSurface):
             self.setUpdatesEnabled(updates_enabled)
 
     def _render(self):
-        self.scale_button.setText(self.t("Scale") + " ▾")
         self.scale_button.setAccessibleName(self.t("Scale"))
         self.scale_button.setVisible(
             (self.settings_mode and self.settings_baseline is not None and not self.inline_review)
             or (not self.settings_mode and self.page in INSTALL_FLOW and not (self.reconfiguring or self.editing or self.updating)))
+        if self.scale_button.isHidden():
+            self.scale_button.setChecked(False)
+        self.refresh_scale_panel()
         if self.material_native is not None and self.material_native.parentWidget() is not self:
             self.material_native.hide()
             self.material_native.setParent(self)
@@ -5139,33 +5164,32 @@ class InstallerWindow(OpaqueSurface):
         return self.live_preference_switch("always_show_spotlight", label, smart_search_enabled,
                                            save_smart_search, "Could not save the Spotlight search preference.")
 
-    def populate_scale_menu(self):
-        menu = self.scale_menu
-        menu.clear()
-        for key, title, section, page in (
-            ("dock_scale", "Dock scale", "dock_bar", "desktop"),
-            ("launcher_scale", "Spotlight and launcher scale", "spotlight", "applications"),
-        ):
-            action = menu.addAction(f"{self.t(title)} · {self.choices[key]}×…")
-            if self.settings_mode:
-                action.triggered.connect(lambda checked=False, target=section: self.navigate_settings(target))
-            else:
-                action.triggered.connect(lambda checked=False, target=page: self.open_install_section(target))
-        menu.addSeparator()
-        reset = menu.addAction(self.t("Restore both scales") + f" ({self.display_scale_default}×)")
-        reset.triggered.connect(self.restore_component_scales)
-        self.settings_menus.prepare(menu)
+    def refresh_scale_panel(self):
+        expanded = self.scale_button.isChecked()
+        self.scale_panel.setVisible(expanded)
+        self.scale_button.setText(self.t("Scale") + (" ▴" if expanded else " ▾"))
+        if expanded:
+            for key, (title, label, group) in self.scale_rows.items():
+                label.setText(self.t(title))
+                for button in group.buttons():
+                    button.setAccessibleName(f"{label.text()} {button.text()}")
+                    button.setChecked(button.text() == self.choices[key] + "×")
+            self.scale_reset.setText(self.t("Restore both scales") + f" ({self.display_scale_default}×)")
 
-    def restore_component_scales(self):
-        for key in ("dock_scale", "launcher_scale"):
-            if self.choices[key] != self.display_scale_default:
-                self.select(key, self.display_scale_default)
-            combo = self.content.findChild(GlassComboBox, key.replace("_", "-"))
-            if combo:
-                with QSignalBlocker(combo):
-                    combo.setCurrentIndex(combo.findData(self.display_scale_default))
+    def set_panel_scale(self, key, value):
+        if self.choices[key] == value:
+            return
+        self.select(key, value)
+        combo = self.content.findChild(GlassComboBox, key.replace("_", "-"))
+        if combo:
+            with QSignalBlocker(combo):
+                combo.setCurrentIndex(combo.findData(value))
         if self.page == "summary":
             self.render()
+
+    def restore_component_scales(self):
+        for key in self.scale_rows:
+            self.set_panel_scale(key, self.display_scale_default)
 
     def scale_selector(self, key, title):
         from installer_choices import ENUMS
