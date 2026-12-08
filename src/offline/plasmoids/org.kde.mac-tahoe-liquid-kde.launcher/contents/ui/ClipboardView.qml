@@ -196,8 +196,11 @@ FocusScope {
                             color: "white"
                         }
                         Accessible.name: i18n("Copy")
-                        Controls.ToolTip.visible: hovered
-                        Controls.ToolTip.text: i18n("Copy")
+                        LauncherToolTip {
+                            anchor: copyButton
+                            text: copyButton.Accessible.name
+                            visible: copyButton.visible && copyButton.hovered && !copyButton.down
+                        }
                         onClicked: main.clipboard.copy(row.modelData.id)
                         background: Rectangle {
                             radius: width / 2

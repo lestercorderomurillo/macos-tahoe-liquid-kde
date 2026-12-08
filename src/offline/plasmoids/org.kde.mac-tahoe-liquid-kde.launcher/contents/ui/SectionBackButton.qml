@@ -18,8 +18,11 @@ Controls.AbstractButton {
     padding: 0
     Accessible.ignored: !enabled
     Accessible.name: i18n("Back")
-    Controls.ToolTip.text: Accessible.name
-    Controls.ToolTip.visible: enabled && hovered
+    LauncherToolTip {
+        anchor: button
+        text: button.Accessible.name
+        visible: button.visible && button.enabled && button.hovered && !button.down
+    }
     background: null
     contentItem: Item {
         ControlsImpl.IconImage {

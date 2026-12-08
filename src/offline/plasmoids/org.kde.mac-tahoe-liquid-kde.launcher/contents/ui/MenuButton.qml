@@ -5,8 +5,6 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick
-import QtQuick.Controls as Controls
-import "../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Glass
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PC3
 import org.kde.plasma.extras as PlasmaExtras
@@ -49,24 +47,12 @@ Item {
             opacity: clearButton.enabled ? 1 : 0.6
         }
         Accessible.name: i18n("Clear clipboard history")
-        Controls.ToolTip {
+        LauncherToolTip {
             id: clearTip
-            parent: clearButton
-            popupType: Controls.Popup.Item
-            x: (clearButton.width - width) / 2
-            y: clearButton.height + 4
-            margins: 4
+            anchor: clearButton
             visible: clearButton.visible && clearButton.hovered && !clearButton.down && !tahoeMenu.visible
             delay: Qt.styleHints.mousePressAndHoldInterval
             text: clearButton.Accessible.name
-            horizontalPadding: 12
-            verticalPadding: 5
-            contentItem: Text {
-                text: clearTip.text
-                font: clearTip.font
-                color: "white"
-            }
-            background: Glass.ControlPopupTile {}
         }
         onClicked: {
             tahoeMenu.close();
