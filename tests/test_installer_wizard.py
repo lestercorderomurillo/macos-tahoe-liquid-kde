@@ -18,16 +18,22 @@ import pytest
 import installer_choices as choices
 
 
-@pytest.mark.parametrize("edition, default", [("MacTahoe", False), ("MacGoldenGate", False)])
+@pytest.mark.parametrize("edition, default", [("MacTahoe", False), ("MacGoldenGate", True)])
 def test_spotlight_ai_default_and_override(monkeypatch, edition, default):
     search = {"AlwaysShowSpotlight": str(not default).lower()}
     monkeypatch.setattr(choices, "edition_name", lambda: edition)
     monkeypatch.setattr(choices, "_appearance_kconfig", lambda name: {"Search": search})
     assert choices.smart_search_enabled() is default
     assert choices.save_spotlight(default) and "SmartSearchEnabled" not in search
-    for enabled in (True, False):
+    def save(enabled):
         search["SmartSearchEnabled"] = str(enabled).lower()
+        return True
+
+    monkeypatch.setattr(choices, "save_smart_search", save)
+    for enabled in (not default, default):
+        assert choices.save_spotlight(enabled)
         assert choices.smart_search_enabled() is enabled
+        assert search["SmartSearchEnabled"] == str(enabled).lower()
 
 
 @pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])

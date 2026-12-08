@@ -46,7 +46,7 @@ PlasmoidItem {
             onClicked: popup.toggle()
         }
         PanelButton {
-            visible: root.inMenuBar && !!root.searchLauncher
+            visible: root.inMenuBar && (root.searchLauncher?.siriEnabled ?? false)
             symbol: Qt.resolvedUrl("ai-assistance.svg")
             templateIcon: false
             iconSize: 18

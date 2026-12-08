@@ -52,5 +52,4 @@ NativeLauncher.DockIcon {
         }
     }
 
-    Component.onCompleted: kicker.ensureAppsWindow()
 }

@@ -129,8 +129,10 @@ PlasmoidItem {
         }
         toggleLauncher(anchor);
     }
+    readonly property bool siriEnabled: NativeLauncher.LauncherApplications.smartSearchOverride
+        ?? appsWindow?.goldenGateEdition ?? false
     function toggleLauncher(anchor) {
-        if (NativeLauncher.LauncherApplications.smartSearchEnabled(false)) {
+        if (siriEnabled) {
             openFloatingSearch(true);
             return;
         }
@@ -357,6 +359,7 @@ PlasmoidItem {
 
     Component.onCompleted: {
         //plasmoid.setAction("menuedit", i18n("Edit Applications..."));
+        ensureAppsWindow();
         NativeLauncher.LauncherApplications.registerSearchShortcut(kicker, i18n("Launchpad Search"));
         rootModel.refreshed.connect(reset);
 

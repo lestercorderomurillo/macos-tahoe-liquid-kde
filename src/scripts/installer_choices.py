@@ -118,7 +118,8 @@ def save_dock_recents(enabled: bool) -> bool:
 
 def smart_search_enabled() -> bool:
     search = _appearance_kconfig("mactahoelauncherrc").get("Search", {})
-    return search.get("SmartSearchEnabled", "false").lower() == "true"
+    return (search["SmartSearchEnabled"].lower() == "true" if "SmartSearchEnabled" in search
+            else edition_name() == "MacGoldenGate")
 
 
 def save_smart_search(enabled: bool) -> bool:
@@ -132,7 +133,7 @@ def always_show_spotlight() -> bool:
 
 
 def save_spotlight(enabled: bool) -> bool:
-    if not enabled and "SmartSearchEnabled" not in _appearance_kconfig("mactahoelauncherrc").get("Search", {}):
+    if enabled == (edition_name() == "MacGoldenGate") and "SmartSearchEnabled" not in _appearance_kconfig("mactahoelauncherrc").get("Search", {}):
         return True
     return save_smart_search(enabled)
 

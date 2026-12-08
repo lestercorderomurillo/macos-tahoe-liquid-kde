@@ -11,6 +11,7 @@
 #include <KGlobalAccel>
 #include <KGlobalShortcutInfo>
 #include <KConfigGroup>
+#include <KConfigWatcher>
 #include <KSharedConfig>
 #include <QAction>
 #include <QIcon>
@@ -24,7 +25,24 @@ class LauncherApplications : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
+    Q_PROPERTY(QVariant smartSearchOverride READ smartSearchOverride NOTIFY smartSearchChanged)
 public:
+    explicit LauncherApplications(QObject *parent = nullptr)
+        : QObject(parent)
+        , m_config(KSharedConfig::openConfig(QStringLiteral("mactahoelauncherrc"), KConfig::SimpleConfig))
+        , m_watcher(KConfigWatcher::create(m_config))
+    {
+        connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+            if (group.name() == QStringLiteral("Search"))
+                Q_EMIT smartSearchChanged();
+        });
+    }
+
+    QVariant smartSearchOverride() const {
+        const KConfigGroup group(m_config, QStringLiteral("Search"));
+        return group.hasKey("SmartSearchEnabled") ? QVariant(group.readEntry("SmartSearchEnabled", false)) : QVariant();
+    }
+
     Q_INVOKABLE QIcon menuIcon(const QVariant &decoration) const {
         const QIcon source = decoration.canConvert<QIcon>() ? decoration.value<QIcon>()
             : QIcon::fromTheme(decoration.toString());
@@ -131,4 +149,9 @@ public:
         (new KIO::ApplicationLauncherJob(service))->start();
         return true;
     }
+Q_SIGNALS:
+    void smartSearchChanged();
+private:
+    KSharedConfig::Ptr m_config;
+    KConfigWatcher::Ptr m_watcher;
 };

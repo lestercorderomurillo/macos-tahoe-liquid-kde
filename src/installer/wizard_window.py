@@ -5190,9 +5190,9 @@ class InstallerWindow(OpaqueSurface):
 
     def page_launcher(self):
         self.scale_selector("launcher_scale", "Spotlight and launcher scale")
-        title = "Search or Ask"
+        title = "Siri AI"
         toggle = self.spotlight_switch(title)
-        hint = self.label("Turn on to open Search or Ask. Turn off to search inside Applications.")
+        hint = self.label("Show Siri AI in the menu bar and open Search or Ask from the Apps launcher.")
         hint.setObjectName("detail")
         hint.setWordWrap(True)
         toggle.setAccessibleDescription(hint.text())
@@ -5740,7 +5740,7 @@ class InstallerWindow(OpaqueSurface):
             ("desktop_widgets", "Desktop widgets", enabled("desktop_widgets"), "desktop_widgets"),
             ("launcher_scale", "Spotlight and launcher scale", c["launcher_scale"] + "×", "launcher"),
             ("dock_scale", "Dock scale", c["dock_scale"] + "×", "layout"),
-            ("launcher", "Search or Ask", enabled("always_show_spotlight"), "launcher"),
+            ("launcher", "Siri AI", enabled("always_show_spotlight"), "launcher"),
             ("liquid_menu_settings", "Apple menu", self.t("Themed settings" if c["liquid_menu_settings"]
                                                        else "KDE System Settings"), "layout"),
             ("panel", "Desktop", desktop or self.t("Keep"), "layout"),
@@ -6066,7 +6066,7 @@ class InstallerWindow(OpaqueSurface):
             title = self.t("Removing {edition}" if self.action == "uninstall" else "Installing {edition}").format(edition=self.edition)
             spotlight = self.t("Enabled" if self.choices["always_show_spotlight"] else "Disabled")
             context = " · ".join((self.t(self.choices["appearance"].capitalize()),
-                                  self.t("Search or Ask"), spotlight))
+                                  self.t("Siri AI"), spotlight))
             if self.review_version:
                 title = self.t("Software Update")
             text = title + '\n' + context + '\n\n' + self.bridge.summary.text(self.t)
