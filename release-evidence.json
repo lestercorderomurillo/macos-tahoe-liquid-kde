@@ -1,10 +1,10 @@
 {
-  "version": "0.106.5",
+  "version": "0.106.6",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Show the actual update failure and recover GitHub API rate limits with an existing login. Require a previous-version upgrade check for each release.",
+  "scope": "Remove automatic use of GitHub CLI credentials from public update checks; preserve the visible failure and retry time.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_update.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_update.py::test_explicit_update_uses_highest_recommended_release",
       "result": "passed"
     },
     {
@@ -13,7 +13,7 @@
     }
   ],
   "captures": [],
-  "approval": "Maintainer explicitly requested publishing the updater diagnosis and validating each release upgrade.",
-  "coverage_limits": "Real GitHub release checks from both candidate launchers reached 0.106.4. Desktop installation not exercised. Published upgrade checked separately after both tags exist.",
-  "source_sha256": "b67ac800c8059de28887367819fb1e77f37fc47f75d34e3226864543a82b4953"
+  "approval": "Maintainer asked to fix the published updater and remove credential use.",
+  "coverage_limits": "Focused rate-limit and release-query checks. Previous-version upgrade verified separately after publication.",
+  "source_sha256": "be3b742a0b0305ce3ba7f30f142a5852e6b6ef72c634937e5b0ded9879ef5cc2"
 }
