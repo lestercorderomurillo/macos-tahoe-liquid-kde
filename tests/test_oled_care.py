@@ -444,20 +444,24 @@ def test_uncertain_restore_accepts_normalization_but_ignores_new_panels():
     assert "if (!base) continue" in script
 
 
+@pytest.mark.parametrize("reply", [
+    oled_care._EVAL_UNCERTAIN,
+    # Plasma restarting mid-call, as during installation.
+    "Error: plasmashell is restarting\n",
+])
 def test_uncertain_first_shift_without_saved_bases_can_retry(
-        tmp_path, monkeypatch):
+        tmp_path, monkeypatch, reply):
     state_file = _state_env(tmp_path, monkeypatch)
-    monkeypatch.setattr(oled_care, "_evaluate_script",
-                        lambda _: oled_care._EVAL_UNCERTAIN)
+    monkeypatch.setattr(oled_care, "_evaluate_script", lambda _: reply)
+    # Without journaled bases the script only captured geometry, so the
+    # fire fails without leaving a guard that blocks later fires.
     assert oled_care.shift() == 1
-    assert oled_care._transition_file().is_file()
-    assert oled_care._disabled_file().is_file()
+    assert not oled_care._transition_file().exists()
+    assert not oled_care._disabled_file().exists()
 
     monkeypatch.setattr(oled_care, "_evaluate_script",
                         lambda _: pytest.fail("capture-only recovery contacted Plasma"))
     assert oled_care.restore() == 0
-    assert not oled_care._transition_file().exists()
-    assert not oled_care._disabled_file().exists()
 
     panels = {"5": {"offset": 0, "height": 32}}
     monkeypatch.setattr(oled_care, "_evaluate_script",
@@ -848,6 +852,23 @@ def test_offline_units_ship_and_point_at_the_binary(offline):
     assert "OnCalendar=*:0/5" in timer
     assert "Unit=mac-tahoe-liquid-kde-oled.service" in timer
     assert "WantedBy=timers.target" in timer
+    # A shift started with plasmashell meets a shell that is still loading.
+    assert "[Install]" not in service and "WantedBy" not in service
+
+
+def test_step_install_drops_the_plasmashell_start_hook(tmp_path, monkeypatch):
+    step, _home, calls = _wire_step(tmp_path, monkeypatch)
+    monkeypatch.setenv("FEAT_OLED_CARE", "true")
+    stale = step.SVC_DIR / "plasma-plasmashell.service.wants" / step.SERVICE_UNIT
+    stale.parent.mkdir(parents=True)
+    stale.symlink_to(step.SVC_DIR / step.SERVICE_UNIT)
+
+    step.install()
+
+    assert not stale.is_symlink()
+    enables = [c for c in calls if "enable" in c]
+    assert enables and all(step.SERVICE_UNIT not in c for c in enables)
+    assert any(step.TIMER_UNIT in c for c in enables)
 
 
 # ── installer step ────────────────────────────────────────────────────
@@ -1152,9 +1173,14 @@ def test_step_never_reschedules_over_uncertain_transition(
         tmp_path, monkeypatch):
     step, _home, _calls = _wire_step(tmp_path, monkeypatch)
     monkeypatch.setenv("FEAT_OLED_CARE", "true")
+    prior = {
+        "index": 1, "last_off": 2, "last_h": 2,
+        "panels": {"5": {"offset": 0, "height": 32}},
+    }
     with oled_care._operation_lock(1.0) as acquired:
         assert acquired
         oled_care._disable_unlocked(oled_care._MARKER_TRANSITION)
+        assert oled_care._save_transition(prior, 2, 4, 4) is True
     scheduled: list[bool] = []
     failures: list[str] = []
     monkeypatch.setattr(
@@ -1167,8 +1193,46 @@ def test_step_never_reschedules_over_uncertain_transition(
 
     assert scheduled == []
     assert oled_care._marker_state_unlocked() == oled_care._MARKER_TRANSITION
+    assert oled_care._transition_file().is_file()
     assert step.BIN_DEST.is_file()
     assert any("runtime could not be retired" in item for item in failures)
+
+
+@pytest.mark.parametrize("journal", [False, True])
+def test_step_installs_over_capture_only_transition(
+        tmp_path, monkeypatch, journal):
+    """A first fire cut off by a Plasma restart moved no panel."""
+    step, _home, _calls = _wire_step(tmp_path, monkeypatch)
+    monkeypatch.setenv("FEAT_OLED_CARE", "true")
+    empty = {"index": 0, "last_off": 0, "last_h": 0, "panels": {}}
+    with oled_care._operation_lock(1.0) as acquired:
+        assert acquired
+        oled_care._disable_unlocked(oled_care._MARKER_TRANSITION)
+        if journal:
+            assert oled_care._save_transition(empty, 1, 2, 2) is True
+    scheduled: list[bool] = []
+    failures: list[str] = []
+    monkeypatch.setattr(
+        step, "_schedule_systemd",
+        lambda *_args: scheduled.append(True) or True,
+    )
+    monkeypatch.setattr(step, "fail", failures.append)
+
+    step.install()
+
+    assert failures == []
+    assert scheduled == [True]
+    assert not oled_care._transition_file().exists()
+    assert not oled_care._disabled_file().exists()
+
+
+def test_discard_keeps_guards_that_may_cover_moved_panels(
+        tmp_path, monkeypatch):
+    _state_env(tmp_path, monkeypatch)
+    assert oled_care.quiesce_shifts() is True
+    # A plain tombstone is not a transition and stays for enable_shifts.
+    assert oled_care.discard_unmutated_transition() is True
+    assert oled_care._marker_state_unlocked() == oled_care._MARKER_DISABLED
 
 
 def test_runtime_retirement_drains_between_triggers_and_service(

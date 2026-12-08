@@ -380,7 +380,12 @@ class DesktopWidgetEditor(QWidget):
         if self.calendar_providers:
             from calendar_provider_settings import save_provider_settings
 
-            save_provider_settings({source: page for source, page in self.calendar_providers.items()
-                                    if source in self.fields["enabledCalendarPlugins"].value()})
+            try:
+                save_provider_settings({source: page for source, page in self.calendar_providers.items()
+                                        if source in self.fields["enabledCalendarPlugins"].value()},
+                                       self.identifier)
+            except RuntimeError as error:
+                self.message(str(error))
+                return
         self.baseline = self.values()
         self.message("Saved")

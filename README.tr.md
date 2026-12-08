@@ -289,21 +289,7 @@ Temayu izole bir Plasma masaüstü ile deneyin.
 
 `./vm debian` resmi Debian test (Forky) bulut görüntüsünü kullanır, SHA-512 kontrol toplamını doğruluyor ve bir Plasma masaüstü sağlar. Giriş yap . `tester` Parola ile `tester`Dönüşüm SSH: `127.0.0.1:2232`- Hayır , hayır . Kurulucu yazılabilir bir misafir kopyasından açılır `/home/tester/macos-tahoe-liquid-kde`Dönüşüm Host deposu sadece okunur. Kullanım `./vm debian --clean` Bir kenara atılacak misafirleri sıfırdan yeniden inşa etmek için.
 
-Bu tabloda yer alan 11 dağıtım canlı VM kalifikasyonunu geçti.
-
-| | Adı | Durum |
-|:--:|------|---------|
-| <img src="https://cdn.simpleicons.org/cachyos" alt="CachyOS" width="22"> | CachyOS | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#cachyos) |
-| <img src="https://cdn.simpleicons.org/archlinux" alt="Arch Linux" width="22"> | Arch Linux | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#arch) |
-| <img src="https://cdn.simpleicons.org/endeavouros" alt="EndeavourOS" width="22"> | EndeavourOS | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#endeavouros) |
-| <img src="https://cdn.simpleicons.org/fedora" alt="Fedora" width="22"> | Fedora | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#fedora) |
-| <img src="https://cdn.simpleicons.org/manjaro" alt="Manjaro" width="22"> | Manjaro | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#manjaro) |
-| <img src="https://cdn.simpleicons.org/linux" alt="Linux" width="22"> | Artix Linux (OpenRC) | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#artix) |
-| <img src="https://cdn.simpleicons.org/linux" alt="Linux" width="22"> | Garuda Linux | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#garuda) |
-| <img src="https://cdn.simpleicons.org/nobaralinux" alt="Nobara" width="22"> | Nobara | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#nobara) |
-| <img src="https://cdn.simpleicons.org/opensuse" alt="openSUSE" width="22"> | openSUSE Tumbleweed | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#opensuse) |
-| <img src="https://cdn.simpleicons.org/kde" alt="KDE" width="22"> | KDE neon | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#neon) |
-| <img src="https://cdn.simpleicons.org/debian" alt="Debian" width="22"> | Debian test / sid (Plasma 6.6+) | [![VM doğrulanmış](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#debian) |
+[Durum · VM · v0.106.8](tests/vm/PROOF.md)
 
 **NixOS ve Home Manager (test)**
 

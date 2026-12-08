@@ -67,6 +67,18 @@ open_settings()
 calls(["project "])
 open_settings("dock_bar", 37)
 calls(["project --section=dock_bar --widget=37"])
+# With themed settings off, the general entry opens KDE System Settings.
+# Theme-only pages still open in the themed Settings.
+preferences = Path(os.environ["XDG_CONFIG_HOME"]) / "mactahoewidgetsrc"
+preferences.parent.mkdir(parents=True, exist_ok=True)
+preferences.write_text("[SystemMenu]\nUseLiquidSettings=false\n")
+open_settings()
+calls(["system "])
+open_settings("dock_bar", 37)
+calls(["project --section=dock_bar --widget=37"])
+preferences.write_text("[SystemMenu]\nUseLiquidSettings=true\n")
+open_settings()
+calls(["project "])
 shortcut.unlink()
 open_settings("acrylic_glass", 0)
 calls(["record --mode=settings --section=acrylic_glass"])
