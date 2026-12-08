@@ -18,6 +18,21 @@ import pytest
 import installer_choices as choices
 
 
+@pytest.mark.parametrize("width,height,scale", [(1920, 1080, "1.0"), (2560, 1440, "1.0"),
+                                              (3840, 2160, "1.25"), (2160, 4096, "1.25")])
+def test_component_scale_uses_active_primary_mode(monkeypatch, width, height, scale):
+    pytest.importorskip("PyQt6.QtWidgets")
+    import wizard_window
+    def output(priority, w, h):
+        return dict(enabled=True, priority=priority, currentModeId="selected",
+                    modes=[dict(id="other", size=dict(width=1280, height=720)),
+                           dict(id="selected", size=dict(width=w, height=h))])
+    data = {"outputs": [output(2, 1920, 1080), output(1, width, height)]}
+    monkeypatch.setattr(wizard_window.QApplication, "platformName", lambda: "wayland")
+    monkeypatch.setattr(wizard_window.subprocess, "check_output", lambda *a, **kw: json.dumps(data))
+    assert wizard_window.default_component_scale(None) == scale
+
+
 @pytest.mark.parametrize("edition, default", [("MacTahoe", False), ("MacGoldenGate", True)])
 def test_spotlight_ai_default_and_override(monkeypatch, edition, default):
     search = {"AlwaysShowSpotlight": str(not default).lower()}
@@ -1045,7 +1060,7 @@ assert window.page == 'startup' and set(window.panel_frames) == {'boot', 'oled'}
 def reopen_from_completion(old):
     old.next.click()
     assert not old.isVisible() and not old.settings_mode and old.page == 'done'
-    installer_choices.installed_choices = lambda: dict(old.choices)
+    installer_choices.installed_choices = lambda **kwargs: dict(old.choices)
     new = InstallerWindow(bridge, mode='settings', section=old.reopen_settings_section)
     new.show(); app.processEvents()
     return new

@@ -1,14 +1,14 @@
 {
-  "version": "0.106.1",
+  "version": "0.106.2",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Center expanded launcher frames and default the 4K launcher to 1.0\u00d7.",
+  "scope": "Correct the installer and upgrade defaults using the primary output mode.",
   "checks": [
     {
-      "command": "Isolated test_native_launcher_fractional_scale and tests/test_personalization_settings.py (13 passed)",
+      "command": "Physical dual-monitor 3840\u00d72160 and 1920\u00d71080 setup: installer returned 1.25; active launcher and saved upgrade choice returned 1.25.",
       "result": "passed"
     },
     {
-      "command": "KDE neon Wayland 4K capture of compact and expanded Spotlight at both launcher scales, plus Siri Search or Ask at 1.0\u00d7",
+      "command": "Four primary-output regression cases and two native installer navigation cases; eleven personalization tests passed in an isolated writable runtime.",
       "result": "passed"
     },
     {
@@ -17,7 +17,7 @@
     }
   ],
   "captures": [],
-  "approval": "Maintainer approved the displayed 4K candidate at both scales for the recommended paired release.",
-  "coverage_limits": "VM display scale 1.45. The Siri capture covers opening Applications. Online answers and monitor hotplug were not exercised.",
-  "source_sha256": "e615a7d79a87e2e784dfb2c07036754dc99018fead36bc56ff6317fbd6c21f4c"
+  "approval": "Maintainer confirmed 1.25\u00d7 on 4K and 1.0\u00d7 below 4K. Both rendered scales were previously approved.",
+  "coverage_limits": "Primary-output lookup verified on a dual-monitor Plasma Wayland desktop. Lower resolutions and rotated DCI 4K exercised with mode fixtures.",
+  "source_sha256": "614a705a7bb0dbb0b7adf3ac74c8dac9efa29e5b9d34ad6c0640959330f009aa"
 }

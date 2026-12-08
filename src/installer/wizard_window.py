@@ -1977,12 +1977,27 @@ class ApplyScreen(QWidget):
 
 def default_component_scale(screen):
     """Choose the initial size from the output mode, including rotated HiDPI screens."""
+    # KScreen reports the physical mode and Plasma's output priority. On Wayland
+    # Qt can expose an integer DPR and order a secondary monitor first.
+    if QApplication.platformName() in ("wayland", "xcb"):
+        try:
+            data = subprocess.check_output(["kscreen-doctor", "-j"], timeout=2, stderr=subprocess.DEVNULL)
+            outputs = (o for o in json.loads(data)["outputs"] if o["enabled"])
+            primary = min(outputs, key=lambda o: o.get("priority") or math.inf)
+            mode = next(m for m in primary["modes"] if m["id"] == primary["currentModeId"])
+            short, long = sorted((mode["size"]["width"], mode["size"]["height"]))
+            return "1.25" if short == 2160 and long in (3840, 4096) else "1.0"
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration, TypeError):
+            pass
     if screen is None:
         return "1.0"
     size = screen.size()
     ratio = screen.devicePixelRatio()
-    short, long = sorted(round(edge * ratio) for edge in (size.width(), size.height()))
-    return "1.25" if short == 2160 and long in (3840, 4096) else "1.0"
+    short, long = sorted((size.width(), size.height()))
+    # QScreen rounds logical geometry to whole pixels at fractional desktop scales.
+    is_4k = (abs(short - 2160 / ratio) < 1
+             and any(abs(long - width / ratio) < 1 for width in (3840, 4096)))
+    return "1.25" if is_4k else "1.0"
 
 
 class InstallerWindow(OpaqueSurface):
@@ -2020,15 +2035,13 @@ class InstallerWindow(OpaqueSurface):
         self.defaults = defaults()
         existing_install = _theme_is_already_installed()
         self.existing_install = existing_install
-        self.scale_defaults = {"dock_scale": default_component_scale(self.screen()),
-                               "launcher_scale": self.defaults["launcher_scale"]}
-        if not existing_install:
-            self.defaults.update(self.scale_defaults)
+        self.scale_defaults = dict.fromkeys(("dock_scale", "launcher_scale"), default_component_scale(self.screen()))
+        self.defaults.update(self.scale_defaults)
         self.defaults["appearance_explicit"] = False
         if existing_install:
             switching = default_layout_reset(existing_install)
             from installer_choices import installed_choices, launcher_preference
-            saved = installed_choices()
+            saved = installed_choices(scale_defaults=self.scale_defaults)
             if saved:
                 # Keep installed selections, including explicit opt-outs. Edition-specific
                 # material and window buttons follow the incoming edition on a switch.
@@ -2664,7 +2677,7 @@ class InstallerWindow(OpaqueSurface):
 
     def load_settings_choices(self):
         from installer_choices import installed_choices
-        saved = installed_choices()
+        saved = installed_choices(scale_defaults=self.scale_defaults)
         self.choices = dict(self.defaults if saved is None else saved)
         if saved and self.choices["desktop_widgets"]:
             from desktop_widget_settings import active_desktop_widgets
@@ -5221,8 +5234,7 @@ class InstallerWindow(OpaqueSurface):
             combo.setFixedWidth(PREFERENCE_SELECTOR_WIDTH)
         combo.setFont(relative_font(self, .76 if self.settings_mode else .86))
         combo.setAccessibleName(label.text())
-        if key == "dock_scale":
-            combo.setToolTip(self.t("4K displays start at 1.25×. Other displays start at 1.0×."))
+        combo.setToolTip(self.t("4K displays start at 1.25×. Other displays start at 1.0×."))
         label.setBuddy(combo)
         for value in ENUMS[key]:
             caption = value + "×"

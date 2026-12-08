@@ -197,7 +197,7 @@ def validate(value: object) -> dict:
     return result
 
 
-def installed_choices() -> dict | None:
+def installed_choices(*, scale_defaults=None) -> dict | None:
     """Read the options embedded by the last graphical installation."""
     switcher = Path.home() / ".local/bin/mac-tahoe-theme-switch"
     try:
@@ -215,7 +215,7 @@ def installed_choices() -> dict | None:
                     stored["widget_dimming"] = widget_dimming()
                     stored["always_show_spotlight"] = always_show_spotlight()
                     from material_templates import live_blend
-                    options = validate(stored)
+                    options = validate((scale_defaults or {}) | stored)
                     options["material_blend"] = live_blend(options)
                     return options
     except (OSError, SyntaxError, ValueError, TypeError):
