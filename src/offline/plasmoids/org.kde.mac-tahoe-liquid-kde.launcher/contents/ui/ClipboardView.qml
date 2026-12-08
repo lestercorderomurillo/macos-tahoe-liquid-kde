@@ -210,6 +210,12 @@ FocusScope {
             }
         }
     }
+    SearchEmptyState {
+        id: noResults
+        anchors.fill: list
+        visible: !view.entries.length && main.clipboard.available && !main.clipboard.error
+            && (main.searchText.length > 0 || kicker.clipboardTag.length > 0)
+    }
     Text {
         anchors.centerIn: parent
         width: parent.width - 32
@@ -219,10 +225,10 @@ FocusScope {
         color: main.labelColor(this)
         font.family: main.textFont
         font.pointSize: main.textSize
-        visible: view.entries.length === 0 || main.clipboard.error !== ""
+        visible: !noResults.visible && (view.entries.length === 0 || main.clipboard.error !== "")
         text: main.clipboard.error ? i18n("Clipboard action failed. Try again.") : (!main.clipboard.available
             ? i18n("Clipboard history is unavailable.")
-            : main.searchText || kicker.clipboardTag ? i18n("No results") : i18n("Nothing copied yet"))
+            : i18n("Nothing copied yet"))
     }
     TahoeOptionsMenu {
         id: actions

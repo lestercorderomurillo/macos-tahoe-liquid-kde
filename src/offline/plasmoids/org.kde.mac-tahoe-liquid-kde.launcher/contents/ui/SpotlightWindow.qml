@@ -742,12 +742,7 @@ PlasmaCore.Dialog {
                 fileName: model.display
                 marked: GridView.isCurrentItem
             }
-            SearchLabel {
-                anchors.centerIn: parent
-                visible: !files.count && !matches.searchPending
-                text: i18n("No matches")
-                color: popup.ink
-            }
+
         }
         Controls.AbstractButton {
             parent: pageContents
@@ -833,10 +828,14 @@ PlasmaCore.Dialog {
                     onActiveChanged: if (active) dragHelper.startDrag(canvas, row.url, row.decoration)
                 }
             }
-            SearchLabel {
-                anchors.centerIn: parent; visible: !list.count && !matches.searchPending && popup.resultsPanel
-                text: i18n("No matches"); color: popup.ink; opacity: .65
-            }
+        }
+        SearchEmptyState {
+            parent: pageContents
+            anchors.fill: popup.gridResults ? files : list
+            visible: popup.gridResults ? files.visible && !files.count && !matches.searchPending
+                : list.visible && !list.count && !matches.searchPending
+            ink: popup.ink
+            opacity: popup.scopeContentOpacity
         }
         Controls.AbstractButton {
             parent: pageContents

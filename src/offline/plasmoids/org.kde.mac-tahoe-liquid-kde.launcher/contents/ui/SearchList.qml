@@ -5,9 +5,7 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick
-import org.kde.kirigami as Kirigami
 import org.kde.mac.tahoe.launcher as Native
-import org.kde.plasma.extras as PlasmaExtras
 
 FocusScope {
     id: searchList
@@ -63,11 +61,8 @@ FocusScope {
         target: root
         function onBrowserVisibleChanged() { searchList.updateResults(); }
     }
-    PlasmaExtras.PlaceholderMessage {
-        anchors.centerIn: parent
+    SearchEmptyState {
+        anchors.fill: searchList.currentView
         visible: !searchList.currentView.count && !matches.searchPending
-        text: i18nc("@info:status", "No matches")
-        Kirigami.Theme.textColor: "white"
-        iconName: "edit-none-symbolic"
     }
 }
