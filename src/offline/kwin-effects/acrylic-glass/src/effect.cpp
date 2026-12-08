@@ -2177,6 +2177,10 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
 #else
     const bool finiteClip = true;
 #endif
+    // KWin repaints client pixels only inside deviceRegion. Drawing the full
+    // backdrop quad on pointer damage would erase the retained popup outside it.
+    const Region backdropDamage = seamlessBackdrop && !wobblySurface
+        ? deviceRegion & Rect(deviceBackgroundRect) : Region();
     QList<RectF> effectiveShape;
     if (!wobblySurface) {
         effectiveShape.reserve(blurShape.rects().size());
@@ -2212,7 +2216,7 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
 #else
         }
 #endif
-        if (effectiveShape.isEmpty()) {
+        if (effectiveShape.isEmpty() && backdropDamage.isEmpty()) {
             return;
         }
     } else if (finiteClip && (deviceRegion & deviceBackgroundRect).isEmpty()) {
@@ -2401,7 +2405,12 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
     vbo->setAttribLayout(std::span(GLVertexBuffer::GLVertex2DLayout), sizeof(GLVertex2D));
 
     const int vertexCount = wobblySurface ? static_cast<int>(wobblyVertices.size()) : effectiveShape.size() * 6;
-    if (auto result = vbo->map<GLVertex2D>(6 + vertexCount)) {
+    // Append the damaged backdrop, including the feather outside the tile shapes.
+    for (const Rect &rect : backdropDamage.rects()) {
+        effectiveShape.append(RectF(rect.translated(-deviceBackgroundRect.topLeft())));
+    }
+    const int backdropVertexCount = 6 * backdropDamage.rects().size();
+    if (auto result = vbo->map<GLVertex2D>(6 + vertexCount + backdropVertexCount)) {
         auto map = *result;
 
         size_t vboIndex = 0;
@@ -2675,7 +2684,7 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
         cardContrast = QVector4D(m_cardContrast.x(), m_cardContrast.y(), transmission, whiteFill);
     }
 
-    // Seamless backdrop: one pass over the captured quad beneath all surfaces.
+    // Composite only the damaged part of the seamless backdrop.
     if (!wobblySurface && seamlessBackdrop) {
         constexpr int maxShapes = 24;
         std::array<float, maxShapes * 4> boxes{};
@@ -2729,7 +2738,7 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
         glUniform1f(shader->uniformLocation("backdropTopFade"), topFade);
         glEnable(GL_BLEND);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-        vbo->draw(GL_TRIANGLES, 0, 6);
+        vbo->draw(GL_TRIANGLES, 6 + vertexCount, backdropVertexCount);
         glDisable(GL_BLEND);
         glUniform1i(shader->uniformLocation("backdropMode"), 0);
         ShaderManager::instance()->popShader();

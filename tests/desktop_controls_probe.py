@@ -837,6 +837,14 @@ for dark in (False, True, False):
 assert frames[0] != frames[1] and frames[0] == frames[2]
 # Jobs stay on KDE's job-expiry path rather than the notification-member model.
 role.setProperty('type', 2)
+expiry = child(notice, 'notificationExpiry')
+role.setProperty('jobState', 1)
+assert not expiry.property('eligible')
+role.setProperty('jobState', 0)
+role.setProperty('timeout', -1)
+assert expiry.property('eligible') and expiry.property('running')
+role.setProperty('timeout', 0)
+assert not expiry.property('eligible')
 QMetaObject.invokeMethod(child(notice, 'notificationExpiry'), 'triggered')
 assert history.calls[-1] == ('expire', 0)
 notice.close()
@@ -850,6 +858,7 @@ overview=component('ControlView.qml', {'connections':summaryRows, 'batteryState'
 summary=child(overview,'connectionSummary')
 assert summary.property('subtitle') == 'Connected'
 assert summary.property('text') == 'Network'
+assert summary.property('symbol') == 'network-wired-symbolic'
 battery.setProperty('hasInternalBatteries',False);QTest.qWait(10)
 assert not child(overview,'batteryTile').property('visible')
 battery.setProperty('hasInternalBatteries',True);QTest.qWait(10)

@@ -22,6 +22,7 @@ QQC.AbstractButton {
     property bool selected: false
     readonly property bool inTopBar: Plasmoid.location === PlasmaCore.Types.TopEdge
     property bool toolTipEnabled: inTopBar && !selected
+    property real symbolOpacity: 1
     property real iconSize: 16
     implicitWidth: Style.panelButtonWidth
     implicitHeight: implicitWidth
@@ -61,5 +62,6 @@ QQC.AbstractButton {
         source: Style.symbol(button.symbol)
         isMask: button.templateIcon
         color: ink.foreground
+        opacity: button.symbolOpacity
     }
 }
