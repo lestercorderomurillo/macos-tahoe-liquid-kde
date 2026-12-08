@@ -52,8 +52,20 @@ Item {
     width: Math.max(960, Math.ceil(dockRow.implicitWidth) + leftFloatingPadding + rightFloatingPadding)
     height: cellHeight + topFloatingPadding + bottomFloatingPadding
 
+    // Plasma Panel.qml declares translucentItem BEFORE floatingTranslucentItem
+    // (fed panel.enabledBorders = 13 when defloated, dropping the bottom border).
+    property int panelEnabledBorders: 13
+    KSvg.FrameSvgItem {
+        id: translucentItem
+        visible: root.floatingness === 0
+        enabledBorders: root.panelEnabledBorders
+        anchors.fill: floatingTranslucentItem
+        imagePath: "widgets/panel-background"
+    }
+
     KSvg.FrameSvgItem {
         id: floatingTranslucentItem
+        visible: root.floatingness !== 0
         x: root.leftFloatingPadding
         y: root.topFloatingPadding
         width: parent.width - root.leftFloatingPadding - root.rightFloatingPadding
@@ -281,9 +293,9 @@ Item {
         // Open real DockToolTip popup above the hovered icon and deliver
         // Wayland-style subsurface hover handoff (Leave on dock window).
         root.activeTipText = "App 2";
-        const globalPos = root.mapToGlobal(targetPt.x, Math.max(0, root.baseTop - 36));
+        const globalPos = root.mapToGlobal(targetPt.x, 0);
         tooltipWindow.x = Math.round(globalPos.x - tooltipWindow.width / 2);
-        tooltipWindow.y = Math.round(globalPos.y);
+        tooltipWindow.y = Math.round(win.y - tooltipWindow.height - 6);
         tooltipWindow.visible = true;
         LauncherInteraction.pauseForEvents(40);
         LauncherInteraction.leaveWindow(win);
@@ -528,6 +540,143 @@ Item {
         }
     }
 
+    function assertAllNeutral(context) {
+        const icons = activeIcons();
+        for (let i = 0; i < icons.length; ++i) {
+            if (Math.abs(icons[i].scale - 1.0) > 0.01) {
+                throw new Error(context + ": " + icons[i].objectName
+                    + " stayed magnified (scale=" + icons[i].scale.toFixed(3) + ")");
+            }
+        }
+    }
+
+    function scenarioDockWindowNeverTreatedAsTooltip(win) {
+        // Reproduces DockToolTip passing the PanelView itself before Plasma
+        // reparents it into the shared popup (desktop switch / owner change).
+        NativeLauncher.DockWaveController.registerTooltipWindow(win);
+        NativeLauncher.DockWaveController.unregisterTooltipWindow(win);
+        LauncherInteraction.pauseForEvents(40);
+        const target = taskRepeater.itemAt(3).dockIcon;
+        const pt = iconCenter(target);
+        LauncherInteraction.movePointer(win, pt.x - 8, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(30);
+        LauncherInteraction.movePointer(win, pt.x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(220);
+        if (target.scale <= 1.05) {
+            throw new Error("dock_window_never_treated_as_tooltip: Dock event filter lost after "
+                + "unregisterTooltipWindow(dock) (scale=" + target.scale.toFixed(3) + ")");
+        }
+        // Moving to another icon must still move the wave (filter alive).
+        const other = taskRepeater.itemAt(6).dockIcon;
+        LauncherInteraction.movePointer(win, iconCenter(other).x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(220);
+        if (other.scale <= 1.05 || target.scale > other.scale) {
+            throw new Error("dock_window_never_treated_as_tooltip: wave frozen in place (target="
+                + target.scale.toFixed(3) + ", other=" + other.scale.toFixed(3) + ")");
+        }
+    }
+
+    function scenarioPointerExitToOtherAppCollapses(win) {
+        const target = taskRepeater.itemAt(2).dockIcon;
+        const targetPt = iconCenter(target);
+        LauncherInteraction.movePointer(win, targetPt.x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(200);
+        if (target.scale <= 1.05) {
+            throw new Error("pointer_exit_to_other_app_collapses: target never magnified");
+        }
+        // Tooltip is open above the icon, but the pointer leaves to another
+        // application and never enters the tooltip: no eternal hover lock.
+        root.activeTipText = "App 2";
+        const globalPos = root.mapToGlobal(targetPt.x, 0);
+        tooltipWindow.x = Math.round(globalPos.x - tooltipWindow.width / 2);
+        tooltipWindow.y = Math.round(win.y - tooltipWindow.height - 6);
+        tooltipWindow.visible = true;
+        LauncherInteraction.pauseForEvents(40);
+        LauncherInteraction.leaveWindow(win);
+        LauncherInteraction.pauseForEvents(450);
+        assertAllNeutral("pointer_exit_to_other_app_collapses:tooltip_open");
+        tooltipWindow.visible = false;
+        LauncherInteraction.pauseForEvents(60);
+
+        // Pointer reaches the tooltip, then the tooltip closes while the
+        // pointer is elsewhere: the wave must collapse after the handoff.
+        // Nudge x slightly before landing on targetPt.x so QTest::mouseMove
+        // does not coalesce an identical coordinate from subtest 1.
+        LauncherInteraction.movePointer(win, targetPt.x - 8, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(30);
+        LauncherInteraction.movePointer(win, targetPt.x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(200);
+        if (target.scale <= 1.05) {
+            throw new Error("pointer_exit_to_other_app_collapses: target did not re-magnify before tooltip handoff");
+        }
+        tooltipWindow.visible = true;
+        LauncherInteraction.pauseForEvents(40);
+        LauncherInteraction.leaveWindow(win);
+        LauncherInteraction.movePointerOnPopup(tooltipWindow, tooltipWindow.width / 2, tooltipWindow.height / 2);
+        LauncherInteraction.pauseForEvents(250);
+        if (target.scale <= 1.05) {
+            throw new Error("pointer_exit_to_other_app_collapses: tooltip handoff dropped hover");
+        }
+        tooltipWindow.visible = false;
+        LauncherInteraction.pauseForEvents(400);
+        assertAllNeutral("pointer_exit_to_other_app_collapses:tooltip_closed");
+    }
+
+    function scenarioPillStableAcrossFloatingness(win) {
+        NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.5);
+        LauncherInteraction.pauseForEvents(80);
+        const baseX = root.fixedLeftFloatingPadding;
+        const baseW = root.width - root.fixedLeftFloatingPadding - root.fixedRightFloatingPadding;
+        const check = (context, expX, expW) => {
+            if (Math.abs(floatingTranslucentItem.x - expX) > 0.5
+                || Math.abs(floatingTranslucentItem.width - expW) > 0.5) {
+                throw new Error("pill_stable_across_floatingness:" + context + ": pill x/width "
+                    + floatingTranslucentItem.x.toFixed(1) + "/" + floatingTranslucentItem.width.toFixed(1)
+                    + " != expected " + expX.toFixed(1) + "/" + expW.toFixed(1));
+            }
+        };
+        check("rest_floating", baseX, baseW);
+
+        // A maximized window defloats the panel: Plasma would widen the pill
+        // by fixedLeft + fixedRight. It must stay hugging the icons.
+        root.floatingness = 0.0;
+        LauncherInteraction.pauseForEvents(80);
+        check("rest_defloated", baseX, baseW);
+        if (translucentItem.enabledBorders !== 15) {
+            throw new Error("pill_stable_across_floatingness: translucentItem bottom border disabled ("
+                + translucentItem.enabledBorders + "), vertical rim lines would reach the screen edge");
+        }
+
+        const target = taskRepeater.itemAt(4).dockIcon;
+        LauncherInteraction.movePointer(win, iconCenter(target).x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(260);
+        const expansion = NativeLauncher.DockWaveController.capsuleExpansion(win);
+        if (floatingTranslucentItem.width <= baseW + 20) {
+            throw new Error("pill_stable_across_floatingness: glass did not expand with the wave (width="
+                + floatingTranslucentItem.width.toFixed(1) + ", expansion=" + expansion.toFixed(1) + ")");
+        }
+        const centerDrift = Math.abs((floatingTranslucentItem.x + floatingTranslucentItem.width / 2)
+            - (baseX + baseW / 2));
+        if (centerDrift > 0.5) {
+            throw new Error("pill_stable_across_floatingness: expansion not symmetric (drift="
+                + centerDrift.toFixed(2) + ")");
+        }
+
+        LauncherInteraction.movePointer(win, iconCenter(target).x, 0);
+        LauncherInteraction.leaveWindow(win);
+        LauncherInteraction.pauseForEvents(400);
+        check("after_leave_defloated", baseX, baseW);
+
+        root.floatingness = 1.0;
+        LauncherInteraction.pauseForEvents(80);
+        check("refloated", baseX, baseW);
+        // Panel.qml's own y binding must still drive the float animation.
+        if (Math.abs(floatingTranslucentItem.y - root.topFloatingPadding) > 0.5) {
+            throw new Error("pill_stable_across_floatingness: Panel.qml y binding broken (y="
+                + floatingTranslucentItem.y + ")");
+        }
+    }
+
     function scenarioWindowMaxScaleSync(win) {
         NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.25);
         const targets = [
@@ -580,6 +729,12 @@ Item {
                     root.scenarioNoClippingAt150Percent(win);
                 if (scenario === "window_max_scale_sync_all_applets" || scenario === "all")
                     root.scenarioWindowMaxScaleSync(win);
+                if (scenario === "dock_window_never_treated_as_tooltip" || scenario === "all")
+                    root.scenarioDockWindowNeverTreatedAsTooltip(win);
+                if (scenario === "pointer_exit_to_other_app_collapses" || scenario === "all")
+                    root.scenarioPointerExitToOtherAppCollapses(win);
+                if (scenario === "pill_stable_across_floatingness" || scenario === "all")
+                    root.scenarioPillStableAcrossFloatingness(win);
                 console.info("DOCK_WAVE_PROBE_OK:", scenario);
                 Qt.exit(0);
             } catch (error) {

@@ -7,13 +7,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dockwavecontroller.h"
 
-#include <KWindowEffects>
-#include <QCursor>
 #include <QEvent>
 #include <QGuiApplication>
 #include <QHoverEvent>
 #include <QMetaMethod>
 #include <QMouseEvent>
+#include <QQmlComponent>
+#include <QQmlContext>
 #include <QQmlEngine>
 #include <algorithm>
 #include <chrono>
@@ -34,6 +34,8 @@ constexpr qreal kAnchorEpsilon = 0.05;
 constexpr qreal kPointerCoalesceEpsilon = 0.01;
 constexpr qint64 kMinImmediateStepMs = 12;
 constexpr qreal kBottomHoverSlack = 4.0;
+constexpr int kTooltipHandoffMs = 180;
+constexpr int kReturnHandoffMs = 90;
 constexpr std::chrono::milliseconds kAnimInterval{16};
 constexpr qsizetype kMaxTrackedTooltips = 32;
 constexpr double kPi = 3.14159265358979323846;
@@ -276,7 +278,9 @@ void DockWaveController::setDefaultMaxScale(qreal scale)
 
 void DockWaveController::registerTooltipWindow(QWindow *window)
 {
-    if (!window) {
+    // Never treat a Dock (PanelView) window as a tooltip: its event filter
+    // drives the wave and must only be removed when its last agent detaches.
+    if (!window || isDockWindow(window)) {
         return;
     }
     m_tooltipWindows.erase(
@@ -289,13 +293,14 @@ void DockWaveController::registerTooltipWindow(QWindow *window)
         }
     }
     if (m_tooltipWindows.size() >= kMaxTrackedTooltips) {
-        if (auto *oldest = m_tooltipWindows.front().data()) {
+        if (auto *oldest = m_tooltipWindows.front().data(); oldest && !isDockWindow(oldest)) {
             oldest->removeEventFilter(this);
         }
         m_tooltipWindows.removeFirst();
     }
     m_tooltipWindows.append(window);
     window->installEventFilter(this);
+    connect(window, &QWindow::visibleChanged, this, &DockWaveController::onTooltipVisibleChanged, Qt::UniqueConnection);
     connect(window, &QObject::destroyed, this, [this] {
         m_tooltipWindows.erase(
             std::remove_if(m_tooltipWindows.begin(), m_tooltipWindows.end(),
@@ -305,9 +310,16 @@ void DockWaveController::registerTooltipWindow(QWindow *window)
     });
 }
 
+void DockWaveController::onTooltipVisibleChanged(bool visible)
+{
+    if (!visible) {
+        handleTooltipClosedOrLeft(qobject_cast<QWindow *>(sender()), true);
+    }
+}
+
 void DockWaveController::unregisterTooltipWindow(QWindow *window)
 {
-    if (!window) {
+    if (!window || isDockWindow(window)) {
         return;
     }
     window->removeEventFilter(this);
@@ -316,6 +328,19 @@ void DockWaveController::unregisterTooltipWindow(QWindow *window)
                        [window](const QPointer<QWindow> &w) { return w.isNull() || w == window; }),
         m_tooltipWindows.end());
     handleTooltipClosedOrLeft(window, true);
+}
+
+bool DockWaveController::isDockWindow(const QWindow *window) const
+{
+    if (!window) {
+        return false;
+    }
+    for (auto it = m_windows.constBegin(); it != m_windows.constEnd(); ++it) {
+        if (it.key() == window) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void DockWaveController::setWindowMaxScale(QWindow *window, qreal maxScale)
@@ -521,6 +546,10 @@ DockWaveController::WindowState &DockWaveController::ensureWindowState(QQuickWin
     if (it != m_windows.end()) {
         return *it;
     }
+    m_tooltipWindows.erase(
+        std::remove_if(m_tooltipWindows.begin(), m_tooltipWindows.end(),
+                       [window](const QPointer<QWindow> &w) { return w.isNull() || w == window; }),
+        m_tooltipWindows.end());
     WindowState state;
     state.window = window;
     state.geometryDirty = true;
@@ -543,6 +572,15 @@ void DockWaveController::pruneWindowIfEmpty(QQuickWindow *window)
                        [](const QPointer<DockWaveAgent> &a) { return a.isNull(); }),
         it->agents.end());
     if (it->agents.isEmpty()) {
+        // Restore Panel.qml's original bindings when the Dock leaves this window.
+        QVector<QPointer<QObject>> bindings = it->borderBindings;
+        bindings << it->pillXBinding << it->pillWidthBinding;
+        for (const auto &binding : std::as_const(bindings)) {
+            if (binding) {
+                binding->setProperty("when", false);
+                binding->deleteLater();
+            }
+        }
         if (it->window) {
             it->window->removeEventFilter(this);
         }
@@ -595,32 +633,53 @@ void DockWaveController::discoverPanelPill(WindowState &state)
         return;
     }
 
+    auto isPanelFrame = [](QQuickItem *item) {
+        const QMetaObject *mo = item->metaObject();
+        if (mo->indexOfProperty("imagePath") < 0 || mo->indexOfProperty("enabledBorders") < 0) {
+            return false;
+        }
+        const QString img = item->property("imagePath").toString();
+        const QString orig = item->property("_mttkde_glass_source").toString();
+        return img.contains(QStringLiteral("panel-background"))
+            || orig.contains(QStringLiteral("panel-background"))
+            || img.contains(QStringLiteral("glass-dock"));
+    };
+
+    auto anchorFillTarget = [](QQuickItem *item) -> QQuickItem * {
+        QObject *anchors = item ? item->property("anchors").value<QObject *>() : nullptr;
+        return anchors ? anchors->property("fill").value<QQuickItem *>() : nullptr;
+    };
+
     // Locate floatingTranslucentItem (the primary KSvg.FrameSvgItem driving
-    // all four panel-background layers via anchors.fill).
+    // translucentItem / floatingOpaqueItem / opaqueItem via anchors.fill).
+    // Prefer the explicit anchors.fill target so we never mistake translucentItem
+    // for the primary pill if plasmashell starts while a maximized window has
+    // defloated the panel (floatingness == 0).
     const QPointF offset = foundRoot->property("floatingTranslucentItemOffset").toPointF();
     QQuickItem *bestPill = nullptr;
     for (QQuickItem *child : foundRoot->childItems()) {
-        if (!child) {
+        if (!child || !isPanelFrame(child)) {
             continue;
         }
-        const QMetaObject *mo = child->metaObject();
-        if (mo->indexOfProperty("imagePath") < 0 || mo->indexOfProperty("mask") < 0) {
-            continue;
+        if (QQuickItem *target = anchorFillTarget(child); target && isPanelFrame(target)
+            && target->metaObject()->indexOfProperty("mask") >= 0
+            && target->width() > 0.0 && target->height() > 0.0) {
+            bestPill = target;
+            break;
         }
-        const QString img = child->property("imagePath").toString();
-        const QString orig = child->property("_mttkde_glass_source").toString();
-        if (!img.contains(QStringLiteral("panel-background"))
-            && !orig.contains(QStringLiteral("panel-background"))
-            && !img.contains(QStringLiteral("glass-dock"))) {
-            continue;
-        }
-        // floatingTranslucentItem has its position equal to floatingTranslucentItemOffset
-        // and non-zero size when the panel is laid out.
-        if (std::abs(child->x() - offset.x()) <= 1.0 && std::abs(child->y() - offset.y()) <= 1.0
-            && child->width() > 0.0 && child->height() > 0.0) {
-            bestPill = child;
-            if (child->isVisible()) {
-                break;
+    }
+    if (!bestPill) {
+        for (QQuickItem *child : foundRoot->childItems()) {
+            if (!child || !isPanelFrame(child) || child->metaObject()->indexOfProperty("mask") < 0
+                || anchorFillTarget(child) != nullptr) {
+                continue;
+            }
+            if (std::abs(child->x() - offset.x()) <= 1.0 && std::abs(child->y() - offset.y()) <= 1.0
+                && child->width() > 0.0 && child->height() > 0.0) {
+                bestPill = child;
+                if (child->isVisible()) {
+                    break;
+                }
             }
         }
     }
@@ -628,8 +687,40 @@ void DockWaveController::discoverPanelPill(WindowState &state)
         return;
     }
 
+    for (const auto &old : std::as_const(state.borderBindings)) {
+        if (old) {
+            old->setProperty("when", false);
+            old->deleteLater();
+        }
+    }
+    state.borderBindings.clear();
     state.panelRoot = foundRoot;
     state.panelPillItem = bestPill;
+
+    // translucentItem / opaqueItem / floatingOpaqueItem anchor-fill the pill.
+    // Panel.qml feeds them panel.enabledBorders, which drops the bottom border
+    // when the panel defloats (maximized/fullscreen window). KSvg then
+    // stretches the left/right rim tiles down to the screen edge, drawing thin
+    // vertical lines from both rounded corners. Keep every border enabled on
+    // the Dock through restorable Bindings so the pill stays a clean capsule.
+    constexpr int kAllBorders = 0x0F; // KSvg::FrameSvg::AllBorders
+    for (QQuickItem *child : foundRoot->childItems()) {
+        if (!child || child == bestPill || !isPanelFrame(child)) {
+            continue;
+        }
+        const bool fillsPill = anchorFillTarget(child) == bestPill
+            || (std::abs(child->x() - bestPill->x()) <= 1.0
+                && std::abs(child->y() - bestPill->y()) <= 1.0
+                && std::abs(child->width() - bestPill->width()) <= 1.0
+                && std::abs(child->height() - bestPill->height()) <= 1.0);
+        if (!fillsPill) {
+            continue;
+        }
+        if (QObject *binding = createRestorableBinding(child, "enabledBorders", kAllBorders)) {
+            state.borderBindings.append(binding);
+        }
+    }
+
     if (!state.panelPillBound) {
         state.panelPillBound = true;
         QPointer<QQuickWindow> guardedWin(state.window);
@@ -646,11 +737,12 @@ void DockWaveController::discoverPanelPill(WindowState &state)
         };
         connect(state.window, &QWindow::widthChanged, this, resync);
         connect(state.window, &QWindow::heightChanged, this, resync);
+        connect(foundRoot, &QQuickItem::widthChanged, this, resync);
         const QMetaObject *rootMo = foundRoot->metaObject();
         const int slotIdx = metaObject()->indexOfSlot("onPanelLayoutChanged()");
         if (slotIdx >= 0) {
             const QMetaMethod slotMethod = metaObject()->method(slotIdx);
-            for (const char *prop : {"leftFloatingPadding", "rightFloatingPadding", "floatingness"}) {
+            for (const char *prop : {"fixedLeftFloatingPadding", "fixedRightFloatingPadding", "verticalPanel"}) {
                 const int idx = rootMo->indexOfProperty(prop);
                 if (idx >= 0) {
                     const QMetaProperty mp = rootMo->property(idx);
@@ -673,22 +765,82 @@ void DockWaveController::onPanelLayoutChanged()
     }
 }
 
+QObject *DockWaveController::createRestorableBinding(QQuickItem *target, const char *property, const QVariant &value)
+{
+    if (!target) {
+        return nullptr;
+    }
+    QQmlEngine *engine = qmlEngine(target);
+    if (!engine) {
+        return nullptr;
+    }
+    // A QtQuick Binding with RestoreBindingOrValue suspends the original
+    // Panel.qml binding while active and restores it intact when removed,
+    // unlike setX()/setWidth() which permanently break QML bindings in Qt 6.
+    QQmlComponent component(engine);
+    component.setData(QByteArrayLiteral("import QtQuick\n"
+                                        "Binding { restoreMode: Binding.RestoreBindingOrValue }\n"),
+                      QUrl());
+    if (!component.isReady()) {
+        return nullptr;
+    }
+    QQmlContext *context = qmlContext(target) ? qmlContext(target) : engine->rootContext();
+    QObject *binding = component.beginCreate(context);
+    if (!binding) {
+        return nullptr;
+    }
+    binding->setProperty("target", QVariant::fromValue<QObject *>(target));
+    binding->setProperty("property", QString::fromLatin1(property));
+    binding->setProperty("value", value);
+    component.completeCreate();
+    QQmlEngine::setObjectOwnership(binding, QQmlEngine::CppOwnership);
+    binding->setParent(target);
+    return binding;
+}
+
+void DockWaveController::setBindingValue(QObject *binding, const QVariant &value)
+{
+    if (binding && binding->property("value") != value) {
+        binding->setProperty("value", value);
+    }
+}
+
 void DockWaveController::syncPanelGlassPill(WindowState &state, bool waveActive, qreal totalExtra)
 {
     discoverPanelPill(state);
     if (!state.window || !state.panelRoot || !state.panelPillItem) {
         return;
     }
-
-    const qreal leftPad = std::max(qreal(0.0), state.panelRoot->property("leftFloatingPadding").toReal());
-    const qreal rightPad = std::max(qreal(0.0), state.panelRoot->property("rightFloatingPadding").toReal());
-    const qreal winWidth = static_cast<qreal>(state.window->width());
-    if (winWidth <= 0.0) {
+    if (state.panelRoot->property("verticalPanel").toBool()) {
         return;
     }
 
-    const qreal baseWidth = std::max(qreal(0.0), winWidth - leftPad - rightPad);
+    // Use the stable fixed side reserve, never the floatingness-scaled
+    // padding: the pill keeps the same width hugging the icons whether a
+    // window touches the panel (floatingness 0) or the desktop is empty.
+    const QMetaObject *rootMo = state.panelRoot->metaObject();
+    const char *leftKey = rootMo->indexOfProperty("fixedLeftFloatingPadding") >= 0
+        ? "fixedLeftFloatingPadding" : "leftFloatingPadding";
+    const char *rightKey = rootMo->indexOfProperty("fixedRightFloatingPadding") >= 0
+        ? "fixedRightFloatingPadding" : "rightFloatingPadding";
+    const qreal leftPad = std::max(qreal(0.0), state.panelRoot->property(leftKey).toReal());
+    const qreal rightPad = std::max(qreal(0.0), state.panelRoot->property(rightKey).toReal());
+    const qreal rootWidth = state.panelRoot->width();
+    if (rootWidth <= 0.0) {
+        return;
+    }
+
+    const qreal baseWidth = std::max(qreal(0.0), rootWidth - leftPad - rightPad);
     const qreal availSidePad = std::min(leftPad, rightPad);
+    if (availSidePad <= 0.0) {
+        if (state.pillXBinding) {
+            state.pillXBinding->setProperty("when", false);
+        }
+        if (state.pillWidthBinding) {
+            state.pillWidthBinding->setProperty("when", false);
+        }
+        return;
+    }
     const qreal dpr = state.window->devicePixelRatio() > 0.0 ? state.window->devicePixelRatio() : 1.0;
 
     qreal half = 0.0;
@@ -699,45 +851,21 @@ void DockWaveController::syncPanelGlassPill(WindowState &state, bool waveActive,
 
     const qreal targetX = leftPad - half;
     const qreal targetW = baseWidth + 2.0 * half;
-    if (std::abs(state.panelPillItem->x() - targetX) > kShiftEpsilon) {
-        state.panelPillItem->setX(targetX);
+    if (!state.pillXBinding) {
+        state.pillXBinding = createRestorableBinding(state.panelPillItem, "x", targetX);
+    } else {
+        state.pillXBinding->setProperty("when", true);
+        setBindingValue(state.pillXBinding, targetX);
     }
-    if (std::abs(state.panelPillItem->width() - targetW) > kShiftEpsilon) {
-        state.panelPillItem->setWidth(targetW);
+    if (!state.pillWidthBinding) {
+        state.pillWidthBinding = createRestorableBinding(state.panelPillItem, "width", targetW);
+    } else {
+        state.pillWidthBinding->setProperty("when", true);
+        setBindingValue(state.pillWidthBinding, targetW);
     }
-
-    // Propagate exact rounded-pill blur region to KWin acrylic-glass via
-    // ext_background_effect_v1 without resizing the Wayland panel window.
-    QRegion frameMask = state.panelPillItem->property("mask").value<QRegion>();
-    if (frameMask.isEmpty()) {
-        frameMask = QRegion(QRect(0, 0, qRound(targetW), qRound(state.panelPillItem->height())));
-    }
-    const QRegion pillRegion = frameMask.translated(qRound(state.panelPillItem->x()),
-                                                    qRound(state.panelPillItem->y()));
-    if (!pillRegion.isEmpty() && pillRegion != state.lastBlurRegion) {
-        state.lastBlurRegion = pillRegion;
-        KWindowEffects::enableBlurBehind(state.window, true, pillRegion);
-    }
-
-    // Keep transparent top/side margins click-through at rest, and extend the
-    // input mask over the magnified icon headroom while hover is active.
-    QRegion inputMask = pillRegion;
-    if (waveActive && !state.iconSlots.isEmpty()) {
-        const qreal maxScale = effectiveMaxScale(state);
-        const qreal maxExtraH = std::max(qreal(0.0), (maxScale - 1.0) * state.baseHeight);
-        const int topY = state.topEdge
-            ? std::max(0, qRound(state.baseTop - kBottomHoverSlack))
-            : std::max(0, qRound(state.baseTop - maxExtraH));
-        const int bottomY = state.topEdge
-            ? std::min(state.window->height(), qRound(state.baseBottom + maxExtraH))
-            : std::min(state.window->height(), qRound(state.baseBottom + kBottomHoverSlack));
-        const QRect hoverBand(qRound(targetX), topY, qRound(targetW), std::max(0, bottomY - topY));
-        inputMask = (pillRegion | QRegion(hoverBand)) & QRegion(QRect(QPoint(0, 0), state.window->size()));
-    }
-    if (!inputMask.isEmpty() && inputMask != state.lastInputMask) {
-        state.lastInputMask = inputMask;
-        state.window->setMask(inputMask);
-    }
+    // Plasma's PanelView derives its blur region and mask from Panel.qml's
+    // panelMask (the pill's own FrameSvg mask), so the acrylic-glass region
+    // follows the expanded pill without any competing setMask()/blur calls.
 }
 
 void DockWaveController::refreshGeometry(WindowState &state)
@@ -886,6 +1014,9 @@ void DockWaveController::scheduleGeometryRefresh(QQuickWindow *window)
         winIt->polishScheduled = false;
         winIt->geometryDirty = true;
         refreshGeometry(*winIt);
+        if (!winIt->panelPillItem) {
+            syncPanelGlassPill(*winIt, false, 0.0);
+        }
         if (winIt->pointerActive || winIt->lastExpansion > kShiftEpsilon) {
             stepWindow(*winIt, qreal(kAnimInterval.count()));
             ensureTimerRunning();
@@ -907,6 +1038,8 @@ void DockWaveController::scheduleGeometryRefresh(QQuickWindow *window)
         if (winIt->pointerActive || winIt->lastExpansion > kShiftEpsilon) {
             stepWindow(*winIt, qreal(kAnimInterval.count()));
             ensureTimerRunning();
+        } else {
+            syncPanelGlassPill(*winIt, false, 0.0);
         }
     });
 }
@@ -918,6 +1051,7 @@ void DockWaveController::handleDockPointerMove(QQuickWindow *window, const QPoin
         return;
     }
     auto &state = *it;
+    state.pointerInWindow = true;
 
     // Coalesce duplicate MouseMove + HoverMove delivered at the exact same
     // coordinates within the same frame to avoid double stepping.
@@ -941,9 +1075,6 @@ void DockWaveController::handleDockPointerMove(QQuickWindow *window, const QPoin
     const qreal minX = state.baseLeft - state.radius;
     const qreal maxX = state.baseRight + state.radius;
 
-    state.lastGlobalPos = window->mapToGlobal(scenePos);
-    state.hasLastGlobalPos = true;
-
     const bool inside = (scenePos.x() >= minX && scenePos.x() <= maxX)
         && (scenePos.y() >= minY && scenePos.y() <= maxY);
     const bool wasActive = state.pointerActive;
@@ -964,34 +1095,12 @@ void DockWaveController::handleDockPointerMove(QQuickWindow *window, const QPoin
             ensureTimerRunning();
         }
     } else if (wasActive) {
-        state.pointerActive = false;
-        state.pointerX = -1.0;
-        state.pointerY = -1.0;
-        const qreal dt = state.clock.isValid()
-            ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0))
-            : qreal(kAnimInterval.count());
-        if (stepWindow(state, dt)) {
-            ensureTimerRunning();
-        }
+        collapsePointer(state);
     }
 }
 
-void DockWaveController::handleDockPointerLeave(QQuickWindow *window)
+void DockWaveController::collapsePointer(WindowState &state)
 {
-    auto it = m_windows.find(window);
-    if (it == m_windows.end()) {
-        return;
-    }
-    auto &state = *it;
-    if (!state.pointerActive) {
-        return;
-    }
-    if (state.geometryDirty) {
-        refreshGeometry(state);
-    }
-    if (isPointerProtectedByTooltip(window, state)) {
-        return;
-    }
     state.pointerActive = false;
     state.pointerX = -1.0;
     state.pointerY = -1.0;
@@ -1003,11 +1112,37 @@ void DockWaveController::handleDockPointerLeave(QQuickWindow *window)
     }
 }
 
+void DockWaveController::handleDockPointerLeave(QQuickWindow *window)
+{
+    auto it = m_windows.find(window);
+    if (it == m_windows.end()) {
+        return;
+    }
+    auto &state = *it;
+    state.pointerInWindow = false;
+    if (!state.pointerActive) {
+        return;
+    }
+    if (state.geometryDirty) {
+        refreshGeometry(state);
+    }
+    // Wayland delivers Leave on the Dock before Enter on the tooltip popup.
+    // Allow a short, bounded handoff instead of trusting stale cursor data:
+    // the wave survives only if the pointer actually reaches the tooltip
+    // (or returns to the Dock) within the grace period.
+    if (tooltipHoldsPointer() || hasVisibleTooltipNear(window, state)) {
+        scheduleHoverCheck(window, kTooltipHandoffMs);
+        return;
+    }
+    collapsePointer(state);
+}
+
 void DockWaveController::handleTooltipPointerMove(QWindow *tooltip, const QPointF &localPos)
 {
     if (!tooltip || !tooltip->isVisible()) {
         return;
     }
+    m_hoveredTooltip = tooltip;
     const QPointF globalPos = tooltip->mapToGlobal(localPos);
     for (auto it = m_windows.begin(); it != m_windows.end(); ++it) {
         QQuickWindow *dockWin = it.key();
@@ -1015,6 +1150,10 @@ void DockWaveController::handleTooltipPointerMove(QWindow *tooltip, const QPoint
             continue;
         }
         auto &state = *it;
+        if (!state.pointerActive) {
+            // Only keep an existing wave alive; a tooltip never starts one.
+            continue;
+        }
         if (state.geometryDirty) {
             refreshGeometry(state);
         }
@@ -1022,22 +1161,15 @@ void DockWaveController::handleTooltipPointerMove(QWindow *tooltip, const QPoint
             continue;
         }
         const QPointF dockLocal = dockWin->mapFromGlobal(globalPos);
-        if (state.pointerActive
-            && std::abs(dockLocal.x() - state.pointerX) < kPointerCoalesceEpsilon
-            && std::abs(dockLocal.y() - state.pointerY) < kPointerCoalesceEpsilon) {
+        if (std::abs(dockLocal.x() - state.pointerX) < kPointerCoalesceEpsilon) {
             continue;
         }
         const qreal minX = state.baseLeft - state.radius;
         const qreal maxX = state.baseRight + state.radius;
         if (dockLocal.x() >= minX && dockLocal.x() <= maxX) {
-            const bool wasActive = state.pointerActive;
-            state.pointerActive = true;
             state.pointerX = dockLocal.x();
-            state.pointerY = dockLocal.y();
-            state.lastGlobalPos = globalPos;
-            state.hasLastGlobalPos = true;
             const qint64 elapsed = state.clock.isValid() ? state.clock.elapsed() : kAnimInterval.count();
-            if (!wasActive || elapsed >= kMinImmediateStepMs) {
+            if (elapsed >= kMinImmediateStepMs) {
                 const qreal dt = state.clock.isValid()
                     ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0))
                     : qreal(kAnimInterval.count());
@@ -1053,36 +1185,26 @@ void DockWaveController::handleTooltipPointerMove(QWindow *tooltip, const QPoint
 
 void DockWaveController::handleTooltipClosedOrLeft(QWindow *tooltip, bool closing)
 {
-    const QWindow *ignored = closing ? tooltip : nullptr;
-    const QPointF globalCursor = QCursor::pos();
+    Q_UNUSED(closing);
+    if (!tooltip || m_hoveredTooltip == tooltip || m_hoveredTooltip.isNull()) {
+        m_hoveredTooltip = nullptr;
+    }
     for (auto it = m_windows.begin(); it != m_windows.end(); ++it) {
         QQuickWindow *dockWin = it.key();
-        if (!dockWin || !it->pointerActive) {
-            continue;
-        }
-        if (isPointerProtectedByTooltip(dockWin, *it, ignored)) {
-            continue;
-        }
-        const QPointF local = dockWin->mapFromGlobal(globalCursor);
-        const qreal maxScale = effectiveMaxScale(*it);
-        const qreal maxExtraHeight = std::max(qreal(0.0), (maxScale - 1.0) * it->baseHeight);
-        const qreal minY = it->topEdge ? (it->baseTop - kBottomHoverSlack) : (it->baseTop - maxExtraHeight);
-        const qreal maxY = it->topEdge ? (it->baseBottom + maxExtraHeight) : (it->baseBottom + kBottomHoverSlack);
-        const bool insideDock = (local.x() >= it->baseLeft - it->radius && local.x() <= it->baseRight + it->radius)
-            && (local.y() >= minY && local.y() <= maxY);
-        if (!insideDock) {
-            it->pointerActive = false;
-            it->pointerX = -1.0;
-            it->pointerY = -1.0;
-            if (stepWindow(*it, qreal(kAnimInterval.count()))) {
-                ensureTimerRunning();
-            }
+        if (dockWin && it->pointerActive && !it->pointerInWindow) {
+            // Give Wayland time to deliver Enter back on the Dock before
+            // collapsing; never consult QCursor::pos() outside our windows.
+            scheduleHoverCheck(dockWin, kReturnHandoffMs);
         }
     }
 }
 
-bool DockWaveController::isPointerProtectedByTooltip(QQuickWindow *dockWindow, const WindowState &state,
-                                                     const QWindow *ignoredTooltip)
+bool DockWaveController::tooltipHoldsPointer() const
+{
+    return m_hoveredTooltip && m_hoveredTooltip->isVisible();
+}
+
+bool DockWaveController::hasVisibleTooltipNear(QQuickWindow *dockWindow, const WindowState &state)
 {
     if (!dockWindow || state.iconSlots.isEmpty()) {
         return false;
@@ -1096,10 +1218,10 @@ bool DockWaveController::isPointerProtectedByTooltip(QQuickWindow *dockWindow, c
                                                        state.topEdge ? (state.baseBottom + maxExtraHeight)
                                                                      : (state.baseBottom + kBottomHoverSlack)));
     const QRectF extendedGlobal = QRectF(tl, br).normalized();
-    const QPointF globalCursor = QCursor::pos();
 
-    for (QWindow *candidate : QGuiApplication::topLevelWindows()) {
-        if (!candidate || candidate == dockWindow || candidate == ignoredTooltip
+    const auto windows = QGuiApplication::topLevelWindows();
+    for (QWindow *candidate : windows) {
+        if (!candidate || isDockWindow(candidate)
             || !isDockTooltipCandidate(candidate, m_tooltipWindows)) {
             continue;
         }
@@ -1108,20 +1230,35 @@ bool DockWaveController::isPointerProtectedByTooltip(QQuickWindow *dockWindow, c
             && tipRect.left() <= extendedGlobal.right();
         const bool verticalAdjacent = tipRect.bottom() >= extendedGlobal.top() - 120.0
             && tipRect.top() <= extendedGlobal.bottom() + 120.0;
-        if (!horizontalOverlap || !verticalAdjacent) {
-            continue;
-        }
-        registerTooltipWindow(candidate);
-
-        const QRectF tipWithSlack = tipRect.marginsAdded(QMarginsF(16.0, 16.0, 16.0, 16.0));
-        if (extendedGlobal.contains(globalCursor)
-            || tipWithSlack.contains(globalCursor)
-            || (state.hasLastGlobalPos && (extendedGlobal.contains(state.lastGlobalPos)
-                                           || tipWithSlack.contains(state.lastGlobalPos)))) {
+        if (horizontalOverlap && verticalAdjacent) {
+            registerTooltipWindow(candidate);
             return true;
         }
     }
     return false;
+}
+
+void DockWaveController::scheduleHoverCheck(QQuickWindow *window, int delayMs)
+{
+    auto it = m_windows.find(window);
+    if (it == m_windows.end()) {
+        return;
+    }
+    const quint64 serial = ++it->hoverCheckSerial;
+    QPointer<QQuickWindow> guarded(window);
+    QTimer::singleShot(std::chrono::milliseconds(delayMs), this, [this, guarded, serial] {
+        if (!guarded) {
+            return;
+        }
+        auto winIt = m_windows.find(guarded);
+        if (winIt == m_windows.end() || winIt->hoverCheckSerial != serial) {
+            return;
+        }
+        if (!winIt->pointerActive || winIt->pointerInWindow || tooltipHoldsPointer()) {
+            return;
+        }
+        collapsePointer(*winIt);
+    });
 }
 
 bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
@@ -1304,6 +1441,12 @@ bool DockWaveController::eventFilter(QObject *watched, QEvent *event)
             handleDockPointerMove(dockWin, he->position());
             break;
         }
+        case QEvent::Enter:
+        case QEvent::HoverEnter:
+            if (auto winIt = m_windows.find(dockWin); winIt != m_windows.end()) {
+                winIt->pointerInWindow = true;
+            }
+            break;
         case QEvent::Leave:
         case QEvent::HoverLeave:
             handleDockPointerLeave(dockWin);
@@ -1330,6 +1473,12 @@ bool DockWaveController::eventFilter(QObject *watched, QEvent *event)
             handleTooltipPointerMove(tipWin, he->position());
             break;
         }
+        case QEvent::Enter:
+        case QEvent::HoverEnter:
+            if (tipWin->isVisible()) {
+                m_hoveredTooltip = tipWin;
+            }
+            break;
         case QEvent::Hide:
         case QEvent::Close:
             handleTooltipClosedOrLeft(tipWin, true);

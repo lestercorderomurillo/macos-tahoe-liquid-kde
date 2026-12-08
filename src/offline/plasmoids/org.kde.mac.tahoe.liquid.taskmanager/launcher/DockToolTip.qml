@@ -28,7 +28,10 @@ Item {
     property alias text: label.text
     // Plasma reparents the delegate into its shared tooltip window on hover.
     readonly property var popup: tip.popupOwner && Window.window?.mainItem === tip.popupOwner ? Window.window : null
-    readonly property var trackedTooltipWindow: tip.popup ?? tip.Window.window
+    // Track only the real shared tooltip popup. Never fall back to
+    // tip.Window.window: before reparenting that is the Dock's own PanelView,
+    // and unregistering it would strip the Dock wave's event filter.
+    readonly property var trackedTooltipWindow: tip.popup
     property var previousTooltipWindow: null
     onTrackedTooltipWindowChanged: {
         if (previousTooltipWindow && previousTooltipWindow !== trackedTooltipWindow)

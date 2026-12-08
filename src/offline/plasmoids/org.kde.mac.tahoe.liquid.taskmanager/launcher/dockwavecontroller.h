@@ -140,6 +140,7 @@ Q_SIGNALS:
 
 private Q_SLOTS:
     void onPanelLayoutChanged();
+    void onTooltipVisibleChanged(bool visible);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -167,6 +168,13 @@ private:
         QPointer<QQuickItem> panelRoot;
         QPointer<QQuickItem> panelPillItem;
         bool panelPillBound = false;
+        // Restorable QML Binding objects (RestoreBindingOrValue) that override
+        // Panel.qml geometry/borders without destroying its own bindings.
+        QPointer<QObject> pillXBinding;
+        QPointer<QObject> pillWidthBinding;
+        QVector<QPointer<QObject>> borderBindings;
+        bool pointerInWindow = false;
+        quint64 hoverCheckSerial = 0;
         QVector<QPointer<DockWaveAgent>> agents;
         QVector<IconSlot> iconSlots;
         QVector<DividerSlot> dividerSlots;
@@ -176,8 +184,6 @@ private:
         bool pointerActive = false;
         qreal pointerX = -1.0;
         qreal pointerY = -1.0;
-        QPointF lastGlobalPos;
-        bool hasLastGlobalPos = false;
         qreal explicitMaxScale = 0.0;
         qreal baseLeft = 0.0;
         qreal baseRight = 0.0;
@@ -189,8 +195,6 @@ private:
         qreal smoothedAnchorOffset = 0.0;
         bool hasSmoothedAnchor = false;
         qreal lastExpansion = 0.0;
-        QRegion lastBlurRegion;
-        QRegion lastInputMask;
         QElapsedTimer clock;
     };
 
@@ -209,14 +213,20 @@ private:
     void handleDockPointerLeave(QQuickWindow *window);
     void handleTooltipPointerMove(QWindow *tooltip, const QPointF &localPos);
     void handleTooltipClosedOrLeft(QWindow *tooltip, bool closing);
-    bool isPointerProtectedByTooltip(QQuickWindow *dockWindow, const WindowState &state,
-                                     const QWindow *ignoredTooltip = nullptr);
+    bool hasVisibleTooltipNear(QQuickWindow *dockWindow, const WindowState &state);
+    bool tooltipHoldsPointer() const;
+    void scheduleHoverCheck(QQuickWindow *window, int delayMs);
+    void collapsePointer(WindowState &state);
+    bool isDockWindow(const QWindow *window) const;
+    QObject *createRestorableBinding(QQuickItem *target, const char *property, const QVariant &value);
+    static void setBindingValue(QObject *binding, const QVariant &value);
     bool stepWindow(WindowState &state, qreal dtMs);
     void onAnimationTick();
     void ensureTimerRunning();
 
     QHash<QQuickWindow *, WindowState> m_windows;
     QVector<QPointer<QWindow>> m_tooltipWindows;
+    QPointer<QWindow> m_hoveredTooltip;
     QTimer m_animTimer;
     qreal m_defaultMaxScale = 1.5;
 };

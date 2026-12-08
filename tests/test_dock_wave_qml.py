@@ -72,6 +72,9 @@ def _run_wave_probe(
         "distant_icon_zero_ripple",
         "no_clipping_at_150_percent",
         "window_max_scale_sync_all_applets",
+        "dock_window_never_treated_as_tooltip",
+        "pointer_exit_to_other_app_collapses",
+        "pill_stable_across_floatingness",
     ],
 )
 def test_dock_wave_offscreen_qml_probe(
