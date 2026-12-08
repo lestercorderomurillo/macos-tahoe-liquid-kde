@@ -1705,6 +1705,15 @@ bool BlurEffect::shouldBlur(const EffectWindow* w, int mask, const WindowPaintDa
     const auto windowClass = w->window()->resourceClass();
     const auto resourceName = w->window()->resourceName();
 
+    // Atoll draws the island and edge glow on transparent overlay windows.
+    // Applying glass to their backing surfaces can blur the whole desktop.
+    const auto isAtoll = [](const QString &id) {
+        return id == QStringLiteral("atoll") || id == QStringLiteral("io.github.atoll.Atoll");
+    };
+    if (isAtoll(windowClass) || isAtoll(resourceName)) {
+        return false;
+    }
+
     // VirtualBox's VM surface carries the guest's fullscreen/seamless
     // content and transparent cutouts. Painting forced glass behind it
     // fills those cutouts with a desktop-sized sheet (issue #90). Keep
