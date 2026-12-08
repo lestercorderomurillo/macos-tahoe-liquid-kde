@@ -7,6 +7,23 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Control Center flicker on partial repaints (#206)
+
+On KDE neon Wayland with KWin 6.8.1, QEMU virtio graphics and Mesa llvmpipe,
+we built the Control Center native module and Acrylic Glass from Tahoe dev
+(`cb372cb7`). At 1280 × 800 and scale 1, moving the pointer across the open
+controls for seven seconds reproduced the flicker. We compared the popup area
+of each sampled guest framebuffer with open and closed reference images.
+With Acrylic Glass loaded, 80 of 319 samples resembled the closed reference
+while Plasma still reported the popup visible. Unloading the effect yielded
+0 of 321. With the damage-clipped backdrop installed and the effect active,
+two runs yielded 0 of 320 and 0 of 319. Samples from a focus loss that actually
+closed the popup were excluded using Plasma's visibility signal.
+
+Both effect modules built against the local KWin 6.7.4 SDK. The X11 module
+loaded under Xvfb. The pointer-motion comparison covered Wayland with
+software rendering. The reporter's RTX 4060 was unavailable.
+
 ## Per-monitor component scale in v0.106.2
 
 On the dual-monitor CachyOS Wayland desktop the same panel moved from HDMI-A-1 (3840 × 2160) to HDMI-A-2 (1920 × 1080) and back. Plasma reported 68 and 85 logical pixels for the Dock and 100 and 125 for the launcher on the respective destinations. Both automatic preferences were persisted. The focused wizard, personalization and Dock movement run passed 23 tests.
