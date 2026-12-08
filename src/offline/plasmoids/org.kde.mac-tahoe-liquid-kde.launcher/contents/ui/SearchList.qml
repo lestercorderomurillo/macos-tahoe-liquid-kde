@@ -11,6 +11,7 @@ import org.kde.plasma.extras as PlasmaExtras
 
 AppListView {
     id: searchList
+    section.property: main.scopedResults ? "" : "group"
     model: Native.SpotlightModel { id: matches }
     function updateResults() {
         const active = root.browserVisible && !main.clipboardMode;
