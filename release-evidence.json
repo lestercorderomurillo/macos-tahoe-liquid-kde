@@ -1,15 +1,19 @@
 {
-  "version": "0.106.3",
+  "version": "0.106.4",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Synchronize built-in Siri settings translations.",
+  "scope": "Golden Gate updater retries truncated GitHub responses; paired publishing and regression coverage.",
   "checks": [
     {
-      "command": "python -m pytest -q -p no:cacheprovider tests/test_multilanguage.py",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_evidence.py",
+      "result": "passed"
+    },
+    {
+      "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer requested completion of the recommended paired release and CI repair.",
-  "coverage_limits": "Catalog-only patch; desktop behavior verified for v0.106.2.",
-  "source_sha256": "658daf55be212c9c7210ec85e7a9c852a04be0bf046f1943f995b6b45eeddb55"
+  "approval": "Maintainer requested immediate deployment for updating through Settings.",
+  "coverage_limits": "Verified Settings worker command in isolated checkouts and real GitHub update from Tahoe 0.106.2 to 0.106.3; desktop installation not exercised.",
+  "source_sha256": "90e73a31276c13631601cc572d3c1d8ff428df3b8a201de5084bc961ca2704dd"
 }
