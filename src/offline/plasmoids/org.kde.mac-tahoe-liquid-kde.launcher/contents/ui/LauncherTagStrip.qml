@@ -9,7 +9,7 @@ import QtQuick
 ListView {
     id: strip
     required property var labels
-    readonly property int tagPadding: 10
+    readonly property int tagPadding: 12
     readonly property var minimumWidths: {
         kicker.categoryFont.font;
         return labels.map(label => Math.ceil(kicker.categoryFont.advanceWidth(label)) + 2 * tagPadding);

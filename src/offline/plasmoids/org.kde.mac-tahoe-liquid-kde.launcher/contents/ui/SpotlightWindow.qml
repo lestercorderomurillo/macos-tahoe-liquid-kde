@@ -640,7 +640,7 @@ PlasmaCore.Dialog {
             results: matches
             scope: popup.scope
             opacity: popup.scopeContentOpacity
-            x: kicker.categorySideInset
+            x: kicker.categorySideInset + kicker.categorySpacing / 2
             y: popup.barHeight + popup.gap + (popup.smartSearch ? kicker.siriCategoryTopInset : kicker.categoryTopInset)
             width: canvas.resultsWidth - 2 * x
             spacing: popup.smartSearch ? kicker.siriCategorySpacing : kicker.categorySpacing

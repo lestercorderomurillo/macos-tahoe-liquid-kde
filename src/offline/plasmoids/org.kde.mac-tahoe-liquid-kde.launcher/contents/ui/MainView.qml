@@ -27,7 +27,7 @@ Item {
 	enum Category { Applications, Files, Actions, Clipboard }
     property int category: MainView.Applications
     readonly property bool clipboardMode: category === MainView.Clipboard
-    readonly property real tagSideInset: detachedSearch ? kicker.categorySideInset : fs.innerPadding + 5
+    readonly property real tagSideInset: (detachedSearch ? kicker.categorySideInset : fs.innerPadding + 5) + kicker.categorySpacing / 2
     readonly property bool scopedResults: category === MainView.Files || category === MainView.Actions
     readonly property bool showingResults: scopedResults || searching
     PageReveal {
