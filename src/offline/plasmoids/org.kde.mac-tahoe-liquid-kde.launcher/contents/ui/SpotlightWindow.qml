@@ -907,9 +907,29 @@ PlasmaCore.Dialog {
                     font.pixelSize: 15
                 }
                 Controls.Button {
-                    font.family: popup.textFamily
+                    id: assistanceSettings
                     visible: matches.answerError.length > 0
                     text: i18n("AI Assistance Settings")
+                    font.family: popup.textFamily
+                    horizontalPadding: 12
+                    verticalPadding: 5
+                    width: Math.min(implicitWidth, parent.width)
+                    contentItem: Text {
+                        text: assistanceSettings.text
+                        font: assistanceSettings.font
+                        color: popup.ink
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        wrapMode: Text.WordWrap
+                        renderType: GraphicsInfo.api === GraphicsInfo.Software ? Text.QtRendering : Text.CurveRendering
+                    }
+                    background: Rectangle {
+                        radius: Math.min(10, height / 2)
+                        antialiasing: true
+                        color: assistanceSettings.down ? "#48ffffff" : assistanceSettings.hovered ? "#38ffffff" : "#24ffffff"
+                        border.width: assistanceSettings.visualFocus ? 1 : 0
+                        border.color: popup.ink
+                    }
                     onClicked: { popup.visible = false; Native.SettingsRoute.open("siri"); }
                 }
             }
