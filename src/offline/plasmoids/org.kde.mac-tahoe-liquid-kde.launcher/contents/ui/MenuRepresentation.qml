@@ -26,8 +26,8 @@ Window {
     property alias browserQuery: main.searchText
     readonly property alias spotlightMenuOpen: main.spotlightMenuOpen
     readonly property alias browserKeyTarget: main.browserKeyTarget
-    function openBrowser(clipboard) {
-        main.showClipboard(clipboard);
+    function openBrowser(category) {
+        main.selectCategory(category);
     }
 	property Item dockAnchor
 	readonly property NativeGlass.GlassSettings glassSettings: NativeGlass.GlassSettings {

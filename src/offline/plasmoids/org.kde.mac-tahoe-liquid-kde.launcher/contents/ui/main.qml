@@ -159,14 +159,14 @@ PlasmoidItem {
         }
         openFloatingSearch(false);
     }
-    function prepareSpotlightBrowser(clipboard) {
+    function prepareSpotlightBrowser(category) {
         if (outgoingWindow === appsWindow && incomingWindow === spotlightWindow) {
             outgoingWindow = null;
             incomingWindow = null;
         }
         appsWindow.fromSpotlight = true;
         appsWindow.smartSearch = spotlightWindow.smartSearch;
-        appsWindow.openBrowser(clipboard);
+        appsWindow.openBrowser(category);
     }
     function showSpotlightBrowser() {
         if (spotlightWindow.smartSearch) {

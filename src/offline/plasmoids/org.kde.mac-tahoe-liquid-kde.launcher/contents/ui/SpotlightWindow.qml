@@ -192,12 +192,12 @@ PlasmaCore.Dialog {
         openingBrowser = false;
         previewUrl = "";
         if (chat) { question = ""; matches.clearAnswer(); }
-        if (index === 0 || index === 3) {
+        if (!smartSearch || index === 0 || index === 3) {
             browsing = smartSearch;
             scope = Native.SpotlightModel.Everywhere;
             input.clear();
             updateSearch();
-            kicker.prepareSpotlightBrowser(index === 3);
+            kicker.prepareSpotlightBrowser(index);
             // Let the classic field grow into the destination while all four
             // circles retract. The first browser frame then replaces the field.
             openingBrowser = !smartSearch && chooserProgress > 0
