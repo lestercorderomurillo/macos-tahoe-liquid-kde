@@ -10,15 +10,14 @@ ListView {
     id: strip
     required property var labels
     readonly property int tagPadding: 10
-    readonly property real widestTag: {
-        // Recalculate text metrics when labels or font change, independently of resizing.
+    readonly property var minimumWidths: {
         kicker.categoryFont.font;
-        return labels.reduce((widest, label) => Math.max(widest,
-            Math.ceil(kicker.categoryFont.advanceWidth(label)) + 2 * tagPadding), 1);
+        return labels.map(label => Math.ceil(kicker.categoryFont.advanceWidth(label)) + 2 * tagPadding);
     }
-    readonly property int columns: Math.max(1, Math.min(labels.length,
-        Math.floor((width + spacing) / (widestTag + spacing))))
-    readonly property real tagWidth: Math.max(0, (width - spacing * (columns - 1)) / columns)
+    readonly property real minimumRowWidth: minimumWidths.reduce((sum, size) => sum + size, 0)
+        + Math.max(0, minimumWidths.length - 1) * spacing
+    readonly property real extraPerTag: minimumWidths.length
+        ? Math.max(0, width - minimumRowWidth) / minimumWidths.length : 0
     implicitHeight: kicker.categoryHeight
     orientation: ListView.Horizontal
     spacing: kicker.categorySpacing
