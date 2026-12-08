@@ -5,7 +5,8 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick
-import QtQuick.Controls as Controls
+import org.kde.plasma.core as PlasmaCore
+import org.kde.mac.tahoe.launcher as Native
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PC3
 import org.kde.plasma.extras as PlasmaExtras
@@ -22,29 +23,6 @@ Item {
     implicitWidth: button.width + (clearButton.visible ? clearButton.width + 4 : 0)
     implicitHeight: button.height
 
-    component GlassHighlight: Item {
-        required property bool highlighted
-        opacity: highlighted ? 1 : 0
-        scale: highlighted ? 1.09 : 1
-        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-        Rectangle {
-            anchors.centerIn: parent
-            width: Math.min(parent.width, parent.height) - 3
-            height: width
-            radius: width / 2
-            antialiasing: true
-            border.pixelAligned: false
-            border.width: 0.75
-            border.color: "#55ffffff"
-            gradient: Gradient {
-                GradientStop { position: 0; color: "#42ffffff" }
-                GradientStop { position: 0.5; color: "#18ffffff" }
-                GradientStop { position: 1; color: "#29ffffff" }
-            }
-        }
-    }
-
     PC3.RoundButton {
         id: clearButton
         objectName: "clearClipboardHistory"
@@ -54,7 +32,6 @@ Item {
         flat: true
         width: button.width
         height: button.height
-        background: GlassHighlight { highlighted: clearButton.hovered || clearButton.down || clearButton.visualFocus }
         Image {
             anchors.centerIn: parent
             width: 22
@@ -66,10 +43,17 @@ Item {
             opacity: clearButton.enabled ? 1 : 0.6
         }
         Accessible.name: i18n("Clear clipboard history")
-        Controls.ToolTip.text: Accessible.name
-        Controls.ToolTip.visible: hovered
+        PlasmaCore.ToolTipArea {
+            id: clearTip
+            anchors.fill: parent
+            location: PlasmaCore.Types.TopEdge
+            active: clearButton.visible && clearButton.enabled
+            mainText: clearButton.Accessible.name
+            mainItem: Native.DockToolTip { text: clearButton.Accessible.name }
+        }
         onClicked: {
             tahoeMenu.close();
+            clearTip.hideImmediately();
             main.clipboard.clear();
         }
     }
@@ -114,12 +98,12 @@ Item {
             }
         }
         background: Item {
-            GlassHighlight { anchors.fill: parent; highlighted: button.hovered || button.down || button.visualFocus }
             Rectangle {
                 anchors.centerIn: parent
                 width: main.tahoeStyle ? 22 : parent.width
                 height: main.tahoeStyle ? 22 : parent.height
-                color: "transparent"
+                color: button.down || (main.tahoeStyle && button.hovered) ? main.contrastBgColor : "transparent"
+                Behavior on color { ColorAnimation { duration: main.tahoeStyle ? 100 : 0 } }
                 antialiasing: true
                 border.pixelAligned: false
                 border.width: main.tahoeStyle ? 1.25 : 0
