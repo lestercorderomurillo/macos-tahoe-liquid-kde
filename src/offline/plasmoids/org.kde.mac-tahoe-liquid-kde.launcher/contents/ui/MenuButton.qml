@@ -29,7 +29,9 @@ Item {
         visible: showClipboardTools
         enabled: main.clipboard.serviceAvailable
         flat: true
-        icon.name: "edit-delete-symbolic"
+        icon.source: Qt.resolvedUrl("icons/ClipboardTrash.svg")
+        icon.width: 22
+        icon.height: 22
         Kirigami.Theme.textColor: foregroundColor
         Accessible.name: i18n("Clear clipboard history")
         Controls.ToolTip.text: Accessible.name
