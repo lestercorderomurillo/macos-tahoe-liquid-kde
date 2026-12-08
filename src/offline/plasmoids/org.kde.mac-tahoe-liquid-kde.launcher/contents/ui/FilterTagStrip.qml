@@ -14,7 +14,7 @@ LauncherTagStrip {
     delegate: CategoryPill {
         required property string modelData
         horizontalPadding: strip.tagPadding
-        width: strip.tagWidths[index] ?? implicitWidth
+        width: strip.tagWidth
         text: modelData || i18n("All")
         selected: strip.selectedTag === modelData
         onClicked: strip.picked(selected ? "" : modelData)

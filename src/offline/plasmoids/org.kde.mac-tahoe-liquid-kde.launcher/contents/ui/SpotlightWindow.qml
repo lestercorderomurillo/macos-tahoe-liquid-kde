@@ -337,8 +337,8 @@ PlasmaCore.Dialog {
             surfaceGradient: popup.siriBar ? inputGlass : null
             readonly property Gradient inputGlass: Gradient {
                 GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.86 + 0.12 * field.fill.a) }
-                GradientStop { position: 0.23; color: Qt.rgba(0.03, 0.03, 0.035, 0.36 + 0.16 * field.fill.a) }
-                GradientStop { position: 0.75; color: Qt.rgba(0.08, 0.08, 0.09, 0.025 + 0.06 * field.fill.a) }
+                GradientStop { position: 0.025; color: Qt.rgba(0.03, 0.03, 0.035, 0.36 + 0.16 * field.fill.a) }
+                GradientStop { position: 0.07; color: Qt.rgba(0.08, 0.08, 0.09, 0.025 + 0.06 * field.fill.a) }
                 GradientStop { position: 1; color: Qt.rgba(0.12, 0.12, 0.13, 0.06 + 0.12 * field.fill.a) }
             }
             material: popup.siriBar ? popup.siriOptics : popup.appsOptics

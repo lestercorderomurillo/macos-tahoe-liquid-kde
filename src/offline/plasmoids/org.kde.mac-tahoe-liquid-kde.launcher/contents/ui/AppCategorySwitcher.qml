@@ -38,7 +38,7 @@ Item {
             readonly property var pillSamples: main.categorySamples(labelItem, categorySwitcher,
                 main.layerOver(baseFill, feedbackFill))
             horizontalPadding: categorySwitcher.tagPadding
-            width: categorySwitcher.tagWidths[index] ?? implicitWidth
+            width: categorySwitcher.tagWidth
             height: categorySwitcher.height
             focusPolicy: Qt.TabFocus
             text: model.name
