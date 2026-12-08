@@ -852,6 +852,23 @@ def test_offline_units_ship_and_point_at_the_binary(offline):
     assert "OnCalendar=*:0/5" in timer
     assert "Unit=mac-tahoe-liquid-kde-oled.service" in timer
     assert "WantedBy=timers.target" in timer
+    # A shift started with plasmashell meets a shell that is still loading.
+    assert "[Install]" not in service and "WantedBy" not in service
+
+
+def test_step_install_drops_the_plasmashell_start_hook(tmp_path, monkeypatch):
+    step, _home, calls = _wire_step(tmp_path, monkeypatch)
+    monkeypatch.setenv("FEAT_OLED_CARE", "true")
+    stale = step.SVC_DIR / "plasma-plasmashell.service.wants" / step.SERVICE_UNIT
+    stale.parent.mkdir(parents=True)
+    stale.symlink_to(step.SVC_DIR / step.SERVICE_UNIT)
+
+    step.install()
+
+    assert not stale.is_symlink()
+    enables = [c for c in calls if "enable" in c]
+    assert enables and all(step.SERVICE_UNIT not in c for c in enables)
+    assert any(step.TIMER_UNIT in c for c in enables)
 
 
 # ── installer step ────────────────────────────────────────────────────

@@ -474,9 +474,16 @@ def _remove_helper() -> tuple[bool, bool]:
 def _schedule_systemd(interval: int, max_px: int) -> bool:
     SVC_DIR.mkdir(parents=True, exist_ok=True)
     _write_units(interval, max_px)
+    # Earlier releases also started the service with every plasmashell start.
+    try:
+        (SVC_DIR / "plasma-plasmashell.service.wants" / SERVICE_UNIT).unlink()
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return False
     results = [
         _user_service("daemon-reload"),
-        _user_service("enable", *UNITS),
+        _user_service("enable", TIMER_UNIT),
     ]
     # Restart only the timer (also picks up a changed interval); the service
     # fires on its first boundary so the install's Plasma restart isn't raced.
