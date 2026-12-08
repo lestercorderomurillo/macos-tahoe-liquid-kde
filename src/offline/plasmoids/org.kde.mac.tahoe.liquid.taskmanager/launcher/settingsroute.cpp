@@ -7,6 +7,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "settingsroute.h"
 
+#include <KConfig>
+#include <KConfigGroup>
 #include <KWaylandExtras>
 #include <KWindowSystem>
 #include <kwindowsystem_version.h>
@@ -49,8 +51,17 @@ void SettingsRoute::open(const QString &section, int widgetId)
     const auto state = qEnvironmentVariable("XDG_STATE_HOME");
     QFile record((QDir::isAbsolutePath(state) ? state : QDir::home().filePath(QStringLiteral(".local/state")))
         + QStringLiteral("/mac-tahoe-liquid-kde/settings-source"));
+    // The general entry (Dock and Apple menu) follows the Apple menu
+    // preference. Sections name pages that only the themed Settings has.
+    bool themed = true;
+    if (section.isEmpty() && widgetId <= 0) {
+        const KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
+        themed = preferences.group(QStringLiteral("SystemMenu")).readEntry("UseLiquidSettings", true);
+    }
     QString program;
-    if (QFileInfo(shortcut).isExecutable() && QFileInfo(shortcut).isFile()) {
+    if (!themed) {
+        // An empty program opens KDE System Settings below.
+    } else if (QFileInfo(shortcut).isExecutable() && QFileInfo(shortcut).isFile()) {
         program = shortcut;
     } else if (record.open(QIODevice::ReadOnly)) {
         auto line = record.readLine();
