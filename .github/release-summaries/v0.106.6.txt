@@ -1,0 +1,1 @@
+Software Update uses anonymous public requests. If GitHub limits requests, Settings shows the reason and retry time.

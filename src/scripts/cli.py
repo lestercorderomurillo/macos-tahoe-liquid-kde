@@ -405,7 +405,7 @@ def fetch_latest_release(timeout: float = 2.5, *, details: dict | None = None) -
 
 
 def _github_read(request, timeout):
-    """Retry interrupted reads and use an existing github.com login on rate limits."""
+    """Retry interrupted public requests and report GitHub rate limits."""
     for attempt in range(2):
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -418,16 +418,6 @@ def _github_read(request, timeout):
                 exc.headers.get("X-RateLimit-Remaining") == "0" or exc.headers.get("Retry-After")))
             if not limited:
                 raise
-            if shutil.which("gh"):
-                try:
-                    result = subprocess.run(
-                        ["gh", "api", "--hostname", "github.com", "-H", "Accept: " + request.get_header("Accept"),
-                         request.selector], capture_output=True, timeout=20,
-                        env=dict(os.environ, GH_PROMPT_DISABLED="1", GH_NO_UPDATE_NOTIFIER="1"))
-                    if result.returncode == 0:
-                        return result.stdout
-                except (OSError, subprocess.TimeoutExpired):
-                    pass
             reset = exc.headers.get("X-RateLimit-Reset", "")
             when = time.strftime("%H:%M %Z", time.localtime(int(reset))) if reset.isdigit() and len(reset) <= 10 else ""
             raise OSError("GitHub API rate limit reached." + (f" Retry at {when}." if when else "")) from exc

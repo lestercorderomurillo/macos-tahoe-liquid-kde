@@ -91,6 +91,9 @@ changes. Use the delivery rules below for other requests.
 Release bug fixes on the recommended channel. Release new features on the
 experimental channel. Keep new features out of recommended bug-fix releases.
 
+Public update checks must remain anonymous. On rate limits, report the cause and
+retry time without using GitHub CLI logins, tokens or credential helpers.
+
 For every release, exercise the normal upgrade from the previous installed version
 in an isolated checkout. After publication, use the real channel to discover and
 apply the update and verify the resulting version and tagged commit for each edition.
