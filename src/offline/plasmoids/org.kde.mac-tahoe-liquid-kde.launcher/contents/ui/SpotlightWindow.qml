@@ -17,8 +17,8 @@ import org.kde.mac.tahoe.launcher as Native
 
 PlasmaCore.Dialog {
     id: popup
-    readonly property bool siriBar: smartSearch && !chat && !previewing
-    title: siriBar ? "mttkde-spotlight" : "mttkde-spotlight-content"
+    readonly property bool siriSurface: smartSearch && !previewing
+    title: siriSurface ? "mttkde-spotlight" : "mttkde-spotlight-content"
     type: PlasmaCore.Dialog.AppletPopup
     flags: Qt.WindowStaysOnTopHint
     location: PlasmaCore.Types.Floating
@@ -343,7 +343,7 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
-            surfaceGradient: popup.siriBar ? siriInputGlass : popup.modeButtons ? inputGlass : null
+            surfaceGradient: popup.siriSurface ? siriInputGlass : popup.modeButtons ? inputGlass : null
             readonly property Gradient siriInputGlass: Gradient {
                 orientation: Gradient.Vertical
                 GradientStop { position: 0; color: "black" }
@@ -355,7 +355,7 @@ PlasmaCore.Dialog {
                 GradientStop { position: 0.07; color: Qt.rgba(0.08, 0.08, 0.09, 0.025 + 0.06 * field.fill.a) }
                 GradientStop { position: 1; color: Qt.rgba(0.12, 0.12, 0.13, 0.06 + 0.12 * field.fill.a) }
             }
-            material: popup.siriBar ? popup.siriOptics : popup.appsOptics
+            material: popup.siriSurface ? popup.siriOptics : popup.appsOptics
             visible: !popup.previewing
             capsule: popup.smartSearch || popup.bodyHeight === 0
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
