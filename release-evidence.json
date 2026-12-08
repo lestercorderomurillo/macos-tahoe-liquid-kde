@@ -1,23 +1,15 @@
 {
-  "version": "0.106.2",
+  "version": "0.106.3",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Keep Dock Apps independent of menu-bar Siri; scale the Dock and launcher per output.",
+  "scope": "Synchronize built-in Siri settings translations.",
   "checks": [
     {
-      "command": "23 focused wizard, monitor-scale, panel movement and personalization tests passed.",
-      "result": "passed"
-    },
-    {
-      "command": "Live panel movement between 1080p and 4K returned 68/100 and 85/125.",
-      "result": "passed"
-    },
-    {
-      "command": "Both native fractional-scale launcher activation cases passed with SmartSearchEnabled=true.",
+      "command": "python -m pytest -q -p no:cacheprovider tests/test_multilanguage.py",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer requested immediate recommended promotion for both editions.",
-  "coverage_limits": "Physical dual-monitor Plasma Wayland validation; isolated Apps activation in both editions with Siri enabled. Online Siri answers were not tested.",
-  "source_sha256": "116a32f1e730a3977c7061a9d833f5f8dfa0a8836c9f37744efc412cdd5fdf1e"
+  "approval": "Maintainer requested completion of the recommended paired release and CI repair.",
+  "coverage_limits": "Catalog-only patch; desktop behavior verified for v0.106.2.",
+  "source_sha256": "658daf55be212c9c7210ec85e7a9c852a04be0bf046f1943f995b6b45eeddb55"
 }
