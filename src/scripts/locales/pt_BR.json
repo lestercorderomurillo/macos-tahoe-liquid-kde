@@ -1992,5 +1992,7 @@
   "Could not save the Apple menu preference.": "Não foi possível salvar a preferência do menu Apple.",
   "Share log…": "Compartilhar registro…",
   "Review the log, then paste it into a public GitHub issue.": "Revise o registro e cole-o em uma issue pública no GitHub.",
-  "Copy and open GitHub": "Copiar e abrir o GitHub"
+  "Copy and open GitHub": "Copiar e abrir o GitHub",
+  "KWin was updated to {version}": "O KWin foi atualizado para {version}",
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} parou de funcionar porque foi compilado para uma versão anterior do KWin. Reinstale para recompilá-lo."
 }

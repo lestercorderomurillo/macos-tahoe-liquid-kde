@@ -1992,5 +1992,7 @@
   "Could not save the Apple menu preference.": "Не удалось сохранить настройку меню Apple.",
   "Share log…": "Поделиться журналом…",
   "Review the log, then paste it into a public GitHub issue.": "Проверьте журнал и вставьте его в публичное обращение на GitHub.",
-  "Copy and open GitHub": "Скопировать и открыть GitHub"
+  "Copy and open GitHub": "Скопировать и открыть GitHub",
+  "KWin was updated to {version}": "KWin обновлён до версии {version}",
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} перестал работать, так как был собран для более ранней версии KWin. Переустановите, чтобы пересобрать."
 }

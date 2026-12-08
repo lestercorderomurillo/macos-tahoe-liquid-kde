@@ -46,6 +46,12 @@ also builds the other backend when its SDK is already installed. Their plugin
 and settings paths stay separate. X11 support preserves the existing material
 presets, shaders and light/dark surface fills.
 
+KWin only loads effects built for its exact version, so a distribution
+upgrade of KWin turns Acrylic Glass and Rounded Corners off until they are
+rebuilt. At login, [kwin_plugin_compat.py](../src/scripts/kwin_plugin_compat.py)
+compares each enabled effect's build with the installed KWin and offers
+**Reinstall**, which opens Settings → General → Restoration.
+
 The X11 regression probe starts its own Xvfb display and D-Bus session, checks
 the compositor PID, and verifies the exact built module is loaded and active.
 It does not install the module or interact with the running desktop.
