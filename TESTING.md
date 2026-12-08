@@ -7,6 +7,16 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended upgrade verification for the four v0.106.9 fixes
+
+Isolated Tahoe and Golden Gate checkouts running their v0.106.8 installers
+queried the public recommended channel. Both installers fast-forwarded to the
+release they discovered (Tahoe v0.106.10 `9784ebb5`,
+Golden Gate v0.106.9 `fabff11e`). A second check reported both
+editions current. This exercise covered the source update. The 319 focused
+Tahoe tests covered calendar persistence, OLED recovery, helper localization,
+component reuse and native Settings routing.
+
 ## Recommended 0.106.10 Atoll fix
 
 On 2026-12-08, an isolated Tahoe checkout at v0.106.9 ran
