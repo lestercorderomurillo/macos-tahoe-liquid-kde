@@ -1044,6 +1044,55 @@ void DockWaveController::scheduleGeometryRefresh(QQuickWindow *window)
     });
 }
 
+QRectF DockWaveController::visibleDockHitRect(const WindowState &state, bool expanded) const
+{
+    if (state.iconSlots.isEmpty()) {
+        return {};
+    }
+    qreal minX = state.baseLeft;
+    qreal maxX = state.baseRight;
+
+    // Restrict horizontal hit bounds strictly to the visible glass pill
+    // (resting pill for entry, expanded pill while active) so transparent
+    // PanelView margins outside Finder/Trashcan never act as an invisible
+    // hover sandbox.
+    if (expanded) {
+        const qreal half = 0.5 * state.lastExpansion;
+        minX = state.baseLeft - half;
+        maxX = state.baseRight + half;
+        if (state.panelPillItem && state.panelPillItem->width() > 0.0) {
+            minX = std::min(minX, state.panelPillItem->x());
+            maxX = std::max(maxX, state.panelPillItem->x() + state.panelPillItem->width());
+        }
+    } else if (state.panelRoot && state.panelRoot->width() > 0.0) {
+        const QMetaObject *rootMo = state.panelRoot->metaObject();
+        const char *leftKey = rootMo->indexOfProperty("fixedLeftFloatingPadding") >= 0
+            ? "fixedLeftFloatingPadding" : "leftFloatingPadding";
+        const char *rightKey = rootMo->indexOfProperty("fixedRightFloatingPadding") >= 0
+            ? "fixedRightFloatingPadding" : "rightFloatingPadding";
+        const qreal leftPad = std::max(qreal(0.0), state.panelRoot->property(leftKey).toReal());
+        const qreal rightPad = std::max(qreal(0.0), state.panelRoot->property(rightKey).toReal());
+        const qreal pillRestLeft = leftPad;
+        const qreal pillRestRight = state.panelRoot->width() - rightPad;
+        if (pillRestRight > pillRestLeft) {
+            minX = std::max(pillRestLeft, state.baseLeft - 10.0);
+            maxX = std::min(pillRestRight, state.baseRight + 10.0);
+        }
+    }
+
+    const qreal maxScale = effectiveMaxScale(state);
+    const qreal extraHeight = expanded
+        ? std::max(qreal(0.0), (maxScale - 1.0) * state.baseHeight)
+        : 0.0;
+    const qreal minY = state.topEdge
+        ? (state.baseTop - kBottomHoverSlack)
+        : (state.baseTop - extraHeight);
+    const qreal maxY = state.topEdge
+        ? (state.baseBottom + extraHeight)
+        : (state.baseBottom + kBottomHoverSlack);
+    return QRectF(QPointF(minX, minY), QPointF(maxX, maxY)).normalized();
+}
+
 void DockWaveController::handleDockPointerMove(QQuickWindow *window, const QPointF &scenePos)
 {
     auto it = m_windows.find(window);
@@ -1069,15 +1118,9 @@ void DockWaveController::handleDockPointerMove(QQuickWindow *window, const QPoin
     }
 
     const qreal maxScale = effectiveMaxScale(state);
-    const qreal maxExtraHeight = std::max(qreal(0.0), (maxScale - 1.0) * state.baseHeight);
-    const qreal minY = state.topEdge ? (state.baseTop - kBottomHoverSlack) : (state.baseTop - maxExtraHeight);
-    const qreal maxY = state.topEdge ? (state.baseBottom + maxExtraHeight) : (state.baseBottom + kBottomHoverSlack);
-    const qreal minX = state.baseLeft - state.radius;
-    const qreal maxX = state.baseRight + state.radius;
-
-    const bool inside = (scenePos.x() >= minX && scenePos.x() <= maxX)
-        && (scenePos.y() >= minY && scenePos.y() <= maxY);
     const bool wasActive = state.pointerActive;
+    const QRectF hitRect = visibleDockHitRect(state, wasActive);
+    const bool inside = hitRect.contains(scenePos);
 
     if (inside && maxScale > 1.0) {
         state.pointerActive = true;
@@ -1164,9 +1207,8 @@ void DockWaveController::handleTooltipPointerMove(QWindow *tooltip, const QPoint
         if (std::abs(dockLocal.x() - state.pointerX) < kPointerCoalesceEpsilon) {
             continue;
         }
-        const qreal minX = state.baseLeft - state.radius;
-        const qreal maxX = state.baseRight + state.radius;
-        if (dockLocal.x() >= minX && dockLocal.x() <= maxX) {
+        const QRectF hitRect = visibleDockHitRect(state, true);
+        if (dockLocal.x() >= hitRect.left() && dockLocal.x() <= hitRect.right()) {
             state.pointerX = dockLocal.x();
             const qint64 elapsed = state.clock.isValid() ? state.clock.elapsed() : kAnimInterval.count();
             if (elapsed >= kMinImmediateStepMs) {
@@ -1291,10 +1333,18 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
     bool anyAboveNeutral = false;
     double totalExtra = 0.0;
 
+    // Clamp wave evaluation to [firstIconCenter, lastIconCenter]: hovering the
+    // outer half of Finder or Trashcan keeps that end icon steadily at maxScale
+    // instead of shrinking the pill out from under the cursor (which caused a
+    // 60 Hz feedback tremor at the extreme edges).
+    const qreal evalX = std::clamp(state.pointerX,
+                                   state.iconSlots.first().baseCenter,
+                                   state.iconSlots.last().baseCenter);
+
     for (auto &slot : state.iconSlots) {
         qreal targetScale = 1.0;
         if (state.pointerActive && state.pointerX >= 0.0 && maxScale > 1.0) {
-            const double dist = std::abs(static_cast<double>(slot.baseCenter - state.pointerX));
+            const double dist = std::abs(static_cast<double>(slot.baseCenter - evalX));
             targetScale = 1.0 + (maxScale - 1.0) * raisedCosineKernel(dist, static_cast<double>(state.radius));
         }
 

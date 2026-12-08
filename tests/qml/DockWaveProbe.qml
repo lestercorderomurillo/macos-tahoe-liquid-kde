@@ -46,11 +46,11 @@ Item {
     property int taskCount: 9
     property string activeTipText: ""
 
-    // Exact Plasma FitContent floating panel geometry:
-    // width = dockRow.width + leftPad + rightPad, height = 68 + topPad + bottomPad.
-    readonly property real baseTop: topFloatingPadding
+    // Exact Plasma FitContent floating panel geometry (Panel.qml:161, 367):
+    // on bottom edge, y = fixedTop + fixedBottom * (1 - floatingness).
+    readonly property real baseTop: fixedTopFloatingPadding + fixedBottomFloatingPadding * (1 - floatingness)
     width: Math.max(960, Math.ceil(dockRow.implicitWidth) + leftFloatingPadding + rightFloatingPadding)
-    height: cellHeight + topFloatingPadding + bottomFloatingPadding
+    height: cellHeight + fixedTopFloatingPadding + fixedBottomFloatingPadding
 
     // Plasma Panel.qml declares translucentItem BEFORE floatingTranslucentItem
     // (fed panel.enabledBorders = 13 when defloated, dropping the bottom border).
@@ -67,7 +67,7 @@ Item {
         id: floatingTranslucentItem
         visible: root.floatingness !== 0
         x: root.leftFloatingPadding
-        y: root.topFloatingPadding
+        y: root.baseTop
         width: parent.width - root.leftFloatingPadding - root.rightFloatingPadding
         height: root.cellHeight
         imagePath: "widgets/panel-background"
@@ -486,8 +486,8 @@ Item {
         NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.5);
         // Resize both root and window to match the exact FitContent floating panel surface
         // (QQuickView defaults to SizeViewToRootObject).
-        root.width = Math.ceil(dockRow.implicitWidth) + root.leftFloatingPadding + root.rightFloatingPadding;
-        root.height = root.cellHeight + root.topFloatingPadding + root.bottomFloatingPadding;
+        root.width = Math.ceil(dockRow.implicitWidth) + root.fixedLeftFloatingPadding + root.fixedRightFloatingPadding;
+        root.height = root.cellHeight + root.fixedTopFloatingPadding + root.fixedBottomFloatingPadding;
         LauncherInteraction.resizeWindow(win, root.width, root.height);
         LauncherInteraction.pauseForEvents(100);
 
@@ -677,6 +677,123 @@ Item {
         }
     }
 
+    function scenarioNoInvisibleSandboxOutsidePill(win) {
+        NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.5);
+        root.width = Math.ceil(dockRow.implicitWidth) + root.fixedLeftFloatingPadding + root.fixedRightFloatingPadding;
+        root.height = root.cellHeight + root.fixedTopFloatingPadding + root.fixedBottomFloatingPadding;
+        LauncherInteraction.resizeWindow(win, root.width, root.height);
+        LauncherInteraction.pauseForEvents(100);
+
+        // Test both defloated (maximized app, floatingness=0) and floating (desktop empty).
+        for (const fl of [0.0, 1.0]) {
+            root.floatingness = fl;
+            LauncherInteraction.pauseForEvents(60);
+            const outsidePoints = [
+                { label: "left_transparent_margin", x: 10, y: root.baseTop + 34 },
+                { label: "right_transparent_margin", x: root.width - 10, y: root.baseTop + 34 },
+                { label: "top_transparent_headroom", x: root.width / 2, y: 12 }
+            ];
+            for (const pt of outsidePoints) {
+                LauncherInteraction.movePointer(win, pt.x, pt.y);
+                LauncherInteraction.pauseForEvents(160);
+                assertAllNeutral("no_invisible_sandbox_outside_pill:fl=" + fl + ":" + pt.label);
+                const exp = NativeLauncher.DockWaveController.capsuleExpansion(win);
+                if (exp > 0.1) {
+                    throw new Error("no_invisible_sandbox_outside_pill:fl=" + fl + ":" + pt.label
+                        + ": pill expanded outside visible dock (" + exp.toFixed(2) + ")");
+                }
+            }
+        }
+    }
+
+    function scenarioExtremeEdgeHoverNoTremor(win) {
+        NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.5);
+        root.width = Math.ceil(dockRow.implicitWidth) + root.fixedLeftFloatingPadding + root.fixedRightFloatingPadding;
+        root.height = root.cellHeight + root.fixedTopFloatingPadding + root.fixedBottomFloatingPadding;
+        LauncherInteraction.resizeWindow(win, root.width, root.height);
+        root.floatingness = 0.0; // maximized app mode
+        LauncherInteraction.pauseForEvents(100);
+
+        const finder = taskRepeater.itemAt(0).dockIcon;
+        const trash = trashCell.dockIcon;
+
+        // 1. Enter Finder, let it settle at 1.5x, then sweep across its outer
+        // left half (between expanded left rim and center): zero tremor!
+        const finderPt = iconCenter(finder);
+        LauncherInteraction.movePointer(win, finderPt.x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(280);
+        if (finder.scale < 1.45) {
+            throw new Error("extreme_edge_hover_no_tremor: Finder did not reach ~1.5x (scale="
+                + finder.scale.toFixed(3) + ")");
+        }
+        const pillLeft = floatingTranslucentItem.x;
+        let minFinderX = Infinity, maxFinderX = -Infinity;
+        let minTrashX = Infinity, maxTrashX = -Infinity;
+        let minPillW = Infinity, maxPillW = -Infinity;
+        for (let x = finderPt.x; x >= pillLeft + 2; x -= 4) {
+            LauncherInteraction.movePointer(win, x, root.baseTop + 34);
+            LauncherInteraction.pauseForEvents(24);
+            const fb = LauncherInteraction.itemSceneBounds(finder);
+            const tb = LauncherInteraction.itemSceneBounds(trash);
+            minFinderX = Math.min(minFinderX, fb.x);
+            maxFinderX = Math.max(maxFinderX, fb.x);
+            minTrashX = Math.min(minTrashX, tb.x);
+            maxTrashX = Math.max(maxTrashX, tb.x);
+            minPillW = Math.min(minPillW, floatingTranslucentItem.width);
+            maxPillW = Math.max(maxPillW, floatingTranslucentItem.width);
+            if (finder.scale < 1.45) {
+                throw new Error("extreme_edge_hover_no_tremor: Finder scale dropped on outer left half ("
+                    + finder.scale.toFixed(3) + " at x=" + x.toFixed(1) + ")");
+            }
+        }
+        if ((maxFinderX - minFinderX) > 0.5 || (maxTrashX - minTrashX) > 0.5 || (maxPillW - minPillW) > 0.5) {
+            throw new Error("extreme_edge_hover_no_tremor: Finder outer-edge tremor detected (finder="
+                + (maxFinderX - minFinderX).toFixed(2) + ", trash=" + (maxTrashX - minTrashX).toFixed(2)
+                + ", pillW=" + (maxPillW - minPillW).toFixed(2) + ")");
+        }
+        // Step strictly outside the visible expanded pill: must collapse cleanly.
+        LauncherInteraction.movePointer(win, Math.max(0, pillLeft - 4), root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(320);
+        assertAllNeutral("extreme_edge_hover_no_tremor:left_exit");
+
+        // 2. Same check on Trashcan's outer right half.
+        const trashPt = iconCenter(trash);
+        LauncherInteraction.movePointer(win, trashPt.x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(280);
+        if (trash.scale < 1.45) {
+            throw new Error("extreme_edge_hover_no_tremor: Trashcan did not reach ~1.5x (scale="
+                + trash.scale.toFixed(3) + ")");
+        }
+        const pillRight = floatingTranslucentItem.x + floatingTranslucentItem.width;
+        minFinderX = Infinity; maxFinderX = -Infinity;
+        minTrashX = Infinity; maxTrashX = -Infinity;
+        minPillW = Infinity; maxPillW = -Infinity;
+        for (let x = trashPt.x; x <= pillRight - 2; x += 4) {
+            LauncherInteraction.movePointer(win, x, root.baseTop + 34);
+            LauncherInteraction.pauseForEvents(24);
+            const fb = LauncherInteraction.itemSceneBounds(finder);
+            const tb = LauncherInteraction.itemSceneBounds(trash);
+            minFinderX = Math.min(minFinderX, fb.x);
+            maxFinderX = Math.max(maxFinderX, fb.x);
+            minTrashX = Math.min(minTrashX, tb.x);
+            maxTrashX = Math.max(maxTrashX, tb.x);
+            minPillW = Math.min(minPillW, floatingTranslucentItem.width);
+            maxPillW = Math.max(maxPillW, floatingTranslucentItem.width);
+            if (trash.scale < 1.45) {
+                throw new Error("extreme_edge_hover_no_tremor: Trashcan scale dropped on outer right half ("
+                    + trash.scale.toFixed(3) + " at x=" + x.toFixed(1) + ")");
+            }
+        }
+        if ((maxFinderX - minFinderX) > 0.5 || (maxTrashX - minTrashX) > 0.5 || (maxPillW - minPillW) > 0.5) {
+            throw new Error("extreme_edge_hover_no_tremor: Trashcan outer-edge tremor detected (finder="
+                + (maxFinderX - minFinderX).toFixed(2) + ", trash=" + (maxTrashX - minTrashX).toFixed(2)
+                + ", pillW=" + (maxPillW - minPillW).toFixed(2) + ")");
+        }
+        LauncherInteraction.movePointer(win, Math.min(root.width - 1, pillRight + 4), root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(320);
+        assertAllNeutral("extreme_edge_hover_no_tremor:right_exit");
+    }
+
     function scenarioWindowMaxScaleSync(win) {
         NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.25);
         const targets = [
@@ -735,6 +852,10 @@ Item {
                     root.scenarioPointerExitToOtherAppCollapses(win);
                 if (scenario === "pill_stable_across_floatingness" || scenario === "all")
                     root.scenarioPillStableAcrossFloatingness(win);
+                if (scenario === "no_invisible_sandbox_outside_pill" || scenario === "all")
+                    root.scenarioNoInvisibleSandboxOutsidePill(win);
+                if (scenario === "extreme_edge_hover_no_tremor" || scenario === "all")
+                    root.scenarioExtremeEdgeHoverNoTremor(win);
                 console.info("DOCK_WAVE_PROBE_OK:", scenario);
                 Qt.exit(0);
             } catch (error) {

@@ -217,6 +217,7 @@ private:
     bool tooltipHoldsPointer() const;
     void scheduleHoverCheck(QQuickWindow *window, int delayMs);
     void collapsePointer(WindowState &state);
+    QRectF visibleDockHitRect(const WindowState &state, bool expanded) const;
     bool isDockWindow(const QWindow *window) const;
     QObject *createRestorableBinding(QQuickItem *target, const char *property, const QVariant &value);
     static void setBindingValue(QObject *binding, const QVariant &value);
