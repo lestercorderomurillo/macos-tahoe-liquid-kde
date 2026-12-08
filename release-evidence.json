@@ -1,23 +1,27 @@
 {
-  "version": "0.106.10",
+  "version": "0.106.11",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Prevent Atoll Dynamic Island's transparent overlay from blurring the entire desktop.",
+  "scope": "Golden Gate Dock artwork at 92% scale, with the supplied Finder following both appearances and all eight accent colors. Tahoe retains its Dock appearance.",
   "checks": [
     {
-      "command": "Previous v0.106.9 installer discovered and applied the v0.106.10 candidate from fixture release metadata and Git transport.",
+      "command": "v0.106.10 ./installer --check-update and --update discovered and fast-forwarded to the v0.106.11 candidate using a local release fixture.",
       "result": "passed"
     },
     {
-      "command": "21 focused Acrylic Glass filter and blur region tests passed on the recommended source.",
+      "command": "python3 src/scripts/component_manifest.py",
       "result": "passed"
     },
     {
-      "command": "Wayland and X11 plugins built during fix validation; the released effect implementation matches that build.",
+      "command": "python3 -m pytest -q tests/test_dock_appearance.py (32 passed)",
+      "result": "passed"
+    },
+    {
+      "command": "Built and loaded task manager and launcher modules in KDE neon. Compared the installed Golden Gate edition and a Tahoe edition marker. Checked the regular, dark, tinted and Clear Finder in the Golden Gate Dock.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer requested publication of the Atoll fix for Golden Gate issue #25.",
-  "coverage_limits": "The upgrade rehearsal used a local release fixture. Blur regression tests exercised production code with synthetic window metadata. No live Atoll session on Fedora 45 was verified.",
-  "source_sha256": "55c772e58d971f278ee3e301ae5705ff104fa571a060924ceb5f85bf2daaaa5a"
+  "approval": "Maintainer approved the candidate shown in 20 VM captures and requested publication and the Golden Gate README update.",
+  "coverage_limits": "KDE neon Plasma 6.8.1 Wayland. The previous installer source upgrade was rehearsed using fixture release metadata and Git transport. No full OS installer lifecycle was repeated.",
+  "source_sha256": "1c66f064285703a98ccea51d7562cec19312381f49bdaa1c7ab122440c745daa"
 }
