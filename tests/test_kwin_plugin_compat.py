@@ -108,3 +108,32 @@ def test_no_notification_when_effects_load(monkeypatch):
 def test_login_watcher_runs_the_check(repo):
     source = (repo / "src/scripts/release_updates.py").read_text()
     assert '"kwin_plugin_compat.py")), "--notify"' in source
+
+
+@pytest.mark.parametrize("failure", [FileNotFoundError("ldd"), subprocess.TimeoutExpired("ldd", 10)])
+def test_kwin_version_without_linker_output(monkeypatch, failure):
+    monkeypatch.setattr(compat.shutil, "which", lambda name: "/usr/bin/" + name)
+
+    def run(command, **kwargs):
+        if command[0] == "ldd":
+            raise failure
+        assert command == ["/usr/bin/kwin_x11", "--version"]
+        return subprocess.CompletedProcess(command, 0, "kwin_x11 6.8.4\n", "")
+
+    monkeypatch.setattr(compat.subprocess, "run", run)
+    assert compat.kwin_version("kwin_x11") == "6.8.4"
+
+
+def test_rejected_notification_action_falls_back_to_settings_path(monkeypatch):
+    monkeypatch.setattr(compat, "stale_effects", lambda: [("Acrylic Glass", "6.8.3", "6.8.4")])
+    monkeypatch.setattr(compat.shutil, "which", lambda name: "/usr/bin/" + name)
+    sent = []
+
+    def run(command, **kwargs):
+        sent.append(command)
+        return subprocess.CompletedProcess(command, int(command[0] == "notify-send"), "", "")
+
+    monkeypatch.setattr(compat.subprocess, "run", run)
+    compat.notify()
+    assert [command[0] for command in sent] == ["notify-send", "gdbus"]
+    assert "Settings → General → Restoration" in sent[1][-4]

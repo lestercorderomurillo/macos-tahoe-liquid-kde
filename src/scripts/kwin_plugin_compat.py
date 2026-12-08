@@ -58,14 +58,17 @@ def kwin_version(binary: str) -> str | None:
         return None
     try:
         linked = subprocess.run(["ldd", path], check=False, capture_output=True, text=True, timeout=10).stdout
-        for line in linked.splitlines():
-            fields = line.split()
-            if "=>" in fields and fields[0].startswith("libkwin"):
-                version = plugin_version(Path(fields[fields.index("=>") + 1]))
-                if version:
-                    return version
+    except (OSError, subprocess.TimeoutExpired):
+        linked = ""
+    for line in linked.splitlines():
+        fields = line.split()
+        if len(fields) >= 3 and fields[0].startswith("libkwin") and fields[1] == "=>":
+            version = plugin_version(Path(fields[2]))
+            if version:
+                return version
+    try:
         reported = subprocess.run([path, "--version"], check=False, capture_output=True, text=True, timeout=10)
-    except (OSError, subprocess.TimeoutExpired, IndexError):
+    except (OSError, subprocess.TimeoutExpired):
         return None
     match = _VERSION.search(reported.stdout or "")
     return match[1] if match else None
@@ -130,9 +133,10 @@ def notify() -> None:
         result = subprocess.run(["notify-send", "--app-name", edition_name(), "--icon", "preferences-system",
                                  "--expire-time", "0", "--wait", "--action", "reinstall=" + tr("Reinstall"),
                                  title, body], check=False, capture_output=True, text=True)
-        if result.returncode == 0 and result.stdout.strip() == "reinstall":
-            _open_restoration()
-        return
+        if result.returncode == 0:
+            if result.stdout.strip() == "reinstall":
+                _open_restoration()
+            return
     body += "\n" + tr("Settings") + " → " + tr("General") + " → " + tr("Restoration")
     subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications",
                     "--object-path", "/org/freedesktop/Notifications",
