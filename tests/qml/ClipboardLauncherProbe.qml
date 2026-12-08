@@ -25,7 +25,7 @@ Timer {
             if (phase === -1) {
                 root.visible = true;
             } else if (phase === 0) {
-                verify(main.searchBar.width === root.width / kicker.interfaceScale - 2 * fs.innerPadding,
+                verify(main.searchBar.width === root.width / kicker.interfaceScale - 2 * kicker.categorySideInset,
                        "Applications search fills the panel between its content margins");
                 appsSize = Qt.size(root.width, root.height);
                 LauncherInteraction.click(main.searchBar.testMenuButton.testButton);
@@ -44,7 +44,7 @@ Timer {
                 verify(transitionFinished, "clipboard transition completed");
                 verify(root.width === Math.round(root.compactWidth * kicker.interfaceScale) && root.width < appsSize.width
                        && root.height === appsSize.height, "clipboard narrows while keeping the category height");
-                verify(main.searchBar.width === root.width / kicker.interfaceScale - 2 * fs.innerPadding,
+                verify(main.searchBar.width === root.width / kicker.interfaceScale - 2 * kicker.categorySideInset,
                        "Clipboard search fills the compact panel");
                 verify(main.clipboard.available, "real daemon available");
                 verify(main.clipboard.entries.length === 3, "history loaded");

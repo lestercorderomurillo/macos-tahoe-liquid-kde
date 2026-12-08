@@ -101,7 +101,7 @@ Window {
 		const available = kicker.availableLauncherWidth - gridFramePadding;
 		return available > 0 ? Math.max(1, Math.min(pitch, Math.floor(available / columns))) : pitch;
 	}
-	readonly property int gridFramePadding: 39
+	readonly property int gridFramePadding: 2 * kicker.categorySideInset
 	readonly property int cellSizeHeight: Math.round(configuredIconSize * 102 / 64)
 	property int rows: Math.max(1, Math.min(8, plasmoid.configuration.numberOfRows))
 	
@@ -213,7 +213,6 @@ Window {
 	FocusScope {
 		id: fs
 		focus: true
-		// The seven-column reference frame is 844 logical pixels wide.
         readonly property real preferredWidth: main.category === MainView.Applications ? root.applicationsWidth : root.compactWidth
         readonly property int preferredHeight: root.gridHeight / kicker.interfaceScale
         width: root.width / kicker.interfaceScale
@@ -240,9 +239,9 @@ Window {
 				parent: root.floatingSearch ? kicker.spotlightWindow.browserContent : mainItem
                 // The glass frame interpolates independently. Lay out the incoming
                 // page once at its destination size while its contents are faded out.
-                width: root.popupWidth / kicker.interfaceScale - fs.innerPadding
+                width: Math.max(0, root.popupWidth / kicker.interfaceScale - 2 * x)
 				height: Math.max(0, parent.height - fs.innerPadding - (root.floatingSearch ? y : 0))
-				x: fs.innerPadding
+				x: kicker.categorySideInset
 				y: main.smartSurface && !main.clipboardMode ? kicker.siriCategoryTopInset : main.detachedSearch && !main.clipboardMode ? kicker.categoryTopInset : main.tahoeStyle ? 8 : fs.innerPadding
 			}
 		}

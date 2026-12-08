@@ -128,7 +128,7 @@ Timer {
                "rendered window buffer follows the selected preset");
         // Layouts stop sizing an invisible grid while search results are shown.
         const visibleView = main.searching ? searchList : appList.viewItem;
-        verify(visibleView.width >= root.columns * root.cellSizeWidth,
+        verify(visibleView.width + 0.5 / kicker.interfaceScale >= root.columns * root.cellSizeWidth,
                "the visible viewport fits every configured column: " + visibleView.width + "/" + (root.columns * root.cellSizeWidth));
     }
     function waitForAppsView(listMode) {

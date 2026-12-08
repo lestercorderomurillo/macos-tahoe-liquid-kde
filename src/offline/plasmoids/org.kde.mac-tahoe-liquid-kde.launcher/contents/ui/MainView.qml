@@ -27,7 +27,6 @@ Item {
 	enum Category { Applications, Files, Actions, Clipboard }
     property int category: MainView.Applications
     readonly property bool clipboardMode: category === MainView.Clipboard
-    readonly property real tagSideInset: (detachedSearch ? kicker.categorySideInset : fs.innerPadding + 5) + kicker.categorySpacing / 2
     readonly property bool scopedResults: category === MainView.Files || category === MainView.Actions
     readonly property bool showingResults: scopedResults || searching
     PageReveal {
@@ -244,7 +243,6 @@ Item {
 			Layout.fillWidth: true
 			Layout.preferredHeight: main.inlineSearchHeight
 			Layout.maximumHeight: Layout.preferredHeight
-			Layout.rightMargin: fs.innerPadding
 
 			SearchBar {
 				id: inlineSearchBar
@@ -257,8 +255,6 @@ Item {
 		Rectangle {
 			visible: !main.detachedSearch
 			Layout.fillWidth: true
-			Layout.leftMargin: main.clipboardMode ? 0 : 5
-			Layout.rightMargin: fs.innerPadding + (main.clipboardMode ? 0 : 5)
 			Layout.topMargin: main.clipboardMode ? 6 : 8
 			Layout.bottomMargin: main.clipboardMode ? 6 : kicker.categoryTopInset
 			height: main.clipboardMode ? 1.5 : 1
@@ -303,8 +299,6 @@ Item {
 				id: clipboardView
 				anchors.fill: parent
                 anchors.topMargin: main.smartSurface ? 7 : 0
-				anchors.leftMargin: 4
-				anchors.rightMargin: fs.innerPadding + anchors.leftMargin
 				visible: main.clipboardMode
 				enabled: main.clipboardMode
 			}

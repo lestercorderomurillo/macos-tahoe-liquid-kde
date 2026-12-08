@@ -16,8 +16,6 @@ FocusScope {
         id: tags
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: main.tagSideInset - fs.innerPadding
-        anchors.rightMargin: main.tagSideInset
         visible: main.scopedResults
         results: matches
         scope: main.category === MainView.Files ? Native.SpotlightModel.Files
@@ -36,7 +34,7 @@ FocusScope {
     }
     AppGridView {
         id: tiles
-        columns: Math.max(1, Math.floor(width / cellWidth))
+        columns: Math.max(1, Math.floor(width / root.cellSizeWidth))
         anchors.fill: parent
         anchors.topMargin: tags.visible ? tags.height + kicker.categorySpacing : 0
         visible: !searchList.listMode

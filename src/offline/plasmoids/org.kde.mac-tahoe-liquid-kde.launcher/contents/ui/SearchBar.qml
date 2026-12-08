@@ -32,7 +32,6 @@ RowLayout {
         id: searchIcon
         enabled: main.canGoBack
         iconOpacity: main.clipboardMode ? 0.68 : 1
-        Layout.leftMargin: 1
         Layout.rightMargin: 0
         Layout.preferredWidth: 25
         Layout.preferredHeight: Layout.preferredWidth
@@ -102,6 +101,5 @@ RowLayout {
     MenuButton {
         id: menuButton
         Layout.alignment: Qt.AlignVCenter
-        Layout.rightMargin: -3.5
     }
 }

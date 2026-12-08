@@ -158,8 +158,6 @@ ColumnLayout {
 		id: categorySwitcher
 
 		Layout.fillWidth: true
-		Layout.leftMargin: main.tagSideInset - fs.innerPadding
-		Layout.rightMargin: main.tagSideInset
 		Layout.preferredHeight: implicitHeight
 		Layout.maximumHeight: implicitHeight
 		Layout.minimumHeight: Layout.preferredHeight
@@ -176,8 +174,6 @@ ColumnLayout {
 	Rectangle {
 		visible: !main.detachedSearch
 		Layout.fillWidth: true
-		Layout.leftMargin: 5
-		Layout.rightMargin: fs.innerPadding + 5
 		Layout.topMargin: 10
 		height: 1
 		color: main.contrastBgColor
@@ -220,8 +216,6 @@ ColumnLayout {
 		AppGridView {
 			id: grid
 			anchors.fill: parent
-			anchors.leftMargin: 5
-			anchors.rightMargin: fs.innerPadding
 			
 			model: currentModel
 			canMoveWithKeyboard: true

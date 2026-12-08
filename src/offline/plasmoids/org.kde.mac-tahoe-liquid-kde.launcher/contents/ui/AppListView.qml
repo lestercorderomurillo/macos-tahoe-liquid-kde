@@ -12,7 +12,7 @@ import org.kde.kirigami as Kirigami
 ListView {
 	id: listView
 
-    property real availableWidth:  listView.width - fs.innerPadding
+    readonly property real availableWidth: listView.width
 
 	property bool showSectionSeparator: true
 

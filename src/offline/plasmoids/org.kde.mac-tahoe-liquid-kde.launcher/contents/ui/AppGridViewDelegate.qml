@@ -18,7 +18,7 @@ Item {
 	property var triggerModel
 	readonly property var view: GridView.view
 
-	width: root.cellSizeWidth
+	width: view.cellWidth
 	height: root.cellSizeHeight
 
 	signal itemActivated(int index, string actionId, string argument)

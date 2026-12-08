@@ -439,7 +439,7 @@ PlasmaCore.Dialog {
             opacity: popup.pageReveal.progress
             visible: popup.smartSearch
             anchors.right: field.right
-            anchors.rightMargin: popup.previewing ? 56 : popup.conversation ? 19 : 23
+            anchors.rightMargin: popup.previewing ? 56 : popup.conversation ? 19 : kicker.categorySideInset
             width: popup.browsing && kicker.appsWindow?.clipboardMode ? 76 : 36
             y: popup.conversation ? inputRow.y : 0
             height: popup.previewing ? 40 : popup.barHeight
@@ -470,7 +470,7 @@ PlasmaCore.Dialog {
                 onClicked: popup.goBack()
                 opacity: popup.pageReveal.progress
                 visible: !popup.chat && !popup.working
-                anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : magnifier ? 18 : 15
+                anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? kicker.categorySideInset : magnifier ? 18 : 15
                 anchors.verticalCenter: parent.verticalCenter
                 readonly property bool magnifier: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere
                 width: magnifier ? 28 : !popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 32 : 29
@@ -640,7 +640,7 @@ PlasmaCore.Dialog {
             results: matches
             scope: popup.scope
             opacity: popup.scopeContentOpacity
-            x: kicker.categorySideInset + kicker.categorySpacing / 2
+            x: kicker.categorySideInset
             y: popup.barHeight + popup.gap + (popup.smartSearch ? kicker.siriCategoryTopInset : kicker.categoryTopInset)
             width: canvas.resultsWidth - 2 * x
             spacing: popup.smartSearch ? kicker.siriCategorySpacing : kicker.categorySpacing
@@ -695,7 +695,7 @@ PlasmaCore.Dialog {
             readonly property int inset: popup.smartSearch ? 20 : 8
             readonly property int columns: popup.smartSearch ? 4 : 5
             readonly property int headingHeight: popup.smartSearch ? 30 : 25
-            x: popup.smartSearch ? inset : kicker.categorySideInset
+            x: filters.x
             y: popup.barHeight + popup.gap + popup.filterHeight + inset
             width: canvas.resultsWidth - 2 * x
             height: Math.max(0, popup.bodyHeight - popup.filterHeight - 2 * inset)
@@ -776,8 +776,8 @@ PlasmaCore.Dialog {
             opacity: popup.scopeContentOpacity
             visible: !popup.previewing && popup.resultsPanel && !popup.gridResults && !popup.inlineAnswer
             readonly property int topInset: popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 15 : 8
-            y: popup.barHeight + popup.gap + popup.filterHeight + topInset; x: 8
-            width: canvas.resultsWidth - 16
+            y: popup.barHeight + popup.gap + popup.filterHeight + topInset; x: filters.x
+            width: filters.width
             height: Math.max(0, popup.bodyHeight - popup.filterHeight - topInset - 8)
             model: popup.gridResults ? null : filters.viewModel
             clip: true

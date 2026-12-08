@@ -32,7 +32,7 @@ GridView {
 
     highlightMoveDuration: 0
 
-    cellWidth: root.cellSizeWidth
+    cellWidth: Math.max(1, width / columns)
     cellHeight: root.cellSizeHeight
 
     delegate: AppGridViewDelegate {
@@ -68,7 +68,7 @@ GridView {
                 id: favoritesGrid
                 width: parent.width
                 height: root.cellSizeHeight
-                cellWidth: root.cellSizeWidth
+                cellWidth: grid.cellWidth
                 cellHeight: root.cellSizeHeight
                 clip: true
                 interactive: false
