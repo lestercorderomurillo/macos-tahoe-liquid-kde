@@ -1977,7 +1977,7 @@ def default_component_scale(screen):
 
 
 class InstallerWindow(OpaqueSurface):
-    def __init__(self, bridge, *, uninstall=False, mode="install", section="appearance", widget=None):
+    def __init__(self, bridge, *, uninstall=False, mode="install", section=None, widget=None):
         # Fusion ships with Qt. Use it only in this installer process so native
         # controls cannot acquire Breeze/Kvantum geometry or transparent fills.
         app = QApplication.instance()
@@ -2064,7 +2064,7 @@ class InstallerWindow(OpaqueSurface):
         self.audio_tab = 0
         self.set_settings_request(section, widget)
         if self.settings_mode:
-            section = settings_section(section, widget)
+            section = settings_section(section or "general", widget)
         self.page = section if self.settings_mode else "uninstall" if uninstall else "welcome"
         self.requested_install_panel = None
         self.panel_frames = {}
@@ -6217,7 +6217,7 @@ class InstallerWindow(OpaqueSurface):
                 if self.open_system_settings():
                     self.close()
                 return
-            self.reopen_settings_section = self.settings_history[self.settings_index][0] if self.reconfiguring else "theme"
+            self.reopen_settings_section = self.settings_history[self.settings_index][0] if self.reconfiguring else "general"
             if self.reopen_settings_section in MATERIAL_PAGES:
                 self.reopen_settings_section = "theme"
             self.close()

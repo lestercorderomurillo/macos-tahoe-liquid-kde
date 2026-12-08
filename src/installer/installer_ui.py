@@ -959,7 +959,7 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widge
     app.setQuitOnLastWindowClosed(False)
     bridge = _make_installer_bridge()
     bridge.settings_updates = mode == "settings"
-    window = InstallerWindow(bridge, uninstall=uninstall, mode=mode, section=section or "appearance", widget=widget)
+    window = InstallerWindow(bridge, uninstall=uninstall, mode=mode, section=section, widget=widget)
     bridge.setParent(window)
     app._installer_bridge = bridge
     app._installer_window = window

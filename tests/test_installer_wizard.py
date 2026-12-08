@@ -58,7 +58,8 @@ launcher_defaults.DEFAULTS_FILE = config / 'defaults.json'
 launcher_defaults.DEFAULTS_FILE.write_text(json.dumps({'wallpaper': os.environ['TEST_EDITION']}))
 save(0, 100)
 app = QApplication([])
-window = InstallerWindow(_make_installer_bridge(), mode='settings', section='general')
+window = InstallerWindow(_make_installer_bridge(), mode='settings')
+assert window.page == 'general' and window.section_buttons['general'].isChecked()
 window.show()
 app.processEvents()
 flat = os.environ['TEST_EDITION'] == 'MacGoldenGate'
@@ -1051,7 +1052,7 @@ def reopen_from_completion(old):
 
 window.page = 'done'; window.render()
 window = reopen_from_completion(window)
-assert window.page == 'theme'
+assert window.page == 'general'
 assert window.sidebar.isVisible() and not window.dots.isVisible()
 assert list(window.section_buttons)[:6] == ['wifi', 'bluetooth', 'sharing', 'battery', 'general', 'theme']
 assert window.section_buttons['dock_bar'].text() == 'Dock'
