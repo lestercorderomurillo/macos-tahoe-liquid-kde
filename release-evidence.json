@@ -1,10 +1,10 @@
 {
-  "version": "0.105.1",
+  "version": "0.106.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Restore desktop preferences and supported asset collisions on removal; retain the original recovery point on reinstalls. Extended KDE neon Wayland backend exercise passed two full recovery cycles, including refusal and retry after deliberate snapshot corruption.",
+  "scope": "Combined development release including Dock and Spotlight scaling, launcher navigation and search, installer and Settings improvements, missed-release summaries, clock motion and KWin effect recovery.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_desktop_backup.py tests/test_cli.py tests/test_owned_assets.py tests/test_theme_switch.py tests/test_layout_step.py tests/test_gtk_uninstall.py tests/test_sounds_step.py tests/test_acrylic_glass_uninstall.py tests/test_nautilus_step.py tests/test_plymouth_step.py tests/test_storage_cleanup.py tests/test_step_guards.py tests/test_icons_step.py tests/test_clipboard_step.py tests/test_install_build_cleanup.py tests/test_installer_wizard.py (489 passed on first run; remaining Unix socket test passed with a repository-backed short temporary path)",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_update.py tests/test_component_cache.py tests/test_kwin_plugin_compat.py tests/test_installer_wizard.py::test_native_wizard_navigation_preserves_choices_and_waits_for_completion (43 passed)",
       "result": "passed"
     },
     {
@@ -12,12 +12,12 @@
       "result": "passed"
     },
     {
-      "command": "KDE neon Plasma Wayland: install, reinstall, reject corrupted backup, repair and retry removal, create a new baseline on the next install, and restore it on a second removal.",
+      "command": "python3 .github/scripts/check_gallery.py origin/main HEAD",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested additional testing and authorized publication as the next recommended 0.x release after qualification.",
-  "coverage_limits": "Live recovery ran on KDE neon Plasma Wayland. The new two-cycle fault test selected the sound theme; the prior wizard cycles covered both editions with Plymouth disabled. X11 and boot splash rollback were not exercised live.",
-  "source_sha256": "3e74eb96f77ce2f812483a68c5c89fe346d4838ec6b4583933e478c97730fbd2"
+  "approval": "The maintainer requested the combined next 0.x recommended release of both editions after reviewing the Software Update preview.",
+  "coverage_limits": "The 43 focused cases cover release detection, component cache, KWin compatibility and Settings navigation for both editions. Previous Plasma Wayland launcher and Dock exercises and their limits are recorded in TESTING.md. The Settings navigation runs used Qt offscreen. Physical display hotplug, a real KWin package upgrade, and an end-to-end X11 installation were not repeated for this release.",
+  "source_sha256": "b5bef2d83fc124b987277ac220892b77e3171442d513f4efaf2212c4e62b931f"
 }
