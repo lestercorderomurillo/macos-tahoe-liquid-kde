@@ -5,8 +5,8 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick
-import org.kde.plasma.core as PlasmaCore
-import org.kde.mac.tahoe.launcher as Native
+import QtQuick.Controls as Controls
+import "../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Glass
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PC3
 import org.kde.plasma.extras as PlasmaExtras
@@ -30,6 +30,12 @@ Item {
         visible: showClipboardTools
         enabled: main.clipboard.serviceAvailable
         flat: true
+        background: Rectangle {
+            visible: clearButton.visualFocus
+            radius: height / 2
+            color: "transparent"
+            border.color: foregroundColor
+        }
         width: button.width
         height: button.height
         Image {
@@ -43,17 +49,28 @@ Item {
             opacity: clearButton.enabled ? 1 : 0.6
         }
         Accessible.name: i18n("Clear clipboard history")
-        PlasmaCore.ToolTipArea {
+        Controls.ToolTip {
             id: clearTip
-            anchors.fill: parent
-            location: PlasmaCore.Types.TopEdge
-            active: clearButton.visible && clearButton.enabled
-            mainText: clearButton.Accessible.name
-            mainItem: Native.DockToolTip { text: clearButton.Accessible.name }
+            parent: clearButton
+            popupType: Controls.Popup.Item
+            x: (clearButton.width - width) / 2
+            y: clearButton.height + 4
+            margins: 4
+            visible: clearButton.visible && clearButton.hovered && !clearButton.down && !tahoeMenu.visible
+            delay: Qt.styleHints.mousePressAndHoldInterval
+            text: clearButton.Accessible.name
+            horizontalPadding: 12
+            verticalPadding: 5
+            contentItem: Text {
+                text: clearTip.text
+                font: clearTip.font
+                color: "white"
+            }
+            background: Glass.ControlPopupTile {}
         }
         onClicked: {
             tahoeMenu.close();
-            clearTip.hideImmediately();
+            clearTip.close();
             main.clipboard.clear();
         }
     }
