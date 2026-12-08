@@ -7,6 +7,14 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended 0.106.10 Atoll fix
+
+On 2026-12-08, an isolated Tahoe checkout at v0.106.9 ran
+`./installer --check-update` and `./installer --update` against the public
+recommended channel. It discovered v0.106.10 and fast-forwarded to the
+published tag (`9784ebb50667`). The resulting VERSION was 0.106.10.
+The change was tested with synthetic Atoll window identities. Live rendering on Fedora 45 remains unverified.
+
 ## Recommended 0.106.8 upgrade
 
 On 2026-12-08, isolated clean Tahoe and Golden Gate checkouts at their
