@@ -522,7 +522,8 @@ def launcher_popup_module(repo, tmp_path_factory):
     if "LAUNCHER_POPUP_SDK_MISSING" in result.stdout:
         pytest.skip("Plasma Quick development SDK required for the native popup")
     assert result.returncode == 0, result.stdout + result.stderr
-    result = subprocess.run(["cmake", "--build", str(build), "-j", "2"],
-                            capture_output=True, text=True, timeout=120)
+    jobs = str(min(os.cpu_count() or 2, 4))
+    result = subprocess.run(["cmake", "--build", str(build), "-j", jobs],
+                            capture_output=True, text=True, timeout=240)
     assert result.returncode == 0, result.stdout + result.stderr
     return build / "bin"

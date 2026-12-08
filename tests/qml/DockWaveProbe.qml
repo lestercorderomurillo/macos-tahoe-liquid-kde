@@ -7,16 +7,35 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Window
+import org.kde.ksvg as KSvg
 import org.kde.plasma.core as PlasmaCore
 import org.kde.mac.tahoe.launcher as NativeLauncher
 import LauncherInteraction 1.0
 
 Item {
     id: root
-    width: 900
-    height: 180
 
-    readonly property real baseTop: 100
+    // Mirror Plasma Panel.qml's floating panel surface properties so
+    // DockWaveController's real pill-expansion path is exercised offscreen.
+    KSvg.FrameSvgItem {
+        id: floatingPanelSvg
+        visible: false
+        prefix: ["floating", ""]
+        imagePath: "widgets/panel-background"
+    }
+    readonly property bool floatingPrefix: floatingPanelSvg.usedPrefix === "floating"
+    readonly property int fixedTopFloatingPadding: floatingPrefix ? floatingPanelSvg.fixedMargins.top : 8
+    readonly property int fixedBottomFloatingPadding: floatingPrefix ? floatingPanelSvg.fixedMargins.bottom : 8
+    readonly property int fixedLeftFloatingPadding: floatingPrefix ? floatingPanelSvg.fixedMargins.left : 8
+    readonly property int fixedRightFloatingPadding: floatingPrefix ? floatingPanelSvg.fixedMargins.right : 8
+
+    property real floatingness: 1.0
+    readonly property int leftFloatingPadding: Math.round(fixedLeftFloatingPadding * floatingness)
+    readonly property int rightFloatingPadding: Math.round(fixedRightFloatingPadding * floatingness)
+    readonly property int topFloatingPadding: Math.round(fixedTopFloatingPadding * floatingness)
+    readonly property int bottomFloatingPadding: Math.round(fixedBottomFloatingPadding * floatingness)
+    readonly property point floatingTranslucentItemOffset: Qt.point(floatingTranslucentItem.x, floatingTranslucentItem.y)
+
     readonly property real cellWidth: 52
     readonly property real cellHeight: 68
     readonly property real taskSpacing: 4
@@ -24,10 +43,26 @@ Item {
     readonly property real separatorGap: Math.round(cellHeight * 0.3)
 
     property bool showRecentDockApps: true
+    property int taskCount: 9
     property string activeTipText: ""
 
+    // Exact Plasma FitContent floating panel geometry:
+    // width = dockRow.width + leftPad + rightPad, height = 68 + topPad + bottomPad.
+    readonly property real baseTop: topFloatingPadding
+    width: Math.max(960, Math.ceil(dockRow.implicitWidth) + leftFloatingPadding + rightFloatingPadding)
+    height: cellHeight + topFloatingPadding + bottomFloatingPadding
+
+    KSvg.FrameSvgItem {
+        id: floatingTranslucentItem
+        x: root.leftFloatingPadding
+        y: root.topFloatingPadding
+        width: parent.width - root.leftFloatingPadding - root.rightFloatingPadding
+        height: root.cellHeight
+        imagePath: "widgets/panel-background"
+    }
+
     // Simulated Dock strip mirroring v0.106.6 multi-applet layout:
-    // TaskManager (5 icons) -> DockSeparator (0..3 recent apps) -> Downloads -> Trashcan.
+    // TaskManager (taskCount icons) -> DockSeparator (0..3 recent apps) -> Downloads -> Trashcan.
     Row {
         id: dockRow
         y: root.baseTop
@@ -43,7 +78,7 @@ Item {
 
             Repeater {
                 id: taskRepeater
-                model: 5
+                model: root.taskCount
                 delegate: Item {
                     id: taskCell
                     required property int index
@@ -193,8 +228,7 @@ Item {
     }
 
     function iconCenter(icon) {
-        const pt = icon.mapToItem(root, icon.width / 2, icon.height / 2);
-        return pt;
+        return icon.mapToItem(root, icon.width / 2, icon.height / 2);
     }
 
     function assertVisualInvariants(context) {
@@ -237,7 +271,7 @@ Item {
         const targetPt = iconCenter(target);
 
         slowSweep(win, startPt.x, targetPt.x, root.baseTop + 34, 4, 25);
-        LauncherInteraction.pauseForEvents(180);
+        LauncherInteraction.pauseForEvents(200);
 
         if (target.scale <= 1.05) {
             throw new Error("tooltip_keeps_hover_alive: hovered target did not magnify (scale="
@@ -247,14 +281,14 @@ Item {
         // Open real DockToolTip popup above the hovered icon and deliver
         // Wayland-style subsurface hover handoff (Leave on dock window).
         root.activeTipText = "App 2";
-        const globalPos = root.mapToGlobal(targetPt.x, root.baseTop - 36);
+        const globalPos = root.mapToGlobal(targetPt.x, Math.max(0, root.baseTop - 36));
         tooltipWindow.x = Math.round(globalPos.x - tooltipWindow.width / 2);
         tooltipWindow.y = Math.round(globalPos.y);
         tooltipWindow.visible = true;
         LauncherInteraction.pauseForEvents(40);
         LauncherInteraction.leaveWindow(win);
         LauncherInteraction.movePointerOnPopup(tooltipWindow, tooltipWindow.width / 2, tooltipWindow.height / 2);
-        LauncherInteraction.pauseForEvents(180);
+        LauncherInteraction.pauseForEvents(200);
 
         if (target.scale <= 1.05) {
             throw new Error("tooltip_keeps_hover_alive: hover dropped when DockToolTip opened (scale="
@@ -272,7 +306,7 @@ Item {
         const targetPt = iconCenter(target);
 
         slowSweep(win, startPt.x, targetPt.x, root.baseTop + 34, 4, 25);
-        LauncherInteraction.pauseForEvents(180);
+        LauncherInteraction.pauseForEvents(200);
 
         if (target.scale <= 1.05) {
             throw new Error("slow_sweep_wave_propagation: hovered target did not magnify (scale="
@@ -290,7 +324,7 @@ Item {
         const targetPt = iconCenter(target);
 
         LauncherInteraction.movePointer(win, targetPt.x, root.baseTop + 34);
-        LauncherInteraction.pauseForEvents(180);
+        LauncherInteraction.pauseForEvents(200);
 
         // Move vertically upward into the upper half of the magnified icon,
         // strictly above baseTop (y = baseTop - 16).
@@ -298,7 +332,7 @@ Item {
             LauncherInteraction.movePointer(win, targetPt.x, y);
             LauncherInteraction.pauseForEvents(20);
         }
-        LauncherInteraction.pauseForEvents(180);
+        LauncherInteraction.pauseForEvents(200);
 
         if (target.scale <= 1.05) {
             throw new Error("vertical_upper_half: hover collapsed above baseTop (y="
@@ -308,18 +342,21 @@ Item {
     }
 
     function scenarioToggleRecentApps(win) {
-        // Phase A: showRecentDockApps = true (10 active icons), hover recent_0
+        const expectedWithRecent = root.taskCount + 5;
+        const expectedWithoutRecent = root.taskCount + 2;
+
+        // Phase A: showRecentDockApps = true, hover recent_0
         root.showRecentDockApps = true;
         LauncherInteraction.pauseForEvents(60);
-        if (activeIcons().length !== 10) {
-            throw new Error("toggle_show_recent_dock_apps: expected 10 active icons, got "
-                + activeIcons().length);
+        if (activeIcons().length !== expectedWithRecent) {
+            throw new Error("toggle_show_recent_dock_apps: expected " + expectedWithRecent
+                + " active icons, got " + activeIcons().length);
         }
         const recent0 = recentRepeater.itemAt(0).dockIcon;
         const recent1 = recentRepeater.itemAt(1).dockIcon;
         const recent0Pt = iconCenter(recent0);
         LauncherInteraction.movePointer(win, recent0Pt.x, root.baseTop + 34);
-        LauncherInteraction.pauseForEvents(180);
+        LauncherInteraction.pauseForEvents(220);
         assertVisualInvariants("toggle_show_recent_dock_apps:recent_visible");
         if (recent1.scale <= 1.01) {
             throw new Error("toggle_show_recent_dock_apps: wave did not span recent apps (recent_1 scale="
@@ -329,14 +366,14 @@ Item {
         // Phase B: toggle showRecentDockApps = false live while hovering
         root.showRecentDockApps = false;
         LauncherInteraction.pauseForEvents(80);
-        if (activeIcons().length !== 7) {
-            throw new Error("toggle_show_recent_dock_apps: expected 7 active icons after hide, got "
-                + activeIcons().length);
+        if (activeIcons().length !== expectedWithoutRecent) {
+            throw new Error("toggle_show_recent_dock_apps: expected " + expectedWithoutRecent
+                + " active icons after hide, got " + activeIcons().length);
         }
         const downloadsPt = iconCenter(downloadsCell.dockIcon);
         const trashPt = iconCenter(trashCell.dockIcon);
         slowSweep(win, downloadsPt.x, trashPt.x, root.baseTop + 34, 6, 20);
-        LauncherInteraction.pauseForEvents(180);
+        LauncherInteraction.pauseForEvents(220);
         if (downloadsCell.dockIcon.scale <= 1.01 || trashCell.dockIcon.scale <= 1.05) {
             throw new Error("toggle_show_recent_dock_apps: cross-applet wave broken after toggle (downloads="
                 + downloadsCell.dockIcon.scale.toFixed(3) + ", trash="
@@ -346,10 +383,10 @@ Item {
 
         // Phase C: toggle showRecentDockApps = true again
         root.showRecentDockApps = true;
-        LauncherInteraction.pauseForEvents(80);
-        if (activeIcons().length !== 10) {
-            throw new Error("toggle_show_recent_dock_apps: expected 10 active icons after restore, got "
-                + activeIcons().length);
+        LauncherInteraction.pauseForEvents(100);
+        if (activeIcons().length !== expectedWithRecent) {
+            throw new Error("toggle_show_recent_dock_apps: expected " + expectedWithRecent
+                + " active icons after restore, got " + activeIcons().length);
         }
         assertVisualInvariants("toggle_show_recent_dock_apps:recent_restored");
     }
@@ -360,14 +397,14 @@ Item {
         const baseBounds = activeIcons().map(icon => LauncherInteraction.itemSceneBounds(icon));
 
         LauncherInteraction.movePointer(win, targetPt.x, root.baseTop + 34);
-        LauncherInteraction.pauseForEvents(180);
+        LauncherInteraction.pauseForEvents(200);
         if (target.scale <= 1.05) {
             throw new Error("pointer_leave_neutral: target never magnified before leave");
         }
 
-        LauncherInteraction.movePointer(win, targetPt.x, 4);
+        LauncherInteraction.movePointer(win, targetPt.x, 0);
         LauncherInteraction.leaveWindow(win);
-        LauncherInteraction.pauseForEvents(250);
+        LauncherInteraction.pauseForEvents(300);
 
         const icons = activeIcons();
         for (let i = 0; i < icons.length; ++i) {
@@ -381,6 +418,141 @@ Item {
                     + " did not return to base x (" + cur.x.toFixed(2)
                     + " != " + baseBounds[i].x.toFixed(2) + ")");
             }
+        }
+    }
+
+    function scenarioDistantIconZeroRipple(win) {
+        // Sweep slowly across interior TaskManager icons (task_3 -> task_5)
+        // and verify distant icons (task_0 on left, trashcan on right) have
+        // near-zero ripple (< 1.0 px total excursion) with R = 2.0 * pitch.
+        NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.5);
+        const startPt = iconCenter(taskRepeater.itemAt(3).dockIcon);
+        const endPt = iconCenter(taskRepeater.itemAt(5).dockIcon);
+        const distantLeft = taskRepeater.itemAt(0).dockIcon;
+        const distantRight = trashCell.dockIcon;
+
+        LauncherInteraction.movePointer(win, startPt.x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(300);
+
+        let minLeftX = Infinity;
+        let maxLeftX = -Infinity;
+        let minRightX = Infinity;
+        let maxRightX = -Infinity;
+
+        for (let x = startPt.x; x <= endPt.x; x += 4) {
+            LauncherInteraction.movePointer(win, x, root.baseTop + 34);
+            LauncherInteraction.pauseForEvents(24);
+            const lb = LauncherInteraction.itemSceneBounds(distantLeft);
+            const rb = LauncherInteraction.itemSceneBounds(distantRight);
+            minLeftX = Math.min(minLeftX, lb.x);
+            maxLeftX = Math.max(maxLeftX, lb.x);
+            minRightX = Math.min(minRightX, rb.x);
+            maxRightX = Math.max(maxRightX, rb.x);
+            assertVisualInvariants("distant_icon_zero_ripple");
+        }
+
+        const leftRipple = maxLeftX - minLeftX;
+        const rightRipple = maxRightX - minRightX;
+        if (leftRipple > 1.0 || rightRipple > 1.0) {
+            throw new Error("distant_icon_zero_ripple: excessive distant ripple (left="
+                + leftRipple.toFixed(3) + " px, right=" + rightRipple.toFixed(3) + " px)");
+        }
+    }
+
+    function scenarioNoClippingAt150Percent(win) {
+        // 1. Verify the theme SVG actually advertises the floating prefix & margins.
+        if (!root.floatingPrefix) {
+            throw new Error("no_clipping_at_150_percent: panel-background.svgz missing floating prefix");
+        }
+        if (root.fixedTopFloatingPadding < 36 || root.fixedBottomFloatingPadding !== 8
+            || root.fixedLeftFloatingPadding < 34 || root.fixedRightFloatingPadding < 34) {
+            throw new Error("no_clipping_at_150_percent: unexpected floating margins top="
+                + root.fixedTopFloatingPadding + " bottom=" + root.fixedBottomFloatingPadding
+                + " left=" + root.fixedLeftFloatingPadding + " right=" + root.fixedRightFloatingPadding);
+        }
+
+        NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.5);
+        // Resize both root and window to match the exact FitContent floating panel surface
+        // (QQuickView defaults to SizeViewToRootObject).
+        root.width = Math.ceil(dockRow.implicitWidth) + root.leftFloatingPadding + root.rightFloatingPadding;
+        root.height = root.cellHeight + root.topFloatingPadding + root.bottomFloatingPadding;
+        LauncherInteraction.resizeWindow(win, root.width, root.height);
+        LauncherInteraction.pauseForEvents(100);
+
+        const targets = [
+            taskRepeater.itemAt(0).dockIcon,
+            taskRepeater.itemAt(4).dockIcon,
+            trashCell.dockIcon
+        ];
+        for (let t = 0; t < targets.length; ++t) {
+            const pt = iconCenter(targets[t]);
+            LauncherInteraction.movePointer(win, pt.x, root.baseTop + 34);
+            LauncherInteraction.pauseForEvents(260);
+            assertVisualInvariants("no_clipping_at_150_percent:" + targets[t].objectName);
+
+            const icons = activeIcons();
+            for (let i = 0; i < icons.length; ++i) {
+                const b = LauncherInteraction.itemSceneBounds(icons[i]);
+                if (b.y < -0.5) {
+                    throw new Error("no_clipping_at_150_percent: top clipped on " + icons[i].objectName
+                        + " (top=" + b.y.toFixed(2) + ")");
+                }
+                if (b.x < -0.5) {
+                    throw new Error("no_clipping_at_150_percent: left clipped on " + icons[i].objectName
+                        + " (left=" + b.x.toFixed(2) + ")");
+                }
+                if (b.x + b.width > win.width + 0.5) {
+                    throw new Error("no_clipping_at_150_percent: right clipped on " + icons[i].objectName
+                        + " (right=" + (b.x + b.width).toFixed(2) + " > win.width=" + win.width + ")");
+                }
+                if (b.y + b.height > win.height + 0.5) {
+                    throw new Error("no_clipping_at_150_percent: bottom clipped on " + icons[i].objectName
+                        + " (bottom=" + (b.y + b.height).toFixed(2) + " > win.height=" + win.height + ")");
+                }
+            }
+
+            const expansion = NativeLauncher.DockWaveController.capsuleExpansion(win);
+            if (expansion <= 20.0) {
+                throw new Error("no_clipping_at_150_percent: expected capsuleExpansion > 20, got "
+                    + expansion.toFixed(2));
+            }
+            const pill = NativeLauncher.DockWaveController.expandedPillRect(win);
+            const firstB = LauncherInteraction.itemSceneBounds(icons[0]);
+            const lastB = LauncherInteraction.itemSceneBounds(icons[icons.length - 1]);
+            if (pill.x > firstB.x + 1.0 || (pill.x + pill.width) < (lastB.x + lastB.width) - 1.0) {
+                throw new Error("no_clipping_at_150_percent: expanded pill ["
+                    + pill.x.toFixed(1) + ", " + (pill.x + pill.width).toFixed(1)
+                    + "] does not enclose outer icons [" + firstB.x.toFixed(1) + ", "
+                    + (lastB.x + lastB.width).toFixed(1) + "]");
+            }
+        }
+    }
+
+    function scenarioWindowMaxScaleSync(win) {
+        NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.25);
+        const targets = [
+            taskRepeater.itemAt(2).dockIcon,
+            recentRepeater.itemAt(0).dockIcon,
+            downloadsCell.dockIcon,
+            trashCell.dockIcon
+        ];
+        for (let i = 0; i < targets.length; ++i) {
+            const pt = iconCenter(targets[i]);
+            LauncherInteraction.movePointer(win, pt.x, root.baseTop + 34);
+            LauncherInteraction.pauseForEvents(240);
+            if (targets[i].scale < 1.20 || targets[i].scale > 1.26) {
+                throw new Error("window_max_scale_sync_all_applets: " + targets[i].objectName
+                    + " did not match synced 1.25 scale (got " + targets[i].scale.toFixed(3) + ")");
+            }
+        }
+
+        // Setting 1.00 disables wave magnification across every applet.
+        NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.0);
+        const pt = iconCenter(taskRepeater.itemAt(2).dockIcon);
+        LauncherInteraction.movePointer(win, pt.x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(260);
+        if (Math.abs(taskRepeater.itemAt(2).dockIcon.scale - 1.0) > 0.01) {
+            throw new Error("window_max_scale_sync_all_applets: scale did not return to 1.0 when setWindowMaxScale(1.0)");
         }
     }
 
@@ -402,6 +574,12 @@ Item {
                     root.scenarioToggleRecentApps(win);
                 if (scenario === "pointer_leave_neutral" || scenario === "all")
                     root.scenarioPointerLeaveNeutral(win);
+                if (scenario === "distant_icon_zero_ripple" || scenario === "all")
+                    root.scenarioDistantIconZeroRipple(win);
+                if (scenario === "no_clipping_at_150_percent" || scenario === "all")
+                    root.scenarioNoClippingAt150Percent(win);
+                if (scenario === "window_max_scale_sync_all_applets" || scenario === "all")
+                    root.scenarioWindowMaxScaleSync(win);
                 console.info("DOCK_WAVE_PROBE_OK:", scenario);
                 Qt.exit(0);
             } catch (error) {

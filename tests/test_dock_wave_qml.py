@@ -5,11 +5,14 @@
 # A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 """Layer 3 TDD guards: real Qt6/QML offscreen harness exercising DockIcon,
-DockToolTip, vertical hover above baseTop, and live showRecentDockApps toggles."""
+DockToolTip, vertical hover above baseTop, live showRecentDockApps toggles,
+distant-icon zero ripple, 150% unclipped floating pill margins, and
+cross-applet maxScale synchronization."""
 
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -31,6 +34,13 @@ def _run_wave_probe(
     data = tmp_path / scenario / "data"
     config.mkdir(parents=True, exist_ok=True)
     data.mkdir(parents=True, exist_ok=True)
+
+    theme = "MacTahoeLiquidKde-Dark"
+    shutil.copytree(
+        repo / f"src/offline/plasma-theme/{theme}",
+        data / f"plasma/desktoptheme/{theme}",
+    )
+    (config / "plasmarc").write_text(f"[Theme]\nname={theme}\n", encoding="utf-8")
 
     env = dict(
         os.environ,
@@ -59,6 +69,9 @@ def _run_wave_probe(
         "vertical_upper_half",
         "toggle_show_recent_dock_apps",
         "pointer_leave_neutral",
+        "distant_icon_zero_ripple",
+        "no_clipping_at_150_percent",
+        "window_max_scale_sync_all_applets",
     ],
 )
 def test_dock_wave_offscreen_qml_probe(

@@ -24,7 +24,7 @@ Item {
         topEdge: root.location === PlasmaCore.Types.TopEdge
     }
     z: wave.active ? wave.zOrder : 0
-    scale: wave.active ? wave.scale : (inPanel && !vertical && hovered ? 1.09 : 1.0)
+    scale: wave.active ? wave.scale : (inPanel && !vertical && hovered && !wave.suppressed ? 1.09 : 1.0)
     transformOrigin: !wave.active ? Item.Center
         : (root.location === PlasmaCore.Types.TopEdge ? Item.Top : Item.Bottom)
     transform: Translate {

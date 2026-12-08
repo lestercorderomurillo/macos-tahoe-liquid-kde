@@ -7,10 +7,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dockwavecontroller.h"
 
+#include <KWindowEffects>
 #include <QCursor>
 #include <QEvent>
 #include <QGuiApplication>
 #include <QHoverEvent>
+#include <QMetaMethod>
 #include <QMouseEvent>
 #include <QQmlEngine>
 #include <algorithm>
@@ -18,10 +20,19 @@
 #include <cmath>
 
 namespace {
-constexpr qreal kWaveRadiusCells = 2.25;
-constexpr qreal kDampingTauMs = 32.0;
+// Exact integer multiple of inter-cell pitch guarantees Poisson-summation
+// cancellation for the raised-cosine kernel: sum_j k(|c_j - p| / (2*pitch)) == 2.0
+// identically across uniform icon strips (zero periodic ripple on distant icons).
+constexpr qreal kWaveRadiusPitchFactor = 2.0;
+constexpr qreal kSeparatorPitchCutoffRatio = 1.45;
+constexpr qreal kDefaultTaskGap = 4.0;
+constexpr qreal kDampingTauMs = 36.0;
+constexpr qreal kAnchorDampingTauMs = 42.0;
 constexpr qreal kScaleEpsilon = 0.0005;
 constexpr qreal kShiftEpsilon = 0.01;
+constexpr qreal kAnchorEpsilon = 0.05;
+constexpr qreal kPointerCoalesceEpsilon = 0.01;
+constexpr qint64 kMinImmediateStepMs = 12;
 constexpr qreal kBottomHoverSlack = 4.0;
 constexpr std::chrono::milliseconds kAnimInterval{16};
 constexpr qsizetype kMaxTrackedTooltips = 32;
@@ -33,6 +44,15 @@ qreal clampScale(qreal value)
         return 1.0;
     }
     return std::clamp(value, qreal(1.0), qreal(2.0));
+}
+
+qreal snapOutwardToDevicePixel(qreal value, qreal dpr)
+{
+    const qreal scale = dpr > 0.0 ? dpr : 1.0;
+    if (value >= 0.0) {
+        return std::ceil(value * scale) / scale;
+    }
+    return -std::ceil((-value) * scale) / scale;
 }
 } // namespace
 
@@ -115,9 +135,10 @@ void DockWaveAgent::setTopEdge(bool topEdge)
     Q_EMIT topEdgeChanged();
 }
 
-void DockWaveAgent::applyWaveState(bool active, qreal scale, qreal shiftX, int zOrder)
+void DockWaveAgent::applyWaveState(bool active, qreal scale, qreal shiftX, int zOrder, bool suppressed)
 {
     const bool changed = (m_active != active)
+        || (m_suppressed != suppressed)
         || (std::abs(m_scale - scale) > 1e-5)
         || (std::abs(m_shiftX - shiftX) > kShiftEpsilon)
         || (m_zOrder != zOrder);
@@ -125,15 +146,16 @@ void DockWaveAgent::applyWaveState(bool active, qreal scale, qreal shiftX, int z
         return;
     }
     m_active = active;
+    m_suppressed = suppressed;
     m_scale = scale;
     m_shiftX = shiftX;
     m_zOrder = zOrder;
     Q_EMIT waveChanged();
 }
 
-void DockWaveAgent::resetWaveState()
+void DockWaveAgent::resetWaveState(bool suppressed)
 {
-    applyWaveState(false, 1.0, 0.0, 0);
+    applyWaveState(false, 1.0, 0.0, 0, suppressed);
 }
 
 void DockWaveAgent::bindItemSignals()
@@ -305,7 +327,13 @@ void DockWaveController::setWindowMaxScale(QWindow *window, qreal maxScale)
     auto &state = ensureWindowState(quickWin);
     state.explicitMaxScale = maxScale > 0.0 ? clampScale(maxScale) : 0.0;
     state.geometryDirty = true;
-    if (state.pointerActive) {
+    const bool suppressed = state.explicitMaxScale > 0.0 && effectiveMaxScale(state) <= 1.0 + kScaleEpsilon;
+    if (suppressed) {
+        state.pointerActive = false;
+        state.pointerX = -1.0;
+        state.pointerY = -1.0;
+    }
+    if (stepWindow(state, qreal(kAnimInterval.count()))) {
         ensureTimerRunning();
     }
 }
@@ -351,6 +379,45 @@ qreal DockWaveController::capsuleExpansion(QWindow *window) const
         return 0.0;
     }
     return it->lastExpansion;
+}
+
+qreal DockWaveController::panelPitch(QWindow *window) const
+{
+    auto *quickWin = qobject_cast<QQuickWindow *>(window);
+    if (!quickWin) {
+        return 0.0;
+    }
+    auto it = m_windows.constFind(quickWin);
+    if (it == m_windows.constEnd()) {
+        return 0.0;
+    }
+    if (it->geometryDirty) {
+        auto *self = const_cast<DockWaveController *>(this);
+        self->refreshGeometry(self->m_windows[quickWin]);
+    }
+    return m_windows.constFind(quickWin)->pitch;
+}
+
+QRectF DockWaveController::expandedPillRect(QWindow *window) const
+{
+    auto *quickWin = qobject_cast<QQuickWindow *>(window);
+    if (!quickWin) {
+        return {};
+    }
+    const auto it = m_windows.constFind(quickWin);
+    if (it == m_windows.constEnd()) {
+        return {};
+    }
+    if (it->panelPillItem) {
+        return QRectF(it->panelPillItem->x(), it->panelPillItem->y(),
+                      it->panelPillItem->width(), it->panelPillItem->height());
+    }
+    if (it->iconSlots.isEmpty()) {
+        return {};
+    }
+    const qreal half = 0.5 * it->lastExpansion;
+    return QRectF(it->baseLeft - half, it->baseTop,
+                  (it->baseRight - it->baseLeft) + 2.0 * half, it->baseHeight);
 }
 
 void DockWaveController::attachAgent(QQuickWindow *window, DockWaveAgent *agent)
@@ -496,6 +563,183 @@ qreal DockWaveController::effectiveMaxScale(const WindowState &state) const
     return m_defaultMaxScale;
 }
 
+void DockWaveController::discoverPanelPill(WindowState &state)
+{
+    if (state.panelRoot && state.panelPillItem) {
+        return;
+    }
+    if (!state.window || !state.window->contentItem()) {
+        return;
+    }
+    // Plasma Panel.qml root carries leftFloatingPadding, rightFloatingPadding,
+    // and floatingTranslucentItemOffset directly on the PanelView root item.
+    QVector<QQuickItem *> stack;
+    stack.append(state.window->contentItem());
+    QQuickItem *foundRoot = nullptr;
+    while (!stack.isEmpty() && !foundRoot) {
+        QQuickItem *node = stack.takeLast();
+        const QMetaObject *mo = node->metaObject();
+        if (mo->indexOfProperty("floatingTranslucentItemOffset") >= 0
+            && mo->indexOfProperty("leftFloatingPadding") >= 0
+            && mo->indexOfProperty("rightFloatingPadding") >= 0) {
+            foundRoot = node;
+            break;
+        }
+        for (QQuickItem *child : node->childItems()) {
+            if (child) {
+                stack.append(child);
+            }
+        }
+    }
+    if (!foundRoot) {
+        return;
+    }
+
+    // Locate floatingTranslucentItem (the primary KSvg.FrameSvgItem driving
+    // all four panel-background layers via anchors.fill).
+    const QPointF offset = foundRoot->property("floatingTranslucentItemOffset").toPointF();
+    QQuickItem *bestPill = nullptr;
+    for (QQuickItem *child : foundRoot->childItems()) {
+        if (!child) {
+            continue;
+        }
+        const QMetaObject *mo = child->metaObject();
+        if (mo->indexOfProperty("imagePath") < 0 || mo->indexOfProperty("mask") < 0) {
+            continue;
+        }
+        const QString img = child->property("imagePath").toString();
+        const QString orig = child->property("_mttkde_glass_source").toString();
+        if (!img.contains(QStringLiteral("panel-background"))
+            && !orig.contains(QStringLiteral("panel-background"))
+            && !img.contains(QStringLiteral("glass-dock"))) {
+            continue;
+        }
+        // floatingTranslucentItem has its position equal to floatingTranslucentItemOffset
+        // and non-zero size when the panel is laid out.
+        if (std::abs(child->x() - offset.x()) <= 1.0 && std::abs(child->y() - offset.y()) <= 1.0
+            && child->width() > 0.0 && child->height() > 0.0) {
+            bestPill = child;
+            if (child->isVisible()) {
+                break;
+            }
+        }
+    }
+    if (!bestPill) {
+        return;
+    }
+
+    state.panelRoot = foundRoot;
+    state.panelPillItem = bestPill;
+    if (!state.panelPillBound) {
+        state.panelPillBound = true;
+        QPointer<QQuickWindow> guardedWin(state.window);
+        auto resync = [this, guardedWin] {
+            if (!guardedWin) {
+                return;
+            }
+            auto it = m_windows.find(guardedWin);
+            if (it == m_windows.end()) {
+                return;
+            }
+            const bool active = it->pointerActive || it->lastExpansion > kShiftEpsilon;
+            syncPanelGlassPill(*it, active, it->lastExpansion);
+        };
+        connect(state.window, &QWindow::widthChanged, this, resync);
+        connect(state.window, &QWindow::heightChanged, this, resync);
+        const QMetaObject *rootMo = foundRoot->metaObject();
+        const int slotIdx = metaObject()->indexOfSlot("onPanelLayoutChanged()");
+        if (slotIdx >= 0) {
+            const QMetaMethod slotMethod = metaObject()->method(slotIdx);
+            for (const char *prop : {"leftFloatingPadding", "rightFloatingPadding", "floatingness"}) {
+                const int idx = rootMo->indexOfProperty(prop);
+                if (idx >= 0) {
+                    const QMetaProperty mp = rootMo->property(idx);
+                    if (mp.hasNotifySignal()) {
+                        connect(foundRoot, mp.notifySignal(), this, slotMethod);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void DockWaveController::onPanelLayoutChanged()
+{
+    for (auto it = m_windows.begin(); it != m_windows.end(); ++it) {
+        if (it->panelRoot && it->panelPillItem) {
+            const bool active = it->pointerActive || it->lastExpansion > kShiftEpsilon;
+            syncPanelGlassPill(*it, active, it->lastExpansion);
+        }
+    }
+}
+
+void DockWaveController::syncPanelGlassPill(WindowState &state, bool waveActive, qreal totalExtra)
+{
+    discoverPanelPill(state);
+    if (!state.window || !state.panelRoot || !state.panelPillItem) {
+        return;
+    }
+
+    const qreal leftPad = std::max(qreal(0.0), state.panelRoot->property("leftFloatingPadding").toReal());
+    const qreal rightPad = std::max(qreal(0.0), state.panelRoot->property("rightFloatingPadding").toReal());
+    const qreal winWidth = static_cast<qreal>(state.window->width());
+    if (winWidth <= 0.0) {
+        return;
+    }
+
+    const qreal baseWidth = std::max(qreal(0.0), winWidth - leftPad - rightPad);
+    const qreal availSidePad = std::min(leftPad, rightPad);
+    const qreal dpr = state.window->devicePixelRatio() > 0.0 ? state.window->devicePixelRatio() : 1.0;
+
+    qreal half = 0.0;
+    if (waveActive && totalExtra > kShiftEpsilon && availSidePad > 2.0) {
+        half = std::min(0.5 * totalExtra, availSidePad - 2.0);
+        half = std::min(availSidePad, snapOutwardToDevicePixel(half, dpr));
+    }
+
+    const qreal targetX = leftPad - half;
+    const qreal targetW = baseWidth + 2.0 * half;
+    if (std::abs(state.panelPillItem->x() - targetX) > kShiftEpsilon) {
+        state.panelPillItem->setX(targetX);
+    }
+    if (std::abs(state.panelPillItem->width() - targetW) > kShiftEpsilon) {
+        state.panelPillItem->setWidth(targetW);
+    }
+
+    // Propagate exact rounded-pill blur region to KWin acrylic-glass via
+    // ext_background_effect_v1 without resizing the Wayland panel window.
+    QRegion frameMask = state.panelPillItem->property("mask").value<QRegion>();
+    if (frameMask.isEmpty()) {
+        frameMask = QRegion(QRect(0, 0, qRound(targetW), qRound(state.panelPillItem->height())));
+    }
+    const QRegion pillRegion = frameMask.translated(qRound(state.panelPillItem->x()),
+                                                    qRound(state.panelPillItem->y()));
+    if (!pillRegion.isEmpty() && pillRegion != state.lastBlurRegion) {
+        state.lastBlurRegion = pillRegion;
+        KWindowEffects::enableBlurBehind(state.window, true, pillRegion);
+    }
+
+    // Keep transparent top/side margins click-through at rest, and extend the
+    // input mask over the magnified icon headroom while hover is active.
+    QRegion inputMask = pillRegion;
+    if (waveActive && !state.iconSlots.isEmpty()) {
+        const qreal maxScale = effectiveMaxScale(state);
+        const qreal maxExtraH = std::max(qreal(0.0), (maxScale - 1.0) * state.baseHeight);
+        const int topY = state.topEdge
+            ? std::max(0, qRound(state.baseTop - kBottomHoverSlack))
+            : std::max(0, qRound(state.baseTop - maxExtraH));
+        const int bottomY = state.topEdge
+            ? std::min(state.window->height(), qRound(state.baseBottom + maxExtraH))
+            : std::min(state.window->height(), qRound(state.baseBottom + kBottomHoverSlack));
+        const QRect hoverBand(qRound(targetX), topY, qRound(targetW), std::max(0, bottomY - topY));
+        inputMask = (pillRegion | QRegion(hoverBand)) & QRegion(QRect(QPoint(0, 0), state.window->size()));
+    }
+    if (!inputMask.isEmpty() && inputMask != state.lastInputMask) {
+        state.lastInputMask = inputMask;
+        state.window->setMask(inputMask);
+    }
+}
+
 void DockWaveController::refreshGeometry(WindowState &state)
 {
     QHash<DockWaveAgent *, qreal> previousScales;
@@ -568,6 +812,7 @@ void DockWaveController::refreshGeometry(WindowState &state)
         state.baseTop = 0.0;
         state.baseBottom = 0.0;
         state.baseHeight = 0.0;
+        state.pitch = 0.0;
         state.radius = 0.0;
         for (const auto &div : state.dividerSlots) {
             if (div.agent) {
@@ -591,12 +836,34 @@ void DockWaveController::refreshGeometry(WindowState &state)
         widthSum += slot.baseWidth;
     }
     const qreal avgWidth = widthSum / static_cast<qreal>(state.iconSlots.size());
+
+    // Compute inter-cell center-to-center pitch excluding wide separator gaps
+    // so R = 2.0 * pitch cancels periodic ripple identically on interior icons.
+    QVector<qreal> pitches;
+    pitches.reserve(state.iconSlots.size());
+    const qreal pitchCutoff = avgWidth * kSeparatorPitchCutoffRatio;
+    for (qsizetype i = 0; i + 1 < state.iconSlots.size(); ++i) {
+        const qreal delta = state.iconSlots[i + 1].baseCenter - state.iconSlots[i].baseCenter;
+        if (delta > 0.0 && delta <= pitchCutoff) {
+            pitches.append(delta);
+        }
+    }
+    qreal pitch = avgWidth + kDefaultTaskGap;
+    if (!pitches.isEmpty()) {
+        std::sort(pitches.begin(), pitches.end());
+        const qsizetype mid = pitches.size() / 2;
+        pitch = (pitches.size() % 2 == 1)
+            ? pitches[mid]
+            : 0.5 * (pitches[mid - 1] + pitches[mid]);
+    }
+
     state.baseLeft = minLeft;
     state.baseRight = maxRight;
     state.baseTop = minTop;
     state.baseBottom = maxBottom;
     state.baseHeight = maxBottom - minTop;
-    state.radius = avgWidth * kWaveRadiusCells;
+    state.pitch = pitch;
+    state.radius = kWaveRadiusPitchFactor * pitch;
     state.geometryDirty = false;
 }
 
@@ -620,7 +887,7 @@ void DockWaveController::scheduleGeometryRefresh(QQuickWindow *window)
         winIt->geometryDirty = true;
         refreshGeometry(*winIt);
         if (winIt->pointerActive || winIt->lastExpansion > kShiftEpsilon) {
-            stepWindow(*winIt, 16.0);
+            stepWindow(*winIt, qreal(kAnimInterval.count()));
             ensureTimerRunning();
         }
     });
@@ -638,7 +905,7 @@ void DockWaveController::scheduleGeometryRefresh(QQuickWindow *window)
         winIt->geometryDirty = true;
         refreshGeometry(*winIt);
         if (winIt->pointerActive || winIt->lastExpansion > kShiftEpsilon) {
-            stepWindow(*winIt, 16.0);
+            stepWindow(*winIt, qreal(kAnimInterval.count()));
             ensureTimerRunning();
         }
     });
@@ -651,7 +918,18 @@ void DockWaveController::handleDockPointerMove(QQuickWindow *window, const QPoin
         return;
     }
     auto &state = *it;
-    refreshGeometry(state);
+
+    // Coalesce duplicate MouseMove + HoverMove delivered at the exact same
+    // coordinates within the same frame to avoid double stepping.
+    if (state.pointerActive
+        && std::abs(scenePos.x() - state.pointerX) < kPointerCoalesceEpsilon
+        && std::abs(scenePos.y() - state.pointerY) < kPointerCoalesceEpsilon) {
+        return;
+    }
+
+    if (state.geometryDirty || state.iconSlots.isEmpty()) {
+        refreshGeometry(state);
+    }
     if (state.iconSlots.isEmpty()) {
         return;
     }
@@ -668,20 +946,30 @@ void DockWaveController::handleDockPointerMove(QQuickWindow *window, const QPoin
 
     const bool inside = (scenePos.x() >= minX && scenePos.x() <= maxX)
         && (scenePos.y() >= minY && scenePos.y() <= maxY);
+    const bool wasActive = state.pointerActive;
 
     if (inside && maxScale > 1.0) {
         state.pointerActive = true;
         state.pointerX = scenePos.x();
         state.pointerY = scenePos.y();
-        const qreal dt = state.clock.isValid() ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0)) : qreal(16.0);
-        if (stepWindow(state, dt)) {
+        const qint64 elapsed = state.clock.isValid() ? state.clock.elapsed() : kAnimInterval.count();
+        if (!wasActive || elapsed >= kMinImmediateStepMs) {
+            const qreal dt = state.clock.isValid()
+                ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0))
+                : qreal(kAnimInterval.count());
+            if (stepWindow(state, dt)) {
+                ensureTimerRunning();
+            }
+        } else {
             ensureTimerRunning();
         }
-    } else if (state.pointerActive) {
+    } else if (wasActive) {
         state.pointerActive = false;
         state.pointerX = -1.0;
         state.pointerY = -1.0;
-        const qreal dt = state.clock.isValid() ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0)) : qreal(16.0);
+        const qreal dt = state.clock.isValid()
+            ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0))
+            : qreal(kAnimInterval.count());
         if (stepWindow(state, dt)) {
             ensureTimerRunning();
         }
@@ -707,7 +995,9 @@ void DockWaveController::handleDockPointerLeave(QQuickWindow *window)
     state.pointerActive = false;
     state.pointerX = -1.0;
     state.pointerY = -1.0;
-    const qreal dt = state.clock.isValid() ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0)) : qreal(16.0);
+    const qreal dt = state.clock.isValid()
+        ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0))
+        : qreal(kAnimInterval.count());
     if (stepWindow(state, dt)) {
         ensureTimerRunning();
     }
@@ -732,16 +1022,29 @@ void DockWaveController::handleTooltipPointerMove(QWindow *tooltip, const QPoint
             continue;
         }
         const QPointF dockLocal = dockWin->mapFromGlobal(globalPos);
+        if (state.pointerActive
+            && std::abs(dockLocal.x() - state.pointerX) < kPointerCoalesceEpsilon
+            && std::abs(dockLocal.y() - state.pointerY) < kPointerCoalesceEpsilon) {
+            continue;
+        }
         const qreal minX = state.baseLeft - state.radius;
         const qreal maxX = state.baseRight + state.radius;
         if (dockLocal.x() >= minX && dockLocal.x() <= maxX) {
+            const bool wasActive = state.pointerActive;
             state.pointerActive = true;
             state.pointerX = dockLocal.x();
             state.pointerY = dockLocal.y();
             state.lastGlobalPos = globalPos;
             state.hasLastGlobalPos = true;
-            const qreal dt = state.clock.isValid() ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0)) : qreal(16.0);
-            if (stepWindow(state, dt)) {
+            const qint64 elapsed = state.clock.isValid() ? state.clock.elapsed() : kAnimInterval.count();
+            if (!wasActive || elapsed >= kMinImmediateStepMs) {
+                const qreal dt = state.clock.isValid()
+                    ? std::clamp(qreal(state.clock.restart()), qreal(4.0), qreal(50.0))
+                    : qreal(kAnimInterval.count());
+                if (stepWindow(state, dt)) {
+                    ensureTimerRunning();
+                }
+            } else {
                 ensureTimerRunning();
             }
         }
@@ -771,7 +1074,7 @@ void DockWaveController::handleTooltipClosedOrLeft(QWindow *tooltip, bool closin
             it->pointerActive = false;
             it->pointerX = -1.0;
             it->pointerY = -1.0;
-            if (stepWindow(*it, 16.0)) {
+            if (stepWindow(*it, qreal(kAnimInterval.count()))) {
                 ensureTimerRunning();
             }
         }
@@ -808,8 +1111,6 @@ bool DockWaveController::isPointerProtectedByTooltip(QQuickWindow *dockWindow, c
         if (!horizontalOverlap || !verticalAdjacent) {
             continue;
         }
-        // Track dynamically discovered Plasma tooltip popups so we receive
-        // their MouseMove/Hide events too.
         registerTooltipWindow(candidate);
 
         const QRectF tipWithSlack = tipRect.marginsAdded(QMarginsF(16.0, 16.0, 16.0, 16.0));
@@ -847,6 +1148,7 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
     const qreal maxScale = effectiveMaxScale(state);
     const qreal clampedDt = std::clamp(dtMs, qreal(1.0), qreal(50.0));
     const double alpha = 1.0 - std::exp(-static_cast<double>(clampedDt) / static_cast<double>(kDampingTauMs));
+    const double anchorAlpha = 1.0 - std::exp(-static_cast<double>(clampedDt) / static_cast<double>(kAnchorDampingTauMs));
 
     bool needsMoreFrames = false;
     bool anyAboveNeutral = false;
@@ -877,16 +1179,54 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
     }
 
     const bool waveActive = state.pointerActive || anyAboveNeutral;
-    const double anchorOffset = 0.5 * totalExtra;
-    double cumulative = 0.0;
+    const qreal targetAnchor = waveActive ? static_cast<qreal>(0.5 * totalExtra) : 0.0;
+    if (!waveActive) {
+        state.smoothedAnchorOffset = 0.0;
+        state.hasSmoothedAnchor = false;
+    } else if (!state.hasSmoothedAnchor) {
+        state.smoothedAnchorOffset = targetAnchor;
+        state.hasSmoothedAnchor = true;
+    } else {
+        const qreal anchorDiff = targetAnchor - state.smoothedAnchorOffset;
+        if (std::abs(anchorDiff) <= kAnchorEpsilon) {
+            state.smoothedAnchorOffset = targetAnchor;
+        } else {
+            state.smoothedAnchorOffset += static_cast<qreal>(static_cast<double>(anchorDiff) * anchorAlpha);
+            if (std::abs(targetAnchor - state.smoothedAnchorOffset) <= kAnchorEpsilon) {
+                state.smoothedAnchorOffset = targetAnchor;
+            } else {
+                needsMoreFrames = true;
+            }
+        }
+    }
 
+    const double anchorOffset = static_cast<double>(state.smoothedAnchorOffset);
+    const qreal dpr = (state.window && state.window->devicePixelRatio() > 0.0)
+        ? state.window->devicePixelRatio() : 1.0;
+    const qreal leftDistantShift = waveActive ? snapOutwardToDevicePixel(-state.smoothedAnchorOffset, dpr) : 0.0;
+    const qreal rightDistantShift = waveActive
+        ? snapOutwardToDevicePixel(static_cast<qreal>(totalExtra - anchorOffset), dpr) : 0.0;
+
+    const bool suppressed = state.explicitMaxScale > 0.0 && maxScale <= 1.0 + kScaleEpsilon;
+    double cumulative = 0.0;
     for (auto &slot : state.iconSlots) {
         const double extra = static_cast<double>((slot.currentScale - 1.0) * slot.baseWidth);
-        slot.shiftX = waveActive ? static_cast<qreal>((cumulative + 0.5 * extra) - anchorOffset) : 0.0;
+        if (!waveActive) {
+            slot.shiftX = 0.0;
+        } else if (slot.currentScale <= 1.0 + kScaleEpsilon && cumulative <= 1e-6) {
+            // Distant icon strictly left of the wave: snap outward to device pixel
+            // to eliminate subpixel edge shimmer while preserving gap >= baseGap.
+            slot.shiftX = leftDistantShift;
+        } else if (slot.currentScale <= 1.0 + kScaleEpsilon && std::abs(cumulative - totalExtra) <= 1e-6) {
+            // Distant icon strictly right of the wave: snap outward to device pixel.
+            slot.shiftX = rightDistantShift;
+        } else {
+            slot.shiftX = static_cast<qreal>((cumulative + 0.5 * extra) - anchorOffset);
+        }
         cumulative += extra;
         if (slot.agent) {
             const int z = waveActive ? static_cast<int>(std::lround((slot.currentScale - 1.0) * 100.0)) : 0;
-            slot.agent->applyWaveState(waveActive, waveActive ? slot.currentScale : 1.0, slot.shiftX, z);
+            slot.agent->applyWaveState(waveActive, waveActive ? slot.currentScale : 1.0, slot.shiftX, z, suppressed);
         }
     }
 
@@ -910,9 +1250,8 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
         state.lastExpansion = newExpansion;
         Q_EMIT capsuleExpansionChanged(state.window, newExpansion);
     }
+    syncPanelGlassPill(state, waveActive, newExpansion);
 
-    // Keep animation timer alive briefly after a layout change while wave is active
-    // so asynchronous Qt Quick Row/GridLayout polish is picked up immediately.
     if (state.pointerActive && !needsMoreFrames) {
         for (const auto &slot : state.iconSlots) {
             if (slot.agent && slot.agent->item() && baseSceneRect(slot.agent->item()) != slot.baseRect) {

@@ -33,7 +33,10 @@ BASE_CELL_HEIGHT = 68.0
 TASK_SPACING = 4.0
 APPLET_GAP = 4.0
 SEPARATOR_GAP = round(BASE_CELL_HEIGHT * 0.3)  # Matches dockseparator/main.qml
-WAVE_RADIUS_CELLS = 2.25
+WAVE_RADIUS_PITCH_FACTOR = 2.0
+SEPARATOR_PITCH_CUTOFF_RATIO = 1.45
+RESERVED_TOP_FLOATING_MARGIN = 36.0
+RESERVED_SIDE_FLOATING_MARGIN = 34.0
 
 
 @dataclass(frozen=True)
@@ -115,6 +118,23 @@ def raised_cosine_kernel(distance: float, radius: float) -> float:
     return 0.5 * (1.0 + math.cos(math.pi * distance / radius))
 
 
+def compute_pitch(active: list[DockItem]) -> float:
+    """Median center-to-center pitch between adjacent non-separator cells."""
+    avg_width = sum(item.width for item in active) / len(active)
+    cutoff = avg_width * SEPARATOR_PITCH_CUTOFF_RATIO
+    pitches = sorted(
+        active[i + 1].center - active[i].center
+        for i in range(len(active) - 1)
+        if 0.0 < (active[i + 1].center - active[i].center) <= cutoff
+    )
+    if not pitches:
+        return avg_width + TASK_SPACING
+    mid = len(pitches) // 2
+    if len(pitches) % 2 == 1:
+        return pitches[mid]
+    return 0.5 * (pitches[mid - 1] + pitches[mid])
+
+
 def compute_wave(
     items: list[DockItem],
     pointer_x: float,
@@ -130,9 +150,10 @@ def compute_wave(
     - Filters to active items only (``visible and width > 0``).
     - Keeps hover active for vertical positions inside
       ``[base_top - max_extra_height, base_top + base_height]``.
-    - Uses C1-smooth raised-cosine magnification and symmetric cumulative
-      capsule expansion (``A(p) = 0.5 * sum(extra_w)``) so every inter-item
-      gap is preserved identically with zero overlap and no edge step.
+    - Uses exact ``2.0 * pitch`` raised-cosine magnification (Poisson-summation
+      zero ripple across uniform strips) and symmetric cumulative capsule
+      expansion (``A(p) = 0.5 * sum(extra_w)``) so every inter-item gap is
+      preserved identically with zero overlap and no edge step.
     """
     active = [item for item in items if item.visible and item.width > 0.0]
     clamped_max = max(1.0, min(2.0, float(max_scale)))
@@ -156,8 +177,8 @@ def compute_wave(
         if pointer_y < (base_top - max_extra_height) or pointer_y > (base_top + base_height):
             return neutral
 
-    avg_width = sum(item.width for item in active) / len(active)
-    eff_radius = radius if radius is not None else avg_width * WAVE_RADIUS_CELLS
+    pitch = compute_pitch(active)
+    eff_radius = radius if radius is not None else pitch * WAVE_RADIUS_PITCH_FACTOR
 
     scales = [
         1.0 + (clamped_max - 1.0) * raised_cosine_kernel(abs(item.center - pointer_x), eff_radius)
@@ -263,7 +284,7 @@ def test_c1_continuity_item0_to_item1_and_applet_boundaries(
     applet boundaries (TaskManager -> DockSeparator -> Downloads -> Trashcan)."""
     items = build_dock_layout(task_count=6, recent_count=recent_count, show_recent_dock_apps=show_recent)
     active = [item for item in items if item.visible and item.width > 0.0]
-    radius = BASE_CELL_WIDTH * WAVE_RADIUS_CELLS
+    radius = compute_pitch(active) * WAVE_RADIUS_PITCH_FACTOR
     step = 0.5
 
     # Analytical C1 curvature bounds for raised-cosine kernel on step h:
@@ -364,3 +385,56 @@ def test_symmetry_and_pointer_out_neutrality(max_scale: float) -> None:
         for i in range(n):
             assert math.isclose(left_res[i].scale, right_res[n - 1 - i].scale, abs_tol=1e-9)
             assert math.isclose(left_res[i].shift_x, -right_res[n - 1 - i].shift_x, abs_tol=1e-9)
+
+
+@pytest.mark.parametrize("max_scale", [1.2, 1.5, 2.0])
+def test_distant_icons_have_zero_ripple_during_interior_sweep(max_scale: float) -> None:
+    """With R = 2.0 * pitch, totalExtra is mathematically invariant across the
+    interior of a uniform strip, so distant icons (scale == 1.0) have zero
+    periodic ripple as the pointer sweeps every 0.5 px."""
+    items = build_dock_layout(task_count=14, recent_count=2, show_recent_dock_apps=True)
+    active = [item for item in items if item.visible and item.width > 0.0]
+
+    start_x = active[4].center
+    end_x = active[9].center
+    steps = int(round((end_x - start_x) / 0.5))
+
+    left_distant_shifts: list[float] = []
+    right_distant_shifts: list[float] = []
+    for k in range(steps + 1):
+        px = start_x + k * 0.5
+        res = compute_wave(items, px, BASE_CELL_HEIGHT * 0.5, max_scale=max_scale)
+        assert res[0].scale == 1.0
+        assert res[-1].scale == 1.0
+        left_distant_shifts.append(res[0].shift_x)
+        right_distant_shifts.append(res[-1].shift_x)
+
+    assert max(left_distant_shifts) - min(left_distant_shifts) < 1e-9
+    assert max(right_distant_shifts) - min(right_distant_shifts) < 1e-9
+
+
+@pytest.mark.parametrize("task_count", [5, 8, 12, 20])
+@pytest.mark.parametrize("recent_count", [0, 1, 2, 3])
+@pytest.mark.parametrize("show_recent", [False, True])
+def test_150_percent_fits_within_reserved_panel_margins(
+    task_count: int,
+    recent_count: int,
+    show_recent: bool,
+) -> None:
+    """At 150% magnification, both upward growth and symmetrical left/right
+    capsule expansion must fit strictly inside the reserved floating panel
+    headroom (36 px top, 34 px left/right) so Finder, Trashcan, and tops
+    never clip."""
+    max_scale = 1.5
+    max_extra_h = (max_scale - 1.0) * BASE_CELL_HEIGHT
+    assert max_extra_h <= RESERVED_TOP_FLOATING_MARGIN
+
+    items = build_dock_layout(task_count, recent_count, show_recent)
+    active = [item for item in items if item.visible and item.width > 0.0]
+    min_allowed_left = active[0].left - RESERVED_SIDE_FLOATING_MARGIN
+    max_allowed_right = active[-1].right + RESERVED_SIDE_FLOATING_MARGIN
+
+    for px in _sweep_positions(active, step=1.0):
+        res = compute_wave(items, px, BASE_CELL_HEIGHT * 0.5, max_scale=max_scale)
+        assert res[0].left_visual >= min_allowed_left - 1e-9
+        assert res[-1].right_visual <= max_allowed_right + 1e-9

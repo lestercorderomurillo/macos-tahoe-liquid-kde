@@ -14,6 +14,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRectF>
+#include <QRegion>
 #include <QTimer>
 #include <QVector>
 #include <QWindow>
@@ -36,6 +37,7 @@ class DockWaveAgent : public QObject
     Q_PROPERTY(bool topEdge READ topEdge WRITE setTopEdge NOTIFY topEdgeChanged)
 
     Q_PROPERTY(bool active READ active NOTIFY waveChanged)
+    Q_PROPERTY(bool suppressed READ suppressed NOTIFY waveChanged)
     Q_PROPERTY(qreal scale READ scale NOTIFY waveChanged)
     Q_PROPERTY(qreal shiftX READ shiftX NOTIFY waveChanged)
     Q_PROPERTY(int zOrder READ zOrder NOTIFY waveChanged)
@@ -60,13 +62,14 @@ public:
     void setTopEdge(bool topEdge);
 
     bool active() const { return m_active; }
+    bool suppressed() const { return m_suppressed; }
     qreal scale() const { return m_scale; }
     qreal shiftX() const { return m_shiftX; }
     int zOrder() const { return m_zOrder; }
 
     QQuickWindow *trackedWindow() const { return m_window; }
-    void applyWaveState(bool active, qreal scale, qreal shiftX, int zOrder);
-    void resetWaveState();
+    void applyWaveState(bool active, qreal scale, qreal shiftX, int zOrder, bool suppressed = false);
+    void resetWaveState(bool suppressed = false);
 
 Q_SIGNALS:
     void itemChanged();
@@ -91,14 +94,16 @@ private:
     qreal m_maxScale = 0.0; // <= 0 inherits DockWaveController window/default maxScale
 
     bool m_active = false;
+    bool m_suppressed = false;
     qreal m_scale = 1.0;
     qreal m_shiftX = 0.0;
     int m_zOrder = 0;
 };
 
 // Singleton C++ Dock wave controller implementing Option A continuous
-// capsule expansion, native QQuickWindow pointer filtering with extended
-// vertical hover bounds, and DockToolTip popup hover retention.
+// capsule expansion, exact 2*pitch zero-ripple kernel, native QQuickWindow
+// pointer filtering with extended vertical hover bounds, DockToolTip popup
+// hover retention, and live Plasma panel glass pill expansion.
 class DockWaveController : public QObject
 {
     Q_OBJECT
@@ -111,7 +116,6 @@ public:
     static DockWaveController *instance();
     static DockWaveController *create(QQmlEngine *engine, QJSEngine *jsEngine);
 
-    explicit DockWaveController(QObject *parent = nullptr);
     ~DockWaveController() override;
 
     qreal defaultMaxScale() const { return m_defaultMaxScale; }
@@ -123,6 +127,8 @@ public:
     Q_INVOKABLE qreal windowMaxScale(QWindow *window) const;
     Q_INVOKABLE int activeItemCount(QWindow *window) const;
     Q_INVOKABLE qreal capsuleExpansion(QWindow *window) const;
+    Q_INVOKABLE qreal panelPitch(QWindow *window) const;
+    Q_INVOKABLE QRectF expandedPillRect(QWindow *window) const;
 
     void attachAgent(QQuickWindow *window, DockWaveAgent *agent);
     void detachAgent(QQuickWindow *window, DockWaveAgent *agent);
@@ -132,10 +138,15 @@ Q_SIGNALS:
     void defaultMaxScaleChanged();
     void capsuleExpansionChanged(QWindow *window, qreal expansion);
 
+private Q_SLOTS:
+    void onPanelLayoutChanged();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    explicit DockWaveController(QObject *parent = nullptr);
+
     struct IconSlot {
         QPointer<DockWaveAgent> agent;
         QRectF baseRect;
@@ -153,6 +164,9 @@ private:
 
     struct WindowState {
         QPointer<QQuickWindow> window;
+        QPointer<QQuickItem> panelRoot;
+        QPointer<QQuickItem> panelPillItem;
+        bool panelPillBound = false;
         QVector<QPointer<DockWaveAgent>> agents;
         QVector<IconSlot> iconSlots;
         QVector<DividerSlot> dividerSlots;
@@ -170,8 +184,13 @@ private:
         qreal baseTop = 0.0;
         qreal baseBottom = 0.0;
         qreal baseHeight = 0.0;
+        qreal pitch = 0.0;
         qreal radius = 0.0;
+        qreal smoothedAnchorOffset = 0.0;
+        bool hasSmoothedAnchor = false;
         qreal lastExpansion = 0.0;
+        QRegion lastBlurRegion;
+        QRegion lastInputMask;
         QElapsedTimer clock;
     };
 
@@ -182,6 +201,8 @@ private:
     WindowState &ensureWindowState(QQuickWindow *window);
     void pruneWindowIfEmpty(QQuickWindow *window);
     qreal effectiveMaxScale(const WindowState &state) const;
+    void discoverPanelPill(WindowState &state);
+    void syncPanelGlassPill(WindowState &state, bool waveActive, qreal totalExtra);
     void refreshGeometry(WindowState &state);
     void scheduleGeometryRefresh(QQuickWindow *window);
     void handleDockPointerMove(QQuickWindow *window, const QPointF &scenePos);

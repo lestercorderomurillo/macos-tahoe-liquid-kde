@@ -53,6 +53,19 @@ PlasmoidItem {
     readonly property bool shouldShrinkToZero: tasksModel.count === 0
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property bool iconsOnly: Plasmoid.pluginName === "org.kde.mac.tahoe.liquid.icontasks"
+    readonly property real configuredDockWaveScale: Math.max(
+        1.0, Math.min(1.5, Number(Plasmoid.configuration.dockMagnification) / 100.0))
+
+    function syncDockWaveScale(): void {
+        if (tasks.iconsOnly && !tasks.vertical && tasks.Window.window) {
+            NativeLauncher.DockWaveController.setWindowMaxScale(
+                tasks.Window.window, tasks.configuredDockWaveScale);
+        }
+    }
+    onConfiguredDockWaveScaleChanged: syncDockWaveScale()
+    onIconsOnlyChanged: syncDockWaveScale()
+    onVerticalChanged: syncDockWaveScale()
+    Window.onWindowChanged: syncDockWaveScale()
 
     readonly property string appsPin: "applications:org.kde.mac-tahoe-liquid-kde.apps.desktop"
     readonly property bool hasAppsPin: iconsOnly && (Plasmoid.configuration.appsPinInitialized || Plasmoid.configuration.launchers.indexOf(appsPin) >= 0)
@@ -619,6 +632,7 @@ PlasmoidItem {
     Component.onCompleted: {
         TaskTools.taskManagerInstanceCount += 1;
         requestLayout.connect(iconGeometryTimer.restart);
+        syncDockWaveScale();
     }
 
     Component.onDestruction: {
