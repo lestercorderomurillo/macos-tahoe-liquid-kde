@@ -656,10 +656,12 @@ PlasmaCore.Dialog {
                 color: (list.keyboardSelection ? tile.marked : tile.hovered)
                     ? "#38ffffff" : "transparent"
             }
-            contentItem: Column {
-                spacing: popup.smartSearch ? 6 : 4
-                Item {
-                    anchors.horizontalCenter: parent.horizontalCenter; width: popup.smartSearch ? 48 : Math.min(72, files.cellWidth - 8); height: width
+            contentItem: LauncherGridTileContent {
+                smartSurface: popup.smartSearch
+                title: tile.fileName
+                textColor: popup.ink
+                fontFamily: popup.textFamily
+                preview: Item {
                     Native.FilePreview { id: thumbnail; anchors.fill: parent; source: tile.fileUrl }
                     LauncherIcon {
                         anchors.fill: parent
@@ -667,7 +669,6 @@ PlasmaCore.Dialog {
                         source: tile.fileIcon
                     }
                 }
-                SearchLabel { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tile.fileName; color: popup.ink; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight; font.pixelSize: 12 }
             }
             onClicked: if (matches.activate(tile.fileRow)) popup.visible = false
             // The canvas outlives the result delegate while another app reads the drop.

@@ -58,8 +58,8 @@ FocusScope {
         anchors.fill: parent
         clip: true
         model: view.entries
-        cellWidth: width / (view.listMode ? 1 : Math.max(1, Math.floor(width / 145)))
-        cellHeight: Math.round(main.textSize * (view.listMode ? 5.2 : 10))
+        cellWidth: width / (view.listMode ? 1 : (main.smartSurface ? 4 : 5))
+        cellHeight: view.listMode ? Math.round(main.textSize * 5.2) : (main.smartSurface ? 92 : 126)
         boundsBehavior: Flickable.StopAtBounds
         keyNavigationWraps: false
         Controls.ScrollBar.vertical: Scrollbar { viewport: list }
@@ -69,7 +69,7 @@ FocusScope {
             required property int index
             width: list.cellWidth
             height: list.cellHeight
-            padding: 8
+            padding: view.listMode ? 8 : 4
             hoverEnabled: true
             onHoveredChanged: if (hovered) list.currentIndex = index
             onClicked: main.clipboard.copy(modelData.id)
@@ -82,16 +82,12 @@ FocusScope {
             }
             Accessible.name: row.previewText
             background: Rectangle {
-                radius: 10
-                color: list.currentIndex === row.index ? main.contrastBgColor : "transparent"
+                radius: view.listMode ? 10 : 9
+                color: list.currentIndex === row.index ? (view.listMode ? main.contrastBgColor : "#38ffffff") : "transparent"
             }
-            contentItem: GridLayout {
-                columns: view.listMode ? 3 : 2
-                columnSpacing: view.listMode ? 14 : 4
-                rowSpacing: 2
+            Component {
+                id: entryPreview
                 Item {
-                    Layout.preferredWidth: 36
-                    Layout.preferredHeight: 40
                     LauncherIcon {
                         anchors.fill: parent
                         source: row.modelData.kind === "image" ? "image-x-generic" : "text-plain"
@@ -101,80 +97,98 @@ FocusScope {
                         id: thumbnail
                         anchors.fill: parent
                         source: row.modelData.kind === "image" ? row.modelData.imageUrl : ""
-                        sourceSize: Qt.size(72, 80)
+                        sourceSize: view.listMode ? Qt.size(72, 80) : Qt.size(144, 144)
                         fillMode: Image.PreserveAspectFit
                         asynchronous: true
                     }
                 }
-                ColumnLayout {
-                    Layout.row: view.listMode ? 0 : 1
-                    Layout.column: view.listMode ? 1 : 0
-                    Layout.columnSpan: view.listMode ? 1 : 2
-                    Layout.fillWidth: true
-                    spacing: 2
-                    Text {
-                        Layout.fillWidth: true
-                        readonly property string sourceText: row.modelData.kind === "image" ? i18n("Image") + " · " + row.modelData.w + " × " + row.modelData.h : row.previewText
-                        readonly property var runs: main.labelRuns(this, sourceText)
-                        readonly property var painted: runs ? main.labelPaint(this, sourceText, runs, row.background.color, main.textColor) : null
-                        text: painted?.markup ?? sourceText
-                        layer.enabled: !!painted?.lines.length && GraphicsInfo.api !== GraphicsInfo.Software
-                        layer.smooth: true
-                        layer.effect: Ink.InkGradient { lines: entryTitle.painted?.lines ?? [] }
-                        id: entryTitle
-                        textFormat: main.useTextRuns(this) ? Text.StyledText : Text.PlainText
-                        elide: Text.ElideRight
-                        maximumLineCount: 1
-                        font.family: main.textFont
-                        font.pointSize: main.textSize * 1.2
-                        color: main.labelColor(this, Math.min(width, contentWidth) / 2, row.background.color)
+            }
+            contentItem: Loader {
+                sourceComponent: view.listMode ? listContent : gridContent
+            }
+            Component {
+                id: gridContent
+                LauncherGridTileContent {
+                    smartSurface: main.smartSurface
+                    title: row.previewText
+                    textColor: main.labelColor(this, width / 2, row.background.color, false, main.textColor, width)
+                    fontFamily: main.textFont
+                    preview: entryPreview
+                }
+            }
+            Component {
+                id: listContent
+                RowLayout {
+                    spacing: 14
+                    Loader {
+                        sourceComponent: entryPreview
+                        Layout.preferredWidth: 36
+                        Layout.preferredHeight: 40
                     }
-                    Text {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        readonly property string sourceText: (row.modelData.pinned ? i18n("Pinned") + " · " : "")
-                            + (row.modelData.kind === "image" ? i18n("Image") : i18n("Text"))
-                            + " · " + i18n("Copied %1", Qt.formatDateTime(new Date(row.modelData.ts), "h:mm ap"))
-                        readonly property var runs: main.labelRuns(this, sourceText)
-                        readonly property var painted: runs ? main.labelPaint(this, sourceText, runs, row.background.color, main.dimmedTextColor) : null
-                        text: painted?.markup ?? sourceText
-                        layer.enabled: !!painted?.lines.length && GraphicsInfo.api !== GraphicsInfo.Software
-                        layer.smooth: true
-                        layer.effect: Ink.InkGradient { lines: entryDetails.painted?.lines ?? [] }
-                        id: entryDetails
-                        textFormat: main.useTextRuns(this) ? Text.StyledText : Text.PlainText
-                        elide: Text.ElideRight
-                        font.family: main.textFont
-                        font.pointSize: main.textSize
-                        color: main.labelColor(this, Math.min(width, contentWidth) / 2, row.background.color, false, main.dimmedTextColor)
-                        opacity: 0.75
+                        spacing: 2
+                        Text {
+                            Layout.fillWidth: true
+                            readonly property string sourceText: row.modelData.kind === "image" ? i18n("Image") + " · " + row.modelData.w + " × " + row.modelData.h : row.previewText
+                            readonly property var runs: main.labelRuns(this, sourceText)
+                            readonly property var painted: runs ? main.labelPaint(this, sourceText, runs, row.background.color, main.textColor) : null
+                            text: painted?.markup ?? sourceText
+                            layer.enabled: !!painted?.lines.length && GraphicsInfo.api !== GraphicsInfo.Software
+                            layer.smooth: true
+                            layer.effect: Ink.InkGradient { lines: entryTitle.painted?.lines ?? [] }
+                            id: entryTitle
+                            textFormat: main.useTextRuns(this) ? Text.StyledText : Text.PlainText
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
+                            font.family: main.textFont
+                            font.pointSize: main.textSize * 1.2
+                            color: main.labelColor(this, Math.min(width, contentWidth) / 2, row.background.color)
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            readonly property string sourceText: (row.modelData.pinned ? i18n("Pinned") + " · " : "")
+                                + (row.modelData.kind === "image" ? i18n("Image") : i18n("Text"))
+                                + " · " + i18n("Copied %1", Qt.formatDateTime(new Date(row.modelData.ts), "h:mm ap"))
+                            readonly property var runs: main.labelRuns(this, sourceText)
+                            readonly property var painted: runs ? main.labelPaint(this, sourceText, runs, row.background.color, main.dimmedTextColor) : null
+                            text: painted?.markup ?? sourceText
+                            layer.enabled: !!painted?.lines.length && GraphicsInfo.api !== GraphicsInfo.Software
+                            layer.smooth: true
+                            layer.effect: Ink.InkGradient { lines: entryDetails.painted?.lines ?? [] }
+                            id: entryDetails
+                            textFormat: main.useTextRuns(this) ? Text.StyledText : Text.PlainText
+                            elide: Text.ElideRight
+                            font.family: main.textFont
+                            font.pointSize: main.textSize
+                            color: main.labelColor(this, Math.min(width, contentWidth) / 2, row.background.color, false, main.dimmedTextColor)
+                            opacity: 0.75
+                        }
+                    }
+                    Controls.ToolButton {
+                        id: copyButton
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        padding: 7
+                        hoverEnabled: true
+                        contentItem: Kirigami.Icon {
+                            source: Qt.resolvedUrl("icons/ClipboardCopy.svg")
+                            isMask: true
+                            color: "white"
+                        }
+                        Accessible.name: i18n("Copy")
+                        Controls.ToolTip.visible: hovered
+                        Controls.ToolTip.text: i18n("Copy")
+                        onClicked: main.clipboard.copy(row.modelData.id)
+                        background: Rectangle {
+                            radius: width / 2
+                            color: main.contrastBgColor
+                            border.width: copyButton.hovered ? 1 : 0
+                            border.color: main.dimmedTextColor
+                        }
                     }
                 }
-                Controls.ToolButton {
-                    id: copyButton
-                    Layout.row: 0
-                    Layout.column: view.listMode ? 2 : 1
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    Layout.preferredWidth: 28
-                    Layout.preferredHeight: 28
-                    padding: 7
-                    hoverEnabled: true
-                    contentItem: Kirigami.Icon {
-                        source: Qt.resolvedUrl("icons/ClipboardCopy.svg")
-                        isMask: true
-                        color: "white"
-                    }
-                    Accessible.name: i18n("Copy")
-                    Controls.ToolTip.visible: hovered
-                    Controls.ToolTip.text: i18n("Copy")
-                    onClicked: main.clipboard.copy(row.modelData.id)
-                    background: Rectangle {
-                        radius: width / 2
-                        color: main.contrastBgColor
-                        border.width: copyButton.hovered ? 1 : 0
-                        border.color: main.dimmedTextColor
-                    }
-                }
-
             }
         }
     }
