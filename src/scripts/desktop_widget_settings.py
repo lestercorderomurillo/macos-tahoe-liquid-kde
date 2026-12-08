@@ -55,6 +55,79 @@ MATERIAL_KEYS = {
     "refractIORx100", "refractScale", "chromaStrengthPct", "specStrengthPct", "blurAlgorithm",
     "blurRadiusPx", "realtimeRefraction", "glyphFont", "textTintPct", "textColor",
 }
+# A 16 ms second-hand sweep makes plasmashell present a desktop frame sixty times
+# a second, and KWin recomposites the screen for each one. Step the hand once per
+# wall-clock second instead, as clock-square does by default.
+ANALOG_SWEEP = """    Timer {
+        id: frameTimer
+        interval: 16
+        repeat: true
+        running: true
+        onTriggered: {
+            const now = Date.now()
+            const d = new Date(now)
+            const sec = d.getSeconds() + d.getMilliseconds() / 1000
+            const min = d.getMinutes() + sec / 60
+            const hr  = (d.getHours() % 12) + min / 60
+            root._secondAngle = sec / 60 * 360
+            root._minuteAngle = min / 60 * 360
+            root._hourAngle   = hr / 12 * 360
+        }
+"""
+ANALOG_STEP = """    // Step once per wall-clock second. A continuous sweep redraws the desktop every frame.
+    Timer {
+        id: frameTimer
+        interval: 1000
+        repeat: false
+        running: true
+        onTriggered: {
+            const now = Date.now()
+            const d = new Date(now)
+            const sec = d.getSeconds()
+            const min = d.getMinutes() + sec / 60
+            const hr  = (d.getHours() % 12) + min / 60
+            root._secondAngle = sec / 60 * 360
+            root._minuteAngle = min / 60 * 360
+            root._hourAngle   = hr / 12 * 360
+            interval = 1000 - (now % 1000) + 5
+            start()
+        }
+"""
+DIGITAL_SWEEP = """        // Smoothly advance the second hand at ~60fps while visible.
+        // Don't gate on application state — Plasma desktop widgets must
+        // keep ticking even when no Qt window has keyboard focus.
+        Timer {
+            interval: 16
+            repeat: true
+            running: full.visible
+            onTriggered: {
+                const ms = Date.now() % 60000;
+                ticks.secondHandAngle = (ms / 60000) * 360;
+            }
+        }
+"""
+DIGITAL_STEP = """        // Step once per wall-clock second while visible. A continuous sweep
+        // redraws the desktop every frame.
+        // Don't gate on application state — Plasma desktop widgets must
+        // keep ticking even when no Qt window has keyboard focus.
+        Timer {
+            interval: 1000 - (Date.now() % 1000) + 5
+            repeat: true
+            running: full.visible
+            triggeredOnStart: true
+            onTriggered: {
+                const now = Date.now();
+                ticks.secondHandAngle = Math.floor((now % 60000) / 1000) * 6;
+                interval = 1000 - (now % 1000) + 5;
+            }
+        }
+"""
+SECOND_SWEEPS = {
+    "clock-analog": (ANALOG_SWEEP, ANALOG_STEP),
+    "clock-analog-2": (ANALOG_SWEEP, ANALOG_STEP),
+    "clock-analog-3": (ANALOG_SWEEP, ANALOG_STEP),
+    "city-digital": (DIGITAL_SWEEP, DIGITAL_STEP),
+}
 PAGES = {
     "Clock": {"use24Hour": "Use 24-hour time", "smoothSeconds": "Animate the second hand continuously"},
     "World clocks": {"clocks": "Time zones"},
@@ -359,6 +432,10 @@ def stage_configuration_route(package):
             albumArt = ""
             return
         }""")
+    if variant in SECOND_SWEEPS:
+        sweep, step = SECOND_SWEEPS[variant]
+        if text.count(sweep) == 1:
+            text = text.replace(sweep, step)
     if variant in ("clock-analog", "clock-analog-2"):
         # The dial sits above the sampled surface. Tint it away from the shared ink.
         original = "color: colors.isGlass\n                    ? Qt.rgba(1, 1, 1, 0.20)"
