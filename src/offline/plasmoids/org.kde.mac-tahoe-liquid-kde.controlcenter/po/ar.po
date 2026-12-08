@@ -8,6 +8,15 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ar\nLanguage: ar\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
 
+msgid "%1 (Failed)"
+msgstr "%1 (فشل)"
+
+msgid "%1 (Finished)"
+msgstr "%1 (انتهى)"
+
+msgid "%1 (Paused)"
+msgstr "%1 (متوقف مؤقتًا)"
+
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
 

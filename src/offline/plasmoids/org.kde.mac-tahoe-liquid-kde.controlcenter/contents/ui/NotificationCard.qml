@@ -99,7 +99,13 @@ Item {
                     baseForeground: row.Kirigami.Theme.textColor
                     Layout.fillWidth: true
                     objectName: "notificationSummary"
-                    text: row.model.summary || ""
+                    text: {
+                        const summary = row.model.summary || "";
+                        if (row.model.type !== Notifications.Notifications.JobType || summary.length === 0) return summary;
+                        if (row.model.jobState === Notifications.Notifications.JobStateSuspended) return i18n("%1 (Paused)", summary);
+                        if (row.model.jobState !== Notifications.Notifications.JobStateStopped) return summary;
+                        return row.model.jobError ? i18n("%1 (Failed)", summary) : i18n("%1 (Finished)", summary);
+                    }
                     visible: (!row.model.isGroup || !row.model.isGroupExpanded) && text.length > 0
                     textFormat: Text.PlainText
                     color: row.foregroundFor(this)

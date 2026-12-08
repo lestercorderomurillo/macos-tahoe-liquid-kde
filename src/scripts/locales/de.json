@@ -2009,5 +2009,8 @@
   "4K displays start at 1.25×. Other displays start at 1.0×.": "4K-Bildschirme starten mit 1,25×, andere mit 1,0×.",
   "Turn on to open Search or Ask. Turn off to search inside Applications.": "Aktivieren, um „Suchen oder fragen“ zu öffnen. Deaktivieren, um in Anwendungen zu suchen.",
   "Show Siri AI in the menu bar.": "Siri AI in der Menüleiste anzeigen.",
-  "Siri AI": "Siri AI"
+  "Siri AI": "Siri AI",
+  "%1 (Finished)": "%1 (Abgeschlossen)",
+  "%1 (Paused)": "%1 (Angehalten)",
+  "%1 (Failed)": "%1 (Fehlgeschlagen)"
 }

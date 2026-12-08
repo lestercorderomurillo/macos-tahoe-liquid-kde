@@ -812,6 +812,7 @@ role = fake('''QtObject {
     property int urgency: 2
     property int timeout: 0
     property int jobState: 0
+    property int jobError: 0
     property int percentage: 0
     property bool resident: false
     property var actionNames: []
@@ -843,6 +844,7 @@ assert not expiry.property('eligible')
 role.setProperty('jobState', 0)
 role.setProperty('timeout', -1)
 assert expiry.property('eligible') and expiry.property('running')
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Finished)'
 role.setProperty('timeout', 0)
 assert not expiry.property('eligible')
 QMetaObject.invokeMethod(child(notice, 'notificationExpiry'), 'triggered')
