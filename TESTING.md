@@ -7,6 +7,10 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended upgrade to 0.106.11
+
+On 2026-12-08, an isolated Tahoe checkout at v0.106.10 ran the previous installer's `--check-update` and `--update` commands against the public recommended channel. It discovered v0.106.11 and fast-forwarded to its published tag (`5da298b5fe46`). VERSION matched. This exercised the source update. The Golden Gate Dock qualification separately covered KDE neon Plasma 6.8.1 on Wayland and 32 focused Dock tests.
+
 ## Recommended upgrade verification for the four v0.106.9 fixes
 
 Isolated Tahoe and Golden Gate checkouts running their v0.106.8 installers
