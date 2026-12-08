@@ -33,15 +33,15 @@ ListView {
                 return;
             }
             const pixels = event.pixelDelta.x || event.pixelDelta.y;
-            if (pixels) {
-                strip.cancelFlick();
-                const start = strip.originX;
-                strip.contentX = Math.max(start, Math.min(
-                    start + strip.contentWidth - strip.width,
-                    strip.contentX - pixels));
-            } else {
-                strip.flick((event.angleDelta.x || event.angleDelta.y) * 15, 0);
-            }
+            // Trackpads report distance; wheel detents are 120 angle units each.
+            const angle = event.angleDelta.x || event.angleDelta.y;
+            const distance = pixels || angle / 120 * 20 * Qt.styleHints.wheelScrollLines;
+            if (!distance) return;
+            strip.cancelFlick();
+            const start = strip.originX;
+            strip.contentX = Math.max(start, Math.min(
+                start + strip.contentWidth - strip.width, strip.contentX - distance));
+            event.accepted = true;
         }
     }
 }
