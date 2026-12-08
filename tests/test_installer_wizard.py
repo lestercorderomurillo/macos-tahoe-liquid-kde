@@ -1213,9 +1213,10 @@ panel = window.update_action.parentWidget()
 app.processEvents()
 compact_height = panel.height()
 releases = [{'version': f'0.{n}.0', 'summary': 'Long release note ' * 12} for n in range(99, 89, -1)]
+releases[1]['summary'] = ''
 bridge.updateChecked.emit({'reachable': True, 'available': True, 'latest': 'v0.99.0', 'missing_releases': releases})
 QTest.qWait(50)
-assert window.update_note.text().splitlines() == [r['version'] + ' — ' + r['summary'] for r in releases]
+assert window.update_note.text().splitlines() == [r['summary'] for r in releases if r['summary']]
 assert panel.height() > compact_height
 assert window.update_note.height() >= window.update_note.heightForWidth(window.update_note.width())
 window.update_action.click()

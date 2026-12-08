@@ -4600,11 +4600,7 @@ class InstallerWindow(OpaqueSurface):
         self.update_avatar.setVisible(available)
         self.update_edition_label.setVisible(available)
         self.update_edition_label.setText(f"{self.edition} {self.update_available}")
-        lines = []
-        for release in self.missing_releases:
-            version = release["version"]
-            summary = release["summary"]
-            lines.append(f"{version} — {self.t(summary)}" if summary else version)
+        lines = [self.t(release["summary"]) for release in self.missing_releases if release["summary"]]
         self.update_note.setText("\n".join(lines))
         self.update_note.setVisible(available and bool(lines))
         status = (self.t("Updating…") if self.updating else self.t("Checking…") if self.checking_updates
