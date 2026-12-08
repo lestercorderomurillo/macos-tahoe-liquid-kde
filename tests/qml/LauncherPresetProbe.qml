@@ -151,7 +151,7 @@ Timer {
         }
         let state = LauncherInteraction.menuState();
         const choices = state.actions.filter(action => !action.separator).map(action => action.text);
-        verify(choices.join("|") === "Grid|List|Applications|Files|Actions|Clipboard|Clear history",
+        verify(choices.join("|") === "Grid|List|Auto|Applications|Files|Actions|Clipboard|Clear history",
                "launcher options match in both editions: " + choices);
         verify(state.actions[0].separator && state.actions[0].text === "View content as",
                "view heading exists in both editions");
@@ -199,6 +199,16 @@ Timer {
             LauncherInteraction.keyToView(view, Qt.Key_PageUp);
             verify(view.currentIndex === 0, "Page Up returns to the first row");
         }
+        LauncherInteraction.click(button);
+        LauncherInteraction.choose(3);
+        verify(kicker.contentViewMode === "auto", "Auto is selected");
+        waitForAppsView(false);
+        for (const category of [MainView.Files, MainView.Actions, MainView.Clipboard]) {
+            main.applyCategory(category);
+            verify(category === MainView.Clipboard ? clipboardView.listMode : searchList.currentView instanceof ListView,
+                   "Auto uses a list for category " + category);
+        }
+        main.applyCategory(MainView.Applications);
         LauncherInteraction.click(button);
         verify(search.menuOpen, "ellipsis reopens the options");
         LauncherInteraction.click(search.textField);

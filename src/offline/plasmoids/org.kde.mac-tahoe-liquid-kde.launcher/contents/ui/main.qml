@@ -58,6 +58,15 @@ PlasmoidItem {
             : screen;
     }
     // Keep the bar above center while its results expand into the remaining space.
+    readonly property string contentViewMode: Plasmoid.configuration.showAllAppsInList ? "list"
+        : Plasmoid.configuration.showAllAppsInGrid ? "grid" : "auto"
+    function useContentList(applications) {
+        return contentViewMode === "list" || (contentViewMode === "auto" && !applications);
+    }
+    function setContentViewMode(mode) {
+        Plasmoid.configuration.showAllAppsInGrid = mode === "grid";
+        Plasmoid.configuration.showAllAppsInList = mode === "list";
+    }
     readonly property real interfaceScale: Plasmoid.configuration.interfaceScale >= 125 ? 1.25 : 1
     readonly property real availableLauncherWidth: Math.max(1, (workArea.width - 32) / interfaceScale)
     readonly property int maximumPreviewHeight: 621

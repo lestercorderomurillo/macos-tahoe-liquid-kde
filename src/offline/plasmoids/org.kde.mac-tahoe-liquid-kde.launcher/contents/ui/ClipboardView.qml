@@ -7,7 +7,6 @@
 import org.kde.mac.tahoe.launcher as Ink
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
@@ -16,7 +15,7 @@ import org.kde.plasma.extras as PlasmaExtras
 FocusScope {
     id: view
     readonly property bool menuOpen: actions.visible
-    readonly property bool listMode: Plasmoid.configuration.showAllAppsInList
+    readonly property bool listMode: kicker.useContentList(false)
     property var actionItem: null
     readonly property var entries: {
         const query = main.searchText.trim().toLocaleLowerCase();

@@ -6,7 +6,6 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.plasmoid
 import org.kde.plasma.components 3.0 as PC3
 import org.kde.plasma.extras as PlasmaExtras
 
@@ -97,21 +96,22 @@ Item {
             objectName: "grid"
             text: i18n("Grid")
             checkable: true
-            checked: !Plasmoid.configuration.showAllAppsInList
-            onClicked: {
-                Plasmoid.configuration.showAllAppsInList = false;
-                Plasmoid.configuration.showAllAppsInGrid = true;
-            }
+            checked: kicker.contentViewMode === "grid"
+            onClicked: kicker.setContentViewMode("grid")
         },
         PlasmaExtras.MenuItem {
             objectName: "list"
             text: i18n("List")
             checkable: true
-            checked: Plasmoid.configuration.showAllAppsInList
-            onClicked: {
-                Plasmoid.configuration.showAllAppsInList = true;
-                Plasmoid.configuration.showAllAppsInGrid = false;
-            }
+            checked: kicker.contentViewMode === "list"
+            onClicked: kicker.setContentViewMode("list")
+        },
+        PlasmaExtras.MenuItem {
+            objectName: "auto"
+            text: i18n("Auto")
+            checkable: true
+            checked: kicker.contentViewMode === "auto"
+            onClicked: kicker.setContentViewMode("auto")
         },
         PlasmaExtras.MenuItem { separator: true },
         PlasmaExtras.MenuItem {

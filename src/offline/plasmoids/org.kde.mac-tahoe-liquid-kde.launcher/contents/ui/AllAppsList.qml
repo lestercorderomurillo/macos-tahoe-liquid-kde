@@ -20,7 +20,7 @@ ColumnLayout {
 
 	property var currentStateIndex: 0// Plasmoid.configuration.defaultPage
 
-	property bool showItemsInList: plasmoid.configuration.showAllAppsInList
+	property bool showItemsInList: kicker.useContentList(true)
 	property bool showItemsInGrid: !showItemsInList
 
 	// In grid mode the "All Applications" tab shows the categorized

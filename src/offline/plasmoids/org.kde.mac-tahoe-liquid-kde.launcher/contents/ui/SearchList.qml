@@ -8,11 +8,10 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.mac.tahoe.launcher as Native
 import org.kde.plasma.extras as PlasmaExtras
-import org.kde.plasma.plasmoid
 
 FocusScope {
     id: searchList
-    readonly property bool listMode: Plasmoid.configuration.showAllAppsInList
+    readonly property bool listMode: kicker.useContentList(main.category === MainView.Applications)
     readonly property Item currentView: listMode ? rows : tiles
     Native.SpotlightModel { id: matches }
     AppListView {

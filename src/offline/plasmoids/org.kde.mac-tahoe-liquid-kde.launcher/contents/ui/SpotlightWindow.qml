@@ -6,7 +6,6 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import QtQuick.Shapes
 import QtQuick.Controls.impl as ControlsImpl
@@ -82,7 +81,7 @@ PlasmaCore.Dialog {
     readonly property bool hasResults: !browsing && !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
     readonly property bool actionResults: scope === Native.SpotlightModel.Actions
     readonly property bool browsingFiles: scope === Native.SpotlightModel.Files && !input.text.trim()
-    readonly property bool gridResults: scope !== Native.SpotlightModel.Everywhere && !Plasmoid.configuration.showAllAppsInList
+    readonly property bool gridResults: scope !== Native.SpotlightModel.Everywhere && !kicker.useContentList(scope === Native.SpotlightModel.Applications)
     property bool showAllMatches: false
     readonly property bool smartQuery: !browsing && smartSearch && !chat && scope === Native.SpotlightModel.Everywhere && input.text.trim() !== ""
     readonly property bool questionOnly: smartQuery && !showAllMatches && matches.webOnly
