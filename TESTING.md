@@ -7,6 +7,17 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Launcher category height on dev
+
+On a 3840 × 2160 Plasma Wayland guest with animations enabled, opening Files
+with zero recent items expanded the Search or Ask body down to 490 logical
+pixels. Its top stayed at y=480 and the search field at y=383 throughout the
+sampled frames. Typing, clearing and switching categories preserved those
+positions and the settled height. The standalone launcher opened from a 70 px
+header to 577 px with its top at y=187. All four category windows settled at
+that height. The guest's zero-duration preference also opened the full Files
+panel immediately.
+
 ## Launcher category widths on dev
 
 A follow-up Wayland run measured the search control and content independently

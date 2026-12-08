@@ -43,12 +43,24 @@ Window {
     readonly property int popupHeight: Math.max(1, Math.min(Math.round(fs.preferredHeight * kicker.interfaceScale), fromSpotlight
         ? kicker.searchHeightLimit : Math.min(gridHeight, workArea.height)))
 
+    property real revealProgress: 0
+    readonly property int headerHeight: Math.min(popupHeight,
+        Math.round((main.inlineSearchHeight + 2 * fs.innerPadding) * kicker.interfaceScale))
+    readonly property int frameHeight: fromSpotlight || kicker.switchDuration === 0 ? popupHeight
+        : Math.round(headerHeight + (popupHeight - headerHeight) * revealProgress)
+    readonly property NumberAnimation reveal: NumberAnimation {
+        target: root; property: "revealProgress"; to: 1
+        duration: kicker.switchDuration; easing.type: Easing.InOutCubic
+    }
+    onFrameSwapped: {
+        if (visible && !fromSpotlight && revealProgress === 0 && !reveal.running) reveal.start();
+    }
     minimumWidth: popupWidth
     maximumWidth: popupWidth
-    minimumHeight: popupHeight
-    maximumHeight: popupHeight
+    minimumHeight: frameHeight
+    maximumHeight: frameHeight
     width: popupWidth
-    height: popupHeight
+    height: frameHeight
 
 	function checkDismissal() {
 		if (visible) {
@@ -105,6 +117,8 @@ Window {
 	onVisibleChanged: {
 		openingSearchFocus = visible;
 		if (!visible) {
+            reveal.stop();
+            revealProgress = 0;
             const closeSearch = fromSpotlight && kicker.spotlightWindow?.browsing;
             fromSpotlight = false;
             if (closeSearch) kicker.spotlightWindow.visible = false;
@@ -118,7 +132,7 @@ Window {
 
     function syncPopupSize() {
         if (width !== popupWidth) width = popupWidth;
-        if (height !== popupHeight) height = popupHeight;
+        if (height !== frameHeight) height = frameHeight;
         reposition();
     }
     onPopupWidthChanged: Qt.callLater(syncPopupSize)
@@ -208,10 +222,7 @@ Window {
 		focus: true
 		// The seven-column reference frame is 844 logical pixels wide.
         readonly property real preferredWidth: main.category === MainView.Applications ? root.applicationsWidth : root.compactWidth
-        readonly property int preferredHeight: main.clipboardMode
-            ? (main.detachedSearch ? 490 : main.inlineSearchHeight + 30
-                + Math.max(68, Math.min(8, main.clipboard.entries.length) * Math.round(main.textSize * 5.2)))
-            : root.gridHeight / kicker.interfaceScale
+        readonly property int preferredHeight: root.gridHeight / kicker.interfaceScale
         width: root.width / kicker.interfaceScale
         height: root.height / kicker.interfaceScale
         transformOrigin: Item.TopLeft

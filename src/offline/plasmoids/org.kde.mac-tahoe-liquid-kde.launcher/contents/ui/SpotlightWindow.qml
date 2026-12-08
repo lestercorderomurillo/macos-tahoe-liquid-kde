@@ -87,10 +87,8 @@ PlasmaCore.Dialog {
     readonly property bool inlineAnswer: smartSearch && !showAllMatches && matches.calculation !== ""
     readonly property int filterHeight: filters.visible ? filters.y - popup.barHeight - popup.gap + filters.height : 0
     readonly property int browseHeight: Math.max(0, Math.min(490, logicalHeightLimit - barHeight - (smartSearch ? 11 : 0)))
-    readonly property int listHeight: smartSearch && fileGrid
-        ? Math.min(browseHeight, filterHeight + 2 * files.inset + files.headingHeight
-            + Math.ceil(files.count / files.columns) * files.cellHeight)
-        : (!input.text && (fileGrid || scope === Native.SpotlightModel.Actions))
+    // Category pages reserve their browsing area even while results are empty or loading.
+    readonly property int listHeight: scope !== Native.SpotlightModel.Everywhere
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
     property int bodyHeight: openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight / uiScale - barHeight)
         : browsing ? browseHeight : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, logicalHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, logicalHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : resultsPanel ? listHeight : 0
@@ -399,7 +397,7 @@ PlasmaCore.Dialog {
         }
         GlassPane {
             id: body
-            visible: !popup.previewing && popup.smartSearch && (popup.browsing || popup.modeMenu || popup.resultsPanel || popup.inlineAnswer) && popup.bodyHeight > 0
+            visible: popup.smartSearch && !popup.chat && !popup.previewing && popup.bodyHeight > 0
             y: popup.barHeight + popup.gap
             width: canvas.width
             height: popup.bodyHeight
