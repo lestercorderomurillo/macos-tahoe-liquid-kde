@@ -6,30 +6,68 @@
 
 import QtQuick
 
-NumberAnimation {
-    id: reveal
-    required property string page
-    required property bool resizing
+QtObject {
+    id: transition
     required property bool active
+    required property bool resizing
+    required property int duration
     property real progress: 1
-    target: reveal
-    property: "progress"
-    from: 0
-    to: 1
-    easing.type: Easing.OutCubic
+    property int pendingPage: -1
+    property bool waitingForSize: false
+    signal switchPage(int page)
 
-    function update() {
-        stop();
-        if (!active || duration === 0) progress = 1;
-        else {
-            progress = 0;
-            if (!resizing) start();
+    function navigate(page) {
+        if (!active || duration === 0) {
+            cancel();
+            switchPage(page);
+            return;
+        }
+        pendingPage = page;
+        settle.stop();
+        fadeIn.stop();
+        if (fadeOut.running) return;
+        if (progress === 0) commitPage();
+        else fadeOut.start();
+    }
+
+    function commitPage() {
+        const page = pendingPage;
+        pendingPage = -1;
+        waitingForSize = true;
+        switchPage(page);
+        // Let the new geometry bindings settle, including same-size switches.
+        settle.restart();
+    }
+
+    function cancel() {
+        fadeOut.stop();
+        fadeIn.stop();
+        settle.stop();
+        waitingForSize = false;
+        pendingPage = -1;
+        progress = 1;
+    }
+    onActiveChanged: if (!active) cancel()
+    onResizingChanged: {
+        if (waitingForSize && !resizing) settle.restart();
+    }
+    readonly property Timer settle: Timer {
+        interval: 0
+        onTriggered: {
+            if (!transition.waitingForSize || transition.resizing || transition.pendingPage >= 0) return;
+            transition.waitingForSize = false;
+            fadeIn.start();
         }
     }
-    onPageChanged: update()
-    onResizingChanged: update()
-    onActiveChanged: {
-        stop();
-        progress = active && resizing && duration > 0 ? 0 : 1;
+    readonly property NumberAnimation fadeOut: NumberAnimation {
+        target: transition; property: "progress"; to: 0
+        duration: transition.duration
+        easing.type: Easing.InOutSine
+        onFinished: transition.commitPage()
+    }
+    readonly property NumberAnimation fadeIn: NumberAnimation {
+        target: transition; property: "progress"; to: 1
+        duration: transition.duration
+        easing.type: Easing.InOutSine
     }
 }

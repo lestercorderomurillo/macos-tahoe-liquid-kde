@@ -7,6 +7,16 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Glass continuity during category switches
+
+On a Plasma Wayland guest with the Golden Gate launcher frames installed,
+KWin reported a nonempty blur region in all 1,043 samples during eight
+switches between Applications, Files, Actions and Clipboard, using both
+launcher entry points. Widths settled at 844 or 520 logical pixels. An
+isolated Qt Quick check verified that category changes occur at zero opacity,
+including interrupted navigation. These samples cover compositor state,
+rather than a pixel-by-pixel recording of every displayed frame.
+
 ## Launcher category transitions on dev
 
 In a Golden Gate Plasma Wayland guest, keyboard navigation through Files,

@@ -31,7 +31,7 @@ Item {
     readonly property bool showingResults: scopedResults || searching
     PageReveal {
         id: pageReveal
-        page: String(main.category)
+        onSwitchPage: page => main.applyCategory(page)
         active: root.visible
         resizing: root.pageResizing
         duration: Math.round(kicker.switchDuration / 2)
@@ -47,6 +47,10 @@ Item {
         selectCategory(value ? MainView.Clipboard : MainView.Applications);
     }
     function selectCategory(next) {
+        if (category !== next || pageReveal.pendingPage >= 0) pageReveal.navigate(next);
+        else applyCategory(next);
+    }
+    function applyCategory(next) {
         category = next;
         searchText = "";
         focusSearch();
@@ -197,6 +201,7 @@ Item {
 	}
 
 	ColumnLayout {
+        opacity: main.smartSurface ? 1 : pageReveal.progress
 
 		anchors.top: parent.top
 		anchors.left: parent.left
@@ -235,8 +240,7 @@ Item {
 		Item {
 			Layout.fillWidth: true
 			Layout.fillHeight: true
-            opacity: main.smartSurface ? 1 : pageReveal.progress
-            enabled: opacity > 0
+            enabled: main.smartSurface || pageReveal.progress > 0
 			clip: true
 
 			Item {
@@ -250,7 +254,7 @@ Item {
 					opacity: main.showingResults ? 0 : 1
 					visible: opacity > 0
 					enabled: !main.showingResults
-					Behavior on opacity { NumberAnimation { duration: 100; easing.type: Easing.OutQuart } }
+					Behavior on opacity { enabled: pageReveal.progress === 1; NumberAnimation { duration: 100; easing.type: Easing.OutQuart } }
 					Keys.priority: Keys.AfterItem
 					Keys.forwardTo: searchBar.textField
 				}
@@ -261,7 +265,7 @@ Item {
 					opacity: main.showingResults ? 1 : 0
 					visible: opacity > 0
 					enabled: main.showingResults
-					Behavior on opacity { NumberAnimation { duration: 100; easing.type: Easing.OutQuart } }
+					Behavior on opacity { enabled: pageReveal.progress === 1; NumberAnimation { duration: 100; easing.type: Easing.OutQuart } }
 					Keys.priority: Keys.AfterItem
 					Keys.forwardTo: searchBar.textField
 				}

@@ -37,10 +37,9 @@ Timer {
                 for (let i = 0; i < actions.length && menu.selectedIndex !== index; ++i)
                     LauncherInteraction.keyToView(menu.mainItem, Qt.Key_Down);
                 LauncherInteraction.keyToView(menu.mainItem, Qt.Key_Return);
-                verify(main.clipboardMode, "options menu opens clipboard history");
             } else if (phase === 1) {
                 // The daemon can reply before the compact panel finishes revealing its content.
-                const transitionFinished = !root.pageResizing && clipboardView.parent.opacity === 1;
+                const transitionFinished = main.clipboardMode && !root.pageResizing && pageReveal.progress === 1;
                 if ((!main.clipboard.available || !transitionFinished) && ++waits < 20) return;
                 verify(transitionFinished, "clipboard transition completed");
                 verify(root.width === Math.round(root.compactWidth * kicker.interfaceScale) && root.width < appsSize.width

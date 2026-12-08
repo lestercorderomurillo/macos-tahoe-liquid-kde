@@ -1073,18 +1073,33 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         frame = Rect(w->frameGeometry().translated(-w->x(), -w->y()).toRect());
     }
 
-    if (launcherPopup && content) {
+    const bool appsPopup = launcherPopup && w->caption() == QStringLiteral("mttkde-apps");
+    if (launcherPopup && (content || appsPopup)) {
         const Rect bounds(w->contentsRect().toRect());
         const bool singlePane = w->caption() != QStringLiteral("mttkde-spotlight")
             && w->caption() != QStringLiteral("mttkde-spotlight-content");
         // The X11 blur property and the window configure arrive independently.
         // Clipping the old rounded frame to the new size leaves a square edge.
-        if (content->isEmpty() || *content == Region(bounds) || (singlePane && content->boundingRect() != bounds)) {
+        if (!content || content->isEmpty() || *content == Region(bounds) || (singlePane && content->boundingRect() != bounds)) {
             content.reset();
             const auto previous = m_windows.find(w);
-            if (singlePane && previous != m_windows.end() && previous->second.content
-                && previous->second.content->boundingRect() == bounds) {
-                content = previous->second.content;
+            if (singlePane && previous != m_windows.end() && previous->second.content) {
+                const Region &last = *previous->second.content;
+                const auto oldBounds = last.boundingRect();
+                if (oldBounds == bounds) {
+                    content = last;
+                } else if (appsPopup && oldBounds.topLeft() == bounds.topLeft()
+                           && oldBounds.height() == bounds.height() && !oldBounds.isEmpty()) {
+                    // Apps changes only width between categories. Preserve both
+                    // rounded edges until the client publishes the new frame mask.
+                    Region resized;
+                    const int delta = bounds.width() - oldBounds.width();
+                    for (const Rect &row : last.rects()) {
+                        if (row.width() + delta > 0)
+                            resized += Rect(row.x(), row.y(), row.width() + delta, row.height());
+                    }
+                    if (!resized.isEmpty()) content = resized;
+                }
             }
         }
     }
@@ -2310,9 +2325,10 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
         coarsestSize /= 2;
     }
     coarsestSize = coarsestSize.expandedTo(QSize(1, 1));
-    if (renderInfo.framebuffers.size() != (iterationCount + 1) || renderInfo.textures[0]->size() != scaledBackgroundRect.size()
+    const bool allocateBuffers = renderInfo.framebuffers.size() != (iterationCount + 1) || renderInfo.textures[0]->size() != scaledBackgroundRect.size()
         || renderInfo.textures.back()->size() != coarsestSize
-        || renderInfo.textures[0]->internalFormat() != textureFormat) {
+        || renderInfo.textures[0]->internalFormat() != textureFormat;
+    if (allocateBuffers) {
         renderInfo.framebuffers.clear();
         renderInfo.textures.clear();
 
@@ -2360,7 +2376,10 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
 #else
     const Region dirtyRegion = wobblySurface ? Region(Rect(backgroundRect))
                                              : viewport.mapFromDeviceCoordinatesContained(deviceRegion) & backgroundRect;
-    for (const Rect& dirtyRect : dirtyRegion.rects()) {
+    // A resized texture has no preserved pixels outside the current damage.
+    // Seed the full capture before the blur kernel samples across that boundary.
+    const Region captureRegion = allocateBuffers ? Region(Rect(backgroundRect)) : dirtyRegion;
+    for (const Rect& dirtyRect : captureRegion.rects()) {
         const QRect deviceDirtyRect = agSnapToPixelGrid(scaledRect(QRectF(dirtyRect), viewport.scale()));
         renderInfo.framebuffers[0]->blitFromRenderTarget(renderTarget, viewport, dirtyRect, deviceDirtyRect.translated(-scaledBackgroundRect.topLeft()));
     }

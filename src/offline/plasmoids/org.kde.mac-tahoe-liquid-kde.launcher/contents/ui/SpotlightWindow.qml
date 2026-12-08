@@ -101,9 +101,7 @@ PlasmaCore.Dialog {
     readonly property PageReveal pageReveal: PageReveal {
         active: popup.visible
         resizing: widthResize.running || bodyResize.running || barResize.running
-        page: popup.previewing ? "preview" : popup.working ? "working" : popup.conversation ? "conversation"
-            : popup.browsing ? (kicker.appsWindow.clipboardMode ? "clipboard" : "apps")
-            : popup.modeMenu ? "menu" : String(popup.scope)
+        onSwitchPage: page => popup.applyPage(page)
         duration: Math.round(kicker.switchDuration / 2)
     }
     readonly property int gap: body.visible ? 11 : 0
@@ -149,8 +147,7 @@ PlasmaCore.Dialog {
     function openSearch(smart) {
         openingBrowser = false;
         leaveBrowser();
-        scopeChange.stop();
-        resultOpacity = 1;
+        pageReveal.cancel();
         smartSearch = smart;
         previewUrl = "";
         question = "";
@@ -165,9 +162,10 @@ PlasmaCore.Dialog {
         Qt.callLater(() => { position(); input.forceActiveFocus(); });
     }
     function choose(index) {
+        pageReveal.navigate(index);
+    }
+    function applyPage(index) {
         openingBrowser = false;
-        scopeChange.stop();
-        resultOpacity = 1;
         previewUrl = "";
         if (chat) { question = ""; matches.clearAnswer(); }
         if (index === 0 || index === 3) {
@@ -190,32 +188,12 @@ PlasmaCore.Dialog {
             leaveBrowser();
             requestActivate();
         }
-        nextScope = index === 1 ? Native.SpotlightModel.Files : Native.SpotlightModel.Actions;
-        // Start growing the classic field as soon as the four bubbles retract,
-        // just as Applications and Clipboard do when opening their browser.
-        if (modeButtons || fromBrowser || kicker.incomingWindow === popup || kicker.switchDuration === 0) applyScope();
-        else if (nextScope !== scope || choosing || input.text) scopeChange.start();
-    }
-    property int nextScope: Native.SpotlightModel.Everywhere
-    property real resultOpacity: 1
-    readonly property real scopeContentOpacity: resultOpacity * (1 - chooserProgress)
-    function applyScope() {
         choosing = false;
         input.clear();
-        scope = nextScope;
+        scope = index === 1 ? Native.SpotlightModel.Files : Native.SpotlightModel.Actions;
         input.forceActiveFocus();
     }
-    readonly property SequentialAnimation scopeChange: SequentialAnimation {
-        NumberAnimation {
-            target: popup; property: "resultOpacity"; to: 0
-            duration: Math.round(kicker.switchDuration / 2); easing.type: Easing.InOutCubic
-        }
-        ScriptAction { script: popup.applyScope() }
-        NumberAnimation {
-            target: popup; property: "resultOpacity"; to: 1
-            duration: Math.round(kicker.switchDuration / 2); easing.type: Easing.InOutCubic
-        }
-    }
+    readonly property real scopeContentOpacity: 1 - chooserProgress
     function ask() {
         submitQuestion(input.text.trim());
     }
@@ -236,8 +214,7 @@ PlasmaCore.Dialog {
     onVisibleChanged: if (!visible) {
         openingBrowser = false;
         leaveBrowser();
-        scopeChange.stop();
-        resultOpacity = 1;
+        pageReveal.cancel();
         matches.clearAnswer();
         matches.search("", Native.SpotlightModel.Everywhere);
     }
@@ -426,6 +403,7 @@ PlasmaCore.Dialog {
         }
         Item {
             id: optionsSlot
+            opacity: popup.pageReveal.progress
             visible: popup.smartSearch
             anchors.right: field.right
             anchors.rightMargin: popup.previewing ? 56 : popup.conversation ? 19 : 23
@@ -467,6 +445,7 @@ PlasmaCore.Dialog {
             }
             ControlsImpl.IconImage {
                 id: leading
+                opacity: popup.pageReveal.progress
                 visible: !popup.chat && !popup.working
                 anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : magnifier ? 18 : 15
                 anchors.verticalCenter: parent.verticalCenter
@@ -480,6 +459,7 @@ PlasmaCore.Dialog {
             }
             Controls.TextField {
                 id: input
+                opacity: popup.pageReveal.progress
                 anchors.fill: parent
                 readOnly: popup.working
                 leftPadding: popup.conversation ? 14 : popup.smartSearch ? 72 : 60
@@ -555,7 +535,7 @@ PlasmaCore.Dialog {
                 anchors.verticalCenter: parent.verticalCenter
                 width: popup.conversation ? 22 : 28; height: width
                 name: input.text ? "go-up-symbolic" : "audio-input-microphone-symbolic"
-                color: "white"; opacity: askPointer.hovered ? 1 : .85
+                color: "white"; opacity: popup.pageReveal.progress * (askPointer.hovered ? 1 : .85)
                 HoverHandler { id: askPointer }
                 TapHandler {
                     onTapped: {
@@ -578,7 +558,6 @@ PlasmaCore.Dialog {
             y: body.y + 10; x: 8
             width: canvas.width - 16
             visible: popup.modeMenu && !bodyResize.running && popup.bodyHeight === popup.modeMenuHeight
-            opacity: popup.resultOpacity
             Controls.ItemDelegate {
                 visible: popup.lastQuestion.length > 0
                 hoverEnabled: true
