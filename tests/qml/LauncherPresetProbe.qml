@@ -151,7 +151,7 @@ Timer {
         }
         let state = LauncherInteraction.menuState();
         const choices = state.actions.filter(action => !action.separator).map(action => action.text);
-        verify(choices.join("|") === "Grid|List|Search or Ask|Applications|Files|Actions|Clipboard|Clear history",
+        verify(choices.join("|") === "Grid|List|Applications|Files|Actions|Clipboard|Clear history",
                "launcher options match in both editions: " + choices);
         verify(state.actions[0].separator && state.actions[0].text === "View content as",
                "view heading exists in both editions");

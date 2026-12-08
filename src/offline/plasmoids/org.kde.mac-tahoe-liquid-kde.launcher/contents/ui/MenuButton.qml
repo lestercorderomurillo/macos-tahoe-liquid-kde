@@ -115,11 +115,6 @@ Item {
         },
         PlasmaExtras.MenuItem { separator: true },
         PlasmaExtras.MenuItem {
-            enabled: !!kicker.spotlightWindow?.visible
-            text: i18n("Search or Ask")
-            onClicked: kicker.spotlightWindow.openSearch(true)
-        },
-        PlasmaExtras.MenuItem {
             text: i18n("Applications")
             onClicked: tahoeMenu.openScope(MainView.Applications, 0)
         },
