@@ -558,6 +558,8 @@ def button_accent(color):
 
 
 class GlassButton(QPushButton):
+    accented = False
+
     def focusInEvent(self, event):
         self.keyboard_focus = event.reason() in (
             Qt.FocusReason.TabFocusReason, Qt.FocusReason.BacktabFocusReason,
@@ -573,13 +575,20 @@ class GlassButton(QPushButton):
 
     def paint_face(self, painter):
         palette = self.palette()
-        fill = palette.highlight().color() if self.isEnabled() else palette.mid().color()
-        if self.isDown():
+        dark = palette.window().color().lightnessF() <= .5
+        fill = QColor("#505050" if dark else "#dedede")
+        ink = QColor("#f5f5f5" if dark else "#222222")
+        if self.accented and self.isEnabled():
+            fill = palette.highlight().color()
+            ink = QColor("white")
+        if not self.isEnabled():
+            ink = QColor("#aaaaaa" if dark else "#747474")
+        elif self.isDown():
             fill = fill.darker(118)
-        elif self.underMouse() and self.isEnabled():
+        elif self.underMouse():
             fill = fill.lighter(108)
-        ink = QColor("white")
-        fill = button_accent(fill)
+        if self.accented and self.isEnabled():
+            fill = button_accent(fill)
         rect = QRectF(self.rect()).adjusted(1, 1, -1, -2)
         radius = rect.height() / 2
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -3692,7 +3701,7 @@ class InstallerWindow(OpaqueSurface):
         self.back.setVisible(self.page not in ("progress", "done", "removed"))
         self.back.setText(self.t("Cancel" if self.reconfiguring and self.page in ("summary", "uninstall")
                                  else "Uninstall" if self.page == "welcome" else "Back"))
-        self.next.setText(self.t(
+        next_label = (
             "Save" if self.editing else
             "Update now" if self.review_version and self.page == "summary" else
             "Reinstall" if self.reinstall_requested and self.page == "summary" else
@@ -3701,7 +3710,10 @@ class InstallerWindow(OpaqueSurface):
             "Cancel" if self.page == "progress" else
             "Open Settings" if self.page == "done" and self.install_activated() else
             "Close" if self.page in ("done", "removed") else
-            "Retry" if self.page == "error" else "Next"))
+            "Retry" if self.page == "error" else "Next")
+        self.next.accented = next_label in ("Install", "Uninstall")
+        self.back.accented = self.page == "welcome"
+        self.next.setText(self.t(next_label))
         self.next.setVisible(self.page not in MATERIAL_PAGES)
         self.next.setEnabled(not self.updating)
         self.back.setEnabled(not self.updating)
@@ -4566,6 +4578,7 @@ class InstallerWindow(OpaqueSurface):
         reinstall.clicked.connect(lambda: self.open_settings_operation("summary", reinstall=True))
         actions.addWidget(reinstall)
         uninstall = GlassButton(self.t("Uninstall"))
+        uninstall.accented = True
         uninstall.setFont(control_font)
         uninstall.setObjectName("settingsUninstall")
         uninstall.clicked.connect(lambda: self.open_settings_operation("uninstall"))
