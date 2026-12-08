@@ -34,7 +34,7 @@ from distro import (
     qt6_plugins_dir,
 )
 from log import note
-from steps._native_build import cmake_build
+from steps._native_build import cmake_build, kwin_sdk_headers
 from steps._helpers import (
     HOME,
     _as_root,
@@ -248,7 +248,7 @@ def build() -> None:
     except (OSError, ValueError) as exc:
         fail(tr('KDE Rounded Corners compatibility patch failed ({exc})', exc=exc))
         return
-    cmake_build(SOURCE, BUILD, "KDE Rounded Corners")
+    cmake_build(SOURCE, BUILD, "KDE Rounded Corners", extra_sources=kwin_sdk_headers())
 
 
 def _effect_active() -> bool | None:
