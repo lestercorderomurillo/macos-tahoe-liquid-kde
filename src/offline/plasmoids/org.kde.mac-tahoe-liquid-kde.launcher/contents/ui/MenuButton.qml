@@ -22,6 +22,29 @@ Item {
     implicitWidth: button.width + (clearButton.visible ? clearButton.width + 4 : 0)
     implicitHeight: button.height
 
+    component GlassHighlight: Item {
+        required property bool highlighted
+        opacity: highlighted ? 1 : 0
+        scale: highlighted ? 1.09 : 1
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(parent.width, parent.height) - 3
+            height: width
+            radius: width / 2
+            antialiasing: true
+            border.pixelAligned: false
+            border.width: 0.75
+            border.color: "#55ffffff"
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#42ffffff" }
+                GradientStop { position: 0.5; color: "#18ffffff" }
+                GradientStop { position: 1; color: "#29ffffff" }
+            }
+        }
+    }
+
     PC3.RoundButton {
         id: clearButton
         objectName: "clearClipboardHistory"
@@ -31,11 +54,14 @@ Item {
         flat: true
         width: button.width
         height: button.height
+        background: GlassHighlight { highlighted: clearButton.hovered || clearButton.down || clearButton.visualFocus }
         Image {
             anchors.centerIn: parent
             width: 22
             height: width
             source: Qt.resolvedUrl("icons/ClipboardTrash.svg")
+            sourceSize: Qt.size(88, 88)
+            mipmap: true
             fillMode: Image.PreserveAspectFit
             opacity: clearButton.enabled ? 1 : 0.6
         }
@@ -79,6 +105,7 @@ Item {
             Repeater {
                 model: 3
                 Rectangle {
+                    antialiasing: true
                     width: 2.6
                     height: 2.6
                     radius: width / 2
@@ -87,14 +114,16 @@ Item {
             }
         }
         background: Item {
+            GlassHighlight { anchors.fill: parent; highlighted: button.hovered || button.down || button.visualFocus }
             Rectangle {
                 anchors.centerIn: parent
                 width: main.tahoeStyle ? 22 : parent.width
                 height: main.tahoeStyle ? 22 : parent.height
-                color: button.down || (main.tahoeStyle && button.hovered) ? main.contrastBgColor : "transparent"
+                color: "transparent"
+                antialiasing: true
+                border.pixelAligned: false
                 border.width: main.tahoeStyle ? 1.25 : 0
                 border.color: Qt.rgba(foregroundColor.r, foregroundColor.g, foregroundColor.b, 0.85)
-                Behavior on color { ColorAnimation { duration: main.tahoeStyle ? 100 : 0 } }
                 radius: height / 2
             }
         }
