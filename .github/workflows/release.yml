@@ -66,9 +66,11 @@ jobs:
             sha256sum -c "$checksum"
           ) &
           icons=$!
-          python3 .github/scripts/release_evidence.py --fetch-refs
+          python3 .github/scripts/release_evidence.py --fetch-refs &
+          evidence=$!
           python3 src/scripts/component_manifest.py
           test "$(git describe --tags --exact-match HEAD)" = "v$(cat VERSION)"
+          wait "$evidence"
           wait "$source_archive"
           wait "$icons"
       - name: Publish installable release
@@ -89,17 +91,24 @@ jobs:
             release_flags=(--latest)
           fi
           assets=("$RUNNER_TEMP/MacTahoeLiquidKde-Icons.zip" "$RUNNER_TEMP/tahoe-source.json")
-          if published=$(gh release view "$tag" --json assets); then
-            for asset in "${assets[@]}"; do
-              name=${asset##*/}
+          if gh release create "$tag" "${assets[@]}" --verify-tag --title "$title" --notes-file "$notes" "${release_flags[@]}"; then
+            exit 0
+          fi
+
+          # Recover an existing release only after checking every existing asset.
+          published=$(gh release view "$tag" --json assets,isDraft)
+          jq -e '.isDraft == false' <<< "$published" >/dev/null
+          missing=()
+          for asset in "${assets[@]}"; do
+            name=${asset##*/}
+            if jq -e --arg name "$name" '.assets | any(.name == $name)' <<< "$published" >/dev/null; then
               expected=$(sha256sum "$asset" | cut -d ' ' -f 1)
               digest=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest' <<< "$published")
-              if [[ -z "$digest" ]]; then
-                gh release upload "$tag" "$asset"
-              else
-                test "$digest" = "sha256:$expected"
-              fi
-            done
-          else
-            gh release create "$tag" "${assets[@]}" --verify-tag --title "$title" --notes-file "$notes" "${release_flags[@]}"
+              test "$digest" = "sha256:$expected"
+            else
+              missing+=("$asset")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            gh release upload "$tag" "${missing[@]}"
           fi
