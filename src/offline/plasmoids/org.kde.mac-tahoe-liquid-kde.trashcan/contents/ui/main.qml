@@ -187,6 +187,7 @@ PlasmoidItem {
 
         // macOS Dock separator between the apps and the Trash.
         Rectangle {
+            id: trashDivider
             visible: root.separatorGap > 0
             width: 1
             height: Math.round(parent.height * 0.62)
@@ -194,6 +195,16 @@ PlasmoidItem {
             x: Math.round(root.separatorGap / 2)
             color: Kirigami.Theme.textColor
             opacity: 0.32
+            NativeLauncher.DockWaveAgent {
+                id: trashDividerWave
+                item: trashDivider
+                enabled: root.inPanel && Plasmoid.formFactor === PlasmaCore.Types.Horizontal && trashDivider.visible
+                divider: true
+                topEdge: Plasmoid.location === PlasmaCore.Types.TopEdge
+            }
+            transform: Translate {
+                x: trashDividerWave.shiftX
+            }
         }
 
         DragDrop.DropArea {

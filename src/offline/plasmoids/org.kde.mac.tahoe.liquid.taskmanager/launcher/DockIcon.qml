@@ -17,9 +17,21 @@ Item {
     property alias active: icon.active
     property bool inPanel: true
     property bool hovered: false
-    scale: inPanel && !vertical && hovered ? 1.09 : 1.0
-    transformOrigin: Item.Center
+    DockWaveAgent {
+        id: wave
+        item: root
+        enabled: root.inPanel && !root.vertical
+        topEdge: root.location === PlasmaCore.Types.TopEdge
+    }
+    z: wave.active ? wave.zOrder : 0
+    scale: wave.active ? wave.scale : (inPanel && !vertical && hovered ? 1.09 : 1.0)
+    transformOrigin: !wave.active ? Item.Center
+        : (root.location === PlasmaCore.Types.TopEdge ? Item.Top : Item.Bottom)
+    transform: Translate {
+        x: wave.shiftX
+    }
     Behavior on scale {
+        enabled: !wave.active
         NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
     }
     property bool normalizeTrashArtwork: false

@@ -126,19 +126,45 @@ PlasmaCore.ToolTipArea {
     readonly property real reducedDockScale: 1.0 + (configuredDockScale - 1.0) * 0.9
     readonly property real dockScale: dockMagnified ? reducedDockScale : 1.0
 
+    NativeLauncher.DockWaveAgent {
+        id: dockWave
+        item: task
+        enabled: !task.inPopup && !tasksRoot.vertical
+        maxScale: task.configuredDockScale
+    }
+
     // Transform the complete delegate so badges, audio/mute controls, progress,
     // and group indicators stay attached to the icon during magnification.
     // Layout geometry remains unchanged, so neighbouring tasks do not jump.
     z: dockMagnified ? 10 : 0
     scale: dockScale
-    transformOrigin: Item.Center
+    transformOrigin: !dockWave.active ? Item.Center
+        : (dockWave.topEdge ? Item.Top : Item.Bottom)
+    Binding {
+        target: task
+        property: "z"
+        when: dockWave.active
+        value: dockWave.zOrder
+    }
+    Binding {
+        target: task
+        property: "scale"
+        when: dockWave.active
+        value: dockWave.scale
+    }
     Behavior on scale {
+        enabled: !dockWave.active
         NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
     }
 
     active: !inPopup && !tasksRoot.groupDialog && task.contextMenu?.status !== PlasmaExtras.Menu.Open
     interactive: model.IsWindow || mainItem.playerData
     location: Plasmoid.location
+    Binding {
+        target: dockWave
+        property: "topEdge"
+        value: Plasmoid.location === PlasmaCore.Types.TopEdge
+    }
     mainItem: !Plasmoid.configuration.showToolTips || !model.IsWindow ? pinnedAppToolTipDelegate : openWindowToolTipDelegate
 
     onXChanged: {
@@ -200,9 +226,15 @@ PlasmaCore.ToolTipArea {
             }
         }
     }
-    transform: Translate {
-        id: translateTransform
-    }
+    transform: [
+        Translate {
+            id: translateTransform
+        },
+        Translate {
+            id: waveTranslate
+            x: dockWave.shiftX
+        }
+    ]
 
     Accessible.name: model.display
     Accessible.description: {

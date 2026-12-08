@@ -81,8 +81,19 @@ PlasmoidItem {
     }
     Component.onCompleted: Qt.callLater(updateRecentApps)
     component Divider: Item {
+        id: dividerItem
         width: root.vertical ? root.width : root.gap
         height: root.vertical ? root.gap : root.height
+        NativeLauncher.DockWaveAgent {
+            id: dividerWave
+            item: dividerItem
+            enabled: !root.vertical && dividerItem.visible
+            divider: true
+            topEdge: Plasmoid.location === PlasmaCore.Types.TopEdge
+        }
+        transform: Translate {
+            x: dividerWave.shiftX
+        }
         Rectangle {
             anchors.centerIn: parent
             width: root.vertical ? Math.round(parent.width * 0.62) : 1

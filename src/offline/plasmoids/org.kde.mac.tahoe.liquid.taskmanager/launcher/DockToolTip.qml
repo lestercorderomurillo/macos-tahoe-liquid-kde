@@ -28,6 +28,24 @@ Item {
     property alias text: label.text
     // Plasma reparents the delegate into its shared tooltip window on hover.
     readonly property var popup: tip.popupOwner && Window.window?.mainItem === tip.popupOwner ? Window.window : null
+    readonly property var trackedTooltipWindow: tip.popup ?? tip.Window.window
+    property var previousTooltipWindow: null
+    onTrackedTooltipWindowChanged: {
+        if (previousTooltipWindow && previousTooltipWindow !== trackedTooltipWindow)
+            DockWaveController.unregisterTooltipWindow(previousTooltipWindow);
+        previousTooltipWindow = trackedTooltipWindow;
+        if (trackedTooltipWindow)
+            DockWaveController.registerTooltipWindow(trackedTooltipWindow);
+    }
+    Component.onCompleted: {
+        previousTooltipWindow = trackedTooltipWindow;
+        if (trackedTooltipWindow)
+            DockWaveController.registerTooltipWindow(trackedTooltipWindow);
+    }
+    Component.onDestruction: {
+        if (previousTooltipWindow)
+            DockWaveController.unregisterTooltipWindow(previousTooltipWindow);
+    }
     readonly property Item frame: {
         for (const child of popup?.contentItem.children ?? []) {
             for (const item of child.children) {
