@@ -312,7 +312,7 @@ Timer {
             case 2:
                 verifyPopupSize();
                 verify(root.width === inlineWidth && root.height === inlineHeight, "late resize restored");
-                verify(searchList.count === 9, "native application search returns the nine seeded desktop entries");
+                verify(searchList.currentView.count === 9, "native application search returns the nine seeded desktop entries");
                 verify(root.visible && !kicker.spotlightWindow?.visible, "legacy preset keeps a single window");
                 verify(searchBar.textField.text === "Launcher Probe", "legacy preset preserves inline query");
                 searchBar.textField.clear();

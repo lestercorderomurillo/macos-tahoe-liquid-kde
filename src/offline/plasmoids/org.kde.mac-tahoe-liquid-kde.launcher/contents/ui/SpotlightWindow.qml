@@ -6,6 +6,7 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import QtQuick.Shapes
 import QtQuick.Controls.impl as ControlsImpl
@@ -79,7 +80,8 @@ PlasmaCore.Dialog {
     readonly property bool modeMenu: modeChooserVisible && smartSearch
     readonly property bool modeButtons: modeChooserVisible && !smartSearch
     readonly property bool hasResults: !browsing && !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
-    readonly property bool fileGrid: scope === Native.SpotlightModel.Files && !input.text.trim()
+    readonly property bool browsingFiles: scope === Native.SpotlightModel.Files && !input.text.trim()
+    readonly property bool gridResults: scope !== Native.SpotlightModel.Everywhere && !Plasmoid.configuration.showAllAppsInList
     property bool showAllMatches: false
     readonly property bool smartQuery: !browsing && smartSearch && !chat && scope === Native.SpotlightModel.Everywhere && input.text.trim() !== ""
     readonly property bool questionOnly: smartQuery && !showAllMatches && matches.webOnly
@@ -502,9 +504,9 @@ PlasmaCore.Dialog {
                         return;
                     }
                     if (popup.previewing && (event.key === Qt.Key_Escape || event.key === Qt.Key_Space)) popup.previewUrl = "";
-                    else if ((event.key === Qt.Key_Space && (list.keyboardSelection || popup.fileGrid))
+                    else if ((event.key === Qt.Key_Space && (list.keyboardSelection || (popup.gridResults && popup.browsingFiles)))
                              || (event.key === Qt.Key_Y && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)))) {
-                        const url = matches.fileAt(popup.fileGrid ? files.currentIndex : list.currentIndex);
+                        const url = matches.fileAt(popup.gridResults ? files.currentIndex : list.currentIndex);
                         if (!url.toString()) return;
                         popup.previewUrl = url;
                     } else if (n >= 0 && n < 4 && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) popup.choose(n);
@@ -519,12 +521,14 @@ PlasmaCore.Dialog {
                         else if (popup.modeChooserVisible) popup.choosing = false;
                         else popup.visible = false;
                     } else if ((event.key === Qt.Key_Right || event.key === Qt.Key_Down) && popup.canChooseMode) popup.choosing = true;
-                    else if (event.key === Qt.Key_Down) { popup.showAllMatches = true; if (popup.fileGrid) files.moveCurrentIndexDown(); else list.incrementCurrentIndex(); list.keyboardSelection = true; }
-                    else if (event.key === Qt.Key_Up) { if (popup.fileGrid) files.moveCurrentIndexUp(); else list.decrementCurrentIndex(); list.keyboardSelection = true; }
+                    else if (event.key === Qt.Key_Down) { popup.showAllMatches = true; if (popup.gridResults) files.moveCurrentIndexDown(); else list.incrementCurrentIndex(); list.keyboardSelection = true; }
+                    else if (popup.gridResults && !input.text && event.key === Qt.Key_Left) { files.moveCurrentIndexLeft(); list.keyboardSelection = true; }
+                    else if (popup.gridResults && !input.text && event.key === Qt.Key_Right) { files.moveCurrentIndexRight(); list.keyboardSelection = true; }
+                    else if (event.key === Qt.Key_Up) { if (popup.gridResults) files.moveCurrentIndexUp(); else list.decrementCurrentIndex(); list.keyboardSelection = true; }
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         if (popup.smartSearch && popup.scope === Native.SpotlightModel.Everywhere
                             && (popup.chat || (!list.keyboardSelection && (matches.searchPending || list.count === 0 || matches.webOnly || list.currentItem?.webResult)))) popup.ask();
-                        else if (matches.activate(popup.fileGrid ? files.currentIndex : list.currentIndex)) popup.visible = false;
+                        else if (matches.activate(popup.gridResults ? files.currentIndex : list.currentIndex)) popup.visible = false;
                     } else return;
                     event.accepted = true;
                 }
@@ -615,13 +619,13 @@ PlasmaCore.Dialog {
             id: filters
             opacity: popup.scopeContentOpacity
             x: kicker.categorySideInset + (classicFiles ? 4 : 0)
-            y: popup.barHeight + popup.gap + (popup.smartSearch && popup.fileGrid ? kicker.siriCategoryTopInset : kicker.categoryTopInset)
+            y: popup.barHeight + popup.gap + (popup.smartSearch && popup.browsingFiles ? kicker.siriCategoryTopInset : kicker.categoryTopInset)
             width: canvas.width - 2 * x
             height: kicker.categoryHeight
             visible: !popup.previewing && popup.resultsPanel && !popup.inlineAnswer && (classicFiles || matches.filters.length > 0) && popup.scope !== Native.SpotlightModel.Actions
-            orientation: ListView.Horizontal; spacing: popup.smartSearch && popup.fileGrid ? kicker.siriCategorySpacing : kicker.categorySpacing; clip: true
+            orientation: ListView.Horizontal; spacing: popup.smartSearch && popup.browsingFiles ? kicker.siriCategorySpacing : kicker.categorySpacing; clip: true
             // Keep the Tahoe format bar useful when the recent files have few extensions.
-            readonly property bool classicFiles: popup.fileGrid && !popup.smartSearch
+            readonly property bool classicFiles: popup.browsingFiles && !popup.smartSearch
             readonly property var commonFormats: ["PDF", "TXT", "PNG", "JPG", "DOCX", "XLSX", "CSV", "MD", "ZIP"]
             model: classicFiles ? [...new Set([...matches.filters, ...commonFormats])] : matches.filters
             delegate: CategoryPill {
@@ -667,13 +671,13 @@ PlasmaCore.Dialog {
             }
             onClicked: if (matches.activate(tile.fileRow)) popup.visible = false
             // The canvas outlives the result delegate while another app reads the drop.
-            DragHandler { target: null; onActiveChanged: if (active) dragHelper.startDrag(canvas, tile.fileUrl, tile.fileIcon) }
+            DragHandler { enabled: tile.fileUrl.toString().length > 0; target: null; onActiveChanged: if (active) dragHelper.startDrag(canvas, tile.fileUrl, tile.fileIcon) }
         }
         GridView {
             parent: pageContents
             id: files
             opacity: popup.scopeContentOpacity
-            visible: !popup.previewing && popup.fileGrid
+            visible: !popup.previewing && popup.resultsPanel && popup.gridResults && !popup.inlineAnswer
             readonly property int inset: popup.smartSearch ? 20 : 8
             readonly property int columns: popup.smartSearch ? 4 : 5
             readonly property int headingHeight: popup.smartSearch ? 30 : 25
@@ -683,7 +687,7 @@ PlasmaCore.Dialog {
             height: Math.max(0, popup.bodyHeight - popup.filterHeight - 2 * inset)
             cellWidth: width / columns
             cellHeight: popup.smartSearch ? 92 : 126; clip: true
-            model: popup.fileGrid ? matches : null
+            model: visible ? matches : null
             header: Column {
                 id: fileHeader
                 onHeightChanged: if (filters.classicFiles) Qt.callLater(files.positionViewAtBeginning)
@@ -711,6 +715,7 @@ PlasmaCore.Dialog {
                 Rectangle { visible: parent.suggestions.length > 0; width: parent.width; height: 1; color: "#30ffffff" }
                 SearchLabel {
                     height: files.headingHeight
+                    visible: popup.browsingFiles
                     text: i18n("Recents"); color: popup.ink; font.bold: true
                 }
             }
@@ -718,14 +723,14 @@ PlasmaCore.Dialog {
                 required property var model
                 required property int index
                 fileRow: index
-                fileUrl: model.url
+                fileUrl: model.fileResult ? model.url : ""
                 fileIcon: model.decoration
                 fileName: model.display
                 marked: GridView.isCurrentItem
             }
             SearchLabel {
                 anchors.centerIn: parent
-                visible: filters.classicFiles && !files.count && !matches.searchPending
+                visible: !files.count && !matches.searchPending
                 text: i18n("No matches")
                 color: popup.ink
             }
@@ -760,7 +765,7 @@ PlasmaCore.Dialog {
             parent: pageContents
             id: list
             opacity: popup.scopeContentOpacity
-            visible: !popup.previewing && popup.resultsPanel && !popup.fileGrid && !popup.inlineAnswer
+            visible: !popup.previewing && popup.resultsPanel && !popup.gridResults && !popup.inlineAnswer
             readonly property int topInset: popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 15 : 8
             y: popup.barHeight + popup.gap + popup.filterHeight + topInset; x: 8
             width: canvas.width - 16

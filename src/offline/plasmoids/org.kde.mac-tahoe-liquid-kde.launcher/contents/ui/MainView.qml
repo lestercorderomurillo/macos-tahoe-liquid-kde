@@ -60,7 +60,7 @@ Item {
         if (smartSurface && kicker.spotlightWindow.inputField.text !== searchText)
             kicker.spotlightWindow.inputField.text = searchText;
     }
-    readonly property Item browserKeyTarget: clipboardMode ? clipboardView : showingResults ? searchList : appList.viewItem
+    readonly property Item browserKeyTarget: clipboardMode ? clipboardView : showingResults ? searchList.currentView : appList.viewItem
 	readonly property bool searching: searchText !== ""
 	readonly property var searchBar: smartSurface ? browserControls : inlineSearchBar
 	readonly property bool detachedSearch: root.floatingSearch
@@ -148,7 +148,7 @@ Item {
     }
     // Moving glyphs immediately leave their sampled backdrop. Keep their last
     // tint during a flick and sample the final position when scrolling settles.
-    readonly property var appsViewport: showingResults ? searchList : appList.viewItem
+    readonly property var appsViewport: showingResults ? searchList.currentView : appList.viewItem
     readonly property Item scrollingContent: root.browserVisible && !clipboardMode && root.glassSettings.dynamicTinting
         && (appsViewport?.moving || appsViewport?.movedWithWheel) ? appsViewport.contentItem : null
     readonly property color appMaterialFill: materialFill(root.glassSettings)
@@ -222,7 +222,7 @@ Item {
 				id: inlineSearchBar
 				anchors.fill: parent
 				Keys.priority: Keys.AfterItem
-				Keys.forwardTo: clipboardMode ? clipboardView : showingResults ? searchList : appList.viewItem
+				Keys.forwardTo: clipboardMode ? clipboardView : showingResults ? searchList.currentView : appList.viewItem
 			}
 		}
 

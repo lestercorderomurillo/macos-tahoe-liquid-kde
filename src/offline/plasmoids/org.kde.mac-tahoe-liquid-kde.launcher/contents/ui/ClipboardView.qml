@@ -7,6 +7,7 @@
 import org.kde.mac.tahoe.launcher as Ink
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
@@ -15,6 +16,7 @@ import org.kde.plasma.extras as PlasmaExtras
 FocusScope {
     id: view
     readonly property bool menuOpen: actions.visible
+    readonly property bool listMode: Plasmoid.configuration.showAllAppsInList
     property var actionItem: null
     readonly property var entries: {
         const query = main.searchText.trim().toLocaleLowerCase();
@@ -35,8 +37,10 @@ FocusScope {
             main.clipboard.copy(entries[list.currentIndex].id);
     }
     Keys.onPressed: event => {
-        if (event.key === Qt.Key_Down) list.incrementCurrentIndex();
-        else if (event.key === Qt.Key_Up) list.decrementCurrentIndex();
+        if (event.key === Qt.Key_Down) list.moveCurrentIndexDown();
+        else if (event.key === Qt.Key_Up) list.moveCurrentIndexUp();
+        else if (!listMode && event.key === Qt.Key_Left) list.moveCurrentIndexLeft();
+        else if (!listMode && event.key === Qt.Key_Right) list.moveCurrentIndexRight();
         else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) choose();
         else if (event.key === Qt.Key_Delete && list.currentIndex >= 0) {
             const item = entries[list.currentIndex];
@@ -48,13 +52,14 @@ FocusScope {
         else return;
         event.accepted = true;
     }
-    ListView {
+    GridView {
         id: list
         objectName: "clipboardHistory"
         anchors.fill: parent
         clip: true
         model: view.entries
-        spacing: 0
+        cellWidth: width / (view.listMode ? 1 : Math.max(1, Math.floor(width / 145)))
+        cellHeight: Math.round(main.textSize * (view.listMode ? 5.2 : 10))
         boundsBehavior: Flickable.StopAtBounds
         keyNavigationWraps: false
         Controls.ScrollBar.vertical: Scrollbar { viewport: list }
@@ -62,8 +67,8 @@ FocusScope {
             id: row
             required property var modelData
             required property int index
-            width: list.width
-            height: Math.round(main.textSize * 5.2)
+            width: list.cellWidth
+            height: list.cellHeight
             padding: 8
             hoverEnabled: true
             onHoveredChanged: if (hovered) list.currentIndex = index
@@ -80,8 +85,10 @@ FocusScope {
                 radius: 10
                 color: list.currentIndex === row.index ? main.contrastBgColor : "transparent"
             }
-            contentItem: RowLayout {
-                spacing: 14
+            contentItem: GridLayout {
+                columns: view.listMode ? 3 : 2
+                columnSpacing: view.listMode ? 14 : 4
+                rowSpacing: 2
                 Item {
                     Layout.preferredWidth: 36
                     Layout.preferredHeight: 40
@@ -100,6 +107,9 @@ FocusScope {
                     }
                 }
                 ColumnLayout {
+                    Layout.row: view.listMode ? 0 : 1
+                    Layout.column: view.listMode ? 1 : 0
+                    Layout.columnSpan: view.listMode ? 1 : 2
                     Layout.fillWidth: true
                     spacing: 2
                     Text {
@@ -141,6 +151,9 @@ FocusScope {
                 }
                 Controls.ToolButton {
                     id: copyButton
+                    Layout.row: 0
+                    Layout.column: view.listMode ? 2 : 1
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     Layout.preferredWidth: 28
                     Layout.preferredHeight: 28
                     padding: 7

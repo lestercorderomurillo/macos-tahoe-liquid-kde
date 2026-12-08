@@ -17,7 +17,7 @@ GridView {
     property bool canMoveWithKeyboard: false
     property bool showFavorites: false
 
-    readonly property int columns: root.columns
+    property int columns: root.columns
 
     reuseItems: true
     focus: true

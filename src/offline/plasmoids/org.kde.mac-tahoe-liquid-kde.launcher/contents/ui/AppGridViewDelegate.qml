@@ -43,7 +43,7 @@ Item {
 		pooled = false;
 	}
 
-	property bool hasActionList: ((model.favoriteId !== null) || (("hasActionList" in model) && (model.hasActionList !== null)))
+	property bool hasActionList: typeof triggerModel?.activate !== "function" && ((model.favoriteId !== null) || (("hasActionList" in model) && (model.hasActionList !== null)))
 		
 
 	function openActionMenu(visualParent, x, y) {
@@ -53,7 +53,11 @@ Item {
 	}
 
 	function trigger() {
-		triggerModel.trigger(index, "", null);
+		if (typeof triggerModel.activate === "function") {
+			if (!triggerModel.activate(index)) return;
+		} else {
+			triggerModel.trigger(index, "", null);
+		}
 		root.toggle()
 	}
 
@@ -182,7 +186,7 @@ Item {
 		property point pressPoint
 		onPressed: mouse => { pressPoint = Qt.point(mouse.x, mouse.y); dragStarted = false }
 		onPositionChanged: mouse => {
-			if (pressedButtons === Qt.LeftButton && !dragStarted
+			if (pressedButtons === Qt.LeftButton && model.url && !dragStarted
 			        && dragHelper.isDrag(pressPoint.x, pressPoint.y, mouse.x, mouse.y)) {
 				dragStarted = true
 				if ("pluginName" in model) {
