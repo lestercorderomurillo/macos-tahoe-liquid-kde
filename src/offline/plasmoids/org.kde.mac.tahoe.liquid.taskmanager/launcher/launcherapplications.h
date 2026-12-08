@@ -14,7 +14,9 @@
 #include <KConfigWatcher>
 #include <KSharedConfig>
 #include <QAction>
+#include <QFile>
 #include <QIcon>
+#include <QStandardPaths>
 #include <QPainter>
 #include <QQuickItem>
 #include <QVariantList>
@@ -25,6 +27,7 @@ class LauncherApplications : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
+    Q_PROPERTY(bool goldenGateEdition READ goldenGateEdition CONSTANT)
     Q_PROPERTY(QVariant smartSearchOverride READ smartSearchOverride NOTIFY smartSearchChanged)
 public:
     explicit LauncherApplications(QObject *parent = nullptr)
@@ -36,6 +39,14 @@ public:
             if (group.name() == QStringLiteral("Search"))
                 Q_EMIT smartSearchChanged();
         });
+    }
+
+    bool goldenGateEdition() const {
+        const auto marker = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+            QStringLiteral("plasma/plasmoids/org.kde.mac-tahoe-liquid-kde.launcher/contents/edition"));
+        QFile file(marker);
+        return !marker.isEmpty() && file.open(QIODevice::ReadOnly)
+            && file.readLine().trimmed() == QByteArrayLiteral("MacGoldenGate");
     }
 
     QVariant smartSearchOverride() const {

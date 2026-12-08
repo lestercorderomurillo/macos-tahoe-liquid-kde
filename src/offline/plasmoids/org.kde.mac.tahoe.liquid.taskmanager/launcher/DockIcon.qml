@@ -81,7 +81,7 @@ Item {
             // enlarge only the resulting artwork, not its requested icon size.
             width: parent.width
             height: parent.height
-            scale: root.artworkScale
+            scale: root.artworkScale * (root.inPanel ? DockMetrics.artworkScale : 1)
             // The trash body is centred at y=32.5 in its 64px canvas.
             y: root.normalizedTrash
                 ? -Math.min(paintedWidth, paintedHeight) * root.artworkScale / 128 : 0
