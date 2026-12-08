@@ -7,6 +7,14 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Expanded launcher centering in v0.106.1
+
+A KDE neon Wayland VM displayed the candidate at 3840 × 2160 with desktop scale 1.45.
+Spotlight and Applications retained their shared top edge at launcher scales 1.0 and 1.25.
+Search or Ask opened its Applications body below the stationary Siri field at 1.0.
+The isolated native fractional-scale launcher and personalization checks passed (13 tests).
+The VM used its own theme and application inventory.
+
 ## Glass continuity during category switches
 
 On a Plasma Wayland guest with the Golden Gate launcher frames installed,

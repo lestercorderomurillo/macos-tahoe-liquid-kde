@@ -2020,9 +2020,10 @@ class InstallerWindow(OpaqueSurface):
         self.defaults = defaults()
         existing_install = _theme_is_already_installed()
         self.existing_install = existing_install
-        self.display_scale_default = default_component_scale(self.screen())
+        self.scale_defaults = {"dock_scale": default_component_scale(self.screen()),
+                               "launcher_scale": self.defaults["launcher_scale"]}
         if not existing_install:
-            self.defaults.update(dock_scale=self.display_scale_default, launcher_scale=self.display_scale_default)
+            self.defaults.update(self.scale_defaults)
         self.defaults["appearance_explicit"] = False
         if existing_install:
             switching = default_layout_reset(existing_install)
@@ -5193,7 +5194,7 @@ class InstallerWindow(OpaqueSurface):
                 for button in group.buttons():
                     button.setAccessibleName(f"{label.text()} {button.text()}")
                     button.setChecked(button.text() == self.choices[key] + "×")
-            self.scale_reset.setText(self.t("Restore both scales") + f" ({self.display_scale_default}×)")
+            self.scale_reset.setText(self.t("Restore both scales"))
 
     def set_panel_scale(self, key, value):
         if self.choices[key] == value:
@@ -5208,7 +5209,7 @@ class InstallerWindow(OpaqueSurface):
 
     def restore_component_scales(self):
         for key in self.scale_rows:
-            self.set_panel_scale(key, self.display_scale_default)
+            self.set_panel_scale(key, self.scale_defaults[key])
 
     def scale_selector(self, key, title):
         from installer_choices import ENUMS
@@ -5220,11 +5221,12 @@ class InstallerWindow(OpaqueSurface):
             combo.setFixedWidth(PREFERENCE_SELECTOR_WIDTH)
         combo.setFont(relative_font(self, .76 if self.settings_mode else .86))
         combo.setAccessibleName(label.text())
-        combo.setToolTip(self.t("4K displays start at 1.25×. Other displays start at 1.0×."))
+        if key == "dock_scale":
+            combo.setToolTip(self.t("4K displays start at 1.25×. Other displays start at 1.0×."))
         label.setBuddy(combo)
         for value in ENUMS[key]:
             caption = value + "×"
-            if value == self.display_scale_default:
+            if value == self.scale_defaults[key]:
                 caption += " (" + self.t("Default") + ")"
             combo.addItem(caption, value)
         combo.setCurrentIndex(combo.findData(self.choices[key]))

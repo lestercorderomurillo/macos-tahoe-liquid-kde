@@ -73,10 +73,13 @@ PlasmoidItem {
     readonly property real interfaceScale: Plasmoid.configuration.interfaceScale >= 125 ? 1.25 : 1
     readonly property real availableLauncherWidth: Math.max(1, (workArea.width - 32) / interfaceScale)
     readonly property int maximumPreviewHeight: 621
-    readonly property point searchAnchor: Qt.point(
-        workArea.x + workArea.width / 2,
-        Math.round(workArea.y + Math.max(0, (workArea.height - 86 * interfaceScale) * 0.40)))
-    readonly property int searchHeightLimit: Math.max(1, workArea.y + workArea.height - searchAnchor.y - 16)
+    // Reserve the largest page this entry point can show before opening the compact bar.
+    readonly property int previewHeight: spotlightWindow?.smartSearch ? maximumPreviewHeight : 620
+    readonly property int searchHeightLimit: Math.max(1, Math.min(workArea.height - 32,
+        Math.max(Math.round(previewHeight * interfaceScale),
+            spotlightWindow?.smartSearch ? 0 : (appsWindow?.gridHeight ?? 0))))
+    readonly property point searchAnchor: Qt.point(workArea.x + workArea.width / 2,
+        Math.round(workArea.y + (workArea.height - searchHeightLimit) / 2))
     readonly property FontMetrics categoryFont: FontMetrics {
         font.family: "SF Pro Text"
         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.1

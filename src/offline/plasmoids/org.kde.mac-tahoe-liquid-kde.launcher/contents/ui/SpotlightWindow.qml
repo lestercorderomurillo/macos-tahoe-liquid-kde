@@ -57,7 +57,7 @@ PlasmaCore.Dialog {
     readonly property var modeIconSizes: [34, 26, 28, 25]
     property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
     Behavior on barHeight { enabled: popup.visible; NumberAnimation { id: barResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
-    readonly property size previewSize: smartSearch ? Qt.size(816, kicker.maximumPreviewHeight) : Qt.size(637, 620)
+    readonly property size previewSize: Qt.size(smartSearch ? 816 : 637, kicker.previewHeight)
     readonly property real uiScale: kicker.interfaceScale
     readonly property real logicalHeightLimit: kicker.searchHeightLimit / uiScale
     readonly property real targetSurfaceWidth: Math.min(kicker.availableLauncherWidth,
@@ -255,7 +255,8 @@ PlasmaCore.Dialog {
     onAnchoredLeftChanged: if (visible) position()
     onXChanged: if (visible && x !== anchoredLeft) position()
     onYChanged: if (visible && y !== kicker.searchAnchor.y) position()
-    onWorkAreaChanged: if (visible) position()
+    readonly property int anchoredTop: kicker.searchAnchor.y
+    onAnchoredTopChanged: if (visible) position()
 
     mainItem: Item {
         id: dialogSurface

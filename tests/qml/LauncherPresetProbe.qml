@@ -316,6 +316,14 @@ Timer {
                 verifyOptionsIcon(searchBar);
                 verifySearchContrast(searchBar);
                 verify(searchBar.textField.color === main.textColor, "search and app labels share the mode foreground");
+                const area = kicker.workArea;
+                const reserved = Math.min(area.height - 32,
+                    Math.max(root.gridHeight, Math.round(kicker.previewHeight * kicker.interfaceScale)));
+                verify(Math.abs(kicker.searchAnchor.y - (area.y + (area.height - reserved) / 2)) <= 0.5,
+                       "compact search reserves the centered expanded frame");
+                if (plasmoid.configuration.launcherPosition === 2)
+                    verify(Math.abs(root.popupPosition(root.width).y - (area.y + (area.height - root.height) / 2)) <= 0.5,
+                           "direct Apps centers its full frame");
                 presetProbe.inlineHeight = root.height;
                 presetProbe.inlineWidth = root.width;
                 // Exercise native geometry feedback before changing presets.

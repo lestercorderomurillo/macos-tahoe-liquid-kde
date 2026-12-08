@@ -212,7 +212,7 @@ Window {
 				y = screen.y + screen.height - anchor.height - height - panelSvg.margins.top - offset * 2.5;
 			}
 		} else {
-			y = workArea.y + (workArea.height - height) * 0.40
+			y = workArea.y + (workArea.height - height) / 2
 		}
 
 		const left = Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - width));

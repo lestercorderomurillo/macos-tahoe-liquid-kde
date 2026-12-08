@@ -1,35 +1,23 @@
 {
-  "version": "0.106.0",
+  "version": "0.106.1",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Combined development release including Dock and Spotlight scaling, launcher navigation and search, installer and Settings improvements, missed-release summaries, clock motion and KWin effect recovery.",
+  "scope": "Center expanded launcher frames and default the 4K launcher to 1.0\u00d7.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_update.py tests/test_component_cache.py tests/test_kwin_plugin_compat.py tests/test_installer_wizard.py::test_native_wizard_navigation_preserves_choices_and_waits_for_completion (43 passed)",
+      "command": "Isolated test_native_launcher_fractional_scale and tests/test_personalization_settings.py (13 passed)",
       "result": "passed"
     },
     {
-      "command": "python3 src/scripts/component_manifest.py",
+      "command": "KDE neon Wayland 4K capture of compact and expanded Spotlight at both launcher scales, plus Siri Search or Ask at 1.0\u00d7",
       "result": "passed"
     },
     {
-      "command": "python3 .github/scripts/check_gallery.py origin/main HEAD",
-      "result": "passed"
-    },
-    {
-      "command": "KDE neon Wayland VM, Qt 6.11.1: open General, enter Software Update, display twelve fixture summaries without clipping, then clear the list on an up-to-date check in each edition.",
-      "result": "passed"
-    },
-    {
-      "command": "Isolated X11 launcher preset and clipboard probes, compiled blur-region test, multilingual catalog suite and installer update layout regressions (249 passed).",
-      "result": "passed"
-    },
-    {
-      "command": "Collect the full CI shard and verify the committed component hashes and Spotlight animation in a fresh checkout with bytecode enabled.",
+      "command": "python src/scripts/component_manifest.py",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested the combined next 0.x recommended release of both editions after reviewing the Software Update preview.",
-  "coverage_limits": "The 43 focused cases cover release detection, component cache, KWin compatibility and Settings navigation for both editions. Previous Plasma Wayland launcher and Dock exercises and their limits are recorded in TESTING.md. The Settings navigation runs used Qt offscreen. Physical display hotplug, a real KWin package upgrade, and an end-to-end X11 installation were not repeated for this release.",
-  "source_sha256": "ebad8bd253d35b11d1d14f5d7d29b3f4da91e405938720532a623d6904e656bd"
+  "approval": "Maintainer approved the displayed 4K candidate at both scales for the recommended paired release.",
+  "coverage_limits": "VM display scale 1.45. The Siri capture covers opening Applications. Online answers and monitor hotplug were not exercised.",
+  "source_sha256": "e615a7d79a87e2e784dfb2c07036754dc99018fead36bc56ff6317fbd6c21f4c"
 }
