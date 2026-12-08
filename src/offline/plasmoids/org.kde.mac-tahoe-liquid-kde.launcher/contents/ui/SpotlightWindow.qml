@@ -579,14 +579,16 @@ PlasmaCore.Dialog {
         }
         Column {
             parent: pageContents
-            y: body.y + 10; x: 8
-            width: canvas.width - 16
+            y: body.y + 10; x: kicker.categorySideInset
+            width: canvas.width - 2 * x
             visible: popup.modeMenu && !bodyResize.running && popup.bodyHeight === popup.modeMenuHeight
             Controls.ItemDelegate {
                 visible: popup.lastQuestion.length > 0
                 hoverEnabled: true
                 onHoveredChanged: if (hovered) popup.modeIndex = -1
                 width: parent.width; height: visible ? 62 : 0
+                leftInset: 0
+                rightInset: 0
                 leftPadding: 24
                 rightPadding: 24
                 text: popup.lastQuestion
@@ -614,6 +616,8 @@ PlasmaCore.Dialog {
                     width: parent.width; height: 50
                     hoverEnabled: true
                     onHoveredChanged: if (hovered) popup.modeIndex = index
+                    leftInset: 0
+                    rightInset: 0
                     leftPadding: 20
                     rightPadding: 58
                     background: Rectangle { radius: 10; color: popup.modeIndex === index ? "#28ffffff" : "transparent" }
@@ -656,6 +660,8 @@ PlasmaCore.Dialog {
             required property string fileName
             property bool marked: false
             property bool suggestion: false
+            leftInset: 0
+            rightInset: 0
             width: files.cellWidth; height: files.cellHeight
             padding: 4
             hoverEnabled: true
@@ -759,7 +765,9 @@ PlasmaCore.Dialog {
         Controls.AbstractButton {
             parent: pageContents
             id: calculation
-            x: 20; y: body.y; width: canvas.width - 40; height: body.height
+            leftInset: 0
+            rightInset: 0
+            x: kicker.categorySideInset; y: body.y; width: canvas.width - 2 * x; height: body.height
             visible: popup.inlineAnswer
             hoverEnabled: true
             background: Rectangle { radius: 12; color: calculation.hovered ? "#38ffffff" : "#26ffffff" }
@@ -801,6 +809,8 @@ PlasmaCore.Dialog {
                 required property bool webResult
                 required property bool fileResult
                 readonly property bool classicCalculation: !popup.smartSearch && matches.calculation !== ""
+                leftInset: 0
+                rightInset: 0
                 width: list.width
                 height: classicCalculation ? (index === 0 ? 64 : 56) : 42
                 hoverEnabled: true

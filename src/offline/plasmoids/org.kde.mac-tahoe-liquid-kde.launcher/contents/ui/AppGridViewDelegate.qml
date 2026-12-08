@@ -122,7 +122,7 @@ Item {
 	Rectangle {
 		id: appiconHighlight
 
-		width: parent.width - Kirigami.Units.smallSpacing * 2
+		width: parent.width
 		height: parent.height - Kirigami.Units.smallSpacing * 2
 		radius: 22
 		color: main.contrastBgColor

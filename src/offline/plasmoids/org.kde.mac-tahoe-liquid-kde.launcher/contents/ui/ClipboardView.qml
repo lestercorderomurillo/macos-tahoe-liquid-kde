@@ -85,6 +85,8 @@ FocusScope {
             required property int index
             width: list.cellWidth
             height: list.cellHeight
+            leftInset: 0
+            rightInset: 0
             padding: view.listMode ? 8 : 4
             hoverEnabled: true
             onHoveredChanged: if (hovered) list.currentIndex = index
