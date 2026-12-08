@@ -283,6 +283,7 @@ PlasmaCore.Dialog {
         component SearchLabel: Text { font.family: popup.textFamily }
         component GlassPane: Item {
             id: pane
+            property Gradient surfaceGradient: null
             property bool capsule: false
             readonly property bool circularCorners: capsule || popup.smartSearch
             readonly property real power: popup.smartSearch ? 2.35 : 3.3
@@ -313,6 +314,7 @@ PlasmaCore.Dialog {
                     border.width: pane.rimWidth
                     border.color: pane.rim
                     color: pane.fill
+                    gradient: pane.surfaceGradient
                 }
             }
             Component {
@@ -332,6 +334,13 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
+            surfaceGradient: popup.siriBar ? inputGlass : null
+            readonly property Gradient inputGlass: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.86 + 0.12 * field.fill.a) }
+                GradientStop { position: 0.23; color: Qt.rgba(0.03, 0.03, 0.035, 0.36 + 0.16 * field.fill.a) }
+                GradientStop { position: 0.50; color: Qt.rgba(0.08, 0.08, 0.09, 0.025 + 0.06 * field.fill.a) }
+                GradientStop { position: 1; color: Qt.rgba(0.12, 0.12, 0.13, 0.06 + 0.12 * field.fill.a) }
+            }
             material: popup.siriBar ? popup.siriOptics : popup.appsOptics
             visible: !popup.previewing
             capsule: popup.smartSearch || popup.bodyHeight === 0
@@ -445,19 +454,6 @@ PlasmaCore.Dialog {
             y: popup.conversation ? canvas.paintedHeight - height - 16 : field.y
             width: popup.conversation ? canvas.width - 2 * x : field.width
             height: popup.barHeight
-            Rectangle {
-                anchors.fill: parent
-                z: -1
-                visible: popup.siriBar
-                opacity: 0.25
-                radius: height / 2
-                antialiasing: true
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.94) }
-                    GradientStop { position: 0.48; color: Qt.rgba(0.055, 0.055, 0.062, 0.72) }
-                    GradientStop { position: 1; color: Qt.rgba(0.15, 0.15, 0.16, 0.32) }
-                }
-            }
             Rectangle {
                 visible: popup.conversation
                 anchors.fill: parent; radius: height / 2; antialiasing: true
