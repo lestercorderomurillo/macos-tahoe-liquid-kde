@@ -69,7 +69,8 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
     addGroup(i18n("Finder"), {QStringLiteral("finder")});
     addGroup(i18n("Menus and top panel"), {QStringLiteral("menus"), QStringLiteral("panel")});
     addGroup(i18n("System popups"), {QStringLiteral("control-center"), QStringLiteral("popups")});
-    addGroup(i18n("Launcher"), {QStringLiteral("apps"), QStringLiteral("search")});
+    addGroup(i18n("Apps"), {QStringLiteral("apps")});
+    addGroup(i18n("Siri AI"), {QStringLiteral("search")});
     addGroup(i18n("Dock"), {QStringLiteral("dock")});
     ui.presetGroupForm->addRow(i18n("Component"), m_componentSelector);
     auto *rowLayout = new QHBoxLayout;

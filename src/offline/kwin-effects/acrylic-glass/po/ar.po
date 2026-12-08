@@ -164,8 +164,11 @@ msgstr "كثافة الجهاز الضخم، 0 يمنعها"
 msgid "Invalid contrast preset: %1"
 msgstr "إعداد التباين المسبق غير صالح: %1"
 
-msgid "Launcher"
-msgstr "القاذف"
+msgid "Apps"
+msgstr "التطبيقات"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "وضع الضوء"

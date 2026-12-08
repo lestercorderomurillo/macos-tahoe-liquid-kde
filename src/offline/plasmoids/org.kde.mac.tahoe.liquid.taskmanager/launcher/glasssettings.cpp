@@ -115,7 +115,7 @@ public:
             // including the detached field, whose native popup owns a separate frame.
             auto *item = qobject_cast<QQuickItem *>(object);
             auto *quick = qobject_cast<QQuickWindow *>(window);
-            const bool field = component == QStringLiteral("search") && source == QStringLiteral("dialogs/launcher-search");
+            const bool field = component == QStringLiteral("apps") && source == QStringLiteral("dialogs/launcher-search");
             const bool panel = source == QStringLiteral("dialogs/background")
                 && (!frameSource.isEmpty() || window->property("_mttkde_custom_frame_mask").toBool());
             if (quick && item && (field || panel) && item->isVisible() && item->size().toSize() == window->size()) {

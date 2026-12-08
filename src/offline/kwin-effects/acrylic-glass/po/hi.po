@@ -164,8 +164,11 @@ msgstr "किनारे हाइलाइट की तीव्रता. 0
 msgid "Invalid contrast preset: %1"
 msgstr "अमान्य कंट्रास्ट प्रीसेट: %1"
 
-msgid "Launcher"
-msgstr "प्रक्षेपण"
+msgid "Apps"
+msgstr "ऐप"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "प्रकाश मोड"

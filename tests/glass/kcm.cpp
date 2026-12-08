@@ -221,7 +221,7 @@ int main(int argc, char **argv)
     // Groups share individual edits within a profile.
     auto *components = control<QComboBox>(module.get(), QStringLiteral("componentSelector"));
     const QStringList groups{QStringLiteral("general"), QStringLiteral("about"), QStringLiteral("finder"), QStringLiteral("menus"),
-        QStringLiteral("control-center"), QStringLiteral("apps"), QStringLiteral("dock")};
+        QStringLiteral("control-center"), QStringLiteral("apps"), QStringLiteral("search"), QStringLiteral("dock")};
     require(components->count() == groups.size(), QStringLiteral("unexpected material group count"));
     for (int i = 0; i < groups.size(); ++i)
         require(components->itemData(i).toString() == groups.at(i), QStringLiteral("incorrect material group order"));
@@ -257,6 +257,9 @@ int main(int argc, char **argv)
     require(control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->value() == presets.at(1).toObject()["components"].toObject()["apps"].toObject()["BlurStrength"].toDouble(),
             QStringLiteral("Dock settings leaked into Apps"));
     control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->setValue(3.25);
+    components->setCurrentIndex(components->findData(QStringLiteral("search")));
+    control<QDoubleSpinBox>(module.get(), QStringLiteral("kcfg_BlurStrength"))->setValue(1.75);
+    components->setCurrentIndex(components->findData(QStringLiteral("apps")));
     auto *pasteValues = control<QPushButton>(module.get(), QStringLiteral("pasteComponentValues"));
     require(!pasteValues->isEnabled(), QStringLiteral("Paste available before Copy"));
     control<QPushButton>(module.get(), QStringLiteral("copyComponentValues"))->click();
@@ -273,8 +276,8 @@ int main(int argc, char **argv)
     require(savedComponents.value("apps").toObject().value("BlurStrength").toDouble() == 3.25
         && savedComponents.value("finder") == savedComponents.value("apps"),
         QStringLiteral("Paste must persist every copied component value"));
-    require(savedComponents.value("search").toObject().value("BlurStrength").toDouble() == 3.25,
-            QStringLiteral("Launcher edit did not reach Spotlight"));
+    require(savedComponents.value("search").toObject().value("BlurStrength").toDouble() == 1.75,
+            QStringLiteral("Siri AI blur must persist independently of Apps"));
     const auto menu = savedComponents.value("menus").toObject();
     const auto panel = savedComponents.value("panel").toObject();
     require(menu.value("SurfaceTransparencyLight").toDouble() == 47

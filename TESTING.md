@@ -7,6 +7,15 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Independent Siri AI and Apps glass on dev
+
+On KDE neon with Plasma Wayland at 3840 × 2160 and 200% desktop scale,
+the five Siri AI search bars used the search material. In Files, changing
+only Apps brightness changed the results and left the sampled search pixels
+identical. Changing only Siri AI brightness produced the inverse result.
+The native Glass Settings probe saved distinct blur strengths for Apps and
+Siri AI and recovered them after reopening the editor. X11 was not exercised.
+
 ## Launcher search bar appearance on dev
 
 In a Golden Gate Plasma Wayland guest at 1.0×, the integrated Applications

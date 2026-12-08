@@ -878,7 +878,7 @@ assert window.page == 'material-editor' and not window.next.isVisible()
 component = window.content.findChild(QComboBox, 'materialComponent')
 preset = window.content.findChild(QComboBox, 'materialPreset')
 assert [component.itemData(i) for i in range(component.count())] == [
-    'general', 'finder', 'menus', 'control-center', 'apps', 'dock',
+    'general', 'finder', 'menus', 'control-center', 'apps', 'search', 'dock',
 ]
 preset.setCurrentIndex(1)
 component.setCurrentIndex(component.findData('dock'))

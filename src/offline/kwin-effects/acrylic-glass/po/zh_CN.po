@@ -164,8 +164,11 @@ msgstr "边缘亮度. 0 关闭它."
 msgid "Invalid contrast preset: %1"
 msgstr "无效的对比度预设：%1"
 
-msgid "Launcher"
-msgstr "启动器"
+msgid "Apps"
+msgstr "应用"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "灯光模式"

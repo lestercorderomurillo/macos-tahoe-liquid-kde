@@ -111,6 +111,7 @@ struct BlurEffectData
      * pool wouldn't survive multi-monitor setups.
      */
     std::unordered_map<RenderView*, BlurRenderData> render;
+    std::unordered_map<RenderView*, BlurRenderData> launcherBodyRender;
 
     /** Scene-graph handle that keeps the effect alive while the window is. */
     ItemEffect windowEffect;
@@ -450,6 +451,10 @@ private:
     QString m_aboutAppPrefix;
     QString m_aboutAppSuffix;
     const ComponentMaterial &materialFor(EffectWindow *w) const;
+    bool hasSiriBar(EffectWindow *w) const;
+    int materialExpansion(EffectWindow *w) const;
+    void blurSurfaces(const RenderTarget&, const RenderViewport&, EffectWindow*, const Region&, WindowPaintData&,
+                      BlurEffectData&, const QList<ClientBlurShape>&, const ComponentMaterial&, BlurRenderData&);
     void configureComponentMaterials();
 
     size_t m_iterationCount; ///< Number of Kawase halve/double passes (drives texture chain length).

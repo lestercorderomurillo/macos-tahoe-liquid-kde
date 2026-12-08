@@ -164,8 +164,11 @@ msgstr "Stärke des Glanzlichts am Rand. 0 deaktiviert es."
 msgid "Invalid contrast preset: %1"
 msgstr "Ungültige Kontrastvoreinstellung: %1"
 
-msgid "Launcher"
-msgstr "Starter"
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "Heller Modus"

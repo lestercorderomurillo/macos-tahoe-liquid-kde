@@ -89,7 +89,7 @@ inline double number(const QJsonObject &v, const char *key, double fallback, dou
 
 inline bool isSearch(const QString &caption)
 {
-    return caption == QStringLiteral("mttkde-search") || caption == QStringLiteral("mttkde-spotlight");
+    return caption == QStringLiteral("mttkde-spotlight-content") || caption == QStringLiteral("mttkde-search") || caption == QStringLiteral("mttkde-spotlight");
 }
 
 inline bool isControlPanel(const QString &caption)
@@ -106,7 +106,7 @@ inline QString classify(const QString &resource, const QString &caption, bool do
     if (name == QStringLiteral("plasmashell") || name == QStringLiteral("org.kde.plasmashell")) {
         if (caption == QStringLiteral("mttkde-apps") || caption == QStringLiteral("mttkde-launcher-options")) return QStringLiteral("apps");
         if (isControlPanel(caption) || caption == QStringLiteral("mttkde-notifications") || caption == QStringLiteral("mttkde-notification-center")) return QStringLiteral("control-center");
-        if (isSearch(caption)) return QStringLiteral("search");
+        if (isSearch(caption)) return caption == QStringLiteral("mttkde-spotlight") ? QStringLiteral("search") : QStringLiteral("apps");
         if (caption == aboutTitle || caption == QStringLiteral("About This Computer")) return QStringLiteral("about");
     }
     if (name == QStringLiteral("mac-tahoe-clipboard") && caption == QStringLiteral("Clipboard")) return QStringLiteral("apps");

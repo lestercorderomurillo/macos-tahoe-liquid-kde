@@ -164,8 +164,11 @@ msgstr "Intensywność obróżniania. 0 go wyłącza."
 msgid "Invalid contrast preset: %1"
 msgstr "Nieprawidłowe ustawienie wstępne kontrastu: %1"
 
-msgid "Launcher"
-msgstr "Wyrzut"
+msgid "Apps"
+msgstr "Aplikacje"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "Tryb światła"

@@ -27,7 +27,7 @@ LauncherSearchPopup::LauncherSearchPopup()
 {
     setTitle(QStringLiteral("mttkde-search"));
     auto *glassSettings = new GlassSettings(this);
-    glassSettings->setComponent(QStringLiteral("search"));
+    glassSettings->setComponent(QStringLiteral("apps"));
     glassSettings->setWindow(this);
     setFlags(flags() | Qt::Dialog);
     // Match Plasma's applet role so window effects preserve the SVG capsule.

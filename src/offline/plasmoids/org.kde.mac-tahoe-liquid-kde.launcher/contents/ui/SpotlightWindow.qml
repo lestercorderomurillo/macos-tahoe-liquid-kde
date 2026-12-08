@@ -17,7 +17,8 @@ import org.kde.mac.tahoe.launcher as Native
 
 PlasmaCore.Dialog {
     id: popup
-    title: "mttkde-spotlight"
+    readonly property bool siriBar: smartSearch && !chat && !previewing
+    title: siriBar ? "mttkde-spotlight" : "mttkde-spotlight-content"
     type: PlasmaCore.Dialog.AppletPopup
     flags: Qt.WindowStaysOnTopHint
     location: PlasmaCore.Types.Floating
@@ -97,7 +98,8 @@ PlasmaCore.Dialog {
         NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
     }
     readonly property int gap: body.visible ? 11 : 0
-    readonly property Native.GlassSettings optics: Native.GlassSettings { component: "search" }
+    readonly property Native.GlassSettings appsOptics: Native.GlassSettings { component: "apps" }
+    readonly property Native.GlassSettings siriOptics: Native.GlassSettings { component: "search" }
     readonly property Native.ControlGlass glass: Native.ControlGlass {
         window: popup
         surfaces: {
@@ -276,7 +278,8 @@ PlasmaCore.Dialog {
             readonly property real power: popup.smartSearch ? 2.35 : 3.3
             property bool hovered: false
             property color rim: hovered ? "#58ffffff" : "#30ffffff"
-            readonly property real savedOpacity: popup.dark ? popup.optics.darkOpacity : popup.optics.lightOpacity
+            property Native.GlassSettings material: popup.appsOptics
+            readonly property real savedOpacity: popup.dark ? material.darkOpacity : material.lightOpacity
             readonly property color fill: LauncherGlass.base(savedOpacity)
             property real rimWidth: popup.smartSearch ? 0.5 : 1
             property real radius: capsule ? Math.min(width, height) / 2 : 38
@@ -319,6 +322,7 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
+            material: popup.siriBar ? popup.siriOptics : popup.appsOptics
             visible: !popup.previewing
             capsule: popup.smartSearch || popup.bodyHeight === 0
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
@@ -431,7 +435,8 @@ PlasmaCore.Dialog {
             Rectangle {
                 anchors.fill: parent
                 z: -1
-                visible: popup.smartSearch
+                visible: popup.siriBar
+                opacity: 0.25
                 radius: height / 2
                 antialiasing: true
                 gradient: Gradient {

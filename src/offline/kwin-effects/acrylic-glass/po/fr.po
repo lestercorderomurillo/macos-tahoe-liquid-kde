@@ -164,8 +164,11 @@ msgstr "Intensité du reflet au bord. 0 le désactive."
 msgid "Invalid contrast preset: %1"
 msgstr "Préréglage de contraste non valide : %1"
 
-msgid "Launcher"
-msgstr "Lanceur"
+msgid "Apps"
+msgstr "Applications"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "Mode clair"

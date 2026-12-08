@@ -164,8 +164,11 @@ msgstr "Интенсивность подсветки края. 0 отключа
 msgid "Invalid contrast preset: %1"
 msgstr "Недопустимая предустановка контраста: %1"
 
-msgid "Launcher"
-msgstr "Меню запуска"
+msgid "Apps"
+msgstr "Приложения"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "Светлый режим"

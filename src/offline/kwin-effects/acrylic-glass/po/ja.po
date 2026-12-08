@@ -164,8 +164,11 @@ msgstr "極点の強度で 0 が遮断されます"
 msgid "Invalid contrast preset: %1"
 msgstr "コントラストのプリセットが無効です: %1"
 
-msgid "Launcher"
-msgstr "打ち上げ機"
+msgid "Apps"
+msgstr "アプリ"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "ライトモード"

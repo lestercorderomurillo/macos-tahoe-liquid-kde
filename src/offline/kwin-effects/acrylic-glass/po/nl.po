@@ -164,8 +164,11 @@ msgstr "Intensiteit van de rand highlight. 0 maakt het niet meer mogelijk."
 msgid "Invalid contrast preset: %1"
 msgstr "Ongeldige contrastvoorinstelling: %1"
 
-msgid "Launcher"
-msgstr "- De lancering"
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "Lichtmodus"

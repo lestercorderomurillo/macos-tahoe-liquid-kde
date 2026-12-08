@@ -20,7 +20,8 @@ MATERIAL_GROUPS = (
     ("Finder", ("finder",)),
     ("Menus and top panel", ("menus", "panel")),
     ("System popups", ("control-center", "popups")),
-    ("Launcher", ("apps", "search")),
+    ("Apps", ("apps",)),
+    ("Siri AI", ("search",)),
     ("Dock", ("dock",)),
 )
 

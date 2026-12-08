@@ -824,6 +824,19 @@ const BlurEffect::ComponentMaterial &BlurEffect::materialFor(EffectWindow *w) co
     return m_componentMaterials.constFind(component).value();
 }
 
+bool BlurEffect::hasSiriBar(EffectWindow *w) const
+{
+    const auto resource = w->window()->resourceClass();
+    return w->caption() == QStringLiteral("mttkde-spotlight")
+        && (resource == QStringLiteral("plasmashell") || resource == QStringLiteral("org.kde.plasmashell"));
+}
+
+int BlurEffect::materialExpansion(EffectWindow *w) const
+{
+    const int expand = materialFor(w).expand;
+    return hasSiriBar(w) ? std::max(expand, m_componentMaterials.constFind(QStringLiteral("apps"))->expand) : expand;
+}
+
 void BlurEffect::configureComponentMaterials()
 {
     const KConfigGroup group(BlurConfig::self()->config(), QStringLiteral("Effect-liquidglass"));
@@ -909,6 +922,7 @@ void BlurEffect::configureComponentMaterials()
             n("EdgeLensDepth", 0, 0, 120), n("BackdropGap", 0, 0, 60), n("BackdropFeather", 0, 0, 300),
             n("BackdropShadow", 0, 0, 1), n("BackdropCurve", 1, 0.2, 6),
             n("SurfaceBlur", 1, 0, 1), n("BackdropTopFade", 0, 0, 120)};
+        if (it.key() == QStringLiteral("search")) material.optics.rgbDrift *= 0.25f;
         // The seamless backdrop draws past the surfaces: capture enough around them.
         if (material.optics.backdropFeather > 0)
             material.expand = std::max(material.expand, int(std::ceil(material.optics.backdropGap + material.optics.backdropFeather)));
@@ -1061,7 +1075,8 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
 
     if (launcherPopup && content) {
         const Rect bounds(w->contentsRect().toRect());
-        const bool singlePane = w->caption() != QStringLiteral("mttkde-spotlight");
+        const bool singlePane = w->caption() != QStringLiteral("mttkde-spotlight")
+            && w->caption() != QStringLiteral("mttkde-spotlight-content");
         // The X11 blur property and the window configure arrive independently.
         // Clipping the old rounded frame to the new size leaves a square edge.
         if (content->isEmpty() || *content == Region(bounds) || (singlePane && content->boundingRect() != bounds)) {
@@ -1076,7 +1091,7 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
     // Commit (or evict).
     const auto &material = materialFor(w);
     const bool dark = w->window()->palette().color(QPalette::Window).lightnessF() < 0.5;
-    if (dark ? material.opaqueDark : material.opaqueLight) {
+    if (!hasSiriBar(w) && (dark ? material.opaqueDark : material.opaqueLight)) {
         content.reset();
         // A server decoration can still expose the backdrop outside an opaque client.
         if (frame && w->decoration()) {
@@ -1124,7 +1139,7 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
             data.backgroundEffect = std::make_unique<BackgroundEffectItem>(w->windowItem());
         }
         data.backgroundEffect->setEffectBoundingRect(RectF(blurRegion(w).boundingRect()));
-        data.backgroundEffect->setPixelsToExpandRepaintsBelowOpaqueRegions(materialFor(w).expand);
+        data.backgroundEffect->setPixelsToExpandRepaintsBelowOpaqueRegions(materialExpansion(w));
 #endif
     } else {
         if (auto it = m_windows.find(w); it != m_windows.end()) {
@@ -1240,6 +1255,7 @@ void BlurEffect::slotViewRemoved(KWin::RenderView* view)
         if (auto it = data.render.find(view); it != data.render.end()) {
             effects->makeOpenGLContextCurrent();
             data.render.erase(it);
+            data.launcherBodyRender.erase(view);
         }
     }
 }
@@ -1611,7 +1627,7 @@ void BlurEffect::prePaintWindow(RenderView* view, EffectWindow* w, WindowPrePain
         // the visible bounds so refraction / Kawase taps near the rim
         // sample real content, not whatever was left in the buffer.
         Region expandedBlur = blurArea;
-        const int expandSize = materialFor(w).expand;
+        const int expandSize = materialExpansion(w);
         for (const Rect& rect : blurArea.rects()) {
             expandedBlur += rect.adjusted(-expandSize, -expandSize, expandSize, expandSize);
         }
@@ -2004,13 +2020,37 @@ void BlurEffect::blur(
         if (blurInfo.glassReveal == 0.0f) return;
     }
 
-    BlurRenderData& renderInfo = blurInfo.render[m_currentView];
+    const auto &material = materialFor(w);
+    auto &render = blurInfo.render[m_currentView];
+    if (hasSiriBar(w) && !blurInfo.clientShapes.isEmpty() && !wobblyShapes.contains(w)) {
+        // The search capsule is the top island of the client blur mask.
+        // Results begin below its transparent gap, even while expanding.
+        const auto first = std::min_element(blurInfo.clientShapes.cbegin(), blurInfo.clientShapes.cend(),
+            [](const auto &a, const auto &b) { return a.bounds.top() < b.bounds.top(); });
+        const bool dark = w->window()->palette().color(QPalette::Window).lightnessF() < 0.5;
+        if (!(dark ? material.opaqueDark : material.opaqueLight))
+            blurSurfaces(renderTarget, viewport, w, deviceRegion, data, blurInfo, {*first}, material, render);
+        if (blurInfo.clientShapes.size() > 1) {
+            auto body = blurInfo.clientShapes;
+            body.removeAt(first - blurInfo.clientShapes.cbegin());
+            const auto apps = m_componentMaterials.constFind(QStringLiteral("apps"));
+            if (!(dark ? apps->opaqueDark : apps->opaqueLight))
+                blurSurfaces(renderTarget, viewport, w, deviceRegion, data, blurInfo, body, apps.value(), blurInfo.launcherBodyRender[m_currentView]);
+        }
+        return;
+    }
+    blurSurfaces(renderTarget, viewport, w, deviceRegion, data, blurInfo, blurInfo.clientShapes, material, render);
+}
+
+void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderViewport &viewport, EffectWindow *w,
+    const Region &deviceRegion, WindowPaintData &data, BlurEffectData &blurInfo, const QList<ClientBlurShape> &shapes,
+    const ComponentMaterial &material, BlurRenderData &renderInfo)
+{
 
     // A single downsample with widely spaced finish taps splits backdrop
     // edges into copies. Reconstruct a compact pyramid instead, and avoid
     // leaking a sharp image through the centre of the blurred material.
     const bool dockSurface = w->isDock();
-    const auto &material = materialFor(w);
     const auto &optics = material.optics;
     // Sharp surfaces sample the full-resolution capture. The tile shadow is
     // procedural, so it has no use for a downsampled texture either.
@@ -2029,19 +2069,19 @@ void BlurEffect::blur(
         && isProjectNotification(w->window()->resourceClass(), w->caption());
     // A thin slice at the bottom of the list can also rasterize as a rectangle.
     const ClientBlurShape *header = nullptr;
-    if (history && !blurInfo.clientShapes.isEmpty()) {
-        const auto &first = *std::min_element(blurInfo.clientShapes.cbegin(), blurInfo.clientShapes.cend(),
+    if (history && !shapes.isEmpty()) {
+        const auto &first = *std::min_element(shapes.cbegin(), shapes.cend(),
             [](const auto &a, const auto &b) { return a.bounds.top() < b.bounds.top(); });
         if (first.radius == 0.0f && first.rasterClip.isEmpty()) header = &first;
     }
-    const bool seamlessBackdrop = optics.backdropFeather > 0 && !blurInfo.clientShapes.isEmpty()
-        && (history || (blurInfo.clientShapes.size() >= 2 && w->caption() == QStringLiteral("mttkde-control-center")));
+    const bool seamlessBackdrop = optics.backdropFeather > 0 && !shapes.isEmpty()
+        && (history || (shapes.size() >= 2 && w->caption() == QStringLiteral("mttkde-control-center")));
     Region blurShape = blurRegion(w).translated(w->pos().toPoint());
-    if (!wobblySurface && !blurInfo.clientShapes.isEmpty()) {
+    if (!wobblySurface && !shapes.isEmpty()) {
         // Integer scanline clipping cuts off the shader's fractional coverage.
         // Rasterize complete tile bounds; the SDF supplies the curved edge.
         blurShape = Region();
-        for (const auto &shape : blurInfo.clientShapes) {
+        for (const auto &shape : shapes) {
             if (shape.rasterClip.isEmpty())
                 blurShape += shape.bounds.translated(w->pos().toPoint());
             else
@@ -2051,7 +2091,7 @@ void BlurEffect::blur(
     }
     if (!wobblySurface) {
         if (data.xScale() != 1 || data.yScale() != 1) {
-            QPoint pt = blurShape.boundingRect().topLeft();
+            const QPoint pt = hasSiriBar(w) ? w->pos().toPoint() : blurShape.boundingRect().topLeft();
             Region scaledShape;
 
             for (const Rect& r : blurShape.rects()) {
@@ -2515,8 +2555,8 @@ void BlurEffect::blur(
     }
 
     QRectF surfaceRect = w->frameGeometry();
-    if (blurInfo.clientShapes.size() == 1) {
-        const auto &shape = blurInfo.clientShapes.front();
+    if (shapes.size() == 1) {
+        const auto &shape = shapes.front();
         topCornerRadius = bottomCornerRadius = shape.cornerRadius();
         surfaceRect = shape.surfaceRect().translated(w->pos());
         cornerRadius = BorderRadius(topCornerRadius, topCornerRadius,
@@ -2615,7 +2655,7 @@ void BlurEffect::blur(
         std::array<float, maxShapes> radii{};
         float topFade = optics.backdropTopFade * viewport.scale();
         int count = 0;
-        for (const auto &shape : blurInfo.clientShapes) {
+        for (const auto &shape : shapes) {
             if (count >= maxShapes) break;
             const QRectF rect = shape.surfaceRect().translated(w->pos());
             const QRectF moved{w->x() + (rect.x() - w->x()) * data.xScale() + data.xTranslation(),
@@ -2674,10 +2714,10 @@ void BlurEffect::blur(
         renderInfo.textures.front()->bind();
         glActiveTexture(GL_TEXTURE0);
     }
-    const qsizetype surfaceCount = wobblySurface ? 1 : std::max(qsizetype(1), blurInfo.clientShapes.size());
+    const qsizetype surfaceCount = wobblySurface ? 1 : std::max(qsizetype(1), shapes.size());
     for (qsizetype surfaceIndex = 0; surfaceIndex < surfaceCount; ++surfaceIndex) {
-        if (!wobblySurface && !blurInfo.clientShapes.isEmpty()) {
-            const auto &shape = blurInfo.clientShapes[surfaceIndex];
+        if (!wobblySurface && !shapes.isEmpty()) {
+            const auto &shape = shapes[surfaceIndex];
             // The flat header defines background coverage only. Its text floats
             // directly over the feathered backdrop, without a lens or rim.
             if (&shape == header) continue;
@@ -2732,7 +2772,7 @@ void BlurEffect::blur(
             int(material.gradient));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.dockSurfaceLocation, int(dockSurface));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cardContrastLocation,
-            cardContrast.y() > 0 && (cardMenu || blurInfo.clientShapes[surfaceIndex].cornerRadius() > 0) ? cardContrast : QVector4D());
+            cardContrast.y() > 0 && (cardMenu || shapes[surfaceIndex].cornerRadius() > 0) ? cardContrast : QVector4D());
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation,
             QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
         m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.gradientTopLocation,
@@ -2809,7 +2849,11 @@ void BlurEffect::blur(
     const bool about = plasma && (aboutApp || caption == m_aboutTitle || caption == QStringLiteral("About This Computer"));
     const auto panelMaterial = m_componentMaterials.constFind(QStringLiteral("panel"));
     const bool panel = plasma && w->isDock() && panelMaterial != m_componentMaterials.cend() && &panelMaterial.value() == &material;
-    const bool spatialBackdrop = (plasma && namedPopup) || shellMenu || about || notification || panel;
+    // Only the results use adaptive text. Give them the window's sample slot
+    // when the Siri capsule and results are drawn in separate passes.
+    const bool samplePopup = namedPopup && !(hasSiriBar(w)
+        && &material == &materialFor(w) && blurInfo.clientShapes.size() > 1);
+    const bool spatialBackdrop = (plasma && samplePopup) || shellMenu || about || notification || panel;
     if ((panel || BlurConfig::dynamicTinting()) && spatialBackdrop && !sampleRect.isEmpty() && (!componentTint || inPlace)) {
         constexpr int movingAboutInterval = 250;
         const int sampleInterval = about && w->isUserMove() ? movingAboutInterval : settledInterval;

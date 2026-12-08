@@ -164,8 +164,11 @@ msgstr "가장자리의 강도가 강조됩니다. 0는 그것을 비활성화�
 msgid "Invalid contrast preset: %1"
 msgstr "잘못된 대비 사전 설정: %1"
 
-msgid "Launcher"
-msgstr "발사기"
+msgid "Apps"
+msgstr "앱"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "빛 모드"

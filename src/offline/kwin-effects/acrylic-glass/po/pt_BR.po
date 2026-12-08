@@ -164,8 +164,11 @@ msgstr "Intensidade do brilho na borda. 0 o desativa."
 msgid "Invalid contrast preset: %1"
 msgstr "Predefinição de contraste inválida: %1"
 
-msgid "Launcher"
-msgstr "Lançador"
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "Modo claro"

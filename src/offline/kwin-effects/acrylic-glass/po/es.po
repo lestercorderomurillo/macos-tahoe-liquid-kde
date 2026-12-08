@@ -164,8 +164,11 @@ msgstr "La intensidad del punto de inflexión. 0 lo desactiva."
 msgid "Invalid contrast preset: %1"
 msgstr "Preajuste de contraste no válido: %1"
 
-msgid "Launcher"
-msgstr "Lanzador"
+msgid "Apps"
+msgstr "Aplicaciones"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "Modo de luz"

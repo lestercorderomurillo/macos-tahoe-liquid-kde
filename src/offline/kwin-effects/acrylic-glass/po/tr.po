@@ -164,8 +164,11 @@ msgstr "Kenarlık yoğunluğu onu devre dışı bırakıyor."
 msgid "Invalid contrast preset: %1"
 msgstr "Geçersiz karşıtlık önayarı: %1"
 
-msgid "Launcher"
-msgstr "Başlatıcı"
+msgid "Apps"
+msgstr "Uygulamalar"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Light mode"
 msgstr "Işık modusu"
