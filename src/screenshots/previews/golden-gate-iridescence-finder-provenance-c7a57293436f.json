@@ -1,0 +1,35 @@
+{
+  "edition": "golden-gate",
+  "version": "0.99.7",
+  "tahoe_source_commit": "5298a5c72a77d0f241831bae3863543a8d2be6e5",
+  "golden_gate_wrapper_commit": "9abaacb86815a3e875a3434155d9b123003cc77a",
+  "settings_source": "src/installer/wizard_window.py",
+  "settings_source_sha256": "5bdaf48b86818c61fd0aaa03125892affa5cf0521615df9fefab27add6572263",
+  "edition_defaults": "defaults.json",
+  "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+  "environment": "KDE neon, plasmashell 6.8.1, kwin 6.8.1, Wayland",
+  "capture": {
+    "method": "Spectacle full desktop capture, lossless WebP",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "settings_window": {
+      "x": 460,
+      "y": 211,
+      "width": 1000,
+      "height": 620
+    },
+    "section": "Appearance",
+    "group": "Theme",
+    "control": "Make Finder opaque",
+    "checked": true,
+    "kwin_FinderOpaque": "true",
+    "wallpaper": "Big Sur Iridescence (light)",
+    "widget_photo": "MacBigSur-Iridescence/contents/images/5120x2880.jpg",
+    "source_png_sha256": "9faba275c0288ef853daf484623245929440134f6e83dfb37819a1af3dc228f2",
+    "filename": "golden-gate-iridescence-finder-opaque-4a6f2d3a05f4.webp",
+    "sha256": "4a6f2d3a05f49afcc587477d38862c57d48cc782f22557bcffd9fc53c852e94d"
+  },
+  "previous_demo": "golden-gate-iridescence-settings-073348c1748a.webp"
+}
