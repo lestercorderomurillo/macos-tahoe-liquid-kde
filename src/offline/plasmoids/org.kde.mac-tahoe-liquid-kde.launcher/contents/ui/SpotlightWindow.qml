@@ -347,7 +347,7 @@ PlasmaCore.Dialog {
             readonly property Gradient siriInputGlass: Gradient {
                 orientation: Gradient.Vertical
                 GradientStop { position: 0; color: "black" }
-                GradientStop { position: 0.25; color: "transparent" }
+                GradientStop { position: 0.75; color: "transparent" }
             }
             readonly property Gradient inputGlass: Gradient {
                 GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.86 + 0.12 * field.fill.a) }
