@@ -826,6 +826,13 @@ role = fake('''QtObject {
     property int timeout: 0
     property int jobState: 0
     property int percentage: 0
+    property int jobError: 0
+    property QtObject jobDetails: QtObject {
+        property real processedBytes: 0
+        property real totalBytes: 0
+        property real speed: 0
+        property url effectiveDestUrl: ""
+    }
     property bool resident: false
     property var actionNames: []
     property var actionLabels: []
@@ -850,6 +857,49 @@ for dark in (False, True, False):
 assert frames[0] != frames[1] and frames[0] == frames[2]
 # Jobs stay on KDE's job-expiry path rather than the notification-member model.
 role.setProperty('type', 2)
+# A running download keeps its banner while "keep job popups open" is set and
+# shows its transfer; a browser tracker may send bytes without a percentage.
+expiry = child(notice, 'notificationExpiry')
+details = role.property('jobDetails')
+role.setProperty('jobState', 1); role.setProperty('timeout', 0)
+details.setProperty('totalBytes', 40 * 1024 * 1024); details.setProperty('processedBytes', 10 * 1024 * 1024)
+details.setProperty('speed', 2 * 1024 * 1024); QTest.qWait(10)
+assert not expiry.property('eligible')
+assert child(notice, 'notificationJobProgress').property('visible')
+assert child(notice, 'notificationJobProgress').property('value') == 25
+assert child(notice, 'notificationJobPercent').property('text') == '25%'
+assert child(notice, 'notificationJobTransfer').property('text') == '10.0 MiB of 40.0 MiB'
+assert child(notice, 'notificationJobSpeed').property('text') == '2.0 MiB/s'
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification'
+# Pause and cancel sit beside the progress when the job offers them.
+assert not child(notice, 'notificationJobPause').property('visible')
+assert not child(notice, 'notificationJobCancel').property('visible')
+role.setProperty('suspendable', True); role.setProperty('killable', True); QTest.qWait(10)
+assert child(notice, 'notificationJobPause').property('visible')
+assert child(notice, 'notificationJobPause').property('text') == 'Pause'
+click(child(notice, 'notificationJobPause')); assert history.calls[-1] == ('pause', 0)
+click(child(notice, 'notificationJobCancel')); assert history.calls[-1] == ('cancel', 0)
+role.setProperty('jobState', 2); QTest.qWait(10)
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Paused)'
+assert child(notice, 'notificationJobPause').property('text') == 'Resume'
+assert not child(notice, 'notificationJobSpeed').property('visible')
+click(child(notice, 'notificationJobPause')); assert history.calls[-1] == ('resume', 0)
+# A finished job (KDE timeout -1) then expires like a notification and offers its file.
+role.setProperty('jobState', 0); role.setProperty('timeout', -1)
+details.setProperty('effectiveDestUrl', 'file:///tmp/download.bin'); QTest.qWait(10)
+assert expiry.property('eligible') and expiry.property('running')
+assert expiry.property('interval') == 5000
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Finished)'
+assert not child(notice, 'notificationJobProgress').property('visible')
+assert not child(notice, 'notificationJobTransfer').property('visible')
+assert not child(notice, 'notificationJobCancel').property('visible')
+assert child(notice, 'notificationJobOpen').property('visible')
+assert child(notice, 'notificationJobFolder').property('visible')
+# A failed job stays, as in Plasma (KDE timeout 0).
+role.setProperty('jobError', 1); role.setProperty('timeout', 0); QTest.qWait(10)
+assert not expiry.property('eligible')
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Failed)'
+assert not child(notice, 'notificationJobOpen').property('visible')
 QMetaObject.invokeMethod(child(notice, 'notificationExpiry'), 'triggered')
 assert history.calls[-1] == ('expire', 0)
 notice.close()

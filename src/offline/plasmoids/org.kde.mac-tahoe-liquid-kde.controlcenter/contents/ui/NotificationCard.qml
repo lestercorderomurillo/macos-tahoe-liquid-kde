@@ -10,6 +10,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import org.kde.kquickcontrolsaddons as KQuickAddons
+import org.kde.coreaddons as KCoreAddons
 import org.kde.notificationmanager as Notifications
 import org.kde.plasma.extras as PlasmaExtras
 import QtQml.Models
@@ -48,6 +49,34 @@ Item {
     implicitHeight: content.implicitHeight
     HoverHandler { id: hover }
     function itemIndex() { return history.index(index, 0); }
+    // KDE file transfers and browser downloads (Plasma Browser Integration)
+    // arrive as jobs. Follow Plasma's own job popup: progress while running,
+    // then a finished or failed state that expires like a notification.
+    readonly property bool job: model.type === Notifications.Notifications.JobType
+    readonly property bool jobRunning: job && model.jobState !== Notifications.Notifications.JobStateStopped
+    readonly property var jobDetails: job ? model.jobDetails || null : null
+    readonly property url jobResult: job && !jobRunning && !model.jobError && jobDetails ? jobDetails.effectiveDestUrl : ""
+    // Some trackers send byte counts without a percentage.
+    readonly property real jobProgress: {
+        if (!job) return 0;
+        const percent = Number(model.percentage) || 0;
+        if (percent > 0 || !jobDetails || !(jobDetails.totalBytes > 0)) return percent;
+        return Math.min(100, 100 * jobDetails.processedBytes / jobDetails.totalBytes);
+    }
+    readonly property bool jobSuspended: job && model.jobState === Notifications.Notifications.JobStateSuspended
+    readonly property string jobTransfer: {
+        if (!jobRunning || !jobDetails || !(jobDetails.processedBytes > 0 || jobDetails.totalBytes > 0)) return "";
+        const size = bytes => KCoreAddons.Format.formatByteSize(bytes);
+        if (!(jobDetails.totalBytes > 0)) return size(jobDetails.processedBytes);
+        return i18n("%1 of %2", size(jobDetails.processedBytes), size(jobDetails.totalBytes));
+    }
+    readonly property string jobSpeed: jobRunning && !jobSuspended && jobDetails && jobDetails.speed > 0
+        ? i18n("%1/s", KCoreAddons.Format.formatByteSize(jobDetails.speed)) : ""
+    function openJobResult(folder) {
+        if (String(jobResult).length === 0) return;
+        const url = String(jobResult);
+        Qt.openUrlExternally(folder ? url.slice(0, url.lastIndexOf("/") + 1) : url);
+    }
     function open() {
         if (model.isGroup) history.setData(itemIndex(), !model.isGroupExpanded, Notifications.Notifications.IsGroupExpandedRole);
         else if (model.hasDefaultAction) history.invokeDefaultAction(itemIndex());
@@ -99,7 +128,13 @@ Item {
                     baseForeground: row.Kirigami.Theme.textColor
                     Layout.fillWidth: true
                     objectName: "notificationSummary"
-                    text: row.model.summary || ""
+                    text: {
+                        const summary = row.model.summary || "";
+                        if (!row.job || summary.length === 0) return summary;
+                        if (row.model.jobState === Notifications.Notifications.JobStateSuspended) return i18n("%1 (Paused)", summary);
+                        if (row.model.jobState !== Notifications.Notifications.JobStateStopped) return summary;
+                        return row.model.jobError ? i18n("%1 (Failed)", summary) : i18n("%1 (Finished)", summary);
+                    }
                     visible: (!row.model.isGroup || !row.model.isGroupExpanded) && text.length > 0
                     textFormat: Text.PlainText
                     color: row.foregroundFor(this)
@@ -154,10 +189,100 @@ Item {
                 }
             }
         }
-        QQC.ProgressBar {
+        // A running job: progress with its percentage and the job's own
+        // pause and cancel controls, then the transfer and its speed.
+        RowLayout {
             Layout.fillWidth: true
-            visible: row.model.type === Notifications.Notifications.JobType
-            from: 0; to: 100; value: row.model.percentage || 0
+            visible: row.jobRunning
+            spacing: 8
+            QQC.ProgressBar {
+                objectName: "notificationJobProgress"
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                from: 0; to: 100; value: row.jobProgress
+            }
+            ControlLabel {
+                baseForeground: row.Kirigami.Theme.textColor
+                objectName: "notificationJobPercent"
+                // Wide enough for 100% so the bar does not shift as digits change.
+                Layout.minimumWidth: percentWidth.advanceWidth
+                Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignRight
+                text: i18n("%1%", Math.floor(row.jobProgress))
+                color: row.foregroundFor(this)
+                opacity: 0.65
+                font.family: "SF Pro Display"; font.pixelSize: 11
+                font.features: ({ "tnum": 1 })
+                TextMetrics { id: percentWidth; font: parent.font; text: i18n("%1%", 100) }
+            }
+            QQC.AbstractButton {
+                id: pauseJob
+                objectName: "notificationJobPause"
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: 20; implicitHeight: 20; padding: 5.5
+                visible: !!row.model.suspendable
+                text: row.jobSuspended ? i18n("Resume") : i18n("Pause")
+                Accessible.name: text
+                background: Rectangle {
+                    radius: 10
+                    color: row.Kirigami.Theme.textColor
+                    opacity: pauseJob.down ? 0.26 : pauseJob.hovered || pauseJob.visualFocus ? 0.2 : 0.12
+                }
+                contentItem: Kirigami.Icon {
+                    source: Qt.resolvedUrl(row.jobSuspended ? "symbols/mttkde-control-play.svg" : "symbols/mttkde-control-pause.svg")
+                    isMask: true
+                    color: row.foregroundFor(this)
+                }
+                onClicked: row.jobSuspended ? row.history.resumeJob(row.itemIndex()) : row.history.suspendJob(row.itemIndex())
+            }
+            QQC.AbstractButton {
+                id: cancelJob
+                objectName: "notificationJobCancel"
+                Layout.alignment: Qt.AlignVCenter
+                // The close symbol fills only the middle third of its canvas.
+                implicitWidth: 20; implicitHeight: 20; padding: 0
+                visible: !!row.model.killable
+                text: i18n("Cancel Job")
+                Accessible.name: text
+                background: Rectangle {
+                    radius: 10
+                    color: row.Kirigami.Theme.textColor
+                    opacity: cancelJob.down ? 0.26 : cancelJob.hovered || cancelJob.visualFocus ? 0.2 : 0.12
+                }
+                contentItem: Kirigami.Icon {
+                    source: Qt.resolvedUrl("symbols/mttkde-control-notification-close.svg")
+                    isMask: true
+                    color: row.foregroundFor(this)
+                }
+                onClicked: row.history.killJob(row.itemIndex())
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: -4
+            visible: row.jobRunning && (row.jobTransfer.length > 0 || row.jobSpeed.length > 0)
+            spacing: 8
+            ControlLabel {
+                baseForeground: row.Kirigami.Theme.textColor
+                objectName: "notificationJobTransfer"
+                Layout.fillWidth: true
+                text: row.jobTransfer
+                color: row.foregroundFor(this)
+                opacity: 0.65
+                font.family: "SF Pro Display"; font.pixelSize: 11
+                font.features: ({ "tnum": 1 })
+                elide: Text.ElideRight
+            }
+            ControlLabel {
+                baseForeground: row.Kirigami.Theme.textColor
+                objectName: "notificationJobSpeed"
+                visible: text.length > 0
+                text: row.jobSpeed
+                color: row.foregroundFor(this)
+                opacity: 0.65
+                font.family: "SF Pro Display"; font.pixelSize: 11
+                font.features: ({ "tnum": 1 })
+            }
         }
         RowLayout {
             Layout.fillWidth: true
@@ -261,7 +386,7 @@ Item {
         preferredWidth: 184
         fitContents: true
         property var applicationActions: []
-        actions: [groupAction, openAction].concat(applicationActions,
+        actions: [groupAction, openAction, openFileAction, openFolderAction].concat(applicationActions,
             [replyAction, pauseAction, cancelAction, settingsAction])
         onRestoreFocusRequested: more.forceActiveFocus()
 
@@ -275,6 +400,16 @@ Item {
             objectName: "notificationOpen"; text: i18n("Open")
             visible: !!row.model.hasDefaultAction
             onClicked: row.open()
+        }
+        property QtObject openFileAction: PlasmaExtras.MenuItem {
+            objectName: "notificationJobOpen"; text: i18n("Open")
+            visible: String(row.jobResult).length > 0
+            onClicked: row.openJobResult(false)
+        }
+        property QtObject openFolderAction: PlasmaExtras.MenuItem {
+            objectName: "notificationJobFolder"; text: i18n("Open Containing Folder")
+            visible: String(row.jobResult).length > 0
+            onClicked: row.openJobResult(true)
         }
         property Instantiator actionObjects: Instantiator {
             model: row.model.actionNames || []

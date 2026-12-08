@@ -8,11 +8,26 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: hi\nLanguage: hi\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "%1 (Failed)"
+msgstr "%1 (विफल)"
+
+msgid "%1 (Finished)"
+msgstr "%1 (पूर्ण)"
+
+msgid "%1 (Paused)"
+msgstr "%1 (रुका हुआ)"
+
+msgid "%1 of %2"
+msgstr "%2 में से %1"
+
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
 
 msgid "%1%"
 msgstr "%1%"
+
+msgid "%1/s"
+msgstr "%1/से."
 
 msgid "Audio outputs"
 msgstr "ऑडियो आउटपुट"
@@ -205,6 +220,9 @@ msgstr "एक घंटा"
 
 msgid "Open"
 msgstr "खोलें"
+
+msgid "Open Containing Folder"
+msgstr "ऐप वाला फ़ोल्डर खोलें"
 
 msgid "Options"
 msgstr "विकल्प"
