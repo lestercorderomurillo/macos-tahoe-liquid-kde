@@ -18,7 +18,8 @@ FocusScope {
         id: tags
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: kicker.categorySideInset
+        anchors.leftMargin: main.tagSideInset - fs.innerPadding
+        anchors.rightMargin: main.tagSideInset
         visible: main.scopedResults
         results: matches
         scope: main.category === MainView.Files ? Native.SpotlightModel.Files

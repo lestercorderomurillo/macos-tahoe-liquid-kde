@@ -8,11 +8,13 @@ import QtQuick
 
 LauncherTagStrip {
     id: strip
+    labels: (model || []).map(tag => tag || i18n("All"))
     property string selectedTag: ""
     signal picked(string tag)
     delegate: CategoryPill {
         required property string modelData
-        width: Math.min(implicitWidth, strip.width)
+        horizontalPadding: strip.tagPadding
+        width: strip.tagWidths[index] ?? implicitWidth
         text: modelData || i18n("All")
         selected: strip.selectedTag === modelData
         onClicked: strip.picked(selected ? "" : modelData)

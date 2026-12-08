@@ -59,7 +59,8 @@ FocusScope {
         id: tags
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: kicker.categorySideInset
+        anchors.leftMargin: main.tagSideInset - fs.innerPadding - view.anchors.leftMargin
+        anchors.rightMargin: main.tagSideInset - view.anchors.rightMargin
         readonly property var keys: ["", "text", "images", "links", "pinned"]
         model: ["", i18n("Text"), i18n("Images"), i18n("Links"), i18n("Pinned")]
         selectedTag: model[keys.indexOf(kicker.clipboardTag)] || ""

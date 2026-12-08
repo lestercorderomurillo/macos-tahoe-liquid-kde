@@ -158,8 +158,8 @@ ColumnLayout {
 		id: categorySwitcher
 
 		Layout.fillWidth: true
-		Layout.leftMargin: kicker.categorySideInset - fs.innerPadding
-		Layout.rightMargin: kicker.categorySideInset
+		Layout.leftMargin: main.tagSideInset - fs.innerPadding
+		Layout.rightMargin: main.tagSideInset
 		Layout.preferredHeight: implicitHeight
 		Layout.maximumHeight: implicitHeight
 		Layout.minimumHeight: Layout.preferredHeight

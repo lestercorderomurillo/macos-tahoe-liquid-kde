@@ -8,6 +8,27 @@ import QtQuick
 
 ListView {
     id: strip
+    required property var labels
+    readonly property int tagPadding: 10
+    readonly property var tagWidths: {
+        const widths = labels.map(label => Math.min(width,
+            Math.ceil(kicker.categoryFont.advanceWidth(label)) + 2 * tagPadding));
+        // Justify each viewport of tags while keeping overflow scrollable in one row.
+        let start = 0;
+        while (start < widths.length) {
+            let end = start + 1;
+            let used = widths[start];
+            while (end < widths.length && used + spacing + widths[end] <= width) {
+                used += spacing + widths[end];
+                ++end;
+            }
+            const extra = (width - used) / (end - start);
+            for (let i = start; i < end; ++i)
+                widths[i] += extra;
+            start = end;
+        }
+        return widths;
+    }
     implicitHeight: kicker.categoryHeight
     orientation: ListView.Horizontal
     spacing: kicker.categorySpacing

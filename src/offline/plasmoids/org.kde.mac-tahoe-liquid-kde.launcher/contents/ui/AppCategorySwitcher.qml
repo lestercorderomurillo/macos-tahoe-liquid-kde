@@ -19,6 +19,7 @@ Item {
 
     LauncherTagStrip {
         id: categorySwitcher
+        labels: (model || []).map(category => category.name)
         spacing: main.smartSurface ? kicker.siriCategorySpacing : kicker.categorySpacing
         highlightResizeDuration: 0
         highlightMoveDuration: 50
@@ -36,7 +37,8 @@ Item {
             required property int index
             readonly property var pillSamples: main.categorySamples(labelItem, categorySwitcher,
                 main.layerOver(baseFill, feedbackFill))
-            width: Math.min(implicitWidth, categorySwitcher.width)
+            horizontalPadding: categorySwitcher.tagPadding
+            width: categorySwitcher.tagWidths[index] ?? implicitWidth
             height: categorySwitcher.height
             focusPolicy: Qt.TabFocus
             text: model.name
