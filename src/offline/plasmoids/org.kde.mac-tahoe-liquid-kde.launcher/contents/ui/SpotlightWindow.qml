@@ -91,11 +91,12 @@ PlasmaCore.Dialog {
     // Category pages reserve their browsing area even while results are empty or loading.
     readonly property int listHeight: scope !== Native.SpotlightModel.Everywhere
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
+    readonly property int modeMenuHeight: modes.length * 50 + 20 + (lastQuestion ? 62 : 0)
     property int bodyHeight: openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight / uiScale - barHeight)
-        : browsing ? browseHeight : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, logicalHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, logicalHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? 4 * 50 + 20 + (lastQuestion ? 62 : 0) : resultsPanel ? listHeight : 0
+        : browsing ? browseHeight : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, logicalHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, logicalHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? modeMenuHeight : resultsPanel ? listHeight : 0
     Behavior on bodyHeight {
         enabled: popup.visible
-        NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
+        NumberAnimation { id: bodyResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
     }
     readonly property int gap: body.visible ? 11 : 0
     readonly property Native.GlassSettings appsOptics: Native.GlassSettings { component: "apps" }
@@ -559,7 +560,7 @@ PlasmaCore.Dialog {
         Column {
             y: body.y + 10; x: 8
             width: canvas.width - 16
-            visible: popup.modeMenu
+            visible: popup.modeMenu && !bodyResize.running && popup.bodyHeight === popup.modeMenuHeight
             opacity: popup.resultOpacity
             Controls.ItemDelegate {
                 visible: popup.lastQuestion.length > 0
