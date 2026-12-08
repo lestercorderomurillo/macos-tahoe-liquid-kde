@@ -102,7 +102,17 @@ Window {
 		return available > 0 ? Math.max(1, Math.min(pitch, Math.floor(available / columns))) : pitch;
 	}
 	readonly property int gridFramePadding: 2 * kicker.categorySideInset
-	readonly property int cellSizeHeight: Math.round(configuredIconSize * 102 / 64)
+	readonly property real gridIconTop: main.detachedSearch || main.tahoeStyle ? Kirigami.Units.smallSpacing : Math.max(Kirigami.Units.smallSpacing, 2 * highlightItemSvg.margins.top)
+	readonly property real gridCaptionGap: main.tahoeStyle ? 3 : Kirigami.Units.largeSpacing * 1.2
+	readonly property int gridCaptionBottom: 2 * Kirigami.Units.smallSpacing
+	FontMetrics {
+		id: captionMetrics
+		font.family: main.textFont
+		font.pointSize: main.appTextSize
+		font.weight: main.detachedSearch || main.tahoeStyle ? Font.Medium : 650
+	}
+	readonly property int cellSizeHeight: Math.max(Math.round(configuredIconSize * 102 / 64),
+		Math.ceil(gridIconTop + iconSize + gridCaptionGap + 2 * captionMetrics.height + gridCaptionBottom))
 	property int rows: Math.max(1, Math.min(8, plasmoid.configuration.numberOfRows))
 	
 	property bool openingSearchFocus: false

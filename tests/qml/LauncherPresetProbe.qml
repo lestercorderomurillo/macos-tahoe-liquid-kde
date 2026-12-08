@@ -97,6 +97,9 @@ Timer {
     }
     function verifyTahoeHover(item) {
         if (item.testActionMenu !== undefined) {
+            const caption = item.children.find(child => child.sourceText !== undefined);
+            verify(caption && caption.y + caption.contentHeight <= item.height - root.gridCaptionBottom + 1,
+                   "Application caption fits inside the highlighted card");
             item.highlighted = true;
             verify(item.state === "highlight", "Tahoe pointer entry highlights the app tile");
             item.highlighted = false;
@@ -274,8 +277,8 @@ Timer {
                            "Tahoe favorites occupy one row above apps");
                     verify(appList.viewItem.contentY <= appList.viewItem.headerItem.y,
                            "Tahoe initial viewport includes its favorites row");
-                    verify(root.cellSizeHeight === Math.round(root.configuredIconSize * 102 / 64),
-                           "Apps scales the measured row pitch with the configured icon size");
+                    verify(root.cellSizeHeight >= Math.round(root.configuredIconSize * 102 / 64),
+                           "Apps retains the configured minimum row pitch");
                     verify(appList.testCategories.testView.count === appList.slicedCategories.length,
                            "Tahoe capsules show Favorites and app categories");
                     const favorites = appList.slicedCategories[0];

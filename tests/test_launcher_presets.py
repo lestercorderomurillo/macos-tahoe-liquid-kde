@@ -943,6 +943,7 @@ Item {
     id: root
     width: 100; height: 100
     property int iconSize: 32
+    property int gridIconTop: 4
     property bool compact: false
     QtObject { id: model; property string decoration: "launcher-test" }
     QtObject {
