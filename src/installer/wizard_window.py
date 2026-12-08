@@ -2269,24 +2269,27 @@ class InstallerWindow(OpaqueSurface):
         toolbar.addWidget(self.settings_review)
         content_column.addWidget(self.settings_toolbar)
         self.scale_panel = QFrame()
+        self.scale_panel.setObjectName("scalePanel")
         self.scale_panel.hide()
         scale_grid = QGridLayout(self.scale_panel)
-        scale_grid.setContentsMargins(16, 6, 16, 8)
+        scale_grid.setContentsMargins(16, 8, 16, 12)
+        scale_grid.setHorizontalSpacing(12)
         scale_grid.setColumnStretch(0, 1)
         self.scale_rows = {}
         from installer_choices import ENUMS
         for row, (key, title) in enumerate((("dock_scale", "Dock scale"),
                                              ("launcher_scale", "Spotlight and launcher scale"))):
-            label = QLabel()
+            label = self.label("")
             scale_grid.addWidget(label, row, 0)
             group = QButtonGroup(self.scale_panel)
             for column, value in enumerate(ENUMS[key], 1):
-                button = QRadioButton(value + "×")
+                button = RadioOption(value + "×")
+                button.setFont(relative_font(self, .76 if self.settings_mode else .93))
                 group.addButton(button)
                 scale_grid.addWidget(button, row, column)
                 button.clicked.connect(lambda _, k=key, v=value: self.set_panel_scale(k, v))
             self.scale_rows[key] = (title, label, group)
-        self.scale_reset = QPushButton()
+        self.scale_reset = GlassButton()
         self.scale_reset.clicked.connect(self.restore_component_scales)
         scale_grid.addWidget(self.scale_reset, 2, 0, 1, 3, Qt.AlignmentFlag.AlignRight)
         content_column.addWidget(self.scale_panel)
@@ -3521,7 +3524,7 @@ class InstallerWindow(OpaqueSurface):
             QScrollArea#wallpaperStrip QScrollBar::sub-line:horizontal {{ width: 0; }}
             QScrollArea#wallpaperStrip QScrollBar::add-page:horizontal,
             QScrollArea#wallpaperStrip QScrollBar::sub-page:horizontal {{ background: transparent; }}
-            QFrame#optionPanel, QFrame#settingsOptionPanel {{
+            QFrame#optionPanel, QFrame#settingsOptionPanel, QFrame#scalePanel {{
                 background: {panel_surface}; border: none; border-radius: 8px;
             }}
             QPushButton[generalRow="true"] {{ background: transparent; border: none; border-radius: 8px; }}
