@@ -29,16 +29,18 @@ Item {
     readonly property bool clipboardMode: category === MainView.Clipboard
     readonly property bool scopedResults: category === MainView.Files || category === MainView.Actions
     readonly property bool showingResults: scopedResults || searching
-    property real clipboardProgress: clipboardMode ? 1 : 0
-    Behavior on clipboardProgress {
-        enabled: root.browserVisible
-        NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
+    PageReveal {
+        id: pageReveal
+        page: String(main.category)
+        active: root.visible
+        resizing: root.pageResizing
+        duration: Math.round(kicker.switchDuration / 2)
     }
     readonly property var clipboard: clipboardModel
     readonly property var clipboardList: clipboardView
     Tahoe.ClipboardModel {
         id: clipboardModel
-        active: root.browserVisible && (main.clipboardMode || main.clipboardProgress > 0)
+        active: root.browserVisible && main.clipboardMode
         onCopied: root.toggle()
     }
     function showClipboard(value) {
@@ -233,14 +235,14 @@ Item {
 		Item {
 			Layout.fillWidth: true
 			Layout.fillHeight: true
+            opacity: main.smartSurface ? 1 : pageReveal.progress
+            enabled: opacity > 0
 			clip: true
 
 			Item {
 				anchors.fill: parent
-				opacity: 1 - main.clipboardProgress
-				visible: opacity > 0
+				visible: !main.clipboardMode
 				enabled: !main.clipboardMode
-				transform: Translate { x: -16 * main.clipboardProgress }
 
 				AllAppsList {
 					id: appList
@@ -271,10 +273,8 @@ Item {
                 anchors.topMargin: main.smartSurface ? 7 : 0
 				anchors.leftMargin: 4
 				anchors.rightMargin: fs.innerPadding + anchors.leftMargin
-				opacity: main.clipboardProgress
-				visible: opacity > 0
+				visible: main.clipboardMode
 				enabled: main.clipboardMode
-				transform: Translate { x: 16 * (1 - main.clipboardProgress) }
 			}
 		}
 	}

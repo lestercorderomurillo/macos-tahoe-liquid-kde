@@ -29,16 +29,18 @@ Timer {
                        "Applications search fills the panel between its content margins");
                 appsSize = Qt.size(root.width, root.height);
                 LauncherInteraction.click(main.searchBar.testMenuButton.testButton);
-                const actions = LauncherInteraction.menuState().actions;
+                const menu = main.searchBar.testMenuButton.testMenu;
+                const actions = menu.actions;
                 const index = actions.findIndex(action => action.text === "Clipboard");
                 verify(index >= 0, "clipboard option is present");
-                for (let i = 0; i < actions.length && LauncherInteraction.menuState().active !== "Clipboard"; ++i)
-                    LauncherInteraction.key(Qt.Key_Down);
-                LauncherInteraction.key(Qt.Key_Return);
+                verify(menu.visible, "launcher options are open");
+                for (let i = 0; i < actions.length && menu.selectedIndex !== index; ++i)
+                    LauncherInteraction.keyToView(menu.mainItem, Qt.Key_Down);
+                LauncherInteraction.keyToView(menu.mainItem, Qt.Key_Return);
                 verify(main.clipboardMode, "options menu opens clipboard history");
             } else if (phase === 1) {
-                // The daemon can reply while the applications view is still fading out.
-                const transitionFinished = main.clipboardProgress === 1;
+                // The daemon can reply before the compact panel finishes revealing its content.
+                const transitionFinished = !root.pageResizing && clipboardView.parent.opacity === 1;
                 if ((!main.clipboard.available || !transitionFinished) && ++waits < 20) return;
                 verify(transitionFinished, "clipboard transition completed");
                 verify(root.width === Math.round(root.compactWidth * kicker.interfaceScale) && root.width < appsSize.width

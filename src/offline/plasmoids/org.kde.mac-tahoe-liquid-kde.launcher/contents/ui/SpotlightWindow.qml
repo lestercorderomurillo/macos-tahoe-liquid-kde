@@ -54,7 +54,7 @@ PlasmaCore.Dialog {
                                   Qt.resolvedUrl(smartSearch ? "icons/actions.svg" : "icons/classic-actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
     readonly property var modeIconSizes: [34, 26, 28, 25]
     property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
-    Behavior on barHeight { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
+    Behavior on barHeight { enabled: popup.visible; NumberAnimation { id: barResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     readonly property size previewSize: smartSearch ? Qt.size(816, kicker.maximumPreviewHeight) : Qt.size(637, 620)
     readonly property real uiScale: kicker.interfaceScale
     readonly property real logicalHeightLimit: kicker.searchHeightLimit / uiScale
@@ -62,7 +62,7 @@ PlasmaCore.Dialog {
         openingBrowser || browsing ? kicker.appsWindow.popupWidth / uiScale
         : working ? workingContent.implicitWidth + 106 : previewing ? previewSize.width
         : chat ? 420 : smartSearch ? kicker.appsWindow.compactWidth : 640)
-    Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
+    Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { id: widthResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     // Both sets of controls use the trailing edge. Pass through zero opacity
     // before the other set appears, including when a switch is reversed.
     property real trailingControls: modeButtons ? 1 : browsing ? -1 : 0
@@ -97,6 +97,14 @@ PlasmaCore.Dialog {
     Behavior on bodyHeight {
         enabled: popup.visible
         NumberAnimation { id: bodyResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
+    }
+    readonly property PageReveal pageReveal: PageReveal {
+        active: popup.visible
+        resizing: widthResize.running || bodyResize.running || barResize.running
+        page: popup.previewing ? "preview" : popup.working ? "working" : popup.conversation ? "conversation"
+            : popup.browsing ? (kicker.appsWindow.clipboardMode ? "clipboard" : "apps")
+            : popup.modeMenu ? "menu" : String(popup.scope)
+        duration: Math.round(kicker.switchDuration / 2)
     }
     readonly property int gap: body.visible ? 11 : 0
     readonly property Native.GlassSettings appsOptics: Native.GlassSettings { component: "apps" }
@@ -412,6 +420,8 @@ PlasmaCore.Dialog {
             id: browserContent
             anchors.fill: body
             visible: popup.browsing
+            opacity: popup.pageReveal.progress
+            enabled: opacity > 0
             clip: true
         }
         Item {
@@ -557,7 +567,14 @@ PlasmaCore.Dialog {
                 }
             }
         }
+        Item {
+            id: pageContents
+            anchors.fill: parent
+            opacity: popup.pageReveal.progress
+            enabled: opacity > 0
+        }
         Column {
+            parent: pageContents
             y: body.y + 10; x: 8
             width: canvas.width - 16
             visible: popup.modeMenu && !bodyResize.running && popup.bodyHeight === popup.modeMenuHeight
@@ -615,6 +632,7 @@ PlasmaCore.Dialog {
             }
         }
         ListView {
+            parent: pageContents
             id: filters
             opacity: popup.scopeContentOpacity
             x: kicker.categorySideInset + (classicFiles ? 4 : 0)
@@ -673,6 +691,7 @@ PlasmaCore.Dialog {
             DragHandler { target: null; onActiveChanged: if (active) dragHelper.startDrag(canvas, tile.fileUrl, tile.fileIcon) }
         }
         GridView {
+            parent: pageContents
             id: files
             opacity: popup.scopeContentOpacity
             visible: !popup.previewing && popup.fileGrid
@@ -733,6 +752,7 @@ PlasmaCore.Dialog {
             }
         }
         Controls.AbstractButton {
+            parent: pageContents
             id: showResults
             visible: popup.offerResults
             anchors.horizontalCenter: parent.horizontalCenter
@@ -744,6 +764,7 @@ PlasmaCore.Dialog {
             onClicked: { popup.showAllMatches = true; input.forceActiveFocus(); }
         }
         Controls.AbstractButton {
+            parent: pageContents
             id: calculation
             x: 20; y: body.y; width: canvas.width - 40; height: body.height
             visible: popup.inlineAnswer
@@ -757,6 +778,7 @@ PlasmaCore.Dialog {
             onClicked: if (matches.activate(0)) popup.visible = false
         }
         ListView {
+            parent: pageContents
             id: list
             opacity: popup.scopeContentOpacity
             visible: !popup.previewing && popup.resultsPanel && !popup.fileGrid && !popup.inlineAnswer
@@ -819,6 +841,7 @@ PlasmaCore.Dialog {
             }
         }
         Controls.AbstractButton {
+            parent: pageContents
             id: closeChat
             visible: popup.conversation
             x: 16; y: 16; width: 32; height: width
@@ -828,6 +851,7 @@ PlasmaCore.Dialog {
             onClicked: popup.visible = false
         }
         SearchLabel {
+            parent: pageContents
             visible: popup.conversation
             x: closeChat.x + closeChat.width + 10
             width: canvas.width - 2 * x
@@ -838,6 +862,7 @@ PlasmaCore.Dialog {
             color: "#c9c9cc"
         }
         Controls.ScrollView {
+            parent: pageContents
             id: chatScroll
             visible: popup.conversation
             x: 30; y: 78; width: canvas.width - 60; height: Math.max(0, inputRow.y - y - 16)
@@ -873,19 +898,24 @@ PlasmaCore.Dialog {
             height: canvas.paintedHeight
             radius: 16
             MouseArea { anchors.fill: parent }
-            SearchLabel {
-                x: 18; y: 12; width: parent.width - 114; height: 26
-                text: decodeURIComponent(popup.previewUrl.toString().split("/").pop())
-                color: popup.ink; font.bold: true; elide: Text.ElideMiddle
+            Item {
+                anchors.fill: parent
+                opacity: popup.pageReveal.progress
+                enabled: opacity > 0
+                SearchLabel {
+                    x: 18; y: 12; width: parent.width - 114; height: 26
+                    text: decodeURIComponent(popup.previewUrl.toString().split("/").pop())
+                    color: popup.ink; font.bold: true; elide: Text.ElideMiddle
+                }
+                Controls.ToolButton { anchors.right: parent.right; anchors.rightMargin: 12; text: "×"; Accessible.name: i18n("Close"); onClicked: popup.previewUrl = "" }
+                Native.FilePreview { id: preview; x: 16; y: 42; width: parent.width - 32; height: parent.height - 58; source: popup.previewUrl }
+                Controls.ScrollView {
+                    visible: preview.textPreview.length > 0
+                    anchors.fill: preview
+                    Controls.TextArea { font.family: popup.textFamily; text: preview.textPreview; textFormat: TextEdit.PlainText; readOnly: true; wrapMode: TextEdit.Wrap; color: popup.ink; background: null }
+                }
+                SearchLabel { visible: !preview.ready && !preview.textPreview; anchors.centerIn: parent; text: i18n("Preview unavailable"); color: popup.ink }
             }
-            Controls.ToolButton { anchors.right: parent.right; anchors.rightMargin: 12; text: "×"; Accessible.name: i18n("Close"); onClicked: popup.previewUrl = "" }
-            Native.FilePreview { id: preview; x: 16; y: 42; width: parent.width - 32; height: parent.height - 58; source: popup.previewUrl }
-            Controls.ScrollView {
-                visible: preview.textPreview.length > 0
-                anchors.fill: preview
-                Controls.TextArea { font.family: popup.textFamily; text: preview.textPreview; textFormat: TextEdit.PlainText; readOnly: true; wrapMode: TextEdit.Wrap; color: popup.ink; background: null }
-            }
-            SearchLabel { visible: !preview.ready && !preview.textPreview; anchors.centerIn: parent; text: i18n("Preview unavailable"); color: popup.ink }
         }
     }
 }

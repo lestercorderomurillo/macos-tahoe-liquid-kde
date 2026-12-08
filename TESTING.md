@@ -7,6 +7,15 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Launcher category transitions on dev
+
+In a Golden Gate Plasma Wayland guest, keyboard navigation through Files,
+Actions, Clipboard and Applications reached the expected compact (520) and
+wide (844 logical pixel) sizes from both the Dock and Siri AI. With desktop
+animations enabled, the incoming page stayed fully transparent during every
+observed resize and reached full opacity at rest. A separate Qt Quick check
+covered an interrupted resize, a same-size switch and zero-duration motion.
+
 ## Direct Apps opening and menu bar Siri AI on dev
 
 With Search or Ask disabled, a click on the colored menu bar icon in a

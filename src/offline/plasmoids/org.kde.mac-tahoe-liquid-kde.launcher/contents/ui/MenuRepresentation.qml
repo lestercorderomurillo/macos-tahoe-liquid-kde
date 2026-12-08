@@ -43,11 +43,18 @@ Window {
     readonly property int popupHeight: Math.max(1, Math.min(Math.round(fs.preferredHeight * kicker.interfaceScale), fromSpotlight
         ? kicker.searchHeightLimit : Math.min(gridHeight, workArea.height)))
 
-    minimumWidth: popupWidth
-    maximumWidth: popupWidth
+    property int frameWidth: popupWidth
+    Behavior on frameWidth {
+        enabled: root.visible
+        NumberAnimation { id: widthResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
+    }
+    readonly property bool pageResizing: widthResize.running || width !== popupWidth
+
+    minimumWidth: frameWidth
+    maximumWidth: frameWidth
     minimumHeight: popupHeight
     maximumHeight: popupHeight
-    width: popupWidth
+    width: frameWidth
     height: popupHeight
 
 	function checkDismissal() {
@@ -117,7 +124,7 @@ Window {
 	}
 
     function syncPopupSize() {
-        if (width !== popupWidth) width = popupWidth;
+        if (width !== frameWidth) width = frameWidth;
         if (height !== popupHeight) height = popupHeight;
         reposition();
     }
