@@ -2096,6 +2096,7 @@ class InstallerWindow(OpaqueSurface):
         self.action = "install"
         self.close_pending = False
         self.update_description = ""
+        self.update_count = 0
         self.update_available = ""
         self.updating = False
         self.checking_updates = False
@@ -2987,6 +2988,7 @@ class InstallerWindow(OpaqueSurface):
             self.refresh_window_controls()
 
     def update_checked(self, status):
+        self.update_count = status.get("update_count", int(bool(status.get("available"))))
         self.update_description = status.get("description", "")
         self.update_available = status.get("latest", "") if status.get("available") else ""
         self.checking_updates = False

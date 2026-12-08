@@ -104,7 +104,9 @@ def test_explicit_update_uses_highest_recommended_release(monkeypatch, capsys, t
     monkeypatch.delenv("GOLDEN_GATE_TAHOE_SOURCE", raising=False)
     from release_updates import set_channel
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    assert cli.fetch_latest_release() == "0.86.10"
+    details = {}
+    assert cli.fetch_latest_release(details=details) == "0.86.10"
+    assert details["versions"] == ["0.86.9", "0.86.10"]
     set_channel("experimental")
     assert cli.fetch_latest_release() == "0.89.0"
     pages[1].append(release("v0.89.1"))
@@ -130,8 +132,9 @@ def test_menu_badge_follows_installed_version_and_successful_checks(sandbox, mon
     monkeypatch.setattr(release_updates.subprocess, "run", lambda *args, **kwargs:
                         subprocess.CompletedProcess(args, 0, stdout=json.dumps(status)))
     badge = record.with_name("menu-update-recommended")
-    assert release_updates.installed_status()["available"]
-    assert badge.read_text().splitlines() == [str(release_updates.REPO_ROOT.resolve()), "1.0.0"]
+    status["versions"] = ["1.0.0", "1.1.0", "2.0.0", "1.1.0"]
+    assert release_updates.installed_status()["update_count"] == 2
+    assert badge.read_text().splitlines() == [str(release_updates.REPO_ROOT.resolve()), "1.0.0", "2"]
     status.update(latest="", reachable=False)
     release_updates.installed_status()
     assert badge.exists()

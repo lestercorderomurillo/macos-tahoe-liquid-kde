@@ -1135,8 +1135,8 @@ window.section_buttons['general'].click()
 assert update_requests == ['general']
 badge = window.content.findChild(QLabel, 'general-update-count')
 assert badge.isHidden()
-bridge.updateChecked.emit({'reachable': True, 'available': True, 'latest': 'v1.0.0'})
-assert badge.isVisible() and badge.text() == window.locale().toString(1)
+bridge.updateChecked.emit({'reachable': True, 'available': True, 'latest': 'v1.0.0', 'update_count': 2})
+assert badge.isVisible() and badge.text() == window.locale().toString(2)
 window.render()
 assert update_requests == ['general']
 assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 4

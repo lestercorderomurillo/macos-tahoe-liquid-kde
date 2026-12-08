@@ -97,6 +97,8 @@ def settings_link(window, title, name, action, *, external=False):
 def refresh_update_badge(window):
     button = window.content.findChild(QPushButton, "general-updates")
     badge = button.findChild(QLabel, "general-update-count")
+    badge.setText(window.locale().toString(window.update_count))
+    badge.setFixedWidth(max(badge.height(), badge.fontMetrics().horizontalAdvance(badge.text()) + 8))
     badge.setVisible(bool(window.update_available))
     button.setAccessibleDescription(
         f"{window.t('Update available:')} {window.update_available}" if window.update_available else ""
@@ -190,7 +192,7 @@ def general_page(window, applications_title):
 
     report_title = "Report a bug"
     updates = settings_link(window, "Software Update", "general-updates", lambda: window.navigate_settings("updates"))
-    badge = QLabel(window.locale().toString(1))
+    badge = QLabel()
     badge.setObjectName("general-update-count")
     badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
     badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)

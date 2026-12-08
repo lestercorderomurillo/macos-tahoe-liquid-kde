@@ -93,10 +93,13 @@ def installed_status():
         current = status["current"]
     status["current"] = current
     status["available"] = bool(status["latest"] and parse_semver(status["latest"]) > parse_semver(current))
+    versions = status.pop("versions", [status["latest"]])
+    status["update_count"] = (sum(parse_semver(tag) > parse_semver(current) for tag in set(versions))
+                              if status["available"] else 0)
     if (status.get("reachable") or status.get("managed_externally")) and channel() == selected:
         badge = record.with_name("menu-update-" + selected)
         if status["available"]:
-            atomic_write(badge, (str(REPO_ROOT.resolve()) + "\n" + current + "\n").encode())
+            atomic_write(badge, (f"{REPO_ROOT.resolve()}\n{current}\n{status['update_count']}\n").encode())
         else:
             badge.unlink(missing_ok=True)
             if selected == "experimental":

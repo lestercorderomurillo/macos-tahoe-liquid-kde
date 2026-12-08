@@ -83,7 +83,7 @@ QString viewService()
     return QStringLiteral("org.kde.kappmenuview");
 }
 
-bool hasSettingsUpdate()
+int settingsUpdateCount()
 {
     const auto read = [](const QString &path) -> QByteArray {
         QFile file(path);
@@ -97,11 +97,17 @@ bool hasSettingsUpdate()
     const QByteArray source = read(folder + QStringLiteral("settings-source"));
     const QByteArray version = read(folder + QStringLiteral("installed-version"));
     if (source.isEmpty() || version.isEmpty()) {
-        return false;
+        return 0;
     }
     const QByteArray installed = source + '\n' + version;
-    return read(folder + QStringLiteral("menu-update-recommended")) == installed
-        || (includeExperimental && read(folder + QStringLiteral("menu-update-experimental")) == installed);
+    const auto count = [&](const QString &name) {
+        const QByteArray data = read(folder + name);
+        if (data == installed) return 1; // Legacy availability-only record.
+        if (!data.startsWith(installed + '\n')) return 0;
+        return qMax(0, data.mid(installed.size() + 1).toInt());
+    };
+    const int recommended = count(QStringLiteral("menu-update-recommended"));
+    return includeExperimental ? qMax(recommended, count(QStringLiteral("menu-update-experimental"))) : recommended;
 }
 
 } // namespace
@@ -760,8 +766,8 @@ void AppMenuApplet::triggerSystemMenu(QQuickItem* ctx)
 
     const KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
     const bool liquidSettings = preferences.group(QStringLiteral("SystemMenu")).readEntry("UseLiquidSettings", true);
-    const bool update = liquidSettings && hasSettingsUpdate();
-    const QString badge = update ? i18n("1 update") : QString();
+    const int update = liquidSettings ? settingsUpdateCount() : 0;
+    const QString badge = update ? i18np("%1 update", "%1 updates", update) : QString();
     static_cast<SystemMenuStyle*>(menu->style())->setUpdateBadge(badge);
     QString settingsLabel = i18n("System Settings…");
     if (update) settingsLabel += QLatin1Char('\t') + badge;
