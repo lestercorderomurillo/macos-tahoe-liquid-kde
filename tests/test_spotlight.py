@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import shutil
 import subprocess
@@ -24,7 +25,14 @@ SCRIPTS_DIR = REPO / "src/scripts"
 sys.path.insert(0, str(SPOTLIGHT_DIR))
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-import backends  # noqa: E402
+def import_payload(name):
+    # These files are installed verbatim and included in the component digest.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(sys, "dont_write_bytecode", True)
+        return importlib.import_module(name)
+
+
+backends = import_payload("backends")
 
 
 # ---- 1. Calculator / Math Evaluator Tests ----
@@ -171,7 +179,7 @@ def _get_qapp():
 
 def test_animation_physics_opening_and_expand() -> None:
     _get_qapp()
-    import spotlight_app
+    spotlight_app = import_payload("spotlight_app")
 
     # Opening scale settles cleanly to 1.0 by 160ms (no text jitter!)
     assert spotlight_app.ease_out_cubic(1.0) == 1.0
@@ -184,7 +192,7 @@ def test_animation_physics_opening_and_expand() -> None:
 def test_spotlight_typing_navigation_and_modes() -> None:
     _get_qapp()
     from PyQt6 import QtCore, QtGui
-    import spotlight_app
+    spotlight_app = import_payload("spotlight_app")
 
     w = spotlight_app.TahoeSpotlightWidget(bg_image=None)
     assert w.mode == "compact"
