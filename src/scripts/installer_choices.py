@@ -149,8 +149,8 @@ def defaults() -> dict:
         oled_care=False, oled_interval=5, oled_max_shift=8,
         desktop_widgets=True, widget_dimming=widget_dimming(), desktop_widget_selection=["calendar", "clock-analog", "photos"],
         liquid_menu_settings=liquid_menu_settings(),
-        dock_show_recents=dock_recents_enabled(), dock_visibility=dock_visibility(), dock_scale="1.0", dock_scale_explicit=False,
-        launcher_scale="1.0", dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
+        dock_show_recents=dock_recents_enabled(), dock_visibility=dock_visibility(), dock_scale="auto", dock_scale_explicit=False,
+        launcher_scale="auto", dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
     )
 
 
@@ -197,7 +197,7 @@ def validate(value: object) -> dict:
     return result
 
 
-def installed_choices(*, scale_defaults=None) -> dict | None:
+def installed_choices() -> dict | None:
     """Read the options embedded by the last graphical installation."""
     switcher = Path.home() / ".local/bin/mac-tahoe-theme-switch"
     try:
@@ -215,7 +215,7 @@ def installed_choices(*, scale_defaults=None) -> dict | None:
                     stored["widget_dimming"] = widget_dimming()
                     stored["always_show_spotlight"] = always_show_spotlight()
                     from material_templates import live_blend
-                    options = validate((scale_defaults or {}) | stored)
+                    options = validate(stored)
                     options["material_blend"] = live_blend(options)
                     return options
     except (OSError, SyntaxError, ValueError, TypeError):

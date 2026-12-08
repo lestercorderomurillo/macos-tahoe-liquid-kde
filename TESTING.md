@@ -7,6 +7,10 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Per-monitor component scale in v0.106.2
+
+On the dual-monitor CachyOS Wayland desktop the same panel moved from HDMI-A-1 (3840 × 2160) to HDMI-A-2 (1920 × 1080) and back. Plasma reported 68 and 85 logical pixels for the Dock and 100 and 125 for the launcher on the respective destinations. Both automatic preferences were persisted. The focused wizard, personalization and Dock movement run passed 23 tests.
+
 ## Expanded launcher centering in v0.106.1
 
 A KDE neon Wayland VM displayed the candidate at 3840 × 2160 with desktop scale 1.45.

@@ -35,6 +35,68 @@ function bottomEdgeOutput() {
     return output;
 }
 
+// Plasma owns the panel height and launcher configuration. Resolve each
+// containment's connector when the queued script actually runs.
+const resizePanels = `(function (scales) {
+    const perScreen = {};
+    for (const [name, scale] of Object.entries(scales)) {
+        const screen = screenForConnector(name);
+        if (screen >= 0) perScreen[screen] = scale;
+    }
+    for (const panel of [...panels(), ...desktops()]) {
+        const scale = perScreen[panel.screen];
+        if (!scale) continue;
+        const widgets = panel.widgets();
+        if (panel.location === "bottom" && widgets.some(w =>
+                w.type === "org.kde.mac.tahoe.liquid.icontasks" || w.type === "org.kde.mac.tahoe.liquid.taskmanager")) {
+            panel.currentConfigGroup = ["General"];
+            if (String(panel.readConfig("automaticDockScale", false)) === "true"
+                    && panel.height !== Math.round(68 * scale))
+                panel.height = Math.round(68 * scale);
+        }
+        for (const widget of widgets) {
+            if (widget.type !== "org.kde.mac-tahoe-liquid-kde.launcher") continue;
+            widget.currentConfigGroup = ["General"];
+            if (String(widget.readConfig("automaticLauncherScale", false)) === "true"
+                    && Number(widget.readConfig("interfaceScale", 100)) !== 100 * scale) {
+                widget.writeConfig("interfaceScale", 100 * scale);
+                widget.reloadConfig();
+            }
+        }
+    }
+})`;
+
+function outputScale(output) {
+    const ratio = output.devicePixelRatio || 1;
+    const {width, height} = output.geometry;
+    const short = Math.min(width, height), long = Math.max(width, height);
+    return Math.abs(short - 2160 / ratio) < 1
+        && [3840, 4096].some(w => Math.abs(long - w / ratio) < 1) ? 1.25 : 1;
+}
+
+const resizeTimer = new QTimer();
+resizeTimer.singleShot = true;
+resizeTimer.interval = 120;
+resizeTimer.timeout.connect(function () {
+    const scales = {};
+    for (const output of workspace.screens) scales[output.name] = outputScale(output);
+    callDBus("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript",
+             resizePanels + "(" + JSON.stringify(scales) + ")");
+});
+function scheduleResize() { resizeTimer.start(); }
+
+const observed = new Set();
+function observeScreens() {
+    for (const output of observed) if (!workspace.screens.includes(output)) observed.delete(output);
+    for (const output of workspace.screens) {
+        if (observed.has(output)) continue;
+        observed.add(output);
+        output.geometryChanged.connect(scheduleResize);
+        output.scaleChanged.connect(scheduleResize);
+    }
+    scheduleResize();
+}
+
 function moveDockTo(name) {
     const script = "(function () {" +
         "const target = screenForConnector(" + JSON.stringify(name) + ");" +
@@ -112,6 +174,10 @@ function fitAboveDock(w) {
 }
 
 function watchWindow(w) {
+    if (w.dock) {
+        w.outputChanged.connect(scheduleResize);
+        scheduleResize();
+    }
     if (!w.normalWindow) return;
     w.maximizedChanged.connect(function () { fitAboveDock(w); });
 }
@@ -119,7 +185,9 @@ function watchWindow(w) {
 workspace.windowAdded.connect(function (w) { watchWindow(w); fitAboveDock(w); });
 workspace.windowList().forEach(watchWindow);
 workspace.cursorPosChanged.connect(followBottomEdge);
+observeScreens();
 workspace.screensChanged.connect(function () {
+    observeScreens();
     edgeOutput = null;
     pendingOutput = null;
     dwell.stop();

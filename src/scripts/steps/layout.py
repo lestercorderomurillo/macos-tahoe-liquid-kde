@@ -317,33 +317,64 @@ def set_dock_visibility(mode):
     atomic_write(dock_visibility_preference(), (mode + "\n").encode())
 
 
+def output_scales():
+    """Map Plasma connector names to component scales using active physical modes."""
+    try:
+        result = run_user(["kscreen-doctor", "-j"], capture_output=True, check=True, timeout=5)
+        outputs = json.loads(result.stdout)["outputs"]
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        return {}
+    scales = {}
+    for output in outputs:
+        if not output.get("enabled"):
+            continue
+        mode = next((m for m in output["modes"] if m["id"] == output["currentModeId"]), None)
+        if mode:
+            size = mode["size"]
+            short, long = sorted((size["width"], size["height"]))
+            scales[output["name"]] = 1.25 if short == 2160 and long in (3840, 4096) else 1
+    return scales
+
+
 def apply_component_scales(choices):
     from installer_choices import ENUMS
-    scales = {}
-    for key in ("dock_scale", "launcher_scale"):
-        if key in choices:
-            if choices[key] not in ENUMS[key]:
-                raise ValueError(f"Invalid scale: {choices[key]}")
-            scales[key] = float(choices[key])
+    scales = {key: choices[key] for key in ("dock_scale", "launcher_scale") if key in choices}
+    if not scales:
+        return
+    for key, value in scales.items():
+        if value not in ENUMS[key]:
+            raise ValueError(f"Invalid scale: {value}")
+    outputs = output_scales() if "auto" in scales.values() else {}
     script = """
     (function () {
         const sizes = SCALES;
+        const byScreen = {};
+        for (const [name, scale] of Object.entries(OUTPUTS)) {
+            const screen = screenForConnector(name);
+            if (screen >= 0) byScreen[screen] = scale;
+        }
         for (const container of [...panels(), ...desktops()]) {
+            const automatic = byScreen[container.screen] || 1;
             const widgets = container.widgets();
             if (sizes.dock_scale && container.location === "bottom" && widgets.some(w =>
-                w.type === "org.kde.mac.tahoe.liquid.icontasks" || w.type === "org.kde.mac.tahoe.liquid.taskmanager"))
-                container.height = Math.round(68 * sizes.dock_scale);
+                w.type === "org.kde.mac.tahoe.liquid.icontasks" || w.type === "org.kde.mac.tahoe.liquid.taskmanager")) {
+                container.currentConfigGroup = ["General"];
+                container.writeConfig("automaticDockScale", sizes.dock_scale === "auto");
+                container.height = Math.round(68 * (sizes.dock_scale === "auto" ? automatic : Number(sizes.dock_scale)));
+            }
             for (const widget of widgets) {
                 if (sizes.launcher_scale && widget.type === "org.kde.mac-tahoe-liquid-kde.launcher") {
                     widget.currentConfigGroup = ["General"];
-                    widget.writeConfig("interfaceScale", Math.round(100 * sizes.launcher_scale));
+                    widget.writeConfig("automaticLauncherScale", sizes.launcher_scale === "auto");
+                    const scale = sizes.launcher_scale === "auto" ? automatic : Number(sizes.launcher_scale);
+                    widget.writeConfig("interfaceScale", Math.round(100 * scale));
                     widget.reloadConfig();
                 }
             }
         }
     })()
-    """.replace("SCALES", json.dumps(scales))
-    if scales and not _evaluate_layout_script(script):
+    """.replace("SCALES", json.dumps(scales)).replace("OUTPUTS", json.dumps(outputs))
+    if not _evaluate_layout_script(script):
         raise RuntimeError(tr("Dock preset update failed"))
 
 
@@ -398,11 +429,17 @@ def repair_kept_dock_motion() -> None:
 def _install_dock_motion() -> None:
     script_id = DOCK_SCRIPT_ID
     _configure_dock_flush()
-    if install_tree(offline("kwin-scripts", script_id), DATA_HOME / "kwin/scripts" / script_id,
-                    "Dock follows screen"):
+    source = offline("kwin-scripts", script_id)
+    installed = DATA_HOME / "kwin/scripts" / script_id
+    entry = Path("contents/code/main.js")
+    replaced = (installed / entry).is_file() and (source / entry).is_file() and (
+        (installed / entry).read_bytes() != (source / entry).read_bytes())
+    if install_tree(source, installed, "Dock follows screen"):
         if not kw_write("--file", "kwinrc", "--group", "Plugins", "--key", script_id + "Enabled", "true"):
             fail(tr("Dock preset update failed"))
             return
+        if replaced:
+            qdbus_call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting.unloadScript", script_id)
         qdbus_call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
 
 

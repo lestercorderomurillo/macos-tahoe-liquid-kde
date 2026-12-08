@@ -24,8 +24,8 @@ function QTimer() { this.interval = 0; this.singleShot = false; this.active = fa
     timers.push(this); }
 function Signal() { const s = []; return { connect: f => s.push(f), emit: () => s.forEach(f => f()) }; }
 const screens = [
-    { name: "A", geometry: { x: 0, y: 0, width: 1920, height: 1080 } },
-    { name: "B", geometry: { x: 1920, y: 0, width: 1920, height: 1080 } },
+    { name: "A", geometryChanged: Signal(), scaleChanged: Signal(), geometry: { x: 0, y: 0, width: 1920, height: 1080 } },
+    { name: "B", geometryChanged: Signal(), scaleChanged: Signal(), geometry: { x: 1920, y: 0, width: 1920, height: 1080 } },
 ];
 const moves = [];
 const config = typeof CONFIG === "undefined" ? {} : CONFIG;
@@ -74,10 +74,10 @@ def test_returning_to_departure_screen_cancels_pending_move():
 
 
 MAXIMIZE = r'''
-const SCREEN_A = { name: "A", geometry: { x: 0, y: 0, width: 1920, height: 1080 } };
+const SCREEN_A = { name: "A", geometryChanged: Signal(), scaleChanged: Signal(), geometry: { x: 0, y: 0, width: 1920, height: 1080 } };
 function makeWindow(dock) {
     const slots = [];
-    return { normalWindow: !dock, dock: dock, hidden: false, fullScreen: false, output: SCREEN_A,
+    return { normalWindow: !dock, dock: dock, outputChanged: Signal(), hidden: false, fullScreen: false, output: SCREEN_A,
              maximizeMode: 0, maximizedChanged: { connect: f => slots.push(f) },
              frameGeometry: dock ? { x: 600, y: 1001, width: 700, height: 79 } : { x: 0, y: 30, width: 1920, height: 1050 },
              maximize() { this.maximizeMode = 3; slots.forEach(f => f()); } };

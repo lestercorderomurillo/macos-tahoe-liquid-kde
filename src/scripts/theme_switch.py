@@ -60,7 +60,7 @@ def personalization_file() -> Path:
     return _wallpaper_state_file().with_name("personalization.json")
 
 
-COMPONENT_SCALES = ("1.0", "1.25")
+COMPONENT_SCALES = ("auto", "1.0", "1.25")
 
 
 def migrate_component_scales(options):

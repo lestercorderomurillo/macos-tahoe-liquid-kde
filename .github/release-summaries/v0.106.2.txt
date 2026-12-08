@@ -1,1 +1,1 @@
-Default the Dock, Spotlight and Siri launcher to 1.25× on a primary 4K display and 1.0× on lower-resolution displays. Preserve saved scales during updates.
+Automatically scale the Dock, Spotlight, Applications and Siri on each monitor: 1.25× on 4K and 1.0× otherwise. Fixed scale choices remain available.

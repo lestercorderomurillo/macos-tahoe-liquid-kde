@@ -46,6 +46,7 @@
       <label>Use a grid for all launcher sections. With both view overrides off, only Applications uses a grid.</label>
       <default>false</default>
     </entry>
+    <entry name="automaticLauncherScale" type="Bool"><default>false</default></entry>
     <entry name="interfaceScale" type="Int">
       <default>100</default>
     </entry>

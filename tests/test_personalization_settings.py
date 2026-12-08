@@ -19,7 +19,7 @@ def test_retired_scale_preserves_independent_choice(sandbox, old_key, other_key)
     options = {old_key: "1.5", other_key: "1.0"}
     expected = {old_key: "1.25", other_key: "1.0"}
     for key in options:
-        assert installer_choices.ENUMS[key] == ("1.0", "1.25")
+        assert installer_choices.ENUMS[key] == ("auto", "1.0", "1.25")
     validated = installer_choices.validate(options)
     assert {key: validated[key] for key in options} == expected
     saved = theme_switch.personalization_file()

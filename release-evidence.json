@@ -1,23 +1,19 @@
 {
   "version": "0.106.2",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Correct the installer and upgrade defaults using the primary output mode.",
+  "scope": "Automatic per-monitor scaling for the Dock, Spotlight, Applications and Siri on 4K and lower-resolution outputs.",
   "checks": [
     {
-      "command": "Physical dual-monitor 3840\u00d72160 and 1920\u00d71080 setup: installer returned 1.25; active launcher and saved upgrade choice returned 1.25.",
+      "command": "23 focused native wizard, display-mode, Dock dwell and personalization tests",
       "result": "passed"
     },
     {
-      "command": "Four primary-output regression cases and two native installer navigation cases; eleven personalization tests passed in an isolated writable runtime.",
-      "result": "passed"
-    },
-    {
-      "command": "python src/scripts/component_manifest.py",
+      "command": "CachyOS dual-monitor live panel move: 1080p 68/100 and 4K 85/125",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer confirmed 1.25\u00d7 on 4K and 1.0\u00d7 below 4K. Both rendered scales were previously approved.",
-  "coverage_limits": "Primary-output lookup verified on a dual-monitor Plasma Wayland desktop. Lower resolutions and rotated DCI 4K exercised with mode fixtures.",
-  "source_sha256": "614a705a7bb0dbb0b7adf3ac74c8dac9efa29e5b9d34ad6c0640959330f009aa"
+  "approval": "Maintainer explicitly requested this correction as a recommended release for both editions.",
+  "coverage_limits": "Live dual-monitor Wayland validation moved the panel between 3840x2160 and 1920x1080 and back. Rotated modes were covered by fixtures.",
+  "source_sha256": "d43a27e728e6b350618981eb350c41b4bbc81c59a7a7b80275a26de7a0fdeec7"
 }
