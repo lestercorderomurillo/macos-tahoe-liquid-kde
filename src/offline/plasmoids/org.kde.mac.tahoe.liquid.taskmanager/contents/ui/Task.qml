@@ -68,18 +68,23 @@ PlasmaCore.ToolTipArea {
     function openSettings() { NativeLauncher.SettingsRoute.open(); }
     readonly property int pid: model.AppPid
     readonly property string appName: model.AppName
-    readonly property string appRole: tasksRoot.iconsOnly && Plasmoid.configuration.macOSDockIcons
+    readonly property string detectedRole: tasksRoot.iconsOnly
         ? DockRoles.appearanceRoleFor(model.LauncherUrlWithoutIcon, model.AppId) : ""
-    readonly property bool fileManagerTask: !inPopup && appRole === "files"
+    readonly property string appRole: Plasmoid.configuration.macOSDockIcons ? detectedRole : ""
+    readonly property bool fileManagerTask: !inPopup && detectedRole === "files"
+        && (Plasmoid.configuration.macOSDockIcons || (NativeLauncher.DockMetrics.goldenGateEdition
+            && tasksRoot.iconThemeWatcher.iconThemeName.startsWith("MacTahoeLiquidKde-Icons")))
     readonly property bool secondaryFileManager: fileManagerTask && tasksRoot.finderTask !== task
     readonly property string dockRole: secondaryFileManager ? "" : appRole
     readonly property bool darkDockIcons: DockRoles.darkMode(
         tasksRoot.iconThemeWatcher.plasmaThemeName, Kirigami.Theme.backgroundColor.hslLightness,
         tasksRoot.iconThemeWatcher.iconThemeName)
-    readonly property var dockIconSource: appsButton && tasksRoot.launcherCell ? tasksRoot.launcherCell.applet.dockButtonIcon : dockRole
+    readonly property bool goldenGateFinder: fileManagerTask && !secondaryFileManager && NativeLauncher.DockMetrics.goldenGateEdition
+    readonly property var dockIconSource: appsButton && tasksRoot.launcherCell ? tasksRoot.launcherCell.applet.dockButtonIcon
+        : goldenGateFinder ? backend.goldenGateFinderIcon(tasksRoot.iconThemeWatcher.iconThemeName, darkDockIcons) : dockRole
         ? (DockRoles.materialIcon(dockRole, tasksRoot.iconThemeWatcher.iconThemeName)
            || backend.dockRoleIcon(dockRole, darkDockIcons))
-        : secondaryFileManager ? "folder-open" : backend.iconSource(task.model.decoration)
+        : secondaryFileManager && Plasmoid.configuration.macOSDockIcons ? "folder-open" : backend.iconSource(task.model.decoration)
     readonly property string dockRoleLabel: {
         switch (dockRole) {
         case "files": return i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Files");
@@ -625,6 +630,7 @@ PlasmaCore.ToolTipArea {
 
             anchors.fill: parent
 
+            scale: tasksRoot.iconsOnly && !task.inPopup ? NativeLauncher.DockMetrics.artworkScale : 1
             active: task.highlighted
             enabled: true
 

@@ -106,6 +106,20 @@ QVariant Backend::dockRoleIcon(const QString& role, bool dark)
     return QVariant::fromValue(QIcon(path));
 }
 
+QVariant Backend::goldenGateFinderIcon(const QString& theme, bool dark)
+{
+    const QString prefix = QStringLiteral("MacTahoeLiquidKde-Icons-");
+    const auto parts = theme.sliced(theme.startsWith(prefix) ? prefix.size() : 0).split(QLatin1Char('-'));
+    QString material = QStringLiteral("regular");
+    if (parts.first() == QStringLiteral("Glass"))
+        material = parts.size() == 3 ? parts.at(1).toLower() : QStringLiteral("blue");
+    else if (parts.first() == QStringLiteral("Clear"))
+        material = QStringLiteral("clear");
+    const QString path = QStringLiteral(":/qt/qml/plasma/applet/org/kde/mac/tahoe/liquid/taskmanager/icons/golden-gate-finder/")
+        + material + (dark ? QStringLiteral("-dark.png") : QStringLiteral("-light.png"));
+    return QVariant::fromValue(QIcon(path));
+}
+
 // URL helpers
 
 QUrl Backend::tryDecodeApplicationsUrl(const QUrl& launcherUrl)

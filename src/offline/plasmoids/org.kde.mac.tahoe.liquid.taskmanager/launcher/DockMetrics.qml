@@ -12,6 +12,8 @@ import org.kde.kirigami as Kirigami
 QtObject {
     id: root
     property var cells: []
+    readonly property bool goldenGateEdition: LauncherApplications.goldenGateEdition
+    readonly property real artworkScale: goldenGateEdition ? 0.92 : 1
 
     // A 68px panel uses 52px cells plus the native 4px applet gap.
     // This matches the reference pitch without enlarging the icon artwork.
