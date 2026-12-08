@@ -100,11 +100,12 @@ int settingsUpdateCount()
         return 0;
     }
     const QByteArray installed = source + '\n' + version;
+    const QByteArray prefix = installed + '\n';
     const auto count = [&](const QString &name) {
         const QByteArray data = read(folder + name);
         if (data == installed) return 1; // Legacy availability-only record.
-        if (!data.startsWith(installed + '\n')) return 0;
-        return qMax(0, data.mid(installed.size() + 1).toInt());
+        if (!data.startsWith(prefix)) return 0;
+        return qMax(0, data.mid(prefix.size()).toInt());
     };
     const int recommended = count(QStringLiteral("menu-update-recommended"));
     return includeExperimental ? qMax(recommended, count(QStringLiteral("menu-update-experimental"))) : recommended;
