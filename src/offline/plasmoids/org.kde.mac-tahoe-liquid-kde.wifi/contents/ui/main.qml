@@ -18,6 +18,7 @@ PlasmoidItem {
     Plasmoid.contextualActions: [settingsEntry]
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     Network.EnabledConnections { id: network }
+    Network.ConnectionIcon { id: connection }
     Network.NetworkModel { id: links }
     Instantiator {
         id: activeLinks
@@ -49,6 +50,7 @@ PlasmoidItem {
         iconSize: 18.67
         objectName: "wifiStatus"
         symbol: root.link === "wired" ? "network-wired-symbolic"
+            : root.link === "wifi" && connection.connectionIcon.indexOf("wireless") >= 0 ? connection.connectionIcon
             : root.link === "wifi" || network.wirelessEnabled ? "network-wireless" : "network-wireless-offline"
         // Wi-Fi on but not joined: macOS draws the glyph without its fill.
         symbolOpacity: root.link === "" && network.wirelessEnabled ? 0.4 : 1

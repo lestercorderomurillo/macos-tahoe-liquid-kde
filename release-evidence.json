@@ -1,23 +1,27 @@
 {
-  "version": "0.106.7",
+  "version": "0.106.8",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Fix desktop-wide Acrylic Glass blur from transparent fullscreen overlays while preserving bounded clock and panel blur.",
+  "scope": "Fix Control Center flicker during partial repaints, rebuild glass and rounded corners when the KWin SDK changes, preserve installer proxy settings, expire completed download banners and show the active network connection.",
   "checks": [
     {
-      "command": "tests/test_acrylic_blur_region.py and tests/test_acrylic_glass_filter.py: 16 passed",
+      "command": "Focused Tahoe updater, SDK build, Rounded Corners and Acrylic Glass suites: 131 passed, 2 skipped",
       "result": "passed"
     },
     {
-      "command": "Build liquidglass and liquidglass_x11; component_manifest.py",
+      "command": "Recommended backport: 284 focused tests passed, followed by 193 QML, localization and manifest checks after the transfer title change",
       "result": "passed"
     },
     {
-      "command": "acrylic_glass_capture.py --identity OverlayProbe: v0.106.6 changed 546240/614400 pixels; candidate changed 0/614400",
+      "command": "KDE neon Wayland: compare open and closed Control Center frames on pointer damage and verify Ethernet disconnect/reconnect in the candidate",
+      "result": "passed"
+    },
+    {
+      "command": "Isolated v0.106.7 installer --check-update and --update against rehearsal tag for 0.106.8",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer requested immediate release of the previewed fix if the previous version reproduced the problem. Confirmed on v0.106.6.",
-  "coverage_limits": "Isolated KWin 6.7.4 Wayland overlay probe. X11 plugin compiled. Exact Fedora widget was unavailable.",
-  "source_sha256": "4b9856d59aff95083f9f58e5fd252842f8e15d3987cf677a11286b597d189582"
+  "approval": "Maintainer approved the fixes-only recommended release and Ethernet indicator on 2026-12-08.",
+  "coverage_limits": "The flicker comparison ran on Mesa llvmpipe; no RTX 4060 was available. The upgrade rehearsal used local release metadata. Wi-Fi signal strength was preserved in code; the VM tested wired transitions.",
+  "source_sha256": "70598cc9bf4869bb10079a2f5e633980b62a59aa3a24dab0887783cc924a61b1"
 }
