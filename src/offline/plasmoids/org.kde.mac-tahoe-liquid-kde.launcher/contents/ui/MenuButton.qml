@@ -5,29 +5,53 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick
+import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PC3
 import org.kde.plasma.extras as PlasmaExtras
 
 Item {
 
-    function closeMenu() { tahoeMenu.close(); }
+    function closeMenu() { tahoeMenu.close(); clearMenu.close(); }
     readonly property var activeMenu: tahoeMenu
 
-    readonly property bool menuOpen: tahoeMenu.status !== PlasmaExtras.Menu.Closed
+    readonly property bool menuOpen: tahoeMenu.visible || clearMenu.visible
+    property bool showClipboardTools: main.clipboardMode
     readonly property color foregroundColor: "white"
 
-    width: button.width
-    height: button.height
+    implicitWidth: button.width + (clearButton.visible ? clearButton.width + 4 : 0)
+    implicitHeight: button.height
+
+    PC3.RoundButton {
+        id: clearButton
+        objectName: "clearClipboardHistory"
+        anchors.verticalCenter: parent.verticalCenter
+        visible: showClipboardTools
+        enabled: main.clipboard.serviceAvailable
+        flat: true
+        icon.name: "edit-delete-symbolic"
+        Kirigami.Theme.textColor: foregroundColor
+        Accessible.name: i18n("Clear clipboard history")
+        Controls.ToolTip.text: Accessible.name
+        Controls.ToolTip.visible: hovered
+        onVisibleChanged: if (!visible) clearMenu.close()
+        onClicked: {
+            tahoeMenu.close();
+            if (clearMenu.visible) clearMenu.close();
+            else clearMenu.openRelative();
+        }
+    }
     
     PC3.RoundButton {
         id: button
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
         Accessible.role: Accessible.ButtonMenu
         Accessible.name: i18n("Launcher options")
 
         flat: true
         // Make it look pressed while the menu is open
-        down: menuOpen || (main.clipboardMode && main.clipboardList.menuOpen) || pressed
+        down: tahoeMenu.visible || (main.clipboardMode && main.clipboardList.menuOpen) || pressed
         
         icon.name: "view-more-symbolic"
         icon.color: foregroundColor
@@ -69,18 +93,15 @@ Item {
             }
         }
         onClicked: {
-            if (menuOpen) activeMenu.close();
-            else {
-                tahoeMenu.confirmClear = false;
-                activeMenu.openRelative();
-            }
+            clearMenu.close();
+            if (tahoeMenu.visible) tahoeMenu.close();
+            else tahoeMenu.openRelative();
         }
     }
 
     TahoeOptionsMenu {
         id: tahoeMenu
         anchorItem: button
-        property bool confirmClear: false
 
         function openScope(category, spotlightIndex) {
             if (kicker.spotlightWindow?.visible) {
@@ -113,7 +134,7 @@ Item {
             checked: kicker.contentViewMode === "auto"
             onClicked: kicker.setContentViewMode("auto")
         },
-        PlasmaExtras.MenuItem { separator: true },
+        PlasmaExtras.MenuItem { text: i18n("Sections"); section: true },
         PlasmaExtras.MenuItem {
             text: i18n("Applications")
             onClicked: tahoeMenu.openScope(MainView.Applications, 0)
@@ -130,20 +151,20 @@ Item {
             objectName: "clipboard"
             text: i18n("Clipboard")
             onClicked: tahoeMenu.openScope(MainView.Clipboard, 3)
-        },
-        PlasmaExtras.MenuItem {
-            enabled: main.clipboard.serviceAvailable
-            text: tahoeMenu.confirmClear ? i18n("Confirm clear history") : i18n("Clear history")
-            onClicked: {
-                if (tahoeMenu.confirmClear) {
-                    tahoeMenu.confirmClear = false;
-                    main.clipboard.clear();
-                } else {
-                    tahoeMenu.confirmClear = true;
-                    Qt.callLater(() => { if (button.visible && button.Window.window?.visible) tahoeMenu.openRelative(); });
-                }
-            }
         }
+        ]
+    }
+
+    TahoeOptionsMenu {
+        id: clearMenu
+        objectName: "clearClipboardConfirmation"
+        anchorItem: clearButton
+        actions: [
+            PlasmaExtras.MenuItem {
+                text: i18n("Confirm clear history")
+                enabled: clearButton.visible && clearButton.enabled
+                onClicked: main.clipboard.clear()
+            }
         ]
     }
 }

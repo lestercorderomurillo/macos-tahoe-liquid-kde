@@ -78,18 +78,18 @@ Timer {
                     && Qt.size(root.width, root.height) === appsSize;
                 if (!returned && ++waits < 8) return;
                 verify(returned, "return to applications");
-                const menu = main.searchBar.testMenuButton.testMenu;
-                menu.openRelative();
-                const clear = menu.actions.findIndex(action => action.text === "Clear history");
-                verify(clear >= 0 && menu.actions[clear].visible && menu.actions[clear].enabled,
-                       "clear history is available directly in Applications");
-                menu.activate(clear);
-            } else if (phase === 7) {
-                const menu = main.searchBar.testMenuButton.testMenu;
-                const confirm = menu.actions.findIndex(action => action.text === "Confirm clear history");
-                verify(menu.visible && confirm >= 0, "clear requires confirmation");
-                menu.activate(confirm);
+                const controls = main.searchBar.testMenuButton;
+                verify(!controls.testClear.visible, "Applications hides the clear button");
+                verify(!controls.testMenu.actions.some(action => action.text === "Clear history"),
+                       "navigation menu omits clear history");
                 main.showClipboard(true);
+            } else if (phase === 7) {
+                const controls = main.searchBar.testMenuButton;
+                if ((!controls.testClear.visible || pageReveal.progress !== 1) && ++waits < 20) return;
+                verify(controls.testClear.visible && controls.testClear.enabled, "Clipboard shows the clear button");
+                LauncherInteraction.click(controls.testClear);
+                verify(controls.testConfirm.visible, "clear requires confirmation");
+                controls.testConfirm.activate(0);
             } else if (phase === 8) {
                 // The D-Bus action and its subsequent list notification are asynchronous.
                 // Assert the final state, not whether both replies arrived within one timer tick.

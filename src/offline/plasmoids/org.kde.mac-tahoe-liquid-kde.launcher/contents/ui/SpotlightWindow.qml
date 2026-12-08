@@ -409,7 +409,7 @@ PlasmaCore.Dialog {
             visible: popup.smartSearch
             anchors.right: field.right
             anchors.rightMargin: popup.previewing ? 56 : popup.conversation ? 19 : 23
-            width: 36
+            width: popup.browsing && kicker.appsWindow?.clipboardMode ? 76 : 36
             y: popup.conversation ? inputRow.y : 0
             height: popup.previewing ? 40 : popup.barHeight
             z: 2

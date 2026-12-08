@@ -110,7 +110,11 @@ Item {
         anchors.fill: parent
         readonly property var textField: kicker.spotlightWindow?.inputField
         readonly property bool menuOpen: browserMenu.menuOpen
-        MenuButton { id: browserMenu; anchors.centerIn: parent }
+        MenuButton {
+            id: browserMenu
+            anchors.centerIn: parent
+            showClipboardTools: kicker.spotlightWindow?.browsing === true && main.clipboardMode
+        }
     }
 
     Tahoe.PopupBackdrop { id: appBackdrop; window: main.smartSurface ? kicker.spotlightWindow : root }

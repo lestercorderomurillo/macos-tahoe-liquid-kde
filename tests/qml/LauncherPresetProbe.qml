@@ -151,10 +151,11 @@ Timer {
         }
         let state = LauncherInteraction.menuState();
         const choices = state.actions.filter(action => !action.separator).map(action => action.text);
-        verify(choices.join("|") === "Grid|List|Auto|Applications|Files|Actions|Clipboard|Clear history",
+        verify(choices.join("|") === "Grid|List|Auto|Applications|Files|Actions|Clipboard",
                "launcher options match in both editions: " + choices);
         verify(state.actions[0].separator && state.actions[0].text === "View content as",
                "view heading exists in both editions");
+        verify(state.actions[4].separator && state.actions[4].text === "Sections", "navigation has a section label");
         const anchor = button.mapToGlobal(button.width, button.height);
         verify(Math.abs(state.rect.y - anchor.y) <= 2 && Math.abs(state.rect.x + state.rect.width - anchor.x) <= 2,
                "menu opens below the button aligned with its right edge: " + JSON.stringify(state.rect) + " anchor " + anchor);
