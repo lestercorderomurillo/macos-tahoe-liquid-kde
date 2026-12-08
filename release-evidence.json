@@ -1,19 +1,23 @@
 {
-  "version": "0.106.6",
+  "version": "0.106.7",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Remove automatic use of GitHub CLI credentials from public update checks; preserve the visible failure and retry time.",
+  "scope": "Fix desktop-wide Acrylic Glass blur from transparent fullscreen overlays while preserving bounded clock and panel blur.",
   "checks": [
     {
-      "command": "python3 -m pytest -q -p no:cacheprovider tests/test_release_update.py::test_explicit_update_uses_highest_recommended_release",
+      "command": "tests/test_acrylic_blur_region.py and tests/test_acrylic_glass_filter.py: 16 passed",
       "result": "passed"
     },
     {
-      "command": "python3 src/scripts/component_manifest.py",
+      "command": "Build liquidglass and liquidglass_x11; component_manifest.py",
+      "result": "passed"
+    },
+    {
+      "command": "acrylic_glass_capture.py --identity OverlayProbe: v0.106.6 changed 546240/614400 pixels; candidate changed 0/614400",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer asked to fix the published updater and remove credential use.",
-  "coverage_limits": "Focused rate-limit and release-query checks. Previous-version upgrade verified separately after publication.",
-  "source_sha256": "be3b742a0b0305ce3ba7f30f142a5852e6b6ef72c634937e5b0ded9879ef5cc2"
+  "approval": "Maintainer requested immediate release of the previewed fix if the previous version reproduced the problem. Confirmed on v0.106.6.",
+  "coverage_limits": "Isolated KWin 6.7.4 Wayland overlay probe. X11 plugin compiled. Exact Fedora widget was unavailable.",
+  "source_sha256": "4b9856d59aff95083f9f58e5fd252842f8e15d3987cf677a11286b597d189582"
 }

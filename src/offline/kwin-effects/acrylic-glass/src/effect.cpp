@@ -1476,6 +1476,8 @@ static bool clientHasAlpha(const Surface *surface)
 Region BlurEffect::blurRegion(EffectWindow* w) const
 {
     Region region;
+    const auto output = effects->clientArea(FullScreenArea, w);
+    const bool coversOutput = !w->decoration() && w->frameGeometry().contains(output);
 
     if (auto it = m_windows.find(w); it != m_windows.end()) {
         const std::optional<Region>& content = it->second.content;
@@ -1511,7 +1513,7 @@ Region BlurEffect::blurRegion(EffectWindow* w) const
             // The implicit decoration fallback can include the client. Keep
             // its frame, but apply the same opacity rules inside the client.
             region -= client;
-            if (translucent || clientHasAlpha(surface)) {
+            if (!coversOutput && (translucent || clientHasAlpha(surface))) {
                 Region glass(client);
                 if (!translucent) {
                     const auto opaque = surface->opaque();
@@ -1525,6 +1527,12 @@ Region BlurEffect::blurRegion(EffectWindow* w) const
                 region += glass;
             }
         }
+    }
+    // A small overlay may use a screen-sized transparent host and publish
+    // a whole-window blur hint. Honor a bounded pill or panel mask, but
+    // discard a request that covers the entire output.
+    if (coversOutput && (Region(Rect(output.translated(-w->pos()).toAlignedRect())) - region).isEmpty()) {
+        return {};
     }
     return region;
 }

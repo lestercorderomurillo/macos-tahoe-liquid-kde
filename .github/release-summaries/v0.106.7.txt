@@ -1,0 +1,1 @@
+Fix desktop-wide Acrylic Glass blur from transparent fullscreen overlays while preserving bounded clock and panel blur.
