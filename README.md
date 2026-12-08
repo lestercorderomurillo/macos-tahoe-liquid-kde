@@ -172,6 +172,10 @@ Thanks to everyone who contributed code or reported issues across Tahoe and Gold
   <a href="https://github.com/ElequacityStudios"><img src="src/screenshots/contributors/ElequacityStudios-617a0307e96d.svg" width="40" height="40" alt="@ElequacityStudios" title="@ElequacityStudios"></a>
   <a href="https://github.com/Nathanuhhu"><img src="src/screenshots/contributors/Nathanuhhu-023715d195be.svg" width="40" height="40" alt="@Nathanuhhu" title="@Nathanuhhu"></a>
   <a href="https://github.com/newmarketcode-netizen"><img src="src/screenshots/contributors/newmarketcode-netizen-b0c770ae1519.svg" width="40" height="40" alt="@newmarketcode-netizen" title="@newmarketcode-netizen"></a>
+  <a href="https://github.com/gwelober"><img src="src/screenshots/contributors/gwelober-034d52bbb16c.svg" width="40" height="40" alt="@gwelober" title="@gwelober"></a>
+  <a href="https://github.com/kirollosmedhat000"><img src="src/screenshots/contributors/kirollosmedhat000-d04cda55ff25.svg" width="40" height="40" alt="@kirollosmedhat000" title="@kirollosmedhat000"></a>
+  <a href="https://github.com/nevernight1337-dev"><img src="src/screenshots/contributors/nevernight1337-dev-d11fb9c4842b.svg" width="40" height="40" alt="@nevernight1337-dev" title="@nevernight1337-dev"></a>
+  <a href="https://github.com/Tony-YYC"><img src="src/screenshots/contributors/Tony-YYC-f6ef953b476a.svg" width="40" height="40" alt="@Tony-YYC" title="@Tony-YYC"></a>
 </p>
 
 <br>
