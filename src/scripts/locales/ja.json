@@ -2009,5 +2009,10 @@
   "4K displays start at 1.25×. Other displays start at 1.0×.": "4K ディスプレイの初期倍率は 1.25 倍、その他は 1.0 倍です。",
   "Turn on to open Search or Ask. Turn off to search inside Applications.": "オンにすると「検索または質問」が開きます。オフにするとアプリケーション内を検索します。",
   "Show Siri AI in the menu bar.": "メニューバーに Siri AI を表示します。",
-  "Siri AI": "Siri AI"
+  "Siri AI": "Siri AI",
+  "%1 of %2": "%1 / %2",
+  "%1 (Paused)": "%1 (一時停止)",
+  "%1 (Finished)": "%1 (完了)",
+  "%1 (Failed)": "%1 (失敗)",
+  "%1/s": "%1/秒"
 }

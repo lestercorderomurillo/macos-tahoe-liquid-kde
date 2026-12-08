@@ -2009,5 +2009,10 @@
   "No Results": "Sin resultados",
   "Sections": "Secciones",
   "Show Siri AI in the menu bar.": "Mostrar Siri AI en la barra de menús.",
-  "Siri AI": "Siri AI"
+  "Siri AI": "Siri AI",
+  "%1 of %2": "%1 de %2",
+  "%1 (Paused)": "%1 (en pausa)",
+  "%1 (Finished)": "%1 (terminado)",
+  "%1 (Failed)": "%1 (fallido)",
+  "%1/s": "%1/s"
 }

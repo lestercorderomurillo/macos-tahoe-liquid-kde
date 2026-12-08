@@ -2009,5 +2009,10 @@
   "4K displays start at 1.25×. Other displays start at 1.0×.": "Начальный масштаб экранов 4K — 1,25×, остальных — 1,0×.",
   "Turn on to open Search or Ask. Turn off to search inside Applications.": "Включите, чтобы открыть поиск и вопросы. Выключите для поиска в приложениях.",
   "Show Siri AI in the menu bar.": "Показывать Siri AI в строке меню.",
-  "Siri AI": "Siri AI"
+  "Siri AI": "Siri AI",
+  "%1 of %2": "%1 из %2",
+  "%1 (Paused)": "%1 (приостановлено)",
+  "%1 (Finished)": "%1 (завершено)",
+  "%1 (Failed)": "%1 (ошибка)",
+  "%1/s": "%1/с"
 }

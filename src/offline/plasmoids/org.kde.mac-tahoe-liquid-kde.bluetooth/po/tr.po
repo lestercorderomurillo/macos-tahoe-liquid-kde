@@ -8,11 +8,26 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: tr\nLanguage: tr\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%1 (Failed)"
+msgstr "%1 (Başarısız)"
+
+msgid "%1 (Finished)"
+msgstr "%1 (Tamamlandı)"
+
+msgid "%1 (Paused)"
+msgstr "%1 (Duraklatıldı)"
+
+msgid "%1 of %2"
+msgstr "%1 / %2"
+
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
 
 msgid "%1%"
 msgstr "%​%1"
+
+msgid "%1/s"
+msgstr "%1/sn"
 
 msgid "Audio outputs"
 msgstr "Ses çıkışları"
@@ -202,6 +217,9 @@ msgstr "Bir saat"
 
 msgid "Open"
 msgstr "Aç"
+
+msgid "Open Containing Folder"
+msgstr "İçeren Klasörü Aç"
 
 msgid "Options"
 msgstr "Seçenekler"

@@ -59,13 +59,16 @@ Item {
             readonly property string name: model.Name || ""
         }
     }
+    // A joined Wi-Fi network wins over a cable, as in the menu bar item.
     readonly property var primaryConnection: {
+        let wired = null;
         for (let i = 0; i < activeConnections.count; ++i) {
             const connection = activeConnections.objectAt(i);
-            if (connection && connection.physical && connection.connected)
-                return {name: connection.name, wifi: connection.wifi};
+            if (!connection || !connection.physical || !connection.connected) continue;
+            if (connection.wifi) return {name: connection.name, wifi: true};
+            if (!wired) wired = {name: connection.name, wifi: false};
         }
-        return null;
+        return wired;
     }
     property var batteryState: nativeBattery
     Power.BatteryControlModel { id: nativeBattery }
@@ -116,8 +119,8 @@ Item {
             contentItem: ControlAction {
                 objectName: "connectionSummary"
                 text: view.primaryConnection && !view.primaryConnection.wifi ? i18n("Network") : i18n("Wi-Fi")
-                // macOS Tahoe keeps the Wi-Fi glyph on this tile whatever the link type.
-                symbol: "network-wireless"
+                // A cable connection shows the Ethernet glyph with its "Network" title.
+                symbol: view.primaryConnection && !view.primaryConnection.wifi ? "network-wired-symbolic" : "network-wireless"
                 active: !!view.primaryConnection
                 subtitle: view.primaryConnection ? (view.primaryConnection.wifi ? view.primaryConnection.name : i18n("Connected")) : i18n("Not connected")
                 disclosure: true

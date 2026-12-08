@@ -546,27 +546,40 @@ battery.setProperty('hasInternalBatteries',True);QTest.qWait(10)
 assert child(power,'batteryPercent').property('text') == '73%'
 battery.setProperty('percent',41);QTest.qWait(10)
 assert child(power,'batteryPercent').property('text') == '41%'
-profile = child(power,'powerProfile')
-assert profile.property('currentIndex') == 1
+# Energy modes are rows on the menu's own glass, not a separate opaque list.
+assert child(power,'powerProfile').property('visible')
+def profileRows():
+    rows = [item for item in child(power,'powerProfile').childItems() if item.objectName() == 'powerProfileRow']
+    return sorted(rows, key=lambda row: row.property('y'))
+assert [row.property('text') for row in profileRows()] == ['Low Power','Automatic','High Power']
+assert [row.property('selected') for row in profileRows()] == [False,True,False]
 profiles.setProperty('activeProfile','power-saver');QTest.qWait(10)
-assert profile.property('currentIndex') == 0
-assert profile.property('displayText') == 'Low Power'
-profile.setProperty('currentIndex',2)
-QMetaObject.invokeMethod(profile,'activated',Qt.ConnectionType.DirectConnection,Q_ARG(int,2))
+assert [row.property('selected') for row in profileRows()] == [True,False,False]
+click(profileRows()[2])
 assert profiles.property('requested') == 'performance'
 battery.setProperty('pluggedIn',False);QTest.qWait(10)
 assert child(power,'batterySource').property('text') == 'Power Source: Battery'
 battery.setProperty('pluggedIn',True);QTest.qWait(10)
 assert child(power,'batterySource').property('text') == 'Power Source: Power Adapter'
-# Render and operate the styled selector through real input. KDE's desktop style
-# expects a text input content item when placing its popup, even when read-only.
-powerWindow=QQuickWindow();powerWindow.setGeometry(0,0,320,280)
+# The menu-bar battery fills to the charge level with the percentage cut out,
+# red when nearly empty on battery and yellow in Low Power Mode.
+glyph = component('BatteryGlyph.qml', {'percent': 69, 'color': QColor('white')})
+assert child(glyph, 'batteryGlyphCaption').property('text') == '69'
+assert abs(child(glyph, 'batteryFill').property('width') - 27 * 0.69) <= 0.5
+glyph.setProperty('percent', 8);QTest.qWait(10)
+assert glyph.property('fillColor') == QColor('#ff3b30')
+glyph.setProperty('charging', True);QTest.qWait(10)
+assert glyph.property('fillColor') == QColor('white')
+glyph.setProperty('lowPower', True);QTest.qWait(10)
+assert glyph.property('fillColor') == QColor('#ffcc00')
+# Operate an energy mode row through real pointer input; no popup window opens.
+profiles.setProperty('activeProfile','balanced');QTest.qWait(10)
+powerWindow=QQuickWindow();powerWindow.setGeometry(0,0,320,360)
 power.setParentItem(powerWindow.contentItem());power.setWidth(280);power.setHeight(power.implicitHeight())
 powerWindow.show();QTest.qWait(50)
-position=profile.mapToScene(QPointF(profile.width()/2,profile.height()/2)).toPoint()
+lowPower=profileRows()[0]
+position=lowPower.mapToScene(QPointF(lowPower.width()/2,lowPower.height()/2)).toPoint()
 QTest.mouseClick(powerWindow,Qt.MouseButton.LeftButton,pos=position);QTest.qWait(30)
-assert engine.newQObject(profile).property('popup').property('visible').toBool()
-QTest.keyClick(powerWindow,Qt.Key.Key_Home);QTest.keyClick(powerWindow,Qt.Key.Key_Return);QTest.qWait(20)
 assert profiles.property('requested') == 'power-saver'
 powerWindow.close()
 
@@ -813,6 +826,13 @@ role = fake('''QtObject {
     property int timeout: 0
     property int jobState: 0
     property int percentage: 0
+    property int jobError: 0
+    property QtObject jobDetails: QtObject {
+        property real processedBytes: 0
+        property real totalBytes: 0
+        property real speed: 0
+        property url effectiveDestUrl: ""
+    }
     property bool resident: false
     property var actionNames: []
     property var actionLabels: []
@@ -837,6 +857,49 @@ for dark in (False, True, False):
 assert frames[0] != frames[1] and frames[0] == frames[2]
 # Jobs stay on KDE's job-expiry path rather than the notification-member model.
 role.setProperty('type', 2)
+# A running download keeps its banner while "keep job popups open" is set and
+# shows its transfer; a browser tracker may send bytes without a percentage.
+expiry = child(notice, 'notificationExpiry')
+details = role.property('jobDetails')
+role.setProperty('jobState', 1); role.setProperty('timeout', 0)
+details.setProperty('totalBytes', 40 * 1024 * 1024); details.setProperty('processedBytes', 10 * 1024 * 1024)
+details.setProperty('speed', 2 * 1024 * 1024); QTest.qWait(10)
+assert not expiry.property('eligible')
+assert child(notice, 'notificationJobProgress').property('visible')
+assert child(notice, 'notificationJobProgress').property('value') == 25
+assert child(notice, 'notificationJobPercent').property('text') == '25%'
+assert child(notice, 'notificationJobTransfer').property('text') == '10.0 MiB of 40.0 MiB'
+assert child(notice, 'notificationJobSpeed').property('text') == '2.0 MiB/s'
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification'
+# Pause and cancel sit beside the progress when the job offers them.
+assert not child(notice, 'notificationJobPause').property('visible')
+assert not child(notice, 'notificationJobCancel').property('visible')
+role.setProperty('suspendable', True); role.setProperty('killable', True); QTest.qWait(10)
+assert child(notice, 'notificationJobPause').property('visible')
+assert child(notice, 'notificationJobPause').property('text') == 'Pause'
+click(child(notice, 'notificationJobPause')); assert history.calls[-1] == ('pause', 0)
+click(child(notice, 'notificationJobCancel')); assert history.calls[-1] == ('cancel', 0)
+role.setProperty('jobState', 2); QTest.qWait(10)
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Paused)'
+assert child(notice, 'notificationJobPause').property('text') == 'Resume'
+assert not child(notice, 'notificationJobSpeed').property('visible')
+click(child(notice, 'notificationJobPause')); assert history.calls[-1] == ('resume', 0)
+# A finished job (KDE timeout -1) then expires like a notification and offers its file.
+role.setProperty('jobState', 0); role.setProperty('timeout', -1)
+details.setProperty('effectiveDestUrl', 'file:///tmp/download.bin'); QTest.qWait(10)
+assert expiry.property('eligible') and expiry.property('running')
+assert expiry.property('interval') == 5000
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Finished)'
+assert not child(notice, 'notificationJobProgress').property('visible')
+assert not child(notice, 'notificationJobTransfer').property('visible')
+assert not child(notice, 'notificationJobCancel').property('visible')
+assert child(notice, 'notificationJobOpen').property('visible')
+assert child(notice, 'notificationJobFolder').property('visible')
+# A failed job stays, as in Plasma (KDE timeout 0).
+role.setProperty('jobError', 1); role.setProperty('timeout', 0); QTest.qWait(10)
+assert not expiry.property('eligible')
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Failed)'
+assert not child(notice, 'notificationJobOpen').property('visible')
 QMetaObject.invokeMethod(child(notice, 'notificationExpiry'), 'triggered')
 assert history.calls[-1] == ('expire', 0)
 notice.close()
@@ -850,6 +913,7 @@ overview=component('ControlView.qml', {'connections':summaryRows, 'batteryState'
 summary=child(overview,'connectionSummary')
 assert summary.property('subtitle') == 'Connected'
 assert summary.property('text') == 'Network'
+assert summary.property('symbol') == 'network-wired-symbolic'
 battery.setProperty('hasInternalBatteries',False);QTest.qWait(10)
 assert not child(overview,'batteryTile').property('visible')
 battery.setProperty('hasInternalBatteries',True);QTest.qWait(10)
@@ -858,6 +922,11 @@ summaryRows.update(1,'ConnectionState',0)
 summaryRows.update(2,'ConnectionState',2);QTest.qWait(10)
 assert summary.property('subtitle') == 'Offline Wi-Fi'
 assert summary.property('text') == 'Wi-Fi'
+assert summary.property('symbol') == 'network-wireless'
+# A joined Wi-Fi network wins over a cable that is also up.
+summaryRows.update(1,'ConnectionState',2);QTest.qWait(10)
+assert summary.property('text') == 'Wi-Fi'
+summaryRows.update(1,'ConnectionState',0);QTest.qWait(10)
 
 
 

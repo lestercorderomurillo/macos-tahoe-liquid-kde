@@ -8,11 +8,26 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ru\nLanguage: ru\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+msgid "%1 (Failed)"
+msgstr "%1 (ошибка)"
+
+msgid "%1 (Finished)"
+msgstr "%1 (завершено)"
+
+msgid "%1 (Paused)"
+msgstr "%1 (приостановлено)"
+
+msgid "%1 of %2"
+msgstr "%1 из %2"
+
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
 
 msgid "%1%"
 msgstr "%1%"
+
+msgid "%1/s"
+msgstr "%1/с"
 
 msgid "Audio outputs"
 msgstr "Аудиовыходы"
@@ -205,6 +220,9 @@ msgstr "Один час"
 
 msgid "Open"
 msgstr "Открыть"
+
+msgid "Open Containing Folder"
+msgstr "Открыть папку приложения"
 
 msgid "Options"
 msgstr "Параметры"

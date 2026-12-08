@@ -6,13 +6,10 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import QtQuick.Templates as T
 import QtQuick.Layouts
-import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.battery as Power
 import org.kde.plasma.private.batterymonitor as Profiles
-import "ControlStyle.js" as Style
 Page {
     id: view
     title: ""
@@ -58,55 +55,28 @@ Page {
     }
     StatusMenuDivider { visible: view.hasProfiles && !view.settingsPage }
     ControlLabel { text: i18n("Energy Mode"); font.pixelSize: 12; font.weight: Font.DemiBold; opacity: view.adaptiveInk ? 1 : 0.6; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4; visible: view.hasProfiles && !view.settingsPage }
-    QQC.ComboBox {
-        id: profile
+    // macOS lists the energy modes as menu rows on the same glass, rather
+    // than opening a separate opaque list.
+    function profileSymbol(profile) {
+        return profile === "power-saver" ? "battery-20" : profile === "performance" ? "battery-charging" : "battery";
+    }
+    ColumnLayout {
         objectName: "powerProfile"
         Layout.fillWidth: true
-        implicitHeight: 36
+        spacing: view.spacing
         visible: view.hasProfiles && !view.settingsPage
-        model: view.profiles.profiles
-        currentIndex: view.profiles.profiles.indexOf(view.profiles.activeProfile)
-        displayText: currentIndex >= 0 ? view.profileLabel(currentText) : i18n("Energy mode")
-        onActivated: view.profiles.setProfile(currentText)
         Accessible.name: i18n("Energy mode")
-        leftPadding: 6; rightPadding: 6
-        background: Item {
-            Rectangle { anchors.fill: parent; radius: 8; color: Kirigami.Theme.textColor; opacity: profile.hovered || profile.activeFocus ? 0.10 : 0 }
-            Rectangle {
-                x: profile.leftPadding; y: (parent.height - height) / 2
-                width: 26; height: 26; radius: 13; color: "#008aff"
-                Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: Style.symbol("battery"); isMask: true; color: "white" }
+        Repeater {
+            model: view.profiles.profiles
+            delegate: StatusMenuRow {
+                required property string modelData
+                objectName: "powerProfileRow"
+                Layout.fillWidth: true
+                text: view.profileLabel(modelData)
+                symbol: view.profileSymbol(modelData)
+                selected: view.profiles.activeProfile === modelData
+                onClicked: if (!selected) view.profiles.setProfile(modelData)
             }
-        }
-        indicator: Kirigami.Icon {
-            x: profile.width - width - profile.rightPadding
-            y: (profile.height - height) / 2
-            source: Style.symbol("mac-menu-chevron"); isMask: true; color: profile.contentItem.color
-            width: 12; height: 12; opacity: view.adaptiveInk ? 1 : 0.65
-        }
-        // The KDE style queries cursor geometry on the content item.
-        contentItem: T.TextField {
-            text: profile.displayText
-            readOnly: true
-            activeFocusOnPress: false
-            focusPolicy: Qt.NoFocus
-            enabled: false
-            leftPadding: 34; rightPadding: 20
-            verticalAlignment: Text.AlignVCenter
-            font: Qt.font({family: Style.family, pixelSize: Style.body})
-            color: Style.foreground(this, Window.window, profile.Kirigami.Theme.textColor)
-            Binding on renderType {
-                when: !!profile.Window.window && typeof profile.Window.window.foregroundFor === "function"
-                    && profile.GraphicsInfo.api !== GraphicsInfo.Software
-                value: Text.CurveRendering
-            }
-        }
-        delegate: QQC.ItemDelegate {
-            required property string modelData
-            width: profile.width
-            text: view.profileLabel(modelData)
-            font: Qt.font({family: Style.family, pixelSize: Style.body})
-            highlighted: profile.currentText === modelData
         }
     }
     WrappedStatusLabel { Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 4; Layout.bottomMargin: 4; visible: plainText.length > 0; plainText: view.profiles.profileError }
