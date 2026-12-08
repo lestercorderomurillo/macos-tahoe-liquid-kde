@@ -96,8 +96,14 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         if variant == "photos":
             assert 'solidColor: root.currentPhoto === "" ? colors.solidBackground : colors.photosSolidBackground' in updated
             assert "(colors.isSolid ? 1.0 : colors.photosPlaceholderOpacity)" in updated
+        if variant == "calendar":
+            assert updated.count("PimCalendarSync.qml") == 1
+            assert "plasmoid.configuration.pimCalendarsSync" in updated
+            assert '<entry name="pimCalendarsSync" type="StringList">' in (
+                package / "contents/config/main.xml").read_text()
         stage_configuration_route(package)
         assert main.read_text() == updated
+        assert (package / "contents/config/main.xml").read_text().count("pimCalendarsSync") == (variant == "calendar")
 
 
 def test_shared_widget_editors_preserve_values_and_save_only_the_selected_instance(tmp_path):
@@ -287,3 +293,71 @@ def test_reinstall_updates_unrecorded_widget_and_restores_original(widgets, tmp_
     plasmoids.install_desktop_widgets(False)
     assert (package / 'metadata.json').read_text() == original
     assert (package / 'personal.qml').read_text() == 'original'
+
+
+def test_calendar_settings_save_pim_choices_to_plasmashell(tmp_path):
+    """Settings runs outside plasmashell, whose PIM plugin reads only plasmashellrc."""
+    script = r'''
+import json
+import sys
+sys.path[:0] = ['src/installer', 'src/scripts']
+from PyQt6.QtCore import QCoreApplication, Qt, pyqtSlot
+from PyQt6.QtGui import QStandardItem, QStandardItemModel
+import calendar_provider_settings as settings
+import theme_switch
+
+ID, ENABLED, CHECKED = Qt.ItemDataRole.UserRole + 1, Qt.ItemDataRole.UserRole + 3, Qt.ItemDataRole.UserRole + 4
+
+class PimCalendarsModel(QStandardItemModel):
+    def roleNames(self):
+        return {ID: b"collectionId", ENABLED: b"isEnabled", CHECKED: b"isChecked"}
+
+    def add(self, identifier, checked, parent=None):
+        item = QStandardItem()
+        item.setData(identifier, ID)
+        item.setData(identifier != 1, ENABLED)
+        item.setData(checked, CHECKED)
+        (parent or self.invisibleRootItem()).appendRow(item)
+        return item
+
+    @pyqtSlot("qint64", bool)
+    def setChecked(self, identifier, checked):
+        for row in range(self.rowCount()):
+            for item in [self.item(row)] + [self.item(row).child(i) for i in range(self.item(row).rowCount())]:
+                if item.data(ID) == identifier:
+                    item.setData(checked, CHECKED)
+
+app = QCoreApplication([])
+calls, scripts = [], []
+settings.shutil.which = lambda tool: "/usr/bin/" + tool
+def run(command, **kwargs):
+    calls.append(command)
+    class Result:
+        stdout = "11,40\n"
+    return Result()
+settings.subprocess.run = run
+theme_switch._evaluate_plasma_script = lambda script: scripts.append(script)
+
+model = PimCalendarsModel()
+account = model.add(1, False)
+# This process remembers 12 from an older save; plasmashell enables 11 and 40.
+model.add(11, False, account)
+model.add(12, True, account)
+selection = settings.PimSelection(model, settings.read_pim_calendars(), None)
+assert calls[0][-6:] == ["--file", "plasmashellrc", "--group", "PIMEventsPlugin", "--key", "calendars"]
+assert {i: c for i, _, c in selection.collections()} == {1: False, 11: True, 12: False}
+# Rows that arrive later follow plasmashell too, without undoing the user's clicks.
+model.setChecked(11, False)
+model.add(13, True, account)
+assert {i: c for i, _, c in selection.collections()} == {1: False, 11: False, 12: False, 13: False}
+model.setChecked(12, True)
+selection.save(7)
+assert calls[-1][1:] == ["--file", "plasmashellrc", "--group", "PIMEventsPlugin", "--key", "calendars", "12,40"]
+request = json.loads(scripts[-1].split("const request = ", 1)[1].split(";\n", 1)[0])
+assert request["id"] == 7 and request["items"][:4] == ["12", "40", "-11", "-13"]
+assert request["items"][4].startswith("#") and len(request["items"]) == 5
+'''
+    result = subprocess.run([sys.executable, "-c", script], cwd=ROOT,
+                            env=os.environ | {"QT_QPA_PLATFORM": "offscreen"},
+                            text=True, capture_output=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
