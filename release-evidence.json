@@ -1,27 +1,19 @@
 {
-  "version": "0.106.8",
+  "version": "0.106.9",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Fix Control Center flicker during partial repaints, rebuild glass and rounded corners when the KWin SDK changes, preserve installer proxy settings, expire completed download banners and show the active network connection.",
+  "scope": "Restore desktop calendar choices, recover interrupted OLED care installs, honor the Dock Settings preference and reduce helper memory use.",
   "checks": [
     {
-      "command": "Focused Tahoe updater, SDK build, Rounded Corners and Acrylic Glass suites: 131 passed, 2 skipped",
+      "command": "319 focused tests passed on the recommended backport, covering calendar, OLED, localization, component reuse and native settings launch routing.",
       "result": "passed"
     },
     {
-      "command": "Recommended backport: 284 focused tests passed, followed by 193 QML, localization and manifest checks after the transfer title change",
-      "result": "passed"
-    },
-    {
-      "command": "KDE neon Wayland: compare open and closed Control Center frames on pointer damage and verify Ethernet disconnect/reconnect in the candidate",
-      "result": "passed"
-    },
-    {
-      "command": "Isolated v0.106.7 installer --check-update and --update against rehearsal tag for 0.106.8",
+      "command": "Previous v0.106.8 installer discovered and fast-forwarded to the isolated v0.106.9 candidate using fixture release metadata and Git transport.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer approved the fixes-only recommended release and Ethernet indicator on 2026-12-08.",
-  "coverage_limits": "The flicker comparison ran on Mesa llvmpipe; no RTX 4060 was available. The upgrade rehearsal used local release metadata. Wi-Fi signal strength was preserved in code; the VM tested wired transitions.",
-  "source_sha256": "70598cc9bf4869bb10079a2f5e633980b62a59aa3a24dab0887783cc924a61b1"
+  "approval": "Maintainer requested a recommended release of Tahoe PRs #196, #197, #202 and #208.",
+  "coverage_limits": "Focused checks include native offscreen settings routing. Live Plasma behavior was reported by the PR authors. The prepublication source upgrade used a local release fixture.",
+  "source_sha256": "94f8a33e02f0902cc4b756b1dfe1fa7517729d9dc7e776d94ddbabbf2e377918"
 }
