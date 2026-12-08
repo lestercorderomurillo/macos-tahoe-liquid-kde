@@ -403,7 +403,12 @@ PlasmaCore.Dialog {
                 rimWidth: popup.modeIndex === index ? 2 : 1
                 ControlsImpl.IconImage {
                     anchors.centerIn: parent
-                    width: Math.min(button.width, popup.modeIconSizes[button.index] * popup.chooserProgress); height: width
+                    width: popup.modeIconSizes[button.index]
+                    height: width
+                    scale: Math.min(popup.chooserProgress, button.width / width)
+                    fillMode: Image.PreserveAspectFit
+                    // The canvas supplies the launcher scale. Rasterize once at its final resolution.
+                    sourceSize.height: Math.ceil(height * popup.uiScale)
                     source: popup.icons[button.index]
                     color: "white"
                 }
