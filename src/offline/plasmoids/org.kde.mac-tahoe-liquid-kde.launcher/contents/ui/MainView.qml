@@ -47,7 +47,29 @@ Item {
     function showClipboard(value) {
         selectCategory(value ? MainView.Clipboard : MainView.Applications);
     }
+    property var previousCategories: []
+    function goBack() {
+        if (pageReveal.pendingPage >= 0) return;
+        if (searchText) {
+            searchBar.textField.clear();
+            focusSearch();
+        } else if (previousCategories.length) {
+            const previous = previousCategories[previousCategories.length - 1];
+            previousCategories = previousCategories.slice(0, -1);
+            pageReveal.navigate(previous);
+        } else if (root.fromSpotlight && kicker.spotlightWindow) {
+            kicker.prepareSwitch(root, kicker.spotlightWindow);
+            kicker.spotlightWindow.openSearch(root.smartSearch);
+            kicker.spotlightWindow.choosing = true;
+        } else if (category !== MainView.Applications) {
+            pageReveal.navigate(MainView.Applications);
+        } else {
+            root.toggle();
+        }
+    }
     function selectCategory(next) {
+        if (root.visible && category !== next && pageReveal.pendingPage < 0)
+            previousCategories = previousCategories.concat(category);
         if (category !== next || pageReveal.pendingPage >= 0) pageReveal.navigate(next);
         else applyCategory(next);
     }
@@ -200,6 +222,7 @@ Item {
 		appList.reset()
 	}
 	function reset(){
+        previousCategories = [];
         category = MainView.Applications;
 		searchBar.textField.clear()
 		appList.reset()

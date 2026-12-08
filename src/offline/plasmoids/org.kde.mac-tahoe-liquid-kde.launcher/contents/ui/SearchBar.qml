@@ -7,7 +7,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import QtQuick.Controls.impl as ControlsImpl
 
 RowLayout {
     id: searchFieldBar
@@ -29,16 +28,16 @@ RowLayout {
         ? textColor : Qt.rgba(textColor.r, textColor.g, textColor.b, 0.85)
     function closeMenu() { menuButton.closeMenu(); }
 
-    ControlsImpl.IconImage {
+    SectionBackButton {
         id: searchIcon
-        opacity: main.clipboardMode ? 0.68 : 1
+        iconOpacity: main.clipboardMode ? 0.68 : 1
         Layout.leftMargin: 1
         Layout.rightMargin: 0
         Layout.preferredWidth: 25
         Layout.preferredHeight: Layout.preferredWidth
         source: main.clipboardMode ? Qt.resolvedUrl('icons/ClipboardIcon.svg') : main.category === MainView.Files ? Qt.resolvedUrl('icons/files.svg')
             : main.category === MainView.Actions ? Qt.resolvedUrl('icons/actions.svg') : Qt.resolvedUrl('icons/AppsIcon.svg')
-        color: "white"
+        onClicked: main.goBack()
     }
 
     TextField {

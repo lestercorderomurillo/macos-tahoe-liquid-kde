@@ -147,6 +147,7 @@ PlasmaCore.Dialog {
         input.clear();
     }
     function openSearch(smart) {
+        previousPages = [];
         openingBrowser = false;
         leaveBrowser();
         pageReveal.cancel();
@@ -163,7 +164,26 @@ PlasmaCore.Dialog {
         requestActivate();
         Qt.callLater(() => { position(); input.forceActiveFocus(); });
     }
+    property var previousPages: []
+    readonly property int sectionIndex: browsing ? (kicker.appsWindow.clipboardMode ? 3 : 0)
+        : scope === Native.SpotlightModel.Files ? 1 : scope === Native.SpotlightModel.Actions ? 2 : -1
+    function goBack() {
+        if (previewing) previewUrl = "";
+        else if (input.text.length) input.clear();
+        else {
+            const previous = previousPages.length ? previousPages[previousPages.length - 1] : -1;
+            previousPages = previousPages.slice(0, -1);
+            if (previous >= 0) pageReveal.navigate(previous);
+            else {
+                openSearch(smartSearch);
+                choosing = true;
+            }
+        }
+        input.forceActiveFocus();
+    }
     function choose(index) {
+        if (index !== sectionIndex && pageReveal.pendingPage < 0)
+            previousPages = previousPages.concat(sectionIndex);
         pageReveal.navigate(index);
     }
     function applyPage(index) {
@@ -445,8 +465,11 @@ PlasmaCore.Dialog {
             HoverHandler {
                 onHoveredChanged: if (hovered && !popup.smartSearch && popup.canChooseMode) popup.choosing = true
             }
-            ControlsImpl.IconImage {
+            SectionBackButton {
                 id: leading
+                z: 1
+                enabled: !magnifier && popup.pageReveal.progress === 1
+                onClicked: popup.goBack()
                 opacity: popup.pageReveal.progress
                 visible: !popup.chat && !popup.working
                 anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? 30 : magnifier ? 18 : 15
@@ -457,7 +480,6 @@ PlasmaCore.Dialog {
                 source: magnifier ? Qt.resolvedUrl("../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/symbols/mttkde-control-search.svg")
                         : popup.browsing ? popup.icons[kicker.appsWindow.clipboardMode ? 3 : 0]
                         : popup.scope === Native.SpotlightModel.Files ? popup.icons[1] : popup.icons[2]
-                color: "white"
             }
             Controls.TextField {
                 id: input
