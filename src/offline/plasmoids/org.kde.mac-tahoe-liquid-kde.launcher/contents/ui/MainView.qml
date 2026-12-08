@@ -51,6 +51,12 @@ Item {
         && (searching || category !== MainView.Applications || root.fromSpotlight)
     function goBack() {
         if (!canGoBack) return;
+        if (root.fromSpotlight && !root.smartSearch) {
+            if (kicker.incomingWindow === kicker.spotlightWindow) return;
+            kicker.prepareSwitch(root, kicker.spotlightWindow);
+            kicker.spotlightWindow.returnFromApps(root.width, root.height);
+            return;
+        }
         if (searchText) {
             searchBar.textField.clear();
             focusSearch();

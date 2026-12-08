@@ -112,6 +112,10 @@ PlasmoidItem {
         outgoingWindow = null;
         incomingWindow = null;
         if (previous) previous.visible = false;
+        // The first Spotlight frame matches the outgoing tab. Releasing its
+        // dimensions runs the normal glass and button animations in reverse.
+        if (spotlightWindow?.returningFromApps)
+            spotlightWindow.returnFrame = Qt.size(0, 0);
     }
     function ensureAppsWindow() {
         if (!appsWindow) appsWindow = menuRepresentation.createObject(kicker);

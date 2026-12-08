@@ -32,6 +32,8 @@ PlasmaCore.Dialog {
     property bool smartSearch: false
     property bool choosing: false
     property int modeIndex: -1
+    property size returnFrame: Qt.size(0, 0)
+    readonly property bool returningFromApps: returnFrame.width > 0
     property bool openingBrowser: false
     onChoosingChanged: {
         modeIndex = -1;
@@ -59,7 +61,7 @@ PlasmaCore.Dialog {
     readonly property real uiScale: kicker.interfaceScale
     readonly property real logicalHeightLimit: kicker.searchHeightLimit / uiScale
     readonly property real targetSurfaceWidth: Math.min(kicker.availableLauncherWidth,
-        openingBrowser || browsing ? kicker.appsWindow.popupWidth / uiScale
+        returningFromApps ? returnFrame.width / uiScale : openingBrowser || browsing ? kicker.appsWindow.popupWidth / uiScale
         : working ? workingContent.implicitWidth + 106 : previewing ? previewSize.width
         : chat ? 420 : smartSearch ? kicker.appsWindow.compactWidth : 640)
     property real surfaceWidth: targetSurfaceWidth
@@ -75,7 +77,7 @@ PlasmaCore.Dialog {
     readonly property int modeButtonGap: Math.round(8 * chooserProgress)
     readonly property int modeButtonSize: Math.round(chooserProgress * Math.max(0,
         Math.min(barHeight, Math.floor((surfaceWidth - 96) / modes.length) - 8)))
-    readonly property bool canChooseMode: !openingBrowser && !browsing && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
+    readonly property bool canChooseMode: !returningFromApps && !openingBrowser && !browsing && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
     readonly property bool modeChooserVisible: canChooseMode && (!smartSearch || choosing)
     readonly property bool modeMenu: modeChooserVisible && smartSearch
     readonly property bool modeButtons: modeChooserVisible && !smartSearch
@@ -96,7 +98,8 @@ PlasmaCore.Dialog {
     readonly property int listHeight: scope !== Native.SpotlightModel.Everywhere
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
     readonly property int modeMenuHeight: modes.length * 50 + 20 + (lastQuestion ? 62 : 0)
-    property int bodyHeight: openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight / uiScale - barHeight)
+    property int bodyHeight: returningFromApps ? Math.max(0, returnFrame.height / uiScale - barHeight)
+        : openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight / uiScale - barHeight)
         : browsing ? browseHeight : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, logicalHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, logicalHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? modeMenuHeight : resultsPanel ? listHeight : 0
     Behavior on bodyHeight {
         enabled: popup.visible
@@ -147,6 +150,10 @@ PlasmaCore.Dialog {
         kicker.appsWindow.fromSpotlight = false;
         kicker.appsWindow.reset();
         input.clear();
+    }
+    function returnFromApps(width, height) {
+        returnFrame = Qt.size(width, height);
+        openSearch(false);
     }
     function openSearch(smart) {
         previousPages = [];
@@ -236,6 +243,7 @@ PlasmaCore.Dialog {
     }
     onScopeChanged: if (input) updateSearch()
     onVisibleChanged: if (!visible) {
+        returnFrame = Qt.size(0, 0);
         openingBrowser = false;
         leaveBrowser();
         pageReveal.cancel();
