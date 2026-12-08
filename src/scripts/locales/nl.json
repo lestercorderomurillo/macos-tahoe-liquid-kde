@@ -1994,5 +1994,20 @@
   "Review the log, then paste it into a public GitHub issue.": "Controleer het logboek en plak het vervolgens in een openbaar GitHub-issue.",
   "Copy and open GitHub": "Kopiëren en GitHub openen",
   "KWin was updated to {version}": "KWin is bijgewerkt naar {version}",
-  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} werkt niet meer omdat het voor een eerdere KWin-versie is gebouwd. Installeer opnieuw om het opnieuw te bouwen."
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} werkt niet meer omdat het voor een eerdere KWin-versie is gebouwd. Installeer opnieuw om het opnieuw te bouwen.",
+  "All": "Alles",
+  "Clear clipboard history": "Klembordgeschiedenis wissen",
+  "Images": "Afbeeldingen",
+  "Links": "Koppelingen",
+  "No Results": "Geen resultaten",
+  "Sections": "Onderdelen",
+  "Dock scale": "Schaal van het Dock",
+  "Spotlight and launcher scale": "Schaal van Spotlight en de starter",
+  "Restore both scales": "Beide schalen herstellen",
+  "Scale": "Schaal",
+  "Search or Ask settings…": "Instellingen voor Zoeken of vragen…",
+  "4K displays start at 1.25×. Other displays start at 1.0×.": "4K-schermen beginnen op 1,25× en andere schermen op 1,0×.",
+  "Turn on to open Search or Ask. Turn off to search inside Applications.": "Schakel dit in om Zoeken of vragen te openen. Schakel het uit om binnen Toepassingen te zoeken.",
+  "Show Siri AI in the menu bar and open Search or Ask from the Apps launcher.": "Toon Siri AI in de menubalk en open Zoeken of vragen vanuit de toepassingenstarter.",
+  "Siri AI": "Siri AI"
 }

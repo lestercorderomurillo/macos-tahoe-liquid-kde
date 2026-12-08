@@ -14,10 +14,14 @@
     {
       "command": "python3 .github/scripts/check_gallery.py origin/main HEAD",
       "result": "passed"
+    },
+    {
+      "command": "KDE neon Wayland VM, Qt 6.11.1: open General, enter Software Update, display twelve fixture summaries without clipping, then clear the list on an up-to-date check in each edition.",
+      "result": "passed"
     }
   ],
   "captures": [],
   "approval": "The maintainer requested the combined next 0.x recommended release of both editions after reviewing the Software Update preview.",
   "coverage_limits": "The 43 focused cases cover release detection, component cache, KWin compatibility and Settings navigation for both editions. Previous Plasma Wayland launcher and Dock exercises and their limits are recorded in TESTING.md. The Settings navigation runs used Qt offscreen. Physical display hotplug, a real KWin package upgrade, and an end-to-end X11 installation were not repeated for this release.",
-  "source_sha256": "b5bef2d83fc124b987277ac220892b77e3171442d513f4efaf2212c4e62b931f"
+  "source_sha256": "6c08b13630b826caff8d4fc5211b769d12abab325ff2f93cd83148cef5a6168a"
 }

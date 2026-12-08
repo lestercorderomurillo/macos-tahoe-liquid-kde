@@ -38,6 +38,9 @@ msgstr "Wygląd"
 msgid "Application windows"
 msgstr "Okna aplikacji"
 
+msgid "Apps"
+msgstr "Aplikacje"
+
 msgid "Background gradient"
 msgstr "Gradycja tła"
 
@@ -164,12 +167,6 @@ msgstr "Intensywność obróżniania. 0 go wyłącza."
 msgid "Invalid contrast preset: %1"
 msgstr "Nieprawidłowe ustawienie wstępne kontrastu: %1"
 
-msgid "Apps"
-msgstr "Aplikacje"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "Tryb światła"
 
@@ -220,6 +217,9 @@ msgstr "Zasycenie"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Oddziel czerwony, zielony i niebieski w pobliżu szklanej krawędzi. 0 wyłącza kolorystyczne krawędzie."
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "Nieco dostosować tekst, gdy włącza się do tła."

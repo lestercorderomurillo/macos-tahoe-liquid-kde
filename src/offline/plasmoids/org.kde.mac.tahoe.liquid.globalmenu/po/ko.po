@@ -42,9 +42,6 @@ msgstr "실행 취소(&U)"
 msgid "&View"
 msgstr "보기(&V)"
 
-msgid "1 update"
-msgstr "업데이트 1개"
-
 msgid "About %1"
 msgstr "%1 정보"
 

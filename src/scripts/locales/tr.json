@@ -1994,5 +1994,20 @@
   "Review the log, then paste it into a public GitHub issue.": "Günlüğü gözden geçirip herkese açık bir GitHub sorun kaydına yapıştırın.",
   "Copy and open GitHub": "Kopyala ve GitHub’ı aç",
   "KWin was updated to {version}": "KWin {version} sürümüne güncellendi",
-  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components}, daha eski bir KWin için derlendiğinden çalışmayı durdurdu. Yeniden derlemek için yeniden yükleyin."
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components}, daha eski bir KWin için derlendiğinden çalışmayı durdurdu. Yeniden derlemek için yeniden yükleyin.",
+  "All": "Tümü",
+  "Clear clipboard history": "Pano geçmişini temizle",
+  "Images": "Görseller",
+  "Links": "Bağlantılar",
+  "No Results": "Sonuç yok",
+  "Sections": "Bölümler",
+  "Dock scale": "Dock ölçeği",
+  "Spotlight and launcher scale": "Spotlight ve başlatıcı ölçeği",
+  "Restore both scales": "Her iki ölçeği de sıfırla",
+  "Scale": "Ölçek",
+  "Search or Ask settings…": "Ara veya Sor ayarları…",
+  "4K displays start at 1.25×. Other displays start at 1.0×.": "4K ekranlar 1,25×, diğer ekranlar 1,0× ölçekle başlar.",
+  "Turn on to open Search or Ask. Turn off to search inside Applications.": "Ara veya Sor özelliğini açmak için etkinleştirin. Uygulamalar içinde aramak için kapatın.",
+  "Show Siri AI in the menu bar and open Search or Ask from the Apps launcher.": "Menü çubuğunda Siri AI gösterilsin ve uygulama başlatıcısından Ara veya Sor açılsın.",
+  "Siri AI": "Siri AI"
 }

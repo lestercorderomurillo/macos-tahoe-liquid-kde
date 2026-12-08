@@ -17,6 +17,9 @@ msgstr "Actions"
 msgid "Add to Favorites"
 msgstr "Ajouter aux favoris"
 
+msgid "All"
+msgstr "Tout"
+
 msgid "Applications"
 msgstr "Applications"
 
@@ -29,8 +32,14 @@ msgstr "Poser une autre question"
 msgid "Ask again"
 msgstr "Demander à nouveau"
 
-msgid "Clear history"
-msgstr "Effacer l’historique"
+msgid "Auto"
+msgstr "Automatique"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Clear clipboard history"
+msgstr "Effacer l’historique du presse-papiers"
 
 msgid "Clipboard"
 msgstr "Presse-papiers"
@@ -49,9 +58,6 @@ msgstr "Éléments de liste compacts"
 
 msgid "Configure Apps…"
 msgstr "Configurer Apps…"
-
-msgid "Confirm clear history"
-msgstr "Confirmer l’effacement de l’historique"
 
 msgid "Copied %1"
 msgstr "%1 copié"
@@ -110,6 +116,9 @@ msgstr "Icône :"
 msgid "Image"
 msgstr "Image"
 
+msgid "Images"
+msgstr "Images"
+
 msgid "Large"
 msgstr "Grand"
 
@@ -125,6 +134,9 @@ msgstr "Launchpad"
 msgid "Launchpad Search"
 msgstr "Recherche dans Launchpad"
 
+msgid "Links"
+msgstr "Liens"
+
 msgid "List"
 msgstr "Liste"
 
@@ -134,10 +146,7 @@ msgstr "Listes :"
 msgid "Medium"
 msgstr "Moyen"
 
-msgid "No matches"
-msgstr "Aucun résultat"
-
-msgid "No results"
+msgid "No Results"
 msgstr "Aucun résultat"
 
 msgid "Nothing copied yet"
@@ -185,6 +194,9 @@ msgstr "Centre de l’écran"
 msgid "Search or Ask"
 msgstr "Rechercher ou poser une question"
 
+msgid "Sections"
+msgstr "Sections"
+
 msgid "Session Actions"
 msgstr "Actions de session"
 
@@ -226,10 +238,6 @@ msgstr "Afficher le contenu sous forme de"
 
 msgid "Working"
 msgstr "En cours"
-
-msgctxt "@info:status"
-msgid "No matches"
-msgstr "Aucun résultat"
 
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"

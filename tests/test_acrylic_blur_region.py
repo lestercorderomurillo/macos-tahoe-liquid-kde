@@ -23,7 +23,7 @@ def test_client_regions_only_move_for_server_decorations(repo, tmp_path):
     text = (repo / 'src/offline/kwin-effects/acrylic-glass/src/effect.cpp').read_text()
     method = text[text.index('Region BlurEffect::blurRegion('):text.index('// Per-frame entry points')]
     frame_logic = text[text.index('    if (m_blurDecorations && w->decorationHasAlpha()'):
-                       text.index('    if (launcherPopup && content)')]
+                       text.index('    const bool appsPopup = launcherPopup')]
     implicit_logic = text[text.index('    const bool implicitClient ='):
                           text.index('    // Decoration-side blur:')]
     alpha_helper = text[text.index('template<typename Surface>\nstatic bool clientHasAlpha'):

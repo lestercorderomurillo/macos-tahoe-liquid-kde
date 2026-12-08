@@ -17,6 +17,9 @@ msgstr "Действия"
 msgid "Add to Favorites"
 msgstr "Добавить в избранное"
 
+msgid "All"
+msgstr "Все"
+
 msgid "Applications"
 msgstr "Приложения"
 
@@ -29,8 +32,14 @@ msgstr "Задайте ещё вопрос"
 msgid "Ask again"
 msgstr "Спросить снова"
 
-msgid "Clear history"
-msgstr "Очистить историю"
+msgid "Auto"
+msgstr "Авто"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Clear clipboard history"
+msgstr "Очистить историю буфера обмена"
 
 msgid "Clipboard"
 msgstr "Буфер обмена"
@@ -49,9 +58,6 @@ msgstr "Компактные элементы списка"
 
 msgid "Configure Apps…"
 msgstr "Настроить приложения…"
-
-msgid "Confirm clear history"
-msgstr "Подтвердить очистку истории"
 
 msgid "Copied %1"
 msgstr "Скопировано: %1"
@@ -110,6 +116,9 @@ msgstr "Значок:"
 msgid "Image"
 msgstr "Изображение"
 
+msgid "Images"
+msgstr "Изображения"
+
 msgid "Large"
 msgstr "Большой"
 
@@ -125,6 +134,9 @@ msgstr "Launchpad"
 msgid "Launchpad Search"
 msgstr "Поиск в Launchpad"
 
+msgid "Links"
+msgstr "Ссылки"
+
 msgid "List"
 msgstr "Список"
 
@@ -134,10 +146,7 @@ msgstr "Списки:"
 msgid "Medium"
 msgstr "Средний"
 
-msgid "No matches"
-msgstr "Нет совпадений"
-
-msgid "No results"
+msgid "No Results"
 msgstr "Нет результатов"
 
 msgid "Nothing copied yet"
@@ -185,6 +194,9 @@ msgstr "Центр экрана"
 msgid "Search or Ask"
 msgstr "Искать или спросить"
 
+msgid "Sections"
+msgstr "Разделы"
+
 msgid "Session Actions"
 msgstr "Действия сеанса"
 
@@ -226,10 +238,6 @@ msgstr "Показывать содержимое как"
 
 msgid "Working"
 msgstr "Обработка"
-
-msgctxt "@info:status"
-msgid "No matches"
-msgstr "Нет совпадений"
 
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"

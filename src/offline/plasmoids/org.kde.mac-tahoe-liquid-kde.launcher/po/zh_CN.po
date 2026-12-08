@@ -17,6 +17,9 @@ msgstr "操作"
 msgid "Add to Favorites"
 msgstr "添加到常用程序"
 
+msgid "All"
+msgstr "全部"
+
 msgid "Applications"
 msgstr "应用程序"
 
@@ -29,8 +32,14 @@ msgstr "继续提问"
 msgid "Ask again"
 msgstr "再次提问"
 
-msgid "Clear history"
-msgstr "清除历史"
+msgid "Auto"
+msgstr "自动"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Clear clipboard history"
+msgstr "清空剪贴板历史记录"
 
 msgid "Clipboard"
 msgstr "剪贴板"
@@ -49,9 +58,6 @@ msgstr "紧凑列表项"
 
 msgid "Configure Apps…"
 msgstr "配置应用程序…"
-
-msgid "Confirm clear history"
-msgstr "确认清除历史"
 
 msgid "Copied %1"
 msgstr "复制于 %1"
@@ -110,6 +116,9 @@ msgstr "图标："
 msgid "Image"
 msgstr "图像"
 
+msgid "Images"
+msgstr "图像"
+
 msgid "Large"
 msgstr "大"
 
@@ -125,6 +134,9 @@ msgstr "启动台"
 msgid "Launchpad Search"
 msgstr "启动台搜索"
 
+msgid "Links"
+msgstr "链接"
+
 msgid "List"
 msgstr "列表"
 
@@ -134,10 +146,7 @@ msgstr "列表："
 msgid "Medium"
 msgstr "中"
 
-msgid "No matches"
-msgstr "无匹配项"
-
-msgid "No results"
+msgid "No Results"
 msgstr "无结果"
 
 msgid "Nothing copied yet"
@@ -185,6 +194,9 @@ msgstr "屏幕居中"
 msgid "Search or Ask"
 msgstr "搜索或提问"
 
+msgid "Sections"
+msgstr "分区"
+
 msgid "Session Actions"
 msgstr "会话操作"
 
@@ -226,10 +238,6 @@ msgstr "视图内容为"
 
 msgid "Working"
 msgstr "正在处理"
-
-msgctxt "@info:status"
-msgid "No matches"
-msgstr "无匹配项"
 
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"

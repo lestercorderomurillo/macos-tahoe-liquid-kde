@@ -17,6 +17,9 @@ msgstr "Acties"
 msgid "Add to Favorites"
 msgstr "Toevoegen aan favorieten"
 
+msgid "All"
+msgstr "Alles"
+
 msgid "Applications"
 msgstr "Programma's"
 
@@ -29,8 +32,14 @@ msgstr "Stel een vervolgvraag"
 msgid "Ask again"
 msgstr "Opnieuw vragen"
 
-msgid "Clear history"
-msgstr "Een duidelijke geschiedenis"
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Back"
+msgstr "Terug"
+
+msgid "Clear clipboard history"
+msgstr "Klembordgeschiedenis wissen"
 
 msgid "Clipboard"
 msgstr "Klembord"
@@ -49,9 +58,6 @@ msgstr "Compacte lijstitems"
 
 msgid "Configure Apps…"
 msgstr "Configureer apps…"
-
-msgid "Confirm clear history"
-msgstr "Bevestig een duidelijke geschiedenis"
 
 msgid "Copied %1"
 msgstr "Gecopiëerd %1"
@@ -110,6 +116,9 @@ msgstr "Pictogram:"
 msgid "Image"
 msgstr "Beeld"
 
+msgid "Images"
+msgstr "Afbeeldingen"
+
 msgid "Large"
 msgstr "Groot"
 
@@ -125,6 +134,9 @@ msgstr "Launchpad"
 msgid "Launchpad Search"
 msgstr "Zoeken in Launchpad"
 
+msgid "Links"
+msgstr "Koppelingen"
+
 msgid "List"
 msgstr "Lijst"
 
@@ -134,10 +146,7 @@ msgstr "Lijsten:"
 msgid "Medium"
 msgstr "Gemiddeld"
 
-msgid "No matches"
-msgstr "Er zijn geen zoekresultaten"
-
-msgid "No results"
+msgid "No Results"
 msgstr "Geen resultaten"
 
 msgid "Nothing copied yet"
@@ -185,6 +194,9 @@ msgstr "Midden van scherm"
 msgid "Search or Ask"
 msgstr "Zoeken of vragen"
 
+msgid "Sections"
+msgstr "Onderdelen"
+
 msgid "Session Actions"
 msgstr "Acties van de sessie"
 
@@ -226,10 +238,6 @@ msgstr "Zie de inhoud als"
 
 msgid "Working"
 msgstr "Bezig"
-
-msgctxt "@info:status"
-msgid "No matches"
-msgstr "Er zijn geen zoekresultaten"
 
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"

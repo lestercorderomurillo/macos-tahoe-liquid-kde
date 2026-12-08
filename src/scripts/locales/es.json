@@ -2001,5 +2001,13 @@
   "Review the log, then paste it into a public GitHub issue.": "Revisa el registro y pégalo en una incidencia pública de GitHub.",
   "Copy and open GitHub": "Copiar y abrir GitHub",
   "KWin was updated to {version}": "KWin se actualizó a {version}",
-  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} dejó de funcionar porque se compiló para una versión anterior de KWin. Reinstala para volver a compilarlo."
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} dejó de funcionar porque se compiló para una versión anterior de KWin. Reinstala para volver a compilarlo.",
+  "All": "Todo",
+  "Clear clipboard history": "Borrar el historial del portapapeles",
+  "Images": "Imágenes",
+  "Links": "Enlaces",
+  "No Results": "Sin resultados",
+  "Sections": "Secciones",
+  "Show Siri AI in the menu bar and open Search or Ask from the Apps launcher.": "Muestra Siri AI en la barra de menús y abre Buscar o preguntar desde el lanzador de aplicaciones.",
+  "Siri AI": "Siri AI"
 }

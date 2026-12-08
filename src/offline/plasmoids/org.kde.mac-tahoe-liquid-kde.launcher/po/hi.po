@@ -17,6 +17,9 @@ msgstr "कार्रवाई"
 msgid "Add to Favorites"
 msgstr "पसंदीदा सूची में जोड़ें"
 
+msgid "All"
+msgstr "सभी"
+
 msgid "Applications"
 msgstr "अनुप्रयोग"
 
@@ -29,8 +32,14 @@ msgstr "एक और सवाल पूछें"
 msgid "Ask again"
 msgstr "फिर से पूछें"
 
-msgid "Clear history"
-msgstr "स्पष्ट इतिहास"
+msgid "Auto"
+msgstr "ऑटो"
+
+msgid "Back"
+msgstr "पीछे"
+
+msgid "Clear clipboard history"
+msgstr "क्लिपबोर्ड का इतिहास साफ़ करें"
 
 msgid "Clipboard"
 msgstr "क्लिपबोर्ड"
@@ -49,9 +58,6 @@ msgstr "कॉम्पैक्ट सूची की वस्तुएं"
 
 msgid "Configure Apps…"
 msgstr "ऐप्स को कॉन्फ़िगर करें…"
-
-msgid "Confirm clear history"
-msgstr "स्पष्ट इतिहास की पुष्टि करें"
 
 msgid "Copied %1"
 msgstr "प्रतिलिपि %1"
@@ -110,6 +116,9 @@ msgstr "चिह्न:"
 msgid "Image"
 msgstr "छवि"
 
+msgid "Images"
+msgstr "चित्र"
+
 msgid "Large"
 msgstr "बड़ा"
 
@@ -125,6 +134,9 @@ msgstr "Launchpad"
 msgid "Launchpad Search"
 msgstr "Launchpad खोज"
 
+msgid "Links"
+msgstr "लिंक"
+
 msgid "List"
 msgstr "सूची"
 
@@ -134,10 +146,7 @@ msgstr "सूचीः"
 msgid "Medium"
 msgstr "मध्यम"
 
-msgid "No matches"
-msgstr "कोई मेल नहीं"
-
-msgid "No results"
+msgid "No Results"
 msgstr "कोई परिणाम नहीं"
 
 msgid "Nothing copied yet"
@@ -185,6 +194,9 @@ msgstr "स्क्रीन केंद्र"
 msgid "Search or Ask"
 msgstr "खोजें या पूछें"
 
+msgid "Sections"
+msgstr "अनुभाग"
+
 msgid "Session Actions"
 msgstr "सत्र की कार्रवाई"
 
@@ -226,10 +238,6 @@ msgstr "सामग्री को इस प्रकार देखें"
 
 msgid "Working"
 msgstr "प्रोसेस हो रहा है"
-
-msgctxt "@info:status"
-msgid "No matches"
-msgstr "कोई मेल नहीं"
 
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"

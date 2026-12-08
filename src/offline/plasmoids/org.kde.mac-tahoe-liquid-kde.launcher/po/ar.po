@@ -17,6 +17,9 @@ msgstr "إجراءات"
 msgid "Add to Favorites"
 msgstr "أضف إلى المفضّلة"
 
+msgid "All"
+msgstr "الكل"
+
 msgid "Applications"
 msgstr "التطبيقات"
 
@@ -29,8 +32,14 @@ msgstr "اطرح سؤالاً آخر"
 msgid "Ask again"
 msgstr "اسأل مجددًا"
 
-msgid "Clear history"
-msgstr "تاريخ واضح"
+msgid "Auto"
+msgstr "السيارات"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Clear clipboard history"
+msgstr "مسح سجل الحافظة"
 
 msgid "Clipboard"
 msgstr "الحافظة"
@@ -49,9 +58,6 @@ msgstr "عناصر قائمة مكونة من المواد"
 
 msgid "Configure Apps…"
 msgstr "إعداد التطبيقات…"
-
-msgid "Confirm clear history"
-msgstr "تأكيد تاريخ واضح"
 
 msgid "Copied %1"
 msgstr "نسخة %1"
@@ -110,6 +116,9 @@ msgstr "الأيقونة:"
 msgid "Image"
 msgstr "الصورة"
 
+msgid "Images"
+msgstr "الصور"
+
 msgid "Large"
 msgstr "كبير"
 
@@ -125,6 +134,9 @@ msgstr "Launchpad"
 msgid "Launchpad Search"
 msgstr "بحث Launchpad"
 
+msgid "Links"
+msgstr "الروابط"
+
 msgid "List"
 msgstr "قائمة"
 
@@ -134,11 +146,8 @@ msgstr "القوائم:"
 msgid "Medium"
 msgstr "متوسط"
 
-msgid "No matches"
-msgstr "لا يوجد متطابقات"
-
-msgid "No results"
-msgstr "لا نتائج"
+msgid "No Results"
+msgstr "لا توجد نتائج"
 
 msgid "Nothing copied yet"
 msgstr "لا شيء نسخ بعد"
@@ -185,6 +194,9 @@ msgstr "مركز الشاشة"
 msgid "Search or Ask"
 msgstr "ابحث أو اسأل"
 
+msgid "Sections"
+msgstr "الأقسام"
+
 msgid "Session Actions"
 msgstr "الإجراءات في الجلسة"
 
@@ -226,10 +238,6 @@ msgstr "عرض المحتوى على"
 
 msgid "Working"
 msgstr "جارٍ المعالجة"
-
-msgctxt "@info:status"
-msgid "No matches"
-msgstr "لا يوجد متطابقات"
 
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"

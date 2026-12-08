@@ -17,6 +17,9 @@ msgstr "Eylemler"
 msgid "Add to Favorites"
 msgstr "Sık Kullanılanlara Ekle"
 
+msgid "All"
+msgstr "Tümü"
+
 msgid "Applications"
 msgstr "Uygulamalar"
 
@@ -29,8 +32,14 @@ msgstr "Bir soru daha sorun"
 msgid "Ask again"
 msgstr "Yeniden sor"
 
-msgid "Clear history"
-msgstr "Açık tarih"
+msgid "Auto"
+msgstr "Otomatik"
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Clear clipboard history"
+msgstr "Pano geçmişini temizle"
 
 msgid "Clipboard"
 msgstr "Pano"
@@ -49,9 +58,6 @@ msgstr "Kompakt listeler"
 
 msgid "Configure Apps…"
 msgstr "Uygulamaları yapılandır…"
-
-msgid "Confirm clear history"
-msgstr "Açık bir tarih doğruluğu"
 
 msgid "Copied %1"
 msgstr "Kopya %1"
@@ -110,6 +116,9 @@ msgstr "Simge:"
 msgid "Image"
 msgstr "Resim"
 
+msgid "Images"
+msgstr "Görseller"
+
 msgid "Large"
 msgstr "Büyük"
 
@@ -125,6 +134,9 @@ msgstr "Launchpad"
 msgid "Launchpad Search"
 msgstr "Launchpad araması"
 
+msgid "Links"
+msgstr "Bağlantılar"
+
 msgid "List"
 msgstr "Liste"
 
@@ -134,10 +146,7 @@ msgstr "Liste:"
 msgid "Medium"
 msgstr "Orta"
 
-msgid "No matches"
-msgstr "Eşleşme yok"
-
-msgid "No results"
+msgid "No Results"
 msgstr "Sonuç yok"
 
 msgid "Nothing copied yet"
@@ -185,6 +194,9 @@ msgstr "Ekran Merkezi"
 msgid "Search or Ask"
 msgstr "Ara veya sor"
 
+msgid "Sections"
+msgstr "Bölümler"
+
 msgid "Session Actions"
 msgstr "Toplantı Eylemleri"
 
@@ -226,10 +238,6 @@ msgstr "İçeriği şöyle göster:"
 
 msgid "Working"
 msgstr "İşleniyor"
-
-msgctxt "@info:status"
-msgid "No matches"
-msgstr "Eşleşme yok"
 
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"

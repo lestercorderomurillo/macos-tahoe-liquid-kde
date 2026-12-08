@@ -1994,5 +1994,20 @@
   "Review the log, then paste it into a public GitHub issue.": "लॉग की समीक्षा करें, फिर उसे GitHub पर एक सार्वजनिक इश्यू में पेस्ट करें।",
   "Copy and open GitHub": "कॉपी करें और GitHub खोलें",
   "KWin was updated to {version}": "KWin को {version} में अपडेट किया गया",
-  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} ने काम करना बंद कर दिया क्योंकि इसे KWin के पुराने संस्करण के लिए बनाया गया था। इसे दोबारा बनाने के लिए पुनः इंस्टॉल करें।"
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} ने काम करना बंद कर दिया क्योंकि इसे KWin के पुराने संस्करण के लिए बनाया गया था। इसे दोबारा बनाने के लिए पुनः इंस्टॉल करें।",
+  "All": "सभी",
+  "Clear clipboard history": "क्लिपबोर्ड का इतिहास साफ़ करें",
+  "Images": "चित्र",
+  "Links": "लिंक",
+  "No Results": "कोई परिणाम नहीं",
+  "Sections": "अनुभाग",
+  "Dock scale": "Dock का स्केल",
+  "Spotlight and launcher scale": "Spotlight और लॉन्चर का स्केल",
+  "Restore both scales": "दोनों स्केल रीसेट करें",
+  "Scale": "स्केल",
+  "Search or Ask settings…": "खोजें या पूछें की सेटिंग…",
+  "4K displays start at 1.25×. Other displays start at 1.0×.": "4K डिस्प्ले का शुरुआती स्केल 1.25× है। अन्य डिस्प्ले का 1.0× है।",
+  "Turn on to open Search or Ask. Turn off to search inside Applications.": "खोजें या पूछें खोलने के लिए चालू करें। ऐप्लिकेशन में खोजने के लिए बंद करें।",
+  "Show Siri AI in the menu bar and open Search or Ask from the Apps launcher.": "मेन्यू बार में Siri AI दिखाएँ और ऐप लॉन्चर से खोजें या पूछें खोलें।",
+  "Siri AI": "Siri AI"
 }

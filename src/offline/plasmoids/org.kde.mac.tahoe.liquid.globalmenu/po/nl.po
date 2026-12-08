@@ -43,9 +43,6 @@ msgstr "&Ongedaan maken"
 msgid "&View"
 msgstr "Beel&d"
 
-msgid "1 update"
-msgstr "1 update"
-
 msgid "About %1"
 msgstr "Info over %1"
 

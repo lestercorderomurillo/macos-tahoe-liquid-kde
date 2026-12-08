@@ -43,9 +43,6 @@ msgstr "&Desfazer"
 msgid "&View"
 msgstr "&Exibir"
 
-msgid "1 update"
-msgstr "1 atualização"
-
 msgid "About %1"
 msgstr "Sobre %1"
 

@@ -38,6 +38,9 @@ msgstr "Erscheinungsbild"
 msgid "Application windows"
 msgstr "Anwendungsfenster"
 
+msgid "Apps"
+msgstr "Apps"
+
 msgid "Background gradient"
 msgstr "Hintergrundverlauf"
 
@@ -164,12 +167,6 @@ msgstr "Stärke des Glanzlichts am Rand. 0 deaktiviert es."
 msgid "Invalid contrast preset: %1"
 msgstr "Ungültige Kontrastvoreinstellung: %1"
 
-msgid "Apps"
-msgstr "Apps"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "Heller Modus"
 
@@ -220,6 +217,9 @@ msgstr "Sättigung"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Trennt Rot, Grün und Blau am Glasrand. 0 deaktiviert Farbsäume."
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "Passt die Textfarbe leicht an, wenn sie sich zu wenig vom Hintergrund abhebt."

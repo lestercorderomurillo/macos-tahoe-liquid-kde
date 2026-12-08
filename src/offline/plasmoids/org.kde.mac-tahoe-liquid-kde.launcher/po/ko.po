@@ -17,6 +17,9 @@ msgstr "작업(A)"
 msgid "Add to Favorites"
 msgstr "책갈피에 추가"
 
+msgid "All"
+msgstr "전체"
+
 msgid "Applications"
 msgstr "앱"
 
@@ -29,8 +32,14 @@ msgstr "추가 질문하기"
 msgid "Ask again"
 msgstr "다시 질문하기"
 
-msgid "Clear history"
-msgstr "명확한 역사"
+msgid "Auto"
+msgstr "자동"
+
+msgid "Back"
+msgstr "뒤로"
+
+msgid "Clear clipboard history"
+msgstr "클립보드 기록 지우기"
 
 msgid "Clipboard"
 msgstr "클립보드"
@@ -49,9 +58,6 @@ msgstr "컴팩트 리스트 항목"
 
 msgid "Configure Apps…"
 msgstr "앱을 구성…"
-
-msgid "Confirm clear history"
-msgstr "명확한 역사를 확인"
 
 msgid "Copied %1"
 msgstr "복사본 %1"
@@ -110,6 +116,9 @@ msgstr "아이콘:"
 msgid "Image"
 msgstr "이미지"
 
+msgid "Images"
+msgstr "이미지"
+
 msgid "Large"
 msgstr "크게"
 
@@ -125,6 +134,9 @@ msgstr "Launchpad"
 msgid "Launchpad Search"
 msgstr "Launchpad 검색"
 
+msgid "Links"
+msgstr "링크"
+
 msgid "List"
 msgstr "목록"
 
@@ -134,11 +146,8 @@ msgstr "목록:"
 msgid "Medium"
 msgstr "중간"
 
-msgid "No matches"
-msgstr "검색 결과 없음"
-
-msgid "No results"
-msgstr "결과도 없습니다"
+msgid "No Results"
+msgstr "결과 없음"
 
 msgid "Nothing copied yet"
 msgstr "아직 복사된 것은 없습니다"
@@ -185,6 +194,9 @@ msgstr "화면 센터"
 msgid "Search or Ask"
 msgstr "검색 또는 질문"
 
+msgid "Sections"
+msgstr "섹션"
+
 msgid "Session Actions"
 msgstr "회의 활동"
 
@@ -226,10 +238,6 @@ msgstr "컨텐츠를"
 
 msgid "Working"
 msgstr "처리 중"
-
-msgctxt "@info:status"
-msgid "No matches"
-msgstr "검색 결과 없음"
 
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose…"

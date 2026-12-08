@@ -1994,5 +1994,20 @@
   "Review the log, then paste it into a public GitHub issue.": "راجع السجل، ثم الصقه في بلاغ عام على GitHub.",
   "Copy and open GitHub": "نسخ وفتح GitHub",
   "KWin was updated to {version}": "تم تحديث KWin إلى {version}",
-  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "توقف {components} عن العمل لأنه بُني لإصدار أقدم من KWin. أعد التثبيت لإعادة بنائه."
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "توقف {components} عن العمل لأنه بُني لإصدار أقدم من KWin. أعد التثبيت لإعادة بنائه.",
+  "All": "الكل",
+  "Clear clipboard history": "مسح سجل الحافظة",
+  "Images": "الصور",
+  "Links": "الروابط",
+  "No Results": "لا توجد نتائج",
+  "Sections": "الأقسام",
+  "Dock scale": "مقياس شريط التطبيقات",
+  "Spotlight and launcher scale": "مقياس Spotlight ومشغّل التطبيقات",
+  "Restore both scales": "استعادة المقياسين",
+  "Scale": "المقياس",
+  "Search or Ask settings…": "إعدادات البحث أو السؤال…",
+  "4K displays start at 1.25×. Other displays start at 1.0×.": "تبدأ شاشات 4K بمقياس 1.25×، وتبدأ الشاشات الأخرى بمقياس 1.0×.",
+  "Turn on to open Search or Ask. Turn off to search inside Applications.": "فعّل الخيار لفتح البحث أو السؤال. عطّله للبحث ضمن التطبيقات.",
+  "Show Siri AI in the menu bar and open Search or Ask from the Apps launcher.": "اعرض Siri AI في شريط القوائم وافتح البحث أو السؤال من مشغّل التطبيقات.",
+  "Siri AI": "Siri AI"
 }

@@ -38,6 +38,9 @@ msgstr "Apparence"
 msgid "Application windows"
 msgstr "Fenêtres d’application"
 
+msgid "Apps"
+msgstr "Applications"
+
 msgid "Background gradient"
 msgstr "Dégradé d’arrière-plan"
 
@@ -164,12 +167,6 @@ msgstr "Intensité du reflet au bord. 0 le désactive."
 msgid "Invalid contrast preset: %1"
 msgstr "Préréglage de contraste non valide : %1"
 
-msgid "Apps"
-msgstr "Applications"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "Mode clair"
 
@@ -220,6 +217,9 @@ msgstr "Saturation"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Sépare le rouge, le vert et le bleu près du bord du verre. 0 désactive les franges colorées."
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "Ajuste légèrement la couleur du texte quand il se confond avec l’arrière-plan."

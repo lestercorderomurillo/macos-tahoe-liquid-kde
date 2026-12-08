@@ -38,6 +38,9 @@ msgstr "Внешний вид"
 msgid "Application windows"
 msgstr "Окна приложений"
 
+msgid "Apps"
+msgstr "Приложения"
+
 msgid "Background gradient"
 msgstr "Градиент фона"
 
@@ -164,12 +167,6 @@ msgstr "Интенсивность подсветки края. 0 отключа
 msgid "Invalid contrast preset: %1"
 msgstr "Недопустимая предустановка контраста: %1"
 
-msgid "Apps"
-msgstr "Приложения"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "Светлый режим"
 
@@ -220,6 +217,9 @@ msgstr "Насыщенность"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Разделение красного, зелёного и синего у края стекла. 0 отключает цветную кайму."
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "Слегка корректировать текст, когда он сливается с фоном."

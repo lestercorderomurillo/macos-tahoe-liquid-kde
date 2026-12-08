@@ -233,6 +233,8 @@ def test_native_launcher_popup_presets(repo, tmp_path, monkeypatch, launcher_pop
             "Icon=application-x-executable\nCategories=Utility;\n"
         )
     (tmp_path / "config").mkdir()
+    # Exercise the direct Apps route in both editions, including Golden Gate.
+    (tmp_path / "config/mactahoelauncherrc").write_text("[Search]\nSmartSearchEnabled=false\n")
     (tmp_path / "config/plasmarc").write_text(f"[Theme]\nname=MacTahoeLiquidKde-{mode}\n")
     shutil.copy2(repo / f"src/offline/color-schemes/MacTahoeLiquidKde{mode}.colors",
                  tmp_path / "config/kdeglobals")

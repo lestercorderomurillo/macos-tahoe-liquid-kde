@@ -1994,5 +1994,20 @@
   "Review the log, then paste it into a public GitHub issue.": "请检查日志，然后将其粘贴到 GitHub 的公开议题中。",
   "Copy and open GitHub": "复制并打开 GitHub",
   "KWin was updated to {version}": "KWin 已更新到 {version}",
-  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} 是为旧版 KWin 编译的，已停止工作。重新安装即可重新编译。"
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} 是为旧版 KWin 编译的，已停止工作。重新安装即可重新编译。",
+  "All": "全部",
+  "Clear clipboard history": "清空剪贴板历史记录",
+  "Images": "图像",
+  "Links": "链接",
+  "No Results": "无结果",
+  "Sections": "分区",
+  "Dock scale": "程序坞缩放",
+  "Spotlight and launcher scale": "Spotlight 和启动器缩放",
+  "Restore both scales": "恢复两项缩放设置",
+  "Scale": "缩放",
+  "Search or Ask settings…": "搜索或提问设置…",
+  "4K displays start at 1.25×. Other displays start at 1.0×.": "4K 显示器默认使用 1.25 倍缩放，其他显示器默认使用 1.0 倍。",
+  "Turn on to open Search or Ask. Turn off to search inside Applications.": "启用以打开“搜索或提问”。关闭以在应用程序内搜索。",
+  "Show Siri AI in the menu bar and open Search or Ask from the Apps launcher.": "在菜单栏显示 Siri AI，并从应用启动器打开“搜索或提问”。",
+  "Siri AI": "Siri AI"
 }

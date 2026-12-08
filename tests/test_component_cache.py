@@ -169,7 +169,11 @@ def test_capture_rejects_focus_identity_or_geometry_change():
 def test_committed_component_hashes_match_sources():
     from component_manifest import snapshot
     from paths import REPO_ROOT
-    assert json.loads((REPO_ROOT / 'component-hashes.json').read_text()) == snapshot()
+    recorded = json.loads((REPO_ROOT / 'component-hashes.json').read_text())
+    actual = snapshot()
+    changed = [name for name, digest in actual['components'].items()
+               if digest != recorded['components'].get(name)]
+    assert recorded == actual, f"Changed components: {changed}"
 
 
 @pytest.mark.parametrize("launcher", ["absent", "auto", "explicit"])

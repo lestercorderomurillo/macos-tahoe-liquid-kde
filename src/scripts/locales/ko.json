@@ -1994,5 +1994,20 @@
   "Review the log, then paste it into a public GitHub issue.": "로그를 검토한 후 GitHub의 공개 이슈에 붙여 넣으세요.",
   "Copy and open GitHub": "복사하고 GitHub 열기",
   "KWin was updated to {version}": "KWin이 {version}(으)로 업데이트되었습니다",
-  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components}은(는) 이전 KWin용으로 빌드되어 작동하지 않습니다. 다시 설치하여 다시 빌드하세요."
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components}은(는) 이전 KWin용으로 빌드되어 작동하지 않습니다. 다시 설치하여 다시 빌드하세요.",
+  "All": "전체",
+  "Clear clipboard history": "클립보드 기록 지우기",
+  "Images": "이미지",
+  "Links": "링크",
+  "No Results": "결과 없음",
+  "Sections": "섹션",
+  "Dock scale": "Dock 배율",
+  "Spotlight and launcher scale": "Spotlight 및 실행기 배율",
+  "Restore both scales": "두 배율 모두 복원",
+  "Scale": "배율",
+  "Search or Ask settings…": "검색 또는 질문 설정…",
+  "4K displays start at 1.25×. Other displays start at 1.0×.": "4K 화면의 기본 배율은 1.25배이며 다른 화면은 1.0배입니다.",
+  "Turn on to open Search or Ask. Turn off to search inside Applications.": "켜면 검색 또는 질문을 엽니다. 끄면 애플리케이션 내에서 검색합니다.",
+  "Show Siri AI in the menu bar and open Search or Ask from the Apps launcher.": "메뉴 막대에 Siri AI를 표시하고 앱 실행기에서 검색 또는 질문을 엽니다.",
+  "Siri AI": "Siri AI"
 }

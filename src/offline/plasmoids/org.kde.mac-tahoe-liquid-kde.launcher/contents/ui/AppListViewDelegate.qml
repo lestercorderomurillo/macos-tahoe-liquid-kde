@@ -36,7 +36,7 @@ T.ItemDelegate {
 
 	signal aboutToShowActionMenu(variant actionMenu)
 
-	property bool hasActionList: ((model.favoriteId !== null) || (("hasActionList" in model) && (model.hasActionList !== null)))
+	property bool hasActionList: !ListView.view?.searchResults && ((model.favoriteId !== null) || (("hasActionList" in model) && (model.hasActionList !== null)))
 
 	property var triggerModel
 
@@ -56,7 +56,7 @@ T.ItemDelegate {
 		if (close) { root.toggle(); }
 	}
 	function trigger() {
-		if (typeof triggerModel.activate === "function") {
+		if (ListView.view?.searchResults) {
             if (!triggerModel.activate(index)) return;
         } else {
             triggerModel.trigger(index, "", null);

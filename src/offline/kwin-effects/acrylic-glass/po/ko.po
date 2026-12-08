@@ -38,6 +38,9 @@ msgstr "모양"
 msgid "Application windows"
 msgstr "응용 프로그램 창"
 
+msgid "Apps"
+msgstr "앱"
+
 msgid "Background gradient"
 msgstr "배경 기하급수"
 
@@ -164,12 +167,6 @@ msgstr "가장자리의 강도가 강조됩니다. 0는 그것을 비활성화�
 msgid "Invalid contrast preset: %1"
 msgstr "잘못된 대비 사전 설정: %1"
 
-msgid "Apps"
-msgstr "앱"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "빛 모드"
 
@@ -220,6 +217,9 @@ msgstr "포화"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "유리 가장자리에 빨간색, 녹색, 파란색을 분리합니다. 0은 색상 변수를 비활성화합니다."
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "배경에 녹아들면 텍스트를 약간 조정하십시오."

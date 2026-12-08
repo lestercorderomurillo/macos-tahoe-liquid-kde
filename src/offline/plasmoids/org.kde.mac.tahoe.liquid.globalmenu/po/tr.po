@@ -43,9 +43,6 @@ msgstr "&Geri al"
 msgid "&View"
 msgstr "&Görünüm"
 
-msgid "1 update"
-msgstr "1 güncelleme"
-
 msgid "About %1"
 msgstr "%1 Hakkında"
 

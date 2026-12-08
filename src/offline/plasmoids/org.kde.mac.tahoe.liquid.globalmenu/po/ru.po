@@ -44,9 +44,6 @@ msgstr "&Отменить"
 msgid "&View"
 msgstr "&Вид"
 
-msgid "1 update"
-msgstr "1 обновление"
-
 msgid "About %1"
 msgstr "О программе %1"
 

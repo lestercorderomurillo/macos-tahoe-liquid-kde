@@ -38,6 +38,9 @@ msgstr "Görünüm"
 msgid "Application windows"
 msgstr "Uygulama pencereleri"
 
+msgid "Apps"
+msgstr "Uygulamalar"
+
 msgid "Background gradient"
 msgstr "Arka plan eğilimi"
 
@@ -164,12 +167,6 @@ msgstr "Kenarlık yoğunluğu onu devre dışı bırakıyor."
 msgid "Invalid contrast preset: %1"
 msgstr "Geçersiz karşıtlık önayarı: %1"
 
-msgid "Apps"
-msgstr "Uygulamalar"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "Işık modusu"
 
@@ -220,6 +217,9 @@ msgstr "Doymak"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Cam kenarının yakınında kırmızı, yeşil ve mavi ayırın. 0 renk kenarlarını devre dışı bırakır."
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "Arka planda yer aldığında biraz düzelt."

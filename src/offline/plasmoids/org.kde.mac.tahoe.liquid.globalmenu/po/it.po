@@ -43,9 +43,6 @@ msgstr "&Annulla"
 msgid "&View"
 msgstr "&Visualizza"
 
-msgid "1 update"
-msgstr "1 aggiornamento"
-
 msgid "About %1"
 msgstr "Informazioni su %1"
 

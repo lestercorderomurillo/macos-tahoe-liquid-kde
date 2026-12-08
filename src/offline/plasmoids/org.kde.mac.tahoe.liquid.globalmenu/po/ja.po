@@ -42,9 +42,6 @@ msgstr "元に戻す(&U)"
 msgid "&View"
 msgstr "表示(&V)"
 
-msgid "1 update"
-msgstr "1件のアップデート"
-
 msgid "About %1"
 msgstr "%1 について"
 

@@ -11,6 +11,7 @@ import org.kde.kitemmodels as KItemModels
 
 GridView {
     id: grid
+    property bool searchResults: false
 
     property bool movedWithKeyboard: false
     property bool movedWithWheel: false

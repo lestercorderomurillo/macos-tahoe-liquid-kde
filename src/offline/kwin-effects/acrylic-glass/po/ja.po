@@ -38,6 +38,9 @@ msgstr "外観"
 msgid "Application windows"
 msgstr "アプリケーションウィンドウ"
 
+msgid "Apps"
+msgstr "アプリ"
+
 msgid "Background gradient"
 msgstr "背景梯度"
 
@@ -164,12 +167,6 @@ msgstr "極点の強度で 0 が遮断されます"
 msgid "Invalid contrast preset: %1"
 msgstr "コントラストのプリセットが無効です: %1"
 
-msgid "Apps"
-msgstr "アプリ"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "ライトモード"
 
@@ -220,6 +217,9 @@ msgstr "飽和性"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "緑と青をグラスの端に分離する 0は色の辺を無効にする"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "背景に合わると文字を少し調整する."

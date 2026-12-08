@@ -43,9 +43,6 @@ msgstr "&पूर्ववत करें"
 msgid "&View"
 msgstr "&दृश्य"
 
-msgid "1 update"
-msgstr "1 अपडेट"
-
 msgid "About %1"
 msgstr "%1 के बारे में (A)"
 

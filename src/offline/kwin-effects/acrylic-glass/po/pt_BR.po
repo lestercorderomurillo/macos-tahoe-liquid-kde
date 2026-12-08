@@ -38,6 +38,9 @@ msgstr "Aparência"
 msgid "Application windows"
 msgstr "Janelas de aplicativos"
 
+msgid "Apps"
+msgstr "Apps"
+
 msgid "Background gradient"
 msgstr "Gradiente de fundo"
 
@@ -164,12 +167,6 @@ msgstr "Intensidade do brilho na borda. 0 o desativa."
 msgid "Invalid contrast preset: %1"
 msgstr "Predefinição de contraste inválida: %1"
 
-msgid "Apps"
-msgstr "Apps"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "Modo claro"
 
@@ -220,6 +217,9 @@ msgstr "Saturação"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "Separa vermelho, verde e azul perto da borda do vidro. 0 desativa as franjas de cor."
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "Ajusta levemente a cor do texto quando ele se confunde com o fundo."

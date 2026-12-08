@@ -38,6 +38,9 @@ msgstr "外观"
 msgid "Application windows"
 msgstr "应用程序窗口"
 
+msgid "Apps"
+msgstr "应用"
+
 msgid "Background gradient"
 msgstr "背景梯度"
 
@@ -164,12 +167,6 @@ msgstr "边缘亮度. 0 关闭它."
 msgid "Invalid contrast preset: %1"
 msgstr "无效的对比度预设：%1"
 
-msgid "Apps"
-msgstr "应用"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "灯光模式"
 
@@ -220,6 +217,9 @@ msgstr "饱和度"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "隔离红色,绿色和蓝色,在玻璃边缘附近."
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "随着文本的背景融入,稍微调整."

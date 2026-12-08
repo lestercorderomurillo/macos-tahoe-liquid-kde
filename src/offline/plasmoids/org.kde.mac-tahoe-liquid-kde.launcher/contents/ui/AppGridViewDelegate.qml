@@ -43,7 +43,7 @@ Item {
 		pooled = false;
 	}
 
-	property bool hasActionList: typeof triggerModel?.activate !== "function" && ((model.favoriteId !== null) || (("hasActionList" in model) && (model.hasActionList !== null)))
+	property bool hasActionList: !GridView.view?.searchResults && ((model.favoriteId !== null) || (("hasActionList" in model) && (model.hasActionList !== null)))
 		
 
 	function openActionMenu(visualParent, x, y) {
@@ -53,7 +53,7 @@ Item {
 	}
 
 	function trigger() {
-		if (typeof triggerModel.activate === "function") {
+		if (GridView.view?.searchResults) {
 			if (!triggerModel.activate(index)) return;
 		} else {
 			triggerModel.trigger(index, "", null);

@@ -24,6 +24,7 @@ FocusScope {
     }
     AppListView {
         id: rows
+        searchResults: true
         anchors.fill: parent
         anchors.topMargin: tags.visible ? tags.height + kicker.categorySpacing : 0
         visible: searchList.listMode
@@ -34,6 +35,7 @@ FocusScope {
     }
     AppGridView {
         id: tiles
+        searchResults: true
         columns: Math.max(1, Math.floor(width / root.cellSizeWidth))
         anchors.fill: parent
         anchors.topMargin: tags.visible ? tags.height + kicker.categorySpacing : 0

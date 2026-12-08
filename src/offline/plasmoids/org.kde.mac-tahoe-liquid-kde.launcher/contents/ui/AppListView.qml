@@ -11,6 +11,7 @@ import org.kde.kirigami as Kirigami
 
 ListView {
 	id: listView
+    property bool searchResults: false
 
     readonly property real availableWidth: listView.width
 

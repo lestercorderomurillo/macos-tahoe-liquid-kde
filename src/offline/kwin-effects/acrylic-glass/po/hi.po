@@ -38,6 +38,9 @@ msgstr "दिखावट"
 msgid "Application windows"
 msgstr "अनुप्रयोग विंडो"
 
+msgid "Apps"
+msgstr "ऐप"
+
 msgid "Background gradient"
 msgstr "पृष्ठभूमि ग्रेडिएंट"
 
@@ -164,12 +167,6 @@ msgstr "किनारे हाइलाइट की तीव्रता. 0
 msgid "Invalid contrast preset: %1"
 msgstr "अमान्य कंट्रास्ट प्रीसेट: %1"
 
-msgid "Apps"
-msgstr "ऐप"
-
-msgid "Siri AI"
-msgstr "Siri AI"
-
 msgid "Light mode"
 msgstr "प्रकाश मोड"
 
@@ -220,6 +217,9 @@ msgstr "संतृप्ति"
 
 msgid "Separate red, green and blue near the glass edge. 0 disables color fringes."
 msgstr "ग्लास के किनारे के पास लाल, हरे और नीले रंग को अलग करें। 0 रंग किनारों को निष्क्रिय करता है।"
+
+msgid "Siri AI"
+msgstr "Siri AI"
 
 msgid "Slightly adjust text when it blends into the background."
 msgstr "पाठ को पृष्ठभूमि में मिलाकर थोड़ा सा समायोजित करें।"
