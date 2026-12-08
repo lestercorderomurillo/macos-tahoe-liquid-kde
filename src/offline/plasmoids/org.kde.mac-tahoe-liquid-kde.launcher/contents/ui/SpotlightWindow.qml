@@ -80,6 +80,7 @@ PlasmaCore.Dialog {
     readonly property bool modeMenu: modeChooserVisible && smartSearch
     readonly property bool modeButtons: modeChooserVisible && !smartSearch
     readonly property bool hasResults: !browsing && !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
+    readonly property bool actionResults: scope === Native.SpotlightModel.Actions
     readonly property bool browsingFiles: scope === Native.SpotlightModel.Files && !input.text.trim()
     readonly property bool gridResults: scope !== Native.SpotlightModel.Everywhere && !Plasmoid.configuration.showAllAppsInList
     property bool showAllMatches: false
@@ -666,6 +667,7 @@ PlasmaCore.Dialog {
                     LauncherIcon {
                         anchors.fill: parent
                         visible: !thumbnail.ready
+                        applicationIcon: popup.actionResults
                         source: tile.fileIcon
                     }
                 }
@@ -804,7 +806,7 @@ PlasmaCore.Dialog {
                         width: 26
                         height: parent.height
                         source: row.decoration
-                        applicationIcon: row.model.applicationIcon
+                        applicationIcon: popup.actionResults || row.model.applicationIcon
                     }
                     Column {
                         width: parent.width - 48
