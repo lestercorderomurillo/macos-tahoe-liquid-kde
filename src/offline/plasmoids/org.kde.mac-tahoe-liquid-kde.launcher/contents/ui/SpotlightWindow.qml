@@ -528,7 +528,7 @@ PlasmaCore.Dialog {
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         if (popup.smartSearch && popup.scope === Native.SpotlightModel.Everywhere
                             && (popup.chat || (!list.keyboardSelection && (matches.searchPending || list.count === 0 || matches.webOnly || list.currentItem?.webResult)))) popup.ask();
-                        else if (matches.activate(popup.gridResults ? files.currentIndex : list.currentIndex)) popup.visible = false;
+                        else if (filters.viewModel.activate(popup.gridResults ? files.currentIndex : list.currentIndex)) popup.visible = false;
                     } else return;
                     event.accepted = true;
                 }
@@ -614,27 +614,19 @@ PlasmaCore.Dialog {
                 }
             }
         }
-        ListView {
+        ResultTags {
             parent: pageContents
             id: filters
+            results: matches
+            scope: popup.scope
             opacity: popup.scopeContentOpacity
-            x: kicker.categorySideInset + (classicFiles ? 4 : 0)
-            y: popup.barHeight + popup.gap + (popup.smartSearch && popup.browsingFiles ? kicker.siriCategoryTopInset : kicker.categoryTopInset)
+            x: kicker.categorySideInset
+            y: popup.barHeight + popup.gap + (popup.smartSearch ? kicker.siriCategoryTopInset : kicker.categoryTopInset)
             width: canvas.width - 2 * x
-            height: kicker.categoryHeight
-            visible: !popup.previewing && popup.resultsPanel && !popup.inlineAnswer && (classicFiles || matches.filters.length > 0) && popup.scope !== Native.SpotlightModel.Actions
-            orientation: ListView.Horizontal; spacing: popup.smartSearch && popup.browsingFiles ? kicker.siriCategorySpacing : kicker.categorySpacing; clip: true
-            // Keep the Tahoe format bar useful when the recent files have few extensions.
+            spacing: popup.smartSearch ? kicker.siriCategorySpacing : kicker.categorySpacing
+            visible: !popup.previewing && popup.resultsPanel && !popup.inlineAnswer && (filters.files || filters.actions || matches.filters.length > 0)
             readonly property bool classicFiles: popup.browsingFiles && !popup.smartSearch
-            readonly property var commonFormats: ["PDF", "TXT", "PNG", "JPG", "DOCX", "XLSX", "CSV", "MD", "ZIP"]
-            model: classicFiles ? [...new Set([...matches.filters, ...commonFormats])] : matches.filters
-            delegate: CategoryPill {
-                required property string modelData
-                text: modelData
-                width: filters.classicFiles ? Math.max(implicitWidth, (filters.width - 4 * filters.spacing) / 5) : implicitWidth
-                selected: matches.selectedFilter === modelData
-                onClicked: { matches.selectedFilter = matches.selectedFilter === modelData ? "" : modelData; input.forceActiveFocus(); }
-            }
+            onRefocus: input.forceActiveFocus()
         }
         component FileTile: Controls.AbstractButton {
             id: tile
@@ -671,7 +663,7 @@ PlasmaCore.Dialog {
                     }
                 }
             }
-            onClicked: if (matches.activate(tile.fileRow)) popup.visible = false
+            onClicked: if (filters.viewModel.activate(tile.fileRow)) popup.visible = false
             // The canvas outlives the result delegate while another app reads the drop.
             DragHandler { enabled: tile.fileUrl.toString().length > 0; target: null; onActiveChanged: if (active) dragHelper.startDrag(canvas, tile.fileUrl, tile.fileIcon) }
         }
@@ -689,7 +681,7 @@ PlasmaCore.Dialog {
             height: Math.max(0, popup.bodyHeight - popup.filterHeight - 2 * inset)
             cellWidth: width / columns
             cellHeight: popup.smartSearch ? 92 : 126; clip: true
-            model: visible ? matches : null
+            model: visible ? filters.viewModel : null
             header: Column {
                 id: fileHeader
                 onHeightChanged: if (filters.classicFiles) Qt.callLater(files.positionViewAtBeginning)
@@ -761,7 +753,7 @@ PlasmaCore.Dialog {
                 SearchLabel { text: input.text + " ="; color: popup.ink; opacity: .65; font.pixelSize: 11 }
                 SearchLabel { text: matches.calculation; color: popup.ink; font.pixelSize: 16 }
             }
-            onClicked: if (matches.activate(0)) popup.visible = false
+            onClicked: if (filters.viewModel.activate(0)) popup.visible = false
         }
         ListView {
             parent: pageContents
@@ -772,7 +764,7 @@ PlasmaCore.Dialog {
             y: popup.barHeight + popup.gap + popup.filterHeight + topInset; x: 8
             width: canvas.width - 16
             height: Math.max(0, popup.bodyHeight - popup.filterHeight - topInset - 8)
-            model: matches
+            model: filters.viewModel
             clip: true
             property bool keyboardSelection: false
             onCountChanged: { currentIndex = count ? 0 : -1; keyboardSelection = false; }
@@ -814,7 +806,7 @@ PlasmaCore.Dialog {
                         SearchLabel { text: row.description || row.group; width: parent.width; color: popup.ink; opacity: .65; elide: Text.ElideMiddle; font.pixelSize: 11 }
                     }
                 }
-                onClicked: if (matches.activate(index)) popup.visible = false
+                onClicked: if (filters.viewModel.activate(index)) popup.visible = false
                 DragHandler {
                     target: null
                     enabled: row.url.toString().length > 0

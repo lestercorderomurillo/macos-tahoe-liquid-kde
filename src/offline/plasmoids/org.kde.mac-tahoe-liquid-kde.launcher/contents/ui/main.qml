@@ -58,6 +58,9 @@ PlasmoidItem {
             : screen;
     }
     // Keep the bar above center while its results expand into the remaining space.
+    property string fileTag: ""
+    property string actionTag: ""
+    property string clipboardTag: ""
     readonly property string contentViewMode: Plasmoid.configuration.showAllAppsInList ? "list"
         : Plasmoid.configuration.showAllAppsInGrid ? "grid" : "auto"
     function useContentList(applications) {

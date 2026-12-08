@@ -23,6 +23,7 @@ Controls.AbstractButton {
 
     contentItem: Text {
         id: label
+        elide: Text.ElideRight
         text: pill.text
         font: pill.font
         color: pill.textInk

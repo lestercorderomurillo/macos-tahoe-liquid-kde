@@ -294,7 +294,7 @@ Timer {
                     appList.testCategories.categorySwitched(favorites.modelIndex);
                     verify(appList.currentModel === appList.allAppsModel && appList.selectedIsAllApps,
                            "clicking Favorites again restores all apps");
-                    const category = appList.slicedCategories.find(c => !c.isFavorites);
+                    const category = appList.slicedCategories.find(c => !c.isFavorites && !c.isAllApps);
                     appList.updateShowedModel(category.modelIndex);
                     verify(appList.currentModel === category.appModel && !appList.selectedIsAllApps,
                            "Tahoe capsule filters applications");

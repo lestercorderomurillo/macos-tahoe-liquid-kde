@@ -20,6 +20,10 @@ FocusScope {
     readonly property var entries: {
         const query = main.searchText.trim().toLocaleLowerCase();
         return main.clipboard.entries.filter(item => {
+            if (kicker.clipboardTag === "pinned" && !item.pinned) return false;
+            if (kicker.clipboardTag === "text" && item.kind !== "text") return false;
+            if (kicker.clipboardTag === "images" && item.kind !== "image") return false;
+            if (kicker.clipboardTag === "links" && (item.kind !== "text" || !/^https?:\/\//i.test(item.text.trim()))) return false;
             const text = item.kind === "image" ? i18n("Image") : item.text;
             return !query || text.toLocaleLowerCase().includes(query);
         }).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.ts - a.ts);
@@ -51,10 +55,24 @@ FocusScope {
         else return;
         event.accepted = true;
     }
+    FilterTagStrip {
+        id: tags
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.margins: kicker.categorySideInset
+        readonly property var keys: ["", "text", "images", "links", "pinned"]
+        model: ["", i18n("Text"), i18n("Images"), i18n("Links"), i18n("Pinned")]
+        selectedTag: model[keys.indexOf(kicker.clipboardTag)] || ""
+        onPicked: tag => {
+            kicker.clipboardTag = keys[model.indexOf(tag)];
+            main.focusSearch();
+        }
+    }
     GridView {
         id: list
         objectName: "clipboardHistory"
         anchors.fill: parent
+        anchors.topMargin: tags.height + kicker.categorySpacing
         clip: true
         model: view.entries
         cellWidth: width / (view.listMode ? 1 : (main.smartSurface ? 4 : 5))
@@ -203,7 +221,7 @@ FocusScope {
         visible: view.entries.length === 0 || main.clipboard.error !== ""
         text: main.clipboard.error ? i18n("Clipboard action failed. Try again.") : (!main.clipboard.available
             ? i18n("Clipboard history is unavailable.")
-            : main.searchText ? i18n("No results") : i18n("Nothing copied yet"))
+            : main.searchText || kicker.clipboardTag ? i18n("No results") : i18n("Nothing copied yet"))
     }
     TahoeOptionsMenu {
         id: actions

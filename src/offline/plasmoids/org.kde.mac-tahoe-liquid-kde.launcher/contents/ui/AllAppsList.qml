@@ -76,7 +76,7 @@ ColumnLayout {
 			var isAllApps = (sub.description === "KICKER_ALL_MODEL");
 			if (isAllApps) {
 				allAppsFound = sub;
-				categoryName = i18n("Apps");
+				categoryName = main.tahoeStyle ? i18n("All") : i18n("Apps");
 			}
 
 			var isSuggestions = sub instanceof Kicker.RecentUsageModel;
@@ -110,7 +110,7 @@ ColumnLayout {
 
 	function syncSelection() {
         if (main.tahoeStyle) {
-            const pos = slicedCategories.findIndex(c => c.modelIndex === selectedModelIndex);
+            const pos = slicedCategories.findIndex(c => selectedModelIndex === null ? c.isAllApps : c.modelIndex === selectedModelIndex);
             if (pos < 0) selectedModelIndex = null;
             categorySwitcher.currentIndex = pos;
             currentModel = pos < 0 ? allAppsModel : modelForCategory(slicedCategories[pos]);
@@ -135,7 +135,7 @@ ColumnLayout {
 		// Tahoe uses this list for its pills, including Favorites. The
 		// categorized view already has a separate Favorites tab.
 		return appsCategoriesList.filter(function (c) {
-			return !c.isAllApps && !c.isSuggestions && (main.tahoeStyle || !c.isFavorites);
+			return main.tahoeStyle || (!c.isAllApps && !c.isSuggestions && !c.isFavorites);
 		});
 	}
 
@@ -145,7 +145,8 @@ ColumnLayout {
 	}
 
 	function updateShowedModel(index){
-		selectedModelIndex = main.tahoeStyle && selectedModelIndex === index ? null : index;
+		const all = main.tahoeStyle && slicedCategories.some(c => c.isAllApps && c.modelIndex === index);
+        selectedModelIndex = main.tahoeStyle && (all || selectedModelIndex === index) ? null : index;
 		syncSelection();
 	}
 

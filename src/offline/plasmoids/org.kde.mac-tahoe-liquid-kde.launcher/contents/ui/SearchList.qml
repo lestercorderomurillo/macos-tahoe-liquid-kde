@@ -14,12 +14,24 @@ FocusScope {
     readonly property bool listMode: kicker.useContentList(main.category === MainView.Applications)
     readonly property Item currentView: listMode ? rows : tiles
     Native.SpotlightModel { id: matches }
+    ResultTags {
+        id: tags
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.margins: kicker.categorySideInset
+        visible: main.scopedResults
+        results: matches
+        scope: main.category === MainView.Files ? Native.SpotlightModel.Files
+            : main.category === MainView.Actions ? Native.SpotlightModel.Actions : Native.SpotlightModel.Applications
+        onRefocus: main.focusSearch()
+    }
     AppListView {
         id: rows
         anchors.fill: parent
+        anchors.topMargin: tags.visible ? tags.height + kicker.categorySpacing : 0
         visible: searchList.listMode
         focus: visible
-        model: visible ? matches : null
+        model: visible ? tags.viewModel : null
         section.property: main.scopedResults ? "" : "group"
         onCountChanged: currentIndex = count ? 0 : -1
     }
@@ -27,9 +39,10 @@ FocusScope {
         id: tiles
         columns: Math.max(1, Math.floor(width / cellWidth))
         anchors.fill: parent
+        anchors.topMargin: tags.visible ? tags.height + kicker.categorySpacing : 0
         visible: !searchList.listMode
         focus: visible
-        model: visible ? matches : null
+        model: visible ? tags.viewModel : null
     }
     function updateResults() {
         const active = root.browserVisible && !main.clipboardMode;
