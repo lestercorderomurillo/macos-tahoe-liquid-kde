@@ -99,7 +99,7 @@ and the human's evidence for Tahoe's tag, commit, version and archive SHA-256
 before updating Golden Gate's pin. Respect failed prerequisites. Sync the
 working checkouts while preserving unrelated work.
 
-Publish only the Iridescence Appearance cover and the edition’s color-changing Dock GIF in the README and its translations. Keep installer and VM captures in ignored build directories. Keep test results in TESTING.md and retain capture provenance, manually maintained credits and license notices. Use the first 12 SHA-256 hex characters in published screenshot filenames.
+Publish the Iridescence Appearance cover, the edition’s color-changing Dock GIF and the approved Software Update screenshot in the README and its translations. Keep installer and VM captures in ignored build directories. Keep test results in TESTING.md and retain capture provenance, manually maintained credits and license notices. Use the first 12 SHA-256 hex characters in published screenshot filenames.
 
 ## Mistake dictionary
 
