@@ -1192,6 +1192,29 @@ for value in ("experimental", "recommended") * 8:
     QTest.mouseClick(window.channel_selector, Qt.MouseButton.LeftButton)
     QTest.qWait(20)
     assert release_updates.channel() == value and not window.checking_updates
+
+def assert_update_card(status):
+    assert window.settings_title.text() == ''
+    assert window.windowTitle() == f'{window.edition} {window.t("Settings")}'
+    card = window.body.itemAt(0).widget()
+    assert card.objectName() == 'settingsOptionPanel'
+    assert [label.text() for label in card.findChildren(QLabel)][:2] == [
+        f'{window.edition} (0.99.0)', window.t(status)]
+
+bridge.updateInstaller = lambda: None
+bridge.updateChecked.emit({'reachable': True, 'available': True, 'latest': 'v0.99.0'})
+window.update_action.click()
+assert window.updating and window.page == 'updates'
+assert_update_card('Updating…')
+bridge.settingsUpdateFinished.emit('Test download ended')
+assert window.settings_title.text() == window.t('Software Update')
+window.open_settings_operation('summary', reinstall=True, update_version='0.99.0')
+assert_update_card('Applying these changes may reinstall components and restart Plasma.')
+next(button for button in window.content.findChildren(QPushButton)
+     if button.text() == window.t('Cancel')).click()
+QTest.qWait(20)
+assert window.page == 'updates' and window.settings_title.text() == window.t('Software Update')
+
 # The offscreen platform has no window manager to restore popup focus.
 window.activateWindow(); app.processEvents()
 window.navigate_settings('desktop')

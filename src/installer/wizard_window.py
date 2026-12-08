@@ -2824,7 +2824,7 @@ class InstallerWindow(OpaqueSurface):
         self.system_settings_shortcut.setEnabled(not active)
 
     def update_title(self):
-        return self.edition + " · v" + self.review_version.removeprefix("v")
+        return f"{self.edition} ({self.review_version.removeprefix('v')})"
 
     def open_settings_operation(self, page, *, reinstall=False, update_version=""):
         if (not self.settings_mode or self.bridge.running or self.appearance_process is not None or self.updating
@@ -3432,13 +3432,16 @@ class InstallerWindow(OpaqueSurface):
         foreground = "#292929" if light else "#eeeeee"
         operation = "Uninstall" if self.page in ("uninstall", "removed") or (self.page in ("progress", "error") and self.action == "uninstall") else "Install"
         title = self.edition + " " + self.t("Settings") if self.settings_mode else self.t(operation) + " " + self.edition
-        self.setWindowTitle(title + " · v" + self.bridge.version)
+        inline_update = self.inline_review and bool(self.review_version)
+        self.setWindowTitle(title if inline_update else title + " · v" + self.bridge.version)
         if self.settings_mode:
-            if self.inline_review:
-                title = self.t("Software Update" if self.review_version else "Review changes")
+            if inline_update or self.page == "general":
+                title = ""
+            elif self.inline_review:
+                title = self.t("Review changes")
             else:
                 title = self.t(MATERIAL_PAGES[self.page] if self.page in MATERIAL_PAGES else SETTINGS_PAGES[self.page][0])
-            self.settings_title.setText("" if self.page == "general" else title)
+            self.settings_title.setText(title)
             self.settings_back.setAccessibleName(self.t("Back"))
             self.settings_forward.setAccessibleName(self.t("Forward"))
             self.settings_back.setToolTip(self.settings_back.accessibleName())
@@ -3595,9 +3598,8 @@ class InstallerWindow(OpaqueSurface):
         if not self.settings_mode and self.page in INSTALL_FLOW:
             self.body.setContentsMargins(44, 20, 44, 20)
         titles = {} if self.settings_mode else (dict(STEPS) | {key: value[0] for key, value in INSTALL_SECTIONS.items()})
-        if self.reinstall_requested and self.page == "summary":
-            titles["summary"] = (self.t("Software Update") + " · v" + self.review_version
-                                 if self.review_version else "Review your reinstallation")
+        if not self.settings_mode and self.reinstall_requested and self.page == "summary":
+            titles["summary"] = "Review your reinstallation"
         if not self.settings_mode:
             if self.page == "progress":
                 titles[self.page] = "Removing components" if self.action == "uninstall" else "Installing components"
@@ -5228,7 +5230,6 @@ class InstallerWindow(OpaqueSurface):
         self.body.addWidget(hint)
 
     def page_layout(self):
-        self.body.addWidget(hint)
         self.scale_selector("dock_scale", "Dock scale")
         row = QHBoxLayout()
         label = self.label("Dock visibility")
@@ -6067,7 +6068,7 @@ class InstallerWindow(OpaqueSurface):
             context = " · ".join((self.t(self.choices["appearance"].capitalize()),
                                   self.t("Search or Ask"), spotlight))
             if self.review_version:
-                title = self.t("Software Update") + " · " + self.update_title()
+                title = self.t("Software Update")
             text = title + '\n' + context + '\n\n' + self.bridge.summary.text(self.t)
             if self.bridge.statusMessage:
                 text += '\n\n' + self.bridge.statusMessage
