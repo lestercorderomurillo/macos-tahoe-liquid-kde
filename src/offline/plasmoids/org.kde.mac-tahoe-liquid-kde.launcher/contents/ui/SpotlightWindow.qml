@@ -343,7 +343,12 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
-            surfaceGradient: popup.siriBar || popup.modeButtons ? inputGlass : null
+            surfaceGradient: popup.siriBar ? siriInputGlass : popup.modeButtons ? inputGlass : null
+            readonly property Gradient siriInputGlass: Gradient {
+                orientation: Gradient.Vertical
+                GradientStop { position: 0; color: "black" }
+                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.75) }
+            }
             readonly property Gradient inputGlass: Gradient {
                 GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.86 + 0.12 * field.fill.a) }
                 GradientStop { position: 0.025; color: Qt.rgba(0.03, 0.03, 0.035, 0.36 + 0.16 * field.fill.a) }
