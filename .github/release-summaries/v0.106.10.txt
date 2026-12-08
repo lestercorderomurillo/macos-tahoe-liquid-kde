@@ -1,0 +1,1 @@
+Prevent Atoll Dynamic Island's transparent overlay from blurring the entire desktop.

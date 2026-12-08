@@ -1,19 +1,23 @@
 {
-  "version": "0.106.9",
+  "version": "0.106.10",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Restore desktop calendar choices, recover interrupted OLED care installs, honor the Dock Settings preference and reduce helper memory use.",
+  "scope": "Prevent Atoll Dynamic Island's transparent overlay from blurring the entire desktop.",
   "checks": [
     {
-      "command": "319 focused tests passed on the recommended backport, covering calendar, OLED, localization, component reuse and native settings launch routing.",
+      "command": "Previous v0.106.9 installer discovered and applied the v0.106.10 candidate from fixture release metadata and Git transport.",
       "result": "passed"
     },
     {
-      "command": "Previous v0.106.8 installer discovered and fast-forwarded to the isolated v0.106.9 candidate using fixture release metadata and Git transport.",
+      "command": "21 focused Acrylic Glass filter and blur region tests passed on the recommended source.",
+      "result": "passed"
+    },
+    {
+      "command": "Wayland and X11 plugins built during fix validation; the released effect implementation matches that build.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer requested a recommended release of Tahoe PRs #196, #197, #202 and #208.",
-  "coverage_limits": "Focused checks include native offscreen settings routing. Live Plasma behavior was reported by the PR authors. The prepublication source upgrade used a local release fixture.",
-  "source_sha256": "94f8a33e02f0902cc4b756b1dfe1fa7517729d9dc7e776d94ddbabbf2e377918"
+  "approval": "Maintainer requested publication of the Atoll fix for Golden Gate issue #25.",
+  "coverage_limits": "The upgrade rehearsal used a local release fixture. Blur regression tests exercised production code with synthetic window metadata. No live Atoll session on Fedora 45 was verified.",
+  "source_sha256": "55c772e58d971f278ee3e301ae5705ff104fa571a060924ceb5f85bf2daaaa5a"
 }
