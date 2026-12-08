@@ -1,19 +1,23 @@
 {
   "version": "0.106.2",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Automatic per-monitor scaling for the Dock, Spotlight, Applications and Siri on 4K and lower-resolution outputs.",
+  "scope": "Keep Dock Apps independent of menu-bar Siri; scale the Dock and launcher per output.",
   "checks": [
     {
-      "command": "23 focused native wizard, display-mode, Dock dwell and personalization tests",
+      "command": "23 focused wizard, monitor-scale, panel movement and personalization tests passed.",
       "result": "passed"
     },
     {
-      "command": "CachyOS dual-monitor live panel move: 1080p 68/100 and 4K 85/125",
+      "command": "Live panel movement between 1080p and 4K returned 68/100 and 85/125.",
+      "result": "passed"
+    },
+    {
+      "command": "Both native fractional-scale launcher activation cases passed with SmartSearchEnabled=true.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer explicitly requested this correction as a recommended release for both editions.",
-  "coverage_limits": "Live dual-monitor Wayland validation moved the panel between 3840x2160 and 1920x1080 and back. Rotated modes were covered by fixtures.",
-  "source_sha256": "d43a27e728e6b350618981eb350c41b4bbc81c59a7a7b80275a26de7a0fdeec7"
+  "approval": "Maintainer requested immediate recommended promotion for both editions.",
+  "coverage_limits": "Physical dual-monitor Plasma Wayland validation; isolated Apps activation in both editions with Siri enabled. Online Siri answers were not tested.",
+  "source_sha256": "116a32f1e730a3977c7061a9d833f5f8dfa0a8836c9f37744efc412cdd5fdf1e"
 }

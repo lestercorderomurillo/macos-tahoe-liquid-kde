@@ -5228,7 +5228,7 @@ class InstallerWindow(OpaqueSurface):
         self.scale_selector("launcher_scale", "Spotlight and launcher scale")
         title = "Siri AI"
         toggle = self.spotlight_switch(title)
-        hint = self.label("Show Siri AI in the menu bar and open Search or Ask from the Apps launcher.")
+        hint = self.label("Show Siri AI in the menu bar.")
         hint.setObjectName("detail")
         hint.setWordWrap(True)
         toggle.setAccessibleDescription(hint.text())

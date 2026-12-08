@@ -135,10 +135,6 @@ PlasmoidItem {
     readonly property bool siriEnabled: NativeLauncher.LauncherApplications.smartSearchOverride
         ?? appsWindow?.goldenGateEdition ?? false
     function toggleLauncher(anchor) {
-        if (siriEnabled) {
-            openFloatingSearch(true);
-            return;
-        }
         if (appsWindow?.visible) {
             appsWindow.visible = false;
             return;
@@ -150,7 +146,7 @@ PlasmoidItem {
         appsWindow.visible = true;
     }
     function openFloatingSearch(smart) {
-        if (spotlightWindow?.visible) {
+        if (spotlightWindow?.visible && spotlightWindow.smartSearch === smart) {
             spotlightWindow.visible = false;
             return;
         }

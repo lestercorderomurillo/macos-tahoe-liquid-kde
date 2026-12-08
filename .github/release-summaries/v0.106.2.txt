@@ -1,1 +1,1 @@
-Automatically scale the Dock, Spotlight, Applications and Siri on each monitor: 1.25× on 4K and 1.0× otherwise. Fixed scale choices remain available.
+Dock Apps opens Applications even when Siri AI is enabled. The menu bar opens Siri. Automatic Dock and launcher scale is 1.25× on 4K monitors and 1.0× elsewhere.
