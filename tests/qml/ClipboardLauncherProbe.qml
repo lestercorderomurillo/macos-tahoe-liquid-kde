@@ -88,8 +88,7 @@ Timer {
                 if ((!controls.testClear.visible || pageReveal.progress !== 1) && ++waits < 20) return;
                 verify(controls.testClear.visible && controls.testClear.enabled, "Clipboard shows the clear button");
                 LauncherInteraction.click(controls.testClear);
-                verify(controls.testConfirm.visible, "clear requires confirmation");
-                controls.testConfirm.activate(0);
+                verify(!controls.menuOpen, "one click clears history directly");
             } else if (phase === 8) {
                 // The D-Bus action and its subsequent list notification are asynchronous.
                 // Assert the final state, not whether both replies arrived within one timer tick.

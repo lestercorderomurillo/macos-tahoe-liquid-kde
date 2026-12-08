@@ -12,10 +12,10 @@ import org.kde.plasma.extras as PlasmaExtras
 
 Item {
 
-    function closeMenu() { tahoeMenu.close(); clearMenu.close(); }
+    function closeMenu() { tahoeMenu.close(); }
     readonly property var activeMenu: tahoeMenu
 
-    readonly property bool menuOpen: tahoeMenu.visible || clearMenu.visible
+    readonly property bool menuOpen: tahoeMenu.visible
     property bool showClipboardTools: main.clipboardMode
     readonly property color foregroundColor: "white"
 
@@ -29,18 +29,22 @@ Item {
         visible: showClipboardTools
         enabled: main.clipboard.serviceAvailable
         flat: true
-        icon.source: Qt.resolvedUrl("icons/ClipboardTrash.svg")
-        icon.width: 22
-        icon.height: 22
-        Kirigami.Theme.textColor: foregroundColor
+        width: button.width
+        height: button.height
+        Image {
+            anchors.centerIn: parent
+            width: 22
+            height: width
+            source: Qt.resolvedUrl("icons/ClipboardTrash.svg")
+            fillMode: Image.PreserveAspectFit
+            opacity: clearButton.enabled ? 1 : 0.6
+        }
         Accessible.name: i18n("Clear clipboard history")
         Controls.ToolTip.text: Accessible.name
         Controls.ToolTip.visible: hovered
-        onVisibleChanged: if (!visible) clearMenu.close()
         onClicked: {
             tahoeMenu.close();
-            if (clearMenu.visible) clearMenu.close();
-            else clearMenu.openRelative();
+            main.clipboard.clear();
         }
     }
     
@@ -95,7 +99,6 @@ Item {
             }
         }
         onClicked: {
-            clearMenu.close();
             if (tahoeMenu.visible) tahoeMenu.close();
             else tahoeMenu.openRelative();
         }
@@ -154,19 +157,6 @@ Item {
             text: i18n("Clipboard")
             onClicked: tahoeMenu.openScope(MainView.Clipboard, 3)
         }
-        ]
-    }
-
-    TahoeOptionsMenu {
-        id: clearMenu
-        objectName: "clearClipboardConfirmation"
-        anchorItem: clearButton
-        actions: [
-            PlasmaExtras.MenuItem {
-                text: i18n("Confirm clear history")
-                enabled: clearButton.visible && clearButton.enabled
-                onClicked: main.clipboard.clear()
-            }
         ]
     }
 }
