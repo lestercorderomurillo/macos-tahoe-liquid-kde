@@ -2095,7 +2095,7 @@ class InstallerWindow(OpaqueSurface):
         self.editing = False
         self.action = "install"
         self.close_pending = False
-        self.update_description = ""
+        self.missing_releases = []
         self.update_count = 0
         self.update_available = ""
         self.updating = False
@@ -3013,7 +3013,9 @@ class InstallerWindow(OpaqueSurface):
 
     def update_checked(self, status):
         self.update_count = status.get("update_count", int(bool(status.get("available"))))
-        self.update_description = status.get("description", "")
+        self.missing_releases = status.get("missing_releases", [
+            {"version": status.get("latest", ""), "summary": status.get("description", "")}
+        ])
         self.update_available = status.get("latest", "") if status.get("available") else ""
         self.checking_updates = False
         self.update_message = ("This copy is updated by its package or fork maintainer." if status.get("managed_externally")
@@ -4516,11 +4518,11 @@ class InstallerWindow(OpaqueSurface):
         clean.setFont(control_font)
         clean.setToolTip(self.t("Keep a backup in Git stash so you can update."))
         clean.clicked.connect(self.clean_local_update)
-        grid.addWidget(clean, 2, 1, Qt.AlignmentFlag.AlignRight)
+        grid.addWidget(clean, 3, 1, Qt.AlignmentFlag.AlignRight)
         refresh = GlassButton(self.t("Check for updates"))
         refresh.setFont(control_font)
         refresh.clicked.connect(self.check_settings_updates)
-        grid.addWidget(refresh, 3, 1, Qt.AlignmentFlag.AlignRight)
+        grid.addWidget(refresh, 4, 1, Qt.AlignmentFlag.AlignRight)
         self.update_clean, self.update_refresh = clean, refresh
         message = self.label("")
         message.setTextFormat(Qt.TextFormat.PlainText)
@@ -4539,7 +4541,7 @@ class InstallerWindow(OpaqueSurface):
         self.update_note.setFont(control_font)
         self.update_note.setProperty("mutedText", True)
         copy.addWidget(self.update_edition_label)
-        copy.addWidget(self.update_note)
+        grid.addWidget(self.update_note, 2, 0, 1, 2)
         copy.addWidget(message)
         info.addLayout(copy, 1)
         grid.addLayout(info, 1, 0)
@@ -4585,8 +4587,13 @@ class InstallerWindow(OpaqueSurface):
         self.update_avatar.setVisible(available)
         self.update_edition_label.setVisible(available)
         self.update_edition_label.setText(f"{self.edition} {self.update_available}")
-        self.update_note.setText(self.t(self.update_description) if self.update_description else "")
-        self.update_note.setVisible(available and bool(self.update_description))
+        lines = []
+        for release in self.missing_releases:
+            version = release["version"]
+            summary = release["summary"]
+            lines.append(f"{version} — {self.t(summary)}" if summary else version)
+        self.update_note.setText("\n".join(lines))
+        self.update_note.setVisible(available and bool(lines))
         status = (self.t("Updating…") if self.updating else self.t("Checking…") if self.checking_updates
                   else self.t(self.update_message) if self.update_message else "")
         if self.cleaning_update:

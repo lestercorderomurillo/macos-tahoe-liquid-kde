@@ -94,8 +94,14 @@ def installed_status():
     status["current"] = current
     status["available"] = bool(status["latest"] and parse_semver(status["latest"]) > parse_semver(current))
     versions = status.pop("versions", [status["latest"]])
-    status["update_count"] = (sum(parse_semver(tag) > parse_semver(current) for tag in set(versions))
-                              if status["available"] else 0)
+    summaries = status.pop("summaries", {})
+    missing = sorted((tag for tag in set(versions) if parse_semver(tag) > parse_semver(current)),
+                     key=parse_semver, reverse=True) if status["available"] else []
+    status["update_count"] = len(missing)
+    status["missing_releases"] = [
+        {"version": tag, "summary": summaries.get(tag, status.get("description", "") if tag == status["latest"] else "")}
+        for tag in missing
+    ]
     if (status.get("reachable") or status.get("managed_externally")) and channel() == selected:
         badge = record.with_name("menu-update-" + selected)
         if status["available"]:

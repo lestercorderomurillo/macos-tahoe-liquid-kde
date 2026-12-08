@@ -92,7 +92,7 @@ def test_explicit_update_uses_highest_recommended_release(monkeypatch, capsys, t
         return dict({"tag_name": tag, "name": f"{tag} (Recommended)", "prerelease": False, "draft": False}, **overrides)
 
     pages = [
-        [release("v0.87.0", name="v0.87.0")] * 99 + [release("v0.86.9", name="v0.86.9 (LTS)")],
+        [release("v0.87.0", name="v0.87.0")] * 99 + [release("v0.86.9", name="v0.86.9 (LTS)", body="Update summary: Older note")],
         [release("v0.86.10"), release("v0.88.0", draft=True), release("v0.90.0rc1", prerelease=True), release("v0.89.0", prerelease=True, name="v0.89.0")],
     ]
     def fetch(request, timeout):
@@ -107,6 +107,7 @@ def test_explicit_update_uses_highest_recommended_release(monkeypatch, capsys, t
     details = {}
     assert cli.fetch_latest_release(details=details) == "0.86.10"
     assert details["versions"] == ["0.86.9", "0.86.10"]
+    assert details["summaries"] == {"0.86.9": "Older note", "0.86.10": ""}
     set_channel("experimental")
     assert cli.fetch_latest_release() == "0.89.0"
     pages[1].append(release("v0.89.1"))
@@ -133,7 +134,11 @@ def test_menu_badge_follows_installed_version_and_successful_checks(sandbox, mon
                         subprocess.CompletedProcess(args, 0, stdout=json.dumps(status)))
     badge = record.with_name("menu-update-recommended")
     status["versions"] = ["1.0.0", "1.1.0", "2.0.0", "1.1.0"]
-    assert release_updates.installed_status()["update_count"] == 2
+    status["summaries"] = {"1.0.0": "Already installed", "1.1.0": "Earlier note", "2.0.0": ""}
+    result = release_updates.installed_status()
+    assert result["update_count"] == 2
+    assert result["missing_releases"] == [
+        {"version": "2.0.0", "summary": ""}, {"version": "1.1.0", "summary": "Earlier note"}]
     assert badge.read_text().splitlines() == [str(release_updates.REPO_ROOT.resolve()), "1.0.0", "2"]
     status.update(latest="", reachable=False)
     release_updates.installed_status()

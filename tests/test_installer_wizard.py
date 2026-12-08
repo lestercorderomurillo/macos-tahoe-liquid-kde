@@ -1209,7 +1209,15 @@ def assert_update_card(status):
         f'{window.edition} (0.99.0)', window.t(status)]
 
 bridge.updateInstaller = lambda: None
-bridge.updateChecked.emit({'reachable': True, 'available': True, 'latest': 'v0.99.0'})
+panel = window.update_action.parentWidget()
+app.processEvents()
+compact_height = panel.height()
+releases = [{'version': f'0.{n}.0', 'summary': 'Long release note ' * 12} for n in range(99, 89, -1)]
+bridge.updateChecked.emit({'reachable': True, 'available': True, 'latest': 'v0.99.0', 'missing_releases': releases})
+QTest.qWait(50)
+assert window.update_note.text().splitlines() == [r['version'] + ' — ' + r['summary'] for r in releases]
+assert panel.height() > compact_height
+assert window.update_note.height() >= window.update_note.heightForWidth(window.update_note.width())
 window.update_action.click()
 assert window.updating and window.page == 'updates'
 assert_update_card('Updating…')
