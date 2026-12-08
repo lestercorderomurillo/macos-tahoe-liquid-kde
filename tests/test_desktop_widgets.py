@@ -47,7 +47,8 @@ def test_panel_weather_route_preserves_existing_context_actions(tmp_path):
 def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
     from xml.etree import ElementTree
     from desktop_widget_settings import (
-        INACTIVE_FIELDS, MARKER, NAMES, PREFIX, MATERIAL_KEYS, read_schema, stage_configuration_route,
+        INACTIVE_FIELDS, MARKER, NAMES, PREFIX, MATERIAL_KEYS, SECOND_SWEEPS, read_schema,
+        stage_configuration_route,
     )
 
     archive = ROOT / "src/offline/desktop-widgets/liquidglass-kde-widgets.tar.zst"
@@ -78,6 +79,12 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         assert "glass.darkenSurface" in glass
         assert "widgetSurface.widgetForeground" in palette
         assert "contrastMaterial.invalidate()" not in glass
+        # A stepped second hand keeps an idle desktop from redrawing every frame.
+        assert "interval: 16\n" not in updated
+        if variant in SECOND_SWEEPS:
+            assert updated.count("Step once per wall-clock second") == 1
+            assert "~60fps" not in updated
+            assert "interval = 1000 - (now % 1000) + 5" in updated
         if variant in ("clock-analog", "clock-analog-2"):
             assert "color: colors.adaptive" in updated.split("id: faceBackground", 1)[1]
         if variant == "clock-glass-text":
