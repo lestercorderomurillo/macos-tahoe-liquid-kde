@@ -1992,5 +1992,6 @@
   "Could not save the Apple menu preference.": "Apple 메뉴 설정을 저장할 수 없습니다.",
   "Share log…": "로그 공유…",
   "Review the log, then paste it into a public GitHub issue.": "로그를 검토한 후 GitHub의 공개 이슈에 붙여 넣으세요.",
-  "Copy and open GitHub": "복사하고 GitHub 열기"
+  "Copy and open GitHub": "복사하고 GitHub 열기",
+  "In Plasma, run ~/.local/bin/mac-tahoe-oled-care restore, then retry": "Plasma에서 ~/.local/bin/mac-tahoe-oled-care restore을(를) 실행한 다음 다시 시도하세요"
 }

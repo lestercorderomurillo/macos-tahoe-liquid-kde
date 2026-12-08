@@ -1992,5 +1992,6 @@
   "Could not save the Apple menu preference.": "无法保存苹果菜单偏好设置。",
   "Share log…": "分享日志…",
   "Review the log, then paste it into a public GitHub issue.": "请检查日志，然后将其粘贴到 GitHub 的公开议题中。",
-  "Copy and open GitHub": "复制并打开 GitHub"
+  "Copy and open GitHub": "复制并打开 GitHub",
+  "In Plasma, run ~/.local/bin/mac-tahoe-oled-care restore, then retry": "请在 Plasma 中运行 ~/.local/bin/mac-tahoe-oled-care restore，然后重试"
 }

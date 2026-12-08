@@ -1992,5 +1992,6 @@
   "Could not save the Apple menu preference.": "Impossible d’enregistrer la préférence du menu Apple.",
   "Share log…": "Partager le journal…",
   "Review the log, then paste it into a public GitHub issue.": "Vérifiez le journal, puis collez-le dans un ticket public sur GitHub.",
-  "Copy and open GitHub": "Copier et ouvrir GitHub"
+  "Copy and open GitHub": "Copier et ouvrir GitHub",
+  "In Plasma, run ~/.local/bin/mac-tahoe-oled-care restore, then retry": "Dans Plasma, exécutez ~/.local/bin/mac-tahoe-oled-care restore, puis réessayez"
 }

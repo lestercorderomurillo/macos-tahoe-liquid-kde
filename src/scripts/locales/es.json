@@ -1992,5 +1992,6 @@
   "Could not save the Apple menu preference.": "No se pudo guardar la preferencia del menú Apple.",
   "Share log…": "Compartir registro…",
   "Review the log, then paste it into a public GitHub issue.": "Revisa el registro y pégalo en una incidencia pública de GitHub.",
-  "Copy and open GitHub": "Copiar y abrir GitHub"
+  "Copy and open GitHub": "Copiar y abrir GitHub",
+  "In Plasma, run ~/.local/bin/mac-tahoe-oled-care restore, then retry": "En Plasma, ejecute ~/.local/bin/mac-tahoe-oled-care restore y vuelva a intentarlo"
 }

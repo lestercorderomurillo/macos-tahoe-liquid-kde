@@ -764,6 +764,36 @@ def _clear_transition_files_unlocked() -> None:
     _finish_transition_unlocked()
 
 
+def _transition_mutated_nothing_unlocked() -> bool:
+    """Whether the pending guard covers a fire that could not move a panel.
+
+    The shift script leaves every panel absent from its journaled base map
+    untouched. A guard without a journal, or one whose journal has no bases,
+    therefore only covers geometry capture.
+    """
+    if _marker_state_unlocked() != _MARKER_TRANSITION:
+        return False
+    transition = _read_transition()
+    return transition is None or not transition["prior"]["panels"]
+
+
+def discard_unmutated_transition() -> bool:
+    """Retire a guard left by a capture-only fire, such as one cut off by a
+    Plasma restart. Guards that may cover moved panels are kept for restore.
+    """
+    try:
+        with _operation_lock(_LOCK_WAIT_SECONDS) as acquired:
+            if not acquired:
+                return False
+            if _transition_mutated_nothing_unlocked():
+                _clear_transition_files_unlocked()
+        return True
+    except (OSError, _StateError) as exc:
+        print(tr('oled care: transition cleanup failed ({exc})', exc=exc),
+              file=sys.stderr)
+        return False
+
+
 def build_shift_script(panels: dict, last_off: int, last_h: int,
                        next_off: int, next_h: int) -> str:
     """Rebase safely, or apply the next delta, in one Plasma event-loop pass.
@@ -954,7 +984,7 @@ def _shift_unlocked(max_px: int) -> int:
     if output is _EVAL_UNCERTAIN:
         print(tr('oled care: plasmashell transition outcome is uncertain'),
               file=sys.stderr)
-        return 1
+        return _end_uncertain_fire_unlocked(state)
     assert isinstance(output, str)
     panels = _parse_panel_map(output)
     if panels is None:
@@ -962,7 +992,7 @@ def _shift_unlocked(max_px: int) -> int:
               file=sys.stderr)
         # Plasma may have applied the script before emitting malformed output.
         # Retain the guard because no trustworthy recovery state was saved.
-        return 1
+        return _end_uncertain_fire_unlocked(state)
     normalized = _shift_was_normalized(output)
     applied_index = 0 if normalized else next_index
     applied_off = 0 if normalized else next_off
@@ -995,6 +1025,22 @@ def _shift_unlocked(max_px: int) -> int:
               file=sys.stderr)
         return 1
     return 0
+
+
+def _end_uncertain_fire_unlocked(state: dict) -> int:
+    """Keep the guard only when this fire may have moved a journaled panel.
+
+    Without journaled bases the script could only capture geometry. Plasma
+    restarts during installation otherwise leave a guard that blocks every
+    later shift and installation until a manual restore.
+    """
+    if not state["panels"]:
+        try:
+            _clear_transition_files_unlocked()
+        except OSError as exc:
+            print(tr('oled care: transition guard cleanup failed ({exc})', exc=exc),
+                  file=sys.stderr)
+    return 1
 
 
 def shift(max_px: int = DEFAULT_MAX_SHIFT_PX) -> int:

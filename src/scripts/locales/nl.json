@@ -1992,5 +1992,6 @@
   "Could not save the Apple menu preference.": "De voorkeur voor het Apple-menu kon niet worden opgeslagen.",
   "Share log…": "Logboek delen…",
   "Review the log, then paste it into a public GitHub issue.": "Controleer het logboek en plak het vervolgens in een openbaar GitHub-issue.",
-  "Copy and open GitHub": "Kopiëren en GitHub openen"
+  "Copy and open GitHub": "Kopiëren en GitHub openen",
+  "In Plasma, run ~/.local/bin/mac-tahoe-oled-care restore, then retry": "Voer in Plasma ~/.local/bin/mac-tahoe-oled-care restore uit en probeer het daarna opnieuw"
 }
