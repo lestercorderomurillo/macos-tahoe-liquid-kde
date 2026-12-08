@@ -144,6 +144,10 @@ if __name__ == "__main__":
         timer.timeout.connect(check)
         timer.start(12 * 60 * 60 * 1000)
         QTimer.singleShot(15000, check)
+        # A KWin upgrade takes effect at login, when it rejects older effect builds.
+        compat = QProcess()
+        QTimer.singleShot(15000, lambda: compat.start(
+            sys.executable, [str(Path(__file__).with_name("kwin_plugin_compat.py")), "--notify"]))
         sys.exit(app.exec())
     elif sys.argv[1:] == ["--notify"]:
         notify_updates()

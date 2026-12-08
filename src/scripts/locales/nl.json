@@ -1992,5 +1992,7 @@
   "Could not save the Apple menu preference.": "De voorkeur voor het Apple-menu kon niet worden opgeslagen.",
   "Share log…": "Logboek delen…",
   "Review the log, then paste it into a public GitHub issue.": "Controleer het logboek en plak het vervolgens in een openbaar GitHub-issue.",
-  "Copy and open GitHub": "Kopiëren en GitHub openen"
+  "Copy and open GitHub": "Kopiëren en GitHub openen",
+  "KWin was updated to {version}": "KWin is bijgewerkt naar {version}",
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} werkt niet meer omdat het voor een eerdere KWin-versie is gebouwd. Installeer opnieuw om het opnieuw te bouwen."
 }

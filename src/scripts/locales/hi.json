@@ -1992,5 +1992,7 @@
   "Could not save the Apple menu preference.": "Apple मेन्यू की प्राथमिकता सहेजी नहीं जा सकी।",
   "Share log…": "लॉग साझा करें…",
   "Review the log, then paste it into a public GitHub issue.": "लॉग की समीक्षा करें, फिर उसे GitHub पर एक सार्वजनिक इश्यू में पेस्ट करें।",
-  "Copy and open GitHub": "कॉपी करें और GitHub खोलें"
+  "Copy and open GitHub": "कॉपी करें और GitHub खोलें",
+  "KWin was updated to {version}": "KWin को {version} में अपडेट किया गया",
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} ने काम करना बंद कर दिया क्योंकि इसे KWin के पुराने संस्करण के लिए बनाया गया था। इसे दोबारा बनाने के लिए पुनः इंस्टॉल करें।"
 }

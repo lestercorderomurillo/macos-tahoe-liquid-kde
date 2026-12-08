@@ -1992,5 +1992,7 @@
   "Could not save the Apple menu preference.": "Apple menüsü tercihi kaydedilemedi.",
   "Share log…": "Günlüğü paylaş…",
   "Review the log, then paste it into a public GitHub issue.": "Günlüğü gözden geçirip herkese açık bir GitHub sorun kaydına yapıştırın.",
-  "Copy and open GitHub": "Kopyala ve GitHub’ı aç"
+  "Copy and open GitHub": "Kopyala ve GitHub’ı aç",
+  "KWin was updated to {version}": "KWin {version} sürümüne güncellendi",
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components}, daha eski bir KWin için derlendiğinden çalışmayı durdurdu. Yeniden derlemek için yeniden yükleyin."
 }

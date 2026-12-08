@@ -1992,5 +1992,7 @@
   "Could not save the Apple menu preference.": "Apple メニューの設定を保存できませんでした。",
   "Share log…": "ログを共有…",
   "Review the log, then paste it into a public GitHub issue.": "ログを確認してから、GitHub の公開 Issue に貼り付けてください。",
-  "Copy and open GitHub": "コピーして GitHub を開く"
+  "Copy and open GitHub": "コピーして GitHub を開く",
+  "KWin was updated to {version}": "KWin が {version} に更新されました",
+  "{components} stopped working because they were built for an earlier KWin. Reinstall to rebuild them.": "{components} は以前の KWin 向けにビルドされたため動作しなくなりました。再インストールして再ビルドしてください。"
 }
