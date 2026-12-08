@@ -151,8 +151,14 @@ PlasmoidItem {
         if (!spotlightWindow) spotlightWindow = spotlightComponent.createObject(kicker);
         if (spotlightWindow) spotlightWindow.openSearch(smart);
     }
-    // Keep the existing shortcut target for installed native launcher modules.
-    function toggleFloatingSearch() { toggleLauncher(); }
+    // Both the panel magnifier and Alt+Space invoke this shortcut.
+    function toggleFloatingSearch() {
+        if (appsWindow?.visible && appsWindow.fromSpotlight) {
+            appsWindow.visible = false;
+            return;
+        }
+        openFloatingSearch(false);
+    }
     function prepareSpotlightBrowser(clipboard) {
         if (outgoingWindow === appsWindow && incomingWindow === spotlightWindow) {
             outgoingWindow = null;

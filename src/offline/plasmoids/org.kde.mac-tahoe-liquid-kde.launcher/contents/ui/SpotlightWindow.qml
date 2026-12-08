@@ -76,9 +76,10 @@ PlasmaCore.Dialog {
     readonly property int modeButtonSize: Math.round(chooserProgress * Math.max(0,
         Math.min(barHeight, Math.floor((surfaceWidth - 96) / modes.length) - 8)))
     readonly property bool canChooseMode: !openingBrowser && !browsing && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
-    readonly property bool modeChooserVisible: choosing && canChooseMode
+    readonly property bool modeChooserVisible: canChooseMode && (!smartSearch || choosing)
     readonly property bool modeMenu: modeChooserVisible && smartSearch
     readonly property bool modeButtons: modeChooserVisible && !smartSearch
+    onModeButtonsChanged: if (modeButtons) modeIndex = -1
     readonly property bool hasResults: !browsing && !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
     readonly property bool actionResults: scope === Native.SpotlightModel.Actions
     readonly property bool browsingFiles: scope === Native.SpotlightModel.Files && !input.text.trim()
@@ -334,7 +335,7 @@ PlasmaCore.Dialog {
 
         GlassPane {
             id: field
-            surfaceGradient: popup.siriBar ? inputGlass : null
+            surfaceGradient: popup.siriBar || popup.modeButtons ? inputGlass : null
             readonly property Gradient inputGlass: Gradient {
                 GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.86 + 0.12 * field.fill.a) }
                 GradientStop { position: 0.025; color: Qt.rgba(0.03, 0.03, 0.035, 0.36 + 0.16 * field.fill.a) }
@@ -460,9 +461,6 @@ PlasmaCore.Dialog {
                 color: "#24000000"; border.color: "#50ffffff"
                 border.width: 0.5; border.pixelAligned: false
             }
-            HoverHandler {
-                onHoveredChanged: if (hovered && !popup.smartSearch && popup.canChooseMode) popup.choosing = true
-            }
             SectionBackButton {
                 id: leading
                 z: 1
@@ -538,7 +536,7 @@ PlasmaCore.Dialog {
                         if (popup.chat) { popup.question = ""; matches.clearAnswer(); input.clear(); }
                         else if (input.text.length) input.clear();
                         else if (popup.scope !== Native.SpotlightModel.Everywhere) popup.scope = Native.SpotlightModel.Everywhere;
-                        else if (popup.modeChooserVisible) popup.choosing = false;
+                        else if (popup.modeMenu) popup.choosing = false;
                         else popup.visible = false;
                     } else if ((event.key === Qt.Key_Right || event.key === Qt.Key_Down) && popup.canChooseMode) popup.choosing = true;
                     else if (event.key === Qt.Key_Down) { popup.showAllMatches = true; if (popup.gridResults) files.moveCurrentIndexDown(); else list.incrementCurrentIndex(); list.keyboardSelection = true; }
