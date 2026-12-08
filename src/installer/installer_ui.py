@@ -413,11 +413,11 @@ def _make_installer_bridge():
                     self.status = installed_status()
                 else:
                     self.status = update_status()
-            except Exception:
+            except Exception as exc:
                 # Never let a worker-thread exception escape into Qt.
                 self.status = {
                     "current": read_version(), "latest": "",
-                    "available": False, "reachable": False,
+                    "available": False, "reachable": False, "error": str(exc),
                 }
 
     class _UpdateInstallThread(QThread):
@@ -1044,6 +1044,7 @@ def update_status() -> dict[str, object]:
     latest = fetch_latest_release(details=details)
     if latest is None:
         return {
+            **details,
             "current": current,
             "latest": "",
             "available": False,

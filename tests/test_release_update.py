@@ -97,7 +97,9 @@ def test_explicit_update_uses_highest_recommended_release(monkeypatch, capsys, t
     ]
     def fetch(request, timeout):
         page = int(request.full_url.rsplit("=", 1)[1])
-        return io.BytesIO(json.dumps(pages[page - 1]).encode())
+        response = io.BytesIO(json.dumps(pages[page - 1]).encode())
+        response.headers = {}
+        return response
 
     monkeypatch.setattr(urllib.request, "urlopen", fetch)
     monkeypatch.delenv("MAC_TAHOE_NO_UPDATE_CHECK", raising=False)

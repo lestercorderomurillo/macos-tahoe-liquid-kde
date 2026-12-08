@@ -6,6 +6,9 @@
 
 from localization import feature_label, tr
 import functools
+import gzip
+from http.client import IncompleteRead
+import urllib.request
 import json
 import os
 import re
@@ -394,9 +397,43 @@ def fetch_latest_release(timeout: float = 2.5, *, details: dict | None = None) -
     """Highest eligible published version, empty if none, or None on lookup failure."""
     if (os.environ.get("MAC_TAHOE_NO_UPDATE_CHECK", "").lower() == "true"
             or os.environ.get("GOLDEN_GATE_TAHOE_SOURCE")):
+        if details is not None:
+            details["error"] = "Update checks disabled by local configuration."
         return None
     from release_updates import channel
     return published_version(GITHUB_RELEASES_URL, channel() == "experimental", timeout, details)
+
+
+def _github_read(request, timeout):
+    """Retry interrupted reads and use an existing github.com login on rate limits."""
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                data = response.read()
+                if response.headers.get("Content-Encoding") == "gzip":
+                    return gzip.decompress(data)
+                return data
+        except urllib.error.HTTPError as exc:
+            limited = exc.code == 429 or (exc.code == 403 and (
+                exc.headers.get("X-RateLimit-Remaining") == "0" or exc.headers.get("Retry-After")))
+            if not limited:
+                raise
+            if shutil.which("gh"):
+                try:
+                    result = subprocess.run(
+                        ["gh", "api", "--hostname", "github.com", "-H", "Accept: " + request.get_header("Accept"),
+                         request.selector], capture_output=True, timeout=20,
+                        env=dict(os.environ, GH_PROMPT_DISABLED="1", GH_NO_UPDATE_NOTIFIER="1"))
+                    if result.returncode == 0:
+                        return result.stdout
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+            reset = exc.headers.get("X-RateLimit-Reset", "")
+            when = time.strftime("%H:%M %Z", time.localtime(int(reset))) if reset.isdigit() and len(reset) <= 10 else ""
+            raise OSError("GitHub API rate limit reached." + (f" Retry at {when}." if when else "")) from exc
+        except (IncompleteRead, EOFError, TimeoutError, ConnectionResetError) as exc:
+            if attempt:
+                raise OSError(f"GitHub connection interrupted ({type(exc).__name__}).") from exc
 
 
 def published_version(url, experimental=False, timeout=10, details=None):
@@ -406,13 +443,14 @@ def published_version(url, experimental=False, timeout=10, details=None):
     while True:
         req = urllib.request.Request(
             f"{url}?per_page=100&page={page}",
-            headers={"Accept": "application/vnd.github+json",
+            headers={"Accept": "application/vnd.github+json", "Accept-Encoding": "gzip",
                      "User-Agent": "mac-tahoe-liquid-kde-installer"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as response:
-                releases = json.load(response)
-        except (OSError, ValueError):
+            releases = json.loads(_github_read(req, timeout))
+        except (OSError, ValueError) as exc:
+            if details is not None:
+                details["error"] = f"GitHub: {exc}"
             return None
         if not isinstance(releases, list):
             return None
@@ -558,12 +596,13 @@ def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool 
     current = read_version().strip()
     if not re.fullmatch(r"\d+\.\d+(?:\.\d+|rc[1-9]\d*)", current):
         return 1
-    latest = fetch_latest_release()
+    details = {}
+    latest = fetch_latest_release(details=details) if update_only else fetch_latest_release()
     from repository_cache import hint
     hint('lestercorderomurillo/macos-tahoe-liquid-kde', latest)
     if latest is None:
         if update_only:
-            print("Could not check for updates.", file=sys.stderr)
+            print(details.get("error") or "Invalid GitHub release response.", file=sys.stderr)
         return 1
     if not latest or parse_semver(latest) <= parse_semver(current):
         if update_only:
@@ -587,8 +626,12 @@ def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool 
 
     partial = git_ok('config', '--get', 'remote.origin.partialclonefilter')
     filtering = ['--filter=blob:none'] if partial is not None and partial.stdout.strip() == 'blob:none' else []
-    fetched = git_ok("fetch", "--no-tags", *filtering, TAHOE_FETCH_URL, "refs/tags/v" + latest)
-    target = git_ok("rev-parse", "FETCH_HEAD^{commit}") if fetched is not None else None
+    fetched = _git("fetch", "--no-tags", *filtering, TAHOE_FETCH_URL, "refs/tags/v" + latest, capture=True)
+    if fetched is None or fetched.returncode:
+        reason = fetched.stderr.strip() if fetched is not None else "Git unavailable or fetch timed out."
+        warn(f"Git fetch: {reason}")
+        return 1
+    target = git_ok("rev-parse", "FETCH_HEAD^{commit}")
     commit = target.stdout.strip() if target is not None else ""
     version = git_ok("show", commit + ":VERSION") if re.fullmatch(r"[0-9a-f]{40}", commit) else None
     if version is None or version.stdout.strip() != latest:

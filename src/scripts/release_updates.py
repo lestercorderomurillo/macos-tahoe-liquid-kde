@@ -84,7 +84,10 @@ def installed_status():
     selected = channel()
     launcher = update_launcher()
     result = subprocess.run([sys.executable, str(launcher), "--check-update"], env=update_env(),
-                            check=True, capture_output=True, text=True, timeout=90)
+                            capture_output=True, text=True, timeout=90)
+    if result.returncode:
+        reason = result.stderr.strip() or result.stdout.strip() or f"exit code {result.returncode}"
+        raise ValueError(f"Local update launcher: {reason}")
     status = json.loads(result.stdout)
     record = _installed_source_record().with_name("installed-version")
     try:

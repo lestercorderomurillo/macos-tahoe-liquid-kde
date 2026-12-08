@@ -91,6 +91,12 @@ changes. Use the delivery rules below for other requests.
 Release bug fixes on the recommended channel. Release new features on the
 experimental channel. Keep new features out of recommended bug-fix releases.
 
+For every release, exercise the normal upgrade from the previous installed version
+in an isolated checkout. After publication, use the real channel to discover and
+apply the update and verify the resulting version and tagged commit for each edition.
+Record the starting version, outcome and limits. Reuse focused tests for unchanged
+behavior and rerun only checks needed for a changed path or an observed failure.
+
 For a release, record human-provided or existing CI evidence and its coverage
 limits in [release-evidence.json](release-evidence.json). Promote accepted
 commits to both branches and publish Tahoe first through the

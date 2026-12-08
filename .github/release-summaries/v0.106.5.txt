@@ -1,0 +1,1 @@
+Software Update now explains GitHub, network and local update errors. When anonymous GitHub requests are rate limited, an existing GitHub CLI login can complete the check.

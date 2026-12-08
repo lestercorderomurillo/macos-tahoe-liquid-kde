@@ -3009,6 +3009,7 @@ class InstallerWindow(OpaqueSurface):
             self.refresh_window_controls()
 
     def update_checked(self, status):
+        self.update_details = status.get("error", "")
         self.update_count = status.get("update_count", int(bool(status.get("available"))))
         self.missing_releases = status.get("missing_releases", [
             {"version": status.get("latest", ""), "summary": status.get("description", "")}
@@ -4599,6 +4600,11 @@ class InstallerWindow(OpaqueSurface):
             status = self.t(self.update_message)
             if self.blocked_update_project:
                 status += " (" + self.blocked_update_project + ")"
+        if enabled and self.update_details and not self.blocked_update_project:
+            lines = [line for line in self.update_details.splitlines() if line.strip()
+                     and not line.strip().startswith("https://")]
+            if lines:
+                status += "\n" + lines[-1]
         self.update_status_label.setText(status)
         self.update_status_label.setVisible(bool(status))
 
