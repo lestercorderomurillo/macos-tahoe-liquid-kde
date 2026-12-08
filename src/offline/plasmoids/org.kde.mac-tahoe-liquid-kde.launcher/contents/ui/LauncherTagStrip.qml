@@ -10,9 +10,13 @@ ListView {
     id: strip
     required property var labels
     readonly property int tagPadding: 10
+    readonly property var naturalWidths: {
+        // FontMetrics.advanceWidth() is invokable, so observe font changes explicitly.
+        kicker.categoryFont.font;
+        return labels.map(label => Math.ceil(kicker.categoryFont.advanceWidth(label)) + 2 * tagPadding);
+    }
     readonly property var tagWidths: {
-        const widths = labels.map(label => Math.min(width,
-            Math.ceil(kicker.categoryFont.advanceWidth(label)) + 2 * tagPadding));
+        const widths = naturalWidths.map(natural => Math.min(width, natural));
         // Justify each viewport of tags while keeping overflow scrollable in one row.
         let start = 0;
         while (start < widths.length) {

@@ -169,11 +169,11 @@ Window {
 		var x = offset;
 		var y = screen.height - height - offset;
 		var horizMidPoint = screen.x + (screen.width / 2);
-		var appletTopLeft = anchor.mapToGlobal(0, 0);
 
 		if (Plasmoid.configuration.launcherPosition != 0){
 			x = horizMidPoint - width / 2;
 		} else {
+            const appletTopLeft = anchor.mapToGlobal(0, 0);
 			x = (appletTopLeft.x < horizMidPoint) ? screen.x : (screen.x + screen.width) - width;
 			if (Plasmoid.configuration.floating) {
 				if (appletTopLeft.x < horizMidPoint) {
@@ -238,7 +238,9 @@ Window {
 			MainView {
 				id: main
 				parent: root.floatingSearch ? kicker.spotlightWindow.browserContent : mainItem
-                width: parent.width - fs.innerPadding
+                // The glass frame interpolates independently. Lay out the incoming
+                // page once at its destination size while its contents are faded out.
+                width: root.popupWidth / kicker.interfaceScale - fs.innerPadding
 				height: Math.max(0, parent.height - fs.innerPadding - (root.floatingSearch ? y : 0))
 				x: fs.innerPadding
 				y: main.smartSurface && !main.clipboardMode ? kicker.siriCategoryTopInset : main.detachedSearch && !main.clipboardMode ? kicker.categoryTopInset : main.tahoeStyle ? 8 : fs.innerPadding

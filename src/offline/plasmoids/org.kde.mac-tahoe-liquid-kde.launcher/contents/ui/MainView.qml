@@ -160,7 +160,7 @@ Item {
             profile.scope === "component" ? view.visibleSamples : samples, profile) : textColor;
     }
     function categorySamples(label, view, backing) {
-        if (!root.glassSettings.dynamicTinting || !root.browserVisible) return [];
+        if (!label.visible || !root.browserVisible || !root.glassSettings.dynamicTinting) return [];
         appBackdrop.backdropRevision;
         view.contentX;
         for (let ancestor = label; ancestor; ancestor = ancestor.parent) {
@@ -181,7 +181,7 @@ Item {
     readonly property color appMaterialFill: materialFill(root.glassSettings)
     readonly property var labelProfile: root.glassSettings.contrastProfiles["launcher.label"]
     function useTextRuns(label) {
-        return root.browserVisible && root.glassSettings.dynamicTinting && (labelProfile.scope === "letter"
+        return label.visible && root.browserVisible && root.glassSettings.dynamicTinting && (labelProfile.scope === "letter"
             || (labelProfile.scope === "line" && label.wrapMode !== Text.NoWrap && label.maximumLineCount > 1));
     }
     function labelRuns(item, value) {
@@ -200,7 +200,7 @@ Item {
             appBackdrop.surfaceForeground(item, rect, fallback, fallback, fill, profile, material, overlay, index), runs, scrolling);
     }
     function labelColor(item, sampleX = item.width / 2, overlay = "transparent", detached = false, fallback = main.textColor, textWidth = item.contentWidth, field = null) {
-        if (!root.glassSettings.dynamicTinting) return fallback;
+        if (!item.visible || !root.browserVisible || !root.glassSettings.dynamicTinting) return fallback;
         return Tahoe.AdaptiveContrast.resolve(appBackdrop, item, fallback, appMaterialFill,
             field ? "launcher.search" : "launcher.label", field ?? item, root.contentItem, fallback, sampleX, textWidth, overlay, null, -1, field || detached ? null : main.scrollingContent);
     }

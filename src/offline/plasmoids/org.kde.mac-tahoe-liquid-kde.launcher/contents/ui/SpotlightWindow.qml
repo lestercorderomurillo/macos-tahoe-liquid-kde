@@ -58,10 +58,11 @@ PlasmaCore.Dialog {
     readonly property size previewSize: smartSearch ? Qt.size(816, kicker.maximumPreviewHeight) : Qt.size(637, 620)
     readonly property real uiScale: kicker.interfaceScale
     readonly property real logicalHeightLimit: kicker.searchHeightLimit / uiScale
-    property real surfaceWidth: Math.min(kicker.availableLauncherWidth,
+    readonly property real targetSurfaceWidth: Math.min(kicker.availableLauncherWidth,
         openingBrowser || browsing ? kicker.appsWindow.popupWidth / uiScale
         : working ? workingContent.implicitWidth + 106 : previewing ? previewSize.width
         : chat ? 420 : smartSearch ? kicker.appsWindow.compactWidth : 640)
+    property real surfaceWidth: targetSurfaceWidth
     Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { id: widthResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
     // Both sets of controls use the trailing edge. Pass through zero opacity
     // before the other set appears, including when a switch is reversed.
@@ -270,6 +271,7 @@ PlasmaCore.Dialog {
         // opens, its content and native bounds must agree on the final width.
         readonly property bool classicResults: !popup.smartSearch && !popup.previewing
             && (popup.scope === Native.SpotlightModel.Files || popup.scope === Native.SpotlightModel.Actions)
+        readonly property real resultsWidth: classicResults ? classicWidth : popup.targetSurfaceWidth
         readonly property int classicWidth: Math.max(1, Math.min(640, (popup.workArea.width - 32) / popup.uiScale))
         width: classicResults ? classicWidth : popup.surfaceWidth
         // Keep the native surface configured while result cards animate. The
@@ -644,7 +646,7 @@ PlasmaCore.Dialog {
             opacity: popup.scopeContentOpacity
             x: kicker.categorySideInset
             y: popup.barHeight + popup.gap + (popup.smartSearch ? kicker.siriCategoryTopInset : kicker.categoryTopInset)
-            width: canvas.width - 2 * x
+            width: canvas.resultsWidth - 2 * x
             spacing: popup.smartSearch ? kicker.siriCategorySpacing : kicker.categorySpacing
             visible: !popup.previewing && popup.resultsPanel && !popup.inlineAnswer && (filters.files || filters.actions || matches.filters.length > 0)
             readonly property bool classicFiles: popup.browsingFiles && !popup.smartSearch
@@ -699,7 +701,7 @@ PlasmaCore.Dialog {
             readonly property int headingHeight: popup.smartSearch ? 30 : 25
             x: popup.smartSearch ? inset : kicker.categorySideInset
             y: popup.barHeight + popup.gap + popup.filterHeight + inset
-            width: canvas.width - 2 * x
+            width: canvas.resultsWidth - 2 * x
             height: Math.max(0, popup.bodyHeight - popup.filterHeight - 2 * inset)
             cellWidth: width / columns
             cellHeight: popup.smartSearch ? 92 : 126; clip: true
@@ -784,9 +786,9 @@ PlasmaCore.Dialog {
             visible: !popup.previewing && popup.resultsPanel && !popup.gridResults && !popup.inlineAnswer
             readonly property int topInset: popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 15 : 8
             y: popup.barHeight + popup.gap + popup.filterHeight + topInset; x: 8
-            width: canvas.width - 16
+            width: canvas.resultsWidth - 16
             height: Math.max(0, popup.bodyHeight - popup.filterHeight - topInset - 8)
-            model: filters.viewModel
+            model: popup.gridResults ? null : filters.viewModel
             clip: true
             property bool keyboardSelection: false
             onCountChanged: { currentIndex = count ? 0 : -1; keyboardSelection = false; }
