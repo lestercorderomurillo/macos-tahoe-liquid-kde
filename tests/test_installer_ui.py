@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import stat
 
 import pytest
@@ -124,6 +125,28 @@ def test_headless_command_skips_confirm_and_pins_progress_file(
     assert "MTTKDE_NO_CONFIRM=1" in cmd
     assert f"MTTKDE_PROGRESS_FILE={progress_file}" in cmd
     assert f"MTTKDE_CANCEL_FILE={cancel_file}" in cmd
+
+
+@pytest.mark.parametrize("pkexec", (True, False))
+def test_escalated_command_carries_proxy_settings(
+        installer_ui_module, monkeypatch, pkexec):
+    """pkexec clears the environment and sudo resets it, so a proxy the user
+    exported for the launch must be passed explicitly or downloads time out."""
+    ui = installer_ui_module
+    for name in ui._PROXY_ENV:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("https_proxy", "http://127.0.0.1:7890")
+    monkeypatch.setenv("NO_PROXY", "localhost,127.0.0.1")
+    monkeypatch.setattr(ui.shutil, "which",
+                        lambda name: "/usr/bin/pkexec" if pkexec else None)
+    words = shlex.split(ui.escalated_command_for_action(
+        "install", headless=True, progress_file="/tmp/progress",
+        cancel_file="/tmp/cancel"))
+    assert "https_proxy=http://127.0.0.1:7890" in words
+    assert "NO_PROXY=localhost,127.0.0.1" in words
+    assert not any(word.startswith(("http_proxy=", "HTTPS_PROXY=")) for word in words)
+    assert words.index("https_proxy=http://127.0.0.1:7890") < next(
+        i for i, word in enumerate(words) if word.endswith("installer_backend.py"))
 
 
 @pytest.mark.parametrize("kwargs", [
