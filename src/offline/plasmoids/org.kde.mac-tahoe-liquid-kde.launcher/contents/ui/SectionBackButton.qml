@@ -13,9 +13,10 @@ Controls.AbstractButton {
     required property url source
     property real iconOpacity: 1
     property real arrowOpacity: enabled && (hovered || visualFocus) ? 1 : 0
-    Behavior on arrowOpacity { NumberAnimation { duration: 140; easing.type: Easing.InOutSine } }
+    Behavior on arrowOpacity { enabled: button.enabled; NumberAnimation { duration: 140; easing.type: Easing.InOutSine } }
     hoverEnabled: true
     padding: 0
+    Accessible.ignored: !enabled
     Accessible.name: i18n("Back")
     Controls.ToolTip.text: Accessible.name
     Controls.ToolTip.visible: enabled && hovered

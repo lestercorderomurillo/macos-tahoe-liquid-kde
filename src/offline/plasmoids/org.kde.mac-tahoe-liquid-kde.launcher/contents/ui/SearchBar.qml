@@ -30,6 +30,7 @@ RowLayout {
 
     SectionBackButton {
         id: searchIcon
+        enabled: main.canGoBack
         iconOpacity: main.clipboardMode ? 0.68 : 1
         Layout.leftMargin: 1
         Layout.rightMargin: 0

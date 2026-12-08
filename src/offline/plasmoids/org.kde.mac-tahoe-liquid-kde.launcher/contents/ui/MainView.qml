@@ -48,8 +48,10 @@ Item {
         selectCategory(value ? MainView.Clipboard : MainView.Applications);
     }
     property var previousCategories: []
+    readonly property bool canGoBack: pageReveal.pendingPage < 0
+        && (searching || category !== MainView.Applications || root.fromSpotlight)
     function goBack() {
-        if (pageReveal.pendingPage >= 0) return;
+        if (!canGoBack) return;
         if (searchText) {
             searchBar.textField.clear();
             focusSearch();
@@ -63,8 +65,6 @@ Item {
             kicker.spotlightWindow.choosing = true;
         } else if (category !== MainView.Applications) {
             pageReveal.navigate(MainView.Applications);
-        } else {
-            root.toggle();
         }
     }
     function selectCategory(next) {
