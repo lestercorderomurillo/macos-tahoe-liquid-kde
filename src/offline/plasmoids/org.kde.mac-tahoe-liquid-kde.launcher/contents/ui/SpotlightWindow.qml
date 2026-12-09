@@ -542,7 +542,7 @@ PlasmaCore.Dialog {
             property color fillBottom: field.inputStops[3]
             property vector4d stopPositions: Qt.vector4d(0, 0.025, 0.07, 1)
             property color circleFill: field.fill
-            property color rim: "#b3ffffff"
+            property color rim: "transparent"
             fragmentShader: Qt.resolvedUrl("icons/spotlight-bridges.frag.qsb")
         }
 
@@ -656,6 +656,37 @@ PlasmaCore.Dialog {
             width: canvas.width
             height: popup.bodyHeight
             radius: Math.min(38, width / 2, height / 2)
+        }
+        // KWin drops its lens rim while the blur regions move, so the Spotlight
+        // lights its own edges from one field on every frame and at rest.
+        ShaderEffect {
+            id: rims
+            z: 2
+            visible: field.visible && field.width > 0
+            readonly property real bleed: 4
+            function boxOf(pane, shown) {
+                return shown ? Qt.vector4d(bleed + pane.x + pane.width / 2, bleed + pane.y + pane.height / 2, pane.width / 2, pane.height / 2)
+                    : Qt.vector4d(0, 0, 0, 0);
+            }
+            function shapeOf(pane) {
+                return Qt.vector2d(Math.min(pane.radius, pane.width / 2, pane.height / 2), pane.circularCorners ? 2 : pane.power);
+            }
+            x: -bleed
+            y: -bleed
+            width: canvas.width + 2 * bleed
+            height: Math.max(field.height, body.visible ? body.y + body.height : 0) + 2 * bleed
+            readonly property var c: popup.circles.map(circle => ({x: circle.x + bleed, r: circle.r > 0.5 ? circle.r : 0}))
+            property vector2d size: Qt.vector2d(width, height)
+            property vector4d pillBox: bridges.visible ? Qt.vector4d(bleed + field.width / 2, bleed + popup.barHeight / 2, field.width / 2, popup.barHeight / 2)
+                : boxOf(field, true)
+            property vector2d pillShape: bridges.visible ? Qt.vector2d(Math.min(field.width, popup.barHeight) / 2, 2) : shapeOf(field)
+            property vector4d cardBox: boxOf(body, body.visible)
+            property vector2d cardShape: shapeOf(body)
+            property real centerY: bleed + popup.barHeight / 2
+            property vector4d circle01: Qt.vector4d(c[0].x, c[0].r, c[1].x, c[1].r)
+            property vector4d circle23: Qt.vector4d(c[2].x, c[2].r, c[3].x, c[3].r)
+            property real smoothing: bridges.visible ? popup.bridgeRadius : 0
+            fragmentShader: Qt.resolvedUrl("icons/spotlight-rims.frag.qsb")
         }
         Item {
             id: browserContent
