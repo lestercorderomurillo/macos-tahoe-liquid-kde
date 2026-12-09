@@ -66,9 +66,9 @@ void main()
     float inside = clamp(0.5 - d, 0.0, 1.0);
     float dirLight = 0.42 + 0.58 * abs(dot(n, normalize(vec2(-0.58, -0.81))));
     float innerRim = exp(-pow((d + 1.0) / 0.8, 2.0)) * inside;
-    float rimAlpha = clamp(innerRim * (0.20 + 0.24 * dirLight) * 1.15, 0.0, 0.75);
+    float rimAlpha = clamp(innerRim * (0.20 + 0.24 * dirLight) * 0.6, 0.0, 0.75);
     vec4 color = vec4(0.95, 0.97, 1.0, 1.0) * rimAlpha;
-    float hairline = exp(-pow((d - 0.65) / 0.75, 2.0)) * 0.68 * (1.0 - inside);
+    float hairline = exp(-pow((d - 0.65) / 0.75, 2.0)) * 0.3 * (1.0 - inside);
     color = vec4(0.01, 0.01, 0.02, 1.0) * hairline + color * (1.0 - hairline);
     fragColor = color * qt_Opacity;
 }

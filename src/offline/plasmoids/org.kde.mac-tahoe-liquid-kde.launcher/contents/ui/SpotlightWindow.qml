@@ -35,6 +35,8 @@ PlasmaCore.Dialog {
     property size returnFrame: Qt.size(0, 0)
     readonly property bool returningFromApps: returnFrame.width > 0
     property bool openingBrowser: false
+    property int openingMode: -1
+    readonly property int headerMode: openingBrowser ? openingMode : -1
     onChoosingChanged: {
         modeIndex = -1;
         if (choosing) openingBrowser = false;
@@ -227,6 +229,7 @@ PlasmaCore.Dialog {
     readonly property bool modeMenu: modeChooserVisible && smartSearch
     readonly property bool modeButtons: modeChooserVisible && !smartSearch
     onModeButtonsChanged: if (modeButtons) modeIndex = -1
+    readonly property bool modeHint: modeButtons && modeIndex >= 0
     readonly property bool hasResults: !browsing && !chat && !modeMenu && (input.text.trim() !== "" || scope !== Native.SpotlightModel.Everywhere)
     readonly property bool actionResults: scope === Native.SpotlightModel.Actions
     readonly property bool browsingFiles: scope === Native.SpotlightModel.Files && !input.text.trim()
@@ -374,6 +377,7 @@ PlasmaCore.Dialog {
             browserShown = false;
             openingBrowser = !smartSearch && modeButtons
                 && kicker.switchDuration > 0 && !kicker.appsWindow.visible;
+            openingMode = index;
             const waitForChooser = openingBrowser;
             choosing = false;
             if (!waitForChooser) kicker.showSpotlightBrowser();
@@ -658,11 +662,14 @@ PlasmaCore.Dialog {
             radius: Math.min(38, width / 2, height / 2)
         }
         // KWin drops its lens rim while the blur regions move, so the Spotlight
-        // lights its own edges from one field on every frame and at rest.
+        // lights its own edges from one field while it moves and hands them
+        // back to KWin's rim once it rests, so the two never stack.
         ShaderEffect {
             id: rims
             z: 2
-            visible: field.visible && field.width > 0
+            visible: field.visible && field.width > 0 && opacity > 0
+            opacity: popup.animating ? 1 : 0
+            Behavior on opacity { enabled: !popup.animating; NumberAnimation { duration: 120 } }
             readonly property real bleed: 4
             function boxOf(pane, shown) {
                 return shown ? Qt.vector4d(bleed + pane.x + pane.width / 2, bleed + pane.y + pane.height / 2, pane.width / 2, pane.height / 2)
@@ -722,6 +729,14 @@ PlasmaCore.Dialog {
                 color: "#24000000"; border.color: "#50ffffff"
                 border.width: 0.5; border.pixelAligned: false
             }
+            SearchLabel {
+                visible: popup.modeHint && popup.expanded < 0.2
+                anchors.right: parent.right; anchors.rightMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: "⌘ " + (popup.modeIndex + 1)
+                color: Qt.rgba(185 / 255, 190 / 255, 200 / 255, 195 / 255)
+                font.pixelSize: 12; font.weight: Font.Medium
+            }
             SectionBackButton {
                 id: leading
                 z: 1
@@ -731,10 +746,13 @@ PlasmaCore.Dialog {
                 visible: !popup.chat && !popup.working
                 anchors.left: parent.left; anchors.leftMargin: popup.smartSearch ? kicker.categorySideInset : magnifier ? 18 : 15
                 anchors.verticalCenter: parent.verticalCenter
-                readonly property bool magnifier: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere
+                readonly property bool magnifier: !popup.browsing && popup.scope === Native.SpotlightModel.Everywhere && popup.headerMode < 0
+                    || (!popup.smartSearch && popup.expanded <= 0.25)
+                iconOpacity: magnifier || popup.smartSearch ? 1 : Math.min(1, popup.expanded * 1.6)
                 width: magnifier ? 28 : !popup.smartSearch && popup.scope === Native.SpotlightModel.Actions ? 32 : 29
                 height: width
                 source: magnifier ? Qt.resolvedUrl("../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/symbols/mttkde-control-search.svg")
+                        : popup.headerMode >= 0 ? popup.icons[popup.headerMode]
                         : popup.browsing ? popup.icons[kicker.appsWindow.clipboardMode ? 3 : 0]
                         : popup.scope === Native.SpotlightModel.Files ? popup.icons[1] : popup.icons[2]
             }
@@ -749,7 +767,9 @@ PlasmaCore.Dialog {
                 background: null
                 color: popup.ink
                 placeholderTextColor: "#dadddf"
-                placeholderText: popup.browsing && kicker.appsWindow.clipboardMode ? popup.modes[3] : popup.chat ? i18n("Ask a follow-up")
+                placeholderText: popup.modeHint ? popup.modes[popup.modeIndex]
+                    : popup.headerMode >= 0 ? popup.modes[popup.headerMode]
+                    : popup.browsing && kicker.appsWindow.clipboardMode ? popup.modes[3] : popup.chat ? i18n("Ask a follow-up")
                     : popup.scope === Native.SpotlightModel.Files ? popup.modes[1]
                     : popup.scope === Native.SpotlightModel.Actions ? popup.modes[2]
                     : popup.smartSearch ? i18n("Search or Ask") : i18n("Spotlight Search")

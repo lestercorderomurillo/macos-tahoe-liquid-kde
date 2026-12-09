@@ -34,7 +34,8 @@ Item {
         onSwitchPage: page => main.applyCategory(page)
         active: root.visible
         resizing: root.pageResizing
-        duration: Math.round(kicker.switchDuration / 2)
+        // Classic Spotlight cards swap their page at once while the card settles.
+        duration: root.fromSpotlight && !root.smartSearch ? 0 : Math.round(kicker.switchDuration / 2)
     }
     readonly property var clipboard: clipboardModel
     readonly property var clipboardList: clipboardView

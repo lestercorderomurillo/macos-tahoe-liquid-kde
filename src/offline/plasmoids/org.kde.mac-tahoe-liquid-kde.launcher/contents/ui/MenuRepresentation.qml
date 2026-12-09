@@ -46,7 +46,13 @@ Window {
     property int frameWidth: popupWidth
     Behavior on frameWidth {
         enabled: root.visible
-        NumberAnimation { id: widthResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
+        // Classic Spotlight cards settle exponentially, as 1 - exp(-8.5 t).
+        NumberAnimation {
+            id: widthResize
+            readonly property bool settle: root.fromSpotlight && !root.smartSearch && kicker.switchDuration > 0
+            duration: settle ? 815 : kicker.switchDuration
+            easing.type: settle ? Easing.OutExpo : Easing.InOutCubic
+        }
     }
     readonly property bool pageResizing: widthResize.running || width !== popupWidth
 
