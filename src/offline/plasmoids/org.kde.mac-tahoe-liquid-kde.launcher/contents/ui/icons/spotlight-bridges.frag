@@ -51,10 +51,10 @@ float field(vec2 p, out float pill, out float nearest)
     pill = roundedBox(p - box.xy, box.zw, radius);
     float d = pill;
     nearest = 1e6;
-    vec4 cs[2] = vec4[2](circle01, circle23);
     for (int i = 0; i < 2; ++i) {
+        vec4 ci = i == 0 ? circle01 : circle23;
         for (int j = 0; j < 2; ++j) {
-            vec2 c = j == 0 ? cs[i].xy : cs[i].zw;
+            vec2 c = j == 0 ? ci.xy : ci.zw;
             if (c.y > 0.5) {
                 float dc = length(p - vec2(c.x, box.y)) - c.y;
                 d = smoothMin(d, dc, smoothing);

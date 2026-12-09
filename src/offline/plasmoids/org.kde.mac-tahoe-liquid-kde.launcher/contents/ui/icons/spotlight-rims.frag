@@ -42,10 +42,10 @@ float smoothMin(float a, float b, float k)
 float field(vec2 p)
 {
     float d = squircleBox(p, pillBox, pillShape);
-    vec4 cs[2] = vec4[2](circle01, circle23);
     for (int i = 0; i < 2; ++i) {
+        vec4 ci = i == 0 ? circle01 : circle23;
         for (int j = 0; j < 2; ++j) {
-            vec2 c = j == 0 ? cs[i].xy : cs[i].zw;
+            vec2 c = j == 0 ? ci.xy : ci.zw;
             if (c.y > 0.5) d = smoothMin(d, length(p - vec2(c.x, centerY)) - c.y, smoothing);
         }
     }
