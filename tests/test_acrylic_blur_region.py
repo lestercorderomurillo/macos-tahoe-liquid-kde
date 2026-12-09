@@ -72,6 +72,8 @@ struct EffectWindow {
     int x() const { return 0; }
     int y() const { return 0; }
     bool isDock() const { return type == Dock; }
+    bool isManaged() const { return true; }
+    bool isDNDIcon() const { return false; }
     bool isTooltip() const { return type == Tooltip; }
     bool isMenu() const { return type == Menu; }
     bool isDropdownMenu() const { return type == Dropdown; }
