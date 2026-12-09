@@ -47,6 +47,7 @@ struct Window {
 struct EffectWindow {
     Window meta;
     bool isDesktop() const { return false; }
+    bool isDNDIcon() const { return false; }
     QVariant data(int) const { return true; }
     const Window *window() const { return &meta; }
 };
