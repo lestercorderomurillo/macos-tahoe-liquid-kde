@@ -1,7 +1,8 @@
 # dec-9-fixes — INCOMPLETE
 
 > **Status: INCOMPLETE.** This branch is shared on request so the work so far can be reviewed.
-> It is not a finished PR. Some items are only partly fixed, the gains are not yet proven
+> Do not merge it as is: it is a handoff for the maintainer's agent to continue, finish the
+> items below and rebase on the current `dev`. It is not a finished PR. Some items are only partly fixed, the gains are not yet proven
 > against a clean baseline, and everything was tested on one machine only.
 
 - Base: `dev` at `d8fe93f6` (v0.106.11). **Not rebased** on v0.106.12, which changed the
