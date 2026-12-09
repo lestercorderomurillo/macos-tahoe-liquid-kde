@@ -20,6 +20,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 circle01;
     vec4 circle23;
     float smoothing;
+    float pixelRatio;
 };
 
 float squircleBox(vec2 p, vec4 b, vec2 shape)
@@ -52,23 +53,32 @@ float field(vec2 p)
     return min(d, squircleBox(p, cardBox, cardShape));
 }
 
+// Acrylic Glass lights the Spotlight surfaces with the apps and search
+// profile: HighlightWidth 8 px and HighlightStrength 0.1, mixed toward its
+// highlight color before the launcher tint. This layer sits under the fill,
+// where KWin's light sits, and follows the same exponential band and angular
+// weight. The launcher tint rolls bright backdrops off after that mix; the
+// gain and the dimmer highlight color stand in for it, measured against the
+// resting rim, as is the half pixel KWin's rasterized upper edges sit
+// below the painted ones. KWin's edge lens only shifts the blurred backdrop inward and
+// averages out across the band, so it has no counterpart here.
 void main()
 {
     vec2 p = qt_TexCoord0 * size;
     float d = field(p);
-    if (d > 3.0 || d < -4.0) {
+    float depth = -d * pixelRatio;
+    if (depth < -0.5 || depth > 24.0) {
         fragColor = vec4(0.0);
         return;
     }
-    vec2 e = vec2(0.65, 0.0);
+    vec2 e = vec2(0.5, 0.0);
     vec2 grad = vec2(field(p + e.xy) - field(p - e.xy), field(p + e.yx) - field(p - e.yx));
     vec2 n = grad / max(length(grad), 1e-4);
-    float inside = clamp(0.5 - d, 0.0, 1.0);
-    float dirLight = 0.42 + 0.58 * abs(dot(n, normalize(vec2(-0.58, -0.81))));
-    float innerRim = exp(-pow((d + 1.0) / 0.8, 2.0)) * inside;
-    float rimAlpha = clamp(innerRim * (0.20 + 0.24 * dirLight) * 0.6, 0.0, 0.75);
-    vec4 color = vec4(0.95, 0.97, 1.0, 1.0) * rimAlpha;
-    float hairline = exp(-pow((d - 0.65) / 0.75, 2.0)) * 0.3 * (1.0 - inside);
-    color = vec4(0.01, 0.01, 0.02, 1.0) * hairline + color * (1.0 - hairline);
-    fragColor = color * qt_Opacity;
+    float top = clamp(-n.y, 0.0, 1.0);
+    float inside = max(depth - 0.25 - 0.625 * top * top, 0.0);
+    float band = 8.0 * pixelRatio;
+    float rim = exp(-inside * (3.0 / band)) * smoothstep(0.0, 2.0, inside);
+    float weight = 0.65 + 0.55 * clamp(-n.y * 0.5 + 0.5, 0.0, 1.0);
+    float alpha = clamp(rim * 0.1436 * weight, 0.0, 0.95) * clamp(0.5 - d * pixelRatio, 0.0, 1.0);
+    fragColor = vec4(vec3(0.552, 0.596, 0.640) * alpha, alpha) * qt_Opacity;
 }

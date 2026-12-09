@@ -24,6 +24,8 @@ layout(std140, binding = 0) uniform buf {
     vec4 stopPositions;
     vec4 circleFill;
     vec4 rim;
+    float rimWidth;
+    float pixelRatio;
 };
 
 float roundedBox(vec2 p, vec2 b, float r)
@@ -68,29 +70,20 @@ float field(vec2 p, out float pill, out float nearest)
 void main()
 {
     vec2 p = qt_TexCoord0 * size;
-    float pill, nearest, unused1, unused2;
-    float d = field(p, pill, nearest);
+    float pill, nearest;
+    float d = field(p, pill, nearest) * pixelRatio;
     if (d > 3.0) {
         fragColor = vec4(0.0);
         return;
     }
-    float inside = clamp(0.5 - d, 0.0, 1.0);
+    // The resting panes are antialiased rectangles with a thin border.
+    // The merged surface draws the same fill and border.
+    float outer = clamp(0.5 - d, 0.0, 1.0);
+    float inner = clamp(0.5 - d - rimWidth * pixelRatio, 0.0, 1.0);
     float pillWeight = clamp(0.5 + 0.5 * (nearest - pill) / max(smoothing, 1.0), 0.0, 1.0);
-    float depth = p.y < box.y ? max(-d, 0.0) : p.y - box.y + box.w;
-    vec4 color = mix(circleFill, gradientAt(depth / (2.0 * box.w)), pillWeight) * inside;
-    // The metaball renderer lights its edge from the same field on every frame:
-    // an inner rim facing the light and a dark hairline just outside.
-    if (d > -4.0) {
-        vec2 e = vec2(0.65, 0.0);
-        vec2 grad = vec2(field(p + e.xy, unused1, unused2) - field(p - e.xy, unused1, unused2),
-                         field(p + e.yx, unused1, unused2) - field(p - e.yx, unused1, unused2));
-        vec2 n = grad / max(length(grad), 1e-4);
-        float dirLight = 0.42 + 0.58 * abs(dot(n, normalize(vec2(-0.58, -0.81))));
-        float innerRim = exp(-pow((d + 1.0) / 0.8, 2.0)) * inside;
-        float rimAlpha = clamp(innerRim * (0.20 + 0.24 * dirLight) * 1.15, 0.0, 0.75) * rim.a;
-        color = vec4(0.95, 0.97, 1.0, 1.0) * rimAlpha + color * (1.0 - rimAlpha);
-        float hairline = exp(-pow((d - 0.65) / 0.75, 2.0)) * 0.68 * (1.0 - inside) * rim.a;
-        color = vec4(0.01, 0.01, 0.02, 1.0) * hairline + color * (1.0 - hairline);
-    }
+    // The pill's vertical gradient, measured from the merged edge where a
+    // circle bulges above the bar.
+    float t = max(p.y - box.y + box.w - 0.5 / pixelRatio, -d / pixelRatio - 0.5 / pixelRatio) / (2.0 * box.w);
+    vec4 color = mix(circleFill, gradientAt(t), pillWeight) * inner + rim * (outer - inner);
     fragColor = color * qt_Opacity;
 }

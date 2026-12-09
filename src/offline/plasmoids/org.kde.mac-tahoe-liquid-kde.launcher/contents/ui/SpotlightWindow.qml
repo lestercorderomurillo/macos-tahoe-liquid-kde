@@ -218,6 +218,14 @@ PlasmaCore.Dialog {
         }
         return list;
     }
+    // The edge shaders follow the snapped mode buttons, as KWin's glass regions do.
+    function circleShapes(offset) {
+        return circles.map(circle => {
+            if (circle.r <= 0.5) return {x: circle.x + offset, r: 0};
+            const width = snap(2 * circle.r);
+            return {x: snap(circle.x - width / 2) + width / 2 + offset, r: width / 2};
+        });
+    }
     readonly property real bridgeRadius: {
         const t = introMs;
         if (smartSearch || t < 280 || expanded > 0.45) return 0;
@@ -533,7 +541,7 @@ PlasmaCore.Dialog {
             y: -bleed
             width: canvas.width + 2 * bleed
             height: popup.barHeight + 2 * bleed
-            readonly property var c: popup.circles.map(circle => ({x: circle.x + bleed, r: circle.r}))
+            readonly property var c: popup.circleShapes(bleed)
             property vector2d size: Qt.vector2d(width, height)
             property vector4d box: Qt.vector4d(bleed + field.width / 2, bleed + popup.barHeight / 2, field.width / 2, popup.barHeight / 2)
             property real radius: Math.min(field.width, popup.barHeight) / 2
@@ -546,7 +554,9 @@ PlasmaCore.Dialog {
             property color fillBottom: field.inputStops[3]
             property vector4d stopPositions: Qt.vector4d(0, 0.025, 0.07, 1)
             property color circleFill: field.fill
-            property color rim: "transparent"
+            property color rim: field.rim
+            property real rimWidth: field.rimWidth
+            property real pixelRatio: popup.uiScale * Screen.devicePixelRatio
             fragmentShader: Qt.resolvedUrl("icons/spotlight-bridges.frag.qsb")
         }
 
@@ -662,14 +672,14 @@ PlasmaCore.Dialog {
             radius: Math.min(38, width / 2, height / 2)
         }
         // KWin drops its lens rim while the blur regions move, so the Spotlight
-        // lights its own edges from one field while it moves and hands them
-        // back to KWin's rim once it rests, so the two never stack.
+        // lights its own edges with the same light while it moves, beneath the
+        // fill like KWin's, and crossfades with KWin's rim at each end of a motion.
         ShaderEffect {
             id: rims
-            z: 2
+            z: -1
             visible: field.visible && field.width > 0 && opacity > 0
             opacity: popup.animating ? 1 : 0
-            Behavior on opacity { enabled: !popup.animating; NumberAnimation { duration: 120 } }
+            Behavior on opacity { NumberAnimation { duration: 150 } }
             readonly property real bleed: 4
             function boxOf(pane, shown) {
                 return shown ? Qt.vector4d(bleed + pane.x + pane.width / 2, bleed + pane.y + pane.height / 2, pane.width / 2, pane.height / 2)
@@ -682,7 +692,7 @@ PlasmaCore.Dialog {
             y: -bleed
             width: canvas.width + 2 * bleed
             height: Math.max(field.height, body.visible ? body.y + body.height : 0) + 2 * bleed
-            readonly property var c: popup.circles.map(circle => ({x: circle.x + bleed, r: circle.r > 0.5 ? circle.r : 0}))
+            readonly property var c: popup.circleShapes(bleed)
             property vector2d size: Qt.vector2d(width, height)
             property vector4d pillBox: bridges.visible ? Qt.vector4d(bleed + field.width / 2, bleed + popup.barHeight / 2, field.width / 2, popup.barHeight / 2)
                 : boxOf(field, true)
@@ -693,6 +703,7 @@ PlasmaCore.Dialog {
             property vector4d circle01: Qt.vector4d(c[0].x, c[0].r, c[1].x, c[1].r)
             property vector4d circle23: Qt.vector4d(c[2].x, c[2].r, c[3].x, c[3].r)
             property real smoothing: bridges.visible ? popup.bridgeRadius : 0
+            property real pixelRatio: popup.uiScale * Screen.devicePixelRatio
             fragmentShader: Qt.resolvedUrl("icons/spotlight-rims.frag.qsb")
         }
         Item {
