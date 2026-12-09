@@ -1481,6 +1481,9 @@ static bool clientHasAlpha(const Surface *surface)
 /// the whole window content rect" (Wayland blur protocol semantics).
 Region BlurEffect::blurRegion(EffectWindow* w) const
 {
+    if (m_windows.find(w) == m_windows.end()) {
+        return {};
+    }
     Region region;
     const auto output = effects->clientArea(FullScreenArea, w);
     const bool coversOutput = !w->decoration() && w->frameGeometry().contains(output);
