@@ -14,6 +14,9 @@ const CLOSE_MS = 120;
 const GLASS_REVEAL_ROLE = 0x4d54475a;
 const PANEL = "mttkde-control-center";
 const LAUNCHER_MS = 340;
+const SPOTLIGHT_OPEN_FADE_MS = 145;
+const SPOTLIGHT_OPEN_SCALE_MS = 160;
+const SPOTLIGHT_CLOSE_MS = 130;
 
 function isLauncher(w) {
     return w && (w.windowClass || "").split(" ").some(name => name === "plasmashell" || name === "org.kde.plasmashell")
@@ -25,6 +28,7 @@ function fadeLauncher(w, opening) {
     effect.grab(w, role, true);
     if (w.caption === "mttkde-apps") return;
     if (effects.hasActiveFullScreenEffect || (opening ? !w.visible : w.skipsCloseAnimation)) return;
+    if (w.caption !== "mttkde-search" && !otherLauncherVisible(w) && spotlightMotion(w, opening)) return;
     const duration = animationTime(LAUNCHER_MS);
     if (!duration) return;
     if (opening) {
@@ -43,6 +47,27 @@ function fadeLauncher(w, opening) {
     }
     if (opacity > 0) animate({window: w, type: Effect.Opacity, duration: Math.max(1, Math.round(duration * opacity)),
         curve: QEasingCurve.InOutSine, from: opacity, to: 0.0, keepAlive: true});
+}
+
+// Spotlight opens with a short fade from 1.04x and closes in 130 ms to 0.96x.
+// Switches to or from Apps keep the shared crossfade.
+function otherLauncherVisible(w) {
+    return effects.stackingOrder.some(other => other !== w && other.visible && !other.deleted && isLauncher(other));
+}
+
+function spotlightMotion(w, opening) {
+    const fade = animationTime(opening ? SPOTLIGHT_OPEN_FADE_MS : SPOTLIGHT_CLOSE_MS);
+    if (!fade) return false;
+    if (opening) {
+        animate({window: w, type: Effect.Opacity, duration: fade, curve: QEasingCurve.OutCubic, from: 0.0, to: 1.0});
+        animate({window: w, type: Effect.Scale, duration: animationTime(SPOTLIGHT_OPEN_SCALE_MS),
+            curve: QEasingCurve.OutCubic, from: {value1: 1.04, value2: 1.04}, to: {value1: 1.0, value2: 1.0}});
+        return true;
+    }
+    animate({window: w, type: Effect.Opacity, duration: fade, curve: QEasingCurve.OutCubic, from: 1.0, to: 0.0, keepAlive: true});
+    animate({window: w, type: Effect.Scale, duration: fade, curve: QEasingCurve.OutCubic,
+        from: {value1: 1.0, value2: 1.0}, to: {value1: 0.96, value2: 0.96}, keepAlive: true});
+    return true;
 }
 
 function isPanel(w) { return w && w.caption === PANEL; }

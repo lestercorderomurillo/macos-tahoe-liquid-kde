@@ -55,8 +55,29 @@ PlasmaCore.Dialog {
     readonly property var icons: [Qt.resolvedUrl("icons/AppsIcon.svg"), Qt.resolvedUrl("icons/files.svg"),
                                   Qt.resolvedUrl(smartSearch ? "icons/actions.svg" : "icons/classic-actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
     readonly property var modeIconSizes: [34, 26, 28, 25]
-    property int barHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
-    Behavior on barHeight { enabled: popup.visible; NumberAnimation { id: barResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
+    // Spring responses from the Tahoe Spotlight tuning, sampled as cubic segments.
+    readonly property var motionCurves: ({
+        expand: [0.0333, -0.0000, 0.0667, 0.0925, 0.1000, 0.1954, 0.1333, 0.2983, 0.1667, 0.4140, 0.2000, 0.5136, 0.2333, 0.6131, 0.2667, 0.6980, 0.3000, 0.7643, 0.3333, 0.8306, 0.3667, 0.8789, 0.4000, 0.9140, 0.4333, 0.9490, 0.4667, 0.9710, 0.5000, 0.9856, 0.5333, 1.0001, 0.5667, 1.0073, 0.6000, 1.0112, 0.6333, 1.0150, 0.6667, 1.0155, 0.7000, 1.0150, 0.7333, 1.0145, 0.7667, 1.0129, 0.8000, 1.0113, 0.8333, 1.0096, 0.8667, 1.0079, 0.9000, 1.0065, 0.9333, 1.0051, 0.9667, 1.0009, 1.0000, 1.0000],
+        collapse: [0.0333, -0.0000, 0.0667, 0.0859, 0.1000, 0.1810, 0.1333, 0.2760, 0.1667, 0.3828, 0.2000, 0.4759, 0.2333, 0.5690, 0.2667, 0.6497, 0.3000, 0.7145, 0.3333, 0.7792, 0.3667, 0.8285, 0.4000, 0.8661, 0.4333, 0.9036, 0.4667, 0.9295, 0.5000, 0.9482, 0.5333, 0.9669, 0.5667, 0.9786, 0.6000, 0.9865, 0.6333, 0.9944, 0.6667, 0.9986, 0.7000, 1.0012, 0.7333, 1.0037, 0.7667, 1.0046, 0.8000, 1.0049, 0.8333, 1.0052, 0.8667, 1.0049, 0.9000, 1.0045, 0.9333, 1.0041, 0.9667, 1.0005, 1.0000, 1.0000],
+        mode: [0.0556, 0.2576, 0.1111, 0.4203, 0.1667, 0.5402, 0.2222, 0.6600, 0.2778, 0.7357, 0.3333, 0.7915, 0.3889, 0.8473, 0.4444, 0.8825, 0.5000, 0.9085, 0.5556, 0.9344, 0.6111, 0.9508, 0.6667, 0.9629, 0.7222, 0.9750, 0.7778, 0.9826, 0.8333, 0.9882, 0.8889, 0.9938, 0.9444, 0.9974, 1.0000, 1.0000],
+        retract: [0.0848, 0.0000, 0.1697, 0.0000, 0.2545, 0.0000, 0.2793, -0.0000, 0.3042, 0.1403, 0.3291, 0.2939, 0.3539, 0.4476, 0.3788, 0.6150, 0.4036, 0.7442, 0.4284, 0.8734, 0.4533, 0.9667, 0.4782, 1.0234, 0.5030, 1.0801, 0.5279, 1.1021, 0.5527, 1.1061, 0.5775, 1.1101, 0.6024, 1.0970, 0.6273, 1.0813, 0.6521, 1.0655, 0.6770, 1.0471, 0.7018, 1.0325, 0.7266, 1.0179, 0.7515, 1.0068, 0.7764, 0.9999, 0.8012, 0.9929, 0.8261, 0.9898, 0.8509, 0.9889, 0.8757, 0.9880, 0.9006, 0.9891, 0.9255, 0.9907, 0.9503, 0.9923, 0.9752, 0.9984, 1.0000, 1.0000]
+    })
+    readonly property var motionDurations: ({expand: 1069, collapse: 709, mode: 540, retract: 884})
+    readonly property real motionFactor: Kirigami.Units.longDuration / 200
+    property string motion: ""
+    readonly property int motionDuration: motion ? Math.round(motionDurations[motion] * motionFactor) : kicker.switchDuration
+    readonly property int motionEasing: motion ? Easing.BezierSpline : Easing.InOutCubic
+    readonly property var motionCurve: motion ? motionCurves[motion] : []
+    function latchMotion() {
+        if (!visible || kicker.switchDuration <= 0 || openingBrowser || returningFromApps || browsing) motion = "";
+        else if (bodyHeight === 0 && targetBodyHeight > 0) motion = "expand";
+        else if (bodyHeight > 0 && targetBodyHeight === 0) motion = "collapse";
+        else if (!bodyResize.running) motion = "mode";
+    }
+    readonly property int targetBarHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
+    onTargetBarHeightChanged: { latchMotion(); barHeight = targetBarHeight; }
+    property int barHeight
+    Behavior on barHeight { enabled: popup.visible; NumberAnimation { id: barResize; duration: popup.motionDuration; easing.type: popup.motionEasing; easing.bezierCurve: popup.motionCurve } }
     readonly property size previewSize: Qt.size(smartSearch ? 816 : 637, kicker.previewHeight)
     readonly property real uiScale: kicker.interfaceScale
     readonly property real logicalHeightLimit: kicker.searchHeightLimit / uiScale
@@ -64,12 +85,39 @@ PlasmaCore.Dialog {
         returningFromApps ? returnFrame.width / uiScale : openingBrowser || browsing ? kicker.appsWindow.popupWidth / uiScale
         : working ? workingContent.implicitWidth + 106 : previewing ? previewSize.width
         : chat ? 420 : smartSearch ? kicker.appsWindow.compactWidth : 640)
-    property real surfaceWidth: targetSurfaceWidth
-    Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { id: widthResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
+    onTargetSurfaceWidthChanged: { latchMotion(); surfaceWidth = targetSurfaceWidth; }
+    property real surfaceWidth
+    Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { id: widthResize; duration: popup.motionDuration; easing.type: popup.motionEasing; easing.bezierCurve: popup.motionCurve } }
     // Both sets of controls use the trailing edge. Pass through zero opacity
     // before the other set appears, including when a switch is reversed.
-    property real trailingControls: modeButtons ? 1 : browsing ? -1 : 0
-    Behavior on trailingControls { enabled: popup.visible; NumberAnimation { duration: kicker.switchDuration; easing.type: Easing.InOutCubic } }
+    // On open the wide field holds for 225 ms after the first frame, then retracts while the circles spring out.
+    property bool introPending: false
+    property bool introRetract: false
+    readonly property real targetTrailingControls: introPending ? 0 : modeButtons ? 1 : browsing ? -1 : 0
+    onTargetTrailingControlsChanged: {
+        trailingControls = targetTrailingControls;
+        introRetract = false;
+    }
+    property real trailingControls
+    Behavior on trailingControls {
+        enabled: popup.visible
+        NumberAnimation {
+            duration: popup.introRetract ? Math.round(popup.motionDurations.retract * popup.motionFactor) : kicker.switchDuration
+            easing.type: popup.introRetract ? Easing.BezierSpline : Easing.InOutCubic
+            easing.bezierCurve: popup.introRetract ? popup.motionCurves.retract : []
+        }
+    }
+    function startIntro() {
+        if (!introPending) return;
+        introRetract = true;
+        introPending = false;
+    }
+    Component.onCompleted: {
+        barHeight = targetBarHeight;
+        surfaceWidth = targetSurfaceWidth;
+        bodyHeight = targetBodyHeight;
+        trailingControls = targetTrailingControls;
+    }
     readonly property real chooserProgress: smartSearch ? 0 : Math.max(0, trailingControls)
     onChooserProgressChanged: {
         if (openingBrowser && visible && chooserProgress === 0) kicker.showSpotlightBrowser();
@@ -98,12 +146,14 @@ PlasmaCore.Dialog {
     readonly property int listHeight: scope !== Native.SpotlightModel.Everywhere
         ? browseHeight : Math.min(browseHeight, Math.max(52, list.contentHeight + filterHeight + 16))
     readonly property int modeMenuHeight: modes.length * 50 + 20 + (lastQuestion ? 62 : 0)
-    property int bodyHeight: returningFromApps ? Math.max(0, returnFrame.height / uiScale - barHeight)
+    readonly property int targetBodyHeight: returningFromApps ? Math.max(0, returnFrame.height / uiScale - barHeight)
         : openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight / uiScale - barHeight)
         : browsing ? browseHeight : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, logicalHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, logicalHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? modeMenuHeight : resultsPanel ? listHeight : 0
+    onTargetBodyHeightChanged: { latchMotion(); bodyHeight = targetBodyHeight; }
+    property int bodyHeight
     Behavior on bodyHeight {
         enabled: popup.visible
-        NumberAnimation { id: bodyResize; duration: kicker.switchDuration; easing.type: Easing.InOutCubic }
+        NumberAnimation { id: bodyResize; duration: popup.motionDuration; easing.type: popup.motionEasing; easing.bezierCurve: popup.motionCurve }
     }
     readonly property PageReveal pageReveal: PageReveal {
         active: popup.visible
@@ -168,10 +218,11 @@ PlasmaCore.Dialog {
         scope = Native.SpotlightModel.Everywhere;
         input.clear();
         choosing = false;
+        introPending = !visible && !returningFromApps && !smart && kicker.switchDuration > 0;
         position();
         visible = true;
         requestActivate();
-        Qt.callLater(() => { position(); input.forceActiveFocus(); });
+        Qt.callLater(() => { position(); input.forceActiveFocus(); startIntro(); });
     }
     property var previousPages: []
     readonly property int sectionIndex: browsing ? (kicker.appsWindow.clipboardMode ? 3 : 0)
