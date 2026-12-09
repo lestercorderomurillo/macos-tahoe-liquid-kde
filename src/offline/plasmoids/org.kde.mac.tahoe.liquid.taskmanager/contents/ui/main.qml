@@ -54,6 +54,36 @@ PlasmoidItem {
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property bool iconsOnly: Plasmoid.pluginName === "org.kde.mac.tahoe.liquid.icontasks"
 
+    // The shell animates the frame, mask and margins from floatingnessTarget.
+    // Its touchingWindow signal must still reach PanelView for Dodge Windows.
+    readonly property Item dockPanelBackground: {
+        if (!iconsOnly || Plasmoid.location !== PlasmaCore.Types.BottomEdge)
+            return null;
+        for (let item = tasks.parent; item; item = item.parent) {
+            if ("floating" in item && "floatingnessTarget" in item)
+                return item;
+        }
+        return null;
+    }
+    function keepDockFloating(): void {
+        const panel = dockPanelBackground;
+        if (panel?.floating && panel.floatingnessTarget !== 1)
+            panel.floatingnessTarget = 1;
+    }
+    onDockPanelBackgroundChanged: keepDockFloating()
+    Connections {
+        target: tasks.dockPanelBackground
+        function onFloatingChanged() { tasks.keepDockFloating(); }
+        function onFloatingnessTargetChanged() { tasks.keepDockFloating(); }
+    }
+
+    Loader {
+        active: Qt.platform.pluginName === "wayland" && tasks.dockPanelBackground?.floating === true
+            && tasks.Window.window?.visibilityMode === 0 // Plasma's Always Visible mode
+        source: active ? "DockWorkArea.qml" : ""
+        onLoaded: item.panelBackground = Qt.binding(() => tasks.dockPanelBackground)
+    }
+
     readonly property string appsPin: "applications:org.kde.mac-tahoe-liquid-kde.apps.desktop"
     readonly property bool hasAppsPin: iconsOnly && (Plasmoid.configuration.appsPinInitialized || Plasmoid.configuration.launchers.indexOf(appsPin) >= 0)
 
