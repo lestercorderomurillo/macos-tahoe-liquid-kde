@@ -621,17 +621,19 @@ PlasmoidItem {
     // corners and its glass mask. Keep every border so the Dock stays rounded.
     function roundDockFrame() {
         let view = tasks.parent;
-        while (view && !view.hasOwnProperty("floatingnessTarget")) view = view.parent;
+        while (view && view.floatingnessTarget === undefined) view = view.parent;
         if (!view) return false;
+        let rounded = 0;
         for (const item of view.children) {
-            if (!item.hasOwnProperty("enabledBorders") || !item.hasOwnProperty("imagePath")) continue;
+            if (item.enabledBorders === undefined || typeof item.imagePath !== "string" || !item.imagePath.endsWith("panel-background")) continue;
             const keep = () => {
                 if (item.enabledBorders !== KSvg.FrameSvg.AllBorders) item.enabledBorders = KSvg.FrameSvg.AllBorders;
             };
             item.enabledBordersChanged.connect(keep);
             keep();
+            rounded++;
         }
-        return true;
+        return rounded > 0;
     }
 
     Timer {
