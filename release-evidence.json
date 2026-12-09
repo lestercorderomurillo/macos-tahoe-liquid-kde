@@ -1,10 +1,10 @@
 {
-  "version": "0.106.11",
+  "version": "0.106.12",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Golden Gate Dock artwork at 92% scale, with the supplied Finder following both appearances and all eight accent colors. Tahoe retains its Dock appearance.",
+  "scope": "Keep the themed floating Dock clear of maximized windows while preserving native visibility choices. On Wayland reserve the floating margin with Always Visible.",
   "checks": [
     {
-      "command": "v0.106.10 ./installer --check-update and --update discovered and fast-forwarded to the v0.106.11 candidate using a local release fixture.",
+      "command": "v0.106.11 ./installer --check-update and --update fast-forwarded to the isolated v0.106.12 release candidate and subsequent discovery reported current.",
       "result": "passed"
     },
     {
@@ -12,16 +12,16 @@
       "result": "passed"
     },
     {
-      "command": "python3 -m pytest -q tests/test_dock_appearance.py (32 passed)",
+      "command": "python3 -m pytest -q tests/test_dock_always_visible.py tests/test_dock_defaults.py (80 passed on stable release sources).",
       "result": "passed"
     },
     {
-      "command": "Built and loaded task manager and launcher modules in KDE neon. Compared the installed Golden Gate edition and a Tahoe edition marker. Checked the regular, dark, tinted and Clear Finder in the Golden Gate Dock.",
+      "command": "Task manager source tree matches visually tested ab269536. On Plasma 6.7.4 maximization kept 8 logical pixels of bottom padding. In the Plasma 6.8.1 guest Dolphin left 93 logical pixels reserved. Auto Hide and Dodge Windows hid and revealed the same Dock. The Dock crop matched after opening and closing Konsole and reloading Liquid Glass.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "Maintainer approved the candidate shown in 20 VM captures and requested publication and the Golden Gate README update.",
-  "coverage_limits": "KDE neon Plasma 6.8.1 Wayland. The previous installer source upgrade was rehearsed using fixture release metadata and Git transport. No full OS installer lifecycle was repeated.",
-  "source_sha256": "1c66f064285703a98ccea51d7562cec19312381f49bdaa1c7ab122440c745daa"
+  "approval": "The maintainer requested a recommended release after reviewing the reported result and being shown the before-and-after Dock candidate ab269536.",
+  "coverage_limits": "Plasma 6.7.4 isolated CachyOS Wayland sessions and a single-output Golden Gate KDE neon Plasma 6.8.1 Wayland VM. The displaced second outline in the original report was not reproduced. X11 and physical hotplug were outside these runs. The upgrade rehearsal covered installer source updates with local release metadata and Git transport.",
+  "source_sha256": "271a762165c533339d8fe93a822ea5f6363d17e9730db4cf3261af859a9e7cef"
 }
