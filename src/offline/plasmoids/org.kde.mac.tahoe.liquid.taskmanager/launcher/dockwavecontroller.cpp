@@ -56,6 +56,15 @@ qreal snapOutwardToDevicePixel(qreal value, qreal dpr)
     }
     return -std::ceil((-value) * scale) / scale;
 }
+
+bool rectDrifted(const QRectF &a, const QRectF &b)
+{
+    constexpr qreal kLayoutDriftEps = 1.0;
+    return std::abs(a.x() - b.x()) > kLayoutDriftEps
+        || std::abs(a.y() - b.y()) > kLayoutDriftEps
+        || std::abs(a.width() - b.width()) > kLayoutDriftEps
+        || std::abs(a.height() - b.height()) > kLayoutDriftEps;
+}
 } // namespace
 
 // ── DockWaveAgent ────────────────────────────────────────────────────────
@@ -841,12 +850,13 @@ void DockWaveController::syncPanelGlassPill(WindowState &state, bool waveActive,
         }
         return;
     }
-    const qreal dpr = state.window->devicePixelRatio() > 0.0 ? state.window->devicePixelRatio() : 1.0;
-
+    // Snap half-expansion to integer logical pixels so targetX = leftPad - half
+    // and targetW = baseWidth + 2*half preserve containmentParent's exact
+    // center without ±0.4 px rounding jitter under fractional scaling (e.g. 120%).
     qreal half = 0.0;
     if (waveActive && totalExtra > kShiftEpsilon && availSidePad > 2.0) {
         half = std::min(0.5 * totalExtra, availSidePad - 2.0);
-        half = std::min(availSidePad, snapOutwardToDevicePixel(half, dpr));
+        half = std::min(availSidePad, std::ceil(half));
     }
 
     const qreal targetX = leftPad - half;
@@ -1311,7 +1321,7 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
         for (const auto &slot : state.iconSlots) {
             if (!slot.agent || !slot.agent->enabled() || !slot.agent->item()
                 || !slot.agent->item()->isVisible()
-                || baseSceneRect(slot.agent->item()) != slot.baseRect) {
+                || rectDrifted(baseSceneRect(slot.agent->item()), slot.baseRect)) {
                 state.geometryDirty = true;
                 break;
             }
@@ -1394,7 +1404,7 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
     const qreal rightDistantShift = waveActive
         ? snapOutwardToDevicePixel(static_cast<qreal>(totalExtra - anchorOffset), dpr) : 0.0;
 
-    const bool suppressed = state.explicitMaxScale > 0.0 && maxScale <= 1.0 + kScaleEpsilon;
+    const bool suppressed = state.explicitMaxScale > 0.0;
     double cumulative = 0.0;
     for (auto &slot : state.iconSlots) {
         const double extra = static_cast<double>((slot.currentScale - 1.0) * slot.baseWidth);
@@ -1441,7 +1451,8 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
 
     if (state.pointerActive && !needsMoreFrames) {
         for (const auto &slot : state.iconSlots) {
-            if (slot.agent && slot.agent->item() && baseSceneRect(slot.agent->item()) != slot.baseRect) {
+            if (slot.agent && slot.agent->item()
+                && rectDrifted(baseSceneRect(slot.agent->item()), slot.baseRect)) {
                 needsMoreFrames = true;
                 break;
             }
@@ -1482,11 +1493,22 @@ bool DockWaveController::eventFilter(QObject *watched, QEvent *event)
     if (auto *dockWin = qobject_cast<QQuickWindow *>(watched); dockWin && m_windows.contains(dockWin)) {
         switch (event->type()) {
         case QEvent::MouseMove: {
+            // Ignore synthetic non-spontaneous events cloned by Plasma's
+            // PanelView::event() for Fitts's Law margin projection: those
+            // jump coordinates inward into Finder/Trashcan when the real
+            // pointer is outside the visible pill, causing edge tremor and
+            // an invisible outer trigger zone.
+            if (!event->spontaneous()) {
+                break;
+            }
             const auto *me = static_cast<QMouseEvent *>(event);
             handleDockPointerMove(dockWin, me->position());
             break;
         }
         case QEvent::HoverMove: {
+            if (!event->spontaneous()) {
+                break;
+            }
             const auto *he = static_cast<QHoverEvent *>(event);
             handleDockPointerMove(dockWin, he->position());
             break;

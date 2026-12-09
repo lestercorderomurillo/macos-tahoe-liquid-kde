@@ -143,14 +143,14 @@ PlasmaCore.ToolTipArea {
     Binding {
         target: task
         property: "z"
-        when: dockWave.active
-        value: dockWave.zOrder
+        when: dockWave.active || dockWave.suppressed
+        value: dockWave.active ? dockWave.zOrder : 0
     }
     Binding {
         target: task
         property: "scale"
-        when: dockWave.active
-        value: dockWave.scale
+        when: dockWave.active || dockWave.suppressed
+        value: dockWave.active ? dockWave.scale : 1.0
     }
     Behavior on scale {
         enabled: !dockWave.active

@@ -695,6 +695,9 @@ Item {
             ];
             for (const pt of outsidePoints) {
                 LauncherInteraction.movePointer(win, pt.x, pt.y);
+                // Simulate Plasma PanelView::event() immediately projecting a
+                // non-spontaneous Fitts's Law event onto Finder (x=46, y=baseTop+12).
+                LauncherInteraction.sendSyntheticPointerMove(win, root.fixedLeftFloatingPadding + 12, root.baseTop + 12);
                 LauncherInteraction.pauseForEvents(160);
                 assertAllNeutral("no_invisible_sandbox_outside_pill:fl=" + fl + ":" + pt.label);
                 const exp = NativeLauncher.DockWaveController.capsuleExpansion(win);

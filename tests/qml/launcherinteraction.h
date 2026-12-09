@@ -118,6 +118,16 @@ public:
         QTest::mouseMove(window, local);
         QCoreApplication::processEvents();
     }
+    Q_INVOKABLE void sendSyntheticPointerMove(QQuickWindow *window, qreal x, qreal y) {
+        // Reproduces Plasma PanelView::event() cloning a non-spontaneous
+        // Fitts's Law mouse/hover event projected inward into Finder/Trashcan.
+        if (!window) return;
+        const QPointF local(x, y);
+        const QPointF global = window->mapToGlobal(local);
+        QMouseEvent synthetic(QEvent::MouseMove, local, global, Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(window, &synthetic);
+        QCoreApplication::processEvents();
+    }
     Q_INVOKABLE void leaveWindow(QQuickWindow *window) {
         if (!window) return;
         QEvent leave(QEvent::Leave);
