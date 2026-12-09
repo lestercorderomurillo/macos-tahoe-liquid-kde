@@ -105,6 +105,7 @@ PlasmaCore.Dialog {
         const wd = omega * Math.sqrt(1 - zeta * zeta);
         return 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + zeta * omega / wd * Math.sin(wd * t));
     }
+    function snap(v) { return Math.round(v * uiScale) / uiScale; }
     function easeOut(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
     readonly property bool animating: visible && (introActive || expansion.active || cardWidth.active || cardBody.active
         || barMotion.active || widthMotion.active || bodyMotion.active)
@@ -274,10 +275,16 @@ PlasmaCore.Dialog {
             if (!popup.previewing && offerResults) regions.push({x: showResults.x, y: showResults.y, width: showResults.width, height: showResults.height, radius: showResults.height / 2});
             if (body.visible) regions.push(body.glassRegion);
             const origin = canvas.windowOrigin;
-            const windowRegions = regions.map(r => Object.assign({}, r, {
-                x: r.x * uiScale + origin.x, y: r.y * uiScale + origin.y,
-                width: r.width * uiScale, height: r.height * uiScale, radius: r.radius * uiScale
-            }));
+            // KWin recovers each lens and rim from the raster mask, which only
+            // matches a rounded shape on whole pixels. Moving shapes snap.
+            const windowRegions = regions.map(r => {
+                const left = Math.round(r.x * uiScale + origin.x), top = Math.round(r.y * uiScale + origin.y);
+                const width = Math.round((r.x + r.width) * uiScale + origin.x) - left;
+                const height = Math.round((r.y + r.height) * uiScale + origin.y) - top;
+                const capsule = r.radius * 2 >= Math.min(r.width, r.height) - 0.01;
+                return Object.assign({}, r, {x: left, y: top, width: width, height: height,
+                    radius: capsule ? Math.min(width, height) / 2 : r.radius * uiScale});
+            });
             if (!popup.smartSearch) return windowRegions;
             // Keep the native integer input mask just outside the antialiased edge.
             // Only the original regions receive blur; the gap stays transparent.
@@ -535,7 +542,7 @@ PlasmaCore.Dialog {
             property color fillBottom: field.inputStops[3]
             property vector4d stopPositions: Qt.vector4d(0, 0.025, 0.07, 1)
             property color circleFill: field.fill
-            property color rim: "#30ffffff"
+            property color rim: "#b3ffffff"
             fragmentShader: Qt.resolvedUrl("icons/spotlight-bridges.frag.qsb")
         }
 
@@ -562,7 +569,7 @@ PlasmaCore.Dialog {
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
             width: popup.smartSearch && !popup.chat && !popup.previewing
                 ? Math.min(canvas.width, kicker.appsWindow.compactWidth)
-                : Math.min(canvas.width, popup.fieldSpan)
+                : popup.snap(Math.min(canvas.width, popup.fieldSpan))
             paintsSurface: !bridges.visible
             x: popup.smartSearch ? (canvas.width - width) / 2 : 0
             y: 0
@@ -606,9 +613,9 @@ PlasmaCore.Dialog {
                 z: 1
                 required property int index
                 readonly property var circle: popup.circles[index]
-                x: circle.x - circle.r
-                y: popup.barHeight / 2 - circle.r
-                width: 2 * circle.r; height: width
+                width: popup.snap(2 * circle.r); height: width
+                x: popup.snap(circle.x - width / 2)
+                y: popup.snap((popup.barHeight - height) / 2)
                 capsule: true
                 visible: circle.r > 0.5
                 paintsSurface: !bridges.visible
