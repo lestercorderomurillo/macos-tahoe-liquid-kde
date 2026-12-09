@@ -2379,6 +2379,29 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
             renderInfo.textures.push_back(std::move(texture));
             renderInfo.framebuffers.push_back(std::move(framebuffer));
         }
+        renderInfo.downTextures.clear();
+        renderInfo.downFramebuffers.clear();
+        renderInfo.downTextures.resize(iterationCount + 1);
+        renderInfo.downFramebuffers.resize(iterationCount + 1);
+        for (size_t i = 1; i < iterationCount; ++i) {
+            auto texture = GLTexture::allocate(textureFormat, renderInfo.textures[i]->size());
+            if (!texture) {
+                renderInfo.framebuffers.clear();
+                renderInfo.textures.clear();
+                return;
+            }
+            texture->setFilter(GL_LINEAR);
+            texture->setWrapMode(GL_CLAMP_TO_EDGE);
+            auto framebuffer = std::make_unique<GLFramebuffer>(texture.get());
+            if (!framebuffer->valid()) {
+                renderInfo.framebuffers.clear();
+                renderInfo.textures.clear();
+                return;
+            }
+            renderInfo.downTextures[i] = std::move(texture);
+            renderInfo.downFramebuffers[i] = std::move(framebuffer);
+        }
+        renderInfo.chainValid = false;
     }
 
     // 4. Blit the background into framebuffers[0]
@@ -2400,9 +2423,11 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
     // A resized texture has no preserved pixels outside the current damage.
     // Seed the full capture before the blur kernel samples across that boundary.
     const Region captureRegion = allocateBuffers ? Region(Rect(backgroundRect)) : dirtyRegion;
+    QRect capturedBounds;
     for (const Rect& dirtyRect : captureRegion.rects()) {
         const QRect deviceDirtyRect = agSnapToPixelGrid(scaledRect(QRectF(dirtyRect), viewport.scale()));
         renderInfo.framebuffers[0]->blitFromRenderTarget(renderTarget, viewport, dirtyRect, deviceDirtyRect.translated(-scaledBackgroundRect.topLeft()));
+        capturedBounds |= deviceDirtyRect.translated(-scaledBackgroundRect.topLeft());
     }
 #endif
 
@@ -2514,6 +2539,37 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
         // Intermediate passes replace their target; inherited blending
         // would accumulate stale translucent pixels on subsequent frames.
         glDisable(GL_BLEND);
+        const float chainOffset = float(blurOffset * viewport.scale());
+#if defined(GLASS_X11)
+        const QRect capturedBounds(QPoint(0, 0), scaledBackgroundRect.size());
+#endif
+        const QSize captureSize = renderInfo.textures[0]->size();
+        const bool partialChain = renderInfo.chainValid && !allocateBuffers
+            && renderInfo.chainBackground == scaledBackgroundRect && renderInfo.chainOffset == chainOffset
+            && !capturedBounds.contains(QRect(QPoint(0, 0), captureSize));
+        QRectF changed(qreal(capturedBounds.x()) / captureSize.width(), qreal(capturedBounds.y()) / captureSize.height(),
+            qreal(capturedBounds.width()) / captureSize.width(), qreal(capturedBounds.height()) / captureSize.height());
+        const float downReach = 1.6667f * std::sqrt(1.0f + 0.24f * chainOffset * chainOffset) + 2.0f;
+        const float upReach = std::sqrt(0.72f + 0.50f * chainOffset * chainOffset) + 2.0f;
+        const auto dilateChanged = [](const QRectF &rect, const QSize &readSize, float reach) {
+            const qreal dx = reach / readSize.width();
+            const qreal dy = reach / readSize.height();
+            return rect.adjusted(-dx, -dy, dx, dy) & QRectF(0, 0, 1, 1);
+        };
+        const auto scissorChanged = [](const QRectF &rect, const QSize &size) {
+            const int x0 = std::max(0, int(std::floor(rect.left() * size.width())) - 1);
+            const int x1 = std::min(size.width(), int(std::ceil(rect.right() * size.width())) + 1);
+            const int y0 = std::max(0, int(std::floor((1.0 - rect.bottom()) * size.height())) - 1);
+            const int y1 = std::min(size.height(), int(std::ceil((1.0 - rect.top()) * size.height())) + 1);
+            glScissor(x0, y0, std::max(0, x1 - x0), std::max(0, y1 - y0));
+        };
+        GLboolean scissorWasEnabled = GL_FALSE;
+        GLint scissorBox[4] = {0, 0, 0, 0};
+        if (partialChain) {
+            scissorWasEnabled = glIsEnabled(GL_SCISSOR_TEST);
+            glGetIntegerv(GL_SCISSOR_BOX, scissorBox);
+            glEnable(GL_SCISSOR_TEST);
+        }
         // The downsample pass of the dual Kawase algorithm: the background will be scaled down 50% every iteration.
         {
             ShaderManager::instance()->pushShader(m_downsamplePass.shader.get());
@@ -2530,17 +2586,27 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
             // displays.
             m_downsamplePass.shader->setUniform(m_downsamplePass.offsetLocation, float(blurOffset * viewport.scale()));
 
-            for (size_t i = 1; i < renderInfo.framebuffers.size(); ++i) {
-                const auto& read = renderInfo.framebuffers[i - 1];
-                const auto& draw = renderInfo.framebuffers[i];
+            const size_t last = renderInfo.framebuffers.size() - 1;
+            for (size_t i = 1; i <= last; ++i) {
+                GLFramebuffer *read = i == 1 ? renderInfo.framebuffers[0].get() : renderInfo.downFramebuffers[i - 1].get();
+                GLFramebuffer *draw = i == last ? renderInfo.framebuffers[i].get() : renderInfo.downFramebuffers[i].get();
 
                 const QVector2D halfpixel(0.5 / read->colorAttachment()->width(), 0.5 / read->colorAttachment()->height());
                 m_downsamplePass.shader->setUniform(m_downsamplePass.halfpixelLocation, halfpixel);
 
                 read->colorAttachment()->bind();
 
-                GLFramebuffer::pushFramebuffer(draw.get());
+                if (partialChain) {
+                    changed = dilateChanged(changed, read->colorAttachment()->size(), downReach);
+                }
+                GLFramebuffer::pushFramebuffer(draw);
+                if (partialChain) {
+                    scissorChanged(changed, draw->colorAttachment()->size());
+                }
                 vbo->draw(GL_TRIANGLES, 0, 6);
+                if (i != last) {
+                    GLFramebuffer::popFramebuffer();
+                }
             }
 
             ShaderManager::instance()->popShader();
@@ -2568,11 +2634,28 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
 
                 read->colorAttachment()->bind();
 
+                if (partialChain) {
+                    changed = dilateChanged(changed, read->colorAttachment()->size(), upReach);
+                }
+                GLFramebuffer::pushFramebuffer(renderInfo.framebuffers[i - 1].get());
+                if (partialChain) {
+                    scissorChanged(changed, renderInfo.framebuffers[i - 1]->colorAttachment()->size());
+                }
                 vbo->draw(GL_TRIANGLES, 0, 6);
             }
 
             ShaderManager::instance()->popShader();
         }
+        if (partialChain) {
+            if (scissorWasEnabled) {
+                glScissor(scissorBox[0], scissorBox[1], scissorBox[2], scissorBox[3]);
+            } else {
+                glDisable(GL_SCISSOR_TEST);
+            }
+        }
+        renderInfo.chainValid = true;
+        renderInfo.chainBackground = scaledBackgroundRect;
+        renderInfo.chainOffset = float(blurOffset * viewport.scale());
     }
 
     const QPalette windowPalette = w->window()->palette();

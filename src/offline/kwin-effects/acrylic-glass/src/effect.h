@@ -72,6 +72,11 @@ struct BlurRenderData
 {
     std::vector<std::unique_ptr<GLTexture>> textures;
     std::vector<std::unique_ptr<GLFramebuffer>> framebuffers;
+    std::vector<std::unique_ptr<GLTexture>> downTextures;
+    std::vector<std::unique_ptr<GLFramebuffer>> downFramebuffers;
+    QRect chainBackground;
+    float chainOffset = -1.0f;
+    bool chainValid = false;
 };
 
 /**
