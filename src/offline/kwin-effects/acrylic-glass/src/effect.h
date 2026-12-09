@@ -100,6 +100,10 @@ struct BlurEffectData
 
     /** Client surface geometry, excluding transparent shadow margins. */
     QList<ClientBlurShape> clientShapes;
+    QRect shapeContents;
+#if ACRYLIC_GLASS_WAYLAND_BACKGROUND_EFFECT_V1
+    RegionF shapeSurfaceBlur;
+#endif
     QElapsedTimer glassRevealTimer;
     float glassReveal = 1.0f;
     QElapsedTimer contrastTimer;

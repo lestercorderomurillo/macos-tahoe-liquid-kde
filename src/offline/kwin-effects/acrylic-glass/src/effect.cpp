@@ -1123,6 +1123,12 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         data.content = content;
         data.frame = frame;
         data.clientShapes.clear();
+        data.shapeContents = w->contentsRect().toRect();
+#if ACRYLIC_GLASS_WAYLAND_BACKGROUND_EFFECT_V1
+        if (SurfaceInterface *surface = w->surface()) {
+            data.shapeSurfaceBlur = surface->blurRegion();
+        }
+#endif
         const QString resource = w->window()->resourceClass();
         const bool dockPreview = w->caption() == QStringLiteral("mttkde-dock-preview");
         if (content.has_value() && w->isTooltip() && (dockPreview || w->caption() == QStringLiteral("mttkde-dock-label"))
@@ -1595,6 +1601,16 @@ void BlurEffect::prePaintWindow(RenderView* view, EffectWindow* w, WindowPrePain
         const auto it = m_windows.find(w);
         if (it != m_windows.end() && it->second.frame.has_value()) {
             updateBlurRegion(w);
+        } else if (it != m_windows.end() && w->isDock()) {
+            bool stale = it->second.shapeContents != w->contentsRect().toRect();
+#if ACRYLIC_GLASS_WAYLAND_BACKGROUND_EFFECT_V1
+            if (const SurfaceInterface *surface = w->surface()) {
+                stale = stale || it->second.shapeSurfaceBlur != surface->blurRegion();
+            }
+#endif
+            if (stale) {
+                updateBlurRegion(w);
+            }
         }
     }
 #if defined(GLASS_X11)
