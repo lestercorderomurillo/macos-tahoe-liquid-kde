@@ -49,7 +49,8 @@ function fadeLauncher(w, opening) {
         curve: QEasingCurve.InOutSine, from: opacity, to: 0.0, keepAlive: true});
 }
 
-// Spotlight opens with a short fade from 1.04x and closes in 130 ms to 0.96x.
+// Spotlight opens with a short fade from 1.04x and closes in 130 ms to 0.96x,
+// scaling about its top edge so the search field stays in place.
 // Switches to or from Apps keep the shared crossfade.
 function otherLauncherVisible(w) {
     return effects.stackingOrder.some(other => other !== w && other.visible && !other.deleted && isLauncher(other));
@@ -61,12 +62,13 @@ function spotlightMotion(w, opening) {
     if (opening) {
         animate({window: w, type: Effect.Opacity, duration: fade, curve: QEasingCurve.OutCubic, from: 0.0, to: 1.0});
         animate({window: w, type: Effect.Scale, duration: animationTime(SPOTLIGHT_OPEN_SCALE_MS),
-            curve: QEasingCurve.OutCubic, from: {value1: 1.04, value2: 1.04}, to: {value1: 1.0, value2: 1.0}});
+            curve: QEasingCurve.OutCubic, from: {value1: 1.04, value2: 1.04}, to: {value1: 1.0, value2: 1.0},
+            sourceAnchor: Effect.Top});
         return true;
     }
     animate({window: w, type: Effect.Opacity, duration: fade, curve: QEasingCurve.OutCubic, from: 1.0, to: 0.0, keepAlive: true});
     animate({window: w, type: Effect.Scale, duration: fade, curve: QEasingCurve.OutCubic,
-        from: {value1: 1.0, value2: 1.0}, to: {value1: 0.96, value2: 0.96}, keepAlive: true});
+        from: {value1: 1.0, value2: 1.0}, to: {value1: 0.96, value2: 0.96}, sourceAnchor: Effect.Top, keepAlive: true});
     return true;
 }
 

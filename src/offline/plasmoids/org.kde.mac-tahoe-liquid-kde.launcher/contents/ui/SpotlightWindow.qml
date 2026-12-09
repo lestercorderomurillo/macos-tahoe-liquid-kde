@@ -55,29 +55,91 @@ PlasmaCore.Dialog {
     readonly property var icons: [Qt.resolvedUrl("icons/AppsIcon.svg"), Qt.resolvedUrl("icons/files.svg"),
                                   Qt.resolvedUrl(smartSearch ? "icons/actions.svg" : "icons/classic-actions.svg"), Qt.resolvedUrl("icons/ClipboardIcon.svg")]
     readonly property var modeIconSizes: [34, 26, 28, 25]
-    // Spring responses from the Tahoe Spotlight tuning, sampled as cubic segments.
-    readonly property var motionCurves: ({
-        expand: [0.0333, -0.0000, 0.0667, 0.0925, 0.1000, 0.1954, 0.1333, 0.2983, 0.1667, 0.4140, 0.2000, 0.5136, 0.2333, 0.6131, 0.2667, 0.6980, 0.3000, 0.7643, 0.3333, 0.8306, 0.3667, 0.8789, 0.4000, 0.9140, 0.4333, 0.9490, 0.4667, 0.9710, 0.5000, 0.9856, 0.5333, 1.0001, 0.5667, 1.0073, 0.6000, 1.0112, 0.6333, 1.0150, 0.6667, 1.0155, 0.7000, 1.0150, 0.7333, 1.0145, 0.7667, 1.0129, 0.8000, 1.0113, 0.8333, 1.0096, 0.8667, 1.0079, 0.9000, 1.0065, 0.9333, 1.0051, 0.9667, 1.0009, 1.0000, 1.0000],
-        collapse: [0.0333, -0.0000, 0.0667, 0.0859, 0.1000, 0.1810, 0.1333, 0.2760, 0.1667, 0.3828, 0.2000, 0.4759, 0.2333, 0.5690, 0.2667, 0.6497, 0.3000, 0.7145, 0.3333, 0.7792, 0.3667, 0.8285, 0.4000, 0.8661, 0.4333, 0.9036, 0.4667, 0.9295, 0.5000, 0.9482, 0.5333, 0.9669, 0.5667, 0.9786, 0.6000, 0.9865, 0.6333, 0.9944, 0.6667, 0.9986, 0.7000, 1.0012, 0.7333, 1.0037, 0.7667, 1.0046, 0.8000, 1.0049, 0.8333, 1.0052, 0.8667, 1.0049, 0.9000, 1.0045, 0.9333, 1.0041, 0.9667, 1.0005, 1.0000, 1.0000],
-        mode: [0.0556, 0.2576, 0.1111, 0.4203, 0.1667, 0.5402, 0.2222, 0.6600, 0.2778, 0.7357, 0.3333, 0.7915, 0.3889, 0.8473, 0.4444, 0.8825, 0.5000, 0.9085, 0.5556, 0.9344, 0.6111, 0.9508, 0.6667, 0.9629, 0.7222, 0.9750, 0.7778, 0.9826, 0.8333, 0.9882, 0.8889, 0.9938, 0.9444, 0.9974, 1.0000, 1.0000],
-        retract: [0.0848, 0.0000, 0.1697, 0.0000, 0.2545, 0.0000, 0.2793, -0.0000, 0.3042, 0.1403, 0.3291, 0.2939, 0.3539, 0.4476, 0.3788, 0.6150, 0.4036, 0.7442, 0.4284, 0.8734, 0.4533, 0.9667, 0.4782, 1.0234, 0.5030, 1.0801, 0.5279, 1.1021, 0.5527, 1.1061, 0.5775, 1.1101, 0.6024, 1.0970, 0.6273, 1.0813, 0.6521, 1.0655, 0.6770, 1.0471, 0.7018, 1.0325, 0.7266, 1.0179, 0.7515, 1.0068, 0.7764, 0.9999, 0.8012, 0.9929, 0.8261, 0.9898, 0.8509, 0.9889, 0.8757, 0.9880, 0.9006, 0.9891, 0.9255, 0.9907, 0.9503, 0.9923, 0.9752, 0.9984, 1.0000, 1.0000]
-    })
-    readonly property var motionDurations: ({expand: 1069, collapse: 709, mode: 540, retract: 884})
-    readonly property real motionFactor: Kirigami.Units.longDuration / 200
-    property string motion: ""
-    readonly property int motionDuration: motion ? Math.round(motionDurations[motion] * motionFactor) : kicker.switchDuration
-    readonly property int motionEasing: motion ? Easing.BezierSpline : Easing.InOutCubic
-    readonly property var motionCurve: motion ? motionCurves[motion] : []
-    function latchMotion() {
-        if (!visible || kicker.switchDuration <= 0 || openingBrowser || returningFromApps || browsing) motion = "";
-        else if (bodyHeight === 0 && targetBodyHeight > 0) motion = "expand";
-        else if (bodyHeight > 0 && targetBodyHeight === 0) motion = "collapse";
-        else if (!bodyResize.running) motion = "mode";
+    // Every animated quantity is a closed-form function of the time since the
+    // first frame of this opening, so each frame lands on the same values at any rate.
+    component Motion: QtObject {
+        property real clock
+        property int switchDuration
+        property real target
+        property real from
+        property real start
+        // 0 snap, 1 expand spring, 2 collapse spring, 3 exponential settle, 4 switch ease.
+        property int kind: 0
+        property real epsilon: 0.5
+        readonly property real elapsed: Math.max(0, (clock - start) / 1000)
+        readonly property bool active: kind !== 0 && remaining(elapsed) * Math.abs(target - from) > epsilon
+        readonly property real value: active ? from + (target - from) * progress(elapsed) : target
+        function spring(t, omega, zeta) {
+            if (t <= 0) return 0;
+            const wd = omega * Math.sqrt(1 - zeta * zeta);
+            return 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + zeta * omega / wd * Math.sin(wd * t));
+        }
+        function progress(t) {
+            if (kind === 1) return Math.min(1.02, spring(t, 7.2, 0.80));
+            if (kind === 2) return Math.min(1, spring(t, 10.5, 0.86));
+            if (kind === 3) return 1 - Math.exp(-8.5 * t);
+            const x = Math.min(1, t * 1000 / Math.max(1, switchDuration));
+            return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2;
+        }
+        function remaining(t) {
+            if (kind === 1) return Math.exp(-5.76 * t) / 0.6;
+            if (kind === 2) return Math.exp(-9.03 * t) / 0.5103;
+            if (kind === 3) return Math.exp(-8.5 * t);
+            return t * 1000 < switchDuration ? 1 : 0;
+        }
+        function go(to, how, at) {
+            const current = value;
+            from = current;
+            start = at;
+            kind = how;
+            target = to;
+        }
     }
+    property bool manualClock: false
+    property real clock: 0
+    property real clockOrigin: 0
+    property bool clockRunning: false
+    function now() { return manualClock ? clock : clockRunning ? Date.now() - clockOrigin : 0; }
+    function spring(t, omega, zeta) {
+        if (t <= 0) return 0;
+        const wd = omega * Math.sqrt(1 - zeta * zeta);
+        return 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + zeta * omega / wd * Math.sin(wd * t));
+    }
+    function easeOut(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
+    readonly property bool animating: visible && (introActive || expansion.active || cardWidth.active || cardBody.active
+        || barMotion.active || widthMotion.active || bodyMotion.active)
+    readonly property FrameAnimation motionFrames: FrameAnimation {
+        running: popup.animating && popup.clockRunning && !popup.manualClock
+        onTriggered: popup.clock = Date.now() - popup.clockOrigin
+    }
+    readonly property Connections firstFrame: Connections {
+        target: popup
+        enabled: popup.visible && !popup.clockRunning && !popup.manualClock
+        function onFrameSwapped() {
+            popup.clockOrigin = Date.now();
+            popup.clock = 0;
+            popup.clockRunning = true;
+        }
+    }
+    // The classic field opens wide, holds for 225 ms, then retracts on its own
+    // spring while each mode circle buds out of it and the bridges taper away.
+    property bool intro: false
+    readonly property real introMs: intro ? clock : 1e6
+    readonly property bool introActive: intro && clock < 1050
+    readonly property real retraction: spring(Math.max(0, introMs - 225) / 1000, 14.2, 0.58)
+
     readonly property int targetBarHeight: working ? 52 : conversation ? 36 : smartSearch ? 86 : 56
-    onTargetBarHeightChanged: { latchMotion(); barHeight = targetBarHeight; }
-    property int barHeight
-    Behavior on barHeight { enabled: popup.visible; NumberAnimation { id: barResize; duration: popup.motionDuration; easing.type: popup.motionEasing; easing.bezierCurve: popup.motionCurve } }
+    onTargetBarHeightChanged: { latchMotion(); barMotion.go(targetBarHeight, smartMotion, now()); }
+    readonly property Motion barMotion: Motion { clock: popup.clock; switchDuration: kicker.switchDuration }
+    readonly property int barHeight: Math.round(barMotion.value)
+    property int smartMotion: 0
+    function latchMotion() {
+        if (!visible || kicker.switchDuration <= 0) smartMotion = 0;
+        else if (openingBrowser || returningFromApps || browsing) smartMotion = 4;
+        else if (bodyHeight === 0 && targetBodyHeight > 0) smartMotion = 1;
+        else if (bodyHeight > 0 && targetBodyHeight === 0) smartMotion = 2;
+        else if (!bodyMotion.active) smartMotion = 3;
+    }
     readonly property size previewSize: Qt.size(smartSearch ? 816 : 637, kicker.previewHeight)
     readonly property real uiScale: kicker.interfaceScale
     readonly property real logicalHeightLimit: kicker.searchHeightLimit / uiScale
@@ -85,46 +147,80 @@ PlasmaCore.Dialog {
         returningFromApps ? returnFrame.width / uiScale : openingBrowser || browsing ? kicker.appsWindow.popupWidth / uiScale
         : working ? workingContent.implicitWidth + 106 : previewing ? previewSize.width
         : chat ? 420 : smartSearch ? kicker.appsWindow.compactWidth : 640)
-    onTargetSurfaceWidthChanged: { latchMotion(); surfaceWidth = targetSurfaceWidth; }
-    property real surfaceWidth
-    Behavior on surfaceWidth { enabled: popup.visible; NumberAnimation { id: widthResize; duration: popup.motionDuration; easing.type: popup.motionEasing; easing.bezierCurve: popup.motionCurve } }
-    // Both sets of controls use the trailing edge. Pass through zero opacity
-    // before the other set appears, including when a switch is reversed.
-    // On open the wide field holds for 225 ms after the first frame, then retracts while the circles spring out.
-    property bool introPending: false
-    property bool introRetract: false
-    readonly property real targetTrailingControls: introPending ? 0 : modeButtons ? 1 : browsing ? -1 : 0
-    onTargetTrailingControlsChanged: {
-        trailingControls = targetTrailingControls;
-        introRetract = false;
+    onTargetSurfaceWidthChanged: {
+        latchMotion();
+        widthMotion.go(targetSurfaceWidth, smartMotion, now());
+        if (!collapsingToPill()) cardWidth.go(targetSurfaceWidth, cardMotion(), now());
     }
-    property real trailingControls
-    Behavior on trailingControls {
-        enabled: popup.visible
-        NumberAnimation {
-            duration: popup.introRetract ? Math.round(popup.motionDurations.retract * popup.motionFactor) : kicker.switchDuration
-            easing.type: popup.introRetract ? Easing.BezierSpline : Easing.InOutCubic
-            easing.bezierCurve: popup.introRetract ? popup.motionCurves.retract : []
-        }
+    readonly property Motion widthMotion: Motion { clock: popup.clock; switchDuration: kicker.switchDuration }
+    // Classic sizes follow a card that settles exponentially and morphs from
+    // the compact pill by the expand or collapse spring. The card keeps its
+    // last size while it collapses back into the pill.
+    readonly property Motion cardWidth: Motion { clock: popup.clock; switchDuration: kicker.switchDuration }
+    readonly property Motion cardBody: Motion { clock: popup.clock; switchDuration: kicker.switchDuration }
+    readonly property Motion expansion: Motion { clock: popup.clock; switchDuration: kicker.switchDuration; epsilon: 0.002 }
+    // Read the inputs directly: change handlers can run before derived bindings update.
+    function collapsingToPill() {
+        return !smartSearch && !returningFromApps && !openingBrowser && !browsing && question.length === 0
+            && input.text.length === 0 && scope === Native.SpotlightModel.Everywhere;
     }
-    function startIntro() {
-        if (!introPending) return;
-        introRetract = true;
-        introPending = false;
-    }
+    function cardMotion() { return visible && !returningFromApps && kicker.switchDuration > 0 && expansion.value > 0.001 ? 3 : 0; }
+    readonly property real expansionTarget: !smartSearch && !modeButtons ? 1 : 0
+    onExpansionTargetChanged: expansion.go(expansionTarget,
+        !visible || returningFromApps || kicker.switchDuration <= 0 ? 0 : expansionTarget > expansion.value ? 1 : 2, now())
+    readonly property real expandRaw: smartSearch ? 0 : expansion.value
+    readonly property real expanded: Math.max(0, Math.min(1, expandRaw))
+    readonly property real pillSurface: Math.min(kicker.availableLauncherWidth, 640)
+    readonly property real fieldSpan: pillRight + (cardWidth.value - pillRight) * expandRaw
+    readonly property real surfaceWidth: smartSearch ? widthMotion.value
+        : Math.max(fieldSpan, pillSurface + (cardWidth.value - pillSurface) * expandRaw)
     Component.onCompleted: {
-        barHeight = targetBarHeight;
-        surfaceWidth = targetSurfaceWidth;
-        bodyHeight = targetBodyHeight;
-        trailingControls = targetTrailingControls;
+        barMotion.go(targetBarHeight, 0, 0);
+        widthMotion.go(targetSurfaceWidth, 0, 0);
+        cardWidth.go(targetSurfaceWidth, 0, 0);
+        cardBody.go(targetBodyHeight, 0, 0);
+        bodyMotion.go(targetBodyHeight, 0, 0);
+        expansion.go(expansionTarget, 0, 0);
     }
-    readonly property real chooserProgress: smartSearch ? 0 : Math.max(0, trailingControls)
-    onChooserProgressChanged: {
-        if (openingBrowser && visible && chooserProgress === 0) kicker.showSpotlightBrowser();
+    property bool browserShown: false
+    onExpandRawChanged: if (openingBrowser && visible && !browserShown && expandRaw >= 0.98) {
+        browserShown = true;
+        kicker.showSpotlightBrowser();
     }
-    readonly property int modeButtonGap: Math.round(8 * chooserProgress)
-    readonly property int modeButtonSize: Math.round(chooserProgress * Math.max(0,
-        Math.min(barHeight, Math.floor((surfaceWidth - 96) / modes.length) - 8)))
+    readonly property int modeButtonGap: 8
+    readonly property int modeButtonSize: Math.max(0, Math.min(barHeight, Math.floor((pillSurface - 96) / modes.length) - 8))
+    readonly property real compactRight: pillSurface - modes.length * (modeButtonSize + modeButtonGap)
+    readonly property real pillRight: pillSurface + (compactRight - pillSurface) * retraction
+    readonly property real metaUnit: modeButtonSize / 52
+    readonly property var circles: {
+        const list = [];
+        const t = introMs;
+        const ep = expanded;
+        const full = modeButtonSize / 2;
+        // The surface grows about its center, so the circles hold their place on screen.
+        const recenter = (surfaceWidth - pillSurface) / 2;
+        for (let i = 0; i < modes.length; ++i) {
+            const begin = 270 + i * 12;
+            if (smartSearch || previewing || t <= begin || ep > 0.65) {
+                list.push({x: pillRight - 18 * metaUnit, r: 0, alpha: 0, scale: 0.65});
+                continue;
+            }
+            const finalX = compactRight + modeButtonGap + full + i * (modeButtonSize + modeButtonGap);
+            const startX = compactRight - 20.5 * metaUnit + i * 18 * metaUnit;
+            const travel = spring((t - begin) / 1000, 13.5 - i * 0.45, 0.57);
+            const grown = easeOut((t - begin) / 210);
+            const r = (11 * metaUnit + (full - 11 * metaUnit) * grown) * (1 - easeOut(ep / 0.55));
+            const alpha = Math.max(0, easeOut((t - 480 - i * 28) / 165) * (1 - easeOut(ep / 0.35)));
+            list.push({x: recenter + startX + (finalX - startX) * travel, r: Math.max(0, r), alpha: alpha, scale: 0.78 + 0.22 * alpha});
+        }
+        return list;
+    }
+    readonly property real bridgeRadius: {
+        const t = introMs;
+        if (smartSearch || t < 280 || expanded > 0.45) return 0;
+        const k = 23 * metaUnit * (1 - expanded * 2);
+        return Math.max(0, t < 620 ? k : k * (1 - easeOut((t - 620) / 140)));
+    }
     readonly property bool canChooseMode: !returningFromApps && !openingBrowser && !browsing && !chat && !input.text && scope === Native.SpotlightModel.Everywhere
     readonly property bool modeChooserVisible: canChooseMode && (!smartSearch || choosing)
     readonly property bool modeMenu: modeChooserVisible && smartSearch
@@ -149,15 +245,16 @@ PlasmaCore.Dialog {
     readonly property int targetBodyHeight: returningFromApps ? Math.max(0, returnFrame.height / uiScale - barHeight)
         : openingBrowser ? Math.max(0, kicker.appsWindow.popupHeight / uiScale - barHeight)
         : browsing ? browseHeight : working ? 0 : previewing ? Math.max(0, Math.min(previewSize.height, logicalHeightLimit) - barHeight) : conversation ? Math.max(0, Math.min(600, logicalHeightLimit) - barHeight) : inlineAnswer ? 58 : modeMenu ? modeMenuHeight : resultsPanel ? listHeight : 0
-    onTargetBodyHeightChanged: { latchMotion(); bodyHeight = targetBodyHeight; }
-    property int bodyHeight
-    Behavior on bodyHeight {
-        enabled: popup.visible
-        NumberAnimation { id: bodyResize; duration: popup.motionDuration; easing.type: popup.motionEasing; easing.bezierCurve: popup.motionCurve }
+    onTargetBodyHeightChanged: {
+        latchMotion();
+        bodyMotion.go(targetBodyHeight, smartMotion, now());
+        if (!collapsingToPill()) cardBody.go(targetBodyHeight, cardMotion(), now());
     }
+    readonly property Motion bodyMotion: Motion { clock: popup.clock; switchDuration: kicker.switchDuration }
+    readonly property int bodyHeight: Math.round(smartSearch ? bodyMotion.value : cardBody.value * expandRaw)
     readonly property PageReveal pageReveal: PageReveal {
         active: popup.visible
-        resizing: widthResize.running || bodyResize.running || barResize.running
+        resizing: popup.smartSearch ? widthMotion.active || bodyMotion.active || barMotion.active : expansion.active || cardWidth.active || cardBody.active
         onSwitchPage: page => popup.applyPage(page)
         duration: Math.round(kicker.switchDuration / 2)
     }
@@ -168,10 +265,10 @@ PlasmaCore.Dialog {
         window: popup
         surfaces: {
             const regions = popup.previewing ? [previewPane.glassRegion] : field.visible ? [field.glassRegion] : [];
-            if (!popup.previewing && popup.modeButtonSize > 0) {
+            if (!popup.previewing) {
                 for (let i = 0; i < buttons.count; ++i) {
                     const button = buttons.itemAt(i);
-                    if (button) regions.push(button.glassRegion);
+                    if (button && button.width > 12) regions.push(button.glassRegion);
                 }
             }
             if (!popup.previewing && offerResults) regions.push({x: showResults.x, y: showResults.y, width: showResults.width, height: showResults.height, radius: showResults.height / 2});
@@ -192,7 +289,7 @@ PlasmaCore.Dialog {
     }
     function position() {
         x = anchoredLeft;
-        y = kicker.searchAnchor.y;
+        y = anchoredTop;
     }
     function leaveBrowser() {
         if (!browsing) return;
@@ -218,11 +315,16 @@ PlasmaCore.Dialog {
         scope = Native.SpotlightModel.Everywhere;
         input.clear();
         choosing = false;
-        introPending = !visible && !returningFromApps && !smart && kicker.switchDuration > 0;
+        if (!visible) {
+            clockRunning = false;
+            clock = 0;
+            intro = !returningFromApps && !smart && kicker.switchDuration > 0;
+            for (const m of [barMotion, widthMotion, bodyMotion, cardWidth, cardBody, expansion]) m.go(m.target, 0, 0);
+        }
         position();
         visible = true;
         requestActivate();
-        Qt.callLater(() => { position(); input.forceActiveFocus(); startIntro(); });
+        Qt.callLater(() => { position(); input.forceActiveFocus(); });
     }
     property var previousPages: []
     readonly property int sectionIndex: browsing ? (kicker.appsWindow.clipboardMode ? 3 : 0)
@@ -244,7 +346,11 @@ PlasmaCore.Dialog {
     function choose(index) {
         if (index !== sectionIndex && pageReveal.pendingPage < 0)
             previousPages = previousPages.concat(sectionIndex);
-        pageReveal.navigate(index);
+        // The classic circles morph straight into the chosen card.
+        if (modeButtons) {
+            pageReveal.cancel();
+            applyPage(index);
+        } else pageReveal.navigate(index);
     }
     function applyPage(index) {
         openingBrowser = false;
@@ -258,7 +364,8 @@ PlasmaCore.Dialog {
             kicker.prepareSpotlightBrowser(index);
             // Let the classic field grow into the destination while all four
             // circles retract. The first browser frame then replaces the field.
-            openingBrowser = !smartSearch && chooserProgress > 0
+            browserShown = false;
+            openingBrowser = !smartSearch && modeButtons
                 && kicker.switchDuration > 0 && !kicker.appsWindow.visible;
             const waitForChooser = openingBrowser;
             choosing = false;
@@ -275,7 +382,7 @@ PlasmaCore.Dialog {
         scope = index === 1 ? Native.SpotlightModel.Files : Native.SpotlightModel.Actions;
         input.forceActiveFocus();
     }
-    readonly property real scopeContentOpacity: 1 - chooserProgress
+    readonly property real scopeContentOpacity: smartSearch ? 1 : easeOut((expanded - 0.35) / 0.45)
     function ask() {
         submitQuestion(input.text.trim());
     }
@@ -294,6 +401,8 @@ PlasmaCore.Dialog {
     }
     onScopeChanged: if (input) updateSearch()
     onVisibleChanged: if (!visible) {
+        intro = false;
+        clockRunning = false;
         returnFrame = Qt.size(0, 0);
         openingBrowser = false;
         leaveBrowser();
@@ -302,22 +411,30 @@ PlasmaCore.Dialog {
         matches.search("", Native.SpotlightModel.Everywhere);
     }
     // Plasma can reposition a floating dialog when its results change size.
-    readonly property int anchoredLeft: Math.round(kicker.searchAnchor.x - surfaceWidth * uiScale / 2)
+    // Classic motion overshoots the field edges: the circles spring past the
+    // trailing edge and the bridges bulge past the bar, so the surface keeps a
+    // transparent margin around the canvas.
+    readonly property int sideMargin: smartSearch ? 0 : 24
+    readonly property int topMargin: smartSearch ? 0 : 8
+    readonly property int anchoredLeft: Math.round(kicker.searchAnchor.x - surfaceWidth * uiScale / 2 - sideMargin * uiScale)
     onAnchoredLeftChanged: if (visible) position()
     onXChanged: if (visible && x !== anchoredLeft) position()
-    onYChanged: if (visible && y !== kicker.searchAnchor.y) position()
-    readonly property int anchoredTop: kicker.searchAnchor.y
+    onYChanged: if (visible && y !== anchoredTop) position()
+    readonly property int anchoredTop: Math.round(kicker.searchAnchor.y - topMargin * uiScale)
     onAnchoredTopChanged: if (visible) position()
 
     mainItem: Item {
         id: dialogSurface
-        width: Math.round(canvas.width * popup.uiScale)
-        height: kicker.searchHeightLimit
-        Layout.minimumWidth: canvas.classicResults ? Math.round(canvas.classicWidth * popup.uiScale) : 0
-        Layout.maximumWidth: canvas.classicResults ? Math.round(canvas.classicWidth * popup.uiScale) : Infinity
+        readonly property int margins: Math.round(2 * popup.sideMargin * popup.uiScale)
+        width: Math.round(canvas.width * popup.uiScale) + margins
+        height: kicker.searchHeightLimit + Math.round(popup.topMargin * popup.uiScale)
+        Layout.minimumWidth: canvas.classicResults ? Math.round(canvas.classicWidth * popup.uiScale) + margins : 0
+        Layout.maximumWidth: canvas.classicResults ? Math.round(canvas.classicWidth * popup.uiScale) + margins : Infinity
     }
     readonly property Item scaledContent: FocusScope {
         parent: dialogSurface
+        x: Math.round(popup.sideMargin * popup.uiScale)
+        y: Math.round(popup.topMargin * popup.uiScale)
         focus: true
         scale: popup.uiScale
         transformOrigin: Item.TopLeft
@@ -354,6 +471,7 @@ PlasmaCore.Dialog {
             readonly property real savedOpacity: popup.dark ? material.darkOpacity : material.lightOpacity
             readonly property color fill: LauncherGlass.base(savedOpacity)
             property real rimWidth: popup.smartSearch ? 0.5 : 1
+            property bool paintsSurface: true
             property real radius: capsule ? Math.min(width, height) / 2 : 38
             readonly property var glassRegion: {
                 const region = {x: x, y: y, width: width, height: height, radius: radius};
@@ -364,6 +482,7 @@ PlasmaCore.Dialog {
 
             Loader {
                 anchors.fill: parent
+                visible: pane.paintsSurface
                 sourceComponent: pane.circularCorners ? roundedGlass : shapedGlass
             }
             Component {
@@ -393,6 +512,33 @@ PlasmaCore.Dialog {
             }
         }
 
+        // While the circles bud out of the field, one smooth-min field draws the
+        // pill, the circles and the bridges between them as a single surface.
+        ShaderEffect {
+            id: bridges
+            visible: popup.bridgeRadius > 0.01 && field.visible
+            readonly property real bleed: 32
+            x: -bleed
+            y: -bleed
+            width: canvas.width + 2 * bleed
+            height: popup.barHeight + 2 * bleed
+            readonly property var c: popup.circles.map(circle => ({x: circle.x + bleed, r: circle.r}))
+            property vector2d size: Qt.vector2d(width, height)
+            property vector4d box: Qt.vector4d(bleed + field.width / 2, bleed + popup.barHeight / 2, field.width / 2, popup.barHeight / 2)
+            property real radius: Math.min(field.width, popup.barHeight) / 2
+            property vector4d circle01: Qt.vector4d(c[0].x, c[0].r, c[1].x, c[1].r)
+            property vector4d circle23: Qt.vector4d(c[2].x, c[2].r, c[3].x, c[3].r)
+            property real smoothing: popup.bridgeRadius
+            property color fillTop: field.inputStops[0]
+            property color fillUpper: field.inputStops[1]
+            property color fillLower: field.inputStops[2]
+            property color fillBottom: field.inputStops[3]
+            property vector4d stopPositions: Qt.vector4d(0, 0.025, 0.07, 1)
+            property color circleFill: field.fill
+            property color rim: "#30ffffff"
+            fragmentShader: Qt.resolvedUrl("icons/spotlight-bridges.frag.qsb")
+        }
+
         GlassPane {
             id: field
             surfaceGradient: popup.siriSurface ? siriInputGlass : popup.modeButtons ? inputGlass : null
@@ -401,11 +547,14 @@ PlasmaCore.Dialog {
                 GradientStop { position: 0; color: "black" }
                 GradientStop { position: 0.75; color: "transparent" }
             }
+            readonly property var inputStops: [Qt.rgba(0.01, 0.01, 0.012, 0.86 + 0.12 * field.fill.a),
+                Qt.rgba(0.03, 0.03, 0.035, 0.36 + 0.16 * field.fill.a), Qt.rgba(0.08, 0.08, 0.09, 0.025 + 0.06 * field.fill.a),
+                Qt.rgba(0.12, 0.12, 0.13, 0.06 + 0.12 * field.fill.a)]
             readonly property Gradient inputGlass: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(0.01, 0.01, 0.012, 0.86 + 0.12 * field.fill.a) }
-                GradientStop { position: 0.025; color: Qt.rgba(0.03, 0.03, 0.035, 0.36 + 0.16 * field.fill.a) }
-                GradientStop { position: 0.07; color: Qt.rgba(0.08, 0.08, 0.09, 0.025 + 0.06 * field.fill.a) }
-                GradientStop { position: 1; color: Qt.rgba(0.12, 0.12, 0.13, 0.06 + 0.12 * field.fill.a) }
+                GradientStop { position: 0; color: field.inputStops[0] }
+                GradientStop { position: 0.025; color: field.inputStops[1] }
+                GradientStop { position: 0.07; color: field.inputStops[2] }
+                GradientStop { position: 1; color: field.inputStops[3] }
             }
             material: popup.siriSurface ? popup.siriOptics : popup.appsOptics
             visible: !popup.previewing
@@ -413,7 +562,8 @@ PlasmaCore.Dialog {
             radius: popup.chat ? Math.min(height / 2, 25) : capsule ? Math.min(width, height) / 2 : 38
             width: popup.smartSearch && !popup.chat && !popup.previewing
                 ? Math.min(canvas.width, kicker.appsWindow.compactWidth)
-                : canvas.width - buttons.count * (popup.modeButtonSize + popup.modeButtonGap)
+                : Math.min(canvas.width, popup.fieldSpan)
+            paintsSurface: !bridges.visible
             x: popup.smartSearch ? (canvas.width - width) / 2 : 0
             y: 0
             height: popup.chat || (!popup.smartSearch && !popup.browsing) ? popup.barHeight + popup.bodyHeight : popup.barHeight
@@ -455,13 +605,14 @@ PlasmaCore.Dialog {
                 id: button
                 z: 1
                 required property int index
-                x: field.width + popup.modeButtonGap + index * (width + popup.modeButtonGap)
-                y: Math.round((popup.barHeight - height) / 2)
-                width: popup.modeButtonSize; height: width
+                readonly property var circle: popup.circles[index]
+                x: circle.x - circle.r
+                y: popup.barHeight / 2 - circle.r
+                width: 2 * circle.r; height: width
                 capsule: true
-                visible: width > 0
+                visible: circle.r > 0.5
+                paintsSurface: !bridges.visible
                 enabled: popup.modeButtons
-                opacity: popup.chooserProgress
                 hovered: pointer.containsMouse
                 rim: popup.modeIndex === index ? field.Kirigami.Theme.highlightColor
                     : hovered ? "#58ffffff" : "#30ffffff"
@@ -470,7 +621,9 @@ PlasmaCore.Dialog {
                     anchors.centerIn: parent
                     width: popup.modeIconSizes[button.index]
                     height: width
-                    scale: Math.min(popup.chooserProgress, button.width / width)
+                    visible: button.circle.r >= 10 * popup.metaUnit && button.circle.alpha > 0.02
+                    opacity: button.circle.alpha
+                    scale: button.circle.scale
                     fillMode: Image.PreserveAspectFit
                     // The canvas supplies the launcher scale. Rasterize once at its final resolution.
                     sourceSize.height: Math.ceil(height * popup.uiScale)
@@ -649,7 +802,7 @@ PlasmaCore.Dialog {
             parent: pageContents
             y: body.y + 10; x: kicker.categorySideInset
             width: canvas.width - 2 * x
-            visible: popup.modeMenu && !bodyResize.running && popup.bodyHeight === popup.modeMenuHeight
+            visible: popup.modeMenu && !bodyMotion.active && popup.bodyHeight === popup.modeMenuHeight
             Controls.ItemDelegate {
                 visible: popup.lastQuestion.length > 0
                 hoverEnabled: true
