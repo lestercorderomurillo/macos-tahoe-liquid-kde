@@ -1861,11 +1861,12 @@ def installer_palette(dark):
 
 class ApplyScreen(QWidget):
     def __init__(self, wizard, screen):
-        flags = Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool
+        flags = Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint
         super().__init__(None, flags)
         self.setScreen(screen)
         self.setGeometry(screen.geometry())
         self.setObjectName("applyScreen")
+        self.setWindowTitle(wizard.t("Applying appearance…"))
         self.setStyleSheet("""
             QWidget#applyScreen { background: black; }
             QProgressBar { background: #323232; border: 0; border-radius: 3px; }
@@ -1945,6 +1946,8 @@ class ApplyScreen(QWidget):
 
     def show_failure(self):
         self.exit_button.show()
+        self.raise_()
+        self.activateWindow()
         self.idle.stop()
         self.fade_toggle(True)
 
