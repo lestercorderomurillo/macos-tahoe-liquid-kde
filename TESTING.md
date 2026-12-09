@@ -7,6 +7,8 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+**Floating Dock with a maximized window.** In isolated CachyOS Plasma 6.7.4 Wayland sessions, the Always Visible Dock's bottom padding fell from 8 logical pixels to 0 on maximize before the fix. The candidate kept 8 with the window touching, including after floating was turned off and back on. In a single-output KDE neon Plasma 6.8.1 Wayland VM with Golden Gate defaults, maximizing Dolphin left 93 logical pixels for the Dock and its margin. Auto Hide and Dodge Windows each released the reserved space, hid the Dock and revealed it on pointer pressure. Restoring Dolphin revealed the dodging Dock. Plasma and KWin reported one themed bottom panel when visible. Starting and closing Konsole changed its width from 942 to 1011 logical pixels and back. The captured Dock pixels matched before and after that cycle and after reloading Liquid Glass. The reporter's displaced second outline was not reproduced. These runs covered Wayland on one output.
+
 ## Recommended upgrade to 0.106.11
 
 On 2026-12-08, an isolated Tahoe checkout at v0.106.10 ran the previous installer's `--check-update` and `--update` commands against the public recommended channel. It discovered v0.106.11 and fast-forwarded to its published tag (`5da298b5fe46`). VERSION matched. This exercised the source update. The Golden Gate Dock qualification separately covered KDE neon Plasma 6.8.1 on Wayland and 32 focused Dock tests.
