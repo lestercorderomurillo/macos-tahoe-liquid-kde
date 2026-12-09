@@ -1059,7 +1059,7 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
     // Application windows may submit alpha buffers without a blur protocol.
     // Decide which pixels need the fallback from the live surface at paint time.
     const bool implicitClient = !content && (w->isNormalWindow() || w->isDialog())
-        && !w->isPopupWindow() && !w->isDock() && !w->isDesktop()
+        && w->isManaged() && !w->isDNDIcon() && !w->isPopupWindow() && !w->isDock() && !w->isDesktop()
         && resourceClass != QStringLiteral("plasmashell")
         && resourceClass != QStringLiteral("org.kde.plasmashell");
 
@@ -1696,7 +1696,7 @@ bool BlurEffect::shouldBlur(const EffectWindow* w, int mask, const WindowPaintDa
         return false;
     }
 
-    if (w->isDesktop()) {
+    if (w->isDesktop() || w->isDNDIcon()) {
         return false;
     }
 
