@@ -616,6 +616,33 @@ PlasmoidItem {
         return !reverseMode;
     }
 
+    // Plasma drops the frame border on the screen edge whenever the panel
+    // de-floats (a maximized window touches it), which squares the Dock's
+    // corners and its glass mask. Keep every border so the Dock stays rounded.
+    function roundDockFrame() {
+        let view = tasks.parent;
+        while (view && !view.hasOwnProperty("floatingnessTarget")) view = view.parent;
+        if (!view) return false;
+        for (const item of view.children) {
+            if (!item.hasOwnProperty("enabledBorders") || !item.hasOwnProperty("imagePath")) continue;
+            const keep = () => {
+                if (item.enabledBorders !== KSvg.FrameSvg.AllBorders) item.enabledBorders = KSvg.FrameSvg.AllBorders;
+            };
+            item.enabledBordersChanged.connect(keep);
+            keep();
+        }
+        return true;
+    }
+
+    Timer {
+        id: roundDockFrameTimer
+        interval: 250
+        repeat: true
+        running: true
+        onTriggered: if (tasks.roundDockFrame() || ++triesUsed > 40) stop()
+        property int triesUsed: 0
+    }
+
     Component.onCompleted: {
         TaskTools.taskManagerInstanceCount += 1;
         requestLayout.connect(iconGeometryTimer.restart);
