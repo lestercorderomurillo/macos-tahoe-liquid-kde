@@ -52,7 +52,7 @@ Item {
         parent: calendar.clock
         property var settings: calendar.appearance
         property bool wallpaperTint: calendar.wallpaperTint
-        readonly property bool ready: status === Loader.Ready && item.clockValid
+        readonly property bool ready: status === Loader.Ready && !!item && item.clockValid
         visible: ready
         anchors.centerIn: parent
         anchors.alignWhenCentered: false

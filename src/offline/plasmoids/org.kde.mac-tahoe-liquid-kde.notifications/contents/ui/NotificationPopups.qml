@@ -61,7 +61,8 @@ QtObject {
     function forget(item) { hosts = hosts.filter(value => value !== item); }
     property date now: new Date()
     property Timer clock: Timer {
-        interval: 1000; running: !!service.host; repeat: true
+        interval: 1000; repeat: true
+        running: !!service.host && service.settings.notificationsInhibitedUntil > service.now
         onTriggered: service.now = new Date()
     }
     property var settings: nativeSettings
