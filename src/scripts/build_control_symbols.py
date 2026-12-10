@@ -48,6 +48,7 @@ GLYPHS = {
     'notification-options': ('chevron.down', '100188', 16),
     'settings': ('gear', '10035F', 22),
     'chevron-right': ('chevron.right', '10018A', 12),
+    'speedometer': ('speedometer', '10037E', 20),
 }
 # macOS Tahoe draws these secondary contours at reduced opacity.
 SECONDARY_OPACITY = '.55'

@@ -146,9 +146,6 @@ msgstr "Zusätzliche Symbole ausblenden"
 msgid "Hide widgets and mute alerts"
 msgstr "Widgets ausblenden und Hinweise stummschalten"
 
-msgid "High Power"
-msgstr "Hohe Leistung"
-
 msgid "Known Networks"
 msgstr "Bekannte Netzwerke"
 
@@ -235,6 +232,9 @@ msgstr "Anhalten"
 
 msgid "Pause notifications for one hour"
 msgstr "Benachrichtigungen für eine Stunde anhalten"
+
+msgid "Performance"
+msgstr "Leistung"
 
 msgid "Play or pause"
 msgstr "Wiedergeben oder anhalten"

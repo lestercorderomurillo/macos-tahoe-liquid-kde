@@ -146,9 +146,6 @@ msgstr "Ukryj ukryte ikony"
 msgid "Hide widgets and mute alerts"
 msgstr "Ukryj widżety i wycisz alerty"
 
-msgid "High Power"
-msgstr "Wysoka moc"
-
 msgid "Known Networks"
 msgstr "Znane sieci"
 
@@ -235,6 +232,9 @@ msgstr "Wstrzymaj"
 
 msgid "Pause notifications for one hour"
 msgstr "Powiadomienia zawieszają się przez godzinę"
+
+msgid "Performance"
+msgstr "Wydajność"
 
 msgid "Play or pause"
 msgstr "/Zagraj lub przerwij"

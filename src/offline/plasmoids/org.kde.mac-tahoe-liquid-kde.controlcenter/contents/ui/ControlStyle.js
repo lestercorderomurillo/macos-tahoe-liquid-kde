@@ -20,7 +20,7 @@ function foreground(item, window, base) {
     return window && typeof window.foregroundFor === "function" ? window.foregroundFor(item, base) : base;
 }
 function symbol(name) {
-    var names = {"mac-menu-chevron":"notification-options", "mac-chevron-right":"chevron-right","mac-menu-lock":"lock","mac-brightness-low":"sun-low", "network-wired-symbolic":"ethernet", "mac-stage-manager":"stage-manager", "mac-mirroring":"mirroring", "mac-appearance":"appearance", "mac-screenshot":"screenshot", "mac-airdrop-off":"airdrop-off", "mac-airplay":"airplay", "mac-speaker-low":"speaker-low", "network-wireless":"wifi", "network-wireless-offline":"wifi-off",
+    var names = {"mac-menu-chevron":"notification-options", "mac-chevron-right":"chevron-right","mac-menu-lock":"lock","mac-brightness-low":"sun-low", "network-wired-symbolic":"ethernet", "mac-speedometer":"speedometer", "mac-stage-manager":"stage-manager", "mac-mirroring":"mirroring", "mac-appearance":"appearance", "mac-screenshot":"screenshot", "mac-airdrop-off":"airdrop-off", "mac-airplay":"airplay", "mac-speaker-low":"speaker-low", "network-wireless":"wifi", "network-wireless-offline":"wifi-off",
         "preferences-system-bluetooth":"bluetooth", "battery":"battery",
         "weather-clear-night":"moon", "notifications":"bell", "configure":"settings",
         "audio-x-generic":"music", "media-skip-backward":"previous", "media-skip-forward":"next",
@@ -33,4 +33,17 @@ function symbol(name) {
     }
     if (/^network-wireless/.test(name)) name = /off|disabled|unavailable/.test(name) ? "network-wireless-offline" : "network-wireless";
     return names[name] ? Qt.resolvedUrl("symbols/mttkde-control-" + names[name] + ".svg") : name;
+}
+// Energy Mode: one symbol per power profile, and macOS's Low Power yellow.
+var lowPowerYellow = "#ffcc00";
+function energySymbol(profile) {
+    return profile === "power-saver" ? "battery-20" : profile === "performance" ? "mac-speedometer" : "battery";
+}
+// Charge level bars: green, orange when low and red when nearly empty on
+// battery; yellow in Low Power Mode, matching the menu bar battery.
+function levelColor(level, charging, lowPower) {
+    if (lowPower) return lowPowerYellow;
+    if (!charging && level <= 10) return "#ff3b30";
+    if (!charging && level <= 20) return "#ff9500";
+    return "#34c759";
 }

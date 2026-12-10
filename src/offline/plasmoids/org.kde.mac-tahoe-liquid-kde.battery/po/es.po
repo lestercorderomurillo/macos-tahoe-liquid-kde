@@ -149,9 +149,6 @@ msgstr "Ocultar los iconos adicionales"
 msgid "Hide widgets and mute alerts"
 msgstr "Ocultar widgets y silenciar alertas"
 
-msgid "High Power"
-msgstr "Alto rendimiento"
-
 msgid "Known Networks"
 msgstr "Redes conocidas"
 
@@ -238,6 +235,9 @@ msgstr "Pausar"
 
 msgid "Pause notifications for one hour"
 msgstr "Pausar las notificaciones durante una hora"
+
+msgid "Performance"
+msgstr "Rendimiento"
 
 msgid "Play or pause"
 msgstr "Reproducir o pausar"

@@ -149,9 +149,6 @@ msgstr "Verberg verborgen iconen"
 msgid "Hide widgets and mute alerts"
 msgstr "Widgets verbergen en meldingsgeluiden dempen"
 
-msgid "High Power"
-msgstr "Hoogste kracht"
-
 msgid "Known Networks"
 msgstr "Bekende netwerken"
 
@@ -238,6 +235,9 @@ msgstr "Pauzeren"
 
 msgid "Pause notifications for one hour"
 msgstr "Een uur pauze maken van de kennisgevingen"
+
+msgid "Performance"
+msgstr "Prestatie"
 
 msgid "Play or pause"
 msgstr "Speel of pauze"

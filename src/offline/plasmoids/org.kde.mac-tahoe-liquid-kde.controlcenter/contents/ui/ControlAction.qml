@@ -22,6 +22,8 @@ QQC.AbstractButton {
     property bool compact: false
     property bool iconDisc: false
     property color activeSymbolColor: "#008aff"
+    // Colours an inactive symbol, such as the battery in Low Power yellow.
+    property color symbolTint: "transparent"
     // macOS: the symbol disc toggles the service, the rest of the tile opens its module.
     property bool discToggles: false
     // Modules with a detail menu show a translucent chevron while hovered.
@@ -63,7 +65,7 @@ QQC.AbstractButton {
             width: action.symbolSize; height: width
             roundToIconSize: false
             source: Style.symbol(action.symbol)
-            color: action.active ? action.activeSymbolColor : Style.foreground(this, Window.window, Kirigami.Theme.textColor)
+            color: action.active ? action.activeSymbolColor : action.symbolTint.a > 0 ? action.symbolTint : Style.foreground(this, Window.window, Kirigami.Theme.textColor)
             // An inactive service symbol (AirDrop Off) is dimmed, as on macOS.
             opacity: !action.enabled ? 0.35 : action.serviceOff ? 0.5 : 1
         }

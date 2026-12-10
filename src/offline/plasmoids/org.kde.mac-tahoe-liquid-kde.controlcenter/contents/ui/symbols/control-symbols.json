@@ -160,6 +160,12 @@
       "source": "bundled Apple font; unchanged contours, uniform scale and translation",
       "sha256": "a90d87f612d4efa1d7390a5a3a51c87a97de900cb71c66290fb3c30ae8ea65f3"
     },
+    "speedometer": {
+      "symbol": "speedometer",
+      "glyph": "uni10037E.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "b41ccc72c81c9a7cc356cbbbc49fd39ba065dc80887350cf0d250e7e3bc4b4b5"
+    },
     "stage-manager": {
       "source": "vector reconstruction from supplied macOS reference",
       "reference": "https://gist.githubusercontent.com/RoxasYTB/b552334b7afd3ff281a4a0fe71a0b00a/raw/reference-macos-tahoe-control-center.png",

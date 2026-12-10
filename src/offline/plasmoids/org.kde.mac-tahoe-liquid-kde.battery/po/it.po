@@ -149,9 +149,6 @@ msgstr "Nascondi le icone aggiuntive"
 msgid "Hide widgets and mute alerts"
 msgstr "Nascondi i widget e silenzia gli avvisi"
 
-msgid "High Power"
-msgstr "Prestazioni elevate"
-
 msgid "Known Networks"
 msgstr "Reti conosciute"
 
@@ -238,6 +235,9 @@ msgstr "Pausa"
 
 msgid "Pause notifications for one hour"
 msgstr "Sospendi le notifiche per un’ora"
+
+msgid "Performance"
+msgstr "Prestazioni"
 
 msgid "Play or pause"
 msgstr "Riproduci o metti in pausa"

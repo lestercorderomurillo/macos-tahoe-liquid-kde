@@ -149,9 +149,6 @@ msgstr "숨겨진 아이콘을 숨기"
 msgid "Hide widgets and mute alerts"
 msgstr "위젯을 숨기고 알림음 끄기"
 
-msgid "High Power"
-msgstr "높은 힘"
-
 msgid "Known Networks"
 msgstr "알려진 네트워크"
 
@@ -238,6 +235,9 @@ msgstr "일시 정지"
 
 msgid "Pause notifications for one hour"
 msgstr "통지 1시간 동안 중단"
+
+msgid "Performance"
+msgstr "성능"
 
 msgid "Play or pause"
 msgstr "재생 또는 일시 중지"

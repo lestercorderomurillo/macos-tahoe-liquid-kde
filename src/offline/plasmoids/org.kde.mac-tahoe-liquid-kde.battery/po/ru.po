@@ -149,9 +149,6 @@ msgstr "Свернуть список значков"
 msgid "Hide widgets and mute alerts"
 msgstr "Скрыть виджеты и отключить звуки оповещений"
 
-msgid "High Power"
-msgstr "Высокая производительность"
-
 msgid "Known Networks"
 msgstr "Известные сети"
 
@@ -238,6 +235,9 @@ msgstr "Пауза"
 
 msgid "Pause notifications for one hour"
 msgstr "Приостановить уведомления на один час"
+
+msgid "Performance"
+msgstr "Производительность"
 
 msgid "Play or pause"
 msgstr "Воспроизвести или приостановить"

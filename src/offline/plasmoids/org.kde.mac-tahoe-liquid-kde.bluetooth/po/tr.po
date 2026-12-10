@@ -146,9 +146,6 @@ msgstr "Gizli simgeler gizle"
 msgid "Hide widgets and mute alerts"
 msgstr "Araç takımlarını gizle ve uyarıları sessize al"
 
-msgid "High Power"
-msgstr "Yüksek Güç"
-
 msgid "Known Networks"
 msgstr "Bilinen Ağlar"
 
@@ -235,6 +232,9 @@ msgstr "Duraklat"
 
 msgid "Pause notifications for one hour"
 msgstr "İletişimleri bir saatlik duraklama"
+
+msgid "Performance"
+msgstr "Başarım"
 
 msgid "Play or pause"
 msgstr "Çalın veya durun"

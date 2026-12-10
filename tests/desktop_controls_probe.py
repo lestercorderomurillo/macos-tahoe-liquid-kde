@@ -546,21 +546,55 @@ battery.setProperty('hasInternalBatteries',True);QTest.qWait(10)
 assert child(power,'batteryPercent').property('text') == '73%'
 battery.setProperty('percent',41);QTest.qWait(10)
 assert child(power,'batteryPercent').property('text') == '41%'
+# The heading shows a level bar beside the percentage, coloured by the charge.
+levelBar = child(power,'batteryLevelBar')
+assert levelBar.property('visible') and levelBar.property('fillColor') == QColor('#34c759')
+assert abs(child(levelBar,'levelBarFill').property('width') - levelBar.property('width') * 0.41) < 0.01
+battery.setProperty('pluggedIn',False);battery.setProperty('percent',15);QTest.qWait(10)
+assert levelBar.property('fillColor') == QColor('#ff9500')
+battery.setProperty('percent',8);QTest.qWait(10)
+assert levelBar.property('fillColor') == QColor('#ff3b30')
+battery.setProperty('pluggedIn',True);battery.setProperty('percent',41);QTest.qWait(10)
 # Energy modes are rows on the menu's own glass, not a separate opaque list.
 assert child(power,'powerProfile').property('visible')
 def profileRows():
     rows = [item for item in child(power,'powerProfile').childItems() if item.objectName() == 'powerProfileRow']
     return sorted(rows, key=lambda row: row.property('y'))
-assert [row.property('text') for row in profileRows()] == ['Low Power','Automatic','High Power']
+assert [row.property('text') for row in profileRows()] == ['Low Power','Automatic','Performance']
+assert [row.property('symbol') for row in profileRows()] == ['battery-20','battery','mac-speedometer']
 assert [row.property('selected') for row in profileRows()] == [False,True,False]
+assert not any(row.property('tinted') for row in profileRows())
 profiles.setProperty('activeProfile','power-saver');QTest.qWait(10)
 assert [row.property('selected') for row in profileRows()] == [True,False,False]
+# Low Power, when chosen, is drawn in its yellow, as is the heading's bar.
+assert [row.property('tinted') for row in profileRows()] == [True,False,False]
+assert profileRows()[0].property('tint') == QColor('#ffcc00')
+assert levelBar.property('fillColor') == QColor('#ffcc00')
 click(profileRows()[2])
 assert profiles.property('requested') == 'performance'
 battery.setProperty('pluggedIn',False);QTest.qWait(10)
 assert child(power,'batterySource').property('text') == 'Power Source: Battery'
 battery.setProperty('pluggedIn',True);QTest.qWait(10)
 assert child(power,'batterySource').property('text') == 'Power Source: Power Adapter'
+# Peripheral batteries form their own section, laid out like the heading.
+devices = fake('''ListModel {
+    property bool hasInternalBatteries: true
+    property int percent: 80
+    property int state: 0
+    property bool pluggedIn: false
+    ListElement { IsPowerSupply: true; PrettyName: "Internal battery"; Percent: 80 }
+    ListElement { IsPowerSupply: false; PrettyName: "Engineer 1 Mouse"; Percent: 50 }
+    function unplugMouse() { setProperty(1, "IsPowerSupply", true) }
+}''')
+devicesView = component('BatteryView.qml',{'battery':devices,'profiles':profiles});QTest.qWait(10)
+deviceRows = [item for item in devicesView.childItems() if item.objectName() == 'peripheralBattery']
+assert [row.property('visible') for row in deviceRows] == [False,True]
+assert devicesView.property('peripheralCount') == 1
+assert child(deviceRows[1],'peripheralName').property('text') == 'Engineer 1 Mouse'
+assert child(deviceRows[1],'peripheralPercent').property('text') == '50%'
+assert child(deviceRows[1],'peripheralLevelBar').property('fillColor') == QColor('#34c759')
+QMetaObject.invokeMethod(devices,'unplugMouse');QTest.qWait(10)
+assert devicesView.property('peripheralCount') == 0
 # The menu-bar battery fills to the charge level with the percentage cut out,
 # red when nearly empty on battery and yellow in Low Power Mode.
 glyph = component('BatteryGlyph.qml', {'percent': 69, 'color': QColor('white')})
@@ -921,7 +955,15 @@ notice.close()
 summaryRows=Rows([dict(Type=4,ConnectionState=2,Name='docker0'),
                   dict(Type=13,ConnectionState=2,Name='Ethernet LAN'),
                   dict(Type=14,ConnectionState=0,Name='Offline Wi-Fi')])
-overview=component('ControlView.qml', {'connections':summaryRows, 'batteryState':battery})
+overview=component('ControlView.qml', {'connections':summaryRows, 'batteryState':battery, 'energyProfiles':profiles})
+# The battery tile shows the Energy Mode: yellow Low Power, a gauge for Performance.
+batteryAction=child(overview,'batteryAction')
+profiles.setProperty('activeProfile','balanced');QTest.qWait(10)
+assert batteryAction.property('symbol') == 'battery' and batteryAction.property('symbolTint').alpha() == 0
+profiles.setProperty('activeProfile','power-saver');QTest.qWait(10)
+assert batteryAction.property('symbol') == 'battery-20' and batteryAction.property('symbolTint') == QColor('#ffcc00')
+profiles.setProperty('activeProfile','performance');QTest.qWait(10)
+assert batteryAction.property('symbol') == 'mac-speedometer' and batteryAction.property('symbolTint').alpha() == 0
 summary=child(overview,'connectionSummary')
 assert summary.property('subtitle') == 'Connected'
 assert summary.property('text') == 'Network'

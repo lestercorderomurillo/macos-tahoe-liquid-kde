@@ -146,9 +146,6 @@ msgstr "إخفاء الرموز الخفية"
 msgid "Hide widgets and mute alerts"
 msgstr "إخفاء الودجات وكتم التنبيهات"
 
-msgid "High Power"
-msgstr "قوة عالية"
-
 msgid "Known Networks"
 msgstr "الشبكات المعروفة"
 
@@ -235,6 +232,9 @@ msgstr "ألبث"
 
 msgid "Pause notifications for one hour"
 msgstr "توقف الإخطارات لمدة ساعة"
+
+msgid "Performance"
+msgstr "الأداء"
 
 msgid "Play or pause"
 msgstr "ألعاب أو توقف"

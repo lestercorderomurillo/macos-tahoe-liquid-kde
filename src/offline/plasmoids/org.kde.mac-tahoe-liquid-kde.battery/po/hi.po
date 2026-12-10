@@ -149,9 +149,6 @@ msgstr "छिपे हुए आइकन छिपाएं"
 msgid "Hide widgets and mute alerts"
 msgstr "विजेट छिपाएँ और अलर्ट म्यूट करें"
 
-msgid "High Power"
-msgstr "उच्च शक्ति"
-
 msgid "Known Networks"
 msgstr "ज्ञात नेटवर्क"
 
@@ -238,6 +235,9 @@ msgstr "विराम"
 
 msgid "Pause notifications for one hour"
 msgstr "सूचनाओं को एक घंटे के लिए रोकें"
+
+msgid "Performance"
+msgstr "निष्पादन"
 
 msgid "Play or pause"
 msgstr "खेलें या रुकें"

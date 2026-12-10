@@ -149,9 +149,6 @@ msgstr "收起隐藏的图标"
 msgid "Hide widgets and mute alerts"
 msgstr "隐藏小组件并静音提醒"
 
-msgid "High Power"
-msgstr "高功率"
-
 msgid "Known Networks"
 msgstr "已知网络"
 
@@ -238,6 +235,9 @@ msgstr "暂停"
 
 msgid "Pause notifications for one hour"
 msgstr "暂停通知一小时"
+
+msgid "Performance"
+msgstr "性能"
 
 msgid "Play or pause"
 msgstr "播放或暂停"

@@ -149,9 +149,6 @@ msgstr "隠されたアイコンを隠す"
 msgid "Hide widgets and mute alerts"
 msgstr "ウィジェットを隠してアラートを消音"
 
-msgid "High Power"
-msgstr "高権"
-
 msgid "Known Networks"
 msgstr "既知のネットワーク"
 
@@ -238,6 +235,9 @@ msgstr "一時停止"
 
 msgid "Pause notifications for one hour"
 msgstr "1時間間の通知を停止する"
+
+msgid "Performance"
+msgstr "パフォーマンス"
 
 msgid "Play or pause"
 msgstr "演奏または休憩"
