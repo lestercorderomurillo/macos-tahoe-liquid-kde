@@ -341,7 +341,7 @@ Item {
             throw new Error("slow_sweep_wave_propagation: hovered target did not magnify (scale="
                 + target.scale.toFixed(3) + ")");
         }
-        if (left1.scale < 1.24 || left1.scale > 1.32 || right1.scale < 1.24 || right1.scale > 1.32) {
+        if (left1.scale < 1.26 || left1.scale > 1.33 || right1.scale < 1.26 || right1.scale > 1.33) {
             throw new Error("slow_sweep_wave_propagation: +-1 neighbors out of peaked curve range (left1="
                 + left1.scale.toFixed(3) + ", right1=" + right1.scale.toFixed(3) + ")");
         }
@@ -349,8 +349,8 @@ Item {
             throw new Error("slow_sweep_wave_propagation: center not clearly taller than +-1 (target="
                 + target.scale.toFixed(3) + ", left1=" + left1.scale.toFixed(3) + ", right1=" + right1.scale.toFixed(3) + ")");
         }
-        if (left2.scale < 1.03 || left2.scale > 1.09 || right2.scale < 1.03 || right2.scale > 1.09) {
-            throw new Error("slow_sweep_wave_propagation: +-2 neighbors out of peaked curve range (left2="
+        if (left2.scale < 1.10 || left2.scale > 1.15 || right2.scale < 1.10 || right2.scale > 1.15) {
+            throw new Error("slow_sweep_wave_propagation: +-2 outer pyramid icons out of 1.125 range (left2="
                 + left2.scale.toFixed(3) + ", right2=" + right2.scale.toFixed(3) + ")");
         }
         if (Math.abs(distant.scale - 1.0) > 0.01) {
@@ -830,7 +830,7 @@ Item {
         const s1 = taskRepeater.itemAt(3).dockIcon.scale;
         const s2 = taskRepeater.itemAt(2).dockIcon.scale;
         const s3 = taskRepeater.itemAt(1).dockIcon.scale;
-        if (s0 < 1.48 || (s0 - s1) < 0.18 || s1 < 1.24 || s1 > 1.32 || s2 < 1.03 || s2 > 1.09 || s3 > 1.005) {
+        if (s0 < 1.48 || (s0 - s1) < 0.18 || s1 < 1.26 || s1 > 1.33 || s2 < 1.10 || s2 > 1.15 || s3 > 1.005) {
             throw new Error("extreme_edge_hover_no_tremor: peaked 5-icon curve out of range (s0="
                 + s0.toFixed(3) + ", s1=" + s1.toFixed(3) + ", s2=" + s2.toFixed(3) + ", s3=" + s3.toFixed(3) + ")");
         }

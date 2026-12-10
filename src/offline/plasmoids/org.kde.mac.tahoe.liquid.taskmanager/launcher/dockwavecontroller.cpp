@@ -25,10 +25,11 @@
 
 namespace {
 // Exact integer multiple of inter-cell pitch (3.0 * pitch) affects 5 icons
-// with a peaked macOS bell curve (center: 100%, +-1: 55.3%, +-2: 10.9%,
-// +-3+: 0%). Both c and c^3 have harmonics m <= 3 < 6, so Poisson summation
-// over 6 slots (2R / pitch) cancels every non-DC harmonic identically
-// (sum == 2.325 across uniform interior strips -> zero periodic ripple).
+// with a peaked macOS pyramid (center: 100%, +-1: 58.1%, +-2: 25.0%,
+// +-3+: 0%). The cubic shaping term c*(1-c)*(4c-1) vanishes identically at
+// center (c=1), +-2 (c=0.25), and +-3 (c=0), lowering only +-1 while keeping
+// all harmonics m <= 3 < 6 so Poisson summation over 6 slots cancels every
+// non-DC harmonic identically (sum == 2.6625 -> zero periodic ripple).
 constexpr qreal kWaveRadiusPitchFactor = 3.0;
 constexpr qreal kSeparatorPitchCutoffRatio = 1.45;
 constexpr qreal kDefaultTaskGap = 4.0;
@@ -595,10 +596,11 @@ double DockWaveController::raisedCosineKernel(double distance, double radius)
     if (radius <= 0.0 || distance >= radius) {
         return 0.0;
     }
-    // Peaked 5-icon macOS bell curve: center 100%, +-1 55.3%, +-2 10.9%, +-3+ 0%.
-    // All harmonics m <= 3 < 6 cancel identically under Poisson summation at R = 3 * pitch.
+    // Keep center (c=1 -> 1.000) and +-2 outer icons (c=0.25 -> 0.250) intact
+    // while lowering only +-1 (c=0.75 -> 0.58125). All harmonics m <= 3 < 6
+    // cancel identically under Poisson summation at R = 3 * pitch.
     const double c = 0.5 * (1.0 + std::cos(kPi * distance / radius));
-    return 0.40 * c + 0.60 * c * c * c;
+    return c - 0.45 * c * (1.0 - c) * (4.0 * c - 1.0);
 }
 
 bool DockWaveController::isDockTooltipCandidate(const QWindow *window, const QVector<QPointer<QWindow>> &registered)
