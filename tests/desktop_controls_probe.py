@@ -568,8 +568,20 @@ assert child(glyph, 'batteryGlyphCaption').property('text') == '69'
 assert abs(child(glyph, 'batteryFill').property('width') - 27 * 0.69) <= 0.5
 glyph.setProperty('percent', 8);QTest.qWait(10)
 assert glyph.property('fillColor') == QColor('#ff3b30')
-glyph.setProperty('charging', True);QTest.qWait(10)
+# Plugging in after the glyph has drawn must still show the bolt and make
+# room for it; a hidden mask item kept the bolt hidden and the gap stale.
+glyphWindow=QQuickWindow();glyphWindow.setGeometry(0,0,60,30)
+glyph.setParentItem(glyphWindow.contentItem());glyphWindow.show();QTest.qWait(50)
+bolt = child(glyph, 'batteryGlyphBolt'); mark = child(glyph, 'batteryGlyphCaption').parentItem()
+assert not bolt.property('visible')
+plainWidth = mark.property('width')
+glyph.setProperty('charging', True);QTest.qWait(50)
 assert glyph.property('fillColor') == QColor('white')
+assert bolt.property('visible') and mark.property('width') > plainWidth
+glyph.setProperty('charging', False);QTest.qWait(50)
+assert not bolt.property('visible') and mark.property('width') == plainWidth
+glyph.setProperty('charging', True);QTest.qWait(10)
+glyphWindow.close()
 glyph.setProperty('lowPower', True);QTest.qWait(10)
 assert glyph.property('fillColor') == QColor('#ffcc00')
 # Operate an energy mode row through real pointer input; no popup window opens.

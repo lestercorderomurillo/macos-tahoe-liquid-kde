@@ -71,22 +71,32 @@ Item {
         anchors.fill: parent
         visible: glyph.cut
         source: art
-        maskSource: cutout
+        maskSource: cutoutSource
         invert: true
+    }
+    // A hidden mask item counts its children as hidden too, so a bolt or
+    // digits that change after the first frame never reach the mask: plugging
+    // in after login showed a gap without a bolt. Keep the item visible and
+    // hide it from the scene through the texture instead.
+    ShaderEffectSource {
+        id: cutoutSource
+        anchors.fill: parent
+        visible: false
+        sourceItem: glyph.cut ? cutout : null
+        hideSource: true
+        smooth: true
+        textureSize: glyph.layerSize
     }
     // White where the capsule is cut away.
     Item {
         id: cutout
         anchors.fill: parent
-        visible: false
-        layer.enabled: glyph.cut
-        layer.smooth: true
-        layer.textureSize: glyph.layerSize
         Row {
             x: (body.width - width) / 2
             y: (body.height - height) / 2
             spacing: 0.5
             Shape {
+                objectName: "batteryGlyphBolt"
                 visible: glyph.charging
                 width: 6; height: 10
                 anchors.verticalCenter: parent.verticalCenter
