@@ -12,7 +12,7 @@ import time
 import json
 from pathlib import Path
 from PyQt6.QtCore import (QAbstractListModel, QModelIndex, QObject, QUrl, QMetaObject, QPluginLoader,
-                         Qt, QPoint, QPointF, Q_ARG, pyqtSlot, pyqtProperty, qInstallMessageHandler)
+                         Qt, QPoint, QPointF, Q_ARG, Q_RETURN_ARG, pyqtSlot, pyqtProperty, qInstallMessageHandler)
 from PyQt6.QtQml import QQmlComponent, QQmlEngine
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QTextDocument, QColor
@@ -586,6 +586,15 @@ assert levelBar.property('fillColor') == QColor('#ff3b30')
 battery.setProperty('smoothedRemainingMsec',0);QTest.qWait(10)
 assert timeLabel.property('text') == 'Not charging'
 battery.setProperty('state',0);battery.setProperty('percent',41);QTest.qWait(10)
+# Below Battery Settings, a link opens Info Center's Energy page; only
+# allow-listed modules launch, each in its own application.
+energyLink = child(power,'energyInformationLink')
+assert energyLink.property('visible') and energyLink.property('text') == 'Energy Information…'
+def linkCommand(name):
+    return QMetaObject.invokeMethod(energyLink, 'command', Qt.ConnectionType.DirectConnection, Q_RETURN_ARG('QVariant'), Q_ARG('QVariant', name))
+assert linkCommand('kcm_energyinfo') == 'kinfocenter kcm_energyinfo'
+assert linkCommand('kcm_powerdevilprofilesconfig') == 'systemsettings kcm_powerdevilprofilesconfig'
+assert linkCommand('kcm_unknown; rm -rf ~') == ''
 # Energy modes are rows on the menu's own glass, not a separate opaque list.
 assert child(power,'powerProfile').property('visible')
 def profileRows():

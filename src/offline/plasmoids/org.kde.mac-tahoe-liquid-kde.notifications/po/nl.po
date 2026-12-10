@@ -131,6 +131,9 @@ msgstr "Niet storen"
 msgid "Edit Controls"
 msgstr "Bewerkingsbeheer"
 
+msgid "Energy Information…"
+msgstr "Energie-informatie…"
+
 msgid "Energy Mode"
 msgstr "Energie-modus"
 

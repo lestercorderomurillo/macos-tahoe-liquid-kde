@@ -134,6 +134,9 @@ msgstr "通知を停止"
 msgid "Edit Controls"
 msgstr "コントロールを編集する"
 
+msgid "Energy Information…"
+msgstr "エネルギー情報…"
+
 msgid "Energy Mode"
 msgstr "エネルギーモード"
 

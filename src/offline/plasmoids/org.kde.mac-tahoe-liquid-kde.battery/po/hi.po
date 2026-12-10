@@ -134,6 +134,9 @@ msgstr "परेशान न करें"
 msgid "Edit Controls"
 msgstr "नियंत्रण संपादित करें"
 
+msgid "Energy Information…"
+msgstr "ऊर्जा जानकारी…"
+
 msgid "Energy Mode"
 msgstr "ऊर्जा मोड"
 

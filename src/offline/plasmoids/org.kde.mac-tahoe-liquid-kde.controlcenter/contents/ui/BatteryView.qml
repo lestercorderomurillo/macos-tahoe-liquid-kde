@@ -219,4 +219,16 @@ Page {
         background: Rectangle { radius: 8; color: Kirigami.Theme.textColor; opacity: parent.hovered || parent.activeFocus ? 0.10 : 0 }
         contentItem: ControlLabel { text: parent.text; verticalAlignment: Text.AlignVCenter }
     }
+    // Info Center's Energy page: capacity, health, cycles and history.
+    SettingsLink {
+        objectName: "energyInformationLink"
+        visible: !view.settingsPage
+        Layout.fillWidth: true
+        text: i18n("Energy Information…"); module: "kcm_energyinfo"
+        implicitHeight: 36
+        icon.name: ""
+        leftPadding: 6; rightPadding: 6
+        background: Rectangle { radius: 8; color: Kirigami.Theme.textColor; opacity: parent.hovered || parent.activeFocus ? 0.10 : 0 }
+        contentItem: ControlLabel { text: parent.text; verticalAlignment: Text.AlignVCenter }
+    }
 }

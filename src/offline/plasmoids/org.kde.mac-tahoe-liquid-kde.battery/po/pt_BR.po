@@ -134,6 +134,9 @@ msgstr "Não perturbe"
 msgid "Edit Controls"
 msgstr "Editar controles"
 
+msgid "Energy Information…"
+msgstr "Informações de energia…"
+
 msgid "Energy Mode"
 msgstr "Modo de energia"
 

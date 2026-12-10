@@ -134,6 +134,9 @@ msgstr "Не беспокоить"
 msgid "Edit Controls"
 msgstr "Изменить элементы управления"
 
+msgid "Energy Information…"
+msgstr "Сведения об энергопотреблении…"
+
 msgid "Energy Mode"
 msgstr "Режим энергопотребления"
 

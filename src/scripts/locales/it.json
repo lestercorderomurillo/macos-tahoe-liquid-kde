@@ -2022,5 +2022,6 @@
   "%1 until full": "Carica completa tra %1",
   "%1 remaining": "%1 rimanenti",
   "Not charging": "Non in carica",
-  "Not charging · %1": "Non in carica · %1"
+  "Not charging · %1": "Non in carica · %1",
+  "Energy Information…": "Informazioni sull’energia…"
 }

@@ -2022,5 +2022,6 @@
   "%1 until full": "완충까지 %1",
   "%1 remaining": "%1 남음",
   "Not charging": "충전 안 됨",
-  "Not charging · %1": "충전 안 됨 · %1"
+  "Not charging · %1": "충전 안 됨 · %1",
+  "Energy Information…": "에너지 정보…"
 }

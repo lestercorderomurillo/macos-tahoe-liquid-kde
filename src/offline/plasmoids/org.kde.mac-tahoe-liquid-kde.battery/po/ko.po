@@ -134,6 +134,9 @@ msgstr "방해 금지"
 msgid "Edit Controls"
 msgstr "제어장치 편집"
 
+msgid "Energy Information…"
+msgstr "에너지 정보…"
+
 msgid "Energy Mode"
 msgstr "에너지 모드"
 

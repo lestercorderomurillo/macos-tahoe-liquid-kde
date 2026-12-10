@@ -131,6 +131,9 @@ msgstr "عدم الإزعاج"
 msgid "Edit Controls"
 msgstr "تحرير التحكمات"
 
+msgid "Energy Information…"
+msgstr "معلومات الطاقة…"
+
 msgid "Energy Mode"
 msgstr "وضع الطاقة"
 

@@ -134,6 +134,9 @@ msgstr "Rahatsız etmeyin"
 msgid "Edit Controls"
 msgstr "Kontrolleri Düzenle"
 
+msgid "Energy Information…"
+msgstr "Enerji Bilgisi…"
+
 msgid "Energy Mode"
 msgstr "Enerji Modu"
 

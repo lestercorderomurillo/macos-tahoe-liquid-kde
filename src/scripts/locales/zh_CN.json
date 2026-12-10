@@ -2022,5 +2022,6 @@
   "%1 until full": "%1后充满",
   "%1 remaining": "剩余 %1",
   "Not charging": "未在充电",
-  "Not charging · %1": "未在充电 · %1"
+  "Not charging · %1": "未在充电 · %1",
+  "Energy Information…": "能源信息…"
 }

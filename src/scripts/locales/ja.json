@@ -2022,5 +2022,6 @@
   "%1 until full": "フル充電まで%1",
   "%1 remaining": "残り%1",
   "Not charging": "充電していません",
-  "Not charging · %1": "充電していません · %1"
+  "Not charging · %1": "充電していません · %1",
+  "Energy Information…": "エネルギー情報…"
 }
