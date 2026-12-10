@@ -301,9 +301,10 @@ Item {
         tooltipWindow.y = Math.round(win.y - tooltipWindow.height - 6);
         tooltipWindow.visible = true;
         LauncherInteraction.pauseForEvents(40);
-        // At 150% on a 68px icon, tooltip margin must lift above the +34px icon growth.
-        if (tooltipWindow.margin < 40) {
-            throw new Error("tooltip_keeps_hover_alive: tooltip margin did not clear 150% icon (margin="
+        // At 150% on a 68px icon, calibrated tooltip margin (~22px) lifts the
+        // popup cleanly ~10px above the magnified icon without excessive air gap.
+        if (tooltipWindow.margin < 18 || tooltipWindow.margin > 26) {
+            throw new Error("tooltip_keeps_hover_alive: unexpected 150% tooltip margin (margin="
                 + tooltipWindow.margin + ")");
         }
         LauncherInteraction.leaveWindow(win);
@@ -324,22 +325,33 @@ Item {
     }
 
     function scenarioSlowSweepWavePropagation(win) {
-        const target = taskRepeater.itemAt(2).dockIcon;
-        const leftNeighbor = taskRepeater.itemAt(1).dockIcon;
-        const rightNeighbor = taskRepeater.itemAt(3).dockIcon;
-        const startPt = iconCenter(taskRepeater.itemAt(1).dockIcon);
+        const target = taskRepeater.itemAt(4).dockIcon;
+        const left1 = taskRepeater.itemAt(3).dockIcon;
+        const right1 = taskRepeater.itemAt(5).dockIcon;
+        const left2 = taskRepeater.itemAt(2).dockIcon;
+        const right2 = taskRepeater.itemAt(6).dockIcon;
+        const distant = taskRepeater.itemAt(0).dockIcon;
+        const startPt = iconCenter(taskRepeater.itemAt(3).dockIcon);
         const targetPt = iconCenter(target);
 
         slowSweep(win, startPt.x, targetPt.x, root.baseTop + 34, 4, 25);
-        LauncherInteraction.pauseForEvents(200);
+        LauncherInteraction.pauseForEvents(220);
 
-        if (target.scale <= 1.05) {
+        if (target.scale <= 1.45) {
             throw new Error("slow_sweep_wave_propagation: hovered target did not magnify (scale="
                 + target.scale.toFixed(3) + ")");
         }
-        if (leftNeighbor.scale <= 1.01 || rightNeighbor.scale <= 1.01) {
-            throw new Error("slow_sweep_wave_propagation: wave did not propagate to neighbors (left="
-                + leftNeighbor.scale.toFixed(3) + ", right=" + rightNeighbor.scale.toFixed(3) + ")");
+        if (left1.scale <= 1.30 || right1.scale <= 1.30) {
+            throw new Error("slow_sweep_wave_propagation: +-1 neighbors not prominent (left1="
+                + left1.scale.toFixed(3) + ", right1=" + right1.scale.toFixed(3) + ")");
+        }
+        if (left2.scale <= 1.08 || right2.scale <= 1.08) {
+            throw new Error("slow_sweep_wave_propagation: +-2 neighbors did not rise (left2="
+                + left2.scale.toFixed(3) + ", right2=" + right2.scale.toFixed(3) + ")");
+        }
+        if (Math.abs(distant.scale - 1.0) > 0.01) {
+            throw new Error("slow_sweep_wave_propagation: distant icon affected (scale="
+                + distant.scale.toFixed(3) + ")");
         }
         assertVisualInvariants("slow_sweep_wave_propagation");
     }
@@ -490,7 +502,7 @@ Item {
             throw new Error("no_clipping_at_150_percent: panel-background.svgz missing floating prefix");
         }
         if (root.fixedTopFloatingPadding < 36 || root.fixedBottomFloatingPadding !== 8
-            || root.fixedLeftFloatingPadding < 34 || root.fixedRightFloatingPadding < 34) {
+            || root.fixedLeftFloatingPadding < 46 || root.fixedRightFloatingPadding < 46) {
             throw new Error("no_clipping_at_150_percent: unexpected floating margins top="
                 + root.fixedTopFloatingPadding + " bottom=" + root.fixedBottomFloatingPadding
                 + " left=" + root.fixedLeftFloatingPadding + " right=" + root.fixedRightFloatingPadding);
@@ -606,9 +618,10 @@ Item {
         tooltipWindow.y = Math.round(win.y - tooltipWindow.height - 6);
         tooltipWindow.visible = true;
         LauncherInteraction.pauseForEvents(40);
-        // At 150% on a 68px icon, tooltip margin must lift above the +34px icon growth.
-        if (tooltipWindow.margin < 40) {
-            throw new Error("tooltip_keeps_hover_alive: tooltip margin did not clear 150% icon (margin="
+        // At 150% on a 68px icon, calibrated tooltip margin (~22px) lifts the
+        // popup cleanly ~10px above the magnified icon without excessive air gap.
+        if (tooltipWindow.margin < 18 || tooltipWindow.margin > 26) {
+            throw new Error("tooltip_keeps_hover_alive: unexpected 150% tooltip margin (margin="
                 + tooltipWindow.margin + ")");
         }
         LauncherInteraction.leaveWindow(win);
@@ -857,11 +870,11 @@ Item {
             }
         }
 
-        // Verify tooltip margin tracks synced 125% scale (~25px) and restores to 0 at 100%.
+        // Verify tooltip margin tracks synced 125% scale (~5px) and restores to 0 at 100%.
         tooltipWindow.visualParent = taskRepeater.itemAt(2).dockIcon;
         tooltipWindow.visible = true;
         LauncherInteraction.pauseForEvents(40);
-        if (tooltipWindow.margin < 22 || tooltipWindow.margin > 28) {
+        if (tooltipWindow.margin < 3 || tooltipWindow.margin > 8) {
             throw new Error("window_max_scale_sync_all_applets: unexpected 125% tooltip margin ("
                 + tooltipWindow.margin + ")");
         }

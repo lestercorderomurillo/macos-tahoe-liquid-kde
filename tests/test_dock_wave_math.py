@@ -33,10 +33,10 @@ BASE_CELL_HEIGHT = 68.0
 TASK_SPACING = 4.0
 APPLET_GAP = 4.0
 SEPARATOR_GAP = round(BASE_CELL_HEIGHT * 0.3)  # Matches dockseparator/main.qml
-WAVE_RADIUS_PITCH_FACTOR = 2.0
+WAVE_RADIUS_PITCH_FACTOR = 3.0
 SEPARATOR_PITCH_CUTOFF_RATIO = 1.45
 RESERVED_TOP_FLOATING_MARGIN = 36.0
-RESERVED_SIDE_FLOATING_MARGIN = 34.0
+RESERVED_SIDE_FLOATING_MARGIN = 46.0
 
 
 @dataclass(frozen=True)
@@ -389,11 +389,22 @@ def test_symmetry_and_pointer_out_neutrality(max_scale: float) -> None:
 
 @pytest.mark.parametrize("max_scale", [1.2, 1.5, 2.0])
 def test_distant_icons_have_zero_ripple_during_interior_sweep(max_scale: float) -> None:
-    """With R = 2.0 * pitch, totalExtra is mathematically invariant across the
-    interior of a uniform strip, so distant icons (scale == 1.0) have zero
-    periodic ripple as the pointer sweeps every 0.5 px."""
+    """With R = 3.0 * pitch (5-icon macOS wave: center 100%, +-1 75%, +-2 25%,
+    +-3+ 0%), totalExtra is mathematically invariant (3.0 * (S-1) * W) across
+    the interior of a uniform strip, so distant icons have zero ripple."""
     items = build_dock_layout(task_count=14, recent_count=2, show_recent_dock_apps=True)
     active = [item for item in items if item.visible and item.width > 0.0]
+
+    # Verify exact 5-icon macOS prominence curve at an interior icon.
+    mid_res = compute_wave(items, active[6].center, BASE_CELL_HEIGHT * 0.5, max_scale=max_scale)
+    gain = max_scale - 1.0
+    assert math.isclose(mid_res[6].scale, 1.0 + gain * 1.00, abs_tol=1e-9)
+    assert math.isclose(mid_res[5].scale, 1.0 + gain * 0.75, abs_tol=1e-9)
+    assert math.isclose(mid_res[7].scale, 1.0 + gain * 0.75, abs_tol=1e-9)
+    assert math.isclose(mid_res[4].scale, 1.0 + gain * 0.25, abs_tol=1e-9)
+    assert math.isclose(mid_res[8].scale, 1.0 + gain * 0.25, abs_tol=1e-9)
+    assert mid_res[3].scale == 1.0
+    assert mid_res[9].scale == 1.0
 
     start_x = active[4].center
     end_x = active[9].center

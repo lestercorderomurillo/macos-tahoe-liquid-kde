@@ -20,10 +20,11 @@
 #include <cmath>
 
 namespace {
-// Exact integer multiple of inter-cell pitch guarantees Poisson-summation
-// cancellation for the raised-cosine kernel: sum_j k(|c_j - p| / (2*pitch)) == 2.0
-// identically across uniform icon strips (zero periodic ripple on distant icons).
-constexpr qreal kWaveRadiusPitchFactor = 2.0;
+// Exact integer multiple of inter-cell pitch (3.0 * pitch) affects 5 icons
+// (center: 100%, +-1: 75%, +-2: 25%, +-3+: 0%) matching macOS Dock prominence
+// while preserving exact Poisson-summation cancellation (sum == 3.0 identically
+// across uniform interior strips -> zero periodic ripple on distant icons).
+constexpr qreal kWaveRadiusPitchFactor = 3.0;
 constexpr qreal kSeparatorPitchCutoffRatio = 1.45;
 constexpr qreal kDefaultTaskGap = 4.0;
 constexpr qreal kDampingTauMs = 36.0;
@@ -34,7 +35,10 @@ constexpr qreal kAnchorEpsilon = 0.05;
 constexpr qreal kPointerCoalesceEpsilon = 0.01;
 constexpr qint64 kMinImmediateStepMs = 12;
 constexpr qreal kBottomHoverSlack = 4.0;
-constexpr int kTooltipClearanceGap = 8;
+// Plasma ToolTipDialog already places the popup ~12 px below the 150% icon top
+// (+22 px above baseTop vs +34 px icon growth). Subtracting 12 px yields a
+// crisp ~10 px gap above the magnified icon for both labels and window previews.
+constexpr qreal kPlasmaBuiltinTooltipGap = 12.0;
 constexpr int kTooltipHandoffMs = 180;
 constexpr int kReturnHandoffMs = 90;
 constexpr std::chrono::milliseconds kAnimInterval{16};
@@ -322,8 +326,13 @@ void DockWaveController::registerTooltipWindow(QWindow *window)
 
 void DockWaveController::onTooltipVisibleChanged(bool visible)
 {
+    auto *tipWin = qobject_cast<QWindow *>(sender());
     if (!visible) {
-        handleTooltipClosedOrLeft(qobject_cast<QWindow *>(sender()), true);
+        m_lastTooltipShiftX.remove(tipWin);
+        handleTooltipClosedOrLeft(tipWin, true);
+    } else if (tipWin) {
+        m_lastTooltipShiftX.remove(tipWin);
+        QMetaObject::invokeMethod(tipWin, "queuePositionUpdate", Qt::QueuedConnection);
     }
 }
 
@@ -333,6 +342,7 @@ void DockWaveController::unregisterTooltipWindow(QWindow *window)
         return;
     }
     window->removeEventFilter(this);
+    m_lastTooltipShiftX.remove(window);
     m_tooltipWindows.erase(
         std::remove_if(m_tooltipWindows.begin(), m_tooltipWindows.end(),
                        [window](const QPointer<QWindow> &w) { return w.isNull() || w == window; }),
@@ -483,7 +493,7 @@ int DockWaveController::tooltipMargin(QWindow *popupWindow) const
         return 0;
     }
     const qreal upwardGrowth = std::max(qreal(0.0), (maxScale - 1.0) * itemHeight);
-    return static_cast<int>(std::ceil(upwardGrowth)) + kTooltipClearanceGap;
+    return std::max(0, static_cast<int>(std::ceil(upwardGrowth - kPlasmaBuiltinTooltipGap)));
 }
 
 void DockWaveController::attachAgent(QQuickWindow *window, DockWaveAgent *agent)
@@ -1324,6 +1334,46 @@ bool DockWaveController::hasVisibleTooltipNear(QQuickWindow *dockWindow, const W
     return false;
 }
 
+void DockWaveController::syncTooltipPosition(const WindowState &state)
+{
+    if (m_tooltipWindows.isEmpty() || state.iconSlots.isEmpty()) {
+        return;
+    }
+    for (const auto &tipPtr : m_tooltipWindows) {
+        QWindow *tipWin = tipPtr.data();
+        if (!tipWin || !tipWin->isVisible()) {
+            continue;
+        }
+        QQuickItem *vp = tipWin->property("visualParent").value<QQuickItem *>();
+        if (!vp || vp->window() != state.window) {
+            continue;
+        }
+        // Find the Dock icon slot owning or matching visualParent so the
+        // tooltip stays centered as shiftX settles.
+        qreal slotShift = 0.0;
+        bool matched = false;
+        for (const auto &slot : state.iconSlots) {
+            if (!slot.agent || !slot.agent->item()) {
+                continue;
+            }
+            const QQuickItem *iconItem = slot.agent->item();
+            if (iconItem == vp || iconItem->isAncestorOf(vp) || vp->isAncestorOf(iconItem)) {
+                slotShift = slot.shiftX;
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) {
+            continue;
+        }
+        const auto prevIt = m_lastTooltipShiftX.constFind(tipWin);
+        if (prevIt == m_lastTooltipShiftX.constEnd() || std::abs(*prevIt - slotShift) > 1.0) {
+            m_lastTooltipShiftX.insert(tipWin, slotShift);
+            QMetaObject::invokeMethod(tipWin, "queuePositionUpdate", Qt::QueuedConnection);
+        }
+    }
+}
+
 void DockWaveController::scheduleHoverCheck(QQuickWindow *window, int delayMs)
 {
     auto it = m_windows.find(window);
@@ -1492,7 +1542,7 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
             needsMoreFrames = true;
         }
     }
-    const qreal nominalExtra = 2.15 * std::max(qreal(0.0), maxScale - 1.0) * state.avgWidth;
+    const qreal nominalExtra = 3.15 * std::max(qreal(0.0), maxScale - 1.0) * state.avgWidth;
     const bool pillActive = waveActive || state.pillEnvelope > kScaleEpsilon;
     const qreal pillExpansion = pillActive
         ? std::max(static_cast<qreal>(totalExtra), nominalExtra * state.pillEnvelope)
@@ -1503,6 +1553,7 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
         Q_EMIT capsuleExpansionChanged(state.window, pillExpansion);
     }
     syncPanelGlassPill(state, pillActive, pillExpansion);
+    syncTooltipPosition(state);
 
     if (state.pointerActive && !needsMoreFrames) {
         for (const auto &slot : state.iconSlots) {

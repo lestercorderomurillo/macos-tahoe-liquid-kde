@@ -219,6 +219,7 @@ private:
     void handleTooltipClosedOrLeft(QWindow *tooltip, bool closing);
     bool hasVisibleTooltipNear(QQuickWindow *dockWindow, const WindowState &state);
     bool tooltipHoldsPointer() const;
+    void syncTooltipPosition(const WindowState &state);
     void scheduleHoverCheck(QQuickWindow *window, int delayMs);
     void collapsePointer(WindowState &state);
     QRectF visibleDockHitRect(const WindowState &state, bool expanded) const;
@@ -231,6 +232,7 @@ private:
 
     QHash<QQuickWindow *, WindowState> m_windows;
     QVector<QPointer<QWindow>> m_tooltipWindows;
+    QHash<QWindow *, qreal> m_lastTooltipShiftX;
     QPointer<QWindow> m_hoveredTooltip;
     QTimer m_animTimer;
     qreal m_defaultMaxScale = 1.5;
