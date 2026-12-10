@@ -166,6 +166,18 @@
       "source": "bundled Apple font; unchanged contours, uniform scale and translation",
       "sha256": "b41ccc72c81c9a7cc356cbbbc49fd39ba065dc80887350cf0d250e7e3bc4b4b5"
     },
+    "powerplug": {
+      "symbol": "battery with plug, plug contour only",
+      "glyph": "uni100B18.small",
+      "source": "bundled Apple font; contour 0 only; unchanged contours, uniform scale and translation",
+      "sha256": "deedea21c0e0273644ca5912d3ee25a362f6f6e878c0f7d7aa8bd227772e0d69"
+    },
+    "warning": {
+      "symbol": "exclamationmark.triangle.fill",
+      "glyph": "uni1001FF.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "430b60054afcc9f2333eaf13d72e4a3496fcc06bdfcd47fc0b0c042211aff6bb"
+    },
     "stage-manager": {
       "source": "vector reconstruction from supplied macOS reference",
       "reference": "https://gist.githubusercontent.com/RoxasYTB/b552334b7afd3ff281a4a0fe71a0b00a/raw/reference-macos-tahoe-control-center.png",

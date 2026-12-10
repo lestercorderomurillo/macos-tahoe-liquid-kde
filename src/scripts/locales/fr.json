@@ -2015,5 +2015,12 @@
   "{value1} sound theme removed": "Thème sonore {value1} supprimé",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} fonds d’écran — {n_inst} installés, {n_re} réinstallés",
   "{v} removed": "{v} supprimé",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs introuvable — signets Nautilus ignorés"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs introuvable — signets Nautilus ignorés",
+  "%1 min": "%1 min",
+  "%1 hr": "%1 h",
+  "%1 hr %2 min": "%1 h %2 min",
+  "%1 until full": "Pleine dans %1",
+  "%1 remaining": "Encore %1",
+  "Not charging": "Pas en charge",
+  "Not charging · %1": "Pas en charge · %1"
 }

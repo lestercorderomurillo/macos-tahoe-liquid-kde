@@ -17,8 +17,23 @@ msgstr "%1 (पूर्ण)"
 msgid "%1 (Paused)"
 msgstr "%1 (रुका हुआ)"
 
+msgid "%1 hr"
+msgstr "%1 घं"
+
+msgid "%1 hr %2 min"
+msgstr "%1 घं %2 मि"
+
+msgid "%1 min"
+msgstr "%1 मि"
+
 msgid "%1 of %2"
 msgstr "%2 में से %1"
+
+msgid "%1 remaining"
+msgstr "%1 शेष"
+
+msgid "%1 until full"
+msgstr "पूरा चार्ज होने में %1"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -125,6 +140,9 @@ msgstr "ऊर्जा मोड"
 msgid "Energy mode"
 msgstr "ऊर्जा मोड"
 
+msgid "Estimating time remaining…"
+msgstr "शेष समय का अनुमान…"
+
 msgid "Ethernet"
 msgstr "ईथरनेट"
 
@@ -187,6 +205,12 @@ msgstr "कोई अधिसूचना नहीं"
 
 msgid "No paired devices"
 msgstr "कोई युग्मित डिवाइस नहीं"
+
+msgid "Not charging"
+msgstr "चार्ज नहीं हो रही"
+
+msgid "Not charging · %1"
+msgstr "चार्ज नहीं हो रही · %1"
 
 msgid "Not connected"
 msgstr "जुड़े नहीं हैं"

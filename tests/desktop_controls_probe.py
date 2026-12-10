@@ -538,6 +538,7 @@ battery = fake('''QtObject {
     property int percent: 73
     property int state: 0
     property bool pluggedIn: true
+    property real smoothedRemainingMsec: 0
 }''')
 power = component('BatteryView.qml',{'battery':battery,'profiles':profiles})
 assert child(power,'batteryPercent').property('text') == 'No internal battery'
@@ -555,6 +556,36 @@ assert levelBar.property('fillColor') == QColor('#ff9500')
 battery.setProperty('percent',8);QTest.qWait(10)
 assert levelBar.property('fillColor') == QColor('#ff3b30')
 battery.setProperty('pluggedIn',True);battery.setProperty('percent',41);QTest.qWait(10)
+# On power a bolt precedes the bar; below the power source sits the time
+# until full while charging or the time left on battery.
+# A bolt only while the battery charges, a plug on power without charging.
+bolt = child(power,'batteryChargingBolt'); plug = child(power,'batteryPlug'); timeLabel = child(power,'batteryTime')
+powerWarning = child(power,'batteryPowerWarning')
+assert plug.property('visible') and not bolt.property('visible') and timeLabel.property('text') == 'Not charging'
+assert not powerWarning.property('visible')
+battery.setProperty('state',1);battery.setProperty('smoothedRemainingMsec',1580809);QTest.qWait(10)
+assert timeLabel.property('text') == '26 min until full'
+assert bolt.property('visible') and not plug.property('visible')
+battery.setProperty('smoothedRemainingMsec',6307000);QTest.qWait(10)
+assert timeLabel.property('text') == '1 hr 45 min until full'
+battery.setProperty('smoothedRemainingMsec',0);QTest.qWait(10)
+assert timeLabel.property('text') == 'Charging'
+battery.setProperty('state',3);QTest.qWait(10)
+assert timeLabel.property('text') == 'Fully charged' and plug.property('visible') and not bolt.property('visible')
+battery.setProperty('pluggedIn',False);battery.setProperty('state',2);battery.setProperty('smoothedRemainingMsec',7200000);QTest.qWait(10)
+assert timeLabel.property('text') == '2 hr remaining' and not bolt.property('visible') and not plug.property('visible')
+assert not powerWarning.property('visible')
+battery.setProperty('smoothedRemainingMsec',0);QTest.qWait(10)
+assert timeLabel.property('text') == 'Estimating time remaining…'
+# An adapter too weak to keep up: a plug with a warning instead of the
+# bolt, warning colours, and the time left says the battery is not charging.
+battery.setProperty('pluggedIn',True);battery.setProperty('smoothedRemainingMsec',7200000);battery.setProperty('percent',8);QTest.qWait(10)
+assert timeLabel.property('text') == 'Not charging · 2 hr remaining'
+assert not bolt.property('visible') and plug.property('visible') and powerWarning.property('visible')
+assert levelBar.property('fillColor') == QColor('#ff3b30')
+battery.setProperty('smoothedRemainingMsec',0);QTest.qWait(10)
+assert timeLabel.property('text') == 'Not charging'
+battery.setProperty('state',0);battery.setProperty('percent',41);QTest.qWait(10)
 # Energy modes are rows on the menu's own glass, not a separate opaque list.
 assert child(power,'powerProfile').property('visible')
 def profileRows():
@@ -614,7 +645,16 @@ assert glyph.property('fillColor') == QColor('white')
 assert bolt.property('visible') and mark.property('width') > plainWidth
 glyph.setProperty('charging', False);QTest.qWait(50)
 assert not bolt.property('visible') and mark.property('width') == plainWidth
-glyph.setProperty('charging', True);QTest.qWait(10)
+assert glyph.property('fillColor') == QColor('#ff3b30')
+# On power without charging, a plug takes the bolt's place and a nearly
+# empty battery is not shown red, as it is not draining.
+glyphPlug = child(glyph, 'batteryGlyphPlug')
+glyph.setProperty('plugged', True);QTest.qWait(50)
+assert glyphPlug.property('visible') and not bolt.property('visible') and mark.property('width') > plainWidth
+assert glyph.property('fillColor') == QColor('white')
+glyph.setProperty('charging', True);QTest.qWait(50)
+assert bolt.property('visible') and not glyphPlug.property('visible')
+glyph.setProperty('plugged', False);QTest.qWait(10)
 glyphWindow.close()
 glyph.setProperty('lowPower', True);QTest.qWait(10)
 assert glyph.property('fillColor') == QColor('#ffcc00')

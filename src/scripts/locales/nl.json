@@ -2015,5 +2015,12 @@
   "{value1} sound theme removed": "{value1} geluidsthema verwijderd",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} behang — {n_inst} geïnstalleerd, {n_re} opnieuw geïnstalleerd",
   "{v} removed": "{v} verwijderd",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs niet gevonden — Nautilus-boekwijzers overspringen"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs niet gevonden — Nautilus-boekwijzers overspringen",
+  "%1 min": "%1 min",
+  "%1 hr": "%1 u",
+  "%1 hr %2 min": "%1 u %2 min",
+  "%1 until full": "Vol over %1",
+  "%1 remaining": "Nog %1",
+  "Not charging": "Laadt niet op",
+  "Not charging · %1": "Laadt niet op · %1"
 }

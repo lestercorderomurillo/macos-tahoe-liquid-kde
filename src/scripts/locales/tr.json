@@ -2015,5 +2015,12 @@
   "{value1} sound theme removed": "{value1} Ses teması kaldırıldı",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} duvar kağıtları — {n_inst} kurulmuştur. {n_re} yeniden yüklenmiş",
   "{v} removed": "{v} kaldırıldı",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs bulunamadı — Nautilus kitaplık işaretlerini atlamak"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs bulunamadı — Nautilus kitaplık işaretlerini atlamak",
+  "%1 min": "%1 dk",
+  "%1 hr": "%1 sa",
+  "%1 hr %2 min": "%1 sa %2 dk",
+  "%1 until full": "Dolmasına %1",
+  "%1 remaining": "%1 kaldı",
+  "Not charging": "Şarj olmuyor",
+  "Not charging · %1": "Şarj olmuyor · %1"
 }

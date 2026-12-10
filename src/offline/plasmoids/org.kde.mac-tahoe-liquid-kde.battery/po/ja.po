@@ -17,8 +17,23 @@ msgstr "%1 (完了)"
 msgid "%1 (Paused)"
 msgstr "%1 (一時停止)"
 
+msgid "%1 hr"
+msgstr "%1時間"
+
+msgid "%1 hr %2 min"
+msgstr "%1時間%2分"
+
+msgid "%1 min"
+msgstr "%1分"
+
 msgid "%1 of %2"
 msgstr "%1 / %2"
+
+msgid "%1 remaining"
+msgstr "残り%1"
+
+msgid "%1 until full"
+msgstr "フル充電まで%1"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -125,6 +140,9 @@ msgstr "エネルギーモード"
 msgid "Energy mode"
 msgstr "エネルギーモード"
 
+msgid "Estimating time remaining…"
+msgstr "残りの時間を推定する…"
+
 msgid "Ethernet"
 msgstr "Ethernet"
 
@@ -187,6 +205,12 @@ msgstr "通知なし"
 
 msgid "No paired devices"
 msgstr "ペアリング済みのデバイスはありません"
+
+msgid "Not charging"
+msgstr "充電していません"
+
+msgid "Not charging · %1"
+msgstr "充電していません · %1"
 
 msgid "Not connected"
 msgstr "未接続"

@@ -17,8 +17,23 @@ msgstr "%1 (completato)"
 msgid "%1 (Paused)"
 msgstr "%1 (in pausa)"
 
+msgid "%1 hr"
+msgstr "%1 h"
+
+msgid "%1 hr %2 min"
+msgstr "%1 h %2 min"
+
+msgid "%1 min"
+msgstr "%1 min"
+
 msgid "%1 of %2"
 msgstr "%1 di %2"
+
+msgid "%1 remaining"
+msgstr "%1 rimanenti"
+
+msgid "%1 until full"
+msgstr "Carica completa tra %1"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -125,6 +140,9 @@ msgstr "Profilo energetico"
 msgid "Energy mode"
 msgstr "Modalità energetica"
 
+msgid "Estimating time remaining…"
+msgstr "Calcolo del tempo rimanente…"
+
 msgid "Ethernet"
 msgstr "Ethernet"
 
@@ -187,6 +205,12 @@ msgstr "Nessuna notifica"
 
 msgid "No paired devices"
 msgstr "Nessun dispositivo abbinato"
+
+msgid "Not charging"
+msgstr "Non in carica"
+
+msgid "Not charging · %1"
+msgstr "Non in carica · %1"
 
 msgid "Not connected"
 msgstr "Non connesso"

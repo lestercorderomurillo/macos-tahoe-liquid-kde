@@ -17,8 +17,23 @@ msgstr "%1 (완료됨)"
 msgid "%1 (Paused)"
 msgstr "%1 (일시 정지됨)"
 
+msgid "%1 hr"
+msgstr "%1시간"
+
+msgid "%1 hr %2 min"
+msgstr "%1시간 %2분"
+
+msgid "%1 min"
+msgstr "%1분"
+
 msgid "%1 of %2"
 msgstr "%1 / %2"
+
+msgid "%1 remaining"
+msgstr "%1 남음"
+
+msgid "%1 until full"
+msgstr "완충까지 %1"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -125,6 +140,9 @@ msgstr "에너지 모드"
 msgid "Energy mode"
 msgstr "에너지 모드"
 
+msgid "Estimating time remaining…"
+msgstr "남은 시간을 추정…"
+
 msgid "Ethernet"
 msgstr "이더넷"
 
@@ -187,6 +205,12 @@ msgstr "통지 없음"
 
 msgid "No paired devices"
 msgstr "페어링된 기기 없음"
+
+msgid "Not charging"
+msgstr "충전 안 됨"
+
+msgid "Not charging · %1"
+msgstr "충전 안 됨 · %1"
 
 msgid "Not connected"
 msgstr "연결되지 않음"

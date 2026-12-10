@@ -17,8 +17,23 @@ msgstr "%1 (انتهى)"
 msgid "%1 (Paused)"
 msgstr "%1 (متوقف مؤقتًا)"
 
+msgid "%1 hr"
+msgstr "%1 س"
+
+msgid "%1 hr %2 min"
+msgstr "%1 س %2 د"
+
+msgid "%1 min"
+msgstr "%1 د"
+
 msgid "%1 of %2"
 msgstr "%1 من %2"
+
+msgid "%1 remaining"
+msgstr "متبقٍ %1"
+
+msgid "%1 until full"
+msgstr "%1 حتى الامتلاء"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -122,6 +137,9 @@ msgstr "وضع الطاقة"
 msgid "Energy mode"
 msgstr "وضع الطاقة"
 
+msgid "Estimating time remaining…"
+msgstr "تقدير الوقت المتبقي…"
+
 msgid "Ethernet"
 msgstr "إيثرنت"
 
@@ -184,6 +202,12 @@ msgstr "لا إشعارات"
 
 msgid "No paired devices"
 msgstr "لا توجد أجهزة مقترنة"
+
+msgid "Not charging"
+msgstr "لا تشحن"
+
+msgid "Not charging · %1"
+msgstr "لا تشحن · %1"
 
 msgid "Not connected"
 msgstr "غير متّصل"

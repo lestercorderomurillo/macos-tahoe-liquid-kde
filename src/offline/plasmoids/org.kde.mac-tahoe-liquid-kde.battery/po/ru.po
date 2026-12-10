@@ -17,8 +17,23 @@ msgstr "%1 (завершено)"
 msgid "%1 (Paused)"
 msgstr "%1 (приостановлено)"
 
+msgid "%1 hr"
+msgstr "%1 ч"
+
+msgid "%1 hr %2 min"
+msgstr "%1 ч %2 мин"
+
+msgid "%1 min"
+msgstr "%1 мин"
+
 msgid "%1 of %2"
 msgstr "%1 из %2"
+
+msgid "%1 remaining"
+msgstr "Осталось %1"
+
+msgid "%1 until full"
+msgstr "До полной зарядки %1"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -125,6 +140,9 @@ msgstr "Режим энергопотребления"
 msgid "Energy mode"
 msgstr "Режим энергопотребления"
 
+msgid "Estimating time remaining…"
+msgstr "Оценка оставшегося времени…"
+
 msgid "Ethernet"
 msgstr "Ethernet"
 
@@ -187,6 +205,12 @@ msgstr "Нет уведомлений"
 
 msgid "No paired devices"
 msgstr "Нет сопряжённых устройств"
+
+msgid "Not charging"
+msgstr "Не заряжается"
+
+msgid "Not charging · %1"
+msgstr "Не заряжается · %1"
 
 msgid "Not connected"
 msgstr "Не подключено"
