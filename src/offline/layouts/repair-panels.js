@@ -12,7 +12,7 @@ function repairMissingPanels(build) {
     var barScreens = [];
     for (const panel of panels()) {
         const widgets = panel.widgetIds.map(id => panel.widgetById(id).type);
-        const dock = widgets.some(type => ["org.kde.mac.tahoe.liquid.icontasks",
+        const dock = widgets.some(type => ["org.kde.mac.tahoe.liquid.icontasks", "org.kde.mac.tahoe.liquid.taskmanager",
             "org.kde.mac-tahoe-liquid-kde.dockseparator", "org.kde.mac-tahoe-liquid-kde.downloads",
             "org.kde.mac-tahoe-liquid-kde.trashcan"].includes(type));
         if (panel.screen < 0 || panel.screen >= screenCount) {
