@@ -112,10 +112,14 @@ def build_dock_layout(
 
 
 def raised_cosine_kernel(distance: float, radius: float) -> float:
-    """C1-smooth compactly supported Hann kernel on [-radius, radius]."""
+    """Peaked 5-icon macOS bell curve on [-radius, radius]:
+    0.40 * c + 0.60 * c^3 where c = 0.5 * (1 + cos(pi * d / R)).
+    All harmonics m <= 3 < 6 cancel identically under Poisson summation at
+    R = 3.0 * pitch (exact sum = 2.325, zero periodic ripple)."""
     if radius <= 0.0 or distance >= radius:
         return 0.0
-    return 0.5 * (1.0 + math.cos(math.pi * distance / radius))
+    c = 0.5 * (1.0 + math.cos(math.pi * distance / radius))
+    return 0.40 * c + 0.60 * c * c * c
 
 
 def compute_pitch(active: list[DockItem]) -> float:
@@ -287,10 +291,10 @@ def test_c1_continuity_item0_to_item1_and_applet_boundaries(
     radius = compute_pitch(active) * WAVE_RADIUS_PITCH_FACTOR
     step = 0.5
 
-    # Analytical C1 curvature bounds for raised-cosine kernel on step h:
-    # |k'(u)| <= pi / (2 R), |k''(u)| <= pi^2 / (2 R^2).
-    max_d_scale = (max_scale - 1.0) * (math.pi / (2.0 * radius)) * step * 1.05
-    max_dd_scale = (max_scale - 1.0) * (math.pi ** 2 / (2.0 * radius ** 2)) * (step ** 2) * 1.10
+    # Analytical C1 curvature bounds for k(u) = 0.40*c + 0.60*c^3 on step h:
+    # max |k'(d)| <= 1.25 * pi / (2 R), max |k''(d)| = 2.2 * pi^2 / (2 R^2).
+    max_d_scale = (max_scale - 1.0) * (1.25 * math.pi / (2.0 * radius)) * step * 1.05
+    max_dd_scale = (max_scale - 1.0) * (2.2 * math.pi ** 2 / (2.0 * radius ** 2)) * (step ** 2) * 1.10
 
     # Shift is a linear combination of all item extra widths (each bounded by the same kernel),
     # with at most ~2*ceil(radius / cell_width) active items inside the wave window.
@@ -389,20 +393,23 @@ def test_symmetry_and_pointer_out_neutrality(max_scale: float) -> None:
 
 @pytest.mark.parametrize("max_scale", [1.2, 1.5, 2.0])
 def test_distant_icons_have_zero_ripple_during_interior_sweep(max_scale: float) -> None:
-    """With R = 3.0 * pitch (5-icon macOS wave: center 100%, +-1 75%, +-2 25%,
-    +-3+ 0%), totalExtra is mathematically invariant (3.0 * (S-1) * W) across
-    the interior of a uniform strip, so distant icons have zero ripple."""
+    """With R = 3.0 * pitch and peaked bell curve (center 100%, +-1 55.3%,
+    +-2 10.9%, +-3+ 0%), totalExtra is mathematically invariant
+    (2.325 * (S-1) * W) across the interior of a uniform strip, so distant
+    icons have zero ripple."""
     items = build_dock_layout(task_count=14, recent_count=2, show_recent_dock_apps=True)
     active = [item for item in items if item.visible and item.width > 0.0]
 
-    # Verify exact 5-icon macOS prominence curve at an interior icon.
+    # Verify exact peaked 5-icon macOS prominence curve at an interior icon.
     mid_res = compute_wave(items, active[6].center, BASE_CELL_HEIGHT * 0.5, max_scale=max_scale)
     gain = max_scale - 1.0
+    k1 = 0.40 * 0.75 + 0.60 * (0.75 ** 3)  # 0.553125
+    k2 = 0.40 * 0.25 + 0.60 * (0.25 ** 3)  # 0.109375
     assert math.isclose(mid_res[6].scale, 1.0 + gain * 1.00, abs_tol=1e-9)
-    assert math.isclose(mid_res[5].scale, 1.0 + gain * 0.75, abs_tol=1e-9)
-    assert math.isclose(mid_res[7].scale, 1.0 + gain * 0.75, abs_tol=1e-9)
-    assert math.isclose(mid_res[4].scale, 1.0 + gain * 0.25, abs_tol=1e-9)
-    assert math.isclose(mid_res[8].scale, 1.0 + gain * 0.25, abs_tol=1e-9)
+    assert math.isclose(mid_res[5].scale, 1.0 + gain * k1, abs_tol=1e-9)
+    assert math.isclose(mid_res[7].scale, 1.0 + gain * k1, abs_tol=1e-9)
+    assert math.isclose(mid_res[4].scale, 1.0 + gain * k2, abs_tol=1e-9)
+    assert math.isclose(mid_res[8].scale, 1.0 + gain * k2, abs_tol=1e-9)
     assert mid_res[3].scale == 1.0
     assert mid_res[9].scale == 1.0
 

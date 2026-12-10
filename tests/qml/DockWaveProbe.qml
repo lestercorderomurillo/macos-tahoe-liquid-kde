@@ -301,9 +301,9 @@ Item {
         tooltipWindow.y = Math.round(win.y - tooltipWindow.height - 6);
         tooltipWindow.visible = true;
         LauncherInteraction.pauseForEvents(40);
-        // At 150% on a 68px icon, calibrated tooltip margin (~22px) lifts the
-        // popup cleanly ~10px above the magnified icon without excessive air gap.
-        if (tooltipWindow.margin < 18 || tooltipWindow.margin > 26) {
+        // At 150% on a 68px icon, calibrated tooltip margin (~32px) lifts the
+        // popup cleanly ~14px above the magnified icon for labels and previews.
+        if (tooltipWindow.margin < 29 || tooltipWindow.margin > 35) {
             throw new Error("tooltip_keeps_hover_alive: unexpected 150% tooltip margin (margin="
                 + tooltipWindow.margin + ")");
         }
@@ -341,12 +341,16 @@ Item {
             throw new Error("slow_sweep_wave_propagation: hovered target did not magnify (scale="
                 + target.scale.toFixed(3) + ")");
         }
-        if (left1.scale <= 1.30 || right1.scale <= 1.30) {
-            throw new Error("slow_sweep_wave_propagation: +-1 neighbors not prominent (left1="
+        if (left1.scale < 1.24 || left1.scale > 1.32 || right1.scale < 1.24 || right1.scale > 1.32) {
+            throw new Error("slow_sweep_wave_propagation: +-1 neighbors out of peaked curve range (left1="
                 + left1.scale.toFixed(3) + ", right1=" + right1.scale.toFixed(3) + ")");
         }
-        if (left2.scale <= 1.08 || right2.scale <= 1.08) {
-            throw new Error("slow_sweep_wave_propagation: +-2 neighbors did not rise (left2="
+        if ((target.scale - left1.scale) < 0.18 || (target.scale - right1.scale) < 0.18) {
+            throw new Error("slow_sweep_wave_propagation: center not clearly taller than +-1 (target="
+                + target.scale.toFixed(3) + ", left1=" + left1.scale.toFixed(3) + ", right1=" + right1.scale.toFixed(3) + ")");
+        }
+        if (left2.scale < 1.03 || left2.scale > 1.09 || right2.scale < 1.03 || right2.scale > 1.09) {
+            throw new Error("slow_sweep_wave_propagation: +-2 neighbors out of peaked curve range (left2="
                 + left2.scale.toFixed(3) + ", right2=" + right2.scale.toFixed(3) + ")");
         }
         if (Math.abs(distant.scale - 1.0) > 0.01) {
@@ -614,15 +618,24 @@ Item {
         root.activeTipText = "App 2";
         const globalPos = root.mapToGlobal(targetPt.x, 0);
         tooltipWindow.visualParent = target;
-        tooltipWindow.x = Math.round(globalPos.x - tooltipWindow.width / 2);
+        // Simulate PopupPlasmaWindow's -13 px left shift from scaled mapToGlobal(0, 0)
+        // + unscaled width; DockWaveController must re-center it over the icon.
+        tooltipWindow.x = Math.round(globalPos.x - tooltipWindow.width / 2 - 13);
         tooltipWindow.y = Math.round(win.y - tooltipWindow.height - 6);
         tooltipWindow.visible = true;
-        LauncherInteraction.pauseForEvents(40);
-        // At 150% on a 68px icon, calibrated tooltip margin (~22px) lifts the
-        // popup cleanly ~10px above the magnified icon without excessive air gap.
-        if (tooltipWindow.margin < 18 || tooltipWindow.margin > 26) {
+        LauncherInteraction.pauseForEvents(80);
+        // At 150% on a 68px icon, calibrated tooltip margin (~32px) lifts the
+        // popup cleanly ~14px above the magnified icon for labels and previews.
+        if (tooltipWindow.margin < 29 || tooltipWindow.margin > 35) {
             throw new Error("tooltip_keeps_hover_alive: unexpected 150% tooltip margin (margin="
                 + tooltipWindow.margin + ")");
+        }
+        const targetBounds = LauncherInteraction.itemSceneBounds(target);
+        const expectedTipCenterX = root.mapToGlobal(targetBounds.x + targetBounds.width / 2, 0).x;
+        const actualTipCenterX = tooltipWindow.x + tooltipWindow.width / 2;
+        if (Math.abs(actualTipCenterX - expectedTipCenterX) > 2.5) {
+            throw new Error("pointer_exit_to_other_app_collapses: tooltip not horizontally centered ("
+                + actualTipCenterX.toFixed(1) + " != " + expectedTipCenterX.toFixed(1) + ")");
         }
         LauncherInteraction.leaveWindow(win);
         LauncherInteraction.pauseForEvents(450);
@@ -751,10 +764,14 @@ Item {
 
         const finder = taskRepeater.itemAt(0).dockIcon;
         const trash = trashCell.dockIcon;
+        // Capture resting centers before magnification shifts icons horizontally.
+        const finderRestX = iconCenter(finder).x;
+        const trashRestX = iconCenter(trash).x;
+        const interiorRestX = [3, 4, 5].map(idx => iconCenter(taskRepeater.itemAt(idx).dockIcon).x);
 
         // 1. Enter Finder, let it settle at 1.5x, then sweep across its outer
         // left half (between expanded left rim and center): zero tremor!
-        const finderPt = iconCenter(finder);
+        const finderPt = { x: finderRestX, y: root.baseTop + 34 };
         LauncherInteraction.movePointer(win, finderPt.x, root.baseTop + 34);
         LauncherInteraction.pauseForEvents(280);
         if (finder.scale < 1.45) {
@@ -786,25 +803,47 @@ Item {
                 + (maxFinderX - minFinderX).toFixed(2) + ", trash=" + (maxTrashX - minTrashX).toFixed(2)
                 + ", pillW=" + (maxPillW - minPillW).toFixed(2) + ")");
         }
-        // Sweep across the entire Dock (Finder -> interior -> Recent Apps -> Downloads -> Trashcan)
-        // and verify the glass pill keeps a steady width without pumping.
-        const sweepStops = [
-            finderPt.x,
-            iconCenter(taskRepeater.itemAt(4).dockIcon).x,
-            iconCenter(recentRepeater.itemAt(1).dockIcon).x,
-            iconCenter(downloadsCell.dockIcon).x,
-            iconCenter(trash).x
-        ];
-        let sweepMinPillW = Infinity, sweepMaxPillW = -Infinity;
-        for (const sx of sweepStops) {
-            LauncherInteraction.movePointer(win, sx, root.baseTop + 34);
-            LauncherInteraction.pauseForEvents(240);
-            sweepMinPillW = Math.min(sweepMinPillW, floatingTranslucentItem.width);
-            sweepMaxPillW = Math.max(sweepMaxPillW, floatingTranslucentItem.width);
+        // Verify Finder and Trashcan stay hugged tightly by the glass pill
+        // (no extra empty glass gap at either end) and DockIcon suppresses
+        // KDE's hover glow inside a horizontal Dock.
+        finder.active = true;
+        if (finder.iconItem.active) {
+            throw new Error("extreme_edge_hover_no_tremor: DockIcon hover glow must be disabled in horizontal Dock");
         }
-        if ((sweepMaxPillW - sweepMinPillW) > 1.0) {
-            throw new Error("extreme_edge_hover_no_tremor: glass pill length pumped across dock sweep ("
-                + sweepMinPillW.toFixed(1) + " .. " + sweepMaxPillW.toFixed(1) + ")");
+        finder.active = false;
+        const finderEndB = LauncherInteraction.itemSceneBounds(finder);
+        const trashEndB = LauncherInteraction.itemSceneBounds(trash);
+        const leftEndGap = finderEndB.x - floatingTranslucentItem.x;
+        const rightEndGap = (floatingTranslucentItem.x + floatingTranslucentItem.width) - (trashEndB.x + trashEndB.width);
+        if (leftEndGap > 4.0 || rightEndGap > 4.0) {
+            throw new Error("extreme_edge_hover_no_tremor: excess empty glass gap at Finder hover (left="
+                + leftEndGap.toFixed(1) + ", right=" + rightEndGap.toFixed(1) + ")");
+        }
+
+        // Verify the peaked 5-icon pyramid on interior hover (center clearly
+        // taller & wider than +-1, +-1 clearly above +-2, +-3+ untouched) and
+        // steady glass pill width across the uniform interior.
+        const midIcon = taskRepeater.itemAt(4).dockIcon;
+        LauncherInteraction.movePointer(win, interiorRestX[1], root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(280);
+        const s0 = midIcon.scale;
+        const s1 = taskRepeater.itemAt(3).dockIcon.scale;
+        const s2 = taskRepeater.itemAt(2).dockIcon.scale;
+        const s3 = taskRepeater.itemAt(1).dockIcon.scale;
+        if (s0 < 1.48 || (s0 - s1) < 0.18 || s1 < 1.24 || s1 > 1.32 || s2 < 1.03 || s2 > 1.09 || s3 > 1.005) {
+            throw new Error("extreme_edge_hover_no_tremor: peaked 5-icon curve out of range (s0="
+                + s0.toFixed(3) + ", s1=" + s1.toFixed(3) + ", s2=" + s2.toFixed(3) + ", s3=" + s3.toFixed(3) + ")");
+        }
+        let interiorMinW = Infinity, interiorMaxW = -Infinity;
+        for (const rx of interiorRestX) {
+            LauncherInteraction.movePointer(win, rx, root.baseTop + 34);
+            LauncherInteraction.pauseForEvents(240);
+            interiorMinW = Math.min(interiorMinW, floatingTranslucentItem.width);
+            interiorMaxW = Math.max(interiorMaxW, floatingTranslucentItem.width);
+        }
+        if ((interiorMaxW - interiorMinW) > 1.0) {
+            throw new Error("extreme_edge_hover_no_tremor: glass pill length drifted across uniform interior ("
+                + interiorMinW.toFixed(1) + " .. " + interiorMaxW.toFixed(1) + ")");
         }
 
         // Step strictly outside the visible expanded pill: must collapse cleanly.
@@ -815,7 +854,7 @@ Item {
         assertAllNeutral("extreme_edge_hover_no_tremor:left_exit");
 
         // 2. Same check on Trashcan's outer right half.
-        const trashPt = iconCenter(trash);
+        const trashPt = { x: trashRestX, y: root.baseTop + 34 };
         LauncherInteraction.movePointer(win, trashPt.x, root.baseTop + 34);
         LauncherInteraction.pauseForEvents(280);
         if (trash.scale < 1.45) {
@@ -870,11 +909,11 @@ Item {
             }
         }
 
-        // Verify tooltip margin tracks synced 125% scale (~5px) and restores to 0 at 100%.
+        // Verify tooltip margin tracks synced 125% scale (~15px) and restores to 0 at 100%.
         tooltipWindow.visualParent = taskRepeater.itemAt(2).dockIcon;
         tooltipWindow.visible = true;
         LauncherInteraction.pauseForEvents(40);
-        if (tooltipWindow.margin < 3 || tooltipWindow.margin > 8) {
+        if (tooltipWindow.margin < 13 || tooltipWindow.margin > 17) {
             throw new Error("window_max_scale_sync_all_applets: unexpected 125% tooltip margin ("
                 + tooltipWindow.margin + ")");
         }

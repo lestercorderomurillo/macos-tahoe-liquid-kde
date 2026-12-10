@@ -657,7 +657,8 @@ PlasmaCore.ToolTipArea {
 
             anchors.fill: parent
 
-            active: task.highlighted
+            // Real macOS Dock icons magnify without KDE's hover-brightness highlight.
+            active: task.highlighted && (task.inPopup || tasksRoot.vertical)
             enabled: true
 
             // A cached QIcon can retain the outgoing theme's pixmap.

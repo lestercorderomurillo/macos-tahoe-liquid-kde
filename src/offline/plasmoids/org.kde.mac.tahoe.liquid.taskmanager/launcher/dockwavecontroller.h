@@ -15,6 +15,7 @@
 #include <QQuickWindow>
 #include <QRectF>
 #include <QRegion>
+#include <QSet>
 #include <QTimer>
 #include <QVector>
 #include <QWindow>
@@ -143,6 +144,7 @@ Q_SIGNALS:
 private Q_SLOTS:
     void onPanelLayoutChanged();
     void onTooltipVisibleChanged(bool visible);
+    void onTooltipVisualParentChanged();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -197,7 +199,6 @@ private:
         qreal radius = 0.0;
         qreal smoothedAnchorOffset = 0.0;
         bool hasSmoothedAnchor = false;
-        qreal pillEnvelope = 0.0;
         qreal lastExpansion = 0.0;
         QElapsedTimer clock;
     };
@@ -219,6 +220,9 @@ private:
     void handleTooltipClosedOrLeft(QWindow *tooltip, bool closing);
     bool hasVisibleTooltipNear(QQuickWindow *dockWindow, const WindowState &state);
     bool tooltipHoldsPointer() const;
+    const IconSlot *findTooltipSlot(const WindowState &state, const QQuickItem *vp) const;
+    void centerTooltipHorizontally(QWindow *tipWin);
+    void scheduleTooltipCenter(QWindow *tipWin);
     void syncTooltipPosition(const WindowState &state);
     void scheduleHoverCheck(QQuickWindow *window, int delayMs);
     void collapsePointer(WindowState &state);
@@ -232,7 +236,8 @@ private:
 
     QHash<QQuickWindow *, WindowState> m_windows;
     QVector<QPointer<QWindow>> m_tooltipWindows;
-    QHash<QWindow *, qreal> m_lastTooltipShiftX;
+    QSet<QWindow *> m_pendingTooltipCenters;
+    bool m_repositioningTooltip = false;
     QPointer<QWindow> m_hoveredTooltip;
     QTimer m_animTimer;
     qreal m_defaultMaxScale = 1.5;

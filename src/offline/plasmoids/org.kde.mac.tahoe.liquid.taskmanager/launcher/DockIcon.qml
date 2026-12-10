@@ -14,7 +14,7 @@ import org.kde.kirigami as Kirigami
 Item {
     id: root
     property alias source: icon.source
-    property alias active: icon.active
+    property bool active: false
     property bool inPanel: true
     property bool hovered: false
     DockWaveAgent {
@@ -87,6 +87,8 @@ Item {
 
         Kirigami.Icon {
             id: icon
+            // Real macOS Dock icons magnify without KDE's hover-brightness highlight.
+            active: root.active && (!root.inPanel || root.vertical)
             // Let Kirigami fit the artwork inside the same rectangular box
             // as Task.qml, including device-pixel rounding at fractional scales.
             // Preserve Kirigami's task-size rounding and small-icon selection;
