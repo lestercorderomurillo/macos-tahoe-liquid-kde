@@ -7,6 +7,12 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Dock repair and corner preview, 2026-12-10
+
+On KDE neon with Plasma and KWin 6.8.1 on Wayland, an isolated guest ran the repair and screen-move scripts from Tahoe commit `89445e30`. Its only bottom panel contained just the project task manager. With its second virtual DRM connector disconnected, panel repair reported that the Dock screen was unavailable. Reconnecting restored the same panel (ID 690). Invoking the candidate's move function transferred that panel to the first output and back. The two Dock defaults and dwell test files passed all 82 tests, including pointer dwell timing.
+
+A separate VirGL guest ran the compiled task manager on a 3840×2160 output at 2× scale with a maximized window. The dark-theme comparison covers the attached Dock before and after the border change and the floating Dock. The attached candidate closed the bottom outline and the floating Dock retained its 8 logical pixels of bottom clearance. Light-theme captures also cover both task manager variants in both positions. The candidate's installed applet SHA-256 was `88b6a07f0593a44b4c5a449424de4b471840273c0c4490348385dd2ea24111e1`. Visual approval is pending. Coverage is limited to Wayland on the tested Plasma version.
+
 ## Recommended v0.106.12 source update
 
 On 2026-12-09, an isolated Tahoe checkout at v0.106.11 discovered v0.106.12 through the public recommended channel using `./installer --check-update`. Running `./installer --update` fast-forwarded to the published tag (`186d0d716946`), and the next check reported v0.106.12 current. This exercised the installer source update. Desktop validation covered the Dock on Wayland. The reporter’s displaced second outline could not be reproduced.

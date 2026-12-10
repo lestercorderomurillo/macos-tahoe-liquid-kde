@@ -57,7 +57,7 @@ PlasmoidItem {
     // The shell animates the frame, mask and margins from floatingnessTarget.
     // Its touchingWindow signal must still reach PanelView for Dodge Windows.
     readonly property Item dockPanelBackground: {
-        if (!iconsOnly || Plasmoid.location !== PlasmaCore.Types.BottomEdge)
+        if (Plasmoid.location !== PlasmaCore.Types.BottomEdge)
             return null;
         for (let item = tasks.parent; item; item = item.parent) {
             if ("floating" in item && "floatingnessTarget" in item)
@@ -75,6 +75,20 @@ PlasmoidItem {
         target: tasks.dockPanelBackground
         function onFloatingChanged() { tasks.keepDockFloating(); }
         function onFloatingnessTargetChanged() { tasks.keepDockFloating(); }
+    }
+
+    // Plasma disables the screen-edge border on attached panels. Use the
+    // complete theme frame for the bottom Dock, including its glass mask.
+    Instantiator {
+        model: tasks.dockPanelBackground?.children.filter(item =>
+            item instanceof KSvg.FrameSvgItem && item.imagePath.endsWith("panel-background")) ?? []
+        delegate: Binding {
+            required property var modelData
+            target: modelData
+            property: "enabledBorders"
+            value: KSvg.FrameSvg.AllBorders
+            when: tasks.dockPanelBackground?.floating === false
+        }
     }
 
     Loader {
