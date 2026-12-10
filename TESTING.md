@@ -7,11 +7,15 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended v0.106.13 source update
+
+On 2026-12-10, 89 focused Dock tests passed on the stable release sources. After publication, an isolated v0.106.12 checkout discovered recommended v0.106.13 with `./installer --check-update`. Running `./installer --update` advanced it to tagged commit `f9ac7386068f`. A second check reported the installed version current. This exercised the public installer source update on the recommended channel.
+
 ## Dock repair and corner preview, 2026-12-10
 
 On KDE neon with Plasma and KWin 6.8.1 on Wayland, an isolated guest ran the repair and screen-move scripts from Tahoe commit `89445e30`. Its only bottom panel contained just the project task manager. With its second virtual DRM connector disconnected, panel repair reported that the Dock screen was unavailable. Reconnecting restored the same panel (ID 690). Invoking the candidate's move function transferred that panel to the first output and back. The two Dock defaults and dwell test files passed all 82 tests, including pointer dwell timing.
 
-A separate VirGL guest ran the compiled task manager on a 3840×2160 output at 2× scale with a maximized window. The dark-theme comparison covers the attached Dock before and after the border change and the floating Dock. The attached candidate closed the bottom outline and the floating Dock retained its 8 logical pixels of bottom clearance. Light-theme captures also cover both task manager variants in both positions. The candidate's installed applet SHA-256 was `88b6a07f0593a44b4c5a449424de4b471840273c0c4490348385dd2ea24111e1`. Visual approval is pending. Coverage is limited to Wayland on the tested Plasma version.
+A separate VirGL guest ran the compiled task manager on a 3840×2160 output at 2× scale with a maximized window. The dark-theme comparison covers the attached Dock before and after the border change and the floating Dock. The attached candidate closed the bottom outline and the floating Dock retained its 8 logical pixels of bottom clearance. Light-theme captures also cover both task manager variants in both positions. The candidate's installed applet SHA-256 was `88b6a07f0593a44b4c5a449424de4b471840273c0c4490348385dd2ea24111e1`. The maintainer approved the two fixes for the recommended release after reviewing the comparison. Coverage is limited to Wayland on the tested Plasma version.
 
 ## Recommended v0.106.12 source update
 
