@@ -214,6 +214,8 @@ Item {
         width: 110
         height: 32
         property Item mainItem: dockTip
+        property Item visualParent: null
+        property int margin: 0
 
         NativeLauncher.DockToolTip {
             id: dockTip
@@ -294,10 +296,16 @@ Item {
         // Wayland-style subsurface hover handoff (Leave on dock window).
         root.activeTipText = "App 2";
         const globalPos = root.mapToGlobal(targetPt.x, 0);
+        tooltipWindow.visualParent = target;
         tooltipWindow.x = Math.round(globalPos.x - tooltipWindow.width / 2);
         tooltipWindow.y = Math.round(win.y - tooltipWindow.height - 6);
         tooltipWindow.visible = true;
         LauncherInteraction.pauseForEvents(40);
+        // At 150% on a 68px icon, tooltip margin must lift above the +34px icon growth.
+        if (tooltipWindow.margin < 40) {
+            throw new Error("tooltip_keeps_hover_alive: tooltip margin did not clear 150% icon (margin="
+                + tooltipWindow.margin + ")");
+        }
         LauncherInteraction.leaveWindow(win);
         LauncherInteraction.movePointerOnPopup(tooltipWindow, tooltipWindow.width / 2, tooltipWindow.height / 2);
         LauncherInteraction.pauseForEvents(200);
@@ -308,6 +316,11 @@ Item {
         }
         assertVisualInvariants("tooltip_keeps_hover_alive:during_tooltip");
         tooltipWindow.visible = false;
+        LauncherInteraction.pauseForEvents(40);
+        if (tooltipWindow.margin !== 0) {
+            throw new Error("tooltip_keeps_hover_alive: tooltip margin did not restore on hide (margin="
+                + tooltipWindow.margin + ")");
+        }
     }
 
     function scenarioSlowSweepWavePropagation(win) {
@@ -588,10 +601,16 @@ Item {
         // application and never enters the tooltip: no eternal hover lock.
         root.activeTipText = "App 2";
         const globalPos = root.mapToGlobal(targetPt.x, 0);
+        tooltipWindow.visualParent = target;
         tooltipWindow.x = Math.round(globalPos.x - tooltipWindow.width / 2);
         tooltipWindow.y = Math.round(win.y - tooltipWindow.height - 6);
         tooltipWindow.visible = true;
         LauncherInteraction.pauseForEvents(40);
+        // At 150% on a 68px icon, tooltip margin must lift above the +34px icon growth.
+        if (tooltipWindow.margin < 40) {
+            throw new Error("tooltip_keeps_hover_alive: tooltip margin did not clear 150% icon (margin="
+                + tooltipWindow.margin + ")");
+        }
         LauncherInteraction.leaveWindow(win);
         LauncherInteraction.pauseForEvents(450);
         assertAllNeutral("pointer_exit_to_other_app_collapses:tooltip_open");
@@ -754,7 +773,30 @@ Item {
                 + (maxFinderX - minFinderX).toFixed(2) + ", trash=" + (maxTrashX - minTrashX).toFixed(2)
                 + ", pillW=" + (maxPillW - minPillW).toFixed(2) + ")");
         }
+        // Sweep across the entire Dock (Finder -> interior -> Recent Apps -> Downloads -> Trashcan)
+        // and verify the glass pill keeps a steady width without pumping.
+        const sweepStops = [
+            finderPt.x,
+            iconCenter(taskRepeater.itemAt(4).dockIcon).x,
+            iconCenter(recentRepeater.itemAt(1).dockIcon).x,
+            iconCenter(downloadsCell.dockIcon).x,
+            iconCenter(trash).x
+        ];
+        let sweepMinPillW = Infinity, sweepMaxPillW = -Infinity;
+        for (const sx of sweepStops) {
+            LauncherInteraction.movePointer(win, sx, root.baseTop + 34);
+            LauncherInteraction.pauseForEvents(240);
+            sweepMinPillW = Math.min(sweepMinPillW, floatingTranslucentItem.width);
+            sweepMaxPillW = Math.max(sweepMaxPillW, floatingTranslucentItem.width);
+        }
+        if ((sweepMaxPillW - sweepMinPillW) > 1.0) {
+            throw new Error("extreme_edge_hover_no_tremor: glass pill length pumped across dock sweep ("
+                + sweepMinPillW.toFixed(1) + " .. " + sweepMaxPillW.toFixed(1) + ")");
+        }
+
         // Step strictly outside the visible expanded pill: must collapse cleanly.
+        LauncherInteraction.movePointer(win, finderPt.x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(200);
         LauncherInteraction.movePointer(win, Math.max(0, pillLeft - 4), root.baseTop + 34);
         LauncherInteraction.pauseForEvents(320);
         assertAllNeutral("extreme_edge_hover_no_tremor:left_exit");
@@ -815,8 +857,23 @@ Item {
             }
         }
 
+        // Verify tooltip margin tracks synced 125% scale (~25px) and restores to 0 at 100%.
+        tooltipWindow.visualParent = taskRepeater.itemAt(2).dockIcon;
+        tooltipWindow.visible = true;
+        LauncherInteraction.pauseForEvents(40);
+        if (tooltipWindow.margin < 22 || tooltipWindow.margin > 28) {
+            throw new Error("window_max_scale_sync_all_applets: unexpected 125% tooltip margin ("
+                + tooltipWindow.margin + ")");
+        }
+
         // Setting 1.00 disables wave magnification across every applet.
         NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.0);
+        LauncherInteraction.pauseForEvents(40);
+        if (tooltipWindow.margin !== 0) {
+            throw new Error("window_max_scale_sync_all_applets: tooltip margin did not reset at 100% ("
+                + tooltipWindow.margin + ")");
+        }
+        tooltipWindow.visible = false;
         const pt = iconCenter(taskRepeater.itemAt(2).dockIcon);
         LauncherInteraction.movePointer(win, pt.x, root.baseTop + 34);
         LauncherInteraction.pauseForEvents(260);

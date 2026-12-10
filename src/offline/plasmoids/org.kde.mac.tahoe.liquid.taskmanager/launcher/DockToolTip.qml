@@ -101,6 +101,28 @@ Item {
         when: tip.ownsVisibleFrame
         value: tip.compact ? "mttkde-dock-label" : "mttkde-dock-preview"
     }
+    property int waveScaleRevision: 0
+    Connections {
+        target: DockWaveController
+        function onWindowMaxScaleChanged() {
+            tip.waveScaleRevision += 1;
+        }
+    }
+    readonly property int dockWaveTooltipMargin: {
+        void tip.waveScaleRevision;
+        if (!tip.popup || !tip.popup.visible)
+            return 0;
+        // Re-evaluate when the shared ToolTipDialog switches visualParent.
+        void tip.popup.visualParent;
+        return DockWaveController.tooltipMargin(tip.popup);
+    }
+    Binding {
+        target: tip.popup
+        property: "margin"
+        when: !!tip.popup && tip.popup.visible && tip.dockWaveTooltipMargin > 0
+        value: tip.dockWaveTooltipMargin
+        restoreMode: Binding.RestoreBindingOrValue
+    }
     PopupBackdrop { id: sampler; window: tip.popup }
     Loader {
         id: tile

@@ -129,6 +129,7 @@ public:
     Q_INVOKABLE qreal capsuleExpansion(QWindow *window) const;
     Q_INVOKABLE qreal panelPitch(QWindow *window) const;
     Q_INVOKABLE QRectF expandedPillRect(QWindow *window) const;
+    Q_INVOKABLE int tooltipMargin(QWindow *popupWindow) const;
 
     void attachAgent(QQuickWindow *window, DockWaveAgent *agent);
     void detachAgent(QQuickWindow *window, DockWaveAgent *agent);
@@ -136,6 +137,7 @@ public:
 
 Q_SIGNALS:
     void defaultMaxScaleChanged();
+    void windowMaxScaleChanged(QWindow *window, qreal maxScale);
     void capsuleExpansionChanged(QWindow *window, qreal expansion);
 
 private Q_SLOTS:
@@ -190,10 +192,12 @@ private:
         qreal baseTop = 0.0;
         qreal baseBottom = 0.0;
         qreal baseHeight = 0.0;
+        qreal avgWidth = 0.0;
         qreal pitch = 0.0;
         qreal radius = 0.0;
         qreal smoothedAnchorOffset = 0.0;
         bool hasSmoothedAnchor = false;
+        qreal pillEnvelope = 0.0;
         qreal lastExpansion = 0.0;
         QElapsedTimer clock;
     };

@@ -34,6 +34,7 @@ constexpr qreal kAnchorEpsilon = 0.05;
 constexpr qreal kPointerCoalesceEpsilon = 0.01;
 constexpr qint64 kMinImmediateStepMs = 12;
 constexpr qreal kBottomHoverSlack = 4.0;
+constexpr int kTooltipClearanceGap = 8;
 constexpr int kTooltipHandoffMs = 180;
 constexpr int kReturnHandoffMs = 90;
 constexpr std::chrono::milliseconds kAnimInterval{16};
@@ -359,7 +360,9 @@ void DockWaveController::setWindowMaxScale(QWindow *window, qreal maxScale)
         return;
     }
     auto &state = ensureWindowState(quickWin);
-    state.explicitMaxScale = maxScale > 0.0 ? clampScale(maxScale) : 0.0;
+    const qreal normalized = maxScale > 0.0 ? clampScale(maxScale) : 0.0;
+    const bool scaleChanged = !qFuzzyCompare(state.explicitMaxScale + 1.0, normalized + 1.0);
+    state.explicitMaxScale = normalized;
     state.geometryDirty = true;
     const bool suppressed = state.explicitMaxScale > 0.0 && effectiveMaxScale(state) <= 1.0 + kScaleEpsilon;
     if (suppressed) {
@@ -369,6 +372,9 @@ void DockWaveController::setWindowMaxScale(QWindow *window, qreal maxScale)
     }
     if (stepWindow(state, qreal(kAnimInterval.count()))) {
         ensureTimerRunning();
+    }
+    if (scaleChanged) {
+        Q_EMIT windowMaxScaleChanged(quickWin, effectiveMaxScale(state));
     }
 }
 
@@ -452,6 +458,32 @@ QRectF DockWaveController::expandedPillRect(QWindow *window) const
     const qreal half = 0.5 * it->lastExpansion;
     return QRectF(it->baseLeft - half, it->baseTop,
                   (it->baseRight - it->baseLeft) + 2.0 * half, it->baseHeight);
+}
+
+int DockWaveController::tooltipMargin(QWindow *popupWindow) const
+{
+    if (!popupWindow) {
+        return 0;
+    }
+    QQuickItem *vp = popupWindow->property("visualParent").value<QQuickItem *>();
+    QQuickWindow *dockWin = vp ? vp->window() : nullptr;
+    if (!dockWin) {
+        return 0;
+    }
+    const auto it = m_windows.constFind(dockWin);
+    if (it == m_windows.constEnd()) {
+        return 0;
+    }
+    const qreal maxScale = effectiveMaxScale(*it);
+    if (maxScale <= 1.0 + kScaleEpsilon) {
+        return 0;
+    }
+    const qreal itemHeight = (vp && vp->height() > 0.0) ? vp->height() : it->baseHeight;
+    if (itemHeight <= 0.0) {
+        return 0;
+    }
+    const qreal upwardGrowth = std::max(qreal(0.0), (maxScale - 1.0) * itemHeight);
+    return static_cast<int>(std::ceil(upwardGrowth)) + kTooltipClearanceGap;
 }
 
 void DockWaveController::attachAgent(QQuickWindow *window, DockWaveAgent *agent)
@@ -950,6 +982,7 @@ void DockWaveController::refreshGeometry(WindowState &state)
         state.baseTop = 0.0;
         state.baseBottom = 0.0;
         state.baseHeight = 0.0;
+        state.avgWidth = 0.0;
         state.pitch = 0.0;
         state.radius = 0.0;
         for (const auto &div : state.dividerSlots) {
@@ -1000,6 +1033,7 @@ void DockWaveController::refreshGeometry(WindowState &state)
     state.baseTop = minTop;
     state.baseBottom = maxBottom;
     state.baseHeight = maxBottom - minTop;
+    state.avgWidth = avgWidth;
     state.pitch = pitch;
     state.radius = kWaveRadiusPitchFactor * pitch;
     state.geometryDirty = false;
@@ -1442,12 +1476,33 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
         }
     }
 
-    const qreal newExpansion = waveActive ? static_cast<qreal>(totalExtra) : 0.0;
-    if (std::abs(state.lastExpansion - newExpansion) > kShiftEpsilon) {
-        state.lastExpansion = newExpansion;
-        Q_EMIT capsuleExpansionChanged(state.window, newExpansion);
+    // Smooth scalar envelope [0..1] for the glass pill so it opens once on
+    // hover and keeps a steady width across Finder, separators, Recent Apps,
+    // Downloads and Trashcan without altering the proven leftPad-half/width
+    // bindings.
+    const qreal targetEnvelope = (state.pointerActive && maxScale > 1.0) ? 1.0 : 0.0;
+    const qreal envDiff = targetEnvelope - state.pillEnvelope;
+    if (std::abs(envDiff) <= kScaleEpsilon) {
+        state.pillEnvelope = targetEnvelope;
+    } else {
+        state.pillEnvelope += static_cast<qreal>(static_cast<double>(envDiff) * alpha);
+        if (std::abs(targetEnvelope - state.pillEnvelope) <= kScaleEpsilon) {
+            state.pillEnvelope = targetEnvelope;
+        } else {
+            needsMoreFrames = true;
+        }
     }
-    syncPanelGlassPill(state, waveActive, newExpansion);
+    const qreal nominalExtra = 2.15 * std::max(qreal(0.0), maxScale - 1.0) * state.avgWidth;
+    const bool pillActive = waveActive || state.pillEnvelope > kScaleEpsilon;
+    const qreal pillExpansion = pillActive
+        ? std::max(static_cast<qreal>(totalExtra), nominalExtra * state.pillEnvelope)
+        : 0.0;
+
+    if (std::abs(state.lastExpansion - pillExpansion) > kShiftEpsilon) {
+        state.lastExpansion = pillExpansion;
+        Q_EMIT capsuleExpansionChanged(state.window, pillExpansion);
+    }
+    syncPanelGlassPill(state, pillActive, pillExpansion);
 
     if (state.pointerActive && !needsMoreFrames) {
         for (const auto &slot : state.iconSlots) {
