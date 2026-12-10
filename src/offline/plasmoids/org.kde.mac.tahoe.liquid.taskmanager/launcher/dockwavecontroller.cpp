@@ -31,6 +31,11 @@ namespace {
 // all harmonics m <= 3 < 6 so Poisson summation over 6 slots cancels every
 // non-DC harmonic identically (sum == 2.6625 -> zero periodic ripple).
 constexpr qreal kWaveRadiusPitchFactor = 3.0;
+// macOS squircle artwork fills ~85% of the 52 px KDE icon tile (~4 px
+// transparent inset per side). Packing horizontal extra width by 0.85 keeps
+// the visible inter-icon gap constant (~10 px) at 1.70x instead of stretching
+// the transparent insets into an oversized gap between adjacent icons.
+constexpr qreal kHorizontalPackFactor = 0.85;
 constexpr qreal kSeparatorPitchCutoffRatio = 1.45;
 constexpr qreal kDefaultTaskGap = 4.0;
 constexpr qreal kDampingTauMs = 36.0;
@@ -1577,7 +1582,7 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
         if (slot.currentScale > 1.0 + kScaleEpsilon) {
             anyAboveNeutral = true;
         }
-        totalExtra += static_cast<double>((slot.currentScale - 1.0) * slot.baseWidth);
+        totalExtra += static_cast<double>((slot.currentScale - 1.0) * slot.baseWidth * kHorizontalPackFactor);
     }
 
     const bool waveActive = state.pointerActive || anyAboveNeutral;
@@ -1612,7 +1617,7 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
     const bool suppressed = state.explicitMaxScale > 0.0;
     double cumulative = 0.0;
     for (auto &slot : state.iconSlots) {
-        const double extra = static_cast<double>((slot.currentScale - 1.0) * slot.baseWidth);
+        const double extra = static_cast<double>((slot.currentScale - 1.0) * slot.baseWidth * kHorizontalPackFactor);
         if (!waveActive) {
             slot.shiftX = 0.0;
         } else if (slot.currentScale <= 1.0 + kScaleEpsilon && cumulative <= 1e-6) {
@@ -1637,7 +1642,7 @@ bool DockWaveController::stepWindow(WindowState &state, qreal dtMs)
         if (waveActive) {
             for (const auto &slot : state.iconSlots) {
                 if (slot.baseCenter < div.baseCenter) {
-                    leftExtra += static_cast<double>((slot.currentScale - 1.0) * slot.baseWidth);
+                    leftExtra += static_cast<double>((slot.currentScale - 1.0) * slot.baseWidth * kHorizontalPackFactor);
                 }
             }
         }

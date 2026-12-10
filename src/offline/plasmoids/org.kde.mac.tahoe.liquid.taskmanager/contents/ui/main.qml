@@ -53,8 +53,11 @@ PlasmoidItem {
     readonly property bool shouldShrinkToZero: tasksModel.count === 0
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property bool iconsOnly: Plasmoid.pluginName === "org.kde.mac.tahoe.liquid.icontasks"
-    readonly property real configuredDockWaveScale: Math.max(
-        1.0, Math.min(1.5, Number(Plasmoid.configuration.dockMagnification) / 100.0))
+    // Map the 100..150% Dock magnification setting linearly onto 1.00..1.70x
+    // (gain * 1.4) so 150% matches full macOS Dock prominence across all 5
+    // wave icons (center 1.70x, +-1 1.41x, +-2 1.18x) while 100% stays 1.00x.
+    readonly property real configuredDockWaveScale: 1.0 + Math.max(
+        0.0, Math.min(0.5, Number(Plasmoid.configuration.dockMagnification) / 100.0 - 1.0)) * 1.4
 
     function syncDockWaveScale(): void {
         if (tasks.iconsOnly && !tasks.vertical && tasks.Window.window) {

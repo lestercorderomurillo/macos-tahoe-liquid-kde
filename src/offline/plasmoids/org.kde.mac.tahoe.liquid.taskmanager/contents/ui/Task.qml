@@ -130,7 +130,7 @@ PlasmaCore.ToolTipArea {
         id: dockWave
         item: task
         enabled: !task.inPopup && !tasksRoot.vertical
-        maxScale: task.configuredDockScale
+        maxScale: 1.0 + (task.configuredDockScale - 1.0) * 1.4
     }
 
     // Transform the complete delegate so badges, audio/mute controls, progress,

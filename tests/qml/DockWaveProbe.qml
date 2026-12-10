@@ -257,8 +257,11 @@ Item {
                     + icons[i].objectName + " (cx=" + centerA.toFixed(2) + ") and "
                     + icons[i + 1].objectName + " (cx=" + centerB.toFixed(2) + ")");
             }
-            const rightA = a.x + a.width;
-            const leftB = b.x;
+            // Visible macOS squircle artwork fills 85% of the KDE icon tile
+            // (matching DockWaveController's kHorizontalPackFactor = 0.85).
+            const artRatio = 0.85;
+            const rightA = centerA + 0.5 * a.width * artRatio;
+            const leftB = centerB - 0.5 * b.width * artRatio;
             if (rightA > leftB + 0.5) {
                 throw new Error(context + ": visual overlap between "
                     + icons[i].objectName + " (right=" + rightA.toFixed(2) + ") and "
@@ -505,14 +508,17 @@ Item {
         if (!root.floatingPrefix) {
             throw new Error("no_clipping_at_150_percent: panel-background.svgz missing floating prefix");
         }
-        if (root.fixedTopFloatingPadding < 36 || root.fixedBottomFloatingPadding !== 8
+        if (root.fixedTopFloatingPadding < 50 || root.fixedBottomFloatingPadding !== 8
             || root.fixedLeftFloatingPadding < 46 || root.fixedRightFloatingPadding < 46) {
             throw new Error("no_clipping_at_150_percent: unexpected floating margins top="
                 + root.fixedTopFloatingPadding + " bottom=" + root.fixedBottomFloatingPadding
                 + " left=" + root.fixedLeftFloatingPadding + " right=" + root.fixedRightFloatingPadding);
         }
 
-        NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.5);
+        // 150% setting maps to 1.70x wave peak with 0.85 artwork packing:
+        // verify zero clipping across Finder, interior, and Trashcan within
+        // the 50 px top / 46 px side reserve.
+        NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.7);
         // Resize both root and window to match the exact FitContent floating panel surface
         // (QQuickView defaults to SizeViewToRootObject).
         root.width = Math.ceil(dockRow.implicitWidth) + root.fixedLeftFloatingPadding + root.fixedRightFloatingPadding;
@@ -560,11 +566,15 @@ Item {
             const pill = NativeLauncher.DockWaveController.expandedPillRect(win);
             const firstB = LauncherInteraction.itemSceneBounds(icons[0]);
             const lastB = LauncherInteraction.itemSceneBounds(icons[icons.length - 1]);
-            if (pill.x > firstB.x + 1.0 || (pill.x + pill.width) < (lastB.x + lastB.width) - 1.0) {
+            const artInsetFirst = 0.5 * (1.0 - 0.85) * firstB.width;
+            const artInsetLast = 0.5 * (1.0 - 0.85) * lastB.width;
+            const firstArtLeft = firstB.x + artInsetFirst;
+            const lastArtRight = lastB.x + lastB.width - artInsetLast;
+            if (pill.x > firstArtLeft + 1.0 || (pill.x + pill.width) < lastArtRight - 1.0) {
                 throw new Error("no_clipping_at_150_percent: expanded pill ["
                     + pill.x.toFixed(1) + ", " + (pill.x + pill.width).toFixed(1)
-                    + "] does not enclose outer icons [" + firstB.x.toFixed(1) + ", "
-                    + (lastB.x + lastB.width).toFixed(1) + "]");
+                    + "] does not enclose outer icon artwork [" + firstArtLeft.toFixed(1) + ", "
+                    + lastArtRight.toFixed(1) + "]");
             }
         }
     }

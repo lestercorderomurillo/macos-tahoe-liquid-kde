@@ -34,8 +34,9 @@ TASK_SPACING = 4.0
 APPLET_GAP = 4.0
 SEPARATOR_GAP = round(BASE_CELL_HEIGHT * 0.3)  # Matches dockseparator/main.qml
 WAVE_RADIUS_PITCH_FACTOR = 3.0
+HORIZONTAL_PACK_FACTOR = 0.85
 SEPARATOR_PITCH_CUTOFF_RATIO = 1.45
-RESERVED_TOP_FLOATING_MARGIN = 36.0
+RESERVED_TOP_FLOATING_MARGIN = 50.0
 RESERVED_SIDE_FLOATING_MARGIN = 46.0
 
 
@@ -168,9 +169,9 @@ def compute_wave(
         WaveTransform(
             scale=1.0,
             shift_x=0.0,
-            left_visual=item.left,
+            left_visual=item.center - 0.5 * item.width * HORIZONTAL_PACK_FACTOR,
             center_visual=item.center,
-            right_visual=item.right,
+            right_visual=item.center + 0.5 * item.width * HORIZONTAL_PACK_FACTOR,
         )
         for item in active
     ]
@@ -189,7 +190,7 @@ def compute_wave(
         1.0 + (clamped_max - 1.0) * raised_cosine_kernel(abs(item.center - pointer_x), eff_radius)
         for item in active
     ]
-    extra_widths = [(s - 1.0) * item.width for s, item in zip(scales, active)]
+    extra_widths = [(s - 1.0) * item.width * HORIZONTAL_PACK_FACTOR for s, item in zip(scales, active)]
     total_extra = sum(extra_widths)
     anchor_offset = 0.5 * total_extra
 
@@ -198,7 +199,9 @@ def compute_wave(
     for item, scale, extra in zip(active, scales, extra_widths):
         shift_x = (cumulative + 0.5 * extra) - anchor_offset
         visual_center = item.center + shift_x
-        half_visual_width = 0.5 * item.width * scale
+        # Visible macOS squircle artwork occupies 85% of the KDE icon tile
+        # (~4 px transparent inset per side), matching HORIZONTAL_PACK_FACTOR.
+        half_visual_width = 0.5 * item.width * HORIZONTAL_PACK_FACTOR * scale
         transforms.append(
             WaveTransform(
                 scale=scale,
@@ -263,8 +266,10 @@ def test_strict_order_and_zero_overlap_full_sweep(
                 f"Overlap at x={pointer_x}, y={upper_y}, pair=({i}, {i + 1}): "
                 f"{result[i].right_visual} > {result[i + 1].left_visual}"
             )
-            # Base inter-item gap preserved identically
-            base_gap = active[i + 1].left - active[i].right
+            # Base visible artwork gap preserved identically
+            inset_i = 0.5 * (1.0 - HORIZONTAL_PACK_FACTOR) * active[i].width
+            inset_next = 0.5 * (1.0 - HORIZONTAL_PACK_FACTOR) * active[i + 1].width
+            base_gap = (active[i + 1].left + inset_next) - (active[i].right - inset_i)
             visual_gap = result[i + 1].left_visual - result[i].right_visual
             assert math.isclose(visual_gap, base_gap, abs_tol=1e-7)
 
@@ -348,11 +353,12 @@ def test_symmetry_and_pointer_out_neutrality(max_scale: float) -> None:
     # 1. Pointer outside (-1) => exact neutrality
     neutral = compute_wave(symmetric, pointer_x=-1.0, pointer_y=BASE_CELL_HEIGHT * 0.5, max_scale=max_scale)
     for item, tr in zip(symmetric, neutral):
+        half_art = 0.5 * item.width * HORIZONTAL_PACK_FACTOR
         assert tr.scale == 1.0
         assert tr.shift_x == 0.0
-        assert tr.left_visual == item.left
+        assert math.isclose(tr.left_visual, item.center - half_art, abs_tol=1e-9)
         assert tr.center_visual == item.center
-        assert tr.right_visual == item.right
+        assert math.isclose(tr.right_visual, item.center + half_art, abs_tol=1e-9)
 
     # 2. Pointer strictly above top - maxExtraHeight => exact neutrality
     max_extra_h = (max_scale - 1.0) * BASE_CELL_HEIGHT
@@ -440,11 +446,12 @@ def test_150_percent_fits_within_reserved_panel_margins(
     recent_count: int,
     show_recent: bool,
 ) -> None:
-    """At 150% magnification, both upward growth and symmetrical left/right
+    """At the 150% setting (mapped linearly to 1.70x wave peak with 0.85
+    horizontal artwork packing), both upward growth and symmetrical left/right
     capsule expansion must fit strictly inside the reserved floating panel
-    headroom (36 px top, 34 px left/right) so Finder, Trashcan, and tops
+    headroom (50 px top, 46 px left/right) so Finder, Trashcan, and tops
     never clip."""
-    max_scale = 1.5
+    max_scale = 1.7
     max_extra_h = (max_scale - 1.0) * BASE_CELL_HEIGHT
     assert max_extra_h <= RESERVED_TOP_FLOATING_MARGIN
 
