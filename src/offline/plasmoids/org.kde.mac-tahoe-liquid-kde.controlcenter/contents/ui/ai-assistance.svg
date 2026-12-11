@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-2 -2 104 104">
+  <!-- Redrawn from the supplied Siri icon reference. -->
+  <defs>
+    <linearGradient id="upperLeft" gradientUnits="userSpaceOnUse" x1="4" y1="50" x2="50" y2="4">
+      <stop stop-color="#cbaf73"/><stop offset=".36" stop-color="#eda849"/><stop offset="1" stop-color="#eb755e"/>
+    </linearGradient>
+    <linearGradient id="upperRight" gradientUnits="userSpaceOnUse" x1="50" y1="4" x2="96" y2="50">
+      <stop stop-color="#eb755e"/><stop offset=".42" stop-color="#eb466e"/><stop offset="1" stop-color="#e865b4"/>
+    </linearGradient>
+    <linearGradient id="lowerRight" gradientUnits="userSpaceOnUse" x1="96" y1="50" x2="50" y2="96">
+      <stop stop-color="#e865b4"/><stop offset=".54" stop-color="#df96f2"/><stop offset="1" stop-color="#9aa6f8"/>
+    </linearGradient>
+    <linearGradient id="lowerLeft" gradientUnits="userSpaceOnUse" x1="50" y1="96" x2="4" y2="50">
+      <stop stop-color="#9aa6f8"/><stop offset=".37" stop-color="#6abcf0"/><stop offset=".65" stop-color="#84c5de"/><stop offset="1" stop-color="#cbaf73"/>
+    </linearGradient>
+    <linearGradient id="front" gradientUnits="userSpaceOnUse" x1="9" y1="32" x2="77" y2="63">
+      <stop stop-color="#edaa4a"/><stop offset=".36" stop-color="#ea9160"/><stop offset=".59" stop-color="#ec5482"/><stop offset=".81" stop-color="#e677d0"/><stop offset="1" stop-color="#e476ce"/>
+    </linearGradient>
+    <linearGradient id="leftLoop" gradientUnits="userSpaceOnUse" x1="4" y1="57" x2="55" y2="60">
+      <stop stop-color="#b0b69a"/><stop offset=".37" stop-color="#82c7dc"/><stop offset=".82" stop-color="#6eb8f5"/><stop offset="1" stop-color="#d496f4"/>
+    </linearGradient>
+    <linearGradient id="rightLoop" gradientUnits="userSpaceOnUse" x1="65" y1="40" x2="95" y2="59">
+      <stop stop-color="#ed4a84"/><stop offset="1" stop-color="#e470c4"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-width="7.8">
+    <path d="M3.9 50.08A46.1 46.1 0 0 1 50.08 3.9" stroke="url(#upperLeft)"/>
+    <path d="M49.92 3.9A46.1 46.1 0 0 1 96.1 50.08" stroke="url(#upperRight)"/>
+    <path d="M96.1 49.92A46.1 46.1 0 0 1 49.92 96.1" stroke="url(#lowerRight)"/>
+    <path d="M50.08 96.1A46.1 46.1 0 0 1 3.9 49.92" stroke="url(#lowerLeft)"/>
+    <path d="M4.1 48.9C4.4 64.4 15 72.1 27 71.6C37.4 71.2 47.8 64.1 55 57.2" stroke="url(#leftLoop)"/>
+    <path d="M67.7 46.6C77.7 36.6 86.6 36.1 92.1 41.7C98.1 47.9 97.3 58.9 90.4 63.2" stroke="url(#rightLoop)"/>
+    <path d="M4.2 48.4C4.4 31.2 20.1 24.5 35.3 31.8C45 36.5 56.4 46.1 68.2 57.9C76.2 66 85 65.9 90.5 63.1" stroke="url(#front)"/>
+  </g>
+</svg>

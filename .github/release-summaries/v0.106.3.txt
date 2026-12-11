@@ -1,0 +1,1 @@
+Correct the built-in translations for the menu-bar Siri setting. Dock Apps opens Applications.

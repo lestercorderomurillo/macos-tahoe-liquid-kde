@@ -1,0 +1,19 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "MacTahoe Liquid KDE"
+            }
+        ],
+        "Category": "Appearance",
+        "Description": "Blurs backgrounds and rounds window corners.",
+        "EnabledByDefault": false,
+        "License": "GPL-3.0",
+        "Name": "macOS Liquid KDE: Acrylic Glass",
+        "Name[pt_BR]": "macOS Liquid KDE: Acrylic Glass",
+        "Description[pt_BR]": "Desfoca os fundos e arredonda os cantos das janelas.",
+        "Name[de]": "macOS Liquid KDE: Acrylic Glass",
+        "Description[de]": "Zeichnet Hintergründe weich und rundet Fensterecken ab."
+    },
+    "X-KDE-ConfigModule": "kwin_liquidglass_config"
+}

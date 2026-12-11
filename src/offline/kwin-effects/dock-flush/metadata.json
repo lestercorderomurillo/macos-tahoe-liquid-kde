@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Lester Cordero Murillo"
+            }
+        ],
+        "Category": "Appearance",
+        "Description": "Slides the Dock between screens and lowers an always-visible Dock to the screen edge beside maximized windows.",
+        "EnabledByDefault": true,
+        "Id": "mttkde_dock_flush",
+        "License": "GPL-3.0-or-later",
+        "Name": "macOS Liquid KDE: Dock Motion"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript"
+}

@@ -1,0 +1,72 @@
+{
+  "edition": "tahoe",
+  "source_commit": "7800ada6962d8d7aa5444d25f2fee0b45db5d8fd",
+  "profile_sha256": "2a3bd2d31ca0dfdd65c45a09a3c8c2bbe35a122ab2ca7961f1c33edf8b9a3b09",
+  "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+  "frames": {
+    "light-general": {
+      "edition": "tahoe",
+      "mode": "light",
+      "page": "general",
+      "sha256": "26269275c7499eebda71b01160c8d2856255d802f8dc3c3533f460975d6b3099",
+      "path": "src/screenshots/previews/tahoe-settings-light-general-4028e4442ac0.webp",
+      "webp_sha256": "4028e4442ac01ff6dfaa5d2362e5ffd30dedd6a5800ee44c07bff9e1f551602e"
+    },
+    "dark-general": {
+      "edition": "tahoe",
+      "mode": "dark",
+      "page": "general",
+      "sha256": "9d4f872120eec70945b2551f2e220636104ca8147e4ac1978b7e0edb57439afe",
+      "path": "src/screenshots/previews/tahoe-settings-dark-general-a35e177bce5f.webp",
+      "webp_sha256": "a35e177bce5f986ce7ad8293fd5bf25f1a9a12f38b3761e7a1b2521ebbe827ac"
+    },
+    "light-theme": {
+      "edition": "tahoe",
+      "mode": "light",
+      "page": "theme",
+      "sha256": "458bd001ed3974c218628ce5c345b71ceca405c504ca26f3d3c9c98313070215",
+      "path": "src/screenshots/previews/tahoe-settings-light-theme-10a796263a71.webp",
+      "webp_sha256": "10a796263a71a469e8b12dd9509800c9d2a2b75f2a75d7169b8854988608171b"
+    },
+    "dark-theme": {
+      "edition": "tahoe",
+      "mode": "dark",
+      "page": "theme",
+      "sha256": "0c11f45e9a90973848e6fe5bfeeb9ab1620075dbee932ceb0ba588cdc303d5da",
+      "path": "src/screenshots/previews/tahoe-settings-dark-theme-5f7a3dab0711.webp",
+      "webp_sha256": "5f7a3dab071183f60eca3bc43f910ca368b493b824d9d7d88d00035bf357eec7"
+    },
+    "light-spotlight": {
+      "edition": "tahoe",
+      "mode": "light",
+      "page": "spotlight",
+      "sha256": "b06184a602bf9764fdf0547b78db58eab08a6e93e129322dac1e2fe28ec8bc34",
+      "path": "src/screenshots/previews/tahoe-settings-light-spotlight-c2f69da2eb1f.webp",
+      "webp_sha256": "c2f69da2eb1f841eb665ef0b028b654d2c60992e610eda6bb328fd2accc8d9f8"
+    },
+    "dark-spotlight": {
+      "edition": "tahoe",
+      "mode": "dark",
+      "page": "spotlight",
+      "sha256": "3e3fb99b807b25dc1a00084959822d0231613298e2008968bfde3dff582c807a",
+      "path": "src/screenshots/previews/tahoe-settings-dark-spotlight-4022d6169ed8.webp",
+      "webp_sha256": "4022d6169ed8850e4d0f8a7ed06c83a45352339c175bd612d5824ce4c5df8f56"
+    },
+    "light-volume": {
+      "edition": "tahoe",
+      "mode": "light",
+      "page": "volume",
+      "sha256": "af9b9dbd2d749717bfa1c6ac58964195bab8ab810137b1df5c49efad112b6856",
+      "path": "src/screenshots/previews/tahoe-settings-light-volume-1fb54017d9ec.webp",
+      "webp_sha256": "1fb54017d9ec946a220aa3ce8a728e6261b9e59ab0d8606bd5f8fde7e8430799"
+    },
+    "dark-volume": {
+      "edition": "tahoe",
+      "mode": "dark",
+      "page": "volume",
+      "sha256": "6be2117c6be8a19299b14a29cdfaf17cb76ff7f0c0247602cd964efbc10584d5",
+      "path": "src/screenshots/previews/tahoe-settings-dark-volume-2e2261430bbf.webp",
+      "webp_sha256": "2e2261430bbf283800850f61e3dcbafa278fae8c0bb15407256fd1ca923c9c31"
+    }
+  }
+}

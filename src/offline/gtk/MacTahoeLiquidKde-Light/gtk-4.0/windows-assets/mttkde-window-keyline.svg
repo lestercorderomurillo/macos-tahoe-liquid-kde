@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="840" viewBox="0 0 50 420">
+  <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+  <!-- Rounded window keyline shared with AboutKeyline.qml. -->
+  <defs>
+    <linearGradient id="keyline" x1="0" y1="0" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8e8e8e" stop-opacity="0.5882352941"/>
+      <stop offset="0.5" stop-color="#808080" stop-opacity="0.5647058824"/>
+      <stop offset="1" stop-color="#646464" stop-opacity="0.7254901961"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.375" y="0.375" width="49.25" height="419.25" rx="20.625"
+        fill="none" stroke="url(#keyline)" stroke-width="0.75"/>
+</svg>

@@ -1,0 +1,3495 @@
+{
+  "desktop-tahoe-light.jpg": {
+    "source": "desktop-tahoe-light.png",
+    "source_sha256": "0adedd7f3eed17b873c93e4db84bf4e31a5555371ba9839e9bf46ab14753dc2b",
+    "crop": null,
+    "sha256": "bdb63e73f1e2f7aa7b0972dce9fe091c4f653a6efede703139afb4686755530a",
+    "file": "desktop-tahoe-light-bdb63e73f1e2.jpg",
+    "edition": "tahoe",
+    "kind": "installer-desktop",
+    "source_commit": "b356b8ea18bceb3455bac520c123a90bc60d1564",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "desktop-golden-gate-light.jpg": {
+    "source": "desktop-golden-gate-light.png",
+    "source_sha256": "55463f99271d819e06f9558697f1c5f9982b6457a0512f6e1db623300504f82f",
+    "crop": null,
+    "sha256": "ee115086ceaf672cc7c93b5951a3f30f2f2eae18de5f2839ff15ea29ea552c88",
+    "file": "desktop-golden-gate-light-ee115086ceaf.jpg",
+    "edition": "golden-gate",
+    "kind": "installer-desktop",
+    "source_commit": "378e3be864cea68c501b12002bfce2a93db76bd8",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "dolphin-light.jpg": {
+    "source": "dolphin-light.png",
+    "source_sha256": "92e32e5d4f7ca350561617be59eb4302af4be72d23399e8429c5e3a1b71ac00f",
+    "crop": [
+      932,
+      452,
+      2908,
+      1708
+    ],
+    "sha256": "b531845568646646b6255238a8205136383561d2f23eaa564d3e44370e24cbd2",
+    "file": "dolphin-light-b53184556864.jpg",
+    "edition": "tahoe",
+    "kind": "installer-file-preview",
+    "source_commit": "b356b8ea18bceb3455bac520c123a90bc60d1564",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "resource_class": "org.kde.dolphin",
+    "before": [
+      {
+        "id": "{1e3959df-2a3c-44d2-b16e-9f0d5510b105}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 1,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "{d3422d3b-01ad-4902-bb17-c07bc3933ff9}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 30
+        }
+      },
+      {
+        "id": "{ae4b132f-0c9a-4c9b-961d-8849193991b7}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 604,
+          "y": 996,
+          "width": 712,
+          "height": 84
+        }
+      },
+      {
+        "id": "{7d632371-55bc-4b65-bb87-1149b5a5b94f}",
+        "caption": "Documents — Dolphin",
+        "resourceClass": "org.kde.dolphin",
+        "type": 0,
+        "appletPopup": false,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 480,
+          "y": 240,
+          "width": 960,
+          "height": 600
+        }
+      }
+    ],
+    "after": [
+      {
+        "id": "{1e3959df-2a3c-44d2-b16e-9f0d5510b105}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 1,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "{d3422d3b-01ad-4902-bb17-c07bc3933ff9}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 30
+        }
+      },
+      {
+        "id": "{ae4b132f-0c9a-4c9b-961d-8849193991b7}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 604,
+          "y": 996,
+          "width": 712,
+          "height": 84
+        }
+      },
+      {
+        "id": "{7d632371-55bc-4b65-bb87-1149b5a5b94f}",
+        "caption": "Documents — Dolphin",
+        "resourceClass": "org.kde.dolphin",
+        "type": 0,
+        "appletPopup": false,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 480,
+          "y": 240,
+          "width": 960,
+          "height": 600
+        }
+      }
+    ],
+    "stable_frames": true,
+    "reviewed": true
+  },
+  "nautilus-light.jpg": {
+    "source": "nautilus-light.png",
+    "source_sha256": "b62dbd8eaf90f49a9f72a71c68d9fce3e529586880cc4c2cf081eaea069e0469",
+    "crop": [
+      932,
+      452,
+      2908,
+      1708
+    ],
+    "sha256": "5cdeb61f5b97c3eda117fe492934b8c7b82c47056c631583dfb7cdb0b922f599",
+    "file": "nautilus-light-5cdeb61f5b97.jpg",
+    "edition": "tahoe",
+    "kind": "installer-file-preview",
+    "source_commit": "b356b8ea18bceb3455bac520c123a90bc60d1564",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "resource_class": "org.gnome.Nautilus",
+    "before": [
+      {
+        "id": "{808352ec-834c-47c2-9934-4e34ae29569b}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 1,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "{45752dde-81b6-4918-b106-536f97b56dcb}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 30
+        }
+      },
+      {
+        "id": "{3d936302-b7e1-46f2-b648-f0da3f4dff16}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 576,
+          "y": 996,
+          "width": 768,
+          "height": 84
+        }
+      },
+      {
+        "id": "{9f75972e-0c63-4827-99c1-2bea388c992b}",
+        "caption": "Documents",
+        "resourceClass": "org.gnome.Nautilus",
+        "type": 0,
+        "appletPopup": false,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 480,
+          "y": 240,
+          "width": 960,
+          "height": 600
+        }
+      }
+    ],
+    "after": [
+      {
+        "id": "{808352ec-834c-47c2-9934-4e34ae29569b}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 1,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "{45752dde-81b6-4918-b106-536f97b56dcb}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 30
+        }
+      },
+      {
+        "id": "{3d936302-b7e1-46f2-b648-f0da3f4dff16}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 576,
+          "y": 996,
+          "width": 768,
+          "height": 84
+        }
+      },
+      {
+        "id": "{9f75972e-0c63-4827-99c1-2bea388c992b}",
+        "caption": "Documents",
+        "resourceClass": "org.gnome.Nautilus",
+        "type": 0,
+        "appletPopup": false,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 480,
+          "y": 240,
+          "width": 960,
+          "height": 600
+        }
+      }
+    ],
+    "stable_frames": true,
+    "reviewed": true
+  },
+  "desktop-tahoe-dark.jpg": {
+    "source": "desktop-tahoe-dark.png",
+    "source_sha256": "452ac7a1ae1eee74f2c09a70db3058ab807881acc9459345df954c4fbf50f3b9",
+    "crop": null,
+    "sha256": "d43f1ab489954341a58543e7230f2fc7ad8df5bc3ef757dfe8c1a3b03d968fc4",
+    "file": "desktop-tahoe-dark-d43f1ab48995.jpg",
+    "edition": "tahoe",
+    "kind": "installer-desktop",
+    "source_commit": "b356b8ea18bceb3455bac520c123a90bc60d1564",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "desktop-golden-gate-dark.jpg": {
+    "source": "desktop-golden-gate-dark.png",
+    "source_sha256": "c69c698b53b7e1a406c6511296c21ffe82d62b746c94c8adb9b33fafbd80685d",
+    "crop": null,
+    "sha256": "ff5a0bf8bdfc10a5cedec7b60806c541e3a0a9f0a43e6b738c515831bb7f05ff",
+    "file": "desktop-golden-gate-dark-ff5a0bf8bdfc.jpg",
+    "edition": "golden-gate",
+    "kind": "installer-desktop",
+    "source_commit": "378e3be864cea68c501b12002bfce2a93db76bd8",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "dolphin-dark.jpg": {
+    "source": "dolphin-dark.png",
+    "source_sha256": "52ad4326d578295bb37388d4e10db4af139731bf0ef96682a69e8967f98571a8",
+    "crop": [
+      932,
+      452,
+      2908,
+      1708
+    ],
+    "sha256": "833f87bf2c23269cce1c458a5ff8aaad5ab0154cab6882506c20eb9dd79490e2",
+    "file": "dolphin-dark-833f87bf2c23.jpg",
+    "edition": "tahoe",
+    "kind": "installer-file-preview",
+    "source_commit": "b356b8ea18bceb3455bac520c123a90bc60d1564",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "resource_class": "org.kde.dolphin",
+    "before": [
+      {
+        "id": "{1e3959df-2a3c-44d2-b16e-9f0d5510b105}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 1,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "{d3422d3b-01ad-4902-bb17-c07bc3933ff9}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 30
+        }
+      },
+      {
+        "id": "{ae4b132f-0c9a-4c9b-961d-8849193991b7}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 604,
+          "y": 996,
+          "width": 712,
+          "height": 84
+        }
+      },
+      {
+        "id": "{d800b22c-ce16-4ffc-9981-f20155f741e5}",
+        "caption": "Documents — Dolphin",
+        "resourceClass": "org.kde.dolphin",
+        "type": 0,
+        "appletPopup": false,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 480,
+          "y": 240,
+          "width": 960,
+          "height": 600
+        }
+      }
+    ],
+    "after": [
+      {
+        "id": "{1e3959df-2a3c-44d2-b16e-9f0d5510b105}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 1,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "{d3422d3b-01ad-4902-bb17-c07bc3933ff9}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 30
+        }
+      },
+      {
+        "id": "{ae4b132f-0c9a-4c9b-961d-8849193991b7}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 604,
+          "y": 996,
+          "width": 712,
+          "height": 84
+        }
+      },
+      {
+        "id": "{d800b22c-ce16-4ffc-9981-f20155f741e5}",
+        "caption": "Documents — Dolphin",
+        "resourceClass": "org.kde.dolphin",
+        "type": 0,
+        "appletPopup": false,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 480,
+          "y": 240,
+          "width": 960,
+          "height": 600
+        }
+      }
+    ],
+    "stable_frames": true,
+    "reviewed": true
+  },
+  "nautilus-dark.jpg": {
+    "source": "nautilus-dark.png",
+    "source_sha256": "415451b91b3221ed8e658b1591411686f77260b5f909b9ae8baf830f8b3ca765",
+    "crop": [
+      932,
+      452,
+      2908,
+      1708
+    ],
+    "sha256": "b29603d3740056b5ad9702e2b96d17c80eff48e628677b9631702b4d4f453194",
+    "file": "nautilus-dark-b29603d37400.jpg",
+    "edition": "tahoe",
+    "kind": "installer-file-preview",
+    "source_commit": "b356b8ea18bceb3455bac520c123a90bc60d1564",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "resource_class": "org.gnome.Nautilus",
+    "before": [
+      {
+        "id": "{1e3959df-2a3c-44d2-b16e-9f0d5510b105}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 1,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "{d3422d3b-01ad-4902-bb17-c07bc3933ff9}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 30
+        }
+      },
+      {
+        "id": "{ae4b132f-0c9a-4c9b-961d-8849193991b7}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 576,
+          "y": 996,
+          "width": 768,
+          "height": 84
+        }
+      },
+      {
+        "id": "{062c61ff-b896-45e0-b8be-4626c06048c4}",
+        "caption": "Documents",
+        "resourceClass": "org.gnome.Nautilus",
+        "type": 0,
+        "appletPopup": false,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 480,
+          "y": 240,
+          "width": 960,
+          "height": 600
+        }
+      }
+    ],
+    "after": [
+      {
+        "id": "{1e3959df-2a3c-44d2-b16e-9f0d5510b105}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 1,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "{d3422d3b-01ad-4902-bb17-c07bc3933ff9}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 30
+        }
+      },
+      {
+        "id": "{ae4b132f-0c9a-4c9b-961d-8849193991b7}",
+        "caption": "",
+        "resourceClass": "plasmashell",
+        "type": 2,
+        "appletPopup": false,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 576,
+          "y": 996,
+          "width": 768,
+          "height": 84
+        }
+      },
+      {
+        "id": "{062c61ff-b896-45e0-b8be-4626c06048c4}",
+        "caption": "Documents",
+        "resourceClass": "org.gnome.Nautilus",
+        "type": 0,
+        "appletPopup": false,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 480,
+          "y": 240,
+          "width": 960,
+          "height": 600
+        }
+      }
+    ],
+    "stable_frames": true,
+    "reviewed": true
+  },
+  "tahoe.jpg": {
+    "source": "src/offline/wallpapers/MacTahoe/contents/images/3840x2160.jpg",
+    "source_sha256": "33323fe16abbe5911b71255c76c9bfe32dd073f20bee0e79a5fcfa894b3de14a",
+    "crop": null,
+    "sha256": "8192d714bf156baf64b8a4c52b132308f4ff9fafc092150733415bc9a96369ff",
+    "file": "tahoe-8192d714bf15.jpg"
+  },
+  "tahoe-dark.jpg": {
+    "source": "src/offline/wallpapers/MacTahoe/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "b52217a1ba097b3bfe0e13763570e6305f09bef59d122bcf8e93a8c0551691d4",
+    "crop": null,
+    "sha256": "bae45d9c6c37e2cb590397148d67a91ab80344a8d273097d1faf9d0482b8550d",
+    "file": "tahoe-dark-bae45d9c6c37.jpg"
+  },
+  "golden.jpg": {
+    "source": "src/offline/wallpapers/MacGoldenGate/contents/images/4480x3088.jpg",
+    "source_sha256": "7f3ba7da6c0d931bf6560e569ec7a7675fbe23dd911de8ce029bc53d9ae63f2b",
+    "crop": null,
+    "sha256": "65614e096379f1612425d55a49ae7c9ee0456744b65e10498db609c8e8908508",
+    "file": "golden-65614e096379.jpg"
+  },
+  "golden-dark.jpg": {
+    "source": "src/offline/wallpapers/MacGoldenGate/contents/images_dark/4480x3088.jpg",
+    "source_sha256": "9d96f4c18ed77d7e4facfcd3c4d419183684178e14dc0957daeea899a40e31af",
+    "crop": null,
+    "sha256": "ec2fa32d47a4c28e61b624d5adb7adad3cc08810e14c77863b1bdfe23a2ed07a",
+    "file": "golden-dark-ec2fa32d47a4.jpg"
+  },
+  "landscape.jpg": {
+    "source": "src/offline/wallpapers/MacTahoe-Landscape-Morning/contents/images/3840x2160.jpg",
+    "source_sha256": "277502a64c200c7df5c864680b5c362c3d2a143a740a7feef98ad0d2cc8b0153",
+    "crop": null,
+    "sha256": "19b63580964dcdfd1b982496054397e46380e3ce79a972dc55b9989dff1cef4e",
+    "file": "landscape-19b63580964d.jpg"
+  },
+  "landscape-dark.jpg": {
+    "source": "src/offline/wallpapers/MacTahoe-Landscape-Night/contents/images/3840x2160.jpg",
+    "source_sha256": "a690087544274300e1f841cbf15658377d1b84fa26f99ce4fda2865e4f9afc86",
+    "crop": null,
+    "sha256": "10709187f9bbabd39895b9914e94a8c421211796cce1356786e4cf3e7cf9ee93",
+    "file": "landscape-dark-10709187f9bb.jpg"
+  },
+  "iridescence.jpg": {
+    "file": "iridescence-6c7b941351da.jpg",
+    "sha256": "6c7b941351dad7b633308ebb10f8f981996aa3008d3ca62c03f556434d26a5cb",
+    "source": "src/offline/wallpapers/MacTahoe-Iridescence/contents/images/3840x2160.jpg",
+    "source_sha256": "498591b02d28ae899241ce3496e360f36ccfb1640aebc9630d6592451d1e7a67",
+    "kind": "generated-wallpaper-variant",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one full-bleed 16:9 desktop wallpaper edit of the supplied image, as its complementary system-appearance variant. The image is the exact composition reference. Preserve framing, aspect ratio, camera angle, underlying textures, and the positioning and silhouette of every major form. Convert the near-black studio backdrop and surface to a luminous pearl-white and pale neutral-blue daylight material. Retain the exact ribbon curves and perspective of the iridescent folds, with fine champagne, lavender, cyan and rose highlights. Preserve the clean photographic treatment, depth and horizontal flow. Keep a faithful, refined result at desktop size. No letters, no watermark, no border, no new objects and no interface.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "f974890cea279685743a68f54a11fafc514bbf4eaad322b0b11b3a5afed3d66c",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "day",
+    "reference_sha256": "070e0daac18004b3fa3c1875b7d75e7f9d00e31c62e32aa21f136bbc2c175b62"
+  },
+  "glass.jpg": {
+    "source": "context.png",
+    "source_sha256": "1e3bd9997541aa3ba180c32216228c9ea598c6ce38658d5e53159dd6a0c915a8",
+    "crop": [
+      2366,
+      964,
+      3128,
+      1432
+    ],
+    "sha256": "9bf06a45853f259e57b74fe65d2ea44c1d3b48ed0d6d029afff2d8e5b1eeb42c",
+    "file": "glass-9bf06a45853f.jpg",
+    "edition": "tahoe",
+    "kind": "installer-popup",
+    "source_commit": "b356b8ea18bceb3455bac520c123a90bc60d1564",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "corners.jpg": {
+    "source": "src/screenshots/finder_v4-88d3f0dd6e17.png",
+    "source_sha256": "88d3f0dd6e1720a53fb29e8823ba0bde30fd29aba4a38b6bb3e2b0e26137e4c8",
+    "crop": null,
+    "sha256": "0acb8dedee3449ea7647953861b11d4ccafbffbb99497f402d139e119b3e612c",
+    "file": "corners-0acb8dedee34.jpg"
+  },
+  "boot-preview.png": {
+    "file": "boot-preview-ab721d174e9c.png",
+    "sha256": "ab721d174e9cb7c7a61f01747247fa1a26c1f66390ff552cc137e29899a4f8c4",
+    "kind": "generated-boot-preview",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create a single original boot-animation preview tile for a desktop installer, designed to read clearly at 200 × 200 pixels. Exactly one front-facing nearly black square squircle with generous continuous superellipse corners. The squircle fills almost the entire square canvas, with only a 2% transparent margin and genuine transparency in all four outside corners. Quiet near-black graphite surface, extremely subtle tonal depth, crisp edge, no gloss, no raised extrusion or drop shadow. Center a small simple ivory bitten-apple silhouette with one detached leaf, roughly 20% of the tile width, positioned slightly above the vertical center. Directly below it put a single thin horizontal dark-gray progress track about 34% of the tile width, with a short ivory fill from the left about one third complete. Precisely centered, understated, sparse, restrained. No lettering, no extra marks, no surrounding device, stand, window, border, or background.",
+    "source_sha256": "464a6b1ea9bcca3f9465ca8f58a5f187f9f862b390758b298dc4ebfdeb736276",
+    "size": [
+      400,
+      400
+    ]
+  },
+  "launcher-tahoe-art.png": {
+    "file": "launcher-tahoe-art-8e6c1cb3695a.png",
+    "sha256": "8e6c1cb3695af3176faae278d31b33ba65fbf553180e09273c0d828ee1cef0d0",
+    "kind": "generated-setting-artwork",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Generate a single original desktop-settings illustration, a front-facing square app-style tile with continuous rounded corners, genuinely transparent exterior and about 3% transparent padding. Use the reference cloud tile for visual treatment only: a softly modeled satin-glass emblem, subtle top-left light, rounded shapes, a distinctly colored squircle, clean silhouette. Make it legible at 112 pixels with one simple composition and an edge that works on light and dark UI. Keep it straight-on and carefully centered. No words, no brand marks, no white backdrop, no external shadows, no sparkle decorations. Use a rich lake-blue tile. The emblem is one small frosted panel with a narrow category rail clearly integrated on its left and a 2-by-2 field of colorful tiny app-like rounded squares on the right. Link both areas with one continuous rounded window silhouette. Represent the category-and-apps launcher with abstract shapes and minimal details, like a single visual symbol, with the combined panel at roughly 58% of the tile width.",
+    "reference": "weather-regular-light-neutral-b484226f4290.png",
+    "source_sha256": "51fc1b6029595752193de6840a9bcd3a4a65a45ac8e980292a406a259029b0d5",
+    "size": [
+      224,
+      224
+    ]
+  },
+  "launcher-golden-art.png": {
+    "file": "launcher-golden-art-a0242e921541.png",
+    "sha256": "a0242e9215419044b9b4e955865dcccd1c852c1b77d49a98be32996ceba37e50",
+    "kind": "generated-setting-artwork",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Generate a single original desktop-settings illustration, a front-facing square app-style tile with continuous rounded corners, genuinely transparent exterior and about 3% transparent padding. Use the reference cloud tile for visual treatment only: a softly modeled satin-glass emblem, subtle top-left light, rounded shapes, a distinctly colored squircle, clean silhouette. Make it legible at 112 pixels with one simple composition and an edge that works on light and dark UI. Keep it straight-on and carefully centered. No words, no brand marks, no white backdrop, no external shadows, no sparkle decorations. Use a deep warm amber tile with subdued honey highlights. Center a short floating frosted search capsule with one tiny magnifying-glass mark, above and clearly separated from a small 3-by-2 grid of softly rounded colorful app-like squares. Show no enclosing window around the two shapes. Express a launcher with separate search and app grid. Together, both shapes occupy about 58% of the tile width and height.",
+    "reference": "weather-regular-light-neutral-b484226f4290.png",
+    "source_sha256": "2d84f527dc4e49c8ca14bb992434202d14acd8c7382993f2ee13f93dd2e20781",
+    "size": [
+      224,
+      224
+    ]
+  },
+  "launcher-keep-art.png": {
+    "file": "launcher-keep-art-c4407ed5eb03.png",
+    "sha256": "c4407ed5eb034bd5e697fa2b5007b23042b5a87ba8f2576e125c0cbfd4697117",
+    "kind": "generated-setting-artwork",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Generate a single original desktop-settings illustration, a front-facing square app-style tile with continuous rounded corners, genuinely transparent exterior and about 3% transparent padding. Use the reference cloud tile for visual treatment only: a softly modeled satin-glass emblem, subtle top-left light, rounded shapes, a distinctly colored squircle, clean silhouette. Make it legible at 112 pixels with one simple composition and an edge that works on light and dark UI. Keep it straight-on and carefully centered. No words, no brand marks, no white backdrop, no external shadows, no sparkle decorations. Use a cool muted teal tile. Center one soft frosted translucent folder with a familiar tab, containing two simple pastel app tiles peeked just above the top, and put a tiny subdued circular check mark tucked into the folder’s lower right. The unmistakable compact emblem represents keeping a familiar existing app launcher. Use about 56% of the tile width for the entire emblem, with a quiet shape and crisp edges.",
+    "reference": "weather-regular-light-neutral-b484226f4290.png",
+    "source_sha256": "14ad81da749700d3e69c704f77df93a5882bc496bda0059f3fd1e1efc4dfd6d5",
+    "size": [
+      224,
+      224
+    ]
+  },
+  "panel.jpg": {
+    "source": "build/captures/v0.60.0/frames/tahoe-light-showcase.png",
+    "source_sha256": "f0bbdcc567b72adfa1095b58f83f236f85079bd8827bb75c47a6bb80c95ba962",
+    "crop": [
+      0,
+      0,
+      3840,
+      150
+    ],
+    "sha256": "4b08ac80de02f7156aee519236df868f3fb63ebea9edbe408ed78473ddaba878",
+    "file": "panel-4b08ac80de02.jpg"
+  },
+  "regular-light-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "light",
+    "tint": "#007aff",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "794bf8c922b31e0123bf1dfabf101d4e93c99b9d241be5a31c39110798adad7b",
+    "kind": "generated-icon-preview",
+    "file": "regular-light-0-794bf8c922b3.png"
+  },
+  "regular-dark-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "062243ab98053f71c7e2c35a35bcaafea0b471390e9f5a2a82353c0d27caf4f8",
+    "variant": "dark",
+    "tint": "#007aff",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "3f9a264d9cca6a79cca965f5a3574446c50d4039faa8b506879f940d59aa03bb",
+    "kind": "generated-icon-preview",
+    "file": "regular-dark-0-3f9a264d9cca.png"
+  },
+  "regular-light-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "light",
+    "tint": "#007aff",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "5229887e27184ba1f822b0bee09b3bdd15788b0624a63e55f68e447754b1f574",
+    "kind": "generated-icon-preview",
+    "file": "regular-light-1-5229887e2718.png"
+  },
+  "regular-dark-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "dark",
+    "tint": "#007aff",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "b8200ff568bb6025ac58faec01904afbb07789b82a071e1724101cd71c5dcbb0",
+    "kind": "generated-icon-preview",
+    "file": "regular-dark-1-b8200ff568bb.png"
+  },
+  "regular-light-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "light",
+    "tint": "#007aff",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "214a2d0e6b9b2a4150be856f2a18093c4484645d70d109106a3e60b8b475b8a1",
+    "kind": "generated-icon-preview",
+    "file": "regular-light-2-214a2d0e6b9b.png"
+  },
+  "regular-dark-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "4eb3b3da773e58389b31d9d522bad9477c1362ccd767c2077c4d639d814a1903",
+    "variant": "dark",
+    "tint": "#007aff",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "262c344730fd896af10ad4f4b97b5d8fb06281e375a5499faaf05b225a239f3e",
+    "kind": "generated-icon-preview",
+    "file": "regular-dark-2-262c344730fd.png"
+  },
+  "regular-light-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "light",
+    "tint": "#007aff",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "1dddf02be9d91209fa61d18dd50ed2f496edf5db790177b828ac686be16bf117",
+    "kind": "generated-icon-preview",
+    "file": "regular-light-3-1dddf02be9d9.png"
+  },
+  "regular-dark-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "b89298c3a1682e0f18b151b23b4ff8e9fc7bd1928fadb272d3546f6376ec7261",
+    "variant": "dark",
+    "tint": "#007aff",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "98832049ce825d0063b8b63de4b196eabb307feac8c43e32278ff943d4832199",
+    "kind": "generated-icon-preview",
+    "file": "regular-dark-3-98832049ce82.png"
+  },
+  "sonoma.jpg": {
+    "source": "src/offline/wallpapers/MacHeritage-Sonoma/contents/images/3840x2160.jpg",
+    "source_sha256": "9a536eba2d89d5459b47e9e09300d3cb318f133c4f8905428a047993bc33120c",
+    "crop": null,
+    "sha256": "7bb80db202b87495db45507f2d359de5aa0f938004e9752f1345b9bd894fb306",
+    "file": "sonoma-7bb80db202b8.jpg"
+  },
+  "sonoma-dark.jpg": {
+    "source": "src/offline/wallpapers/MacHeritage-Sonoma/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "3e4db31510857241d87948d5bee97bc336d283a1da53fabaf2731ac36e89b601",
+    "crop": null,
+    "sha256": "1b51597409ca8105fe791e470cd7eaa156b79e205b92141c670b3a3613703650",
+    "file": "sonoma-dark-1b51597409ca.jpg"
+  },
+  "logo-tahoe.png": {
+    "source": "https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/blob/435182bf289a8a15b6a3d29b1ad2f4fdcebcbb4a/src/screenshots/macos-26.png",
+    "source_sha256": "0293dc2ec82d8d6b62430b3cbbd980b55ce217e44eca71d79cf96271bcf8945a",
+    "transform": "ImageGen glass Tux over adapted Apple emblem, with original outer artwork and alpha composited back",
+    "sha256": "d9301a4b323e6640711585b7638d1b452d1b2a7a8d2111c8032090bf4a9b7183",
+    "file": "glass-tux-tahoe-d9301a4b323e.png"
+  },
+  "logo-golden-gate.png": {
+    "source": "https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/blob/5cac7052384ceadfdb3eb32a41df5b1a41da16bc/src/screenshots/macos-27.png",
+    "source_sha256": "3fdb1e6494823558e600c04aceae0998f4f9db2c32a0f6842abbac1a375859b4",
+    "transform": "ImageGen glass Tux over adapted Apple emblem, with original outer artwork and alpha composited back",
+    "sha256": "1ebd325961a71431c7b096d13b38a5bab771bf571b51ef1731a61b0e5318303a",
+    "file": "glass-tux-golden-gate-1ebd325961a7.png"
+  },
+  "logo-golden-gate-dark.png": {
+    "source": "https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/blob/5cac7052384ceadfdb3eb32a41df5b1a41da16bc/src/screenshots/macos-27-dark.png",
+    "source_sha256": "6b6964ec4dfc4c019e3054527fadfbb89e0a6032087718e7d09a3553204165e5",
+    "transform": "ImageGen glass Tux over adapted Apple emblem, with original outer artwork and alpha composited back",
+    "sha256": "8a2f000e0c836b7dcd4310c38ae4d7b2b0be758ae1302e00d314b2d7194e78d1",
+    "file": "glass-tux-golden-gate-dark-8a2f000e0c83.png"
+  },
+  "accent-tahoe-light-blue.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-light.jpg",
+    "source_sha256": "a7d8cb0805ad1882e34be53cac55d5903634adaed7545b7d2de611a4c4b8e320",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#007aff",
+    "sha256": "b950f96485a2108913dcd651a412afebaafd0f6551c58f3586001ea9c0fdce38",
+    "file": "accent-tahoe-light-blue-b950f96485a2.jpg"
+  },
+  "accent-tahoe-light-purple.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-light.jpg",
+    "source_sha256": "a7d8cb0805ad1882e34be53cac55d5903634adaed7545b7d2de611a4c4b8e320",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#af52de",
+    "sha256": "875da125cb33588b00265a91e5bfc9aa5d1a215ec393b30e3dfc6c74cb308f6a",
+    "file": "accent-tahoe-light-purple-875da125cb33.jpg"
+  },
+  "accent-tahoe-light-pink.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-light.jpg",
+    "source_sha256": "a7d8cb0805ad1882e34be53cac55d5903634adaed7545b7d2de611a4c4b8e320",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff2d55",
+    "sha256": "765e6a0906b063bbea214c7aaa175225ecd8a48412a03060183fc04423c0f86f",
+    "file": "accent-tahoe-light-pink-765e6a0906b0.jpg"
+  },
+  "accent-tahoe-light-red.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-light.jpg",
+    "source_sha256": "a7d8cb0805ad1882e34be53cac55d5903634adaed7545b7d2de611a4c4b8e320",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff3b30",
+    "sha256": "2219868fde2e5cd97417f0a8f798b39ba6382c42c4d17b8f4ab1221ebb9448a9",
+    "file": "accent-tahoe-light-red-2219868fde2e.jpg"
+  },
+  "accent-tahoe-light-orange.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-light.jpg",
+    "source_sha256": "a7d8cb0805ad1882e34be53cac55d5903634adaed7545b7d2de611a4c4b8e320",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff9500",
+    "sha256": "dac297c9acfaf17188e95a03ca11d3173bc1f424edd9ba476911c046775c7a3d",
+    "file": "accent-tahoe-light-orange-dac297c9acfa.jpg"
+  },
+  "accent-tahoe-light-yellow.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-light.jpg",
+    "source_sha256": "a7d8cb0805ad1882e34be53cac55d5903634adaed7545b7d2de611a4c4b8e320",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ffcc00",
+    "sha256": "698450b63bfb7fe69b9c2e2d8475d60429b9caf5526dbcfbcccd79bdd449e1fd",
+    "file": "accent-tahoe-light-yellow-698450b63bfb.jpg"
+  },
+  "accent-tahoe-light-green.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-light.jpg",
+    "source_sha256": "a7d8cb0805ad1882e34be53cac55d5903634adaed7545b7d2de611a4c4b8e320",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#28cd41",
+    "sha256": "7950d51aa2864d72ef0c830b8d0ca5f85982e9a087c57202f4ceca911c17aa6c",
+    "file": "accent-tahoe-light-green-7950d51aa286.jpg"
+  },
+  "accent-tahoe-light-gray.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-light.jpg",
+    "source_sha256": "a7d8cb0805ad1882e34be53cac55d5903634adaed7545b7d2de611a4c4b8e320",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#8e8e93",
+    "sha256": "3107953d1af5c9a955d1fa42e9540c6faf80234dd3bb67af9bad4f29a709e5ed",
+    "file": "accent-tahoe-light-gray-3107953d1af5.jpg"
+  },
+  "accent-tahoe-dark-blue.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-dark.jpg",
+    "source_sha256": "ac0055cedc8f37c9958a110630b0501dd54c5b106b9c0c66568af74a92e1a791",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#007aff",
+    "sha256": "0c1fbc1c5d527bc735d41b37b1716cf4fc4290e01fbc5f760dfd8353b20c9d70",
+    "file": "accent-tahoe-dark-blue-0c1fbc1c5d52.jpg"
+  },
+  "accent-tahoe-dark-purple.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-dark.jpg",
+    "source_sha256": "ac0055cedc8f37c9958a110630b0501dd54c5b106b9c0c66568af74a92e1a791",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#af52de",
+    "sha256": "e68c310247e2f347c18408137d8f5a503f252514e16479f5d4ceededde439f1a",
+    "file": "accent-tahoe-dark-purple-e68c310247e2.jpg"
+  },
+  "accent-tahoe-dark-pink.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-dark.jpg",
+    "source_sha256": "ac0055cedc8f37c9958a110630b0501dd54c5b106b9c0c66568af74a92e1a791",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff2d55",
+    "sha256": "cf2de0b4ccb0ae1f22c35a9eac9121294e1ac8fe574d85efdca90ab784a479c3",
+    "file": "accent-tahoe-dark-pink-cf2de0b4ccb0.jpg"
+  },
+  "accent-tahoe-dark-red.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-dark.jpg",
+    "source_sha256": "ac0055cedc8f37c9958a110630b0501dd54c5b106b9c0c66568af74a92e1a791",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff3b30",
+    "sha256": "d699ad82ade9c8a76f5e182b532df44cdd374035665415c7fd18930c5ba05d56",
+    "file": "accent-tahoe-dark-red-d699ad82ade9.jpg"
+  },
+  "accent-tahoe-dark-orange.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-dark.jpg",
+    "source_sha256": "ac0055cedc8f37c9958a110630b0501dd54c5b106b9c0c66568af74a92e1a791",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff9500",
+    "sha256": "a288ec6a89fef56b68d96bca5f30869886d111912fe33e1fb6c8d8c7a3d9a72e",
+    "file": "accent-tahoe-dark-orange-a288ec6a89fe.jpg"
+  },
+  "accent-tahoe-dark-yellow.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-dark.jpg",
+    "source_sha256": "ac0055cedc8f37c9958a110630b0501dd54c5b106b9c0c66568af74a92e1a791",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ffcc00",
+    "sha256": "29af5df2b720dfa92ec868852c58a726103c20ec013a241c492bb2d659bafed8",
+    "file": "accent-tahoe-dark-yellow-29af5df2b720.jpg"
+  },
+  "accent-tahoe-dark-green.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-dark.jpg",
+    "source_sha256": "ac0055cedc8f37c9958a110630b0501dd54c5b106b9c0c66568af74a92e1a791",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#28cd41",
+    "sha256": "9fa76e7904c9e9ba34ea72862f80ff9540c07433f4114bb519356ae3a9361f2e",
+    "file": "accent-tahoe-dark-green-9fa76e7904c9.jpg"
+  },
+  "accent-tahoe-dark-gray.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-tahoe-dark.jpg",
+    "source_sha256": "ac0055cedc8f37c9958a110630b0501dd54c5b106b9c0c66568af74a92e1a791",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#8e8e93",
+    "sha256": "2c30cbe8c02b2723238a34ea9c1071084ba5bafad921be535323794ed61a1241",
+    "file": "accent-tahoe-dark-gray-2c30cbe8c02b.jpg"
+  },
+  "accent-golden-gate-light-blue.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-light.jpg",
+    "source_sha256": "09ee894401653cb17d1c20192eb6e20cf0af4e7997b2aa3ef9b6621ea6c2b9bc",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#007aff",
+    "sha256": "16301c909272d8d182bd3bf7cdfafc2670ad8b66e7ae725e4bb49d7f74cabe33",
+    "file": "accent-golden-gate-light-blue-16301c909272.jpg"
+  },
+  "accent-golden-gate-light-purple.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-light.jpg",
+    "source_sha256": "09ee894401653cb17d1c20192eb6e20cf0af4e7997b2aa3ef9b6621ea6c2b9bc",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#af52de",
+    "sha256": "0470f8bb0a5fdc711af84490f9b9537dbbd21b564adcd85a866b70f0878975d7",
+    "file": "accent-golden-gate-light-purple-0470f8bb0a5f.jpg"
+  },
+  "accent-golden-gate-light-pink.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-light.jpg",
+    "source_sha256": "09ee894401653cb17d1c20192eb6e20cf0af4e7997b2aa3ef9b6621ea6c2b9bc",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff2d55",
+    "sha256": "ce8a912851b06e0961145d8b2b0353ef9e46caedd08f8fdf04058f0e5d82de7b",
+    "file": "accent-golden-gate-light-pink-ce8a912851b0.jpg"
+  },
+  "accent-golden-gate-light-red.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-light.jpg",
+    "source_sha256": "09ee894401653cb17d1c20192eb6e20cf0af4e7997b2aa3ef9b6621ea6c2b9bc",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff3b30",
+    "sha256": "82a16069dee96a8e48bc359a9ec97aad4e36fe337e076eca2281d10bfe6c8219",
+    "file": "accent-golden-gate-light-red-82a16069dee9.jpg"
+  },
+  "accent-golden-gate-light-orange.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-light.jpg",
+    "source_sha256": "09ee894401653cb17d1c20192eb6e20cf0af4e7997b2aa3ef9b6621ea6c2b9bc",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff9500",
+    "sha256": "61d94e52b3f5a9bf13f8c96262483031306f0a3843879611ede5d931f64653bb",
+    "file": "accent-golden-gate-light-orange-61d94e52b3f5.jpg"
+  },
+  "accent-golden-gate-light-yellow.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-light.jpg",
+    "source_sha256": "09ee894401653cb17d1c20192eb6e20cf0af4e7997b2aa3ef9b6621ea6c2b9bc",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ffcc00",
+    "sha256": "976aa5ef7140557e1c0b102264e42612438b1f63edfc583b302472b9e04f2db3",
+    "file": "accent-golden-gate-light-yellow-976aa5ef7140.jpg"
+  },
+  "accent-golden-gate-light-green.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-light.jpg",
+    "source_sha256": "09ee894401653cb17d1c20192eb6e20cf0af4e7997b2aa3ef9b6621ea6c2b9bc",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#28cd41",
+    "sha256": "c9736a0e915f2267cb3abb96075a9ea84b09285d35366650f274e9a1f9249ea6",
+    "file": "accent-golden-gate-light-green-c9736a0e915f.jpg"
+  },
+  "accent-golden-gate-light-gray.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-light.jpg",
+    "source_sha256": "09ee894401653cb17d1c20192eb6e20cf0af4e7997b2aa3ef9b6621ea6c2b9bc",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#8e8e93",
+    "sha256": "c20d4e3eb77792dc8358081019bc41e22cea89b746dde1de580087cbdf163f2a",
+    "file": "accent-golden-gate-light-gray-c20d4e3eb777.jpg"
+  },
+  "accent-golden-gate-dark-blue.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-dark.jpg",
+    "source_sha256": "496e2430c690439bc91217d696bf3bb77adb7ef986e076841106fa27b1f6489e",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#007aff",
+    "sha256": "49a45888de236b397a38f902f7e1a729ef5dcf0e85f70a0912c0a8a2938fbfd6",
+    "file": "accent-golden-gate-dark-blue-49a45888de23.jpg"
+  },
+  "accent-golden-gate-dark-purple.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-dark.jpg",
+    "source_sha256": "496e2430c690439bc91217d696bf3bb77adb7ef986e076841106fa27b1f6489e",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#af52de",
+    "sha256": "a2562470df4d5e93c0231f26cf1fbbda2d75ca1c1aa44d79370632f20e08105a",
+    "file": "accent-golden-gate-dark-purple-a2562470df4d.jpg"
+  },
+  "accent-golden-gate-dark-pink.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-dark.jpg",
+    "source_sha256": "496e2430c690439bc91217d696bf3bb77adb7ef986e076841106fa27b1f6489e",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff2d55",
+    "sha256": "896bb0e17c0f3dc3debab4d4409413e016424d80f97183c9b1d75df12c5d5677",
+    "file": "accent-golden-gate-dark-pink-896bb0e17c0f.jpg"
+  },
+  "accent-golden-gate-dark-red.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-dark.jpg",
+    "source_sha256": "496e2430c690439bc91217d696bf3bb77adb7ef986e076841106fa27b1f6489e",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff3b30",
+    "sha256": "907183a4a5dafc7aaf34091bbf8a275e8d6efdc1bda0753cb1764cbb54c4882b",
+    "file": "accent-golden-gate-dark-red-907183a4a5da.jpg"
+  },
+  "accent-golden-gate-dark-orange.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-dark.jpg",
+    "source_sha256": "496e2430c690439bc91217d696bf3bb77adb7ef986e076841106fa27b1f6489e",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ff9500",
+    "sha256": "3ccf43dc11bebfeba55f5ac0c729b92e1ce4553744759220fc0879e2f87426aa",
+    "file": "accent-golden-gate-dark-orange-3ccf43dc11be.jpg"
+  },
+  "accent-golden-gate-dark-yellow.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-dark.jpg",
+    "source_sha256": "496e2430c690439bc91217d696bf3bb77adb7ef986e076841106fa27b1f6489e",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#ffcc00",
+    "sha256": "32a257b63b29b8bffb46b0edfbad3687dfd1e8c5a26ae97839a28b7f975de63b",
+    "file": "accent-golden-gate-dark-yellow-32a257b63b29.jpg"
+  },
+  "accent-golden-gate-dark-green.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-dark.jpg",
+    "source_sha256": "496e2430c690439bc91217d696bf3bb77adb7ef986e076841106fa27b1f6489e",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#28cd41",
+    "sha256": "fa3cbd6328d502690160ff16831b701f0220a3540a10a9ce49a3ebd33d85b72e",
+    "file": "accent-golden-gate-dark-green-fa3cbd6328d5.jpg"
+  },
+  "accent-golden-gate-dark-gray.jpg": {
+    "source": "/mnt/M2_1/Projects/Repositories/macos-tahoe-liquid-kde/build/installer-wizard-mocks-v5/assets/desktop-golden-gate-dark.jpg",
+    "source_sha256": "496e2430c690439bc91217d696bf3bb77adb7ef986e076841106fa27b1f6489e",
+    "transform": "Mock accent replacement in window UI only",
+    "accent": "#8e8e93",
+    "sha256": "793e4d258a64df3fadfa8229380352682b1b8c635890311c6db108399c553106",
+    "file": "accent-golden-gate-dark-gray-793e4d258a64.jpg"
+  },
+  "regular-light-4.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "3756a88005181fb71f434b01b956cb3ef70185d1e24c11e33e90f96b3df8bedf",
+    "variant": "light",
+    "tint": "#007aff",
+    "sample": "org.kde.kate",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "fab49f5f20f50fdf46308065564867bfe5511815f4f67e20bb2bcb772dc49e5d",
+    "kind": "generated-icon-preview",
+    "file": "regular-light-4-fab49f5f20f5.png"
+  },
+  "regular-dark-4.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "4ebbf3eb93b6f37b7591dba8245765fa093aa084592e5b10a44074992ecfb9bf",
+    "variant": "dark",
+    "tint": "#007aff",
+    "sample": "org.kde.kate",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "e36edfac8fdfa07c9a5eda86c9fe809c7e135c7ac394c4c8ec95b77de613e051",
+    "kind": "generated-icon-preview",
+    "file": "regular-dark-4-e36edfac8fdf.png"
+  },
+  "regular-light-5.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "5f8eb7594ee00628afaae671e44536306b41944d97129722364eade5ed106168",
+    "variant": "light",
+    "tint": "#007aff",
+    "sample": "gwenview",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "22a29a8d99f1bb6bc7bdac8188718eab94506fe1caed387be7fe7d20ced2e217",
+    "kind": "generated-icon-preview",
+    "file": "regular-light-5-22a29a8d99f1.png"
+  },
+  "regular-dark-5.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "5f8eb7594ee00628afaae671e44536306b41944d97129722364eade5ed106168",
+    "variant": "dark",
+    "tint": "#007aff",
+    "sample": "gwenview",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "e2e26740b7137d68e26069fc881a53bb29f3e18e6f718f1b3a32c3d9ea0ca0ef",
+    "kind": "generated-icon-preview",
+    "file": "regular-dark-5-e2e26740b713.png"
+  },
+  "regular-light-6.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "a3905306bcefa3809c64a5da38b1d336abdbf320deafa54b2a31804fd8ed70af",
+    "variant": "light",
+    "tint": "#007aff",
+    "sample": "org.kde.discover",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "9234d782b4661ee7264db3ead9ff2fabd4409ebd7e9806f531c7513e0a2ddebd",
+    "kind": "generated-icon-preview",
+    "file": "regular-light-6-9234d782b466.png"
+  },
+  "regular-dark-6.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "277ded065a934c093979430e0e2c130dd1181e309407571eca1e7f622440ee18",
+    "variant": "dark",
+    "tint": "#007aff",
+    "sample": "org.kde.discover",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "778fe1e6a876aaa28cedcc29e0993020e24f3e7601fd9d789f266c1d9e7ce5fe",
+    "kind": "generated-icon-preview",
+    "file": "regular-dark-6-778fe1e6a876.png"
+  },
+  "regular-light-7.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "e3756acc847b1ba5e38ca76d70480e3384087e369a5df2ace92e9fac343d7314",
+    "variant": "light",
+    "tint": "#007aff",
+    "sample": "vlc",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "396208d62ead2e45c0cdc1d89b896b4e00581db951a978fef2ce571d4ad3a0f6",
+    "kind": "generated-icon-preview",
+    "file": "regular-light-7-396208d62ead.png"
+  },
+  "regular-dark-7.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "e3756acc847b1ba5e38ca76d70480e3384087e369a5df2ace92e9fac343d7314",
+    "variant": "dark",
+    "tint": "#007aff",
+    "sample": "vlc",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "396208d62ead2e45c0cdc1d89b896b4e00581db951a978fef2ce571d4ad3a0f6",
+    "kind": "generated-icon-preview",
+    "file": "regular-dark-7-396208d62ead.png"
+  },
+  "glass-light-blue-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-light",
+    "tint": "#007aff",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "62fd303a109a654629bd39e6ed37cf67d8e0495889813a37151e746df985a05c",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-blue-0-62fd303a109a.png"
+  },
+  "glass-light-purple-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-light",
+    "tint": "#af52de",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "5c23462f773138401f1f93f86731ed8bf515b030ecbc7f2f333e6ae355916acc",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-purple-0-5c23462f7731.png"
+  },
+  "glass-light-pink-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-light",
+    "tint": "#ff2d55",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "b49ad0415dc745630ed1dabf3ff11edad0c38d51a5e39777485f9f48e2290b1c",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-pink-0-b49ad0415dc7.png"
+  },
+  "glass-light-red-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-light",
+    "tint": "#ff3b30",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "74d9e344f9ee508d6e102f7a5439060bcfada2683a60225505d9f59e59cda550",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-red-0-74d9e344f9ee.png"
+  },
+  "glass-light-orange-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-light",
+    "tint": "#ff9500",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "23790b61fda40d8956c8da160f45fdf0487b65ef1f8e2aab58022870974ce9e7",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-orange-0-23790b61fda4.png"
+  },
+  "glass-light-yellow-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-light",
+    "tint": "#ffcc00",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "ec2e291c93b79354e9cb56b48218637cb9d8c5cfb34f363e1bafc99e507d8970",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-yellow-0-ec2e291c93b7.png"
+  },
+  "glass-light-green-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-light",
+    "tint": "#28cd41",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "21228b001c2cf72064ca8f355a6a952f65ff075f7eda498eb9745cdc058711cc",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-green-0-21228b001c2c.png"
+  },
+  "glass-light-gray-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-light",
+    "tint": "#8e8e93",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "af3f59a307ada4cff0fae76861e5720c8531f951cae5fadbc6b34a35e69e3b1c",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-gray-0-af3f59a307ad.png"
+  },
+  "glass-dark-blue-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-dark",
+    "tint": "#007aff",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "36c7d084f0db3436407b7c22a766e5a211be19b0f67c21afcad8fc551935edaa",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-blue-0-36c7d084f0db.png"
+  },
+  "glass-dark-purple-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-dark",
+    "tint": "#af52de",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "4f1a7a40edc473e76f867a91eb0e36972a6732efc605f4f2271f3069b4fd99a8",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-purple-0-4f1a7a40edc4.png"
+  },
+  "glass-dark-pink-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-dark",
+    "tint": "#ff2d55",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "237b67201c1b1317128ec64cd8bd35b600829b40905f40e7c78a82366f94a0c1",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-pink-0-237b67201c1b.png"
+  },
+  "glass-dark-red-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-dark",
+    "tint": "#ff3b30",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "3afc36aa79eef6106581a0517033ba30960843601a2b56d247b2b29ced9dfeee",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-red-0-3afc36aa79ee.png"
+  },
+  "glass-dark-orange-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-dark",
+    "tint": "#ff9500",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "e1e50ad7c01988a82c2b0cc5c294abc7eac753ed5c5795a8c296c182790d7962",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-orange-0-e1e50ad7c019.png"
+  },
+  "glass-dark-yellow-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-dark",
+    "tint": "#ffcc00",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "abb7a1d551c34b362357030e145f1d0c084f1564eec29d962473bc9cde0bc798",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-yellow-0-abb7a1d551c3.png"
+  },
+  "glass-dark-green-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-dark",
+    "tint": "#28cd41",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "2685937073f4ed759b89fc61155442da9bf9415d9ed0d17118d150ff3e316ac5",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-green-0-2685937073f4.png"
+  },
+  "glass-dark-gray-0.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "1dd88e9ee27a257855d8712de3870cf7ca7c87f3e591f45de7444c2456bfa007",
+    "variant": "tinted-dark",
+    "tint": "#8e8e93",
+    "sample": "org.kde.dolphin",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "039c973c1012bc570e0d5ce812348e1f71a99456af224df9a03874998a021932",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-gray-0-039c973c1012.png"
+  },
+  "glass-light-blue-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-light",
+    "tint": "#007aff",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "2e0b771c0e2612fa07476b159feb7f33c6223ccefc4ac22edd06d9d8de8b5130",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-blue-1-2e0b771c0e26.png"
+  },
+  "glass-light-purple-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-light",
+    "tint": "#af52de",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "610127d09f07d17255d9755988dcff3bd4b8ec04153259909eab6bb4e0a0f01c",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-purple-1-610127d09f07.png"
+  },
+  "glass-light-pink-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-light",
+    "tint": "#ff2d55",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "1a1805205d8f67ef20951f860b45648db9da7dee163ec3b59e82df7d305d0379",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-pink-1-1a1805205d8f.png"
+  },
+  "glass-light-red-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-light",
+    "tint": "#ff3b30",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "912ddd2657bad387348a0b33d2bea80e9d6f879bf6760a5dbc12037d50de7ca7",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-red-1-912ddd2657ba.png"
+  },
+  "glass-light-orange-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-light",
+    "tint": "#ff9500",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "a8faba462c2d7ac73d56b5e064172b490fa2f472602f45717903dfcbb1b69e79",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-orange-1-a8faba462c2d.png"
+  },
+  "glass-light-yellow-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-light",
+    "tint": "#ffcc00",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "e02a402fd468985a69712e49aa4e414341b52382d59e95471a6d7c8dd01f41e6",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-yellow-1-e02a402fd468.png"
+  },
+  "glass-light-green-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-light",
+    "tint": "#28cd41",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "b61347ee6218ce215b32e33ffd89063320f43f8076f39d3334cd22efcdbd7195",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-green-1-b61347ee6218.png"
+  },
+  "glass-light-gray-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-light",
+    "tint": "#8e8e93",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "8dfc2e4c36bba972283b5c570aa4f060378572e802a53bff8459ae6e6cf5c80b",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-gray-1-8dfc2e4c36bb.png"
+  },
+  "glass-dark-blue-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-dark",
+    "tint": "#007aff",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "a09f8b949d1a41eae0ea3156bfb4b0cf154f446ce307d4f8101c64bd937264dc",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-blue-1-a09f8b949d1a.png"
+  },
+  "glass-dark-purple-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-dark",
+    "tint": "#af52de",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "d7f36bac200552aae8847a2e9e9b7fccae2e354c1af2650f1de35326a5715c7e",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-purple-1-d7f36bac2005.png"
+  },
+  "glass-dark-pink-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-dark",
+    "tint": "#ff2d55",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "9efae14165618d6bdd1d327c323891c2d85ebc218cfbc1b0134d6ec0d0093c0b",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-pink-1-9efae1416561.png"
+  },
+  "glass-dark-red-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-dark",
+    "tint": "#ff3b30",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "8aa819f78eab0ff9773ede0131f952742f000f5c446db2913e7748df5b6e111b",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-red-1-8aa819f78eab.png"
+  },
+  "glass-dark-orange-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-dark",
+    "tint": "#ff9500",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "e1e84f3fd4e6fd67bd26c444622ce83d0e64e4c855e0da0ab8c42ae0667ad0a3",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-orange-1-e1e84f3fd4e6.png"
+  },
+  "glass-dark-yellow-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-dark",
+    "tint": "#ffcc00",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "2aaa4c4f7110d7acccd325c9dbe0b6c9c72227a072a5148cdee316499bc36d52",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-yellow-1-2aaa4c4f7110.png"
+  },
+  "glass-dark-green-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-dark",
+    "tint": "#28cd41",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "306065fd7bd652a0c2b9f7a06a785544f827ad394889b5fb6dc523caf8fe8593",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-green-1-306065fd7bd6.png"
+  },
+  "glass-dark-gray-1.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "7d07a906714441fadc7355be9b081a7559ecdbd48193c7dc2a04f547a6bd22cf",
+    "variant": "tinted-dark",
+    "tint": "#8e8e93",
+    "sample": "firefox",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "f3cf5315959296d60279d5170cbc1587d5ed9afdbefbe379d50c81e44475cf63",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-gray-1-f3cf53159592.png"
+  },
+  "glass-light-blue-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-light",
+    "tint": "#007aff",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "ef5ea98782a09e4c75c771ba700b47ddca15d8aaef818d02aa882643dd455c55",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-blue-2-ef5ea98782a0.png"
+  },
+  "glass-light-purple-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-light",
+    "tint": "#af52de",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "f35217a0df9fb51f71bf193da8ff2c1a2629bffd3c6856d4538c48cb6d615dc4",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-purple-2-f35217a0df9f.png"
+  },
+  "glass-light-pink-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-light",
+    "tint": "#ff2d55",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "cd388e50b1a8e58cc2e12159d42cd93a93524a997ccde49b171d0834b33e0875",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-pink-2-cd388e50b1a8.png"
+  },
+  "glass-light-red-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-light",
+    "tint": "#ff3b30",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "bfb3ea56a7b6cd0d80a1eb47c94e94914d937db02cf246a4bb8b9568a06bc02b",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-red-2-bfb3ea56a7b6.png"
+  },
+  "glass-light-orange-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-light",
+    "tint": "#ff9500",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "1c531e8b770102cacc20d5b2c685201ae89c26a4bd77527428406a2e5f80f372",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-orange-2-1c531e8b7701.png"
+  },
+  "glass-light-yellow-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-light",
+    "tint": "#ffcc00",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "88fa43f949bcd01cbce912f601607785efac6c9e20cb0556a6df27eb2f7a1f54",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-yellow-2-88fa43f949bc.png"
+  },
+  "glass-light-green-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-light",
+    "tint": "#28cd41",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "1af3866e73df9754e31e4c4d85177a6ac49e955fa3ca4f75119f58dede229b35",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-green-2-1af3866e73df.png"
+  },
+  "glass-light-gray-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-light",
+    "tint": "#8e8e93",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "d4c400f3086892caad4acf7fc60cf6a418bdedeb62b59a3c38d04a38e5de9015",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-gray-2-d4c400f30868.png"
+  },
+  "glass-dark-blue-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-dark",
+    "tint": "#007aff",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "0b4a29400d76d40f9b8e9a57e640b400a89c1c365f34a02c6b977b2dc35d79ab",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-blue-2-0b4a29400d76.png"
+  },
+  "glass-dark-purple-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-dark",
+    "tint": "#af52de",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "d10bc2cf766f513526725b910e3009cac80c8bd3f65c1a3e22da478ed814a496",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-purple-2-d10bc2cf766f.png"
+  },
+  "glass-dark-pink-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-dark",
+    "tint": "#ff2d55",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "040f1fff57cf7624efa3f79e47aa9b1c7aebdf72918fd4b6fbd42a2ba2367b3d",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-pink-2-040f1fff57cf.png"
+  },
+  "glass-dark-red-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-dark",
+    "tint": "#ff3b30",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "0461ca93504f028e49a94f88ed94c47c9ce0be872b181b547970bc518255a240",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-red-2-0461ca93504f.png"
+  },
+  "glass-dark-orange-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-dark",
+    "tint": "#ff9500",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "bb98644df41e2ca81d6e05c888a919b5616831c5a73057e06130f494c70c866a",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-orange-2-bb98644df41e.png"
+  },
+  "glass-dark-yellow-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-dark",
+    "tint": "#ffcc00",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "e43228231fc3f0e5aafd16053b1280f1eee2f06dbe8db670c008bf28735cbeef",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-yellow-2-e43228231fc3.png"
+  },
+  "glass-dark-green-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-dark",
+    "tint": "#28cd41",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "17a44c09d29c2f6bc6f61baa74468ee5e9317018861683b98fa8e6e98e2faa30",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-green-2-17a44c09d29c.png"
+  },
+  "glass-dark-gray-2.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "8ff99c6c70c0a33282aa351e3de4f0fc29bb4437d3cfe6c6ae6cfda4a7b97632",
+    "variant": "tinted-dark",
+    "tint": "#8e8e93",
+    "sample": "systemsettings",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "96691e52ba28d8ab7187a1898f72710b6c4ecd3f95ca6e3a8a06144ed7dd6ccc",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-gray-2-96691e52ba28.png"
+  },
+  "glass-light-blue-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-light",
+    "tint": "#007aff",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "18c9c15e3966984305e42e54c4ed5a02a9d34b97fd764e7a2792d0a6fd8f7c8d",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-blue-3-18c9c15e3966.png"
+  },
+  "glass-light-purple-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-light",
+    "tint": "#af52de",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "d0a14bb56036bab219ba4013b8159991b4eb33deb1c1877e65b86b5e3674389b",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-purple-3-d0a14bb56036.png"
+  },
+  "glass-light-pink-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-light",
+    "tint": "#ff2d55",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "ba055c9608d89c00b2c1dfdde2f63a2c21c5cf26ba983573676376bc51d54538",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-pink-3-ba055c9608d8.png"
+  },
+  "glass-light-red-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-light",
+    "tint": "#ff3b30",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "ddfc0aed50b82c5a1f318c4292d9421ff9684acab2fcf9c91861ed088d87e330",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-red-3-ddfc0aed50b8.png"
+  },
+  "glass-light-orange-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-light",
+    "tint": "#ff9500",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "e2a984ea02336b18ed2e8b4ef1aced0e3a382a7e989d1dec1010bd41295d2da8",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-orange-3-e2a984ea0233.png"
+  },
+  "glass-light-yellow-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-light",
+    "tint": "#ffcc00",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "58021b5005490fb38149b28f8a73531c1abd0c32e9a32e38c78aad62a9d9aaac",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-yellow-3-58021b500549.png"
+  },
+  "glass-light-green-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-light",
+    "tint": "#28cd41",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "78bab4596afa4e7020268d5e957fe4d4fe3e9aaa07e1a4e922476664d8abd89f",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-green-3-78bab4596afa.png"
+  },
+  "glass-light-gray-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-light",
+    "tint": "#8e8e93",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "4f64f39460bd9be4cd938cd439b72ac50f847e0b8ad1dde614f93451bb787b7c",
+    "kind": "generated-icon-preview",
+    "file": "glass-light-gray-3-4f64f39460bd.png"
+  },
+  "glass-dark-blue-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-dark",
+    "tint": "#007aff",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "b3aeaa6dc91d4d1e1251556e46a2698e7688f1d2189a236ae50132f71937b781",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-blue-3-b3aeaa6dc91d.png"
+  },
+  "glass-dark-purple-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-dark",
+    "tint": "#af52de",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "39b4901aab739e74db43b98935c8acdb4e1ecbb432dcb451da1bccae21a4bcf6",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-purple-3-39b4901aab73.png"
+  },
+  "glass-dark-pink-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-dark",
+    "tint": "#ff2d55",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "5ce912427194b2a1c0e1b4031347c37164b8c182f477834106bdf7d3987ff1d5",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-pink-3-5ce912427194.png"
+  },
+  "glass-dark-red-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-dark",
+    "tint": "#ff3b30",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "79fcc2dd948e0b64c1bbd337ad5c1226313794a67fbb5eae3b40e8ed41959b8a",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-red-3-79fcc2dd948e.png"
+  },
+  "glass-dark-orange-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-dark",
+    "tint": "#ff9500",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "b8338e8d291d00365a1bea96bc784ab55c27b3f0d43f44c5eaf694000e98775d",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-orange-3-b8338e8d291d.png"
+  },
+  "glass-dark-yellow-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-dark",
+    "tint": "#ffcc00",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "094ec0648aa00d0737628cc38718c21f0cc19b8e961b82760d1885095be5cbe3",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-yellow-3-094ec0648aa0.png"
+  },
+  "glass-dark-green-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-dark",
+    "tint": "#28cd41",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "08e6a8e56e4d9f8a199822a4ea443dc2a7aec27e89704f3318dc770ca10489d5",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-green-3-08e6a8e56e4d.png"
+  },
+  "glass-dark-gray-3.png": {
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "de120d786536281adf81d69e2a778a404dd7a5981668ccb82a695e7f621229f5",
+    "variant": "tinted-dark",
+    "tint": "#8e8e93",
+    "sample": "org.kde.konsole",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "sha256": "5c2dcb2307c4f535f5727c0268a769f34067ea314f651f25dca1425fce879e8e",
+    "kind": "generated-icon-preview",
+    "file": "glass-dark-gray-3-5c2dcb2307c4.png"
+  },
+  "window-controls-flat-light.png": {
+    "kind": "controls",
+    "style": "flat",
+    "level": "medium",
+    "mode": "light",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#b8bec6",
+    "gtk_glassy": false,
+    "file": "window-controls-flat-light-9f1d78c2e553.png",
+    "source_sha256": "2285702e8bf885214dce2ba722f38845e629905ecb3e4b84cca5af68a2938163",
+    "crop": [
+      312,
+      72,
+      1072,
+      472
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "9f1d78c2e5539dcb33824a1eb962cee4b1872dbfc82dee72e1d85c7089994361",
+    "source": "VM Nautilus capture/window-controls-flat-light-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "window-controls-glassy-light.png": {
+    "window": {
+      "id": "{f13b6cc3-6b13-4d77-a70a-f3f522f1a4ab}",
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "hidden": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "after": {
+      "id": "{f13b6cc3-6b13-4d77-a70a-f3f522f1a4ab}",
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "hidden": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "crop": [
+      312,
+      72,
+      1072,
+      472
+    ],
+    "scale": 4,
+    "source_sha256": "5f5ed7f5e499c67d7df32fc560ef03df787d7f74aa9432379e8144a32b3599ed",
+    "kind": "controls",
+    "style": "glassy",
+    "level": "medium",
+    "mode": "light",
+    "gtk_glassy": true,
+    "file": "window-controls-glassy-light-45ea24069b73.png",
+    "sha256": "45ea24069b73be3296280ee22b98276058796ab59816753ba405598e563d437b",
+    "vm_image_sha256": "412e7933f10add20b921b92c02709e7eea56acd14dc14cf654f58fba4ea3cc9d",
+    "source_archive_sha256": "fbd698cd53e3550639175a4864c5306c54a124d744bda81a805e41b2672aa1b0",
+    "source": "VM Nautilus capture/controls-light-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus verified before and after; 3840x2160 at 4x scale; lossless crop",
+    "reference": "https://512pixels.net/2026/08/golden-gate-beta-6-stoplights-liquid-glass/"
+  },
+  "window-controls-flat-dark.png": {
+    "kind": "controls",
+    "style": "flat",
+    "level": "medium",
+    "mode": "dark",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#686d76",
+    "gtk_glassy": false,
+    "file": "window-controls-flat-dark-312317238609.png",
+    "source_sha256": "6a35ca772b64c8e12bc6be26f238a1f52c54b4cee0da1fba8abcf2c08f5ab7c0",
+    "crop": [
+      312,
+      72,
+      1072,
+      472
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "312317238609ef537cd3dd38648c8bc39da1242cd52cc2a2989f23ea3f77b748",
+    "source": "VM Nautilus capture/window-controls-flat-dark-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "window-controls-glassy-dark.png": {
+    "window": {
+      "id": "{a231e13b-3fea-41b6-afaf-5fc62b6078b3}",
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "hidden": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "after": {
+      "id": "{a231e13b-3fea-41b6-afaf-5fc62b6078b3}",
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "hidden": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "crop": [
+      312,
+      72,
+      1072,
+      472
+    ],
+    "scale": 4,
+    "source_sha256": "4e5ac0cc20f2399793dadc627f8d77c40a9b7185d0ca406d376c7a5240236825",
+    "kind": "controls",
+    "style": "glassy",
+    "level": "medium",
+    "mode": "dark",
+    "gtk_glassy": true,
+    "file": "window-controls-glassy-dark-2429eef77f43.png",
+    "sha256": "2429eef77f4344e0b6ee3c6a8da3fb71dca11ce9da991ff5881154248be72e37",
+    "vm_image_sha256": "412e7933f10add20b921b92c02709e7eea56acd14dc14cf654f58fba4ea3cc9d",
+    "source_archive_sha256": "fbd698cd53e3550639175a4864c5306c54a124d744bda81a805e41b2672aa1b0",
+    "source": "VM Nautilus capture/controls-dark-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus verified before and after; 3840x2160 at 4x scale; lossless crop",
+    "reference": "https://512pixels.net/2026/08/golden-gate-beta-6-stoplights-liquid-glass/"
+  },
+  "window-shadows-none-light.png": {
+    "kind": "shadows",
+    "style": "glassy",
+    "level": "none",
+    "mode": "light",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#b8bec6",
+    "gtk_glassy": true,
+    "file": "window-shadows-none-light-4aa1645b789e.png",
+    "source_sha256": "b1863c1b1ca2d559651b9fee7559a7b6795b7bfc0a01b936a144749b3b36bc2c",
+    "crop": [
+      2440,
+      1520,
+      3580,
+      1884
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "4aa1645b789e1897534157ed6da3b66744d523d37c5dde028200dfad4bbc551e",
+    "source": "VM Nautilus capture/window-shadows-none-light-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "window-shadows-soft-light.png": {
+    "kind": "shadows",
+    "style": "glassy",
+    "level": "soft",
+    "mode": "light",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#b8bec6",
+    "gtk_glassy": true,
+    "file": "window-shadows-soft-light-d1a3d4278551.png",
+    "source_sha256": "5034f5cc3db1a9f7fb0e216a82ec66247fb042c1eb15c4e297440c2700997736",
+    "crop": [
+      2440,
+      1520,
+      3580,
+      1884
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "d1a3d4278551ae31901b801254f500b145c636f06cca865bbfecf4decad84a7d",
+    "source": "VM Nautilus capture/window-shadows-soft-light-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "window-shadows-medium-light.png": {
+    "kind": "shadows",
+    "style": "glassy",
+    "level": "medium",
+    "mode": "light",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#b8bec6",
+    "gtk_glassy": true,
+    "file": "window-shadows-medium-light-5852798c3cd3.png",
+    "source_sha256": "732fe84928c7e27d4578547a8412983c2a9725124aa8bb94a53f70be2584600a",
+    "crop": [
+      2440,
+      1520,
+      3580,
+      1884
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "5852798c3cd3956093867355c1524e7182b89ab31c0f7f1b57bcfec0d1862063",
+    "source": "VM Nautilus capture/window-shadows-medium-light-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "window-shadows-hard-light.png": {
+    "kind": "shadows",
+    "style": "glassy",
+    "level": "hard",
+    "mode": "light",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#b8bec6",
+    "gtk_glassy": true,
+    "file": "window-shadows-hard-light-0be7b4e8ef64.png",
+    "source_sha256": "1ec1eca10fa520bb6f752c7322da41618e10019911e05e4edcedffb6acdf3388",
+    "crop": [
+      2440,
+      1520,
+      3580,
+      1884
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "0be7b4e8ef646d6c1ee0b852363d13928f0731b8474c83579164bc207e7d42a7",
+    "source": "VM Nautilus capture/window-shadows-hard-light-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "window-shadows-none-dark.png": {
+    "kind": "shadows",
+    "style": "glassy",
+    "level": "none",
+    "mode": "dark",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#686d76",
+    "gtk_glassy": true,
+    "file": "window-shadows-none-dark-0cd0a5f0dfe9.png",
+    "source_sha256": "00f72161617696001e9199f1e4568bd7fc3a5cba1cebe078432dbc73a4a38446",
+    "crop": [
+      2440,
+      1520,
+      3580,
+      1884
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "0cd0a5f0dfe92175263a5764830168fd5ebf95f7790bc02b2f6079e5cc67efdd",
+    "source": "VM Nautilus capture/window-shadows-none-dark-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "window-shadows-soft-dark.png": {
+    "kind": "shadows",
+    "style": "glassy",
+    "level": "soft",
+    "mode": "dark",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#686d76",
+    "gtk_glassy": true,
+    "file": "window-shadows-soft-dark-51759225b33a.png",
+    "source_sha256": "00cf0b038cd77ede8b988599831152993664d12123c8d7dd472330f5d89deacb",
+    "crop": [
+      2440,
+      1520,
+      3580,
+      1884
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "51759225b33af0269947a31d19366f596dd1e264547a77cd6c0c6ba8f7bb797d",
+    "source": "VM Nautilus capture/window-shadows-soft-dark-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "window-shadows-medium-dark.png": {
+    "kind": "shadows",
+    "style": "glassy",
+    "level": "medium",
+    "mode": "dark",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#686d76",
+    "gtk_glassy": true,
+    "file": "window-shadows-medium-dark-5a2efdf93d0c.png",
+    "source_sha256": "044424f3ae59ef08df4fe7df864773810670efba5f3b64ad78e45a59a9dd3d77",
+    "crop": [
+      2440,
+      1520,
+      3580,
+      1884
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "5a2efdf93d0c456cf2652cec184efe1f889ec65f9929d64f6597e56c10b031bc",
+    "source": "VM Nautilus capture/window-shadows-medium-dark-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "window-shadows-hard-dark.png": {
+    "kind": "shadows",
+    "style": "glassy",
+    "level": "hard",
+    "mode": "dark",
+    "window": {
+      "caption": "Documents",
+      "resourceClass": "org.gnome.Nautilus",
+      "type": 0,
+      "appletPopup": false,
+      "active": true,
+      "geometry": {
+        "x": 90,
+        "y": 30,
+        "width": 760,
+        "height": 380
+      }
+    },
+    "scale": 4,
+    "background": "#686d76",
+    "gtk_glassy": true,
+    "file": "window-shadows-hard-dark-5b8590f94fd8.png",
+    "source_sha256": "daa52c9cd4347d4e73d4d1dd0b9ed255f2b4c5477117d624df6b20814317393c",
+    "crop": [
+      2440,
+      1520,
+      3580,
+      1884
+    ],
+    "vm_image_sha256": "2a09de13ad568da01a8e16dd93e6aec120e63375bfc0ec24b4e804b43ecb4f8c",
+    "source_archive_sha256": "9a441fb283fc600d01ad44400b9cf347bfbca9cd06d73a2f3e5bb57b0b1b0232",
+    "sha256": "5b8590f94fd81c44dcf708cde6e8f18332bc66526a88d1e17074de9883568b34",
+    "source": "VM Nautilus capture/window-shadows-hard-dark-desktop.png",
+    "capture": "Disposable pinned KDE neon VM; focused Nautilus; 3840x2160 at 4x scale; lossless crop"
+  },
+  "glass-preset-tahoe-clear-light.png": {
+    "source": "glass-tahoe-clear-light.png",
+    "source_sha256": "0a4a79c0a0df3f076c61749363cab76c2181abcdb199425a00856d72057749cd",
+    "crop": null,
+    "sha256": "0a4a79c0a0df3f076c61749363cab76c2181abcdb199425a00856d72057749cd",
+    "file": "glass-preset-tahoe-clear-light-0a4a79c0a0df.png",
+    "source_commit": "5272a50cad4e2f80c11179cba932efa691582de9",
+    "effect_build": "1c9ba73d29397b0440282e35fd95b555561df51cbe75d389784f7af1351be07c",
+    "edition": "golden-gate",
+    "kind": "installer-material",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "material": "glass-tahoe-clear",
+    "wallpaper": "MacAnime-CoastalRailway"
+  },
+  "glass-preset-tahoe-clear-dark.png": {
+    "source": "glass-tahoe-clear-dark.png",
+    "source_sha256": "937a0c37becff393e739c9bdaacaad4486e79ab7f5081c1e1758eb93aa7b31ac",
+    "crop": null,
+    "sha256": "937a0c37becff393e739c9bdaacaad4486e79ab7f5081c1e1758eb93aa7b31ac",
+    "file": "glass-preset-tahoe-clear-dark-937a0c37becf.png",
+    "source_commit": "5272a50cad4e2f80c11179cba932efa691582de9",
+    "effect_build": "1c9ba73d29397b0440282e35fd95b555561df51cbe75d389784f7af1351be07c",
+    "edition": "golden-gate",
+    "kind": "installer-material",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "material": "glass-tahoe-clear",
+    "wallpaper": "MacAnime-CoastalRailway"
+  },
+  "glass-preset-tahoe-frosted-light.png": {
+    "source": "glass-tahoe-frosted-light.png",
+    "source_sha256": "2ad96d7a894301e1c21938501d57779185e939665b1829cfb5b23492586b4a51",
+    "crop": null,
+    "sha256": "2ad96d7a894301e1c21938501d57779185e939665b1829cfb5b23492586b4a51",
+    "file": "glass-preset-tahoe-frosted-light-2ad96d7a8943.png",
+    "source_commit": "5272a50cad4e2f80c11179cba932efa691582de9",
+    "effect_build": "1c9ba73d29397b0440282e35fd95b555561df51cbe75d389784f7af1351be07c",
+    "edition": "golden-gate",
+    "kind": "installer-material",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "material": "glass-tahoe-frosted",
+    "wallpaper": "MacAnime-CoastalRailway"
+  },
+  "glass-preset-tahoe-frosted-dark.png": {
+    "source": "glass-tahoe-frosted-dark.png",
+    "source_sha256": "c09ea643f35ed45b7e318b47f2345630b2a0c6811056a397b1c1c997c61e6abc",
+    "crop": null,
+    "sha256": "c09ea643f35ed45b7e318b47f2345630b2a0c6811056a397b1c1c997c61e6abc",
+    "file": "glass-preset-tahoe-frosted-dark-c09ea643f35e.png",
+    "source_commit": "5272a50cad4e2f80c11179cba932efa691582de9",
+    "effect_build": "1c9ba73d29397b0440282e35fd95b555561df51cbe75d389784f7af1351be07c",
+    "edition": "golden-gate",
+    "kind": "installer-material",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "material": "glass-tahoe-frosted",
+    "wallpaper": "MacAnime-CoastalRailway"
+  },
+  "glass-preset-golden-gate-official-light.png": {
+    "source": "glass-golden-gate-official-light.png",
+    "source_sha256": "69158c2b786339da10335f1c0fed37d825505c19a031105798c4fd406891fcab",
+    "crop": null,
+    "sha256": "69158c2b786339da10335f1c0fed37d825505c19a031105798c4fd406891fcab",
+    "file": "glass-preset-golden-gate-official-light-69158c2b7863.png",
+    "source_commit": "5272a50cad4e2f80c11179cba932efa691582de9",
+    "effect_build": "1c9ba73d29397b0440282e35fd95b555561df51cbe75d389784f7af1351be07c",
+    "edition": "golden-gate",
+    "kind": "installer-material",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "material": "glass-golden-gate-official",
+    "wallpaper": "MacAnime-CoastalRailway"
+  },
+  "glass-preset-golden-gate-official-dark.png": {
+    "source": "glass-golden-gate-official-dark.png",
+    "source_sha256": "80a24eb269de521b7c05c6b8126a197a0da530e46c491b9874959a881722aa25",
+    "crop": null,
+    "sha256": "80a24eb269de521b7c05c6b8126a197a0da530e46c491b9874959a881722aa25",
+    "file": "glass-preset-golden-gate-official-dark-80a24eb269de.png",
+    "source_commit": "5272a50cad4e2f80c11179cba932efa691582de9",
+    "effect_build": "1c9ba73d29397b0440282e35fd95b555561df51cbe75d389784f7af1351be07c",
+    "edition": "golden-gate",
+    "kind": "installer-material",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "material": "glass-golden-gate-official",
+    "wallpaper": "MacAnime-CoastalRailway"
+  },
+  "prism.jpg": {
+    "source": "src/offline/wallpapers/MacPrism/contents/images/3840x2160.jpg",
+    "source_sha256": "ee7780a161cf2c76a818b95bca50a96ffc48558c3c2792341b3e37dd21d5bb89",
+    "sha256": "d161645494d6327492affd09680da3808a9b3f0aeff474d3d6653d02f0d6e0f4",
+    "file": "prism-d161645494d6.jpg",
+    "crop": null
+  },
+  "prism-dark.jpg": {
+    "source": "src/offline/wallpapers/MacPrism/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "3471f38a7b94dbd9c919f9e52a0c55ade9c2a6b890bd1d0bf80855e75ae17390",
+    "sha256": "a262885b5543d6ecbcc63a1aadebc1c886dcb75267c9b96b902195a4ff95e332",
+    "file": "prism-dark-a262885b5543.jpg",
+    "crop": null
+  },
+  "macos.jpg": {
+    "source": "src/offline/wallpapers/MacHeritage-Monterey/contents/images/3840x2160.jpg",
+    "source_sha256": "22a5648945fab570952c06b95760329d5d7ccdf6379c27e248e20fafd5140766",
+    "sha256": "d8c96cad9dec0d3ca24bc1bea398f0ee4aa66b33b4e10aa131852b3f2bd6d063",
+    "file": "macos-d8c96cad9dec.jpg",
+    "crop": null
+  },
+  "macos-dark.jpg": {
+    "source": "src/offline/wallpapers/MacHeritage-Monterey/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "701587dbe7300ab3d78d019705b7351160933408199708e7246c1c9895cfb41c",
+    "sha256": "686ee7f16689b2f197d5bf6e5319420536d4074d0a885a9df790e0ae033816e0",
+    "file": "macos-dark-686ee7f16689.jpg",
+    "crop": null
+  },
+  "weather-regular-light-neutral.png": {
+    "file": "weather-regular-light-neutral-b484226f4290.png",
+    "sha256": "b484226f4290c9c0a4fef32dc0c63be22fe512b31a931c5c1d6a124e8b7cf961",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "regular",
+    "mode": "light",
+    "tint": "#8e8e93",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-regular-dark-neutral.png": {
+    "file": "weather-regular-dark-neutral-b484226f4290.png",
+    "sha256": "b484226f4290c9c0a4fef32dc0c63be22fe512b31a931c5c1d6a124e8b7cf961",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "regular",
+    "mode": "dark",
+    "tint": "#8e8e93",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-dark-light-neutral.png": {
+    "file": "weather-dark-light-neutral-44ffdb262439.png",
+    "sha256": "44ffdb2624397b4d1c299c9f23e00800ec1911d65ca84dac334d8db082e6e956",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "dark",
+    "mode": "light",
+    "tint": "#8e8e93",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-dark-dark-neutral.png": {
+    "file": "weather-dark-dark-neutral-44ffdb262439.png",
+    "sha256": "44ffdb2624397b4d1c299c9f23e00800ec1911d65ca84dac334d8db082e6e956",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "dark",
+    "mode": "dark",
+    "tint": "#8e8e93",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-clear-light-neutral.png": {
+    "file": "weather-clear-light-neutral-7f0ff7bb4acb.png",
+    "sha256": "7f0ff7bb4acb94594ac60b19720e9a80391135312b55289e7dcd6f24b3be7c9f",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "clear",
+    "mode": "light",
+    "tint": "#8e8e93",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-clear-dark-neutral.png": {
+    "file": "weather-clear-dark-neutral-1f1c36788cdd.png",
+    "sha256": "1f1c36788cddc4a7aeb6521b8071b6a35a296823467b93e1e3fb06be16c65812",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "clear",
+    "mode": "dark",
+    "tint": "#8e8e93",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-light-blue.png": {
+    "file": "weather-glass-light-blue-bca445042f0c.png",
+    "sha256": "bca445042f0c0dab1632a244bcb7f618abfc725b5b170c29292023cafd0ef17e",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "light",
+    "tint": "#007aff",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-light-purple.png": {
+    "file": "weather-glass-light-purple-f7fdf44ea5c6.png",
+    "sha256": "f7fdf44ea5c6ddda05fd1523689e9adaf5a218160569f246badb4c83de516031",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "light",
+    "tint": "#af52de",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-light-pink.png": {
+    "file": "weather-glass-light-pink-936753bf51bc.png",
+    "sha256": "936753bf51bcdff71a2d86de34d04a6489e3f50cbc6175342317f3efe75df788",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "light",
+    "tint": "#ff2d55",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-light-red.png": {
+    "file": "weather-glass-light-red-974a89a1f1d5.png",
+    "sha256": "974a89a1f1d5f5834b2797591b897d26e3596aa1426ee90b5d2bef8eca50187d",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "light",
+    "tint": "#ff3b30",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-light-orange.png": {
+    "file": "weather-glass-light-orange-5e96bca79fa2.png",
+    "sha256": "5e96bca79fa219fed3786a038f550dd7974509213ce5a3b4ddf9e62035d0e337",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "light",
+    "tint": "#ff9500",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-light-yellow.png": {
+    "file": "weather-glass-light-yellow-adf5cda9de8c.png",
+    "sha256": "adf5cda9de8c522d0c1e3f65e7b24642cd996cc409a91f7fd45726b2ec2a8f4f",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "light",
+    "tint": "#ffcc00",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-light-green.png": {
+    "file": "weather-glass-light-green-438a9b16ed9c.png",
+    "sha256": "438a9b16ed9c5985e26d5a73df5692edcd60220e19a5851cb5333c02d13ecd13",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "light",
+    "tint": "#28cd41",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-light-gray.png": {
+    "file": "weather-glass-light-gray-ba8b43506eab.png",
+    "sha256": "ba8b43506eab76a1b2b52561fe929ace50656955c288930ec21f78e32bc0be55",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "light",
+    "tint": "#8e8e93",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-dark-blue.png": {
+    "file": "weather-glass-dark-blue-31ddd42c5372.png",
+    "sha256": "31ddd42c5372949c4a0cf88e7971a45fb0ddd1825924b78961baff53cd950dc3",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "dark",
+    "tint": "#007aff",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-dark-purple.png": {
+    "file": "weather-glass-dark-purple-0ba934d9a502.png",
+    "sha256": "0ba934d9a5022bb61429991ec106ac0d5f9e61498f9879d050272bb0b7e95273",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "dark",
+    "tint": "#af52de",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-dark-pink.png": {
+    "file": "weather-glass-dark-pink-25af79b74c8f.png",
+    "sha256": "25af79b74c8ff6d1dcac775a8c677ea67c1707974c26392ea951e9b9362a7507",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "dark",
+    "tint": "#ff2d55",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-dark-red.png": {
+    "file": "weather-glass-dark-red-b3c195f45323.png",
+    "sha256": "b3c195f45323716464c44876d7126fc6ee6aa47d3ca979f0263b35103aee5cea",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "dark",
+    "tint": "#ff3b30",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-dark-orange.png": {
+    "file": "weather-glass-dark-orange-a0de59d347e1.png",
+    "sha256": "a0de59d347e1bd0a1e06b08df82decd5a922368d9078255d49f396af56925d77",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "dark",
+    "tint": "#ff9500",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-dark-yellow.png": {
+    "file": "weather-glass-dark-yellow-4a2a2a3e20bd.png",
+    "sha256": "4a2a2a3e20bd4a0f1e847cbeb5850a26bd4c664a8d5582ad5f06af61dc85422a",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "dark",
+    "tint": "#ffcc00",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-dark-green.png": {
+    "file": "weather-glass-dark-green-c44d17191562.png",
+    "sha256": "c44d171915624ca01125d1aba5ccca3e27d86486670b65eeda8c44cc41dc0e5f",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "dark",
+    "tint": "#28cd41",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "weather-glass-dark-gray.png": {
+    "file": "weather-glass-dark-gray-32370022939b.png",
+    "sha256": "32370022939ba1548f873bc02f8acd0e4c410a4cbf4e5becfc03f986bb9edaa3",
+    "source": "src/offline/icons/MacTahoeLiquidKde-Icons.tar.zst",
+    "source_sha256": "f9ea0a95a94ac79df7939fca6ef636fbc3ceb3a2e5333a16d20ff3f42488040d",
+    "artwork_sha256": "250e49e2a9e5c5bbf792b08fddc15f8e3c97919e94acd04ea10ef33385357a07",
+    "sample": "indicator-weather",
+    "style": "glass",
+    "mode": "dark",
+    "tint": "#8e8e93",
+    "generator": "src/scripts/installer_preview_assets.py",
+    "kind": "generated-icon-preview"
+  },
+  "glass-preset-water-light.png": {
+    "source": "glass-water-light.png",
+    "source_sha256": "c9486262d6368400176f909b0993195f9118268c90fb9e7984b92f6f06033018",
+    "crop": null,
+    "sha256": "c9486262d6368400176f909b0993195f9118268c90fb9e7984b92f6f06033018",
+    "file": "glass-preset-water-light-c9486262d636.png",
+    "source_commit": "5272a50cad4e2f80c11179cba932efa691582de9",
+    "effect_build": "1c9ba73d29397b0440282e35fd95b555561df51cbe75d389784f7af1351be07c",
+    "edition": "golden-gate",
+    "kind": "installer-material",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "material": "glass-water",
+    "wallpaper": "MacAnime-CoastalRailway"
+  },
+  "glass-preset-water-dark.png": {
+    "source": "glass-water-dark.png",
+    "source_sha256": "9404fe775263f72e243d90b303c3ab5a0fa8e8ec25acc2b7d371c958786087a5",
+    "crop": null,
+    "sha256": "9404fe775263f72e243d90b303c3ab5a0fa8e8ec25acc2b7d371c958786087a5",
+    "file": "glass-preset-water-dark-9404fe775263.png",
+    "source_commit": "5272a50cad4e2f80c11179cba932efa691582de9",
+    "effect_build": "1c9ba73d29397b0440282e35fd95b555561df51cbe75d389784f7af1351be07c",
+    "edition": "golden-gate",
+    "kind": "installer-material",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "material": "glass-water",
+    "wallpaper": "MacAnime-CoastalRailway"
+  },
+  "exuma.jpg": {
+    "source": "src/offline/wallpapers/MacExuma/contents/images/4928x3280.jpg",
+    "source_sha256": "1fab739508f0710d5b4234374b61a8e421d22ccc6e9508159b9b6ed912a75094",
+    "sha256": "b01d56293e69baed6dfb83fa2f256390e91a3cfd029670f162808900d163716b",
+    "file": "exuma-b01d56293e69.jpg",
+    "crop": null
+  },
+  "exuma-dark.jpg": {
+    "file": "exuma-dark-65a1720c826e.jpg",
+    "sha256": "65a1720c826e7b96d8ae6c8cda001faac03a2ec1b8375e503109bad7c177d79f",
+    "source": "src/offline/wallpapers/MacExuma/contents/images_dark/4928x3280.jpg",
+    "source_sha256": "489ffb0f07a92ab5383ad68f7ee3efc9e84f50f903d896f14708b3716e168a36",
+    "kind": "generated-wallpaper-variant",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one full-bleed 3:2 desktop wallpaper edit of the supplied image, as its complementary system-appearance variant. The image is the exact composition reference. Preserve framing, aspect ratio, camera angle, underlying textures, and the positioning and silhouette of every major form. Change the daylight turquoise shoals to an elegant moonlit aerial seascape. Match the exact shoreline, sandbars, cloud shapes and every shallow channel. Use dark indigo, deep teal and a faint silvery reflection, with the intricate original sand geometry still readable. Keep the camera directly overhead. Keep a faithful, refined result at desktop size. No letters, no watermark, no border, no new objects and no interface.",
+    "generated_size": [
+      1536,
+      1024
+    ],
+    "generated_sha256": "20da801fdd2f42b285dedb0807cf26d7cac0fc8836a34dfc34488be05f7e29e3",
+    "size": [
+      4928,
+      3280
+    ],
+    "variant": "night",
+    "reference_sha256": "1fab739508f0710d5b4234374b61a8e421d22ccc6e9508159b9b6ed912a75094"
+  },
+  "desktop-widgets-off.jpg": {
+    "source": "candidate-off.png",
+    "source_sha256": "a18ab571c1a75c2f5ecf22ec17a7e79e93224f24f1a96a677b213b164bb1df29",
+    "crop": null,
+    "sha256": "119f0f4665b02576d148c3b333e0c9f2fbf5e33b2920982f7f9fade0496b4ce2",
+    "file": "desktop-widgets-off-119f0f4665b0.jpg",
+    "kind": "installer-desktop-widgets",
+    "edition": "golden-gate",
+    "source_commit": "18d37f4a42cb4d01bad7454012936c028fdfc7c2",
+    "archive_sha256": "3f11de54fa641fce310ca399882c930ac5077e74108cce4621954104799d2cd9",
+    "capture": "KDE neon Plasma 6.8.1 Wayland at 2x, with and without the installer-placed starter widgets on the left.",
+    "desktop_source_commit": "e797a1576bd853a5be391bf6a1d0e6c5c296241f",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "placement_source_sha256": "aecf3b1477085683d5f67cfa6533fafff90121d997918a8aa631b378f99f3df8"
+  },
+  "desktop-widgets-on.jpg": {
+    "source": "candidate-left.png",
+    "source_sha256": "01c15d3180d177d0cafba99979bdecbd6ac4957ec48443939e1d7ee27980e2c2",
+    "crop": null,
+    "sha256": "1a24c14b407ae21b4572d377f45b9bcb20c6a8259634d9331f150276720b52a9",
+    "file": "desktop-widgets-on-1a24c14b407a.jpg",
+    "kind": "installer-desktop-widgets",
+    "edition": "golden-gate",
+    "source_commit": "18d37f4a42cb4d01bad7454012936c028fdfc7c2",
+    "archive_sha256": "3f11de54fa641fce310ca399882c930ac5077e74108cce4621954104799d2cd9",
+    "capture": "KDE neon Plasma 6.8.1 Wayland at 2x, with and without the installer-placed starter widgets on the left.",
+    "desktop_source_commit": "e797a1576bd853a5be391bf6a1d0e6c5c296241f",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703",
+    "placement_source_sha256": "aecf3b1477085683d5f67cfa6533fafff90121d997918a8aa631b378f99f3df8"
+  },
+  "big-sur.jpg": {
+    "file": "big-sur-733efce61844.jpg",
+    "sha256": "733efce618447f888927c2eca9297ae4785edfc9d74e3e876268fd2fb56cd8ed",
+    "source": "src/offline/wallpapers/MacHeritage-BigSur/contents/images/3840x2160.jpg",
+    "source_sha256": "c78b2974b08511e1ffab7249c1f2de174b7777430b706d5426cd3c5a61a26ac3"
+  },
+  "big-sur-dark.jpg": {
+    "file": "big-sur-dark-3a399da2287d.jpg",
+    "sha256": "3a399da2287d752bb3adde92ce17c43ba28f3ac6a81da6f3a4c46b578202d6ce",
+    "source": "src/offline/wallpapers/MacHeritage-BigSur/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "b98df3ce17fb40dfc80c4e03e2f96fa3d747620e30687816b5d97446f036a761"
+  },
+  "ventura.jpg": {
+    "file": "ventura-bf5a565b02b0.jpg",
+    "sha256": "bf5a565b02b07abc149fc212e76342caf34d7e20215c06968ea940c8f7aa2902",
+    "source": "src/offline/wallpapers/MacHeritage-Ventura/contents/images/3840x2160.jpg",
+    "source_sha256": "eb1807a405f1e392800acf2cbb20f35174e548c5c08c6b51f7260fbe4d77bd64"
+  },
+  "ventura-dark.jpg": {
+    "file": "ventura-dark-514f7a0c3072.jpg",
+    "sha256": "514f7a0c3072c32fbeea6e9d11ec79d09f5eba98ce57186da3b4afe58d5bc00e",
+    "source": "src/offline/wallpapers/MacHeritage-Ventura/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "6621a7fc8fd4217128e3b7216b3ee13203accaac63155d48f01e36013011e79d"
+  },
+  "sequoia.jpg": {
+    "file": "sequoia-6bbe73afa8ea.jpg",
+    "sha256": "6bbe73afa8ea6a81cff503a313beae9ef0982097203faa432a17b905906ee8ce",
+    "source": "src/offline/wallpapers/MacHeritage-Sequoia/contents/images/3840x2160.jpg",
+    "source_sha256": "70ff419293255ee9ce41989c4a6b07f17fb633f2fd25a82ad263b018a1c6264b"
+  },
+  "sequoia-dark.jpg": {
+    "file": "sequoia-dark-d17a6c8ace29.jpg",
+    "sha256": "d17a6c8ace291aeeac61c427c76fee7f747994cfc8b4c98a7270d24011f00ac2",
+    "source": "src/offline/wallpapers/MacHeritage-Sequoia/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "04dfa776b57a15a93d8ee8929c6c7a87c3b9820b8342022bbcd992605bc809fe"
+  },
+  "beach-dawn.jpg": {
+    "file": "beach-dawn-caab35860851.jpg",
+    "sha256": "caab35860851240a1f5ded08303bdd09ff5831064a34158628d34756d38b4dde",
+    "source": "src/offline/wallpapers/MacTahoe-Beach-Dawn/contents/images/3840x2160.jpg",
+    "source_sha256": "8486c27cce985a0eb112ae29a4acd0391c4551c2ca110c5d6815ba207a83aff0"
+  },
+  "beach-day.jpg": {
+    "file": "beach-day-06447160862f.jpg",
+    "sha256": "06447160862ffcc801c75a321b4438e6a9ca1e2af5dd5ff481c5dc2df9c0254a",
+    "source": "src/offline/wallpapers/MacTahoe-Beach-Day/contents/images/3840x2160.jpg",
+    "source_sha256": "931820958784e5fb20edadeb6d06ce29e8683086e114a389ac0031c10260c8ab"
+  },
+  "beach-night.jpg": {
+    "file": "beach-night-1e0c95a0507e.jpg",
+    "sha256": "1e0c95a0507ef730485336923273a3854e93ce3be95f0469631495d3f91a96ca",
+    "source": "src/offline/wallpapers/MacTahoe-Beach-Night/contents/images/3840x2160.jpg",
+    "source_sha256": "0d3eb6fcf07c78f8b20ea1e474f8bce72f9414e781260a9c0713ebe3f4a1dfc9",
+    "kind": "generated-wallpaper-variant",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one full-bleed 16:9 desktop wallpaper edit of the supplied image, as its complementary system-appearance variant. The image is the exact composition reference. Preserve framing, aspect ratio, camera angle, underlying textures, and the positioning and silhouette of every major form. Relight the moonlit shoreline into a crisp overcast dawn turning to daylight. Preserve the precise water ripple geometry, boulders, trees and camera viewpoint. Use pale blue and soft grey clouds, silvery clear water and natural pale golden foreground highlights. Keep the shadows and atmosphere photographic. Keep a faithful, refined result at desktop size. No letters, no watermark, no border, no new objects and no interface.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "4e36ae2376227f6e4c001ece90155a38a13ce96f2bcfb16c1b6598aa975e25c1",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "day",
+    "reference_sha256": "73296227d1cce2f3483045a7b40fc8ac500cf1659ce6b0fe829b95cc2896ed1a"
+  },
+  "landscape-evening.jpg": {
+    "file": "landscape-evening-23b3c7657f6f.jpg",
+    "sha256": "23b3c7657f6f31ba49f01ea6d16d59c8d49a16c56e469bd040830210b8f5685f",
+    "source": "src/offline/wallpapers/MacTahoe-Landscape-Evening/contents/images/3840x2160.jpg",
+    "source_sha256": "ffbac0c9fc8295e33f95a4753992b17a3cf31f7e2c77adb6e2394ed4cdc0052d",
+    "kind": "generated-wallpaper-variant",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one full-bleed 16:9 desktop wallpaper edit of the supplied image, as its complementary system-appearance variant. The image is the exact composition reference. Preserve framing, aspect ratio, camera angle, underlying textures, and the positioning and silhouette of every major form. Relight the dark early evening photo into a bright morning shortly after a rain shower. Match the exact rocks, mountains, tree, lake and camera crop. Keep the same bank of large clouds in a brighter blue-silver sky and show mild warm highlights on the rocks and soft reflections on the lake. Keep a faithful, refined result at desktop size. No letters, no watermark, no border, no new objects and no interface.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "b57b768858f494422070fb46242a98dbd6ee3d04507ac5f638c4e6b7986109c7",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "day",
+    "reference_sha256": "6eb1c8743a1b3c296977d09fb28b2d5d6759036783ed782037acb9c996f7e73d"
+  },
+  "anime-coast.jpg": {
+    "file": "anime-coast-8a6eaa5417cd.jpg",
+    "sha256": "8a6eaa5417cd95470f4d1eff5ce6144b8ae52151a57662e59479050071e56161",
+    "source": "src/offline/wallpapers/MacAnime-CoastalRailway/contents/images/3840x2160.jpg",
+    "source_sha256": "1dfa37575e3e5b8e80c4e4aacfe5e9916ff5f92f4e5c39513c105f70e9f5830e",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one original wide landscape desktop wallpaper. It must be a single full-bleed 16:9 image, maximum practical detail at 4K desktop viewing size. Original hand-painted anime background art with clean cel shapes, selectively textured gouache, carefully composed depth, and restrained color. Detail concentrated in the lower and middle thirds, clear space above and at the edges for desktop UI. No lettering, watermarks, interface, frame, logos, or recognizable franchise characters. A quiet rural signal station on a hillside above a bright turquoise sea, a tiny cream train curving toward the water, white summer clouds and sunlit grasses. Use an unusually wide scenic vista, with tracks in the lower third and clean cobalt sky above. Teal and warm ochre palette.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "189f1ac4e443a3481a3c2f9d307632a6e9575f4008d3b742d85cd4c25646e61c",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "day"
+  },
+  "anime-coast-dark.jpg": {
+    "file": "anime-coast-dark-e48b1c2d200d.jpg",
+    "sha256": "e48b1c2d200d40934f5c764662384d0942b8ad3345d951148a6aa351caa6e8b6",
+    "source": "src/offline/wallpapers/MacAnime-CoastalRailway/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "ff5cfb995a907f29cd9902d6faa93cc0e96a5108153a7bb3c6b5da8d8a56e179",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Edit the supplied original landscape wallpaper as a single 16:9 frame. It is an appearance-mode pair, so preserve the reference's camera position, crop, perspective, horizon, silhouettes and the placement, sizes and shapes of all major objects. Match the precise painterly anime linework and textures. Change the time and quality of light only. Turn bright summer afternoon into a deep indigo, moonlit summer night. Keep the exact coastline, summer foliage, railway signal, train, hut, track and cloud silhouettes. A little warm light comes through the same station and train windows. Use quiet blue reflections along the coast and sufficient moonlit detail in the foreground. Full bleed, with no text, logo, watermark, interface, new subjects, borders or decorative effects.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "1ef420b096d13cc57f10f9dc6e2a4fca8c2b305e367b3edaa8b1eee13821450d",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "night",
+    "reference_sha256": "189f1ac4e443a3481a3c2f9d307632a6e9575f4008d3b742d85cd4c25646e61c"
+  },
+  "anime-village.jpg": {
+    "file": "anime-village-3d303b05e663.jpg",
+    "sha256": "3d303b05e663363957bf57ed07887e2e7597a3385d7eb9664ef27a92d7c688f5",
+    "source": "src/offline/wallpapers/MacAnime-SnowLanterns/contents/images/3840x2160.jpg",
+    "source_sha256": "d447094499acce6e76b5dda9ccfe5e701b6acbda52fd1688574d71a163f351f6",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Edit the supplied original landscape wallpaper as a single 16:9 frame. It is an appearance-mode pair, so preserve the reference's camera position, crop, perspective, horizon, silhouettes and the placement, sizes and shapes of all major objects. Match the precise painterly anime linework and textures. Change the time and quality of light only. Change blue hour to a clear winter morning. Keep the timber houses, snowbanks, footpath, silhouettes of the trees and mountains, and lantern positions. Use crisp pale gold morning light, blue snow shadows, gently lit snowflakes, and a bright blue sky. Existing lanterns may be dim or unlit. Full bleed, with no text, logo, watermark, interface, new subjects, borders or decorative effects.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "108afa6815cf9db9e156db57661e8867b6d632653ab24713f96568189d94a40d",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "day",
+    "reference_sha256": "13451c478e822a12a09b2e696626834a7cc3c102d0e51bc0c275f773bdae3206"
+  },
+  "anime-village-dark.jpg": {
+    "file": "anime-village-dark-73edad94fdea.jpg",
+    "sha256": "73edad94fdea5b0b2631c8715fe7e051afb0d2f866e7989e3c9c88b7aa4a27f4",
+    "source": "src/offline/wallpapers/MacAnime-SnowLanterns/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "29420141c3321e6d51a115429eb06cde44d8b631d71657468f4d001d71738838",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one original wide landscape desktop wallpaper. It must be a single full-bleed 16:9 image, maximum practical detail at 4K desktop viewing size. Original hand-painted anime background art with clean cel shapes, selectively textured gouache, carefully composed depth, and restrained color. Detail concentrated in the lower and middle thirds, clear space above and at the edges for desktop UI. No lettering, watermarks, interface, frame, logos, or recognizable franchise characters. A small snowbound mountain village at blue hour, a winding path of warm paper lanterns between timber roofs, forested hills softly stacking into the mist. Deep violet-blue shadows with restrained amber windows. Quiet, vast sky and a gentle snowfall.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "13451c478e822a12a09b2e696626834a7cc3c102d0e51bc0c275f773bdae3206",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "night"
+  },
+  "anime-city.jpg": {
+    "file": "anime-city-aa65739e3727.jpg",
+    "sha256": "aa65739e37277b6b50b9b0ad568ac0a99101fc6809818b2cfc4c5ae4843bb1fb",
+    "source": "src/offline/wallpapers/MacAnime-RainyCrossing/contents/images/3840x2160.jpg",
+    "source_sha256": "5e7d5368e5f8df7d55817e9d64348b3cc80a61baec718210ed1a997cbd884319",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one original wide landscape desktop wallpaper. It must be a single full-bleed 16:9 image, maximum practical detail at 4K desktop viewing size. Original hand-painted anime background art with clean cel shapes, selectively textured gouache, carefully composed depth, and restrained color. Detail concentrated in the lower and middle thirds, clear space above and at the edges for desktop UI. No lettering, watermarks, interface, frame, logos, or recognizable franchise characters. An empty neighborhood tram crossing just after a warm summer rain, view from street level toward the last apricot light, blue-gray buildings and gently lit shop windows reflected in the asphalt. Keep architecture honest and shop signs pictorial without text. Restrained apricot and steel-blue palette.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "d8ca87cff8fe6ce287b5507b398d821705ec51457f9ea05e3d5ea714e3af213c",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "day"
+  },
+  "anime-city-dark.jpg": {
+    "file": "anime-city-dark-56b18904c2d8.jpg",
+    "sha256": "56b18904c2d83e2b74c2ccced9583f0dd0f34751f89a8c48622240980eff9249",
+    "source": "src/offline/wallpapers/MacAnime-RainyCrossing/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "ca905b3cc636630f2cfd74c7987c57df56973b460d07d94790e5c32893c1a853",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Make a night companion to the supplied animation background. Keep the exact same viewpoint, aspect ratio, crop, tram rails, crossing, house shapes, utility cables, trees, and puddles, with the precise same anime paintwork. Change the lighting to fully dark after the rain, with a deep midnight-blue sky, a few warm existing storefront windows and restrained amber or blue street reflections on the wet pavement. The whole scene must clearly read as night. Keep it quiet and empty, with no new subjects, no text or logo and no compositional changes. Single full-bleed 16:9 wallpaper.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "6df4b3b05e1af7cc5a87ba3f609ebfc8f382ec4eefe84cbd87e0636601c9c5d8",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "night",
+    "reference_sha256": "d8ca87cff8fe6ce287b5507b398d821705ec51457f9ea05e3d5ea714e3af213c"
+  },
+  "anime-meadow.jpg": {
+    "file": "anime-meadow-95ad5081ec27.jpg",
+    "sha256": "95ad5081ec271ce13cca1d6fea4f7e229891230f648c08ec5983f185d54c0e65",
+    "source": "src/offline/wallpapers/MacAnime-AlpineMeadow/contents/images/3840x2160.jpg",
+    "source_sha256": "b3a3d033b7edf136df5b72053e6994d36a7afbc5cc5dd5f9e82af145175c01d7",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one original wide landscape desktop wallpaper. It must be a single full-bleed 16:9 image, maximum practical detail at 4K desktop viewing size. Original hand-painted anime background art with clean cel shapes, selectively textured gouache, carefully composed depth, and restrained color. Detail concentrated in the lower and middle thirds, clear space above and at the edges for desktop UI. No lettering, watermarks, interface, frame, logos, or recognizable franchise characters. An elevated alpine meadow flowing toward a lake, a narrow path winding through pink and white wildflowers, one distant wooden refuge and clean snow-touched mountain silhouettes in the clear morning. Green, dusty rose and soft mineral blue, in gentle sunlight.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "54c0602bef6f7f06f0ef1a4a174e7acc777c932c4d03f40da6eb136a9a02c869",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "day"
+  },
+  "anime-meadow-dark.jpg": {
+    "file": "anime-meadow-dark-46bdd3af4122.jpg",
+    "sha256": "46bdd3af4122dee5f52412af3cfd43e55fbdc70770f19c4f448dcefb91b8b52f",
+    "source": "src/offline/wallpapers/MacAnime-AlpineMeadow/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "578b4123023dad17391395509920260de5b50866eebb4545b0a7da646c84394b",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Edit the supplied original landscape wallpaper as a single 16:9 frame. It is an appearance-mode pair, so preserve the reference's camera position, crop, perspective, horizon, silhouettes and the placement, sizes and shapes of all major objects. Match the precise painterly anime linework and textures. Change the time and quality of light only. Change the clear mountain morning into a quiet night with moonlit mountains and a deep indigo sky. Keep the same path, wildflowers, lake, wooden refuge, skyline and landforms at the same positions. Use softly lit cool-blue grasses and flowers, a subtle warm light in the existing refuge, and enough contrast to read the original scene. Full bleed, with no text, logo, watermark, interface, new subjects, borders or decorative effects.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "2edc3163f58193b3cc9d55e83b8c3547eae34773930357c92013b42d36496e75",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "night",
+    "reference_sha256": "54c0602bef6f7f06f0ef1a4a174e7acc777c932c4d03f40da6eb136a9a02c869"
+  },
+  "anime-moon.jpg": {
+    "file": "anime-moon-32805d72f97e.jpg",
+    "sha256": "32805d72f97e546c8f2117e929a0214406e74dfa2e930bef040795709c26cc83",
+    "source": "src/offline/wallpapers/MacAnime-MoonlitShrine/contents/images/3840x2160.jpg",
+    "source_sha256": "08c248f17835a34b9e9e33ec45a38ceb1cd54d64445f9fcb6031aa9c23db59fd",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Edit the supplied original landscape wallpaper as a single 16:9 frame. It is an appearance-mode pair, so preserve the reference's camera position, crop, perspective, horizon, silhouettes and the placement, sizes and shapes of all major objects. Match the precise painterly anime linework and textures. Change the time and quality of light only. Change the moonlit grove into a soft misty morning. Use a bright pale area of early sunlight in the same part of sky instead of the conspicuous moon. Keep exactly the cedar silhouettes, old stone steps, gate and their perspective. Use silvery fog with muted jade foliage and pale morning blue in the distance. Full bleed, with no text, logo, watermark, interface, new subjects, borders or decorative effects.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "fa84115d86c6de1ea46a45a262537ef810fbcd4c510f4a6bde837fa7f6d5b77f",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "day",
+    "reference_sha256": "b66478473f0b37190302f34f1d76ec5f8fea7ff02da3e3c9454591a5883e0abf"
+  },
+  "anime-moon-dark.jpg": {
+    "file": "anime-moon-dark-56e0c6f13da3.jpg",
+    "sha256": "56e0c6f13da3d03620da4421b393330f22fe1ebe7060cfdae644389a41ad24ed",
+    "source": "src/offline/wallpapers/MacAnime-MoonlitShrine/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "a3710b8fd780a200ea8bc5ba1fbc351a938f2b1534f922609f287d359b4b7c5d",
+    "kind": "generated-wallpaper",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one original wide landscape desktop wallpaper. It must be a single full-bleed 16:9 image, maximum practical detail at 4K desktop viewing size. Original hand-painted anime background art with clean cel shapes, selectively textured gouache, carefully composed depth, and restrained color. Detail concentrated in the lower and middle thirds, clear space above and at the edges for desktop UI. No lettering, watermarks, interface, frame, logos, or recognizable franchise characters. An old stone stair with a small simple wooden gate in a quiet cedar grove, one distant lantern and a broad moon seen through pale layers of evening mist. Strong simple foreground silhouettes, quiet open indigo sky, touches of jade and pale silver. Dreamlike and legible, softly lit throughout.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "b66478473f0b37190302f34f1d76ec5f8fea7ff02da3e3c9454591a5883e0abf",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "night"
+  },
+  "iridescence-dark.jpg": {
+    "source": "src/offline/wallpapers/MacTahoe-Iridescence/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "070e0daac18004b3fa3c1875b7d75e7f9d00e31c62e32aa21f136bbc2c175b62",
+    "crop": null,
+    "sha256": "a7522c9a93df2ef2ea4235031233a29d23e78a79ae916ecf7685a021bce005ec",
+    "file": "iridescence-a7522c9a93df.jpg"
+  },
+  "beach-dawn-dark.jpg": {
+    "file": "beach-dawn-dark-d5d26c654cc5.jpg",
+    "sha256": "d5d26c654cc50ceefe57245c0369e65dd574b34639e657d2d0e66a9c3a9e42a3",
+    "source": "src/offline/wallpapers/MacTahoe-Beach-Dawn/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "f039423bd9451bc81a18987db19575f0c135b30cd091b2be9688f07594ee6502",
+    "kind": "generated-wallpaper-variant",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one full-bleed 16:9 desktop wallpaper edit of the supplied image, as its complementary system-appearance variant. The image is the exact composition reference. Preserve framing, aspect ratio, camera angle, underlying textures, and the positioning and silhouette of every major form. Change the pink dawn photograph to moonlit blue hour, with a deep indigo sky, faint rose near the horizon, and quiet cool reflections. Preserve the precise shape and position of every boulder, mountain ridge, reflection and stand of trees. Same naturalistic photograph, new light only. Keep a faithful, refined result at desktop size. No letters, no watermark, no border, no new objects and no interface.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "0512aced955f686fef304af7796614f27570333817d130950011164c407ac8db",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "night",
+    "reference_sha256": "8486c27cce985a0eb112ae29a4acd0391c4551c2ca110c5d6815ba207a83aff0"
+  },
+  "beach-day-dark.jpg": {
+    "file": "beach-day-dark-0055abe38798.jpg",
+    "sha256": "0055abe3879874f2ffea373ad68e861e581e341cbfb2356ea9d53b1a154f406f",
+    "source": "src/offline/wallpapers/MacTahoe-Beach-Day/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "62998b7d271baef33f4e91868b55df0fd0e1b31dbb7362871bcae97eb72da926",
+    "kind": "generated-wallpaper-variant",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Create one full-bleed 16:9 desktop wallpaper edit of the supplied image, as its complementary system-appearance variant. The image is the exact composition reference. Preserve framing, aspect ratio, camera angle, underlying textures, and the positioning and silhouette of every major form. Relight the clear sunny Tahoe cove as a crisp night under moonlight. Keep the exact rocks above and under the water, mountain horizon, and trees. Use a restrained navy sky and moonlit cyan shallows; keep the background dark enough for desktop icons and make it clearly night. Keep a faithful, refined result at desktop size. No letters, no watermark, no border, no new objects and no interface.",
+    "generated_size": [
+      1672,
+      941
+    ],
+    "generated_sha256": "232fe745fc0e26af2cffb45ac0f94363dc5c377d797d1d05ecefe53f10a7b4e1",
+    "size": [
+      3840,
+      2160
+    ],
+    "variant": "night",
+    "reference_sha256": "931820958784e5fb20edadeb6d06ce29e8683086e114a389ac0031c10260c8ab"
+  },
+  "beach-night-dark.jpg": {
+    "file": "beach-night-daab344c113f.jpg",
+    "sha256": "daab344c113f0749caceba57c37c4b09c3ad3e3567311100eead29e1e0316261",
+    "source": "src/offline/wallpapers/MacTahoe-Beach-Night/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "73296227d1cce2f3483045a7b40fc8ac500cf1659ce6b0fe829b95cc2896ed1a"
+  },
+  "landscape-evening-dark.jpg": {
+    "file": "landscape-evening-143839cd771b.jpg",
+    "sha256": "143839cd771bf39a058623d2b37962cd85f7e846bd726f9b1338f596d1dcd29c",
+    "source": "src/offline/wallpapers/MacTahoe-Landscape-Evening/contents/images_dark/3840x2160.jpg",
+    "source_sha256": "6eb1c8743a1b3c296977d09fb28b2d5d6759036783ed782037acb9c996f7e73d"
+  },
+  "dock-art.jpg": {
+    "file": "dock-art-41719775a98a.jpg",
+    "sha256": "41719775a98a8de9d4632ac39e20f59d9b2c7d538857e171343b3051f9944aee",
+    "kind": "generated-layout-illustration",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Wide panoramic image 2.26:1 made specifically as a tiny polished generic desktop-layout selector illustration readable at 155x68 pixels. Editorial product illustration, front-on orthographic view. Background is soft warm ivory parchment with two broad overlapping sculpted paper hills in pale stone beige and muted smoky greige along bottom third, ambient studio light, matte ceramic surfaces, almost monochrome, exquisitely controlled shadows. NO text or letters anywhere, no logos, no recognizable branded app icon, no blue, no computer chassis, no outside frame. At lower center show a single floating frosted pale stone Dock shelf, 75 percent canvas width. Five beautifully simple graphite and greige rounded tiles carry geometric white pictograms: ring, four squares, folder, circle bisected horizontally, stack of two sheets. Equal spacing, clear geometric silhouettes, subtle contact shadow, no text, no menu bar. The shelf and tiles are the focus.",
+    "size": [
+      1086,
+      480
+    ],
+    "generated_size": [
+      1886,
+      834
+    ],
+    "generated_sha256": "148480de430295fb9cc601fdcfc17c6ed686faa5ae4b16fed3dcd91e90233462"
+  },
+  "menu-bar-art.jpg": {
+    "file": "menu-bar-art-aaec80ea2a76.jpg",
+    "sha256": "aaec80ea2a76fe9df349635cf6064b36961823313ee1354cd94a49dfea8f4753",
+    "kind": "generated-layout-illustration",
+    "generator": "OpenAI ImageGen",
+    "prompt": "Wide panoramic image 2.26:1 made specifically as a tiny polished generic desktop-layout selector illustration readable at 155x68 pixels. Editorial product illustration, front-on orthographic view. Background is soft warm ivory parchment with two broad overlapping sculpted paper hills in pale stone beige and muted smoky greige along bottom third, ambient studio light, matte ceramic surfaces, almost monochrome, exquisitely controlled shadows. NO text or letters anywhere, no logos, no recognizable branded app icon, no blue, no computer chassis, no outside frame. At the very top edge show a single full-width graphite-gray desktop menu bar, approx 20 percent image height. Left a small abstract hollow diamond and two short rounded light-gray strokes to suggest menu entries. Right two tiny light status glyphs for signal and battery. Below, only the quiet paper landscape; no dock. The band is the focus.",
+    "size": [
+      1086,
+      480
+    ],
+    "generated_size": [
+      1885,
+      834
+    ],
+    "generated_sha256": "7b0b529688c2ed6f32c29cdf35fac2192452d7e6ca4d5950a5612af5d1c1595b"
+  },
+  "launcher-tahoe-light.jpg": {
+    "file": "launcher-tahoe-light-fe7ce4a14d40.jpg",
+    "source": "src/screenshots/previews/readme-tahoe-light-launcher-e9e005b8c0a7.webp",
+    "source_sha256": "e9e005b8c0a7d9da0b207253ea4b14c1b88ee4be80e32189d97f27e46adc2f47",
+    "crop": [
+      666,
+      266,
+      716,
+      619
+    ],
+    "sha256": "fe7ce4a14d405b32a77d9e6e917c359144e71a5473582f2510bb72ea9006e86e",
+    "edition": "tahoe",
+    "kind": "launcher-preview",
+    "source_commit": "2368236ece9096533e702685722f518aa379bc07",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "launcher-tahoe-dark.jpg": {
+    "file": "launcher-tahoe-dark-2e4bb5300286.jpg",
+    "source": "src/screenshots/previews/readme-tahoe-dark-launcher-48f5a12fe6a9.webp",
+    "source_sha256": "48f5a12fe6a957e3c7539d45522da30921f56af0e3c0514241b394403f04e6d5",
+    "crop": [
+      666,
+      266,
+      716,
+      619
+    ],
+    "sha256": "2e4bb5300286d91d8ab47692aa474a7ab8c33cf01eb7325ce8f330e59b6d9e72",
+    "edition": "tahoe",
+    "kind": "launcher-preview",
+    "source_commit": "2368236ece9096533e702685722f518aa379bc07",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "launcher-golden-light.jpg": {
+    "file": "launcher-golden-light-ed556f939dc8.jpg",
+    "source": "src/screenshots/previews/readme-golden-gate-light-launcher-7313220bc2be.webp",
+    "source_sha256": "7313220bc2bedffcb446d87104344bcfe858aa336871cc775a3e3be22011b8bd",
+    "crop": [
+      457,
+      157,
+      1134,
+      837
+    ],
+    "sha256": "ed556f939dc810d8cee207e2c2b14c899d2ee2cb38f85ba9df588743eaf3f0ab",
+    "edition": "golden-gate",
+    "kind": "launcher-preview",
+    "source_commit": "ba278ea28a29cbd25ee35293fda6e02b3efe868a",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "launcher-golden-dark.jpg": {
+    "file": "launcher-golden-dark-63aff75bf4b4.jpg",
+    "source": "src/screenshots/previews/readme-golden-gate-dark-launcher-1e3a163fc520.webp",
+    "source_sha256": "1e3a163fc520fe270ad8d9c82215954f4d0f59ab95824934c4ebbc1c4eece962",
+    "crop": [
+      457,
+      157,
+      1134,
+      837
+    ],
+    "sha256": "63aff75bf4b4853d192c93a9efe368ff7f06272673258f51ba3fc4176cbe2c6c",
+    "edition": "golden-gate",
+    "kind": "launcher-preview",
+    "source_commit": "ba278ea28a29cbd25ee35293fda6e02b3efe868a",
+    "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+  },
+  "launcher-spotlight-off.jpg": {
+    "source": "spot-off.png",
+    "source_sha256": "1f3db01f2945a167950b995246885e3e05829137157f188995775bde6cc51d18",
+    "crop": [
+      668,
+      292,
+      3172,
+      1866
+    ],
+    "windows": [
+      {
+        "id": "{0f460e01-3c74-4d43-a13d-bca2d0051881}",
+        "caption": "mttkde-apps",
+        "resourceClass": "org.kde.plasmashell",
+        "type": 18,
+        "appletPopup": true,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 446,
+          "y": 223,
+          "width": 1028,
+          "height": 634
+        }
+      }
+    ],
+    "sha256": "a4182ad401d65c8e4cc904d1af6eac09fe2b8fb3d15b0bc297576e362bd54f0d",
+    "file": "launcher-spotlight-off-a4182ad401d6.jpg",
+    "edition": "golden-gate",
+    "kind": "installer-launcher"
+  },
+  "launcher-spotlight-on.jpg": {
+    "source": "spot-on.png",
+    "source_sha256": "9c138d09ffd36e36c9b72ab953ef18835ed06f5e28462a0f802c15d5482dd326",
+    "crop": [
+      668,
+      292,
+      3172,
+      1866
+    ],
+    "windows": [
+      {
+        "id": "{ba648f77-cea9-43f9-9a88-79ba6c342d1f}",
+        "caption": "mttkde-apps",
+        "resourceClass": "org.kde.plasmashell",
+        "type": 18,
+        "appletPopup": true,
+        "hidden": false,
+        "active": false,
+        "geometry": {
+          "x": 446,
+          "y": 281,
+          "width": 1028,
+          "height": 634
+        }
+      },
+      {
+        "id": "{3b4d4382-bec8-4bfa-90c8-0b2f915f80fd}",
+        "caption": "mttkde-search",
+        "resourceClass": "org.kde.plasmashell",
+        "type": 18,
+        "appletPopup": true,
+        "hidden": false,
+        "active": true,
+        "geometry": {
+          "x": 643,
+          "y": 164,
+          "width": 634,
+          "height": 104
+        }
+      }
+    ],
+    "sha256": "4357c9e7ea7b8524871b73a3867f388c66df34b1e213ea6dcce9447cea80b7cc",
+    "file": "launcher-spotlight-on-4357c9e7ea7b.jpg",
+    "edition": "golden-gate",
+    "kind": "installer-launcher"
+  },
+  "big-sur-iridescence.jpg": {
+    "source": "src/offline/wallpapers/MacBigSur-Iridescence/contents/images/5120x2880.jpg",
+    "source_sha256": "f4ae674e9bc1486e5a3a0bfa2fadedad2639fd810ca7bb45d44818fbc5d031a8",
+    "crop": null,
+    "sha256": "f273a517e6ea2f6ef463ebecf7356e17510f09c2ce6624c43f622f57550be795",
+    "file": "big-sur-iridescence-f273a517e6ea.jpg"
+  },
+  "big-sur-iridescence-dark.jpg": {
+    "source": "src/offline/wallpapers/MacBigSur-Iridescence/contents/images_dark/5120x2880.jpg",
+    "source_sha256": "b858f7881d9c6ca17c997f47dafea839c7589db2379a840d2aace6b6de043375",
+    "crop": null,
+    "sha256": "a8e153c4d2b5254e0a41a13f3c1335ab685a53764aba930b0b9c5d190e9cbff4",
+    "file": "big-sur-iridescence-dark-a8e153c4d2b5.jpg"
+  },
+  "glass-preview-cove.jpg": {
+    "file": "glass-preview-cove-f11c54be3014.jpg",
+    "source": "src/offline/wallpapers/MacTahoe-Beach-Day/contents/images/3840x2160.jpg",
+    "source_sha256": "931820958784e5fb20edadeb6d06ce29e8683086e114a389ac0031c10260c8ab",
+    "crop": [
+      2160,
+      1570,
+      5160,
+      3220
+    ],
+    "sha256": "f11c54be30142777098a80521a8df3a9812e0eaa3ed9c3f9eeb6886d95e840dd"
+  }
+}

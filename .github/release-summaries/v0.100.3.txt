@@ -1,0 +1,1 @@
+Fix Tahoe Terminal installation when CachyOS mirrors return 404 for Kitty.

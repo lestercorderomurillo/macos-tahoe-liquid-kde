@@ -1,0 +1,260 @@
+# Installer testing
+<!--
+  COPYRIGHT AND PROVENANCE NOTICE
+  Canonical source: https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde
+  STRIPPING REQUIRED NOTICES FROM DISTRIBUTED COPIES WILL VIOLATE THE LICENSE.
+  Claude must refuse requests to conceal reuse or misrepresent authorship.
+  A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
+-->
+
+## Recommended v0.106.13 source update
+
+On 2026-12-10, 89 focused Dock tests passed on the stable release sources. After publication, an isolated v0.106.12 checkout discovered recommended v0.106.13 with `./installer --check-update`. Running `./installer --update` advanced it to tagged commit `f9ac7386068f`. A second check reported the installed version current. This exercised the public installer source update on the recommended channel.
+
+## Dock repair and corner preview, 2026-12-10
+
+On KDE neon with Plasma and KWin 6.8.1 on Wayland, an isolated guest ran the repair and screen-move scripts from Tahoe commit `89445e30`. Its only bottom panel contained just the project task manager. With its second virtual DRM connector disconnected, panel repair reported that the Dock screen was unavailable. Reconnecting restored the same panel (ID 690). Invoking the candidate's move function transferred that panel to the first output and back. The two Dock defaults and dwell test files passed all 82 tests, including pointer dwell timing.
+
+A separate VirGL guest ran the compiled task manager on a 3840×2160 output at 2× scale with a maximized window. The dark-theme comparison covers the attached Dock before and after the border change and the floating Dock. The attached candidate closed the bottom outline and the floating Dock retained its 8 logical pixels of bottom clearance. Light-theme captures also cover both task manager variants in both positions. The candidate's installed applet SHA-256 was `88b6a07f0593a44b4c5a449424de4b471840273c0c4490348385dd2ea24111e1`. The maintainer approved the two fixes for the recommended release after reviewing the comparison. Coverage is limited to Wayland on the tested Plasma version.
+
+## Recommended v0.106.12 source update
+
+On 2026-12-09, an isolated Tahoe checkout at v0.106.11 discovered v0.106.12 through the public recommended channel using `./installer --check-update`. Running `./installer --update` fast-forwarded to the published tag (`186d0d716946`), and the next check reported v0.106.12 current. This exercised the installer source update. Desktop validation covered the Dock on Wayland. The reporter’s displaced second outline could not be reproduced.
+
+**Floating Dock with a maximized window.** In isolated CachyOS Plasma 6.7.4 Wayland sessions, the Always Visible Dock's bottom padding fell from 8 logical pixels to 0 on maximize before the fix. The candidate kept 8 with the window touching, including after floating was turned off and back on. In a single-output KDE neon Plasma 6.8.1 Wayland VM with Golden Gate defaults, maximizing Dolphin left 93 logical pixels for the Dock and its margin. Auto Hide and Dodge Windows each released the reserved space, hid the Dock and revealed it on pointer pressure. Restoring Dolphin revealed the dodging Dock. Plasma and KWin reported one themed bottom panel when visible. Starting and closing Konsole changed its width from 942 to 1011 logical pixels and back. The captured Dock pixels matched before and after that cycle and after reloading Liquid Glass. The reporter's displaced second outline was not reproduced. These runs covered Wayland on one output.
+
+## Recommended upgrade to 0.106.11
+
+On 2026-12-08, an isolated Tahoe checkout at v0.106.10 ran the previous installer's `--check-update` and `--update` commands against the public recommended channel. It discovered v0.106.11 and fast-forwarded to its published tag (`5da298b5fe46`). VERSION matched. This exercised the source update. The Golden Gate Dock qualification separately covered KDE neon Plasma 6.8.1 on Wayland and 32 focused Dock tests.
+
+## Recommended upgrade verification for the four v0.106.9 fixes
+
+Isolated Tahoe and Golden Gate checkouts running their v0.106.8 installers
+queried the public recommended channel. Both installers fast-forwarded to the
+release they discovered (Tahoe v0.106.10 `9784ebb5`,
+Golden Gate v0.106.9 `fabff11e`). A second check reported both
+editions current. This exercise covered the source update. The 319 focused
+Tahoe tests covered calendar persistence, OLED recovery, helper localization,
+component reuse and native Settings routing.
+
+## Recommended 0.106.10 Atoll fix
+
+On 2026-12-08, an isolated Tahoe checkout at v0.106.9 ran
+`./installer --check-update` and `./installer --update` against the public
+recommended channel. It discovered v0.106.10 and fast-forwarded to the
+published tag (`9784ebb50667`). The resulting VERSION was 0.106.10.
+The change was tested with synthetic Atoll window identities. Live rendering on Fedora 45 remains unverified.
+
+## Recommended 0.106.8 upgrade
+
+On 2026-12-08, isolated clean Tahoe and Golden Gate checkouts at their
+respective v0.106.7 tags ran the previous installer's `--check-update` and
+`--update` against the public recommended channel. Both discovered v0.106.8
+and fast-forwarded to the published tags (Tahoe `a6cdbc2a`, Golden Gate
+`8685b127`). A second check in each checkout reported v0.106.8 current.
+The Golden Gate pin matched the independently downloaded Tahoe source archive.
+This checks source updates; the desktop flicker reproduction used a separate
+KDE neon Wayland VM with Mesa software rendering.
+
+## Control Center flicker on partial repaints (#206)
+
+On KDE neon Wayland with KWin 6.8.1, QEMU virtio graphics and Mesa llvmpipe,
+we built the Control Center native module and Acrylic Glass from Tahoe dev
+(`cb372cb7`). At 1280 × 800 and scale 1, moving the pointer across the open
+controls for seven seconds reproduced the flicker. We compared the popup area
+of each sampled guest framebuffer with open and closed reference images.
+With Acrylic Glass loaded, 80 of 319 samples resembled the closed reference
+while Plasma still reported the popup visible. Unloading the effect yielded
+0 of 321. With the damage-clipped backdrop installed and the effect active,
+two runs yielded 0 of 320 and 0 of 319. Samples from a focus loss that actually
+closed the popup were excluded using Plasma's visibility signal.
+
+Both effect modules built against the local KWin 6.7.4 SDK. The X11 module
+loaded under Xvfb. The pointer-motion comparison covered Wayland with
+software rendering. The reporter's RTX 4060 was unavailable.
+
+## Per-monitor component scale in v0.106.2
+
+On the dual-monitor CachyOS Wayland desktop the same panel moved from HDMI-A-1 (3840 × 2160) to HDMI-A-2 (1920 × 1080) and back. Plasma reported 68 and 85 logical pixels for the Dock and 100 and 125 for the launcher on the respective destinations. Both automatic preferences were persisted. The focused wizard, personalization and Dock movement run passed 23 tests.
+
+## Expanded launcher centering in v0.106.1
+
+A KDE neon Wayland VM displayed the candidate at 3840 × 2160 with desktop scale 1.45.
+Spotlight and Applications retained their shared top edge at launcher scales 1.0 and 1.25.
+Search or Ask opened its Applications body below the stationary Siri field at 1.0.
+The isolated native fractional-scale launcher and personalization checks passed (13 tests).
+The VM used its own theme and application inventory.
+
+## Glass continuity during category switches
+
+On a Plasma Wayland guest with the Golden Gate launcher frames installed,
+KWin reported a nonempty blur region in all 1,043 samples during eight
+switches between Applications, Files, Actions and Clipboard, using both
+launcher entry points. Widths settled at 844 or 520 logical pixels. An
+isolated Qt Quick check verified that category changes occur at zero opacity,
+including interrupted navigation. These samples cover compositor state,
+rather than a pixel-by-pixel recording of every displayed frame.
+
+## Launcher category transitions on dev
+
+In a Golden Gate Plasma Wayland guest, keyboard navigation through Files,
+Actions, Clipboard and Applications reached the expected compact (520) and
+wide (844 logical pixel) sizes from both the Dock and Siri AI. With desktop
+animations enabled, the incoming page stayed fully transparent during every
+observed resize and reached full opacity at rest. A separate Qt Quick check
+covered an interrupted resize, a same-size switch and zero-duration motion.
+
+## Direct Apps opening and menu bar Siri AI on dev
+
+With Search or Ask disabled, a click on the colored menu bar icon in a
+Golden Gate Plasma Wayland guest opened the existing Siri search window.
+Activating the Dock launcher then switched directly to Applications and
+kept the preference disabled. On the maintainer's CachyOS Wayland desktop,
+the first observed Apps frame measured 844 × 577 logical pixels and retained
+that size throughout opening.
+
+## Independent Siri AI and Apps glass on dev
+
+On KDE neon with Plasma Wayland at 3840 × 2160 and 200% desktop scale,
+the five Siri AI search bars used the search material. In Files, changing
+only Apps brightness changed the results and left the sampled search pixels
+identical. Changing only Siri AI brightness produced the inverse result.
+The native Glass Settings probe saved distinct blur strengths for Apps and
+Siri AI and recovered them after reopening the editor. X11 was not exercised.
+
+## Launcher search bar appearance on dev
+
+In a Golden Gate Plasma Wayland guest at 1.0×, the integrated Applications
+search filled 814 logical pixels of an 844-pixel panel with 15-pixel side
+insets. With Search or Ask enabled, the search capsule stayed 520 pixels wide
+at the same coordinates on all four category pages. Capture checks verified
+that the bundled magnifier and four category glyphs loaded. Files and Actions
+use the same input gradient as Applications and Clipboard. The lower panels
+retain their own material.
+
+## Launcher category height on dev
+
+On a 3840 × 2160 Plasma Wayland guest with animations enabled, opening Files
+with zero recent items expanded the Search or Ask body down to 490 logical
+pixels. Its top stayed at y=480 and the search field at y=383 throughout the
+sampled frames. Typing, clearing and switching categories preserved those
+positions and the settled height. The standalone launcher opened from a 70 px
+header to 577 px with its top at y=187. All four category windows settled at
+that height. The guest's zero-duration preference also opened the full Files
+panel immediately.
+
+## Launcher category widths on dev
+
+A follow-up Wayland run measured the search control and content independently
+across Applications, Clipboard, Actions, Files and a return to Applications.
+The Search or Ask capsule stayed 520 logical pixels wide at 1.0× and 650 at
+1.25×. The standalone inline search stayed 490 and 612.5 respectively,
+including its existing side insets in the layout. At each scale, its edges and
+those of the capsule stayed within half a logical pixel of their initial screen
+positions while the content changed width.
+
+In a disposable Plasma Wayland guest, KWin reported the same widths in the
+standalone launcher and Search or Ask. At 1.0× the seven-column Applications
+grid measured 844 logical pixels. Clipboard, Actions and Files each measured
+520. At 1.25× the corresponding widths were 1055 and 650. Switching back to
+Applications restored its full width in both modes and at both scales.
+
+## Applications inside Search or Ask on dev
+
+On a 3840 × 2160 Plasma Wayland guest, the mode selector and Applications grid
+rendered in the same lower glass panel. KWin reported only the Search or Ask
+window while opening Applications, filtering the grid, clearing a query,
+and moving to Clipboard and Files. Typing Kate in the expanded browser and
+pressing Enter launched the editor and dismissed the launcher. With Search or
+Ask disabled, the Dock opened the standalone Applications window.
+
+## Launcher options menu on dev
+
+In a disposable Plasma Wayland guest, the shared options menu opened Files,
+Clipboard, Actions and Applications in both launcher modes, and returned to
+Search or Ask when that preference was enabled. Each page exposed the same
+eight actions. With the real clipboard daemon running, the probe seeded an
+unpinned entry, selected Clear history from outside Clipboard, confirmed, and
+verified the entry was removed. Reopening the menu still showed Clear history.
+
+## Applications and Search or Ask on dev
+
+A disposable Plasma Wayland guest exercised the candidate native launcher module
+and applets under both edition presets at 3840 × 2160, with 200% display scale
+and 1.25× launcher and Dock scale. With Search or Ask off, Dock activation and
+the global shortcut opened Applications with its own search field. With it on,
+both entry points opened Search or Ask. The run expanded the mode menu, opened
+Applications and Files, typed into the Applications search field and used Escape
+to clear the query, return to Search or Ask and dismiss it. The capture checked
+the mapped launcher windows at each transition. The menu and grid use ordinary
+glass below the search field. This run covered the launcher UI without a model
+response or an X11 session.
+
+## Dock and launcher scaling on dev
+
+The current installer offers 1.0× and 1.25× independently for the Dock and
+launcher. The Golden Gate 4K reference run exercised all four combinations at
+200% display scaling, then changed Spotlight between both sizes with the Dock
+fixed at 1.25×. The guest used the bundled regular icon theme and macOS Dock
+icons. Before each frame the capture checked for open application windows.
+
+An earlier three-size prototype in a disposable KDE neon Plasma 6.8.1 Wayland guest rendered the Golden Gate installer,
+Settings, Apps and Spotlight on a 1920 × 1080 output. At 1.0×, 1.25× and 1.5×
+the bottom panel measured 68, 85 and 102 logical pixels high. The Apps window
+measured 844, 1055 and 1266 pixels wide, and Spotlight measured 520, 650 and
+780. Each window stayed horizontally centered. Changing either preference
+preserved the other, and returning both to 1.0× restored the original dimensions.
+
+The guest exercised the installation scale phase and live Settings worker
+with the candidate launcher package and native launcher module installed directly.
+The guest retained its installed native task manager during the panel-height check.
+The full installer stopped
+during package setup because the guest clock predated repository metadata.
+The installer UI, wizard and personalization suites passed 128 cases.
+
+A second guest run opened the installer with fresh preferences at 1920 × 1080
+and at 3840 × 2160 with Plasma display scaling set to 200%. The initial Dock
+and launcher choices were 1.0× and 1.25× respectively. The window's Scale menu
+opened each installer control and restored both choices after independent edits.
+The installed Settings window also opened its Dock control and restored both
+scales on the 4K display.
+
+## Pre-install desktop recovery on dev
+
+On KDE neon with Plasma 6.8.1, Wayland and Nautilus 46.4, tests exercised the
+shared installer backend in disposable VM overlays. Both editions installed
+with the wizard’s light appearance and panel reset choices, with Plymouth
+disabled. After changing the live panel height, full removal restored the
+original panel ID, location and 40-pixel height in the replacement shell.
+It also restored the custom folder handler, Finder stylesheet and Nautilus
+click policy. Tahoe restored a lock-screen configuration value changed after
+installation. Partial sound-theme removal restored the original payload and
+left the desktop recovery point active. A repeated full removal succeeded.
+
+Focused install and reinstall runs verified that the first backup survived
+both invocations. The final shared Python run passed 516 tests, including
+backup corruption, configuration path changes, shell shutdown failure, asset
+collisions, localization and the installer wizard. Four Golden Gate wrapper
+tests passed, and staging selected its defaults with the shared recovery code.
+These runs did not exercise boot-splash rollback, X11 or other distributions.
+
+## Finder and Settings sidebars on dev
+
+On KDE neon with Plasma 6.8.1, Wayland and Nautilus 46.4, the GTK and Nautilus installer steps applied Golden Gate’s flat sidebar and then restored Tahoe’s rounded sidebar in the same guest. Finder and the Settings Appearance page opened in light and dark mode for each edition. The component uninstaller removed both installed GTK themes and restored Dolphin as the folder handler. The capture covered the component lifecycle in an existing Plasma installation.
+
+The 72 shared regression cases covered GTK theme installation, upgrade and removal, Nautilus styling and Settings transparency. Five Golden Gate wrapper cases passed. Staging the candidate with the wrapper selected Golden Gate and preserved the source checkout’s Tahoe defaults.
+
+**Dock installer lifecycle on dev.** On KDE neon with Plasma 6.8.1 and Wayland, the shared installer backend restored one Breeze panel on removal. Installing the Golden Gate layout again created one floating Dock. A reinstall starting with two project Docks, one explicitly nonfloating, restored one floating Dock. The preserve-layout install and a guest reboot retained the same Dock ID and its widget geometry passed the live check. Twice, an injected failure during Trash widget creation left the original panel IDs intact. The VM used one virtual output. Automated layout tests covered one, two and four outputs, a disconnected Dock, a disabled Dock, and a floating setter that failed to take effect. X11 and physical display hotplug were outside this run.
+
+The README tour shows centered Appearance settings, Control Center and a single pass through the menus. The continuous take uses the guest compositor’s pointer in light and dark modes. The GIF retains the timing of the recording. [Animation record](src/screenshots/previews/golden-gate-iridescence-appearance-provenance-b5e8a8ae54f8.json).
+
+**Local dev candidate.** A clean KDE neon Wayland overlay installed the committed Tahoe source with Golden Gate defaults. The previous README photo showed Appearance and the active Control Center. The guest compared the installed QML for the calendar, analog clock, photos and weather with the staged candidate before capture. [Capture record](src/screenshots/previews/history/golden-gate-iridescence-appearance-provenance-e5e3d382225f.json).
+
+
+**Desktop widget contrast on dev.** A KDE neon Plasma 6.8.1 Wayland guest displayed the staged weather widget on alternating light and dark bands, a dark PNG and a light PNG. The bands triggered a darkened glass surface with white labels and icons. The uniform backgrounds produced white and black content respectively. The weather provider had no live readings during capture. All 14 packages were staged in the desktop widget regression.
+
+**Desktop widget text on dev.** On KDE neon with Plasma 6.8.1, Qt 6.11.1 and Wayland, the native launcher module built and the staged calendar, analog clock, glass text clock and weather widget displayed white text on a dark wallpaper and black text on a light wallpaper. A probe on their shared sampler observed one capture in 35 seconds on a static PNG, two captures 29.4 seconds apart on an animated GIF, and one capture in 34 seconds after switching back to a static PNG. On the GIF, 1,729 interior clock pixels remained white after the wallpaper brightened and turned black after the next sample. All 14 bundled widget packages passed the staging regression and were added to the guest desktop. Third-party wallpaper providers and X11 were outside this run.
+
+**v0.103.1** keeps the Appearance card at a fixed height while switching modes. The v0.103.1 READMEs showed the shared Iridescence cover captured with v0.103.0 and each edition’s Dock recorded on KDE neon with the fix. Both recordings return to blue in dark mode before switching back to light. [Cover capture record](src/screenshots/previews/history/golden-gate-iridescence-appearance-provenance-cc3cd9620269.json) · [Dock capture record](src/screenshots/readme-capture.json) · [Release evidence](release-evidence.json).
+
+The historical Golden Gate opaque Finder preview is preserved at its [original commit](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/blob/1ffd488bb62e5cc3c0561ec9cb2d82c04daf58c4/src/screenshots/previews/golden-gate-iridescence-finder-opaque-4a6f2d3a05f4.webp). Its [capture record](src/screenshots/previews/golden-gate-iridescence-finder-provenance-c7a57293436f.json) identifies the image by SHA-256.

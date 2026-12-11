@@ -1,0 +1,1 @@
+Dock Apps opens Applications even when Siri AI is enabled. The menu bar opens Siri. Automatic Dock and launcher scale is 1.25× on 4K monitors and 1.0× elsewhere.

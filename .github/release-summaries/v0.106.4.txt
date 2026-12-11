@@ -1,0 +1,1 @@
+Fix interrupted release checks in the Golden Gate updater and improve paired release publishing.

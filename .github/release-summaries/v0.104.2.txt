@@ -1,0 +1,1 @@
+Reload updated rounded corners in the current session, find Nautilus sidebar folders, review and share installer logs, and choose a boot logo directly. Apple is the default for new installations.

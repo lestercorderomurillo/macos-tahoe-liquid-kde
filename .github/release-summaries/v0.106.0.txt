@@ -1,0 +1,1 @@
+Adjust Dock and Spotlight sizes independently, browse launcher categories, and see every missed release summary in System Settings.

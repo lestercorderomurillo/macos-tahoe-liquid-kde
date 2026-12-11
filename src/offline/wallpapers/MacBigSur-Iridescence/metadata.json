@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Id": "MacBigSur-Iridescence",
+        "Name": "Big Sur Iridescence",
+        "Description": "The light and dark frames of the Big Sur iridescence wallpaper",
+        "Authors": [
+            {
+                "Name": "ll--HAYKIF--ll (Dynamic Wallpaper Club uploader)"
+            }
+        ],
+        "Category": "MacTahoe Liquid KDE",
+        "License": "Redistributed with permission",
+        "Website": "https://dynamicwallpaper.club/wallpaper/as34wxzqtjt",
+        "Version": "1.0"
+    },
+    "X-MTTKDE-SourceSHA256": "833dd68af7fbd9db8c7ec4eb65a97cc6709babeba932d892ce62f64ab2ca01e9"
+}

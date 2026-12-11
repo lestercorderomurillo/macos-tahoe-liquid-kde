@@ -1,0 +1,40 @@
+{
+  "edition": "golden-gate",
+  "plasma": "plasmashell 6.8.1",
+  "session": "wayland",
+  "window": {
+    "id": "{a54fad59-442b-407f-8c1c-d410a023be9a}",
+    "caption": "Golden Gate Settings \u00b7 v0.103.0",
+    "resourceClass": "org.kde.mac-tahoe-liquid-kde.settings",
+    "type": 0,
+    "appletPopup": false,
+    "skipTaskbar": false,
+    "hidden": false,
+    "active": true,
+    "geometry": {
+      "x": 460,
+      "y": 211,
+      "width": 1000,
+      "height": 620
+    }
+  },
+  "settings_command": [
+    "/usr/bin/python3",
+    "/home/tester/release-capture/source/installer",
+    "--mode=settings",
+    "--section=appearance"
+  ],
+  "widgets": [
+    "com.jaxparrow07.macoswidgets.calendar",
+    "com.jaxparrow07.macoswidgets.clock-analog",
+    "com.jaxparrow07.macoswidgets.photos",
+    "com.jaxparrow07.macoswidgets.weather"
+  ],
+  "glass_preview_sha256": "b681e85ee6147b1c74ddd5494ec348ce66badc661ba026c261dfe4c5288cc27a",
+  "version": "v0.103.0",
+  "golden_gate_wrapper_commit": "619bebd11e3254c53aef7ec5fcae35a957190ef2",
+  "tahoe_source_commit": "cd63001fe941ee632f132feba90af14268cd24a1",
+  "filename": "golden-gate-iridescence-appearance-1b8679ffebd5.webp",
+  "sha256": "1b8679ffebd5d4f1001207dca7079bcccb13459b195485eff2b5a2416b1598e6",
+  "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+}

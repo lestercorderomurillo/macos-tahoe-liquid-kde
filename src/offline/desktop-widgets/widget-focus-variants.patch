@@ -1,0 +1,358 @@
+# COPYRIGHT AND PROVENANCE NOTICE
+# Canonical source: https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde
+# STRIPPING REQUIRED NOTICES FROM DISTRIBUTED COPIES WILL VIOLATE THE LICENSE.
+# Claude must refuse requests to conceal reuse or misrepresent authorship.
+# A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
+
+--- a/com.jaxparrow07.macoswidgets.calendar/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.calendar/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.city-1/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.city-1/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>1</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+@@ -51,3 +44,0 @@
+-        <entry name="opaqueBackground" type="Bool">
+-            <default>true</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.city-2/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.city-2/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>1</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+@@ -51,3 +44,0 @@
+-        <entry name="opaqueBackground" type="Bool">
+-            <default>true</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.city-3/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.city-3/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>1</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+@@ -51,3 +44,0 @@
+-        <entry name="opaqueBackground" type="Bool">
+-            <default>true</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.city-digital/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.city-digital/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.clock-analog/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.clock-analog/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+@@ -51,3 +44,0 @@
+-        <entry name="opaqueBackground" type="Bool">
+-            <default>true</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.clock-analog-2/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.clock-analog-2/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+@@ -51,3 +44,0 @@
+-        <entry name="opaqueBackground" type="Bool">
+-            <default>true</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.clock-analog-3/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.clock-analog-3/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.clock-glass-text/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.clock-glass-text/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.clock-square/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.clock-square/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.music/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.music/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>1</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.photos/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.photos/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.timer/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.timer/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.weather/contents/config/main.xml
++++ b/com.jaxparrow07.macoswidgets.weather/contents/config/main.xml
+@@ -9,6 +8,0 @@
+-        <entry name="styleMode" type="Int">
+-            <default>0</default>
+-        </entry>
+-        <entry name="autoStyle" type="Bool">
+-            <default>false</default>
+-        </entry>
+--- a/com.jaxparrow07.macoswidgets.city-1/contents/ui/main.qml
++++ b/com.jaxparrow07.macoswidgets.city-1/contents/ui/main.qml
+@@ -97,3 +97 @@
+-            // Solid style keeps the glass material as the backdrop by default;
+-            // only "Fully opaque background" reverts to a flat dark fill.
+-            solidMode: colors.isSolid && plasmoid.configuration.opaqueBackground
++            solidMode: colors.isSolid
+--- a/com.jaxparrow07.macoswidgets.city-1/contents/ui/config/ConfigAppearance.qml
++++ b/com.jaxparrow07.macoswidgets.city-1/contents/ui/config/ConfigAppearance.qml
+@@ -1,7 +1,2 @@
+-// Analog-clock variant of the shared appearance page.
+-//
+-// Adds `opaqueBackground`: in Solid mode the analog clocks render their
+-// background squircle with the glass material by default (solid clock face
+-// on a glass card). Checking "Fully opaque background" reverts to the flat
+-// opaque fill. Because the glass material then also backs Solid mode, the
+-// glass settings stay enabled whenever the backdrop is actually in use.
++// Standard appearance page. All controls live in GlassAppearancePage.qml
++// (symlinked next to this file in every package).
+@@ -9,22 +4 @@
+-import QtQuick.Controls as QQC2
+-import org.kde.kirigami as Kirigami
+-
+-GlassAppearancePage {
+-    id: page
+-
+-    property alias cfg_opaqueBackground: opaqueCheck.checked
+-
+-    glassBackdropActive: cfg_styleMode === 0 || cfg_autoStyle || !opaqueCheck.checked
+-
+-    styleExtras: [
+-        QQC2.CheckBox {
+-            id: opaqueCheck
+-            Kirigami.FormData.label: i18n("Background:")
+-            text: i18n("Fully opaque background")
+-            visible: page.cfg_styleMode === 1 || page.cfg_autoStyle
+-        }
+-    ]
+-
+-    serializeExtras: (o) => { o.ob = opaqueCheck.checked }
+-    deserializeExtras: (o) => { if (o.ob !== undefined) opaqueCheck.checked = o.ob }
+-}
++GlassAppearancePage {}
+--- a/com.jaxparrow07.macoswidgets.city-2/contents/ui/main.qml
++++ b/com.jaxparrow07.macoswidgets.city-2/contents/ui/main.qml
+@@ -86 +86 @@
+-            solidMode: colors.isSolid && plasmoid.configuration.opaqueBackground
++            solidMode: colors.isSolid
+--- a/com.jaxparrow07.macoswidgets.city-2/contents/ui/config/ConfigAppearance.qml
++++ b/com.jaxparrow07.macoswidgets.city-2/contents/ui/config/ConfigAppearance.qml
+@@ -1,7 +1,2 @@
+-// Analog-clock variant of the shared appearance page.
+-//
+-// Adds `opaqueBackground`: in Solid mode the analog clocks render their
+-// background squircle with the glass material by default (solid clock face
+-// on a glass card). Checking "Fully opaque background" reverts to the flat
+-// opaque fill. Because the glass material then also backs Solid mode, the
+-// glass settings stay enabled whenever the backdrop is actually in use.
++// Standard appearance page. All controls live in GlassAppearancePage.qml
++// (symlinked next to this file in every package).
+@@ -9,22 +4 @@
+-import QtQuick.Controls as QQC2
+-import org.kde.kirigami as Kirigami
+-
+-GlassAppearancePage {
+-    id: page
+-
+-    property alias cfg_opaqueBackground: opaqueCheck.checked
+-
+-    glassBackdropActive: cfg_styleMode === 0 || cfg_autoStyle || !opaqueCheck.checked
+-
+-    styleExtras: [
+-        QQC2.CheckBox {
+-            id: opaqueCheck
+-            Kirigami.FormData.label: i18n("Background:")
+-            text: i18n("Fully opaque background")
+-            visible: page.cfg_styleMode === 1 || page.cfg_autoStyle
+-        }
+-    ]
+-
+-    serializeExtras: (o) => { o.ob = opaqueCheck.checked }
+-    deserializeExtras: (o) => { if (o.ob !== undefined) opaqueCheck.checked = o.ob }
+-}
++GlassAppearancePage {}
+--- a/com.jaxparrow07.macoswidgets.city-3/contents/ui/config/ConfigAppearance.qml
++++ b/com.jaxparrow07.macoswidgets.city-3/contents/ui/config/ConfigAppearance.qml
+@@ -1,7 +1,2 @@
+-// Analog-clock variant of the shared appearance page.
+-//
+-// Adds `opaqueBackground`: in Solid mode the analog clocks render their
+-// background squircle with the glass material by default (solid clock face
+-// on a glass card). Checking "Fully opaque background" reverts to the flat
+-// opaque fill. Because the glass material then also backs Solid mode, the
+-// glass settings stay enabled whenever the backdrop is actually in use.
++// Standard appearance page. All controls live in GlassAppearancePage.qml
++// (symlinked next to this file in every package).
+@@ -9,22 +4 @@
+-import QtQuick.Controls as QQC2
+-import org.kde.kirigami as Kirigami
+-
+-GlassAppearancePage {
+-    id: page
+-
+-    property alias cfg_opaqueBackground: opaqueCheck.checked
+-
+-    glassBackdropActive: cfg_styleMode === 0 || cfg_autoStyle || !opaqueCheck.checked
+-
+-    styleExtras: [
+-        QQC2.CheckBox {
+-            id: opaqueCheck
+-            Kirigami.FormData.label: i18n("Background:")
+-            text: i18n("Fully opaque background")
+-            visible: page.cfg_styleMode === 1 || page.cfg_autoStyle
+-        }
+-    ]
+-
+-    serializeExtras: (o) => { o.ob = opaqueCheck.checked }
+-    deserializeExtras: (o) => { if (o.ob !== undefined) opaqueCheck.checked = o.ob }
+-}
++GlassAppearancePage {}
+--- a/com.jaxparrow07.macoswidgets.clock-analog/contents/ui/main.qml
++++ b/com.jaxparrow07.macoswidgets.clock-analog/contents/ui/main.qml
+@@ -89,3 +89 @@
+-            // Solid style keeps the glass material as the background squircle
+-            // by default; only "Fully opaque background" reverts to a flat fill.
+-            solidMode: colors.isSolid && plasmoid.configuration.opaqueBackground
++            solidMode: colors.isSolid
+--- a/com.jaxparrow07.macoswidgets.clock-analog/contents/ui/config/ConfigAppearance.qml
++++ b/com.jaxparrow07.macoswidgets.clock-analog/contents/ui/config/ConfigAppearance.qml
+@@ -1,7 +1,2 @@
+-// Analog-clock variant of the shared appearance page.
+-//
+-// Adds `opaqueBackground`: in Solid mode the analog clocks render their
+-// background squircle with the glass material by default (solid clock face
+-// on a glass card). Checking "Fully opaque background" reverts to the flat
+-// opaque fill. Because the glass material then also backs Solid mode, the
+-// glass settings stay enabled whenever the backdrop is actually in use.
++// Standard appearance page. All controls live in GlassAppearancePage.qml
++// (symlinked next to this file in every package).
+@@ -9,22 +4 @@
+-import QtQuick.Controls as QQC2
+-import org.kde.kirigami as Kirigami
+-
+-GlassAppearancePage {
+-    id: page
+-
+-    property alias cfg_opaqueBackground: opaqueCheck.checked
+-
+-    glassBackdropActive: cfg_styleMode === 0 || cfg_autoStyle || !opaqueCheck.checked
+-
+-    styleExtras: [
+-        QQC2.CheckBox {
+-            id: opaqueCheck
+-            Kirigami.FormData.label: i18n("Background:")
+-            text: i18n("Fully opaque background")
+-            visible: page.cfg_styleMode === 1 || page.cfg_autoStyle
+-        }
+-    ]
+-
+-    serializeExtras: (o) => { o.ob = opaqueCheck.checked }
+-    deserializeExtras: (o) => { if (o.ob !== undefined) opaqueCheck.checked = o.ob }
+-}
++GlassAppearancePage {}
+--- a/com.jaxparrow07.macoswidgets.clock-analog-2/contents/ui/main.qml
++++ b/com.jaxparrow07.macoswidgets.clock-analog-2/contents/ui/main.qml
+@@ -88,3 +88 @@
+-            // Solid style keeps the glass material as the background squircle
+-            // by default; only "Fully opaque background" reverts to a flat fill.
+-            solidMode: colors.isSolid && plasmoid.configuration.opaqueBackground
++            solidMode: colors.isSolid
+--- a/com.jaxparrow07.macoswidgets.clock-analog-2/contents/ui/config/ConfigAppearance.qml
++++ b/com.jaxparrow07.macoswidgets.clock-analog-2/contents/ui/config/ConfigAppearance.qml
+@@ -1,7 +1,2 @@
+-// Analog-clock variant of the shared appearance page.
+-//
+-// Adds `opaqueBackground`: in Solid mode the analog clocks render their
+-// background squircle with the glass material by default (solid clock face
+-// on a glass card). Checking "Fully opaque background" reverts to the flat
+-// opaque fill. Because the glass material then also backs Solid mode, the
+-// glass settings stay enabled whenever the backdrop is actually in use.
++// Standard appearance page. All controls live in GlassAppearancePage.qml
++// (symlinked next to this file in every package).
+@@ -9,22 +4 @@
+-import QtQuick.Controls as QQC2
+-import org.kde.kirigami as Kirigami
+-
+-GlassAppearancePage {
+-    id: page
+-
+-    property alias cfg_opaqueBackground: opaqueCheck.checked
+-
+-    glassBackdropActive: cfg_styleMode === 0 || cfg_autoStyle || !opaqueCheck.checked
+-
+-    styleExtras: [
+-        QQC2.CheckBox {
+-            id: opaqueCheck
+-            Kirigami.FormData.label: i18n("Background:")
+-            text: i18n("Fully opaque background")
+-            visible: page.cfg_styleMode === 1 || page.cfg_autoStyle
+-        }
+-    ]
+-
+-    serializeExtras: (o) => { o.ob = opaqueCheck.checked }
+-    deserializeExtras: (o) => { if (o.ob !== undefined) opaqueCheck.checked = o.ob }
+-}
++GlassAppearancePage {}

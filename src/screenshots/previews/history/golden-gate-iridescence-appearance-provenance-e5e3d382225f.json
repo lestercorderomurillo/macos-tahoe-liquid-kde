@@ -1,0 +1,62 @@
+{
+  "edition": "golden-gate",
+  "plasma": "plasmashell 6.8.1",
+  "session": "wayland",
+  "window": {
+    "id": "{86f4c726-cba1-4233-89a3-f587b828120e}",
+    "caption": "Golden Gate Settings \u00b7 v0.103.1",
+    "resourceClass": "org.kde.mac-tahoe-liquid-kde.settings",
+    "type": 0,
+    "appletPopup": false,
+    "skipTaskbar": false,
+    "hidden": false,
+    "active": true,
+    "geometry": {
+      "x": 350,
+      "y": 211,
+      "width": 1000,
+      "height": 620
+    }
+  },
+  "widget_qml_sha256": {
+    "com.jaxparrow07.macoswidgets.calendar": "682366bffecd0b68e12de58640d8066256fa0dbdc345239518c9fc1fb5a8f19f",
+    "com.jaxparrow07.macoswidgets.clock-analog": "6fe48e748e91001f3cfddbca51123ae9901c3c09356e064d62fd523c14c60e70",
+    "com.jaxparrow07.macoswidgets.photos": "45a595e093caaae7ddf6c61873ab44e1d4894a8a7198099f242c4828acdf9ed9",
+    "com.jaxparrow07.macoswidgets.weather": "40fd62273eec342bdde179e5d83c4baac906d00beef5dd62b238e74b369610e7"
+  },
+  "settings_command": [
+    "/usr/bin/python3",
+    "/home/tester/release-capture/source/installer",
+    "--mode=settings",
+    "--section=appearance"
+  ],
+  "widgets": [
+    "com.jaxparrow07.macoswidgets.calendar",
+    "com.jaxparrow07.macoswidgets.clock-analog",
+    "com.jaxparrow07.macoswidgets.photos",
+    "com.jaxparrow07.macoswidgets.weather"
+  ],
+  "glass_preview_sha256": "b681e85ee6147b1c74ddd5494ec348ce66badc661ba026c261dfe4c5288cc27a",
+  "control_center": {
+    "id": "{0d194a71-0b4b-40f2-89db-8b30e127f7ef}",
+    "caption": "mttkde-control-center",
+    "resourceClass": "org.kde.plasmashell",
+    "type": 18,
+    "appletPopup": true,
+    "skipTaskbar": true,
+    "hidden": false,
+    "active": true,
+    "geometry": {
+      "x": 1434,
+      "y": 30,
+      "width": 486,
+      "height": 679
+    }
+  },
+  "version": "v0.103.1",
+  "golden_gate_wrapper_commit": "fe819e0e9aa6063455d453a528bc02aae9b276ce",
+  "tahoe_source_commit": "36382713cd28dd5c54a4bb42e7b06807e7168644",
+  "filename": "golden-gate-iridescence-appearance-447fca39e7d7.webp",
+  "sha256": "447fca39e7d748c1c96be49111caf17ddd674a386190906d5576a3ccdcce4438",
+  "vm_image_sha256": "74004cc15d7180e9b23c93a2c097824853375651b0984f68d9e940c45d461703"
+}

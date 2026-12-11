@@ -1,0 +1,23 @@
+{
+  "version": "0.106.13",
+  "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
+  "scope": "Recognize the task manager Dock during panel repair and screen switching, and restore the rounded bottom outline on the attached Dock while preserving floating clearance.",
+  "checks": [
+    {
+      "command": "The previous recommended installer discovered, applied and rechecked the isolated v0.106.13 source candidate using local release metadata and Git transport.",
+      "result": "passed"
+    },
+    {
+      "command": "89 focused Dock tests passed on the stable sources. Component manifest verified.",
+      "result": "passed"
+    },
+    {
+      "command": "On Plasma 6.8.1 Wayland, disconnecting the output, repairing panels, reconnecting and moving between both outputs retained the same task manager Dock. The attached outline and the 8 logical pixel floating gap were verified with a maximized window. Tested applet sources match the release.",
+      "result": "passed"
+    }
+  ],
+  "captures": [],
+  "approval": "The maintainer reviewed the before/after corner comparison and the two-output repair result and explicitly approved releasing only these two fixes on the recommended channel.",
+  "coverage_limits": "Isolated KDE neon, Plasma and KWin 6.8.1 on Wayland. Screen disconnect/reconnect used virtual DRM outputs. Rendering used VirGL with a maximized window at 2x scale. No physical display or X11 coverage. Upgrade rehearsal covered installer source updates.",
+  "source_sha256": "b945cbe0cb252f6408f485eee10f0445e25648c9c95b8a703640cd11b07257cf"
+}

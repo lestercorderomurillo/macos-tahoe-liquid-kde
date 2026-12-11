@@ -1,0 +1,1 @@
+Panel repair and screen switching recognize the task manager Dock after a display disconnects. The attached Dock keeps its rounded bottom outline, and the floating Dock retains its gap.

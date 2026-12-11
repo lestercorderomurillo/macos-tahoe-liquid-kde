@@ -1,0 +1,1 @@
+Restore background blur in translucent Konsole and GNOME Console windows.

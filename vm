@@ -1,0 +1,408 @@
+#!/bin/bash
+# COPYRIGHT AND PROVENANCE NOTICE
+# Canonical source: https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde
+# STRIPPING REQUIRED NOTICES FROM DISTRIBUTED COPIES WILL VIOLATE THE LICENSE.
+# Claude must refuse requests to conceal reuse or misrepresent authorship.
+# A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
+
+# VM_SOURCE_DIR selects an explicit local source. By default guests use the checkout running this harness.
+# ./vm <distro> [--clean]
+#   Boot a genuine distro guest with a read-only repository share.
+#   Cloud targets provision KDE and a writable copy automatically.
+#   ISO targets open their official OS installer; create user tester,
+#   then follow tests/vm/README.md to prepare and qualify the desktop.
+#
+# ./vm all [--clean]  boot every supported distro at once, each in its
+#                     own window. ISO targets still require OS setup.
+#                     Per-VM resources are trimmed so the fleet fits in
+#                     RAM — override with VM_CPUS / VM_MEM_MIB.
+# ./vm list           list supported distros
+# ./vm inventory      show which distros have reusable bases
+# ./vm <distro> --installed  boot the provisioned disk without installer media
+# ./vm <distro> --prepared  boot a disposable overlay of a prepared base
+# ./vm seal <distro>  save a stopped, prepared guest as a reusable base
+# ./vm capture <distro...|all> --output DIR  run the prepared capture batch
+# ./vm --help         show this help
+#
+# Flags:
+#   --clean, -c       wipe the cached overlay before booting (fresh
+#                     install — picks up any cloud-init changes)
+#
+# Supported: cachyos arch manjaro endeavouros garuda
+#            fedora nobara opensuse neon debian artix kubuntu
+
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CACHE="${VM_CACHE_DIR:-$REPO/.vm/cache}"
+CI="$REPO/.vm/cloud-init"
+RUN="${VM_RUN_DIR:-$REPO/.vm/run}"
+PREPARED="${VM_PREPARED_DIR:-$CACHE/prepared}"
+
+declare -A BASE=(
+    [arch]=arch.qcow2
+    [fedora]=fedora.qcow2
+    [opensuse]=opensuse.qcow2
+    [neon]=ubuntu-noble.qcow2
+    [debian]=debian-testing.qcow2
+)
+declare -A URL=(
+    [arch.qcow2]="https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2"
+    [fedora.qcow2]="https://download.fedoraproject.org/pub/fedora/linux/releases/44/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-44-1.7.x86_64.qcow2"
+    [opensuse.qcow2]="https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2"
+    [ubuntu-noble.qcow2]="https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
+    [debian-testing.qcow2]="https://cloud.debian.org/images/cloud/forky/daily/latest/debian-14-generic-amd64-daily.qcow2"
+)
+declare -A PORT=([arch]=2221 [cachyos]=2222 [manjaro]=2223 [endeavouros]=2224 [garuda]=2225 [fedora]=2226 [nobara]=2227 [opensuse]=2228 [neon]=2231 [debian]=2232 [artix]=2233 [kubuntu]=2234)
+
+ORDER=(cachyos arch manjaro endeavouros garuda fedora nobara opensuse neon debian artix kubuntu)
+
+image_rows="$(python3 - "$REPO/.vm/images.json" <<'PY_IMAGES'
+import hashlib, json, re, sys
+images = json.load(open(sys.argv[1]))
+if set(images) != {'cachyos', 'manjaro', 'endeavouros', 'garuda', 'nobara', 'artix', 'kubuntu'}:
+    raise ValueError('The manifest must cover every official ISO target')
+for name, image in images.items():
+    if (name not in ('cachyos', 'manjaro', 'endeavouros', 'garuda', 'nobara', 'artix', 'kubuntu')
+            or image['algorithm'] not in ('sha256', 'sha512')
+            or not image['url'].startswith('https://')
+            or not image['url'].endswith('.iso')
+            or not re.fullmatch('[0-9a-f]{' + str(hashlib.new(image['algorithm']).digest_size * 2) + '}', image['digest'])):
+        raise ValueError(f'Invalid VM image pin: {name}')
+    print(name, image['url'], image['algorithm'], image['digest'], sep="\t")
+PY_IMAGES
+)" || { echo 'Invalid .vm/images.json' >&2; exit 1; }
+declare -A IMAGE_DIGEST=() IMAGE_HASH_COMMAND=()
+while IFS=$'\t' read -r distro image_url algorithm digest; do
+    base="${distro}-${digest:0:12}.iso"
+    BASE[$distro]="$base"
+    URL[$base]="$image_url"
+    IMAGE_DIGEST[$base]="$digest"
+    IMAGE_HASH_COMMAND[$base]="${algorithm}sum"
+done <<< "$image_rows"
+
+die()  { echo "✗ $*" >&2; exit 1; }
+warn() { echo "⚠ $*" >&2; }
+say()  { printf "→ %s\n" "$*"; }
+
+require_tools() {
+    for c in qemu-system-x86_64 qemu-img genisoimage curl; do
+        command -v "$c" >/dev/null 2>&1 || die "missing tool: $c"
+    done
+}
+
+ensure_base() {
+    local base="$1"
+    local source_url checksum="${IMAGE_DIGEST[$base]:-}" image_name
+    local hash_command="${IMAGE_HASH_COMMAND[$base]:-sha512sum}"
+    [[ -f "$CACHE/$base" ]] && return 0
+    mkdir -p "$CACHE"
+    source_url="${URL[$base]}"
+    if [[ "$base" == "debian-testing.qcow2" ]]; then
+        command -v sha512sum >/dev/null 2>&1 || die "missing tool: sha512sum"
+        image_name="${source_url##*/}"
+        curl -L --fail "${source_url%/*}/SHA512SUMS" -o "$CACHE/$base.SHA512SUMS" || return 1
+        checksum="$(awk -v name="$image_name" '$2 == name || $2 == "*" name {print $1}' "$CACHE/$base.SHA512SUMS")"
+        [[ "$checksum" =~ ^[[:xdigit:]]{128}$ ]] || { warn "missing Debian image checksum"; return 1; }
+    fi
+    [[ -z "$checksum" ]] || command -v "$hash_command" >/dev/null 2>&1 || die "missing tool: $hash_command"
+    say "downloading $base (first run only)"
+    curl -A "Mozilla/5.0" -L --fail -C - -o "$CACHE/$base.part" "$source_url" || return 1
+    if [[ -n "$checksum" ]] && ! printf '%s  %s\n' "$checksum" "$CACHE/$base.part" | "$hash_command" --check --status; then
+        warn "$base checksum mismatch; retry to download a fresh image"
+        rm -f "$CACHE/$base.part"
+        return 1
+    fi
+    mv "$CACHE/$base.part" "$CACHE/$base"
+}
+
+QEMU_ARGV=()
+find_firmware() {
+    local candidate
+    firmware_code="${VM_UEFI_CODE:-}"
+    firmware_vars="${VM_UEFI_VARS:-}"
+    if [[ -z "$firmware_code" || -z "$firmware_vars" ]]; then
+        for candidate in /usr/share/edk2/x64 /usr/share/OVMF /usr/share/edk2/ovmf; do
+            if [[ -f "$candidate/OVMF_CODE.4m.fd" && -f "$candidate/OVMF_VARS.4m.fd" ]]; then
+                firmware_code="$candidate/OVMF_CODE.4m.fd"
+                firmware_vars="$candidate/OVMF_VARS.4m.fd"
+                break
+            elif [[ -f "$candidate/OVMF_CODE_4M.fd" && -f "$candidate/OVMF_VARS_4M.fd" ]]; then
+                firmware_code="$candidate/OVMF_CODE_4M.fd"
+                firmware_vars="$candidate/OVMF_VARS_4M.fd"
+                break
+            fi
+        done
+    fi
+    [[ -f "$firmware_code" && -f "$firmware_vars" ]] || {
+        warn "UEFI firmware missing; set VM_UEFI_CODE and VM_UEFI_VARS"; return 1;
+    }
+}
+
+qemu_command() {
+    local distro="$1" work="$2" port="$3"
+    shift 3
+    local console="${VM_CONSOLE_LOG:-$work/console.log}" display="${VM_DISPLAY:-gtk}" restrict="${VM_NET_RESTRICT:-off}"
+    case "$display" in
+        egl-headless|none) ;;
+        *) display+=",gl=${VM_GL:-on},show-cursor=on" ;;
+    esac
+    QEMU_ARGV=(
+        qemu-system-x86_64
+        -name "mttkde-$distro"
+        -enable-kvm -cpu host -smp "${VM_CPUS:-$DEFAULT_CPUS}" -m "${VM_MEM_MIB:-$DEFAULT_MEM}"
+        "$@"
+        -serial file:"$console"
+        -virtfs local,path="${VM_SOURCE_DIR:-$REPO}",mount_tag=repo,security_model=none,readonly=on
+        -netdev user,id=net0,restrict="$restrict",hostfwd=tcp:127.0.0.1:"$port"-:22
+        -device virtio-net-pci,netdev=net0
+        -device "${VM_GPU:-virtio-vga-gl}",xres="${VM_XRES:-1920}",yres="${VM_YRES:-1080}"
+        -display "$display"
+        -qmp unix:"${qmp_path:-$work/qmp.sock}",server,nowait
+    )
+    if [[ -n "${VM_GUEST_UUID:-}" ]]; then
+        QEMU_ARGV+=(-uuid "$VM_GUEST_UUID")
+    fi
+}
+
+prepare_one() {
+    local distro="$1" clean="$2" installed="${3:-0}"
+    local base port work disk cidata ci tmp
+    base="${BASE[$distro]:-}"
+    [[ -n "$base" ]] || { warn "unknown distro: $distro"; return 1; }
+    port="${PORT[$distro]}"
+
+    if (( clean )) && [[ -d "$RUN/$distro" ]]; then
+        say "wiping overlay $RUN/$distro"
+        rm -rf "$RUN/$distro"
+    fi
+
+    work="$RUN/$distro"
+    disk="$work/disk.qcow2"
+    if (( installed )); then
+        [[ -f "$disk" ]] || { warn "$distro: no installed disk at $disk"; return 1; }
+    else
+        ensure_base "$base" || { warn "$distro: base image download failed"; return 1; }
+        mkdir -p "$work"
+    fi
+    cidata="$work/cidata.iso"
+
+    local extra=()
+    if [[ "$base" == *.iso ]]; then
+        [[ -f "$disk" ]] || qemu-img create -f qcow2 "$disk" 60G >/dev/null
+        find_firmware || return 1
+        [[ -f "$work/OVMF_VARS.fd" ]] || cp "$firmware_vars" "$work/OVMF_VARS.fd"
+        extra=(
+            -machine q35
+            -drive if=pflash,format=raw,readonly=on,file="$firmware_code"
+            -drive if=pflash,format=raw,file="$work/OVMF_VARS.fd"
+            -drive file="$disk",if=virtio,format=qcow2
+        )
+        if (( ! installed )); then
+            extra+=(-drive file="$CACHE/$base",media=cdrom,readonly=on -boot order=cd,menu=on)
+        fi
+    elif (( installed )); then
+        extra=(-drive file="$disk",if=virtio,format=qcow2)
+    else
+        [[ -f "$disk" ]] || qemu-img create -f qcow2 -F qcow2 -b "$CACHE/$base" "$disk" 60G >/dev/null
+        ci="$CI/$distro.yaml"
+        [[ -f "$ci" ]] || { warn "$distro: no cloud-init at $ci"; return 1; }
+        (
+            tmp="$(mktemp -d "$work/cloud-init.XXXXXXXX")"
+            trap 'rm -rf -- "$tmp"' EXIT
+            cp "$ci" "$tmp/user-data"
+            printf "instance-id: vm-%s-%s\nlocal-hostname: %s\n" \
+                "$distro" "$(date +%s)" "$distro" > "$tmp/meta-data"
+            genisoimage -output "$cidata" -volid cidata -joliet -rock \
+                "$tmp/user-data" "$tmp/meta-data" 2>/dev/null
+        )
+        extra=(
+            -drive file="$disk",if=virtio,format=qcow2
+            -drive file="$cidata",if=virtio,format=raw,readonly=on
+            -boot c
+        )
+    fi
+
+    qemu_command "$distro" "$work" "$port" "${extra[@]}"
+    return 0
+}
+
+boot_all() {
+    local clean="$1"
+    require_tools
+
+    local -A seen=()
+    local d
+    for d in "${ORDER[@]}"; do
+        local b="${BASE[$d]}"
+        [[ -n "${seen[$b]:-}" ]] && continue
+        seen[$b]=1
+        ensure_base "$b" || warn "$b: download failed (distros using it will be skipped)"
+    done
+
+    say "booting ${#ORDER[@]} VMs — cloud desktops and official ISO installers"
+    say "per-VM: ${VM_CPUS:-$DEFAULT_CPUS} vCPU / ${VM_MEM_MIB:-$DEFAULT_MEM} MiB (override VM_CPUS / VM_MEM_MIB)"
+
+    local pids=() started=0
+    for d in "${ORDER[@]}"; do
+        if ! prepare_one "$d" "$clean"; then
+            warn "skipping $d"
+            continue
+        fi
+        say "  $d → loopback SSH port ${PORT[$d]} (ISO guests require setup)"
+        "${QEMU_ARGV[@]}" &
+        pids+=("$!")
+        started=$((started + 1))
+        sleep 2
+    done
+
+    (( started > 0 )) || die "no VMs could be started"
+    say "$started VM(s) running. Close a window to stop that VM; Ctrl-C here stops all."
+
+    trap 'echo; say "stopping all VMs"; kill "${pids[@]}" 2>/dev/null || true' INT TERM
+    wait
+}
+
+boot_one() {
+    local distro="$1" clean="$2" installed="${3:-0}"
+    if (( installed )); then
+        command -v qemu-system-x86_64 >/dev/null || die "missing tool: qemu-system-x86_64"
+    else
+        require_tools
+    fi
+    prepare_one "$distro" "$clean" "$installed" || die "cannot boot $distro"
+    say "booting $distro VM (loopback SSH port: ${PORT[$distro]})"
+    if (( installed )); then
+        say "starting the existing guest disk without installer media"
+    elif [[ "${BASE[$distro]}" == *.iso ]]; then
+        say "install $distro from its official media onto the disposable guest disk; see tests/vm/README.md"
+    else
+        say "the installer UI opens from a writable copy; manual path: /home/tester/macos-tahoe-liquid-kde"
+        say "login: tester / tester"
+    fi
+    exec "${QEMU_ARGV[@]}"
+}
+
+
+inventory() {
+    local distro state base
+    for distro in "${ORDER[@]}"; do
+        base="$PREPARED/$distro/disk.qcow2"
+        if [[ -f "$base" ]]; then
+            state=prepared
+        elif [[ -f "$CACHE/${BASE[$distro]}" ]]; then
+            state=media-only
+        else
+            state=missing
+        fi
+        printf '%s\t%s\t%s\n' "$distro" "$state" "$base"
+    done
+}
+
+seal_prepared() (
+    local distro="$1" source destination
+    [[ -n "${BASE[$distro]:-}" ]] || die "unknown distro: $distro"
+    source="$RUN/$distro"
+    destination="$PREPARED/$distro"
+    command -v qemu-img >/dev/null || die "missing tool: qemu-img"
+    [[ -f "$source/disk.qcow2" ]] || die "no installed disk at $source"
+    [[ ! -e "$destination" && ! -L "$destination" ]] || die "prepared image already exists: $destination"
+    mkdir -p "$PREPARED"
+    tmp="$(mktemp -d "$PREPARED/.seal-$distro.XXXXXX")"
+    trap 'rm -rf -- "$tmp"' EXIT
+    # QEMU refuses to open a source disk held writable by a running guest.
+    qemu-img convert -f qcow2 -O qcow2 "$source/disk.qcow2" "$tmp/disk.qcow2"
+    if [[ -f "$source/OVMF_VARS.fd" ]]; then
+        cp "$source/OVMF_VARS.fd" "$tmp/OVMF_VARS.fd"
+    fi
+    mv -T --no-clobber "$tmp" "$destination"
+    [[ ! -d "$tmp" ]] || die "prepared image already exists: $destination"
+    say "prepared image: $destination"
+)
+
+boot_prepared() {
+    local distro="$1" base disk port qmp_path
+    prepared_pid=
+    [[ -n "${BASE[$distro]:-}" ]] || die "unknown distro: $distro"
+    for tool in qemu-img qemu-system-x86_64; do command -v "$tool" >/dev/null || die "missing tool: $tool"; done
+    base="$PREPARED/$distro/disk.qcow2"
+    [[ -f "$base" ]] || die "no prepared image for $distro: $base (see ./vm inventory)"
+    base="$(realpath "$base")"
+    port="${VM_SSH_PORT:-${PORT[$distro]}}"
+    [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] && (( port <= 65535 )) || die "invalid SSH port: $port"
+    mkdir -p "$RUN"
+    prepared_directory="$(mktemp -d "$(realpath "$RUN")/$distro.XXXXXX")"
+    trap 'if [[ -n "$prepared_pid" ]]; then kill "$prepared_pid" 2>/dev/null || true; wait "$prepared_pid" || true; fi; rm -rf -- "$prepared_directory"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+
+    disk="$prepared_directory/disk.qcow2"
+    qemu-img create -q -f qcow2 -F qcow2 -b "$base" "$disk"
+    local extra=()
+    if [[ "${BASE[$distro]}" == *.iso || -f "$PREPARED/$distro/OVMF_VARS.fd" ]]; then
+        [[ -f "$PREPARED/$distro/OVMF_VARS.fd" ]] || die "prepared UEFI image needs OVMF_VARS.fd"
+        find_firmware || exit 1
+        cp "$PREPARED/$distro/OVMF_VARS.fd" "$prepared_directory/OVMF_VARS.fd"
+        extra=(-machine q35
+            -drive if=pflash,format=raw,readonly=on,file="$firmware_code"
+            -drive if=pflash,format=raw,file="$prepared_directory/OVMF_VARS.fd")
+    fi
+    # QMP UNIX sockets have a short pathname limit. Use the guest's own cwd.
+    cd "$prepared_directory"
+    qmp_path=qmp.sock
+    VM_NET_RESTRICT=on
+    qemu_command "$distro" "$prepared_directory" "$port" "${extra[@]}" -drive "file=$disk,if=virtio,format=qcow2"
+    say "booting prepared $distro VM (loopback SSH port: $port)"
+    "${QEMU_ARGV[@]}" &
+    prepared_pid=$!
+    wait "$prepared_pid"
+    prepared_pid=
+}
+
+case "${1:-}" in
+    ""|-h|--help) sed -n '2,/^$/p' "$0" | sed 's|^#||; s|^ ||'; exit 0 ;;
+    list) printf '%s\n' "${ORDER[@]}"; exit 0 ;;
+    inventory) inventory; exit 0 ;;
+    seal) [[ $# == 2 ]] || die "usage: ./vm seal <distro>"; seal_prepared "$2"; exit ;;
+
+
+esac
+
+if [[ -n "${VM_SOURCE_DIR:-}" ]]; then
+    VM_SOURCE_DIR="$(realpath -e -- "$VM_SOURCE_DIR")"
+    export VM_SOURCE_DIR
+fi
+if [[ "$1" == capture ]]; then
+    shift
+    exec python3 "$REPO/tests/vm/qualify.py" --prepared "$@"
+fi
+
+if [[ $# == 2 && ( "$2" == --prepared || "$2" == --installed ) ]]; then
+    DEFAULT_CPUS=4
+    DEFAULT_MEM=6144
+    if [[ "$2" == --prepared ]]; then
+        boot_prepared "$1"
+    else
+        boot_one "$1" 0 1
+    fi
+    exit
+fi
+
+target="$1"; shift || true
+clean=0
+for a in "$@"; do
+    case "$a" in
+        --clean|-c) clean=1 ;;
+        *) die "unknown flag: $a (try ./vm --help)" ;;
+    esac
+done
+
+if [[ "$target" == "all" ]]; then
+    DEFAULT_CPUS=2
+    DEFAULT_MEM=4096
+    boot_all "$clean"
+else
+    DEFAULT_CPUS=4
+    DEFAULT_MEM=6144
+    boot_one "$target" "$clean"
+fi

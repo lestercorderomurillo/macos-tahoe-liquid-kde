@@ -1,0 +1,174 @@
+{
+  "font": "src/offline/fonts/SF-Pro-Display-Regular.otf",
+  "font_sha256": "7dc04ac11000f759c973a45c6109e2c164372db0db23dd4796c887df73048cd0",
+  "font_copyright": "\u00a9 2015-2020 Apple Inc. All rights reserved.",
+  "reference": "https://gist.githubusercontent.com/RoxasYTB/b552334b7afd3ff281a4a0fe71a0b00a/raw/reference-macos-tahoe-control-center.png",
+  "symbols": {
+    "ethernet": {
+      "symbol": "network adapter",
+      "glyph": "uni10097E.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "3fe6269db75e8d98d35d9cd960c8b578d478e856d0516ff900ff9229eb859de1"
+    },
+    "wifi": {
+      "symbol": "wifi",
+      "glyph": "uni100647.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "8e9ec3f70d3b9061b54b73100c43f86fb320f99f70b40da2e480ef5b4c3e62a2"
+    },
+    "lock": {
+      "symbol": "lock",
+      "glyph": "uni1003A0.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "05a76b99b97a38509f003d17d997ccc45bc61c207b8eaf420b3a3eb76338f9e9"
+    },
+    "wifi-off": {
+      "symbol": "wifi.slash",
+      "glyph": "uni100648.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "a49a0d0204e73d0917530422ac7d580446ce64a4254096973a5dffc591dbd11f"
+    },
+    "bluetooth": {
+      "symbol": "bluetooth",
+      "glyph": "uni10045B.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "086411a16a8e23f2ad9b5f8f28ef052bc89fd15ad0ad7792e7c6357dbb190096"
+    },
+    "moon": {
+      "symbol": "moon.fill",
+      "glyph": "uni1001BA.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "d72e434e82f07a284a65c841fd31fe5c07670e51d7c539c5c5009302482de48c"
+    },
+    "appearance": {
+      "symbol": "circle.lefthalf.filled",
+      "glyph": "uni100719.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "3f9c8bd48cd0e5a5d6e77c779fbcccef9a7e8c1c8483788eff81b4cbffd0cbf4"
+    },
+    "screenshot": {
+      "symbol": "camera.viewfinder",
+      "glyph": "uni1003BC.small",
+      "source": "bundled Apple font (Medium); unchanged contours, uniform scale and translation",
+      "sha256": "6a2e383ae24afd06b5e0ec45c8db2739b56a935b6f852858621a9af8ac6fb47d"
+    },
+    "mirroring": {
+      "symbol": "rectangle.on.rectangle",
+      "glyph": "uni1003E7.small",
+      "source": "bundled Apple font (Medium); unchanged contours, uniform scale and translation",
+      "sha256": "99c7a9a01bf9838cc20986c706d3e079c141434ea04c7a1c3c904aa6b9cf0e32"
+    },
+    "airplay": {
+      "symbol": "airplayaudio",
+      "glyph": "uni100462.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "bba9871ae5a5437e6f13543c885b21af145e959011d8bec8127089b86d39f873"
+    },
+    "sun": {
+      "symbol": "sun.max.fill",
+      "glyph": "uni1001AE.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "36aac141788d095cccd810877aa8d059fd009428d0936619003331d2d881c5bf"
+    },
+    "sun-low": {
+      "symbol": "sun.min.fill",
+      "glyph": "uni1001AC.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "5a8ebd6f64fdcd89afc16807493ed8a2e850781930e4f9dcafe6ccc7a6844dfa"
+    },
+    "speaker-low": {
+      "symbol": "speaker.fill",
+      "glyph": "uni1002A1.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "48f5f7345eba26cce9b4c3210e0ab4cfd4ea2b01ca1f253c88e7e5365f51eb6f"
+    },
+    "speaker": {
+      "symbol": "speaker.wave.3.fill",
+      "glyph": "uni1002A9.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "c3979f3576f0b17f9f5199a9e84c6b4d09f2174c445eba6ec0bb23b58c71d0c3"
+    },
+    "speaker-off": {
+      "symbol": "speaker.slash.fill",
+      "glyph": "uni1002A3.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "f019e4a5132c23f29dd43c440e2616bd61344d0aa1d6169fcaf36e2aca01bea1"
+    },
+    "play": {
+      "symbol": "play.fill",
+      "glyph": "uni100284.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "f062590fa3f75e2ccabbe6faf88c85ebd7abf4882b260b44d927b3c2ac4525f2"
+    },
+    "pause": {
+      "symbol": "pause.fill",
+      "glyph": "uni100286.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "38ebe857f345ca6066f279a60de71d9bdf73e6650eed79fdea7f579e61b9c08e"
+    },
+    "previous": {
+      "symbol": "backward.fill",
+      "glyph": "uni10028A.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "7bb553388da9a13c330639678db8cf732a62f533ecca630e4925aa224ae5cf1a"
+    },
+    "next": {
+      "symbol": "forward.fill",
+      "glyph": "uni10028C.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "3a2aeff5f83b24c0cc70d46e3e8767b00a79d4576964690181ad521918760182"
+    },
+    "music": {
+      "symbol": "music.note",
+      "glyph": "uni100469.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "e609e76598feb21faada87989ebaa18074b7bdc33b7c431a37b59d7beba6158c"
+    },
+    "bell": {
+      "symbol": "bell",
+      "glyph": "uni1002D9.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "fb24b82b915d17899629dd054bd8dd0c7322f5173af879acacd10d1df4966b66"
+    },
+    "search": {
+      "symbol": "magnifyingglass",
+      "glyph": "uni1002AB.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "e416572b81efe03fa8f4c17635cd6fdecf9c25035d13bb30bdc6a8965f86f410"
+    },
+    "notification-close": {
+      "symbol": "multiply",
+      "glyph": "multiply",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "d629764f19decba99429c7009387a043935050a85d1448ab92594130db13a017"
+    },
+    "notification-options": {
+      "symbol": "chevron.down",
+      "glyph": "uni100188.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "481b7a68694bcac15fc0f863e146905a5f920feb05631c5d9d8440180a9fa28f"
+    },
+    "settings": {
+      "symbol": "gear",
+      "glyph": "uni10035F.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "9063fed00e73401691a7068689c96d928539c7f34b7a06c8162d3976472dc342"
+    },
+    "chevron-right": {
+      "symbol": "chevron.right",
+      "glyph": "uni10018A.small",
+      "source": "bundled Apple font; unchanged contours, uniform scale and translation",
+      "sha256": "a90d87f612d4efa1d7390a5a3a51c87a97de900cb71c66290fb3c30ae8ea65f3"
+    },
+    "stage-manager": {
+      "source": "vector reconstruction from supplied macOS reference",
+      "reference": "https://gist.githubusercontent.com/RoxasYTB/b552334b7afd3ff281a4a0fe71a0b00a/raw/reference-macos-tahoe-control-center.png",
+      "sha256": "b32510e3a1c4b51d6983e00610d5d444915a65278a091e7f781dfe4bb6a6be60"
+    },
+    "airdrop-off": {
+      "source": "vector reconstruction from supplied macOS reference",
+      "reference": "https://gist.githubusercontent.com/RoxasYTB/b552334b7afd3ff281a4a0fe71a0b00a/raw/reference-macos-tahoe-control-center.png",
+      "sha256": "b3256dd975e4fea256001aac3cd391698f9618c35f8cc836a7a8c90b094bb4a6"
+    }
+  }
+}

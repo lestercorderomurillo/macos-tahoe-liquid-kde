@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Tahoe Terminal
+GenericName=Terminal emulator
+Comment=Kitty with Tahoe glass and a Finder-style title
+TryExec=kitty
+Exec=kitty --config @CONFIG@ bash --rcfile @BASHRC@ -i
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;

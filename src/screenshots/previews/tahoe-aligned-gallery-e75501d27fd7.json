@@ -1,0 +1,105 @@
+{
+  "edition": "tahoe",
+  "tahoe_source": "01bc7e73285712c9959adbd9569cd2fea7b3d75b",
+  "capture_profile_sha256": "2a3bd2d31ca0dfdd65c45a09a3c8c2bbe35a122ab2ca7961f1c33edf8b9a3b09",
+  "display": {
+    "session": "Plasma 6.8.1 Wayland",
+    "pixels": [
+      3840,
+      2160
+    ],
+    "scale": 2
+  },
+  "control_center_crop_inset_px": [
+    340,
+    0,
+    0,
+    340
+  ],
+  "frame_durations_ms": [
+    2500,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    2500,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+  ],
+  "frames": {
+    "control-center": {
+      "captures": [
+        {
+          "case": "control-center",
+          "edition": "tahoe",
+          "mode": "light",
+          "geometry": {
+            "x": 1434,
+            "y": 30,
+            "width": 486,
+            "height": 679
+          },
+          "crop": [
+            2868,
+            60,
+            3840,
+            1418
+          ],
+          "window": "mttkde-control-center",
+          "wallpaper": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+          "source": "7a76d59e9834b04d1caeb204a4a094cb4738b24d",
+          "kwin": "kwin 6.8.1",
+          "plasma": "plasmashell 6.8.1",
+          "sha256": "fe64f8e47e043fffe4f66f936831903b3640371150f165d1eb6f611d62f845be"
+        },
+        {
+          "case": "control-center",
+          "edition": "tahoe",
+          "mode": "dark",
+          "geometry": {
+            "x": 1434,
+            "y": 30,
+            "width": 486,
+            "height": 679
+          },
+          "crop": [
+            2868,
+            60,
+            3840,
+            1418
+          ],
+          "window": "mttkde-control-center",
+          "wallpaper": "file:///home/tester/.local/share/wallpapers/MacTahoe",
+          "source": "7a76d59e9834b04d1caeb204a4a094cb4738b24d",
+          "kwin": "kwin 6.8.1",
+          "plasma": "plasmashell 6.8.1",
+          "sha256": "eb4d47093f4a43ce32a26547098ad173a0da1066dcadf65aa16139bcf10d9b9c"
+        }
+      ],
+      "sources": [
+        "src/screenshots/previews/tahoe-control-center-light-e7755f5f44ef.webp",
+        "src/screenshots/previews/tahoe-control-center-dark-c79bc1595893.webp"
+      ],
+      "dimensions": [
+        632,
+        1018
+      ]
+    }
+  }
+}

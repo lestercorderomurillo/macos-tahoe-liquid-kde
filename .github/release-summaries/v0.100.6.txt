@@ -1,0 +1,1 @@
+General settings now preload device details and show available updates.
