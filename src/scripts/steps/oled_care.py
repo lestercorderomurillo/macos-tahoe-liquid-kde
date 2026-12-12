@@ -251,6 +251,15 @@ def _recovery_signature() -> tuple[bytes, ...] | None:
         return None
 
 
+def _discard_unmutated_transition() -> bool:
+    try:
+        import oled_care
+        return oled_care.discard_unmutated_transition()
+    except Exception as exc:
+        warn(tr('OLED care: recovery status could not be verified ({exc})', exc=exc))
+        return False
+
+
 def _mark_recovery_uncertain() -> bool:
     try:
         import oled_care
@@ -434,6 +443,9 @@ def _retire_runtime(*, require_helper: bool) -> tuple[bool, bool]:
     )
     if drained and not legacy_outcome_safe:
         _mark_recovery_uncertain()
+    if drained and legacy_outcome_safe:
+        # A capture-only fire interrupted by a Plasma restart moved nothing.
+        _discard_unmutated_transition()
     service_removed = False
     service_stopped = False
     if drained:
@@ -462,9 +474,16 @@ def _remove_helper() -> tuple[bool, bool]:
 def _schedule_systemd(interval: int, max_px: int) -> bool:
     SVC_DIR.mkdir(parents=True, exist_ok=True)
     _write_units(interval, max_px)
+    # Earlier releases also started the service with every plasmashell start.
+    try:
+        (SVC_DIR / "plasma-plasmashell.service.wants" / SERVICE_UNIT).unlink()
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return False
     results = [
         _user_service("daemon-reload"),
-        _user_service("enable", *UNITS),
+        _user_service("enable", TIMER_UNIT),
     ]
     # Restart only the timer (also picks up a changed interval); the service
     # fires on its first boundary so the install's Plasma restart isn't raced.
@@ -510,6 +529,7 @@ def install() -> None:
         if not runtime_retired:
             fail(tr('OLED care removal incomplete — active shifts or scheduling could not be retired safely'))
             info(tr('OLED care panel recovery is pending'))
+            info(tr('In Plasma, run ~/.local/bin/mac-tahoe-oled-care restore, then retry'))
             return
         restored = _restore_panels()
         if removed:
@@ -538,6 +558,7 @@ def install() -> None:
     _removed, runtime_retired = _retire_runtime(require_helper=True)
     if not runtime_retired:
         fail(tr('OLED care not installed — previous runtime could not be retired; recovery state retained'))
+        info(tr('In Plasma, run ~/.local/bin/mac-tahoe-oled-care restore, then retry'))
         return
 
     if is_systemd():

@@ -1,0 +1,8 @@
+{
+  "original": "Finder__Golden_Gate__QBpqXA0Dmz-e345c75b9d.icns",
+  "sha256": "90396f362507e532c357aee66c584b88e767eb957f3ccbf508eb83aec4de0b07",
+  "source": "https://macosicons.com/icon/finder-golden-gate-QBpqXA0Dmz",
+  "variants": "src/scripts/build_golden_gate_finder.py",
+  "input": "src/offline/icons/overrides/golden-gate-finder.icns",
+  "creator": "appmaker"
+}

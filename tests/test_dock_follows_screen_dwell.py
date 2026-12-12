@@ -57,6 +57,22 @@ def test_moves_after_edge_dwell_and_departure_animation():
     assert out["moves"] == [0, "B"]
 
 
+@pytest.mark.parametrize("task_type", ["org.kde.mac.tahoe.liquid.icontasks", "org.kde.mac.tahoe.liquid.taskmanager"])
+def test_move_updates_the_existing_panel(task_type):
+    steps = """
+    const dock = {location: "bottom", screen: 0, widgets: () => [{type: taskType}]};
+    callDBus = (_service, _path, _iface, _method, script) => {
+        const panels = () => [dock];
+        const screenForConnector = name => screens.findIndex(screen => screen.name === name);
+        eval(script);
+    };
+    point(2500, 1079);
+    timers[0].fire();
+    moves.push(dock.screen);
+    """
+    assert run(steps, prelude="const taskType = " + json.dumps(task_type) + ";")["moves"] == [1]
+
+
 def test_leaving_the_edge_before_the_delay_keeps_the_dock_in_place():
     out = run('point(2500, 1079); point(2500, 1000); timers[0].fire();')
     assert out["moves"] == []

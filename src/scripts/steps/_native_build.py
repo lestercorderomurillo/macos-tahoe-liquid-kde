@@ -142,6 +142,21 @@ def _record_build_objects(directory, source_key):
     builds[directory] = (source_key, objects)
 
 
+SDK_INCLUDE_ROOTS = (Path("/usr/include"), Path("/usr/local/include"))
+
+
+def kwin_sdk_headers() -> tuple[Path, ...]:
+    """KWin's version header, for builds of KWin effect plugins.
+
+    moc copies KWIN_PLUGIN_VERSION_STRING into each plugin's interface ID, and
+    KWin rejects any other version. AUTOMOC does not track that header with
+    Makefiles, and packages keep their build mtimes, so a reused build graph
+    can relink the previous KWin's ID. Its bytes belong in the source key.
+    """
+    return tuple(sorted(header for root in SDK_INCLUDE_ROOTS
+                        for header in root.glob("kwin*/config-kwin.h") if header.is_file()))
+
+
 def _build_jobs():
     # Qt/KWin translation units can each consume over a GiB. Leave memory
     # for Plasma and the linker, even on a many-core machine without swap.

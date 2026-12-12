@@ -149,6 +149,18 @@ def test_installed_helpers_translate_without_repository_or_pythonpath(
     assert "Traceback" not in result.stderr
 
 
+def test_installed_helpers_embed_catalogs_as_one_json_string(repo):
+    # The theme switcher stays resident; a dict literal of every catalog
+    # costs tens of MB to compile, the same data as one string does not.
+    source = standalone_source((repo / "src/scripts/theme_switch.py").read_text())
+    namespace_line = next(line for line in source.splitlines()
+                          if line.startswith("_translation_namespace = "))
+    assert ".loads(" in namespace_line
+    namespace = {}
+    exec(namespace_line, namespace)
+    assert namespace["_translation_namespace"]["_BUNDLED_CATALOGS"] == localization._TRANSLATIONS
+
+
 def test_launcher_categories_do_not_depend_on_translated_names(repo):
     source = (repo / "src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.launcher"
               / "contents/ui/AllAppsList.qml").read_text()

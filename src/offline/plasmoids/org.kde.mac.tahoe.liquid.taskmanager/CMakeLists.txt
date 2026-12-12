@@ -85,7 +85,7 @@ plasma_add_applet(org.kde.mac.tahoe.liquid.taskmanager
 )
 
 # ECM flattens resource paths. Keep appearance directories in these aliases.
-file(GLOB_RECURSE DOCK_ARTWORK CONFIGURE_DEPENDS contents/icons/*.svg)
+file(GLOB_RECURSE DOCK_ARTWORK CONFIGURE_DEPENDS contents/icons/*.svg contents/icons/golden-gate-finder/*.png)
 foreach(artwork IN LISTS DOCK_ARTWORK)
     file(RELATIVE_PATH alias "${CMAKE_CURRENT_SOURCE_DIR}/contents" "${artwork}")
     set_source_files_properties("${artwork}" PROPERTIES QT_RESOURCE_ALIAS "${alias}")

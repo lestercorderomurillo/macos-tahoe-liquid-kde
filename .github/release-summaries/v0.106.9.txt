@@ -1,0 +1,1 @@
+Restore desktop calendar choices, recover interrupted OLED care installs, honor the Dock Settings preference and reduce helper memory use.

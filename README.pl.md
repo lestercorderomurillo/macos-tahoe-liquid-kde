@@ -289,21 +289,7 @@ Spróbuj tematu w izolowanym komputerze z Plasmą.
 
 `./vm debian` Korzysta z oficjalnego obrazu chmury testowania Debian (Forky), weryfikuje sumę sprawdzania SHA-512 i zapewnia biurko Plasma. Zapisać się jako `tester` z hasłem `tester`Wydarzenie SSH jest dostępny w: `127.0.0.1:2232`- Nie , nie . Instalator otwiera się z zapisywalnej kopii gościa w `/home/tester/macos-tahoe-liquid-kde`Wydarzenie repozytorium hostingu jest zamontowane wyłącznie do odczytu. Wykorzystanie `./vm debian --clean` Aby odbudować gościa z jednego miejsca.
 
-Wszystkie 11 dystrybucji w tej tabeli przeszły kwalifikację VM.
-
-| | Nazwa | Stan |
-|:--:|------|---------|
-| <img src="https://cdn.simpleicons.org/cachyos" alt="CachyOS" width="22"> | CachyOS | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#cachyos) |
-| <img src="https://cdn.simpleicons.org/archlinux" alt="Arch Linux" width="22"> | Arch Linux | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#arch) |
-| <img src="https://cdn.simpleicons.org/endeavouros" alt="EndeavourOS" width="22"> | EndeavourOS | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#endeavouros) |
-| <img src="https://cdn.simpleicons.org/fedora" alt="Fedora" width="22"> | Fedora | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#fedora) |
-| <img src="https://cdn.simpleicons.org/manjaro" alt="Manjaro" width="22"> | Manjaro | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#manjaro) |
-| <img src="https://cdn.simpleicons.org/linux" alt="Linux" width="22"> | Artix Linux (OpenRC) | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#artix) |
-| <img src="https://cdn.simpleicons.org/linux" alt="Linux" width="22"> | Garuda Linux | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#garuda) |
-| <img src="https://cdn.simpleicons.org/nobaralinux" alt="Nobara" width="22"> | Nobara | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#nobara) |
-| <img src="https://cdn.simpleicons.org/opensuse" alt="openSUSE" width="22"> | openSUSE Tumbleweed | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#opensuse) |
-| <img src="https://cdn.simpleicons.org/kde" alt="KDE" width="22"> | KDE neon | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#neon) |
-| <img src="https://cdn.simpleicons.org/debian" alt="Debian" width="22"> | Testy Debian / sid (Plasma 6.6+) | [![VM weryfikowane](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#debian) |
+[Stan · VM · v0.106.8](tests/vm/PROOF.md)
 
 **NixOS i Home Manager (test)**
 

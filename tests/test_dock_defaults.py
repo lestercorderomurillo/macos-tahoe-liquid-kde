@@ -155,10 +155,10 @@ def test_dock_aliases_preserve_dedicated_artwork(tmp_path):
     assert dedicated.read_text() == 'dedicated artwork'
 
 
-def existing_dock(pins, revision=0, screen=0):
+def existing_dock(pins, revision=0, screen=0, task_type=layout.MAC_TASKS_ID):
     return (
         'var dock = new Panel(); dock.location = "bottom"; dock.screen = ' + str(screen) + ';'
-        'var task = dock.addWidget(' + json.dumps(layout.MAC_TASKS_ID) + ');'
+        'var task = dock.addWidget(' + json.dumps(task_type) + ');'
         'task.writeConfig("launchers", ' + json.dumps(pins) + ');'
         'task.writeConfig("dockPresetRevision", ' + str(revision) + ');'
     )
@@ -522,9 +522,10 @@ if (created.length !== 1 || created[0] !== original) throw Error("Partial layout
     execute(scenario, [])
 
 
-def test_repair_waits_for_existing_dock_on_disconnected_screen():
+@pytest.mark.parametrize("task_type", [layout.MAC_TASKS_ID, "org.kde.mac.tahoe.liquid.taskmanager"])
+def test_repair_waits_for_existing_dock_on_disconnected_screen(task_type):
     repair = layout.panel_repair_script({"launcher": "keep"})
-    scenario = existing_dock([], screen=-1) + "try {" + repair + """
+    scenario = existing_dock([], screen=-1, task_type=task_type) + "try {" + repair + """
         throw Error("Expected repair to wait");
     } catch (error) {
         if (!String(error).includes("Dock screen is unavailable")) throw error;

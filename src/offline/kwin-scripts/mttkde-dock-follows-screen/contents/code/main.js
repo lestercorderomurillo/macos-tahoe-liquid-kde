@@ -102,7 +102,8 @@ function moveDockTo(name) {
         "const target = screenForConnector(" + JSON.stringify(name) + ");" +
         "if (target < 0) return;" +
         "const docks = panels().filter(p => p.location === 'bottom' && " +
-        "p.widgets().some(w => w.type === 'org.kde.mac.tahoe.liquid.icontasks'));" +
+        "p.widgets().some(w => w.type === 'org.kde.mac.tahoe.liquid.icontasks' || " +
+        "w.type === 'org.kde.mac.tahoe.liquid.taskmanager'));" +
         "if (docks.length === 1 && docks[0].screen !== target) docks[0].screen = target;" +
         "})()";
     callDBus("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript", script);

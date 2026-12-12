@@ -22,6 +22,7 @@ a whole without replacing independent component grants.
 | Optional Rounded Corners | The license and file notices of the checksum-pinned source selected in [rounded_corners.py](src/scripts/steps/rounded_corners.py); the source is downloaded separately. |
 | Distribution logos in the README | [Per-logo sources, licenses, changes, and hashes](src/screenshots/distros/sources.json). [Simple Icons' CC0 dedication](LICENSES/CC0-Simple-Icons.txt) does not erase rights in the underlying brands or override per-logo license information. |
 | Apple wallpapers, SF Pro/SF Mono fonts, system sounds, and macOS emblems | Outside the project's GPL grant. See wallpaper metadata and the [sound provenance notice](src/offline/sounds/MacTahoeLiquidKde/NOTICE). Public availability and inclusion here do not grant redistribution permission. |
+| Golden Gate Dock Finder | [Finder (Golden Gate) by appmaker](https://macosicons.com/icon/finder-golden-gate-QBpqXA0Dmz). The maintainer confirmed permission to distribute the supplied icon and its light, dark, tinted and clear adaptations with this project. [Source file identity and renderer](src/offline/plasmoids/org.kde.mac.tahoe.liquid.taskmanager/contents/icons/golden-gate-finder/source.json). |
 | Screenshots and contributor portraits | Preserve applicable source and authorship information. Embedded third-party artwork and personal likenesses are not made project-owned by inclusion in an image. |
 
 Supplemental [GPLv2](LICENSES/GPL-2.0.txt),

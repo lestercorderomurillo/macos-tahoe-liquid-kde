@@ -8,11 +8,41 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: pl\nLanguage: pl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
+msgid "%1 (Failed)"
+msgstr "%1 (nieudane)"
+
+msgid "%1 (Finished)"
+msgstr "%1 (ukończono)"
+
+msgid "%1 (Paused)"
+msgstr "%1 (wstrzymano)"
+
+msgid "%1 hr"
+msgstr "%1 godz."
+
+msgid "%1 hr %2 min"
+msgstr "%1 godz. %2 min"
+
+msgid "%1 min"
+msgstr "%1 min"
+
+msgid "%1 of %2"
+msgstr "%1 z %2"
+
+msgid "%1 remaining"
+msgstr "Pozostało %1"
+
+msgid "%1 until full"
+msgstr "Pełne naładowanie za %1"
+
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
 
 msgid "%1%"
 msgstr "%1%"
+
+msgid "%1/s"
+msgstr "%1/s"
 
 msgid "Audio outputs"
 msgstr "Wyniki audio"
@@ -101,11 +131,17 @@ msgstr "Nie przeszkadzać"
 msgid "Edit Controls"
 msgstr "Edycja kontrol"
 
+msgid "Energy Information…"
+msgstr "Informacje o energii…"
+
 msgid "Energy Mode"
 msgstr "Mód energetyczny"
 
 msgid "Energy mode"
 msgstr "Tryb energetyczny"
+
+msgid "Estimating time remaining…"
+msgstr "Szacunkowe pozostałe czas…"
 
 msgid "Ethernet"
 msgstr "Ethernet"
@@ -130,9 +166,6 @@ msgstr "Ukryj ukryte ikony"
 
 msgid "Hide widgets and mute alerts"
 msgstr "Ukryj widżety i wycisz alerty"
-
-msgid "High Power"
-msgstr "Wysoka moc"
 
 msgid "Known Networks"
 msgstr "Znane sieci"
@@ -173,6 +206,12 @@ msgstr "Brak powiadomień"
 msgid "No paired devices"
 msgstr "Brak sparowanych urządzeń"
 
+msgid "Not charging"
+msgstr "Nie ładuje się"
+
+msgid "Not charging · %1"
+msgstr "Nie ładuje się · %1"
+
 msgid "Not connected"
 msgstr "Nie połączono"
 
@@ -203,6 +242,9 @@ msgstr "Godzina"
 msgid "Open"
 msgstr "Otwórz"
 
+msgid "Open Containing Folder"
+msgstr "Otwórz katalog zawierający aplikację"
+
 msgid "Options"
 msgstr "Opcje"
 
@@ -217,6 +259,9 @@ msgstr "Wstrzymaj"
 
 msgid "Pause notifications for one hour"
 msgstr "Powiadomienia zawieszają się przez godzinę"
+
+msgid "Performance"
+msgstr "Wydajność"
 
 msgid "Play or pause"
 msgstr "/Zagraj lub przerwij"

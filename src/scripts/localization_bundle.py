@@ -18,9 +18,12 @@ def standalone_source(source: str) -> str:
         for code in CATALOG_CODES
     }
     runtime = (root / "localization.py").read_text(encoding="utf-8")
+    # A JSON string keeps resident daemons small: compiling the same catalogs
+    # as a dict literal costs about six times more memory at startup.
+    data = json.dumps(catalogs, ensure_ascii=False, separators=(",", ":"))
     embedded = (
         "# Bundled localization: this executable is independent of the checkout.\n"
-        f"_translation_namespace = {{'_BUNDLED_CATALOGS': {catalogs!r}}}\n"
+        f"_translation_namespace = {{'_BUNDLED_CATALOGS': __import__('json').loads({data!r})}}\n"
         f"exec(compile({runtime!r}, '<bundled localization>', 'exec'), _translation_namespace)\n"
         "tr = _translation_namespace['tr']\n"
     )

@@ -50,6 +50,13 @@ _ACTION_COMMANDS = {
     "preflight": "sudo ./src/scripts/installer_backend.py install --preflight",
 }
 
+# pkexec starts the backend with an empty environment and sudo's env_reset
+# drops these too, so downloads would bypass a proxy the user set for this
+# launch. Carry them across the hop explicitly.
+_PROXY_ENV = tuple(name for base in ("http_proxy", "https_proxy", "ftp_proxy",
+                                     "all_proxy", "no_proxy")
+                   for name in (base, base.upper()))
+
 _SUPERVISOR_POLL_SECONDS = 0.05
 
 
@@ -250,6 +257,8 @@ def escalated_command_for_action(
         target += " --wizard-options " + shlex.quote(json.dumps(validate(choices)))
 
     headless_pairs = [f"MTTKDE_LANGUAGE={shlex.quote(effective_language(get_language()))}"]
+    headless_pairs += [f"{name}={shlex.quote(os.environ[name])}"
+                       for name in _PROXY_ENV if os.environ.get(name)]
     if headless:
         if progress_file is None or cancel_file is None:
             raise ValueError(

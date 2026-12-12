@@ -103,6 +103,27 @@ QVariant Backend::dockRoleIcon(const QString& role, bool dark)
     // the bundled artwork, including in tooltip previews.
     const QString path = QStringLiteral(":/qt/qml/plasma/applet/org/kde/mac/tahoe/liquid/taskmanager/icons/")
         + (dark ? QStringLiteral("dark/") : QStringLiteral("light/")) + role + QStringLiteral(".svg");
+    // These SVGs wrap a 512 px PNG (contents/icons/sources.json). Rendering
+    // the wrapper directly at panel size point-samples the embedded image.
+    // Keep its native pixels so the pixmap engine filters each requested size.
+    if (dark && (role == QStringLiteral("calendar") || role == QStringLiteral("photos")
+                 || role == QStringLiteral("video") || role == QStringLiteral("browser"))) {
+        return QVariant::fromValue(QIcon(QIcon(path).pixmap(512, 512)));
+    }
+    return QVariant::fromValue(QIcon(path));
+}
+
+QVariant Backend::goldenGateFinderIcon(const QString& theme, bool dark)
+{
+    const QString prefix = QStringLiteral("MacTahoeLiquidKde-Icons-");
+    const auto parts = theme.sliced(theme.startsWith(prefix) ? prefix.size() : 0).split(QLatin1Char('-'));
+    QString material = QStringLiteral("regular");
+    if (parts.first() == QStringLiteral("Glass"))
+        material = parts.size() == 3 ? parts.at(1).toLower() : QStringLiteral("blue");
+    else if (parts.first() == QStringLiteral("Clear"))
+        material = QStringLiteral("clear");
+    const QString path = QStringLiteral(":/qt/qml/plasma/applet/org/kde/mac/tahoe/liquid/taskmanager/icons/golden-gate-finder/")
+        + material + (dark ? QStringLiteral("-dark.png") : QStringLiteral("-light.png"));
     return QVariant::fromValue(QIcon(path));
 }
 

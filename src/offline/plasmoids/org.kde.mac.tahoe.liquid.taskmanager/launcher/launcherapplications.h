@@ -14,9 +14,12 @@
 #include <KConfigWatcher>
 #include <KSharedConfig>
 #include <QAction>
+#include <QFile>
 #include <QIcon>
+#include <QStandardPaths>
 #include <QPainter>
 #include <QQuickItem>
+#include <QUrl>
 #include <QVariantList>
 #include <qqmlregistration.h>
 #include <algorithm>
@@ -25,6 +28,7 @@ class LauncherApplications : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
+    Q_PROPERTY(bool goldenGateEdition READ goldenGateEdition CONSTANT)
     Q_PROPERTY(QVariant smartSearchOverride READ smartSearchOverride NOTIFY smartSearchChanged)
 public:
     explicit LauncherApplications(QObject *parent = nullptr)
@@ -38,9 +42,28 @@ public:
         });
     }
 
+    bool goldenGateEdition() const {
+        const auto marker = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+            QStringLiteral("plasma/plasmoids/org.kde.mac-tahoe-liquid-kde.launcher/contents/edition"));
+        QFile file(marker);
+        return !marker.isEmpty() && file.open(QIODevice::ReadOnly)
+            && file.readLine().trimmed() == QByteArrayLiteral("MacGoldenGate");
+    }
+
     QVariant smartSearchOverride() const {
         const KConfigGroup group(m_config, QStringLiteral("Search"));
         return group.hasKey("SmartSearchEnabled") ? QVariant(group.readEntry("SmartSearchEnabled", false)) : QVariant();
+    }
+
+    Q_INVOKABLE QVariant appsButtonIcon(const QString &name, const QString &custom) const {
+        // Kirigami can resolve a file URL by its basename in the current
+        // theme. Keep named icons live, but load explicit files directly.
+        const QString source = custom.isEmpty() ? name : custom;
+        const QUrl url(source);
+        const QString path = url.isLocalFile() ? url.toLocalFile() : source;
+        if (path.startsWith(QLatin1Char('/')))
+            return QVariant::fromValue(QIcon(path));
+        return source;
     }
 
     Q_INVOKABLE QIcon menuIcon(const QVariant &decoration) const {

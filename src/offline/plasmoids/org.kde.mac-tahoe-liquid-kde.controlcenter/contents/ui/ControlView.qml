@@ -16,6 +16,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.networkmanagement as Network
 import org.kde.bluezqt as Bluetooth
 import org.kde.plasma.private.battery as Power
+import org.kde.plasma.private.batterymonitor as Profiles
 Item {
     id: view
     readonly property string contrastProfile: view.section === "NotificationsView.qml" ? "notifications.card"
@@ -59,16 +60,23 @@ Item {
             readonly property string name: model.Name || ""
         }
     }
+    // A joined Wi-Fi network wins over a cable, as in the menu bar item.
     readonly property var primaryConnection: {
+        let wired = null;
         for (let i = 0; i < activeConnections.count; ++i) {
             const connection = activeConnections.objectAt(i);
-            if (connection && connection.physical && connection.connected)
-                return {name: connection.name, wifi: connection.wifi};
+            if (!connection || !connection.physical || !connection.connected) continue;
+            if (connection.wifi) return {name: connection.name, wifi: true};
+            if (!wired) wired = {name: connection.name, wifi: false};
         }
-        return null;
+        return wired;
     }
     property var batteryState: nativeBattery
     Power.BatteryControlModel { id: nativeBattery }
+    // The battery tile shows the current Energy Mode.
+    property var energyProfiles: nativeEnergyProfiles
+    Profiles.PowerProfilesControl { id: nativeEnergyProfiles }
+    readonly property string energyProfile: energyProfiles.isPowerProfileDaemonInstalled ? energyProfiles.activeProfile : ""
     readonly property var surfaces: section === "" ? [surface(wifi),surface(bluetooth),surface(sharing),surface(overview),surface(mirroring),surface(darkMode),surface(screenshot),surface(battery),surface(media),surface(focus),surface(notifications),surface(settings),surface(display),surface(audio),surface(edit)] : [surface(detail)]
     property var backdrop: null
     property real rimProgress: 1
@@ -116,8 +124,8 @@ Item {
             contentItem: ControlAction {
                 objectName: "connectionSummary"
                 text: view.primaryConnection && !view.primaryConnection.wifi ? i18n("Network") : i18n("Wi-Fi")
-                // macOS Tahoe keeps the Wi-Fi glyph on this tile whatever the link type.
-                symbol: "network-wireless"
+                // A cable connection shows the Ethernet glyph with its "Network" title.
+                symbol: view.primaryConnection && !view.primaryConnection.wifi ? "network-wired-symbolic" : "network-wireless"
                 active: !!view.primaryConnection
                 subtitle: view.primaryConnection ? (view.primaryConnection.wifi ? view.primaryConnection.name : i18n("Connected")) : i18n("Not connected")
                 disclosure: true
@@ -218,7 +226,13 @@ Item {
             objectName: "batteryTile"
             visible: view.showControl("showBattery") && view.batteryState.hasInternalBatteries
             Layout.fillWidth: false; Layout.preferredWidth: 63; Layout.minimumWidth: 0; Layout.preferredHeight: 63; padding: 0
-            contentItem: ControlAction { text: i18n("Battery"); symbol: "battery"; compact: true; onClicked: view.section = "BatteryView.qml" }
+            contentItem: ControlAction {
+                objectName: "batteryAction"
+                text: i18n("Battery"); compact: true
+                symbol: Style.energySymbol(view.energyProfile)
+                symbolTint: view.energyProfile === "power-saver" ? Style.lowPowerYellow : "transparent"
+                onClicked: view.section = "BatteryView.qml"
+            }
         }
         PopupTile {
             id: display

@@ -12,9 +12,8 @@ Description=MacTahoe Liquid KDE — OLED care pixel shift
 After=plasma-plasmashell.service graphical-session.target
 PartOf=graphical-session.target
 
+# Only the timer starts this service. Starting it with plasmashell would
+# query a shell that is still loading its panels.
 [Service]
 Type=oneshot
 ExecStart=%h/.local/bin/mac-tahoe-oled-care shift
-
-[Install]
-WantedBy=plasma-plasmashell.service

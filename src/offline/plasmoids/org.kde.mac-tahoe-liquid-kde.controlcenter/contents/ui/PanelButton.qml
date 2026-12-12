@@ -23,6 +23,11 @@ QQC.AbstractButton {
     readonly property bool inTopBar: Plasmoid.location === PlasmaCore.Types.TopEdge
     property bool toolTipEnabled: inTopBar && !selected
     property real iconSize: 16
+    property real symbolOpacity: 1
+    // A drawn status item (the battery) replaces the symbol; it reads the
+    // adaptive menu-bar colour from glyphColor.
+    property Component glyph: null
+    readonly property color glyphColor: ink.foreground
     implicitWidth: Style.panelButtonWidth
     implicitHeight: implicitWidth
     Layout.minimumWidth: implicitWidth
@@ -55,11 +60,18 @@ QQC.AbstractButton {
     }
     Kirigami.Icon {
         anchors.centerIn: parent
+        visible: !button.glyph
         width: Math.min(parent.width, parent.height, button.iconSize)
         roundToIconSize: false
         height: width
         source: Style.symbol(button.symbol)
         isMask: button.templateIcon
         color: ink.foreground
+        opacity: button.symbolOpacity
+    }
+    Loader {
+        anchors.centerIn: parent
+        active: !!button.glyph
+        sourceComponent: button.glyph
     }
 }

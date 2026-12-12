@@ -8,11 +8,41 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: nl\nLanguage: nl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%1 (Failed)"
+msgstr "%1 (mislukt)"
+
+msgid "%1 (Finished)"
+msgstr "%1 (voltooid)"
+
+msgid "%1 (Paused)"
+msgstr "%1 (gepauzeerd)"
+
+msgid "%1 hr"
+msgstr "%1 u"
+
+msgid "%1 hr %2 min"
+msgstr "%1 u %2 min"
+
+msgid "%1 min"
+msgstr "%1 min"
+
+msgid "%1 of %2"
+msgstr "%1 van %2"
+
+msgid "%1 remaining"
+msgstr "Nog %1"
+
+msgid "%1 until full"
+msgstr "Vol over %1"
+
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
 
 msgid "%1%"
 msgstr "%1%"
+
+msgid "%1/s"
+msgstr "%1/s"
 
 msgid "Audio outputs"
 msgstr "Audio-uitgangen"
@@ -101,11 +131,17 @@ msgstr "Niet storen"
 msgid "Edit Controls"
 msgstr "Bewerkingsbeheer"
 
+msgid "Energy Information…"
+msgstr "Energie-informatie…"
+
 msgid "Energy Mode"
 msgstr "Energie-modus"
 
 msgid "Energy mode"
 msgstr "Energie-modus"
+
+msgid "Estimating time remaining…"
+msgstr "Schatting van de resterende tijd…"
 
 msgid "Ethernet"
 msgstr "Ethernet"
@@ -130,9 +166,6 @@ msgstr "Verberg verborgen iconen"
 
 msgid "Hide widgets and mute alerts"
 msgstr "Widgets verbergen en meldingsgeluiden dempen"
-
-msgid "High Power"
-msgstr "Hoogste kracht"
 
 msgid "Known Networks"
 msgstr "Bekende netwerken"
@@ -173,6 +206,12 @@ msgstr "Geen meldingen"
 msgid "No paired devices"
 msgstr "Geen gekoppelde apparaten"
 
+msgid "Not charging"
+msgstr "Laadt niet op"
+
+msgid "Not charging · %1"
+msgstr "Laadt niet op · %1"
+
 msgid "Not connected"
 msgstr "Niet verbonden"
 
@@ -203,6 +242,9 @@ msgstr "Eén uur"
 msgid "Open"
 msgstr "Openen"
 
+msgid "Open Containing Folder"
+msgstr "Bovenliggende map openen"
+
 msgid "Options"
 msgstr "Opties"
 
@@ -217,6 +259,9 @@ msgstr "Pauzeren"
 
 msgid "Pause notifications for one hour"
 msgstr "Een uur pauze maken van de kennisgevingen"
+
+msgid "Performance"
+msgstr "Prestatie"
 
 msgid "Play or pause"
 msgstr "Speel of pauze"

@@ -68,18 +68,23 @@ PlasmaCore.ToolTipArea {
     function openSettings() { NativeLauncher.SettingsRoute.open(); }
     readonly property int pid: model.AppPid
     readonly property string appName: model.AppName
-    readonly property string appRole: tasksRoot.iconsOnly && Plasmoid.configuration.macOSDockIcons
+    readonly property string detectedRole: tasksRoot.iconsOnly
         ? DockRoles.appearanceRoleFor(model.LauncherUrlWithoutIcon, model.AppId) : ""
-    readonly property bool fileManagerTask: !inPopup && appRole === "files"
+    readonly property string appRole: Plasmoid.configuration.macOSDockIcons ? detectedRole : ""
+    readonly property bool fileManagerTask: !inPopup && detectedRole === "files"
+        && (Plasmoid.configuration.macOSDockIcons || (NativeLauncher.DockMetrics.goldenGateEdition
+            && tasksRoot.iconThemeWatcher.iconThemeName.startsWith("MacTahoeLiquidKde-Icons")))
     readonly property bool secondaryFileManager: fileManagerTask && tasksRoot.finderTask !== task
     readonly property string dockRole: secondaryFileManager ? "" : appRole
     readonly property bool darkDockIcons: DockRoles.darkMode(
         tasksRoot.iconThemeWatcher.plasmaThemeName, Kirigami.Theme.backgroundColor.hslLightness,
         tasksRoot.iconThemeWatcher.iconThemeName)
-    readonly property var dockIconSource: appsButton && tasksRoot.launcherCell ? tasksRoot.launcherCell.applet.dockButtonIcon : dockRole
+    readonly property bool goldenGateFinder: fileManagerTask && !secondaryFileManager && NativeLauncher.DockMetrics.goldenGateEdition
+    readonly property var dockIconSource: appsButton && tasksRoot.launcherCell ? tasksRoot.launcherCell.applet.dockButtonIcon
+        : goldenGateFinder ? backend.goldenGateFinderIcon(tasksRoot.iconThemeWatcher.iconThemeName, darkDockIcons) : dockRole
         ? (DockRoles.materialIcon(dockRole, tasksRoot.iconThemeWatcher.iconThemeName)
            || backend.dockRoleIcon(dockRole, darkDockIcons))
-        : secondaryFileManager ? "folder-open" : backend.iconSource(task.model.decoration)
+        : secondaryFileManager && Plasmoid.configuration.macOSDockIcons ? "folder-open" : backend.iconSource(task.model.decoration)
     readonly property string dockRoleLabel: {
         switch (dockRole) {
         case "files": return i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Files");
@@ -121,10 +126,21 @@ PlasmaCore.ToolTipArea {
         || (task.contextMenu && task.contextMenu.status === PlasmaExtras.Menu.Open)
         || (!!tasksRoot.groupDialog && tasksRoot.groupDialog.visualParent === task)
     readonly property bool dockMagnified: !inPopup && !tasksRoot.vertical && containsMouse
+    readonly property bool dockWaveEligible: !inPopup && tasksRoot.parabolicMagnificationEnabled
+    readonly property real dockWaveFactor: dockWaveEligible
+        ? tasksRoot.magnificationFactorForIndex(index) : 0.0
     readonly property real configuredDockScale: Math.max(
         1.0, Math.min(1.5, Number(Plasmoid.configuration.dockMagnification) / 100.0))
     readonly property real reducedDockScale: 1.0 + (configuredDockScale - 1.0) * 0.9
-    readonly property real dockScale: dockMagnified ? reducedDockScale : 1.0
+    readonly property real dockScale: dockWaveEligible
+        ? 1.0 + (reducedDockScale - 1.0) * dockWaveFactor
+        : (dockMagnified ? reducedDockScale : 1.0)
+    // Lift from the center within the panel's headroom. Scaling around
+    // the bottom edge would push large icons under the tooltip.
+    readonly property real dockHoverLift: dockWaveEligible
+        ? height * (dockScale - 1.0) / 15 : 0.0
+    readonly property int dockZ: dockWaveEligible
+        ? Math.round((dockScale - 1.0) * 100.0) : (dockMagnified ? 10 : 0)
 
     NativeLauncher.DockWaveAgent {
         id: dockWave
@@ -136,7 +152,7 @@ PlasmaCore.ToolTipArea {
     // Transform the complete delegate so badges, audio/mute controls, progress,
     // and group indicators stay attached to the icon during magnification.
     // Layout geometry remains unchanged, so neighbouring tasks do not jump.
-    z: dockMagnified ? 10 : 0
+    z: dockZ
     scale: dockScale
     transformOrigin: !dockWave.active ? Item.Center
         : (dockWave.topEdge ? Item.Top : Item.Bottom)
@@ -153,7 +169,7 @@ PlasmaCore.ToolTipArea {
         value: dockWave.active ? dockWave.scale : 1.0
     }
     Behavior on scale {
-        enabled: !dockWave.active
+        enabled: !dockWave.active && !dockWave.suppressed && !task.dockWaveEligible
         NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
     }
 
@@ -233,6 +249,10 @@ PlasmaCore.ToolTipArea {
         Translate {
             id: waveTranslate
             x: dockWave.shiftX
+            y: (task.dockWaveEligible && !dockWave.active && !dockWave.suppressed)
+                ? (Plasmoid.location === PlasmaCore.Types.TopEdge
+                    ? task.dockHoverLift : -task.dockHoverLift)
+                : 0
         }
     ]
 
@@ -281,6 +301,27 @@ PlasmaCore.ToolTipArea {
         } else {
             tasksRoot.toolTipAreaItem = task;
         }
+    }
+
+    // ToolTipArea accepts hover events, so observe the delegate directly.
+    // Map back to the unscaled row to keep the wave under the pointer.
+    HoverHandler {
+        id: dockPointer
+        enabled: task.dockWaveEligible && !task.tasksRoot.dragSource && !dockWave.suppressed
+        blocking: false
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onPointChanged: {
+            if (hovered) task.followDockPointer();
+        }
+        onHoveredChanged: {
+            if (hovered) task.followDockPointer();
+            else if (task.tasksRoot.dockHoverOwner === task) task.tasksRoot.resetDockHover();
+        }
+    }
+
+    function followDockPointer(): void {
+        tasksRoot.dockHoverOwner = task;
+        tasksRoot.updateDockHover(task.mapToItem(tasksRoot.taskList, dockPointer.point.position).x);
     }
 
     onContainsMouseChanged: {
@@ -652,25 +693,39 @@ PlasmaCore.ToolTipArea {
             return margin;
         }
 
-        Kirigami.Icon {
+        Item {
             id: icon
-
             anchors.fill: parent
+            scale: tasksRoot.iconsOnly && !task.inPopup ? NativeLauncher.DockMetrics.artworkScale : 1
 
-            // Real macOS Dock icons magnify without KDE's hover-brightness highlight.
-            active: task.highlighted && (task.inPopup || tasksRoot.vertical)
-            enabled: true
+            // Allocate once for the largest wave instead of stretching the
+            // resting texture or reloading the icon on every pointer move.
+            // Keep the drag image, bounce and layout at their original size.
+            Kirigami.Icon {
+                id: artwork
+                readonly property bool highResolution: task.dockWaveEligible && task.configuredDockScale > 1 && extent > 24
+                readonly property real extent: Kirigami.Units.iconSizes.roundedIconSize(Math.min(icon.width, icon.height))
+                anchors.centerIn: parent
+                width: highResolution ? 2 * extent : icon.width
+                height: highResolution ? 2 * extent : icon.height
+                roundToIconSize: !highResolution
+                scale: highResolution ? 0.5 : 1
+                smooth: true
+                // Real macOS Dock icons magnify without KDE's hover-brightness highlight.
+                active: task.highlighted && (task.inPopup || tasksRoot.vertical)
+                enabled: true
 
-            // A cached QIcon can retain the outgoing theme's pixmap.
-            source: task.dockIconSource
+                // A cached QIcon can retain the outgoing theme's pixmap.
+                source: task.dockIconSource
 
-            Connections {
-                target: tasksRoot.iconThemeWatcher
-                function onChanged() {
-                    icon.source = "";
-                    Qt.callLater(() => {
-                        icon.source = Qt.binding(() => task.dockIconSource);
-                    });
+                Connections {
+                    target: tasksRoot.iconThemeWatcher
+                    function onChanged() {
+                        artwork.source = "";
+                        Qt.callLater(() => {
+                            artwork.source = Qt.binding(() => task.dockIconSource);
+                        });
+                    }
                 }
             }
 

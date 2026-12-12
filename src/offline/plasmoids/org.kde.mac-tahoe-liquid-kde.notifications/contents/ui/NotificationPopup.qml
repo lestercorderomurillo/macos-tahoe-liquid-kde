@@ -83,10 +83,15 @@ Native.NotificationBanner {
         objectName: "notificationExpiry"
         interval: banner.remainingTimeout > 0 ? banner.remainingTimeout
             : banner.model.timeout > 0 ? banner.model.timeout : banner.settings.popupTimeout
-        readonly property bool eligible: banner.visible && banner.model.timeout !== 0
+        // As in Plasma, "keep job popups open" applies while a job runs. A
+        // finished job then times out like a notification (KDE reports
+        // timeout -1), and a failed one stays (timeout 0).
+        readonly property bool jobRunning: banner.model.type === Notifications.Notifications.JobType
+            && banner.model.jobState !== Notifications.Notifications.JobStateStopped
+        readonly property bool eligible: banner.visible && !card.interacting
             && !(banner.model.isGroup && banner.model.isGroupExpanded)
-            && !(banner.isCritical && banner.model.timeout < 0) && !card.interacting
-            && !(banner.settings.permanentJobPopups && banner.model.type === Notifications.Notifications.JobType)
+            && (jobRunning ? !banner.settings.permanentJobPopups
+                           : banner.model.timeout !== 0 && !(banner.isCritical && banner.model.timeout < 0))
         running: eligible
         onEligibleChanged: banner.repositionRequested()
         onTriggered: {

@@ -16,7 +16,7 @@ import uuid
 from pathlib import Path
 
 from distro import qt6_plugins_dir
-from steps._native_build import cmake_build
+from steps._native_build import cmake_build, kwin_sdk_headers
 from steps._helpers import (
     DATA_HOME, build_dir, fail, info, install_tree, kw_write, ok, offline, qdbus_call, remove_tree,
     sudo_install_file, sudo_remove, warn, _as_root,
@@ -163,7 +163,7 @@ def build() -> None:
         return
     launcher = offline("plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher")
     cmake_build(SRC, BUILD, "Acrylic Glass", extra_sources=(
-        launcher / "contrastpreset.h", launcher / "glassink.h"))
+        launcher / "contrastpreset.h", launcher / "glassink.h", *kwin_sdk_headers()))
 
 
 # Exact plugin IDs only; unrelated effects (including Rounded Corners) stay enabled.

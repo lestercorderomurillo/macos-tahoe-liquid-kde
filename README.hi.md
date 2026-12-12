@@ -289,21 +289,7 @@ mac-tahoe-oled-care status
 
 `./vm debian` आधिकारिक डेबियन परीक्षण (फोर्की) क्लाउड छवि का उपयोग करता है, अपने SHA-512 चेकसम को सत्यापित करता है, और एक प्लाज्मा डेस्कटॉप प्रदान करता है। लॉग इन करें `tester` पासवर्ड के साथ `tester`(स) SSH पर उपलब्ध है `127.0.0.1:2232`. . इंस्टॉलर एक लिखित अतिथि प्रतिलिपि से खुलता है `/home/tester/macos-tahoe-liquid-kde`(स) मेजबान रिपॉजिटरी केवल पढ़ने के लिए स्थापित है। उपयोग `./vm debian --clean` एक बार में पाहुन को खरोंच से पुनर्निर्माण करने के लिए।
 
-इस तालिका में सभी 11 वितरणों ने लाइव वीएम योग्यता उत्तीर्ण की।
-
-| | नाम | स्थिति |
-|:--:|------|---------|
-| <img src="https://cdn.simpleicons.org/cachyos" alt="CachyOS" width="22"> | CachyOS | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#cachyos) |
-| <img src="https://cdn.simpleicons.org/archlinux" alt="Arch Linux" width="22"> | Arch Linux | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#arch) |
-| <img src="https://cdn.simpleicons.org/endeavouros" alt="EndeavourOS" width="22"> | EndeavourOS | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#endeavouros) |
-| <img src="https://cdn.simpleicons.org/fedora" alt="Fedora" width="22"> | Fedora | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#fedora) |
-| <img src="https://cdn.simpleicons.org/manjaro" alt="Manjaro" width="22"> | Manjaro | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#manjaro) |
-| <img src="https://cdn.simpleicons.org/linux" alt="Linux" width="22"> | Artix Linux (OpenRC) | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#artix) |
-| <img src="https://cdn.simpleicons.org/linux" alt="Linux" width="22"> | Garuda Linux | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#garuda) |
-| <img src="https://cdn.simpleicons.org/nobaralinux" alt="Nobara" width="22"> | Nobara | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#nobara) |
-| <img src="https://cdn.simpleicons.org/opensuse" alt="openSUSE" width="22"> | openSUSE Tumbleweed | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#opensuse) |
-| <img src="https://cdn.simpleicons.org/kde" alt="KDE" width="22"> | KDE neon | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#neon) |
-| <img src="https://cdn.simpleicons.org/debian" alt="Debian" width="22"> | डेबियन परीक्षण / सिड (प्लाज्मा 6.6+) | [![VM सत्यापित](https://img.shields.io/badge/VM%20verified-1A7F37)](tests/vm/PROOF.md#debian) |
+[स्थिति · VM · v0.106.8](tests/vm/PROOF.md)
 
 **निक्सोस और होम मैनेजर (परीक्षण)**
 

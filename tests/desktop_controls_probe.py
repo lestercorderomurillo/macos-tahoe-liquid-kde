@@ -12,7 +12,7 @@ import time
 import json
 from pathlib import Path
 from PyQt6.QtCore import (QAbstractListModel, QModelIndex, QObject, QUrl, QMetaObject, QPluginLoader,
-                         Qt, QPoint, QPointF, Q_ARG, pyqtSlot, pyqtProperty, qInstallMessageHandler)
+                         Qt, QPoint, QPointF, Q_ARG, Q_RETURN_ARG, pyqtSlot, pyqtProperty, qInstallMessageHandler)
 from PyQt6.QtQml import QQmlComponent, QQmlEngine
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QTextDocument, QColor
@@ -538,6 +538,7 @@ battery = fake('''QtObject {
     property int percent: 73
     property int state: 0
     property bool pluggedIn: true
+    property real smoothedRemainingMsec: 0
 }''')
 power = component('BatteryView.qml',{'battery':battery,'profiles':profiles})
 assert child(power,'batteryPercent').property('text') == 'No internal battery'
@@ -546,27 +547,137 @@ battery.setProperty('hasInternalBatteries',True);QTest.qWait(10)
 assert child(power,'batteryPercent').property('text') == '73%'
 battery.setProperty('percent',41);QTest.qWait(10)
 assert child(power,'batteryPercent').property('text') == '41%'
-profile = child(power,'powerProfile')
-assert profile.property('currentIndex') == 1
+# The heading shows a level bar beside the percentage, coloured by the charge.
+levelBar = child(power,'batteryLevelBar')
+assert levelBar.property('visible') and levelBar.property('fillColor') == QColor('#34c759')
+assert abs(child(levelBar,'levelBarFill').property('width') - levelBar.property('width') * 0.41) < 0.01
+battery.setProperty('pluggedIn',False);battery.setProperty('percent',15);QTest.qWait(10)
+assert levelBar.property('fillColor') == QColor('#ff9500')
+battery.setProperty('percent',8);QTest.qWait(10)
+assert levelBar.property('fillColor') == QColor('#ff3b30')
+battery.setProperty('pluggedIn',True);battery.setProperty('percent',41);QTest.qWait(10)
+# On power a bolt precedes the bar; below the power source sits the time
+# until full while charging or the time left on battery.
+# A bolt only while the battery charges, a plug on power without charging.
+bolt = child(power,'batteryChargingBolt'); plug = child(power,'batteryPlug'); timeLabel = child(power,'batteryTime')
+powerWarning = child(power,'batteryPowerWarning')
+assert plug.property('visible') and not bolt.property('visible') and timeLabel.property('text') == 'Not charging'
+assert not powerWarning.property('visible')
+battery.setProperty('state',1);battery.setProperty('smoothedRemainingMsec',1580809);QTest.qWait(10)
+assert timeLabel.property('text') == '26 min until full'
+assert bolt.property('visible') and not plug.property('visible')
+battery.setProperty('smoothedRemainingMsec',6307000);QTest.qWait(10)
+assert timeLabel.property('text') == '1 hr 45 min until full'
+battery.setProperty('smoothedRemainingMsec',0);QTest.qWait(10)
+assert timeLabel.property('text') == 'Charging'
+battery.setProperty('state',3);QTest.qWait(10)
+assert timeLabel.property('text') == 'Fully charged' and plug.property('visible') and not bolt.property('visible')
+battery.setProperty('pluggedIn',False);battery.setProperty('state',2);battery.setProperty('smoothedRemainingMsec',7200000);QTest.qWait(10)
+assert timeLabel.property('text') == '2 hr remaining' and not bolt.property('visible') and not plug.property('visible')
+assert not powerWarning.property('visible')
+battery.setProperty('smoothedRemainingMsec',0);QTest.qWait(10)
+assert timeLabel.property('text') == 'Estimating time remaining…'
+# An adapter too weak to keep up: a plug with a warning instead of the
+# bolt, warning colours, and the time left says the battery is not charging.
+battery.setProperty('pluggedIn',True);battery.setProperty('smoothedRemainingMsec',7200000);battery.setProperty('percent',8);QTest.qWait(10)
+assert timeLabel.property('text') == 'Not charging · 2 hr remaining'
+assert not bolt.property('visible') and plug.property('visible') and powerWarning.property('visible')
+assert levelBar.property('fillColor') == QColor('#ff3b30')
+battery.setProperty('smoothedRemainingMsec',0);QTest.qWait(10)
+assert timeLabel.property('text') == 'Not charging'
+battery.setProperty('state',0);battery.setProperty('percent',41);QTest.qWait(10)
+# Below Battery Settings, a link opens Info Center's Energy page; only
+# allow-listed modules launch, each in its own application.
+energyLink = child(power,'energyInformationLink')
+assert energyLink.property('visible') and energyLink.property('text') == 'Energy Information…'
+def linkCommand(name):
+    return QMetaObject.invokeMethod(energyLink, 'command', Qt.ConnectionType.DirectConnection, Q_RETURN_ARG('QVariant'), Q_ARG('QVariant', name))
+assert linkCommand('kcm_energyinfo') == 'kinfocenter kcm_energyinfo'
+assert linkCommand('kcm_powerdevilprofilesconfig') == 'systemsettings kcm_powerdevilprofilesconfig'
+assert linkCommand('kcm_unknown; rm -rf ~') == ''
+# Energy modes are rows on the menu's own glass, not a separate opaque list.
+assert child(power,'powerProfile').property('visible')
+def profileRows():
+    rows = [item for item in child(power,'powerProfile').childItems() if item.objectName() == 'powerProfileRow']
+    return sorted(rows, key=lambda row: row.property('y'))
+assert [row.property('text') for row in profileRows()] == ['Low Power','Automatic','Performance']
+assert [row.property('symbol') for row in profileRows()] == ['battery-20','battery','mac-speedometer']
+assert [row.property('selected') for row in profileRows()] == [False,True,False]
+assert not any(row.property('tinted') for row in profileRows())
 profiles.setProperty('activeProfile','power-saver');QTest.qWait(10)
-assert profile.property('currentIndex') == 0
-assert profile.property('displayText') == 'Low Power'
-profile.setProperty('currentIndex',2)
-QMetaObject.invokeMethod(profile,'activated',Qt.ConnectionType.DirectConnection,Q_ARG(int,2))
+assert [row.property('selected') for row in profileRows()] == [True,False,False]
+# Low Power, when chosen, is drawn in its yellow, as is the heading's bar.
+assert [row.property('tinted') for row in profileRows()] == [True,False,False]
+assert profileRows()[0].property('tint') == QColor('#ffcc00')
+assert levelBar.property('fillColor') == QColor('#ffcc00')
+battery.setProperty('pluggedIn', False); battery.setProperty('percent', 8); QTest.qWait(10)
+assert levelBar.property('fillColor') == QColor('#ff3b30')
+battery.setProperty('percent', 41); battery.setProperty('pluggedIn', True)
+click(profileRows()[2])
 assert profiles.property('requested') == 'performance'
 battery.setProperty('pluggedIn',False);QTest.qWait(10)
 assert child(power,'batterySource').property('text') == 'Power Source: Battery'
 battery.setProperty('pluggedIn',True);QTest.qWait(10)
 assert child(power,'batterySource').property('text') == 'Power Source: Power Adapter'
-# Render and operate the styled selector through real input. KDE's desktop style
-# expects a text input content item when placing its popup, even when read-only.
-powerWindow=QQuickWindow();powerWindow.setGeometry(0,0,320,280)
+# Peripheral batteries form their own section, laid out like the heading.
+devices = fake('''ListModel {
+    property bool hasInternalBatteries: true
+    property int percent: 80
+    property int state: 0
+    property bool pluggedIn: false
+    ListElement { IsPowerSupply: true; PrettyName: "Internal battery"; Percent: 80 }
+    ListElement { IsPowerSupply: false; PrettyName: "Engineer 1 Mouse"; Percent: 50 }
+    function unplugMouse() { setProperty(1, "IsPowerSupply", true) }
+}''')
+devicesView = component('BatteryView.qml',{'battery':devices,'profiles':profiles});QTest.qWait(10)
+deviceRows = [item for item in devicesView.childItems() if item.objectName() == 'peripheralBattery']
+assert [row.property('visible') for row in deviceRows] == [False,True]
+assert devicesView.property('peripheralCount') == 1
+assert child(deviceRows[1],'peripheralName').property('text') == 'Engineer 1 Mouse'
+assert child(deviceRows[1],'peripheralPercent').property('text') == '50%'
+assert child(deviceRows[1],'peripheralLevelBar').property('fillColor') == QColor('#34c759')
+QMetaObject.invokeMethod(devices,'unplugMouse');QTest.qWait(10)
+assert devicesView.property('peripheralCount') == 0
+# The menu-bar battery fills to the charge level with the percentage cut out,
+# red when nearly empty on battery and yellow in Low Power Mode.
+glyph = component('BatteryGlyph.qml', {'percent': 69, 'color': QColor('white')})
+assert child(glyph, 'batteryGlyphCaption').property('text') == '69'
+assert abs(child(glyph, 'batteryFill').property('width') - 27 * 0.69) <= 0.5
+glyph.setProperty('percent', 8);QTest.qWait(10)
+assert glyph.property('fillColor') == QColor('#ff3b30')
+# Plugging in after the glyph has drawn must still show the bolt and make
+# room for it; a hidden mask item kept the bolt hidden and the gap stale.
+glyphWindow=QQuickWindow();glyphWindow.setGeometry(0,0,60,30)
+glyph.setParentItem(glyphWindow.contentItem());glyphWindow.show();QTest.qWait(50)
+bolt = child(glyph, 'batteryGlyphBolt'); mark = child(glyph, 'batteryGlyphCaption').parentItem()
+assert not bolt.property('visible')
+plainWidth = mark.property('width')
+glyph.setProperty('charging', True);QTest.qWait(50)
+assert glyph.property('fillColor') == QColor('white')
+assert bolt.property('visible') and mark.property('width') > plainWidth
+glyph.setProperty('charging', False);QTest.qWait(50)
+assert not bolt.property('visible') and mark.property('width') == plainWidth
+assert glyph.property('fillColor') == QColor('#ff3b30')
+# On power without charging, a plug takes the bolt's place and a nearly
+# empty battery is not shown red, as it is not draining.
+glyphPlug = child(glyph, 'batteryGlyphPlug')
+glyph.setProperty('plugged', True);QTest.qWait(50)
+assert glyphPlug.property('visible') and not bolt.property('visible') and mark.property('width') > plainWidth
+assert glyph.property('fillColor') == QColor('white')
+glyph.setProperty('charging', True);QTest.qWait(50)
+assert bolt.property('visible') and not glyphPlug.property('visible')
+glyph.setProperty('plugged', False);QTest.qWait(10)
+glyphWindow.close()
+glyph.setProperty('lowPower', True);QTest.qWait(10)
+assert glyph.property('fillColor') == QColor('#ffcc00')
+# Operate an energy mode row through real pointer input; no popup window opens.
+profiles.setProperty('activeProfile','balanced');QTest.qWait(10)
+powerWindow=QQuickWindow();powerWindow.setGeometry(0,0,320,360)
 power.setParentItem(powerWindow.contentItem());power.setWidth(280);power.setHeight(power.implicitHeight())
 powerWindow.show();QTest.qWait(50)
-position=profile.mapToScene(QPointF(profile.width()/2,profile.height()/2)).toPoint()
+lowPower=profileRows()[0]
+position=lowPower.mapToScene(QPointF(lowPower.width()/2,lowPower.height()/2)).toPoint()
 QTest.mouseClick(powerWindow,Qt.MouseButton.LeftButton,pos=position);QTest.qWait(30)
-assert engine.newQObject(profile).property('popup').property('visible').toBool()
-QTest.keyClick(powerWindow,Qt.Key.Key_Home);QTest.keyClick(powerWindow,Qt.Key.Key_Return);QTest.qWait(20)
 assert profiles.property('requested') == 'power-saver'
 powerWindow.close()
 
@@ -813,6 +924,13 @@ role = fake('''QtObject {
     property int timeout: 0
     property int jobState: 0
     property int percentage: 0
+    property int jobError: 0
+    property QtObject jobDetails: QtObject {
+        property real processedBytes: 0
+        property real totalBytes: 0
+        property real speed: 0
+        property url effectiveDestUrl: ""
+    }
     property bool resident: false
     property var actionNames: []
     property var actionLabels: []
@@ -837,6 +955,49 @@ for dark in (False, True, False):
 assert frames[0] != frames[1] and frames[0] == frames[2]
 # Jobs stay on KDE's job-expiry path rather than the notification-member model.
 role.setProperty('type', 2)
+# A running download keeps its banner while "keep job popups open" is set and
+# shows its transfer; a browser tracker may send bytes without a percentage.
+expiry = child(notice, 'notificationExpiry')
+details = role.property('jobDetails')
+role.setProperty('jobState', 1); role.setProperty('timeout', 0)
+details.setProperty('totalBytes', 40 * 1024 * 1024); details.setProperty('processedBytes', 10 * 1024 * 1024)
+details.setProperty('speed', 2 * 1024 * 1024); QTest.qWait(10)
+assert not expiry.property('eligible')
+assert child(notice, 'notificationJobProgress').property('visible')
+assert child(notice, 'notificationJobProgress').property('value') == 25
+assert child(notice, 'notificationJobPercent').property('text') == '25%'
+assert child(notice, 'notificationJobTransfer').property('text') == '10.0 MiB of 40.0 MiB'
+assert child(notice, 'notificationJobSpeed').property('text') == '2.0 MiB/s'
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification'
+# Pause and cancel sit beside the progress when the job offers them.
+assert not child(notice, 'notificationJobPause').property('visible')
+assert not child(notice, 'notificationJobCancel').property('visible')
+role.setProperty('suspendable', True); role.setProperty('killable', True); QTest.qWait(10)
+assert child(notice, 'notificationJobPause').property('visible')
+assert child(notice, 'notificationJobPause').property('text') == 'Pause'
+click(child(notice, 'notificationJobPause')); assert history.calls[-1] == ('pause', 0)
+click(child(notice, 'notificationJobCancel')); assert history.calls[-1] == ('cancel', 0)
+role.setProperty('jobState', 2); QTest.qWait(10)
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Paused)'
+assert child(notice, 'notificationJobPause').property('text') == 'Resume'
+assert not child(notice, 'notificationJobSpeed').property('visible')
+click(child(notice, 'notificationJobPause')); assert history.calls[-1] == ('resume', 0)
+# A finished job (KDE timeout -1) then expires like a notification and offers its file.
+role.setProperty('jobState', 0); role.setProperty('timeout', -1)
+details.setProperty('effectiveDestUrl', 'file:///tmp/download.bin'); QTest.qWait(10)
+assert expiry.property('eligible') and expiry.property('running')
+assert expiry.property('interval') == 5000
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Finished)'
+assert not child(notice, 'notificationJobProgress').property('visible')
+assert not child(notice, 'notificationJobTransfer').property('visible')
+assert not child(notice, 'notificationJobCancel').property('visible')
+assert child(notice, 'notificationJobOpen').property('visible')
+assert child(notice, 'notificationJobFolder').property('visible')
+# A failed job stays, as in Plasma (KDE timeout 0).
+role.setProperty('jobError', 1); role.setProperty('timeout', 0); QTest.qWait(10)
+assert not expiry.property('eligible')
+assert child(notice, 'notificationSummary').property('text') == 'A persistent notification (Failed)'
+assert not child(notice, 'notificationJobOpen').property('visible')
 QMetaObject.invokeMethod(child(notice, 'notificationExpiry'), 'triggered')
 assert history.calls[-1] == ('expire', 0)
 notice.close()
@@ -846,10 +1007,19 @@ notice.close()
 summaryRows=Rows([dict(Type=4,ConnectionState=2,Name='docker0'),
                   dict(Type=13,ConnectionState=2,Name='Ethernet LAN'),
                   dict(Type=14,ConnectionState=0,Name='Offline Wi-Fi')])
-overview=component('ControlView.qml', {'connections':summaryRows, 'batteryState':battery})
+overview=component('ControlView.qml', {'connections':summaryRows, 'batteryState':battery, 'energyProfiles':profiles})
+# The battery tile shows the Energy Mode: yellow Low Power, a gauge for Performance.
+batteryAction=child(overview,'batteryAction')
+profiles.setProperty('activeProfile','balanced');QTest.qWait(10)
+assert batteryAction.property('symbol') == 'battery' and batteryAction.property('symbolTint').alpha() == 0
+profiles.setProperty('activeProfile','power-saver');QTest.qWait(10)
+assert batteryAction.property('symbol') == 'battery-20' and batteryAction.property('symbolTint') == QColor('#ffcc00')
+profiles.setProperty('activeProfile','performance');QTest.qWait(10)
+assert batteryAction.property('symbol') == 'mac-speedometer' and batteryAction.property('symbolTint').alpha() == 0
 summary=child(overview,'connectionSummary')
 assert summary.property('subtitle') == 'Connected'
 assert summary.property('text') == 'Network'
+assert summary.property('symbol') == 'network-wired-symbolic'
 battery.setProperty('hasInternalBatteries',False);QTest.qWait(10)
 assert not child(overview,'batteryTile').property('visible')
 battery.setProperty('hasInternalBatteries',True);QTest.qWait(10)
@@ -858,6 +1028,11 @@ summaryRows.update(1,'ConnectionState',0)
 summaryRows.update(2,'ConnectionState',2);QTest.qWait(10)
 assert summary.property('subtitle') == 'Offline Wi-Fi'
 assert summary.property('text') == 'Wi-Fi'
+assert summary.property('symbol') == 'network-wireless'
+# A joined Wi-Fi network wins over a cable that is also up.
+summaryRows.update(1,'ConnectionState',2);QTest.qWait(10)
+assert summary.property('text') == 'Wi-Fi'
+summaryRows.update(1,'ConnectionState',0);QTest.qWait(10)
 
 
 

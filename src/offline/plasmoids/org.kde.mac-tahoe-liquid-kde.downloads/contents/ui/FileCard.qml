@@ -58,6 +58,7 @@ Controls.AbstractButton {
             bottomPadding: 5
             font.family: "SF Pro Text"
             font.pixelSize: 13
+            renderType: Text.QtRendering
             text: card.fileName
             textFormat: Text.PlainText
             elide: Text.ElideMiddle

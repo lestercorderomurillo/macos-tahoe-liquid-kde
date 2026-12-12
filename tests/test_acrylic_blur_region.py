@@ -64,7 +64,8 @@ struct EffectWindow {
     QString resourceName() const { return identity; }
     bool isNormalWindow() const { return type == Normal; }
     enum Type { Normal, Popup, AppletPopup, Menu, Dropdown, Context, Tooltip, Dock, Notification, CriticalNotification } type = Normal;
-    QRectF contentsRect() const { return QRectF(10, 20, 100, 80); }
+    QRectF clientRect{10, 20, 100, 80};
+    QRectF contentsRect() const { return clientRect; }
     bool decoration() const { return decorated; }
     bool decorationHasAlpha() const { return false; }
     QRectF frameGeometry() const { return QRectF(0, 0, 120, 120); }
@@ -80,6 +81,12 @@ struct EffectWindow {
     bool isNotification() const { return type == Notification; }
     bool isCriticalNotification() const { return type == CriticalNotification; }
 };
+constexpr int FullScreenArea = 0;
+struct Effects {
+    QRectF output{0, 0, 1920, 1080};
+    QRectF clientArea(int, EffectWindow*) const { return output; }
+} handler;
+auto effects = &handler;
 struct BlurEffectData { std::optional<Region> content, frame; bool implicitClient = false; };
 struct BlurEffect {
     std::unordered_map<EffectWindow*, BlurEffectData> m_windows;
@@ -128,6 +135,20 @@ int main() {
     auto& state = effect.m_windows[&window];
     state.implicitClient = effect.implicitContent(&window);
     assert(state.implicitClient);
+    const auto originalClient = window.clientRect;
+    handler.output = window.clientRect = window.frameGeometry();
+    assert(effect.blurRegion(&window).isEmpty());
+    state.implicitClient = false;
+    state.content = Region();
+    assert(effect.blurRegion(&window).isEmpty());
+    state.content = Region(handler.output.toRect());
+    assert(effect.blurRegion(&window).isEmpty());
+    state.content = Region(QRect(42, 0, 36, 12));
+    assert(effect.blurRegion(&window) == *state.content);
+    state.content.reset();
+    state.implicitClient = true;
+    window.clientRect = originalClient;
+    handler.output = QRectF(0, 0, 1920, 1080);
     for (bool decorated : {false, true}) {
         window.decorated = decorated;
         assert(effect.blurRegion(&window) == Region(QRect(10, 20, 100, 80)));

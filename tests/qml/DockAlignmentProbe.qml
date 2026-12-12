@@ -103,6 +103,10 @@ Item {
                     root.compare(custom.iconItem.height, reference.iconItem.height);
                     if ((reference.width === 52 && reference.height === 68)
                             || (reference.width === 68 && reference.height === 52)) {
+                        if (!reference.vertical) {
+                            root.compare(reference.artworkItem.width, 96);
+                            root.compare(reference.artworkItem.width * reference.artworkItem.scale, 48);
+                        }
                         root.compare(custom.iconItem.paintedWidth, 48);
                         root.compare(custom.iconItem.paintedHeight, 48);
                     }

@@ -1,0 +1,1 @@
+Fix Control Center flicker during partial repaints, rebuild glass and rounded corners when the KWin SDK changes, preserve installer proxy settings, expire completed download banners and show the active network connection.

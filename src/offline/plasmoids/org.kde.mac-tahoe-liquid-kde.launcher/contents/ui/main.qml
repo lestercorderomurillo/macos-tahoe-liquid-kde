@@ -48,7 +48,9 @@ PlasmoidItem {
             disconnectSource(source);
         }
     }
-    readonly property var dockButtonIcon: Plasmoid.icon
+    readonly property var dockButtonIcon: NativeLauncher.LauncherApplications.appsButtonIcon(
+        Plasmoid.configuration.icon, Plasmoid.configuration.useCustomButtonImage
+            ? Plasmoid.configuration.customButtonImage : "")
     readonly property rect workArea: {
         const screen = screenGeometry.width > 0 && screenGeometry.height > 0 ? screenGeometry
             : Qt.rect(Screen.virtualX, Screen.virtualY, Screen.width, Screen.height);
@@ -218,7 +220,9 @@ PlasmoidItem {
     property QtObject globalFavorites: rootModel.favoritesModel
     property QtObject systemFavorites: rootModel.systemFavoritesModel
 
-    Plasmoid.icon: Plasmoid.configuration.useCustomButtonImage ? Plasmoid.configuration.customButtonImage : Plasmoid.configuration.icon
+    // Plasma stores a string even when the Dock renders a file-backed QIcon.
+    Plasmoid.icon: Plasmoid.configuration.useCustomButtonImage && Plasmoid.configuration.customButtonImage
+        ? Plasmoid.configuration.customButtonImage : Plasmoid.configuration.icon
 
     function action_menuedit() {
         processRunner.runMenuEditor();

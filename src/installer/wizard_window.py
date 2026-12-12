@@ -4231,7 +4231,7 @@ class InstallerWindow(OpaqueSurface):
                                                 ("icon", "customButtonImage", "useCustomButtonImage"))
 
                     def refresh_icon(*_, target=preview, base=icon, image=custom, use=use_custom):
-                        value = image.text() if use.isChecked() else base.text()
+                        value = image.text() if use.isChecked() and image.text() else base.text()
                         url = QUrl(value)
                         filename = url.toLocalFile() if url.isLocalFile() else value
                         artwork = QIcon(filename) if Path(filename).is_absolute() else QIcon.fromTheme(filename)
@@ -4240,7 +4240,7 @@ class InstallerWindow(OpaqueSurface):
                     reset_icon = GlassButton(self.t("Clear Icon"))
 
                     def clear_icon(*_, base=icon, use=use_custom):
-                        base.setText("start-here-kde-symbolic")
+                        base.setText(typed.DEFAULTS["icon"])
                         use.setChecked(False)
 
                     reset_icon.clicked.connect(clear_icon)

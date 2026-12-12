@@ -165,9 +165,9 @@ def test_taskmanager_build_artifacts_match_install_sources():
     assert plasmoids.TASKMANAGER_BUILD / "bin/plasma/applet/org/kde/mac/tahoe/liquid/taskmanager" in artifacts
 
     task_qml = (plasmoids.TASKMANAGER_SRC / "contents/ui/Task.qml").read_text()
-    assert "z: dockMagnified ? 10 : 0" in task_qml
+    assert "z: dockZ" in task_qml
     assert "Plasmoid.configuration.dockMagnification" in task_qml
-    assert "readonly property real dockScale: dockMagnified ? reducedDockScale : 1.0" in task_qml
+    assert "dockMagnified ? reducedDockScale : 1.0" in task_qml
     assert "scale: dockScale" in task_qml
     assert "scale: task.dockMagnified" not in task_qml
 

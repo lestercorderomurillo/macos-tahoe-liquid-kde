@@ -7,6 +7,94 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Apps button, 2026-12-12
+
+In a disposable KDE neon guest with Plasma 6.8.1 on Wayland at 200% scale, the Dock showed the Regular light and dark grids, a named Firefox icon and a custom SVG. An absolute path and a file URL both preserved the SVG despite a theme icon with the same basename. Disabling the override restored the grid. Configuration changes used Plasma scripting. The settings dialog was not exercised.
+
+The Dock and plasmoid settings suites passed 17 tests. After capture, QEMU crashed during shutdown. A final change to keep the Plasma icon metadata string-valued was checked separately in Qt QML with an empty override, a name, a file URL and a disabled override.
+
+## Dock clarity follow-up, 2026-12-12
+
+The first preview used Breeze, a substitute launcher icon and an older Liquid Glass build. Its square tooltip corners disappeared with the current KWin effect. The guest reported the expected build identity (`2c88367ee043`) and ready shaders. The refreshed preview used the original view-app-grid launcher, current Plasma themes and the verified Regular icon themes. Qt decoded 18,753 distinct installed files, checked 15,928 names per base theme and verified the embedded Dock resources.
+
+On KDE neon, Plasma and KWin 6.8.1, Wayland and VirGL at 3840 × 2160 and 2× scale, the 150% hover comparison showed smoother Calendar, Photos and Video edges. Three passes in each appearance tracked movement from Photos to Music after leaving the Dock. Clicking Files opened the file manager and Alt+F4 closed it. Single-step synthetic pointer jumps sometimes left the old label visible until another motion event. The repeated passes used incremental motion. The optional Panel Colorizer blur module was unavailable. These were isolated component checks with a disposable overlay, without a full installer run, physical input, X11 or Golden Gate coverage.
+
+31 selected task manager, launcher and plasmoid tests passed, including smooth scaling of embedded raster artwork and task geometry across display scales. The component manifest verified.
+
+## Local Dock, Downloads and battery preview, 2026-12-12
+
+The local preview combines #210, #211 and #218 on dev at `a0a2b27d`. The task manager, desktop controls, plasmoid installation, component cache, localization, multilingual and Dock zoom checks passed (222 tests). The QML probe exercises the wave at an icon center and a mirrored midpoint, then checks the reset during drag. The component manifest verified.
+
+A disposable KDE neon guest ran Plasma and KWin 6.8.1 on Wayland with VirGL at 3840 × 2160 and 2× scale. The offline backend stopped at missing packages. The guest built the task manager and native launcher with CMake and loaded the affected applets directly. Pointer input exercised the horizontal Dock at 110%, 130% and 150%, moving across icons and leaving the row. The Downloads comparison used the same filenames with the original and candidate FileCard. The battery menu and Control Center used simulated charge states, power profiles and a peripheral. The bolt appeared after the simulated adapter transition, selecting Low Power changed the level bar, and Energy Information opened Info Center's Energy page. The guest had no physical battery data.
+
+Coverage excludes a complete installation, hardware power changes, Golden Gate, X11 and release updates. Discarding the guest overlay rolls back the desktop changes.
+
+## Recommended v0.106.13 source update
+
+On 2026-12-10, 89 focused Dock tests passed on the stable release sources. After publication, an isolated v0.106.12 checkout discovered recommended v0.106.13 with `./installer --check-update`. Running `./installer --update` advanced it to tagged commit `f9ac7386068f`. A second check reported the installed version current. This exercised the public installer source update on the recommended channel.
+
+## Dock repair and corner preview, 2026-12-10
+
+On KDE neon with Plasma and KWin 6.8.1 on Wayland, an isolated guest ran the repair and screen-move scripts from Tahoe commit `89445e30`. Its only bottom panel contained just the project task manager. With its second virtual DRM connector disconnected, panel repair reported that the Dock screen was unavailable. Reconnecting restored the same panel (ID 690). Invoking the candidate's move function transferred that panel to the first output and back. The two Dock defaults and dwell test files passed all 82 tests, including pointer dwell timing.
+
+A separate VirGL guest ran the compiled task manager on a 3840×2160 output at 2× scale with a maximized window. The dark-theme comparison covers the attached Dock before and after the border change and the floating Dock. The attached candidate closed the bottom outline and the floating Dock retained its 8 logical pixels of bottom clearance. Light-theme captures also cover both task manager variants in both positions. The candidate's installed applet SHA-256 was `88b6a07f0593a44b4c5a449424de4b471840273c0c4490348385dd2ea24111e1`. The maintainer approved the two fixes for the recommended release after reviewing the comparison. Coverage is limited to Wayland on the tested Plasma version.
+
+## Recommended v0.106.12 source update
+
+On 2026-12-09, an isolated Tahoe checkout at v0.106.11 discovered v0.106.12 through the public recommended channel using `./installer --check-update`. Running `./installer --update` fast-forwarded to the published tag (`186d0d716946`), and the next check reported v0.106.12 current. This exercised the installer source update. Desktop validation covered the Dock on Wayland. The reporter’s displaced second outline could not be reproduced.
+
+**Floating Dock with a maximized window.** In isolated CachyOS Plasma 6.7.4 Wayland sessions, the Always Visible Dock's bottom padding fell from 8 logical pixels to 0 on maximize before the fix. The candidate kept 8 with the window touching, including after floating was turned off and back on. In a single-output KDE neon Plasma 6.8.1 Wayland VM with Golden Gate defaults, maximizing Dolphin left 93 logical pixels for the Dock and its margin. Auto Hide and Dodge Windows each released the reserved space, hid the Dock and revealed it on pointer pressure. Restoring Dolphin revealed the dodging Dock. Plasma and KWin reported one themed bottom panel when visible. Starting and closing Konsole changed its width from 942 to 1011 logical pixels and back. The captured Dock pixels matched before and after that cycle and after reloading Liquid Glass. The reporter's displaced second outline was not reproduced. These runs covered Wayland on one output.
+
+## Recommended upgrade to 0.106.11
+
+On 2026-12-08, an isolated Tahoe checkout at v0.106.10 ran the previous installer's `--check-update` and `--update` commands against the public recommended channel. It discovered v0.106.11 and fast-forwarded to its published tag (`5da298b5fe46`). VERSION matched. This exercised the source update. The Golden Gate Dock qualification separately covered KDE neon Plasma 6.8.1 on Wayland and 32 focused Dock tests.
+
+## Recommended upgrade verification for the four v0.106.9 fixes
+
+Isolated Tahoe and Golden Gate checkouts running their v0.106.8 installers
+queried the public recommended channel. Both installers fast-forwarded to the
+release they discovered (Tahoe v0.106.10 `9784ebb5`,
+Golden Gate v0.106.9 `fabff11e`). A second check reported both
+editions current. This exercise covered the source update. The 319 focused
+Tahoe tests covered calendar persistence, OLED recovery, helper localization,
+component reuse and native Settings routing.
+
+## Recommended 0.106.10 Atoll fix
+
+On 2026-12-08, an isolated Tahoe checkout at v0.106.9 ran
+`./installer --check-update` and `./installer --update` against the public
+recommended channel. It discovered v0.106.10 and fast-forwarded to the
+published tag (`9784ebb50667`). The resulting VERSION was 0.106.10.
+The change was tested with synthetic Atoll window identities. Live rendering on Fedora 45 remains unverified.
+
+## Recommended 0.106.8 upgrade
+
+On 2026-12-08, isolated clean Tahoe and Golden Gate checkouts at their
+respective v0.106.7 tags ran the previous installer's `--check-update` and
+`--update` against the public recommended channel. Both discovered v0.106.8
+and fast-forwarded to the published tags (Tahoe `a6cdbc2a`, Golden Gate
+`8685b127`). A second check in each checkout reported v0.106.8 current.
+The Golden Gate pin matched the independently downloaded Tahoe source archive.
+This checks source updates; the desktop flicker reproduction used a separate
+KDE neon Wayland VM with Mesa software rendering.
+
+## Control Center flicker on partial repaints (#206)
+
+On KDE neon Wayland with KWin 6.8.1, QEMU virtio graphics and Mesa llvmpipe,
+we built the Control Center native module and Acrylic Glass from Tahoe dev
+(`cb372cb7`). At 1280 × 800 and scale 1, moving the pointer across the open
+controls for seven seconds reproduced the flicker. We compared the popup area
+of each sampled guest framebuffer with open and closed reference images.
+With Acrylic Glass loaded, 80 of 319 samples resembled the closed reference
+while Plasma still reported the popup visible. Unloading the effect yielded
+0 of 321. With the damage-clipped backdrop installed and the effect active,
+two runs yielded 0 of 320 and 0 of 319. Samples from a focus loss that actually
+closed the popup were excluded using Plasma's visibility signal.
+
+Both effect modules built against the local KWin 6.7.4 SDK. The X11 module
+loaded under Xvfb. The pointer-motion comparison covered Wayland with
+software rendering. The reporter's RTX 4060 was unavailable.
+
 ## Per-monitor component scale in v0.106.2
 
 On the dual-monitor CachyOS Wayland desktop the same panel moved from HDMI-A-1 (3840 × 2160) to HDMI-A-2 (1920 × 1080) and back. Plasma reported 68 and 85 logical pixels for the Dock and 100 and 125 for the launcher on the respective destinations. Both automatic preferences were persisted. The focused wizard, personalization and Dock movement run passed 23 tests.

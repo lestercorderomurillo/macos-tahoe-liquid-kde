@@ -13,6 +13,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.recordingPen import RecordingPen
 
 ROOT = Path(__file__).resolve().parents[2]
 FONT = ROOT / 'src/offline/fonts/SF-Pro-Display-Regular.otf'
@@ -48,7 +49,14 @@ GLYPHS = {
     'notification-options': ('chevron.down', '100188', 16),
     'settings': ('gear', '10035F', 22),
     'chevron-right': ('chevron.right', '10018A', 12),
+    'speedometer': ('speedometer', '10037E', 20),
+    'powerplug': ('battery with plug, plug contour only', '100B18', 20),
+    'warning': ('exclamationmark.triangle.fill', '1001FF', 20),
 }
+# Symbols taken from part of a glyph: the contours kept, by index. The plug
+# is the first contour of the battery-with-plug glyph; the rest draw the
+# battery around it.
+CONTOURS = {'powerplug': (0,)}
 # macOS Tahoe draws these secondary contours at reduced opacity.
 SECONDARY_OPACITY = '.55'
 REFERENCE = 'https://gist.githubusercontent.com/RoxasYTB/b552334b7afd3ff281a4a0fe71a0b00a/raw/reference-macos-tahoe-control-center.png'
@@ -94,18 +102,28 @@ def main():
     for name, (symbol, code, size) in GLYPHS.items():
         glyphs_for = medium if name in MEDIUM else glyphs
         glyph = code if code in glyphs_for else 'uni'+code+'.small'
-        bounds = BoundsPen(glyphs_for); glyphs_for[glyph].draw(bounds)
+        recording = RecordingPen(); glyphs_for[glyph].draw(recording)
+        operations = recording.value
+        if name in CONTOURS:
+            contours, current = [], []
+            for operation in operations:
+                current.append(operation)
+                if operation[0] in ('closePath', 'endPath'): contours.append(current); current = []
+            operations = [operation for index in CONTOURS[name] for operation in contours[index]]
+        def draw(target):
+            for operator, operands in operations: getattr(target, operator)(*operands)
+        bounds = BoundsPen(glyphs_for); draw(bounds)
         left,bottom,right,top = bounds.bounds
         scale = size / max(right-left,top-bottom)
         pen = SVGPathPen(glyphs_for)
-        glyphs_for[glyph].draw(TransformPen(pen,(scale,0,0,-scale,12-scale*(left+right)/2,12+scale*(bottom+top)/2)))
+        draw(TransformPen(pen,(scale,0,0,-scale,12-scale*(left+right)/2,12+scale*(bottom+top)/2)))
         commands = pen.getCommands()
         if name == 'screenshot':
             content = svg(viewfinder_layers(commands))
         else:
             content = svg('<path d="'+commands+'"/>')
         (DEST/f'mttkde-control-{name}.svg').write_text(content)
-        records[name] = {'symbol':symbol,'glyph':glyph,'source':'bundled Apple font'+(' (Medium)' if name in MEDIUM else '')+'; unchanged contours, uniform scale and translation','sha256':hashlib.sha256(content.encode()).hexdigest()}
+        records[name] = {'symbol':symbol,'glyph':glyph,'source':'bundled Apple font'+(' (Medium)' if name in MEDIUM else '')+('; contour'+('s' if len(CONTOURS[name]) > 1 else '')+' '+', '.join(map(str, CONTOURS[name]))+' only' if name in CONTOURS else '')+'; unchanged contours, uniform scale and translation','sha256':hashlib.sha256(content.encode()).hexdigest()}
     for name,body in [('stage-manager',STAGE),('airdrop-off',AIRDROP_OFF)]:
         content=svg(body);(DEST/f'mttkde-control-{name}.svg').write_text(content)
         records[name]={'source':'vector reconstruction from supplied macOS reference','reference':REFERENCE,'sha256':hashlib.sha256(content.encode()).hexdigest()}

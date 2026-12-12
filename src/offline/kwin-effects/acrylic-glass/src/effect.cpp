@@ -1476,6 +1476,8 @@ static bool clientHasAlpha(const Surface *surface)
 Region BlurEffect::blurRegion(EffectWindow* w) const
 {
     Region region;
+    const auto output = effects->clientArea(FullScreenArea, w);
+    const bool coversOutput = !w->decoration() && w->frameGeometry().contains(output);
 
     if (auto it = m_windows.find(w); it != m_windows.end()) {
         const std::optional<Region>& content = it->second.content;
@@ -1511,7 +1513,7 @@ Region BlurEffect::blurRegion(EffectWindow* w) const
             // The implicit decoration fallback can include the client. Keep
             // its frame, but apply the same opacity rules inside the client.
             region -= client;
-            if (translucent || clientHasAlpha(surface)) {
+            if (!coversOutput && (translucent || clientHasAlpha(surface))) {
                 Region glass(client);
                 if (!translucent) {
                     const auto opaque = surface->opaque();
@@ -1525,6 +1527,12 @@ Region BlurEffect::blurRegion(EffectWindow* w) const
                 region += glass;
             }
         }
+    }
+    // A small overlay may use a screen-sized transparent host and publish
+    // a whole-window blur hint. Honor a bounded pill or panel mask, but
+    // discard a request that covers the entire output.
+    if (coversOutput && (Region(Rect(output.translated(-w->pos()).toAlignedRect())) - region).isEmpty()) {
+        return {};
     }
     return region;
 }
@@ -1696,6 +1704,15 @@ bool BlurEffect::shouldBlur(const EffectWindow* w, int mask, const WindowPaintDa
     // BlurMatching kcfg toggle.
     const auto windowClass = w->window()->resourceClass();
     const auto resourceName = w->window()->resourceName();
+
+    // Atoll draws the island and edge glow on transparent overlay windows.
+    // Applying glass to their backing surfaces can blur the whole desktop.
+    const auto isAtoll = [](const QString &id) {
+        return id == QStringLiteral("atoll") || id == QStringLiteral("io.github.atoll.Atoll");
+    };
+    if (isAtoll(windowClass) || isAtoll(resourceName)) {
+        return false;
+    }
 
     // VirtualBox's VM surface carries the guest's fullscreen/seamless
     // content and transparent cutouts. Painting forced glass behind it
@@ -2169,6 +2186,10 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
 #else
     const bool finiteClip = true;
 #endif
+    // KWin repaints client pixels only inside deviceRegion. Drawing the full
+    // backdrop quad on pointer damage would erase the retained popup outside it.
+    const Region backdropDamage = seamlessBackdrop && !wobblySurface
+        ? deviceRegion & Rect(deviceBackgroundRect) : Region();
     QList<RectF> effectiveShape;
     if (!wobblySurface) {
         effectiveShape.reserve(blurShape.rects().size());
@@ -2204,7 +2225,7 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
 #else
         }
 #endif
-        if (effectiveShape.isEmpty()) {
+        if (effectiveShape.isEmpty() && backdropDamage.isEmpty()) {
             return;
         }
     } else if (finiteClip && (deviceRegion & deviceBackgroundRect).isEmpty()) {
@@ -2393,7 +2414,12 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
     vbo->setAttribLayout(std::span(GLVertexBuffer::GLVertex2DLayout), sizeof(GLVertex2D));
 
     const int vertexCount = wobblySurface ? static_cast<int>(wobblyVertices.size()) : effectiveShape.size() * 6;
-    if (auto result = vbo->map<GLVertex2D>(6 + vertexCount)) {
+    // Append the damaged backdrop, including the feather outside the tile shapes.
+    for (const Rect &rect : backdropDamage.rects()) {
+        effectiveShape.append(RectF(rect.translated(-deviceBackgroundRect.topLeft())));
+    }
+    const int backdropVertexCount = 6 * backdropDamage.rects().size();
+    if (auto result = vbo->map<GLVertex2D>(6 + vertexCount + backdropVertexCount)) {
         auto map = *result;
 
         size_t vboIndex = 0;
@@ -2667,7 +2693,7 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
         cardContrast = QVector4D(m_cardContrast.x(), m_cardContrast.y(), transmission, whiteFill);
     }
 
-    // Seamless backdrop: one pass over the captured quad beneath all surfaces.
+    // Composite only the damaged part of the seamless backdrop.
     if (!wobblySurface && seamlessBackdrop) {
         constexpr int maxShapes = 24;
         std::array<float, maxShapes * 4> boxes{};
@@ -2721,7 +2747,7 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
         glUniform1f(shader->uniformLocation("backdropTopFade"), topFade);
         glEnable(GL_BLEND);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-        vbo->draw(GL_TRIANGLES, 0, 6);
+        vbo->draw(GL_TRIANGLES, 6 + vertexCount, backdropVertexCount);
         glDisable(GL_BLEND);
         glUniform1i(shader->uniformLocation("backdropMode"), 0);
         ShaderManager::instance()->popShader();

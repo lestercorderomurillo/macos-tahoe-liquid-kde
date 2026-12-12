@@ -82,6 +82,11 @@ int main(int argc, char **argv) {
 
 
 @pytest.mark.parametrize("cls,name,mode,entries,expected", [
+    ("atoll", "atoll", "blacklist", "", "0"),
+    ("io.github.atoll.Atoll", "", "blacklist", "custom-app", "0"),
+    ("", "atoll", "whitelist", "atoll", "0"),
+    ("io.github.atoll.Atoll", "", "whitelist", "io.github.atoll.Atoll", "0"),
+    ("atoll-editor", "atoll-editor", "blacklist", "", "1"),
     ("VirtualBoxVM", "VirtualBoxVM", "blacklist", "", "0"),
     ("VirtualBoxVM", "guest", "blacklist", "custom-app", "0"),
     ("guest", "VirtualBoxVM", "blacklist", "custom-app", "0"),
@@ -96,7 +101,7 @@ int main(int argc, char **argv) {
     ("custom-app", "custom-app", "whitelist", "custom-app", "1"),
     ("org.kde.dolphin", "dolphin", "whitelist", "custom-app", "0"),
 ])
-def test_vm_surfaces_skip_glass_without_changing_other_filters(
+def test_window_class_filter(
         blur_gate, cls, name, mode, entries, expected):
     result = subprocess.run([str(blur_gate), cls, name, mode, entries],
                             capture_output=True, text=True, check=True, timeout=5)

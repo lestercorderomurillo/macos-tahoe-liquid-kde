@@ -137,3 +137,54 @@ def test_rejected_notification_action_falls_back_to_settings_path(monkeypatch):
     compat.notify()
     assert [command[0] for command in sent] == ["notify-send", "gdbus"]
     assert "Settings → General → Restoration" in sent[1][-4]
+
+
+def test_effect_builds_follow_the_kwin_sdk_version(tmp_path, monkeypatch):
+    """A KWin upgrade must not relink the previous KWin's plugin ID."""
+    import os
+    import shutil
+    import steps._native_build as native
+    if not all(shutil.which(tool) for tool in ("cmake", "make", "c++")):
+        pytest.skip("Native build tools are unavailable")
+    monkeypatch.setattr(native.shutil, "which", lambda tool: None if tool == "ccache" else shutil.which(tool))
+    root = tmp_path / "include"
+    header = root / "kwin/config-kwin.h"
+    header.parent.mkdir(parents=True)
+    header.write_text('#define KWIN_PLUGIN_VERSION_STRING "6.8.3"\n')
+    os.utime(header, (1, 1))
+    monkeypatch.setattr(native, "SDK_INCLUDE_ROOTS", (root,))
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.16)\nproject(probe LANGUAGES CXX)\n"
+        f"include_directories({root})\nadd_executable(probe main.cpp)\n")
+    (source / "main.cpp").write_text(
+        '#include <cstdio>\n#include <kwin/config-kwin.h>\n'
+        'int main() { std::puts(KWIN_PLUGIN_VERSION_STRING); }\n')
+    build = tmp_path / "build"
+
+    def built():
+        assert native.cmake_build(source, build, "probe", extra_sources=native.kwin_sdk_headers())
+        return subprocess.run([str(build / "probe")], capture_output=True, text=True).stdout.strip()
+
+    assert built() == "6.8.3"
+    # Packages restore their own, older mtimes, so make alone sees nothing new.
+    header.write_text('#define KWIN_PLUGIN_VERSION_STRING "6.8.4"\n')
+    os.utime(header, (1, 1))
+    assert built() == "6.8.4"
+
+
+@pytest.mark.parametrize("module", ["acrylic_glass", "rounded_corners"])
+def test_effect_steps_key_their_build_on_the_kwin_sdk(monkeypatch, tmp_path, module):
+    import importlib
+    step = importlib.import_module("steps." + module)
+    header = tmp_path / "config-kwin.h"
+    monkeypatch.setattr(step, "kwin_sdk_headers", lambda: (header,))
+    calls = []
+    monkeypatch.setattr(step, "cmake_build", lambda *args, **kwargs: calls.append(kwargs) or True)
+    if module == "rounded_corners":
+        monkeypatch.setattr(step, "SOURCE", tmp_path)
+        (tmp_path / "CMakeLists.txt").write_text("")
+        monkeypatch.setattr(step, "apply_compatibility_patch", lambda source: None)
+    step.build()
+    assert calls and header in calls[0]["extra_sources"]
