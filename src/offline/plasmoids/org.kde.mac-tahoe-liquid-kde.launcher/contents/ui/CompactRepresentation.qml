@@ -5,40 +5,27 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick 2.15
-import QtQuick.Window 2.15
-import QtQuick.Layouts 1.15
 
 import org.kde.plasma.plasmoid 2.0
 import org.kde.plasma.core as PlasmaCore
 
-import org.kde.kirigami as Kirigami
 import org.kde.mac.tahoe.launcher as NativeLauncher
 
 NativeLauncher.DockIcon {
     id: root
-    // Only tint this launcher entry. Other DockIcon clients retain their own artwork.
-    iconItem.color: "white"
-    iconItem.isMask: GraphicsInfo.api === GraphicsInfo.Software
-    layer.enabled: !iconItem.isMask
-    // Keep the tint pass at physical resolution on scaled displays.
-    layer.textureSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
-    layer.smooth: true
-    layer.effect: WhiteInk {}
-
-    readonly property bool useCustomButtonImage: (Plasmoid.configuration.useCustomButtonImage && Plasmoid.configuration.customButtonImage.length != 0)
+    // Preserve the selected theme artwork and the colors of custom images.
+    source: kicker.dockButtonIcon
 
     NativeLauncher.IconThemeWatcher {
         onChanged: {
             root.source = "";
-            root.source = Qt.binding(() => root.useCustomButtonImage
-                ? Plasmoid.configuration.customButtonImage : Plasmoid.configuration.icon);
+            root.source = Qt.binding(() => kicker.dockButtonIcon);
         }
     }
 
     inPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
         || Plasmoid.formFactor === PlasmaCore.Types.Vertical
     location: Plasmoid.location
-    source: useCustomButtonImage ? Plasmoid.configuration.customButtonImage : Plasmoid.configuration.icon
     active: mouseArea.containsMouse
     hovered: mouseArea.containsMouse
 

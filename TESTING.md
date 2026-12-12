@@ -7,6 +7,12 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Apps button, 2026-12-12
+
+In a disposable KDE neon guest with Plasma 6.8.1 on Wayland at 200% scale, the Dock showed the Regular light and dark grids, a named Firefox icon and a custom SVG. An absolute path and a file URL both preserved the SVG despite a theme icon with the same basename. Disabling the override restored the grid. Configuration changes used Plasma scripting. The settings dialog was not exercised.
+
+The Dock and plasmoid settings suites passed 17 tests. After capture, QEMU crashed during shutdown. A final change to keep the Plasma icon metadata string-valued was checked separately in Qt QML with an empty override, a name, a file URL and a disabled override.
+
 ## Dock clarity follow-up, 2026-12-12
 
 The first preview used Breeze, a substitute launcher icon and an older Liquid Glass build. Its square tooltip corners disappeared with the current KWin effect. The guest reported the expected build identity (`2c88367ee043`) and ready shaders. The refreshed preview used the original view-app-grid launcher, current Plasma themes and the verified Regular icon themes. Qt decoded 18,753 distinct installed files, checked 15,928 names per base theme and verified the embedded Dock resources.

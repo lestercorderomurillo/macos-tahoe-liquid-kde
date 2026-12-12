@@ -104,7 +104,7 @@ KCM.SimpleKCM {
           id: iconDialog
 
           function setCustomButtonImage(image) {
-              configGeneral.cfg_customButtonImage = image || configGeneral.cfg_icon || "start-here-kde-symbolic"
+              configGeneral.cfg_customButtonImage = image || configGeneral.cfg_icon || "view-app-grid"
               configGeneral.cfg_useCustomButtonImage = true;
           }
 
@@ -123,7 +123,8 @@ KCM.SimpleKCM {
               anchors.centerIn: parent
               width: Kirigami.Units.iconSizes.large
               height: width
-              source: configGeneral.cfg_useCustomButtonImage ? configGeneral.cfg_customButtonImage : configGeneral.cfg_icon
+              source: NativeLauncher.LauncherApplications.appsButtonIcon(configGeneral.cfg_icon,
+                  configGeneral.cfg_useCustomButtonImage ? configGeneral.cfg_customButtonImage : "")
           }
       }
 
@@ -144,7 +145,7 @@ KCM.SimpleKCM {
               text: i18nc("@item:inmenu Reset icon to default", "Clear Icon")
               icon.name: "edit-clear"
               onClicked: {
-                  configGeneral.cfg_icon = "start-here-kde-symbolic"
+                  configGeneral.cfg_icon = "view-app-grid"
                   configGeneral.cfg_useCustomButtonImage = false
               }
           }

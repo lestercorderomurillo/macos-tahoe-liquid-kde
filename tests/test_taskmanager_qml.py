@@ -41,6 +41,8 @@ def test_dock_themed_icons_follow_both_modes_and_preserve_custom_pixmaps(tmp_pat
         pytest.skip('Qt6Gui development files required')
     backend = (UI.parent.parent / 'backend.cpp').read_text()
     method = backend.split('QVariant Backend::iconSource(', 1)[1].split('\n}\n', 1)[0]
+    launcher = (UI.parent.parent / 'launcher/launcherapplications.h').read_text()
+    button = launcher.split('Q_INVOKABLE QVariant appsButtonIcon(', 1)[1].split('\n    }', 1)[0]
     task = (UI / 'Task.qml').read_text()
     assert ': backend.iconSource(task.model.decoration)' in task
     assert 'source: task.dockIconSource' in task
@@ -53,10 +55,15 @@ def test_dock_themed_icons_follow_both_modes_and_preserve_custom_pixmaps(tmp_pat
     source = tmp_path / 'icons.cpp'
     source.write_text(r'''
 #include <QGuiApplication>
+#include <QUrl>
 #include <QIcon>
+#include <QVariant>
+struct LauncherIcons {
+    QVariant appsButtonIcon(''' + button + r'''
+    }
+};
 #include <QImage>
 #include <QPixmap>
-#include <QVariant>
 #include <QDir>
 #include <QFile>
 #include <cassert>
@@ -90,6 +97,15 @@ int main(int argc, char **argv) {
     }
     QPixmap pixels(16, 16);
     pixels.fill(Qt::red);
+    const LauncherIcons launcher;
+    assert(launcher.appsButtonIcon("view-app-grid", "").toString() == "view-app-grid");
+    assert(launcher.appsButtonIcon("view-app-grid", "example").toString() == "example");
+    const QString path = root + "/example.png";
+    assert(pixels.save(path));
+    for (const auto &file : {path, QUrl::fromLocalFile(path).toString()}) {
+        const QIcon button = launcher.appsButtonIcon("view-app-grid", file).value<QIcon>();
+        assert(button.pixmap(16, 16).toImage().pixelColor(8, 8) == QColor(Qt::red));
+    }
     const QIcon custom(pixels);
     const auto preserved = Backend::iconSource(QVariant::fromValue(custom)).value<QIcon>();
     assert(preserved.cacheKey() == custom.cacheKey());

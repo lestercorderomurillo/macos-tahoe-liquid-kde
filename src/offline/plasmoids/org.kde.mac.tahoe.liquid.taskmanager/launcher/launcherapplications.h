@@ -19,6 +19,7 @@
 #include <QStandardPaths>
 #include <QPainter>
 #include <QQuickItem>
+#include <QUrl>
 #include <QVariantList>
 #include <qqmlregistration.h>
 #include <algorithm>
@@ -52,6 +53,17 @@ public:
     QVariant smartSearchOverride() const {
         const KConfigGroup group(m_config, QStringLiteral("Search"));
         return group.hasKey("SmartSearchEnabled") ? QVariant(group.readEntry("SmartSearchEnabled", false)) : QVariant();
+    }
+
+    Q_INVOKABLE QVariant appsButtonIcon(const QString &name, const QString &custom) const {
+        // Kirigami can resolve a file URL by its basename in the current
+        // theme. Keep named icons live, but load explicit files directly.
+        const QString source = custom.isEmpty() ? name : custom;
+        const QUrl url(source);
+        const QString path = url.isLocalFile() ? url.toLocalFile() : source;
+        if (path.startsWith(QLatin1Char('/')))
+            return QVariant::fromValue(QIcon(path));
+        return source;
     }
 
     Q_INVOKABLE QIcon menuIcon(const QVariant &decoration) const {
