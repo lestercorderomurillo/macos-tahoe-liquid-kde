@@ -1,23 +1,23 @@
 {
-  "version": "0.106.13",
+  "version": "0.107.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Recognize the task manager Dock during panel repair and screen switching, and restore the rounded bottom outline on the attached Dock while preserving floating clearance.",
+  "scope": "The Dock magnifies nearby icons as you move the pointer and respects your Apps icon and theme. Downloads labels look smoother. The battery menu shows Energy Mode, charge status and time remaining, and the charging bolt updates when you plug in.",
   "checks": [
     {
-      "command": "The previous recommended installer discovered, applied and rechecked the isolated v0.106.13 source candidate using local release metadata and Git transport.",
+      "command": "The v0.106.13 installer discovered, applied and rechecked the v0.107.0 experimental source candidate in a disposable clone with local release metadata and Git fetch transport.",
       "result": "passed"
     },
     {
-      "command": "89 focused Dock tests passed on the stable sources. Component manifest verified.",
+      "command": "222 focused integration tests, 31 Dock clarity tests and 17 Apps icon and settings tests passed in successive candidate checks. Component hashes verified.",
       "result": "passed"
     },
     {
-      "command": "On Plasma 6.8.1 Wayland, disconnecting the output, repairing panels, reconnecting and moving between both outputs retained the same task manager Dock. The attached outline and the 8 logical pixel floating gap were verified with a maximized window. Tested applet sources match the release.",
+      "command": "KDE neon Plasma 6.8.1 Wayland guest at 2x scale exercised Dock hover and rollback, Downloads fan labels, simulated battery changes and themed and custom Apps icons. See TESTING.md.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer reviewed the before/after corner comparison and the two-output repair result and explicitly approved releasing only these two fixes on the recommended channel.",
-  "coverage_limits": "Isolated KDE neon, Plasma and KWin 6.8.1 on Wayland. Screen disconnect/reconnect used virtual DRM outputs. Rendering used VirGL with a maximized window at 2x scale. No physical display or X11 coverage. Upgrade rehearsal covered installer source updates.",
-  "source_sha256": "b945cbe0cb252f6408f485eee10f0445e25648c9c95b8a703640cd11b07257cf"
+  "approval": "After reviewing the integrated previews and corrected Apps icon comparison, the maintainer explicitly requested experimental publication of this candidate.",
+  "coverage_limits": "Source updates only. Shared desktop checks used Tahoe on Wayland with simulated battery states. No full desktop installation, physical battery, X11 or separate Golden Gate desktop test. QEMU crashed during shutdown after icon captures. The final Plasma metadata binding was checked separately in Qt QML.",
+  "source_sha256": "3da01f06af593da67d0eaa3c9d2c393034a5684d65b6f55c727f6e29d6a40cea"
 }
