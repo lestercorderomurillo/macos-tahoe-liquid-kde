@@ -326,6 +326,8 @@ void DockWaveController::registerTooltipWindow(QWindow *window)
     m_tooltipWindows.append(window);
     window->installEventFilter(this);
     connect(window, &QWindow::visibleChanged, this, &DockWaveController::onTooltipVisibleChanged, Qt::UniqueConnection);
+    connect(window, &QWindow::widthChanged, this, &DockWaveController::onTooltipGeometryChanged, Qt::UniqueConnection);
+    connect(window, &QWindow::xChanged, this, &DockWaveController::onTooltipGeometryChanged, Qt::UniqueConnection);
     const QMetaObject *tipMo = window->metaObject();
     const int vpIdx = tipMo->indexOfProperty("visualParent");
     const int vpSlotIdx = metaObject()->indexOfSlot("onTooltipVisualParentChanged()");
@@ -361,6 +363,16 @@ void DockWaveController::onTooltipVisibleChanged(bool visible)
 
 void DockWaveController::onTooltipVisualParentChanged()
 {
+    if (auto *tipWin = qobject_cast<QWindow *>(sender()); tipWin && tipWin->isVisible()) {
+        scheduleTooltipCenter(tipWin);
+    }
+}
+
+void DockWaveController::onTooltipGeometryChanged()
+{
+    if (m_repositioningTooltip) {
+        return;
+    }
     if (auto *tipWin = qobject_cast<QWindow *>(sender()); tipWin && tipWin->isVisible()) {
         scheduleTooltipCenter(tipWin);
     }
@@ -1435,10 +1447,18 @@ void DockWaveController::centerTooltipHorizontally(QWindow *tipWin)
     }
 
     // PopupPlasmaWindow combines scaled mapToGlobal(0, 0) with unscaled
-    // visualParent->width(), shifting tooltips left by 0.5*(scale-1)*width
-    // (~13 px at 150%). Align the popup center to the icon's true visual center.
+    // visualParent->width(), shifting tooltips left by 0.5*(scale-1)*width,
+    // and async ToolTipDelegate width changes can leave x anchored to the
+    // previous label's width. Align the popup center to the icon's live
+    // scene-graph center (which includes scale, shiftX and layout moves).
+    qreal actualCenterSceneX = slot->baseCenter + slot->shiftX;
+    if (slot->agent && slot->agent->item()) {
+        const QQuickItem *iconItem = slot->agent->item();
+        actualCenterSceneX = iconItem->mapToScene(
+            QPointF(0.5 * iconItem->width(), 0.5 * iconItem->height())).x();
+    }
     const qreal actualCenterGlobalX =
-        dockWin->mapToGlobal(QPointF(slot->baseCenter + slot->shiftX, it->baseTop)).x();
+        dockWin->mapToGlobal(QPointF(actualCenterSceneX, it->baseTop)).x();
     int targetX = static_cast<int>(std::lround(actualCenterGlobalX - 0.5 * static_cast<qreal>(tipW)));
 
     if (const QScreen *screen = dockWin->screen() ? dockWin->screen() : tipWin->screen()) {
@@ -1451,7 +1471,7 @@ void DockWaveController::centerTooltipHorizontally(QWindow *tipWin)
         }
     }
 
-    if (std::abs(tipWin->x() - targetX) <= 1) {
+    if (tipWin->x() == targetX) {
         return;
     }
 

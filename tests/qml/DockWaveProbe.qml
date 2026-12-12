@@ -647,6 +647,17 @@ Item {
             throw new Error("pointer_exit_to_other_app_collapses: tooltip not horizontally centered ("
                 + actualTipCenterX.toFixed(1) + " != " + expectedTipCenterX.toFixed(1) + ")");
         }
+        // Simulate async ToolTipDelegate widening (e.g. "Notes" -> "Calendar") while
+        // already visible: widthChanged must re-center instead of drifting right.
+        const prevW = tooltipWindow.width;
+        tooltipWindow.width = prevW + 24;
+        LauncherInteraction.pauseForEvents(60);
+        const widenedCenterX = tooltipWindow.x + tooltipWindow.width / 2;
+        if (Math.abs(widenedCenterX - expectedTipCenterX) > 2.5) {
+            throw new Error("pointer_exit_to_other_app_collapses: tooltip drifted after async resize ("
+                + widenedCenterX.toFixed(1) + " != " + expectedTipCenterX.toFixed(1) + ")");
+        }
+        tooltipWindow.width = prevW;
         LauncherInteraction.leaveWindow(win);
         LauncherInteraction.pauseForEvents(450);
         assertAllNeutral("pointer_exit_to_other_app_collapses:tooltip_open");

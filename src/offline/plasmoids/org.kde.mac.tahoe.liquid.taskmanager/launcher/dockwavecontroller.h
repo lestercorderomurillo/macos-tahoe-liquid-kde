@@ -145,6 +145,7 @@ private Q_SLOTS:
     void onPanelLayoutChanged();
     void onTooltipVisibleChanged(bool visible);
     void onTooltipVisualParentChanged();
+    void onTooltipGeometryChanged();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
