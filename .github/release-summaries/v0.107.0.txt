@@ -1,0 +1,1 @@
+The Dock magnifies nearby icons as you move the pointer and respects your Apps icon and theme. Downloads labels look smoother. The battery menu shows Energy Mode, charge status and time remaining, and the charging bolt updates when you plug in.
