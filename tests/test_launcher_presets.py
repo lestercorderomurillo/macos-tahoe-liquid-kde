@@ -496,12 +496,17 @@ def test_custom_dock_icons_share_task_frame_geometry(repo, tmp_path, launcher_po
     # Execute the production delegate's complete icon box, including its
     # standalone state, margins and icon. Only its task-model inputs are faked.
     reference = '''import QtQuick
+import org.kde.mac.tahoe.launcher as NativeLauncher
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.plasma.core as PlasmaCore
 Item {
     id: task
     property alias iconItem: icon
+    property alias artworkItem: artwork
+    readonly property bool dockWaveEligible: !vertical
+    readonly property real configuredDockScale: 1.5
+    readonly property string dockIconSource: "folder"
     property int location: PlasmaCore.Types.BottomEdge
     property bool inPopup: false
     property var smartLauncherItem: null

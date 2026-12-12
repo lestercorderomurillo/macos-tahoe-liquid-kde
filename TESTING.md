@@ -7,6 +7,14 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Dock clarity follow-up, 2026-12-12
+
+The first preview used Breeze, a substitute launcher icon and an older Liquid Glass build. Its square tooltip corners disappeared with the current KWin effect. The guest reported the expected build identity (`2c88367ee043`) and ready shaders. The refreshed preview used the original view-app-grid launcher, current Plasma themes and the verified Regular icon themes. Qt decoded 18,753 distinct installed files, checked 15,928 names per base theme and verified the embedded Dock resources.
+
+On KDE neon, Plasma and KWin 6.8.1, Wayland and VirGL at 3840 × 2160 and 2× scale, the 150% hover comparison showed smoother Calendar, Photos and Video edges. Three passes in each appearance tracked movement from Photos to Music after leaving the Dock. Clicking Files opened the file manager and Alt+F4 closed it. Single-step synthetic pointer jumps sometimes left the old label visible until another motion event. The repeated passes used incremental motion. The optional Panel Colorizer blur module was unavailable. These were isolated component checks with a disposable overlay, without a full installer run, physical input, X11 or Golden Gate coverage.
+
+31 selected task manager, launcher and plasmoid tests passed, including smooth scaling of embedded raster artwork and task geometry across display scales. The component manifest verified.
+
 ## Local Dock, Downloads and battery preview, 2026-12-12
 
 The local preview combines #210, #211 and #218 on dev at `a0a2b27d`. The task manager, desktop controls, plasmoid installation, component cache, localization, multilingual and Dock zoom checks passed (222 tests). The QML probe exercises the wave at an icon center and a mirrored midpoint, then checks the reset during drag. The component manifest verified.

@@ -276,6 +276,27 @@ PlasmaCore.ToolTipArea {
         }
     }
 
+    // ToolTipArea accepts hover events, so observe the delegate directly.
+    // Map back to the unscaled row to keep the wave under the pointer.
+    HoverHandler {
+        id: dockPointer
+        enabled: task.dockWaveEligible && !task.tasksRoot.dragSource
+        blocking: false
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onPointChanged: {
+            if (hovered) task.followDockPointer();
+        }
+        onHoveredChanged: {
+            if (hovered) task.followDockPointer();
+            else if (task.tasksRoot.dockHoverOwner === task) task.tasksRoot.resetDockHover();
+        }
+    }
+
+    function followDockPointer(): void {
+        tasksRoot.dockHoverOwner = task;
+        tasksRoot.updateDockHover(task.mapToItem(tasksRoot.taskList, dockPointer.point.position).x);
+    }
+
     onContainsMouseChanged: {
         if (containsMouse) {
             task.forceActiveFocus(Qt.MouseFocusReason);
@@ -645,25 +666,38 @@ PlasmaCore.ToolTipArea {
             return margin;
         }
 
-        Kirigami.Icon {
+        Item {
             id: icon
-
             anchors.fill: parent
-
             scale: tasksRoot.iconsOnly && !task.inPopup ? NativeLauncher.DockMetrics.artworkScale : 1
-            active: task.highlighted
-            enabled: true
 
-            // A cached QIcon can retain the outgoing theme's pixmap.
-            source: task.dockIconSource
+            // Allocate once for the largest wave instead of stretching the
+            // resting texture or reloading the icon on every pointer move.
+            // Keep the drag image, bounce and layout at their original size.
+            Kirigami.Icon {
+                id: artwork
+                readonly property bool highResolution: task.dockWaveEligible && task.configuredDockScale > 1 && extent > 24
+                readonly property real extent: Kirigami.Units.iconSizes.roundedIconSize(Math.min(icon.width, icon.height))
+                anchors.centerIn: parent
+                width: highResolution ? 2 * extent : icon.width
+                height: highResolution ? 2 * extent : icon.height
+                roundToIconSize: !highResolution
+                scale: highResolution ? 0.5 : 1
+                smooth: true
+                active: task.highlighted
+                enabled: true
 
-            Connections {
-                target: tasksRoot.iconThemeWatcher
-                function onChanged() {
-                    icon.source = "";
-                    Qt.callLater(() => {
-                        icon.source = Qt.binding(() => task.dockIconSource);
-                    });
+                // A cached QIcon can retain the outgoing theme's pixmap.
+                source: task.dockIconSource
+
+                Connections {
+                    target: tasksRoot.iconThemeWatcher
+                    function onChanged() {
+                        artwork.source = "";
+                        Qt.callLater(() => {
+                            artwork.source = Qt.binding(() => task.dockIconSource);
+                        });
+                    }
                 }
             }
 

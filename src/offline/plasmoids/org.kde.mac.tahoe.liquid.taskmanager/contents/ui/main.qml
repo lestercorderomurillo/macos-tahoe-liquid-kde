@@ -185,7 +185,10 @@ PlasmoidItem {
         dockHoverProgress = 1.0;
     }
 
+    property Item dockHoverOwner: null
+
     function resetDockHover(): void {
+        dockHoverOwner = null;
         dockHoverProgress = 0.0;
     }
 
@@ -624,18 +627,6 @@ PlasmoidItem {
 
                 count: tasksModel.count
                 onCountChanged: tasks.resetDockHover()
-
-                HoverHandler {
-                    enabled: tasks.parabolicMagnificationEnabled && !tasks.dragSource
-                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                    onHoveredChanged: {
-                        if (hovered) tasks.updateDockHover(point.position.x);
-                        else tasks.resetDockHover();
-                    }
-                    onPointChanged: {
-                        if (hovered) tasks.updateDockHover(point.position.x);
-                    }
-                }
 
                 readonly property real widthOccupation: taskRepeater.count / columns
                 readonly property real heightOccupation: taskRepeater.count / rows

@@ -5,6 +5,7 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 import QtQuick 2.15
+import QtQuick.Window 2.15
 import QtQuick.Layouts 1.15
 
 import org.kde.plasma.plasmoid 2.0
@@ -19,6 +20,9 @@ NativeLauncher.DockIcon {
     iconItem.color: "white"
     iconItem.isMask: GraphicsInfo.api === GraphicsInfo.Software
     layer.enabled: !iconItem.isMask
+    // Keep the tint pass at physical resolution on scaled displays.
+    layer.textureSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
+    layer.smooth: true
     layer.effect: WhiteInk {}
 
     readonly property bool useCustomButtonImage: (Plasmoid.configuration.useCustomButtonImage && Plasmoid.configuration.customButtonImage.length != 0)

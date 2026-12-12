@@ -166,7 +166,16 @@ int main(int argc, char **argv) {
                 assert(plate.red() + plate.green() + plate.blue() < 300);
             }
             const QIcon expected(root + (dark ? "/dark/" : "/light/") + QString::fromLatin1(role) + ".svg");
-            assert(actual == expected.pixmap(64,64).toImage());
+            const bool raster = dark && (QStringList{"calendar", "photos", "video", "browser"}.contains(role));
+            if (raster) {
+                const auto original = expected.pixmap(512, 512);
+                for (int size : {48, 64, 90, 112}) {
+                    const auto smooth = original.scaled(size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+                    assert(icon.pixmap(size, size).toImage() == smooth.toImage());
+                }
+            } else {
+                assert(actual == expected.pixmap(64,64).toImage());
+            }
         }
     }
 }
