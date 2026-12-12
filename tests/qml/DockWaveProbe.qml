@@ -657,6 +657,18 @@ Item {
             throw new Error("pointer_exit_to_other_app_collapses: tooltip drifted after async resize ("
                 + widenedCenterX.toFixed(1) + " != " + expectedTipCenterX.toFixed(1) + ")");
         }
+        // Simulate shared ToolTipDialog switching delegates (new delegate registers
+        // before old delegate unregisters): eventFilter must remain active and
+        // immediately re-center after a Plasma -13 px move.
+        NativeLauncher.DockWaveController.registerTooltipWindow(tooltipWindow);
+        NativeLauncher.DockWaveController.unregisterTooltipWindow(tooltipWindow);
+        tooltipWindow.x = Math.round(expectedTipCenterX - tooltipWindow.width / 2 - 13);
+        LauncherInteraction.pauseForEvents(60);
+        const switchedCenterX = tooltipWindow.x + tooltipWindow.width / 2;
+        if (Math.abs(switchedCenterX - expectedTipCenterX) > 2.5) {
+            throw new Error("pointer_exit_to_other_app_collapses: tooltip lost tracking after delegate switch ("
+                + switchedCenterX.toFixed(1) + " != " + expectedTipCenterX.toFixed(1) + ")");
+        }
         tooltipWindow.width = prevW;
         LauncherInteraction.leaveWindow(win);
         LauncherInteraction.pauseForEvents(450);

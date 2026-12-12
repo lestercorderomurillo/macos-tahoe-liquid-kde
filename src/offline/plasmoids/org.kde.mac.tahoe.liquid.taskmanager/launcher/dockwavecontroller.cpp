@@ -312,14 +312,24 @@ void DockWaveController::registerTooltipWindow(QWindow *window)
         std::remove_if(m_tooltipWindows.begin(), m_tooltipWindows.end(),
                        [](const QPointer<QWindow> &w) { return w.isNull(); }),
         m_tooltipWindows.end());
+    // Multiple DockToolTip delegates share Plasma's single ToolTipDialog window.
+    // Reference-count registrations so switching icons (new delegate registers
+    // before old delegate unregisters) never strips the eventFilter.
+    const int nextRefs = m_tooltipRefCounts.value(window, 0) + 1;
+    m_tooltipRefCounts.insert(window, nextRefs);
     for (const auto &existing : m_tooltipWindows) {
         if (existing == window) {
+            if (window->isVisible()) {
+                scheduleTooltipCenter(window);
+            }
             return;
         }
     }
     if (m_tooltipWindows.size() >= kMaxTrackedTooltips) {
         if (auto *oldest = m_tooltipWindows.front().data(); oldest && !isDockWindow(oldest)) {
             oldest->removeEventFilter(this);
+            m_tooltipRefCounts.remove(oldest);
+            m_pendingTooltipCenters.remove(oldest);
         }
         m_tooltipWindows.removeFirst();
     }
@@ -338,6 +348,7 @@ void DockWaveController::registerTooltipWindow(QWindow *window)
         }
     }
     connect(window, &QObject::destroyed, this, [this, window] {
+        m_tooltipRefCounts.remove(window);
         m_pendingTooltipCenters.remove(window);
         m_tooltipWindows.erase(
             std::remove_if(m_tooltipWindows.begin(), m_tooltipWindows.end(),
@@ -383,6 +394,12 @@ void DockWaveController::unregisterTooltipWindow(QWindow *window)
     if (!window || isDockWindow(window)) {
         return;
     }
+    const int remaining = m_tooltipRefCounts.value(window, 0) - 1;
+    if (remaining > 0) {
+        m_tooltipRefCounts.insert(window, remaining);
+        return;
+    }
+    m_tooltipRefCounts.remove(window);
     window->removeEventFilter(this);
     m_pendingTooltipCenters.remove(window);
     m_tooltipWindows.erase(
@@ -1373,7 +1390,9 @@ bool DockWaveController::hasVisibleTooltipNear(QQuickWindow *dockWindow, const W
         const bool verticalAdjacent = tipRect.bottom() >= extendedGlobal.top() - 120.0
             && tipRect.top() <= extendedGlobal.bottom() + 120.0;
         if (horizontalOverlap && verticalAdjacent) {
-            registerTooltipWindow(candidate);
+            if (!m_tooltipRefCounts.contains(candidate)) {
+                registerTooltipWindow(candidate);
+            }
             return true;
         }
     }

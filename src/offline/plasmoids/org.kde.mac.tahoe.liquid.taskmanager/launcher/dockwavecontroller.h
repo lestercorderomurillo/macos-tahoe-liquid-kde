@@ -237,6 +237,7 @@ private:
 
     QHash<QQuickWindow *, WindowState> m_windows;
     QVector<QPointer<QWindow>> m_tooltipWindows;
+    QHash<QWindow *, int> m_tooltipRefCounts;
     QSet<QWindow *> m_pendingTooltipCenters;
     bool m_repositioningTooltip = false;
     QPointer<QWindow> m_hoveredTooltip;
