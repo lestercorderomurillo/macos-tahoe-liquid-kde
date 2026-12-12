@@ -7,6 +7,10 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.107.0 source update
+
+On 2026-12-12, an isolated v0.106.13 installer first exercised the candidate with local release metadata and Git transport. After publication, a fresh v0.106.13 checkout discovered v0.107.0 on the public experimental channel with `./installer --check-update`. Running `./installer --update` advanced the checkout to the tagged commit `856f6a8fb207`. VERSION matched and a second check reported it current. This covered the installer source update. The maintainer approved the combined candidate after reviewing the Apps icon correction. Desktop coverage and its limits are recorded below.
+
 ## Apps button, 2026-12-12
 
 In a disposable KDE neon guest with Plasma 6.8.1 on Wayland at 200% scale, the Dock showed the Regular light and dark grids, a named Firefox icon and a custom SVG. An absolute path and a file URL both preserved the SVG despite a theme icon with the same basename. Disabling the override restored the grid. Configuration changes used Plasma scripting. The settings dialog was not exercised.
