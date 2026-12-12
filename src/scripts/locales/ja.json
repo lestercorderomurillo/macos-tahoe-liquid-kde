@@ -2015,5 +2015,13 @@
   "{value1} sound theme removed": "{value1} 音響テーマ削除",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} 壁紙 — {n_inst} 設置されている {n_re} インストール",
   "{v} removed": "{v} 削除",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 発見されていません — Nautilusブックマークを跳ね出す"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 発見されていません — Nautilusブックマークを跳ね出す",
+  "%1 min": "%1分",
+  "%1 hr": "%1時間",
+  "%1 hr %2 min": "%1時間%2分",
+  "%1 until full": "フル充電まで%1",
+  "%1 remaining": "残り%1",
+  "Not charging": "充電していません",
+  "Not charging · %1": "充電していません · %1",
+  "Energy Information…": "エネルギー情報…"
 }

@@ -2015,5 +2015,13 @@
   "{value1} sound theme removed": "{value1} 声主题删除",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} 壁纸 — {n_inst} 装备 {n_re} 重新安装",
   "{v} removed": "{v} 删除",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 没有找到 — 跳过Nautilus 书签"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 没有找到 — 跳过Nautilus 书签",
+  "%1 min": "%1 分钟",
+  "%1 hr": "%1 小时",
+  "%1 hr %2 min": "%1 小时 %2 分钟",
+  "%1 until full": "%1后充满",
+  "%1 remaining": "剩余 %1",
+  "Not charging": "未在充电",
+  "Not charging · %1": "未在充电 · %1",
+  "Energy Information…": "能源信息…"
 }

@@ -20,6 +20,10 @@ QQC.AbstractButton {
     property bool disclosure: false
     property bool opened: false
     property string detail
+    // A selected row may carry its own colour, such as Low Power's yellow:
+    // the disc takes the colour and the symbol turns dark on it.
+    property color tint: "transparent"
+    readonly property bool tinted: selected && tint.a > 0
     readonly property bool lightMode: Kirigami.Theme.textColor.r * 0.2126 + Kirigami.Theme.textColor.g * 0.7152 + Kirigami.Theme.textColor.b * 0.0722 < 0.5
     implicitHeight: 32
     implicitWidth: 270
@@ -37,14 +41,14 @@ QQC.AbstractButton {
             visible: row.symbol.length > 0
             implicitWidth: 26; implicitHeight: 26; radius: 13
             // macOS Tahoe: the active item is a white disc with a blue symbol.
-            color: row.selected ? (row.lightMode ? "#008aff" : "white") : row.lightMode ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.22)
+            color: row.tinted ? row.tint : row.selected ? (row.lightMode ? "#008aff" : "white") : row.lightMode ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.22)
             Kirigami.Icon {
                 anchors.centerIn: parent
                 width: 16; height: 16
                 roundToIconSize: false
                 source: Style.symbol(row.symbol)
                 isMask: true
-                color: row.selected ? (row.lightMode ? "white" : "#008aff") : caption.color
+                color: row.tinted ? "#1d1d1f" : row.selected ? (row.lightMode ? "white" : "#008aff") : caption.color
                 visible: !row.busy
             }
             QQC.BusyIndicator { anchors.centerIn: parent; width: 22; height: 22; running: row.busy; visible: running }

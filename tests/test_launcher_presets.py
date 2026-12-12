@@ -837,6 +837,9 @@ def test_dock_spacing_is_not_configurable(repo):
 def test_dock_hover_zoom_is_reduced_and_centered(repo, tmp_path, launcher_popup_module):
     """Execute production task transforms and shared end-icon rendering together."""
     task = (plasmoids.TASKMANAGER_SRC / 'contents/ui/Task.qml').read_text()
+    main = (plasmoids.TASKMANAGER_SRC / 'contents/ui/main.qml').read_text()
+    wave = main[main.index('    readonly property bool parabolicMagnificationEnabled:'):
+                main.index('    Connections {', main.index('    function resetDockHover'))]
     transforms = task[task.index('    readonly property bool dockMagnified:'):task.index('    active: !inPopup')]
     qml = r'''import QtQuick
 import org.kde.plasma.core as PlasmaCore
@@ -849,12 +852,23 @@ Item {
     property bool panel: true
     property bool popup: false
     property real amount: 110
-    QtObject { id: tasksRoot; property bool vertical: root.vertical }
+    readonly property Item tasksRoot: root
+    property bool iconsOnly: false
+    property bool dragSource: false
+    QtObject { id: taskList; property int rows: 1 }
+    QtObject {
+        id: taskRepeater
+        property int count: 7
+        property bool mirrored: false
+        function itemAt(i) { return {x: (mirrored ? 6 - i : i) * 56, width: 52}; }
+    }
+    WAVE
     QtObject { id: plasmoid; property QtObject configuration: QtObject { property real dockMagnification: root.amount } }
     Item {
         id: task; x: 130; y: 10; width: 52; height: 68
         property bool inPopup: root.popup
         property bool containsMouse: root.hovering
+        property int index: 2
         TRANSFORMS
     }
     NativeLauncher.DockIcon {
@@ -888,6 +902,26 @@ Item {
             let taskScale = root.hovering && !root.vertical && !root.popup
                 ? 1 + (Math.max(100, Math.min(150, root.amount)) / 100 - 1) * 0.9 : 1;
             let endScale = root.hovering && root.panel && !root.vertical ? 1.09 : 1;
+            if (tasksRoot.iconsOnly) {
+                const factor = i => tasksRoot.magnificationFactorForIndex(i);
+                if (root.phase === 8) {
+                    if (Math.abs(task.scale - 1.45) > 0.001 || task.dockHoverLift <= 0
+                        || task.dockHoverLift > 4 || !(factor(2) > factor(1) && factor(1) > factor(0))
+                        || factor(1) !== factor(3) || factor(5) !== 0) Qt.exit(1);
+                    taskRepeater.mirrored = true;
+                    tasksRoot.updateDockHover(26 + 3.5 * 56);
+                } else if (root.phase === 9) {
+                    if (Math.abs(factor(2) - factor(3)) > 0.001 || factor(2) <= 0) Qt.exit(1);
+                    tasksRoot.resetDockHover();
+                    tasksRoot.dragSource = true;
+                    tasksRoot.updateDockHover(26);
+                } else {
+                    if (task.scale !== 1 || tasksRoot.continuousHoverPosition !== -1) Qt.exit(1);
+                    else { console.info("DOCK_ZOOM_OK"); Qt.exit(0); }
+                }
+                ++root.phase;
+                return;
+            }
             if (!root.check(task, taskScale) || !root.check(launcher, endScale) || !root.check(trash, endScale)) return;
             switch (++root.phase) {
             case 1: root.hovering = true; break;
@@ -897,12 +931,15 @@ Item {
             case 5: root.panel = true; root.popup = false; root.amount = 150; break;
             case 6: root.amount = 80; break;
             case 7: root.amount = 180; break;
-            default: console.info("DOCK_ZOOM_OK"); Qt.exit(0);
+            case 8:
+                tasksRoot.iconsOnly = true;
+                tasksRoot.updateDockHover(26 + 2 * 56);
+                break;
             }
         }
     }
 }
-'''.replace('TRANSFORMS', transforms.replace('Plasmoid.configuration', 'plasmoid.configuration'))
+'''.replace('WAVE', wave).replace('TRANSFORMS', transforms.replace('Plasmoid.configuration', 'plasmoid.configuration'))
     path = tmp_path / 'DockZoom.qml'
     path.write_text(qml)
     result = subprocess.run([str(launcher_popup_module.parent / 'dockgeometryprobe'), str(path)],

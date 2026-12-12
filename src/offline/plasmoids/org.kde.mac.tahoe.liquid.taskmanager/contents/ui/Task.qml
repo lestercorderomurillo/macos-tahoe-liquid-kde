@@ -126,18 +126,30 @@ PlasmaCore.ToolTipArea {
         || (task.contextMenu && task.contextMenu.status === PlasmaExtras.Menu.Open)
         || (!!tasksRoot.groupDialog && tasksRoot.groupDialog.visualParent === task)
     readonly property bool dockMagnified: !inPopup && !tasksRoot.vertical && containsMouse
+    readonly property bool dockWaveEligible: !inPopup && tasksRoot.parabolicMagnificationEnabled
+    readonly property real dockWaveFactor: dockWaveEligible
+        ? tasksRoot.magnificationFactorForIndex(index) : 0.0
     readonly property real configuredDockScale: Math.max(
         1.0, Math.min(1.5, Number(Plasmoid.configuration.dockMagnification) / 100.0))
     readonly property real reducedDockScale: 1.0 + (configuredDockScale - 1.0) * 0.9
-    readonly property real dockScale: dockMagnified ? reducedDockScale : 1.0
+    readonly property real dockScale: dockWaveEligible
+        ? 1.0 + (reducedDockScale - 1.0) * dockWaveFactor
+        : (dockMagnified ? reducedDockScale : 1.0)
+    // Lift from the center within the panel's headroom. Scaling around
+    // the bottom edge would push large icons under the tooltip.
+    readonly property real dockHoverLift: dockWaveEligible
+        ? height * (dockScale - 1.0) / 15 : 0.0
+    readonly property int dockZ: dockWaveEligible
+        ? Math.round((dockScale - 1.0) * 100.0) : (dockMagnified ? 10 : 0)
 
     // Transform the complete delegate so badges, audio/mute controls, progress,
     // and group indicators stay attached to the icon during magnification.
     // Layout geometry remains unchanged, so neighbouring tasks do not jump.
-    z: dockMagnified ? 10 : 0
+    z: dockZ
     scale: dockScale
     transformOrigin: Item.Center
     Behavior on scale {
+        enabled: !task.dockWaveEligible
         NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
     }
 
@@ -205,9 +217,17 @@ PlasmaCore.ToolTipArea {
             }
         }
     }
-    transform: Translate {
-        id: translateTransform
-    }
+    transform: [
+        Translate {
+            id: translateTransform
+        },
+        Translate {
+            y: task.dockWaveEligible
+                ? (Plasmoid.location === PlasmaCore.Types.TopEdge
+                    ? task.dockHoverLift : -task.dockHoverLift)
+                : 0
+        }
+    ]
 
     Accessible.name: model.display
     Accessible.description: {

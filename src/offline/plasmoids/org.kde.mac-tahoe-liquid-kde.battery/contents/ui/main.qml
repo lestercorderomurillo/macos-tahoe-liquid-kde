@@ -31,7 +31,8 @@ PlasmoidItem {
             id: batteryGlyph
             Controls.BatteryGlyph {
                 percent: power.percent
-                charging: power.pluggedIn
+                charging: power.state === Power.BatteryControlModel.Charging
+                plugged: power.pluggedIn && power.state !== Power.BatteryControlModel.Discharging
                 lowPower: profiles.activeProfile === "power-saver"
                 color: button.glyphColor
             }

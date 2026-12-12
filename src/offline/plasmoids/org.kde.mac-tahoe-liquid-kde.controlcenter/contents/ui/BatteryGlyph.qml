@@ -19,12 +19,17 @@ Item {
     id: glyph
     objectName: "batteryGlyph"
     property real percent: 0
+    // A bolt while charging; a plug while on power without charging, when
+    // full or held at a charge limit. Neither while the battery drains,
+    // even on an adapter too weak to keep up.
     property bool charging: false
+    property bool plugged: false
+    readonly property bool showPlug: plugged && !charging
     property bool lowPower: false
     property bool showPercent: true
     property color color: "white"
     readonly property real level: Math.max(0, Math.min(100, Number(percent) || 0))
-    readonly property bool critical: !charging && level <= 10
+    readonly property bool critical: !charging && !plugged && level <= 10
     // macOS fills the capsule red when nearly empty and yellow in Low Power Mode.
     readonly property color fillColor: critical ? "#ff3b30" : lowPower ? "#ffcc00" : color
     readonly property string caption: showPercent ? String(Math.round(level)) : ""
@@ -35,7 +40,7 @@ Item {
     readonly property size layerSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio * 2),
                                                Math.ceil(height * Screen.devicePixelRatio * 2))
 
-    readonly property bool cut: caption.length > 0 || charging
+    readonly property bool cut: caption.length > 0 || charging || showPlug
     Item {
         id: art
         anchors.fill: parent
@@ -71,22 +76,32 @@ Item {
         anchors.fill: parent
         visible: glyph.cut
         source: art
-        maskSource: cutout
+        maskSource: cutoutSource
         invert: true
+    }
+    // A hidden mask item counts its children as hidden too, so a bolt or
+    // digits that change after the first frame never reach the mask: plugging
+    // in after login showed a gap without a bolt. Keep the item visible and
+    // hide it from the scene through the texture instead.
+    ShaderEffectSource {
+        id: cutoutSource
+        anchors.fill: parent
+        visible: false
+        sourceItem: glyph.cut ? cutout : null
+        hideSource: true
+        smooth: true
+        textureSize: glyph.layerSize
     }
     // White where the capsule is cut away.
     Item {
         id: cutout
         anchors.fill: parent
-        visible: false
-        layer.enabled: glyph.cut
-        layer.smooth: true
-        layer.textureSize: glyph.layerSize
         Row {
             x: (body.width - width) / 2
             y: (body.height - height) / 2
             spacing: 0.5
             Shape {
+                objectName: "batteryGlyphBolt"
                 visible: glyph.charging
                 width: 6; height: 10
                 anchors.verticalCenter: parent.verticalCenter
@@ -103,6 +118,20 @@ Item {
                     PathLine { x: 3.9; y: 0 }
                 }
             }
+            Item {
+                objectName: "batteryGlyphPlug"
+                visible: glyph.showPlug
+                width: 6.2; height: 10
+                anchors.verticalCenter: parent.verticalCenter
+                clip: true
+                Image {
+                    anchors.centerIn: parent
+                    width: 12; height: 12
+                    sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio * 2), Math.ceil(height * Screen.devicePixelRatio * 2))
+                    source: Qt.resolvedUrl("symbols/mttkde-control-powerplug.svg")
+                    smooth: true
+                }
+            }
             Text {
                 objectName: "batteryGlyphCaption"
                 visible: text.length > 0
@@ -112,7 +141,7 @@ Item {
                 text: glyph.caption
                 color: "white"
                 font.family: Style.family
-                font.pixelSize: glyph.charging && glyph.caption.length > 2 ? 9 : 10
+                font.pixelSize: (glyph.charging || glyph.showPlug) && glyph.caption.length > 2 ? 9 : 10
                 font.weight: Font.DemiBold
                 font.letterSpacing: -0.2
                 renderType: Text.QtRendering

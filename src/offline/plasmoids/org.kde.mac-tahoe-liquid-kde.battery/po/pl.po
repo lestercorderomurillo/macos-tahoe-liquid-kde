@@ -17,8 +17,23 @@ msgstr "%1 (ukończono)"
 msgid "%1 (Paused)"
 msgstr "%1 (wstrzymano)"
 
+msgid "%1 hr"
+msgstr "%1 godz."
+
+msgid "%1 hr %2 min"
+msgstr "%1 godz. %2 min"
+
+msgid "%1 min"
+msgstr "%1 min"
+
 msgid "%1 of %2"
 msgstr "%1 z %2"
+
+msgid "%1 remaining"
+msgstr "Pozostało %1"
+
+msgid "%1 until full"
+msgstr "Pełne naładowanie za %1"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -119,11 +134,17 @@ msgstr "Nie przeszkadzać"
 msgid "Edit Controls"
 msgstr "Edycja kontrol"
 
+msgid "Energy Information…"
+msgstr "Informacje o energii…"
+
 msgid "Energy Mode"
 msgstr "Mód energetyczny"
 
 msgid "Energy mode"
 msgstr "Tryb energetyczny"
+
+msgid "Estimating time remaining…"
+msgstr "Szacunkowe pozostałe czas…"
 
 msgid "Ethernet"
 msgstr "Ethernet"
@@ -148,9 +169,6 @@ msgstr "Ukryj ukryte ikony"
 
 msgid "Hide widgets and mute alerts"
 msgstr "Ukryj widżety i wycisz alerty"
-
-msgid "High Power"
-msgstr "Wysoka moc"
 
 msgid "Known Networks"
 msgstr "Znane sieci"
@@ -190,6 +208,12 @@ msgstr "Brak powiadomień"
 
 msgid "No paired devices"
 msgstr "Brak sparowanych urządzeń"
+
+msgid "Not charging"
+msgstr "Nie ładuje się"
+
+msgid "Not charging · %1"
+msgstr "Nie ładuje się · %1"
 
 msgid "Not connected"
 msgstr "Nie połączono"
@@ -238,6 +262,9 @@ msgstr "Wstrzymaj"
 
 msgid "Pause notifications for one hour"
 msgstr "Powiadomienia zawieszają się przez godzinę"
+
+msgid "Performance"
+msgstr "Wydajność"
 
 msgid "Play or pause"
 msgstr "/Zagraj lub przerwij"

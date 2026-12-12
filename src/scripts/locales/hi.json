@@ -2015,5 +2015,13 @@
   "{value1} sound theme removed": "{value1} ध्वनि विषय हटाया गया",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} वॉलपेपर — {n_inst} स्थापित, {n_re} पुनः स्थापित किया गया",
   "{v} removed": "{v} हटाया गया",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs नहीं मिला — Nautilus बुकमार्क छोड़ना"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs नहीं मिला — Nautilus बुकमार्क छोड़ना",
+  "%1 min": "%1 मि",
+  "%1 hr": "%1 घं",
+  "%1 hr %2 min": "%1 घं %2 मि",
+  "%1 until full": "पूरा चार्ज होने में %1",
+  "%1 remaining": "%1 शेष",
+  "Not charging": "चार्ज नहीं हो रही",
+  "Not charging · %1": "चार्ज नहीं हो रही · %1",
+  "Energy Information…": "ऊर्जा जानकारी…"
 }

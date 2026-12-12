@@ -17,8 +17,23 @@ msgstr "%1（已完成）"
 msgid "%1 (Paused)"
 msgstr "%1（已暂停）"
 
+msgid "%1 hr"
+msgstr "%1 小时"
+
+msgid "%1 hr %2 min"
+msgstr "%1 小时 %2 分钟"
+
+msgid "%1 min"
+msgstr "%1 分钟"
+
 msgid "%1 of %2"
 msgstr "%1 / %2"
+
+msgid "%1 remaining"
+msgstr "剩余 %1"
+
+msgid "%1 until full"
+msgstr "%1后充满"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -116,11 +131,17 @@ msgstr "勿扰模式"
 msgid "Edit Controls"
 msgstr "编辑控制"
 
+msgid "Energy Information…"
+msgstr "能源信息…"
+
 msgid "Energy Mode"
 msgstr "电源模式"
 
 msgid "Energy mode"
 msgstr "电源模式"
+
+msgid "Estimating time remaining…"
+msgstr "正在估算剩余时间…"
 
 msgid "Ethernet"
 msgstr "以太网"
@@ -145,9 +166,6 @@ msgstr "收起隐藏的图标"
 
 msgid "Hide widgets and mute alerts"
 msgstr "隐藏小组件并静音提醒"
-
-msgid "High Power"
-msgstr "高功率"
 
 msgid "Known Networks"
 msgstr "已知网络"
@@ -187,6 +205,12 @@ msgstr "没有通知"
 
 msgid "No paired devices"
 msgstr "没有已配对的设备"
+
+msgid "Not charging"
+msgstr "未在充电"
+
+msgid "Not charging · %1"
+msgstr "未在充电 · %1"
 
 msgid "Not connected"
 msgstr "未连接"
@@ -235,6 +259,9 @@ msgstr "暂停"
 
 msgid "Pause notifications for one hour"
 msgstr "暂停通知一小时"
+
+msgid "Performance"
+msgstr "性能"
 
 msgid "Play or pause"
 msgstr "播放或暂停"

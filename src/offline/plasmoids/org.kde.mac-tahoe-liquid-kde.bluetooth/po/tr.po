@@ -17,8 +17,23 @@ msgstr "%1 (Tamamlandı)"
 msgid "%1 (Paused)"
 msgstr "%1 (Duraklatıldı)"
 
+msgid "%1 hr"
+msgstr "%1 sa"
+
+msgid "%1 hr %2 min"
+msgstr "%1 sa %2 dk"
+
+msgid "%1 min"
+msgstr "%1 dk"
+
 msgid "%1 of %2"
 msgstr "%1 / %2"
+
+msgid "%1 remaining"
+msgstr "%1 kaldı"
+
+msgid "%1 until full"
+msgstr "Dolmasına %1"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -116,11 +131,17 @@ msgstr "Rahatsız etmeyin"
 msgid "Edit Controls"
 msgstr "Kontrolleri Düzenle"
 
+msgid "Energy Information…"
+msgstr "Enerji Bilgisi…"
+
 msgid "Energy Mode"
 msgstr "Enerji Modu"
 
 msgid "Energy mode"
 msgstr "Enerji modusu"
+
+msgid "Estimating time remaining…"
+msgstr "Geri kalan süreyi tahmin etmek…"
 
 msgid "Ethernet"
 msgstr "Ethernet"
@@ -145,9 +166,6 @@ msgstr "Gizli simgeler gizle"
 
 msgid "Hide widgets and mute alerts"
 msgstr "Araç takımlarını gizle ve uyarıları sessize al"
-
-msgid "High Power"
-msgstr "Yüksek Güç"
 
 msgid "Known Networks"
 msgstr "Bilinen Ağlar"
@@ -187,6 +205,12 @@ msgstr "İletişim yok"
 
 msgid "No paired devices"
 msgstr "Eşlenmiş aygıt yok"
+
+msgid "Not charging"
+msgstr "Şarj olmuyor"
+
+msgid "Not charging · %1"
+msgstr "Şarj olmuyor · %1"
 
 msgid "Not connected"
 msgstr "Bağlı değil"
@@ -235,6 +259,9 @@ msgstr "Duraklat"
 
 msgid "Pause notifications for one hour"
 msgstr "İletişimleri bir saatlik duraklama"
+
+msgid "Performance"
+msgstr "Başarım"
 
 msgid "Play or pause"
 msgstr "Çalın veya durun"

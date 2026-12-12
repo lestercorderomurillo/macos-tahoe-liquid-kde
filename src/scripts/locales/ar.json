@@ -2015,5 +2015,13 @@
   "{value1} sound theme removed": "{value1} موضوع الصوت تم إزالة",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} الأوراق الجدارية — {n_inst} المثبتة {n_re} إعادة تثبيتها",
   "{v} removed": "{v} إزالة",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs لم يتم العثور عليها — القفز Nautilus علامات التسجيل"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs لم يتم العثور عليها — القفز Nautilus علامات التسجيل",
+  "%1 min": "%1 د",
+  "%1 hr": "%1 س",
+  "%1 hr %2 min": "%1 س %2 د",
+  "%1 until full": "%1 حتى الامتلاء",
+  "%1 remaining": "متبقٍ %1",
+  "Not charging": "لا تشحن",
+  "Not charging · %1": "لا تشحن · %1",
+  "Energy Information…": "معلومات الطاقة…"
 }

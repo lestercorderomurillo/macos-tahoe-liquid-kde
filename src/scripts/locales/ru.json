@@ -2015,5 +2015,13 @@
   "{value1} sound theme removed": "Звуковая тема {value1} удалена",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "Обои ({value1}) — установлено: {n_inst}, переустановлено: {n_re}",
   "{v} removed": "{v}: удалено",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs не найден — закладки Nautilus пропущены"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs не найден — закладки Nautilus пропущены",
+  "%1 min": "%1 мин",
+  "%1 hr": "%1 ч",
+  "%1 hr %2 min": "%1 ч %2 мин",
+  "%1 until full": "До полной зарядки %1",
+  "%1 remaining": "Осталось %1",
+  "Not charging": "Не заряжается",
+  "Not charging · %1": "Не заряжается · %1",
+  "Energy Information…": "Сведения об энергопотреблении…"
 }

@@ -17,8 +17,23 @@ msgstr "%1 (voltooid)"
 msgid "%1 (Paused)"
 msgstr "%1 (gepauzeerd)"
 
+msgid "%1 hr"
+msgstr "%1 u"
+
+msgid "%1 hr %2 min"
+msgstr "%1 u %2 min"
+
+msgid "%1 min"
+msgstr "%1 min"
+
 msgid "%1 of %2"
 msgstr "%1 van %2"
+
+msgid "%1 remaining"
+msgstr "Nog %1"
+
+msgid "%1 until full"
+msgstr "Vol over %1"
 
 msgid "%1 — %2%"
 msgstr "%1 — %2%"
@@ -119,11 +134,17 @@ msgstr "Niet storen"
 msgid "Edit Controls"
 msgstr "Bewerkingsbeheer"
 
+msgid "Energy Information…"
+msgstr "Energie-informatie…"
+
 msgid "Energy Mode"
 msgstr "Energie-modus"
 
 msgid "Energy mode"
 msgstr "Energie-modus"
+
+msgid "Estimating time remaining…"
+msgstr "Schatting van de resterende tijd…"
 
 msgid "Ethernet"
 msgstr "Ethernet"
@@ -148,9 +169,6 @@ msgstr "Verberg verborgen iconen"
 
 msgid "Hide widgets and mute alerts"
 msgstr "Widgets verbergen en meldingsgeluiden dempen"
-
-msgid "High Power"
-msgstr "Hoogste kracht"
 
 msgid "Known Networks"
 msgstr "Bekende netwerken"
@@ -190,6 +208,12 @@ msgstr "Geen meldingen"
 
 msgid "No paired devices"
 msgstr "Geen gekoppelde apparaten"
+
+msgid "Not charging"
+msgstr "Laadt niet op"
+
+msgid "Not charging · %1"
+msgstr "Laadt niet op · %1"
 
 msgid "Not connected"
 msgstr "Niet verbonden"
@@ -238,6 +262,9 @@ msgstr "Pauzeren"
 
 msgid "Pause notifications for one hour"
 msgstr "Een uur pauze maken van de kennisgevingen"
+
+msgid "Performance"
+msgstr "Prestatie"
 
 msgid "Play or pause"
 msgstr "Speel of pauze"

@@ -2015,5 +2015,13 @@
   "{value1} sound theme removed": "{value1} 음향 테마 제거",
   "{value1} wallpapers — {n_inst} installed, {n_re} reinstalled": "{value1} 벽화 — {n_inst} 설치된 {n_re} 다시 설치",
   "{v} removed": "{v} 삭제",
-  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 발견되지 않았습니다 — 점프 Nautilus 북마크"
+  "~/.config/user-dirs.dirs not found — skipping Nautilus bookmarks": "~/.config/user-dirs.dirs 발견되지 않았습니다 — 점프 Nautilus 북마크",
+  "%1 min": "%1분",
+  "%1 hr": "%1시간",
+  "%1 hr %2 min": "%1시간 %2분",
+  "%1 until full": "완충까지 %1",
+  "%1 remaining": "%1 남음",
+  "Not charging": "충전 안 됨",
+  "Not charging · %1": "충전 안 됨 · %1",
+  "Energy Information…": "에너지 정보…"
 }

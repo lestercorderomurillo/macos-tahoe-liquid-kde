@@ -7,6 +7,14 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Local Dock, Downloads and battery preview, 2026-12-12
+
+The local preview combines #210, #211 and #218 on dev at `a0a2b27d`. The task manager, desktop controls, plasmoid installation, component cache, localization, multilingual and Dock zoom checks passed (222 tests). The QML probe exercises the wave at an icon center and a mirrored midpoint, then checks the reset during drag. The component manifest verified.
+
+A disposable KDE neon guest ran Plasma and KWin 6.8.1 on Wayland with VirGL at 3840 × 2160 and 2× scale. The offline backend stopped at missing packages. The guest built the task manager and native launcher with CMake and loaded the affected applets directly. Pointer input exercised the horizontal Dock at 110%, 130% and 150%, moving across icons and leaving the row. The Downloads comparison used the same filenames with the original and candidate FileCard. The battery menu and Control Center used simulated charge states, power profiles and a peripheral. The bolt appeared after the simulated adapter transition, selecting Low Power changed the level bar, and Energy Information opened Info Center's Energy page. The guest had no physical battery data.
+
+Coverage excludes a complete installation, hardware power changes, Golden Gate, X11 and release updates. Discarding the guest overlay rolls back the desktop changes.
+
 ## Recommended v0.106.13 source update
 
 On 2026-12-10, 89 focused Dock tests passed on the stable release sources. After publication, an isolated v0.106.12 checkout discovered recommended v0.106.13 with `./installer --check-update`. Running `./installer --update` advanced it to tagged commit `f9ac7386068f`. A second check reported the installed version current. This exercised the public installer source update on the recommended channel.
