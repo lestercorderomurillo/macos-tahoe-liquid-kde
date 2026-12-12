@@ -32,6 +32,25 @@ def test_taskmanager_does_not_use_removed_window_thumbnail():
     assert offenders == []
 
 
+def test_parabolic_dock_hover_smooths_and_rises_from_the_panel_edge():
+    """The Dock wave should follow the pointer smoothly and lift with its scale."""
+    main = (UI / 'main.qml').read_text(encoding='utf-8')
+    task = (UI / 'Task.qml').read_text(encoding='utf-8')
+
+    assert re.search(r'Behavior on dockHoverProgress\s*\{\s*SmoothedAnimation\s*\{', main)
+    assert re.search(
+        r'Behavior on continuousHoverPosition\s*\{[^}]*SmoothedAnimation\s*\{', main, re.S
+    )
+    assert re.search(
+        r'transformOrigin:\s*dockWaveEligible\s*\?\s*'
+        r'\(Plasmoid\.location === PlasmaCore\.Types\.TopEdge \? Item\.Top : Item\.Bottom\)\s*'
+        r': Item\.Center',
+        task,
+    )
+    assert 'readonly property real dockHoverLift:' in task
+    assert 'task.dockHoverLift' in task
+
+
 def test_dock_themed_icons_follow_both_modes_and_preserve_custom_pixmaps(tmp_path):
     if not shutil.which('c++') or not shutil.which('pkg-config'):
         pytest.skip('C++ and Qt6 development files required')

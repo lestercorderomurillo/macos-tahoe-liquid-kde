@@ -115,6 +115,105 @@ PlasmoidItem {
 
     property alias taskList: taskList
 
+    // Keep the wave inside the single horizontal Icons-Only Dock row. The
+    // regular task manager and multi-row layouts retain their existing hover.
+    readonly property bool parabolicMagnificationEnabled: iconsOnly && !vertical
+        && taskList && taskList.rows === 1
+    onParabolicMagnificationEnabledChanged: {
+        if (!parabolicMagnificationEnabled) {
+            resetDockHover();
+        }
+    }
+    property int hoveredTaskIndex: -1
+    property real continuousHoverPosition: -1.0
+    property real dockHoverProgress: 0.0
+
+    Behavior on dockHoverProgress {
+        SmoothedAnimation {
+            velocity: 8.0
+        }
+    }
+
+    Behavior on continuousHoverPosition {
+        enabled: dockHoverProgress > 0.0 && continuousHoverPosition >= -0.5
+        SmoothedAnimation {
+            velocity: 18.0
+        }
+    }
+
+    onDockHoverProgressChanged: {
+        if (dockHoverProgress <= 0.0) {
+            continuousHoverPosition = -1.0;
+            hoveredTaskIndex = -1;
+        }
+    }
+
+    function magnificationFactorForIndex(index: int): real {
+        if (!parabolicMagnificationEnabled || dockHoverProgress <= 0.0
+                || !isFinite(index) || index < 0 || !isFinite(continuousHoverPosition)
+                || continuousHoverPosition < -0.5) {
+            return 0.0;
+        }
+
+        const distance = Math.abs(index - continuousHoverPosition);
+        const maxReach = 2.5; // Two neighboring icons with a smooth zero tail.
+        if (!isFinite(distance) || distance >= maxReach) {
+            return 0.0;
+        }
+
+        const u = distance / maxReach;
+        const linearFalloff = 1.0 - u;
+        const smoothTail = 0.5 * (1.0 + Math.cos(Math.PI * u));
+        // Parabolic falloff adapted on 2026-12-11 from Matt Anis' GPL-2.0-or-later
+        // macOS Dock plasmoid: https://github.com/Matt-Anis/plasma-macos-dock
+        const waveFactor = (0.6 * linearFalloff + 0.4 * smoothTail) * linearFalloff;
+        return Math.max(0.0, Math.min(1.0, dockHoverProgress * waveFactor));
+    }
+
+    Timer {
+        id: resetDockHoverTimer
+        interval: 140
+        repeat: false
+        onTriggered: tasks.dockHoverProgress = 0.0
+    }
+
+    function setDockHoverPosition(index: int, offsetRatio: real): void {
+        if (!parabolicMagnificationEnabled || dragSource || !isFinite(index)
+                || index < 0 || !isFinite(offsetRatio)) {
+            return;
+        }
+
+        resetDockHoverTimer.stop();
+        hoveredTaskIndex = index;
+        continuousHoverPosition = index + Math.max(-0.5, Math.min(0.5, offsetRatio));
+        dockHoverProgress = 1.0;
+    }
+
+    function setDockHoveredTask(index: int): void {
+        setDockHoverPosition(index, 0.0);
+    }
+
+    function clearDockHoveredTask(index: int): void {
+        if (hoveredTaskIndex === index) {
+            resetDockHoverTimer.restart();
+        }
+    }
+
+    function resetDockHover(): void {
+        resetDockHoverTimer.stop();
+        dockHoverProgress = 0.0;
+    }
+
+    Connections {
+        target: tasks.tasksModel
+        ignoreUnknownSignals: true
+        function onRowsMoved(): void { tasks.resetDockHover(); }
+        function onRowsInserted(): void { tasks.resetDockHover(); }
+        function onRowsRemoved(): void { tasks.resetDockHover(); }
+        function onLayoutChanged(): void { tasks.resetDockHover(); }
+        function onModelReset(): void { tasks.resetDockHover(); }
+    }
+
     readonly property NativeLauncher.IconThemeWatcher iconThemeWatcher: NativeLauncher.IconThemeWatcher {}
 
     preferredRepresentation: fullRepresentation
@@ -190,6 +289,8 @@ PlasmoidItem {
     onDragSourceChanged: {
         if (dragSource === null) {
             tasksModel.syncLaunchers();
+        } else {
+            resetDockHover();
         }
     }
 
@@ -537,6 +638,7 @@ PlasmoidItem {
                 }
 
                 count: tasksModel.count
+                onCountChanged: tasks.resetDockHover()
 
                 readonly property real widthOccupation: taskRepeater.count / columns
                 readonly property real heightOccupation: taskRepeater.count / rows

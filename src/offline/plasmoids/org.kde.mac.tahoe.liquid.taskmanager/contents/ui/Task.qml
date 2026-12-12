@@ -126,18 +126,34 @@ PlasmaCore.ToolTipArea {
         || (task.contextMenu && task.contextMenu.status === PlasmaExtras.Menu.Open)
         || (!!tasksRoot.groupDialog && tasksRoot.groupDialog.visualParent === task)
     readonly property bool dockMagnified: !inPopup && !tasksRoot.vertical && containsMouse
+    readonly property bool dockWaveEligible: !inPopup && tasksRoot.parabolicMagnificationEnabled
+    readonly property real dockWaveFactor: dockWaveEligible
+        ? tasksRoot.magnificationFactorForIndex(index) : 0.0
+    readonly property bool dockPointerHovered: dockWaveEligible
+        && (containsMouse || dockHoverHandler.hovered)
     readonly property real configuredDockScale: Math.max(
         1.0, Math.min(1.5, Number(Plasmoid.configuration.dockMagnification) / 100.0))
     readonly property real reducedDockScale: 1.0 + (configuredDockScale - 1.0) * 0.9
-    readonly property real dockScale: dockMagnified ? reducedDockScale : 1.0
+    readonly property real dockScale: dockWaveEligible
+        ? 1.0 + (reducedDockScale - 1.0) * dockWaveFactor
+        : (dockMagnified ? reducedDockScale : 1.0)
+    // Match the reference Dock's 12 px elevation at maximum magnification,
+    // scaling it down with the configured amount for a subtle default hover.
+    readonly property real dockHoverLift: dockWaveEligible
+        ? 12.0 * dockWaveFactor * (configuredDockScale - 1.0) / 0.5 : 0.0
+    readonly property int dockZ: dockWaveEligible
+        ? Math.round((dockScale - 1.0) * 100.0) : (dockMagnified ? 10 : 0)
 
     // Transform the complete delegate so badges, audio/mute controls, progress,
     // and group indicators stay attached to the icon during magnification.
     // Layout geometry remains unchanged, so neighbouring tasks do not jump.
-    z: dockMagnified ? 10 : 0
+    z: dockZ
     scale: dockScale
-    transformOrigin: Item.Center
+    transformOrigin: dockWaveEligible
+        ? (Plasmoid.location === PlasmaCore.Types.TopEdge ? Item.Top : Item.Bottom)
+        : Item.Center
     Behavior on scale {
+        enabled: !task.dockWaveEligible
         NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
     }
 
@@ -205,9 +221,17 @@ PlasmaCore.ToolTipArea {
             }
         }
     }
-    transform: Translate {
-        id: translateTransform
-    }
+    transform: [
+        Translate {
+            id: translateTransform
+        },
+        Translate {
+            y: task.dockWaveEligible
+                ? (Plasmoid.location === PlasmaCore.Types.TopEdge
+                    ? task.dockHoverLift : -task.dockHoverLift)
+                : 0
+        }
+    ]
 
     Accessible.name: model.display
     Accessible.description: {
@@ -263,6 +287,30 @@ PlasmaCore.ToolTipArea {
         } else {
             tasksRoot.toolTipOpenedByClick = null;
         }
+    }
+
+    onDockPointerHoveredChanged: {
+        if (dockPointerHovered) {
+            if (!tasksRoot.dragSource) {
+                tasksRoot.setDockHoveredTask(index);
+            }
+        } else {
+            tasksRoot.clearDockHoveredTask(index);
+        }
+    }
+
+    function reportDockHover(pos: point): void {
+        if (!dockWaveEligible || tasksRoot.dragSource || !isFinite(pos.x)) {
+            return;
+        }
+
+        const iconSpan = Math.max(1.0, iconBox.width);
+        let offsetRatio = (pos.x - iconBox.x - iconSpan / 2.0) / iconSpan;
+        if (tasksRoot.shouldBeMirrored(Plasmoid.configuration.reverseMode,
+                Application.layoutDirection, false)) {
+            offsetRatio = -offsetRatio;
+        }
+        tasksRoot.setDockHoverPosition(index, offsetRatio);
     }
 
     onHighlightedChanged: {
@@ -456,6 +504,22 @@ PlasmaCore.ToolTipArea {
                 task.showContextMenu({showAllPlaces: true})
             } else {
                 task.showContextMenu();
+            }
+        }
+    }
+
+    HoverHandler {
+        id: dockHoverHandler
+        enabled: task.dockWaveEligible && !tasksRoot.dragSource
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onHoveredChanged: {
+            if (hovered) {
+                task.reportDockHover(point.position);
+            }
+        }
+        onPointChanged: {
+            if (hovered) {
+                task.reportDockHover(point.position);
             }
         }
     }
