@@ -7,6 +7,12 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended v0.106.14 source update
+
+On 2026-12-12, an isolated v0.106.13 checkout applied the candidate using local metadata and Git transport. After publication, a fresh v0.106.13 checkout discovered v0.106.14 on the public recommended channel. Running `./installer --update` advanced it to the tagged commit `892d6f244bc2`. VERSION matched and a second check reported it current. This exercised the source update only.
+
+In an isolated dark Plasma viewer on Xvfb, the seven-column launcher measured 853 × 436 with Small icons. The caption bounds and keyboard focus checks passed. The maintainer approved the preview. The reporter’s distribution remains unknown. Wayland was not tested.
+
 ## Experimental v0.107.0 source update
 
 On 2026-12-12, an isolated v0.106.13 installer first exercised the candidate with local release metadata and Git transport. After publication, a fresh v0.106.13 checkout discovered v0.107.0 on the public experimental channel with `./installer --check-update`. Running `./installer --update` advanced the checkout to the tagged commit `856f6a8fb207`. VERSION matched and a second check reported it current. This covered the installer source update. The maintainer approved the combined candidate after reviewing the Apps icon correction. Desktop coverage and its limits are recorded below.
