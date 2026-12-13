@@ -1,23 +1,19 @@
 {
-  "version": "0.106.13",
+  "version": "0.106.14",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Recognize the task manager Dock during panel repair and screen switching, and restore the rounded bottom outline on the attached Dock while preserving floating clearance.",
+  "scope": "Keep application captions readable when smaller launcher icons are selected (#219).",
   "checks": [
     {
-      "command": "The previous recommended installer discovered, applied and rechecked the isolated v0.106.13 source candidate using local release metadata and Git transport.",
+      "command": "An isolated v0.106.13 installer discovered, applied and rechecked the v0.106.14 source candidate using local metadata and Git transport.",
       "result": "passed"
     },
     {
-      "command": "89 focused Dock tests passed on the stable sources. Component manifest verified.",
-      "result": "passed"
-    },
-    {
-      "command": "On Plasma 6.8.1 Wayland, disconnecting the output, repairing panels, reconnecting and moving between both outputs retained the same task manager Dock. The attached outline and the 8 logical pixel floating gap were verified with a maximized window. Tested applet sources match the release.",
+      "command": "Component manifest verified. The native dark Tahoe launcher probe passed on Xvfb with Small icons, seven columns and two-line caption bounds.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer reviewed the before/after corner comparison and the two-output repair result and explicitly approved releasing only these two fixes on the recommended channel.",
-  "coverage_limits": "Isolated KDE neon, Plasma and KWin 6.8.1 on Wayland. Screen disconnect/reconnect used virtual DRM outputs. Rendering used VirGL with a maximized window at 2x scale. No physical display or X11 coverage. Upgrade rehearsal covered installer source updates.",
-  "source_sha256": "b945cbe0cb252f6408f485eee10f0445e25648c9c95b8a703640cd11b07257cf"
+  "approval": "The maintainer requested recommended publication after the launcher preview.",
+  "coverage_limits": "Source upgrade only. The shared launcher was exercised on Tahoe in an isolated X11 viewer. No separate Golden Gate desktop, Wayland or reporter environment check.",
+  "source_sha256": "7885075fb2cc7caae6081cb785e4b5d109f78b15b0d726ec7350078711d17909"
 }
