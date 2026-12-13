@@ -1,0 +1,1 @@
+Apps keeps labels readable when you choose smaller grid icons.
