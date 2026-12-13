@@ -1,0 +1,1 @@
+Apps keeps labels readable with smaller icons. The Dock magnifies nearby icons and respects your Apps icon. Downloads labels look smoother, and the battery menu shows Energy Mode, charge status and time remaining.
