@@ -7,6 +7,12 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended v0.108.0 source update
+
+On 2026-12-13, isolated v0.107.0 and v0.106.14 checkouts applied the candidate using local metadata and Git transport. After publication, fresh checkouts on the experimental channel at v0.107.0 and the recommended channel at v0.106.14 each discovered v0.108.0 through the public installer. Both ran `./installer --update` and reached tagged commit `1631f87f5429` with VERSION 0.108.0. The Golden Gate pin matched the published Tahoe manifest and independently downloaded archive.
+
+The maintainer requested recommended publication of the combined changes. Desktop coverage comes from the previously reviewed v0.107.0 features and the shared launcher checks below. These new runs exercised source updates only.
+
 ## Recommended v0.106.14 source update
 
 On 2026-12-12, an isolated v0.106.13 checkout applied the candidate using local metadata and Git transport. After publication, a fresh v0.106.13 checkout discovered v0.106.14 on the public recommended channel. Running `./installer --update` advanced it to the tagged commit `892d6f244bc2`. VERSION matched and a second check reported it current. This exercised the source update only.
