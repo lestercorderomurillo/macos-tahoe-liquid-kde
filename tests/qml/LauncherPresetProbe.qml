@@ -20,6 +20,7 @@ Timer {
     repeat: false
     property bool finished: false
     property int eventLoopDelay: 0
+    property int savedIconSize: 0
     property int phase: -2
     property int legacyPreset: 1
     property bool expectedGoldenGate: false
@@ -245,6 +246,8 @@ Timer {
             console.log("PROBE_GEOMETRY", root.x, root.y);
             switch (phase++) {
             case -2:
+                savedIconSize = plasmoid.configuration.appsIconSize;
+                plasmoid.configuration.appsIconSize = 0;
                 kicker.testAppsPin = true;
                 verify(plasmoid.status === PlasmaCore.Types.HiddenStatus, "pinned Apps hides the backing applet");
                 kicker.toggleDockApps(kicker.fullRepresentationItem);
@@ -252,10 +255,17 @@ Timer {
                 break;
             case -1:
                 verify(plasmoid.status === PlasmaCore.Types.HiddenStatus, "opening Apps keeps the backing applet hidden");
+                verify(root.configuredIconSize === Kirigami.Units.iconSizes.smallMedium,
+                       "Small icons remain selected");
+                verify(root.cellSizeWidth >= Math.min(115, Math.floor(
+                           (kicker.availableLauncherWidth - root.gridFramePadding) / root.columns)),
+                       "Small icons keep full caption columns within the work area");
+                verify(verifyTahoeHover(appList.viewItem), "small icon captions fit their tiles");
                 verify(searchBar.textField.activeFocus, "opening focuses the search input");
                 verify(!main.detachedSearch && searchBar === inlineSearchBar, "Apps uses the integrated input");
                 kicker.toggleDockApps();
                 verify(!root.visible, "a second activation closes the same popup");
+                plasmoid.configuration.appsIconSize = savedIconSize;
                 kicker.testAppsPin = false;
                 verify(plasmoid.status === PlasmaCore.Types.PassiveStatus, "standalone Apps is visible while closed");
                 break;

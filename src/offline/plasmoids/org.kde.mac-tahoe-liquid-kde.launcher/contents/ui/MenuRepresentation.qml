@@ -97,7 +97,8 @@ Window {
     readonly property real compactWidth: Math.min(520, applicationsWidth)
 	// Compress the column pitch when the preferred grid would exceed the available screen.
 	readonly property int cellSizeWidth: {
-		const pitch = Math.round(configuredIconSize * 115 / 64);
+		// Small icons still need the standard column width for two-line captions.
+		const pitch = Math.round(Math.max(64, configuredIconSize) * 115 / 64);
 		const available = kicker.availableLauncherWidth - gridFramePadding;
 		return available > 0 ? Math.max(1, Math.min(pitch, Math.floor(available / columns))) : pitch;
 	}
