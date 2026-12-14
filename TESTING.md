@@ -7,6 +7,22 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended v0.108.0 source update
+
+On 2026-12-13, isolated v0.107.0 and v0.106.14 checkouts applied the candidate using local metadata and Git transport. After publication, fresh checkouts on the experimental channel at v0.107.0 and the recommended channel at v0.106.14 each discovered v0.108.0 through the public installer. Both ran `./installer --update` and reached tagged commit `1631f87f5429` with VERSION 0.108.0. The Golden Gate pin matched the published Tahoe manifest and independently downloaded archive.
+
+The maintainer requested recommended publication of the combined changes. Desktop coverage comes from the previously reviewed v0.107.0 features and the shared launcher checks below. These new runs exercised source updates only.
+
+## Recommended v0.106.14 source update
+
+On 2026-12-12, an isolated v0.106.13 checkout applied the candidate using local metadata and Git transport. After publication, a fresh v0.106.13 checkout discovered v0.106.14 on the public recommended channel. Running `./installer --update` advanced it to the tagged commit `892d6f244bc2`. VERSION matched and a second check reported it current. This exercised the source update only.
+
+In an isolated dark Plasma viewer on Xvfb, the seven-column launcher measured 853 × 436 with Small icons. The caption bounds and keyboard focus checks passed. The maintainer approved the preview. The reporter’s distribution remains unknown. Wayland was not tested.
+
+## Experimental v0.107.0 source update
+
+On 2026-12-12, an isolated v0.106.13 installer first exercised the candidate with local release metadata and Git transport. After publication, a fresh v0.106.13 checkout discovered v0.107.0 on the public experimental channel with `./installer --check-update`. Running `./installer --update` advanced the checkout to the tagged commit `856f6a8fb207`. VERSION matched and a second check reported it current. This covered the installer source update. The maintainer approved the combined candidate after reviewing the Apps icon correction. Desktop coverage and its limits are recorded below.
+
 ## Apps button, 2026-12-12
 
 In a disposable KDE neon guest with Plasma 6.8.1 on Wayland at 200% scale, the Dock showed the Regular light and dark grids, a named Firefox icon and a custom SVG. An absolute path and a file URL both preserved the SVG despite a theme icon with the same basename. Disabling the override restored the grid. Configuration changes used Plasma scripting. The settings dialog was not exercised.

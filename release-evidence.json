@@ -1,23 +1,23 @@
 {
-  "version": "0.107.0",
+  "version": "0.108.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "The Dock magnifies nearby icons as you move the pointer and respects your Apps icon and theme. Downloads labels look smoother. The battery menu shows Energy Mode, charge status and time remaining, and the charging bolt updates when you plug in.",
+  "scope": "Apps keeps labels readable with smaller icons. The Dock magnifies nearby icons and respects your Apps icon. Downloads labels look smoother, and the battery menu shows Energy Mode, charge status and time remaining.",
   "checks": [
     {
-      "command": "The v0.106.13 installer discovered, applied and rechecked the v0.107.0 experimental source candidate in a disposable clone with local release metadata and Git fetch transport.",
+      "command": "Isolated installer source updates from v0.106.14 and v0.107.0 to the v0.108.0 candidate passed with local metadata and Git transport.",
       "result": "passed"
     },
     {
-      "command": "222 focused integration tests, 31 Dock clarity tests and 17 Apps icon and settings tests passed in successive candidate checks. Component hashes verified.",
+      "command": "Reused the approved v0.107.0 Wayland coverage and Small icon Xvfb launcher probe for the unchanged combined implementation. See TESTING.md.",
       "result": "passed"
     },
     {
-      "command": "KDE neon Plasma 6.8.1 Wayland guest at 2x scale exercised Dock hover and rollback, Downloads fan labels, simulated battery changes and themed and custom Apps icons. See TESTING.md.",
+      "command": "Verified component hashes.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "After reviewing the integrated previews and corrected Apps icon comparison, the maintainer explicitly requested experimental publication of this candidate.",
-  "coverage_limits": "Source updates only. Shared desktop checks used Tahoe on Wayland with simulated battery states. No full desktop installation, physical battery, X11 or separate Golden Gate desktop test. QEMU crashed during shutdown after icon captures. The final Plasma metadata binding was checked separately in Qt QML.",
-  "source_sha256": "3da01f06af593da67d0eaa3c9d2c393034a5684d65b6f55c727f6e29d6a40cea"
+  "approval": "The maintainer explicitly selected recommended v0.108.0 for both editions after reviewing the launcher fix and the v0.107.0 feature previews.",
+  "coverage_limits": "Source updates only. Reused shared desktop checks on Tahoe, including simulated battery changes. No fresh desktop install or separate Golden Gate session.",
+  "source_sha256": "7ca7d0bfa62c8328c7f9ed65c2ebcd1d0c7f83bd0b0246848fa05a4ead5a06fc"
 }
