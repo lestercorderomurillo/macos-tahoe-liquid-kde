@@ -2029,5 +2029,11 @@
   "No native Firefox profile without a custom userChrome.js. Kept the CSS theme only.": "لم يُعثر على ملف شخصي أصلي في Firefox يخلو من userChrome.js مخصص. تم الاحتفاظ بسمة CSS فقط.",
   "Animate two-finger history swipes": "تحريك التنقل في السجل بالسحب بإصبعين",
   "Theme and swipe animation": "السمة وحركة السحب",
-  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "لمتصفح Firefox الأصلي فقط. يُثبّت AutoConfig على مستوى النظام. أعد تشغيل Firefox لتطبيق التغييرات."
+  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "لمتصفح Firefox الأصلي فقط. يُثبّت AutoConfig على مستوى النظام. أعد تشغيل Firefox لتطبيق التغييرات.",
+  "Keyboard shortcuts": "اختصارات لوحة المفاتيح",
+  "{action} (alternate)": "{action} (بديل)",
+  "On Apple keyboards, Command is the Meta key.": "في لوحات مفاتيح Apple، يقابل مفتاح Command مفتاح Meta.",
+  "This shortcut is already in use.": "هذا الاختصار مستخدم بالفعل.",
+  "Remove shortcut": "إزالة الاختصار",
+  "Spotlight and Siri AI shortcuts": "اختصارات Spotlight وSiri AI"
 }

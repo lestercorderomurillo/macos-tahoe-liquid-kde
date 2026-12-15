@@ -617,9 +617,10 @@ class GlassButton(QPushButton):
 
 
 class ShortcutButton(GlassButton):
-    def __init__(self, host):
+    def __init__(self, host, *, save_shortcut=None):
         super().__init__(host.t("Edit…"))
         self.host = host
+        self.save_shortcut = save_shortcut
         self.sequence = QKeySequence()
         self.clicked.connect(self.edit)
 
@@ -634,11 +635,16 @@ class ShortcutButton(GlassButton):
         dialog = QDialog(self.host)
         dialog.setWindowTitle(self.accessibleName())
         layout = QVBoxLayout(dialog)
-        editor = QKeySequenceEdit(self.sequence, dialog)
-        editor.setClearButtonEnabled(True)
+        editor = (LauncherShortcutEdit if self.save_shortcut else QKeySequenceEdit)(self.sequence, dialog)
+        editor.setClearButtonEnabled(not self.save_shortcut)
         editor.setAccessibleName(self.accessibleName())
         layout.addWidget(editor)
         buttons = QDialogButtonBox(dialog)
+        if self.save_shortcut and not self.sequence.isEmpty():
+            remove = GlassButton(self.host.t("Remove shortcut"))
+            buttons.addButton(remove, QDialogButtonBox.ButtonRole.ResetRole)
+            remove.clicked.connect(editor.clear)
+            remove.clicked.connect(dialog.accept)
         buttons.addButton(GlassButton(self.host.t("Cancel")), QDialogButtonBox.ButtonRole.RejectRole)
         save = GlassButton(self.host.t("Save"))
         buttons.addButton(save, QDialogButtonBox.ButtonRole.AcceptRole)
@@ -646,8 +652,14 @@ class ShortcutButton(GlassButton):
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
         editor.setFocus()
+        if self.save_shortcut:
+            # Inhibit existing global shortcuts only while the dialog records.
+            QTimer.singleShot(0, editor._start_recording)
         if dialog.exec() == QDialog.DialogCode.Accepted:
-            self.setKeySequence(editor.keySequence())
+            if self.save_shortcut:
+                self.save_shortcut(self.sequence, editor.keySequence())
+            else:
+                self.setKeySequence(editor.keySequence())
         dialog.deleteLater()
 
 
@@ -2509,7 +2521,8 @@ class InstallerWindow(OpaqueSurface):
             terms = (title, *(PANEL_LABELS[panel] for panel in panels))
             terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
             if page == "spotlight":
-                terms += ("Search or Ask", "Always show smart Spotlight", "Always show Spotlight search", "Spotlight and launcher scale")
+                terms += ("Search or Ask", "Always show smart Spotlight", "Always show Spotlight search",
+                          "Spotlight and launcher scale", "Keyboard shortcuts", "Siri AI", "Alt+Space", "Meta+Space", "Command")
             elif page == "siri":
                 terms += ("Ollama", "llama.cpp", "Server address", "Local model")
             elif page == "restoration":
@@ -3858,6 +3871,9 @@ class InstallerWindow(OpaqueSurface):
             self.widget_settings_target = self.panel_frames.get("glass_style")
             self.requested_glass_editor = False
 
+        if self.page == "spotlight":
+            from search_shortcuts import add_shortcuts
+            add_shortcuts(self)
         if self.page in ("applications", "preferences"):
             self.page_widget_preferences((("launcher", "Apps preferences"),))
         if self.page == "applications":
@@ -3866,6 +3882,8 @@ class InstallerWindow(OpaqueSurface):
             card = self.option_card()
             links = QVBoxLayout(card)
             links.setContentsMargins(0, 0, 0, 0)
+            links.addWidget(settings_link(self, "Spotlight and Siri AI shortcuts", "applications-spotlight",
+                                         lambda: self.navigate_settings("spotlight")))
             links.addWidget(settings_link(self, "System Settings", "general-system-settings",
                                          self.open_system_settings, external=True))
             self.body.addWidget(card)

@@ -95,7 +95,7 @@ public:
 
     Q_INVOKABLE void registerSearchShortcut(QQuickItem *launcher, const QString &label) {
         // Plasma may load more than one launcher or recreate its QML engine.
-        // Keep one shortcut and let a surviving applet handle activation.
+        // Keep one pair of actions and let a surviving applet handle activation.
         static QList<QQuickItem *> launchers;
         static QAction *action = nullptr;
         if (!launcher || launchers.contains(launcher)) return;
@@ -114,6 +114,16 @@ public:
             if (!launchers.isEmpty())
                 QMetaObject::invokeMethod(launchers.first(), "toggleFloatingSearch");
         });
+        // Match the menu bar's Siri button. The existing Apps widget and
+        // both Spotlight bindings remain independent of this opt-in action.
+        auto *siri = new QAction(QStringLiteral("Siri AI"), action);
+        siri->setObjectName(QStringLiteral("mac-launchpad-siri"));
+        connect(siri, &QAction::triggered, [] {
+            if (!launchers.isEmpty())
+                QMetaObject::invokeMethod(launchers.first(), "openFloatingSearch", Q_ARG(QVariant, QVariant(true)));
+        });
+        KGlobalAccel::setGlobalShortcut(siri, QList<QKeySequence>{});
+
         const QKeySequence preferred(Qt::ALT | Qt::Key_Space);
         const QKeySequence alternate(Qt::ALT | Qt::META | Qt::Key_Space);
         const QList<QKeySequence> defaults{preferred, alternate};

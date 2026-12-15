@@ -2029,5 +2029,11 @@
   "No native Firefox profile without a custom userChrome.js. Kept the CSS theme only.": "कस्टम userChrome.js के बिना कोई नेटिव Firefox प्रोफ़ाइल नहीं मिली। केवल CSS थीम रखी गई है।",
   "Animate two-finger history swipes": "दो उँगलियों से इतिहास में स्वाइप करने पर ऐनिमेशन दिखाएँ",
   "Theme and swipe animation": "थीम और स्वाइप ऐनिमेशन",
-  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "केवल नेटिव Firefox के लिए। पूरे सिस्टम के लिए AutoConfig इंस्टॉल करता है। लागू करने के लिए Firefox फिर से शुरू करें।"
+  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "केवल नेटिव Firefox के लिए। पूरे सिस्टम के लिए AutoConfig इंस्टॉल करता है। लागू करने के लिए Firefox फिर से शुरू करें।",
+  "Keyboard shortcuts": "कीबोर्ड शॉर्टकट",
+  "{action} (alternate)": "{action} (वैकल्पिक)",
+  "On Apple keyboards, Command is the Meta key.": "Apple कीबोर्ड पर Command कुंजी, Meta कुंजी के समान है।",
+  "This shortcut is already in use.": "यह शॉर्टकट पहले से उपयोग में है।",
+  "Remove shortcut": "शॉर्टकट हटाएँ",
+  "Spotlight and Siri AI shortcuts": "Spotlight और Siri AI के शॉर्टकट"
 }

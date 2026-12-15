@@ -2029,5 +2029,11 @@
   "No native Firefox profile without a custom userChrome.js. Kept the CSS theme only.": "사용자 지정 userChrome.js가 없는 네이티브 Firefox 프로필이 없습니다. CSS 테마만 유지했습니다.",
   "Animate two-finger history swipes": "두 손가락으로 방문 기록을 탐색할 때 애니메이션 표시",
   "Theme and swipe animation": "테마 및 스와이프 애니메이션",
-  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "네이티브 Firefox 전용입니다. 시스템 전체에 AutoConfig를 설치합니다. 적용하려면 Firefox를 다시 시작하세요."
+  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "네이티브 Firefox 전용입니다. 시스템 전체에 AutoConfig를 설치합니다. 적용하려면 Firefox를 다시 시작하세요.",
+  "Keyboard shortcuts": "키보드 단축키",
+  "{action} (alternate)": "{action} (대체)",
+  "On Apple keyboards, Command is the Meta key.": "Apple 키보드에서는 Command 키가 Meta 키에 해당합니다.",
+  "This shortcut is already in use.": "이미 사용 중인 단축키입니다.",
+  "Remove shortcut": "단축키 삭제",
+  "Spotlight and Siri AI shortcuts": "Spotlight 및 Siri AI 단축키"
 }

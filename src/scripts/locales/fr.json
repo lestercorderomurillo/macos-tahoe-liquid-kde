@@ -2029,5 +2029,11 @@
   "No native Firefox profile without a custom userChrome.js. Kept the CSS theme only.": "Aucun profil Firefox natif sans userChrome.js personnalisé. Seul le thème CSS est conservé.",
   "Animate two-finger history swipes": "Animer la navigation par balayage à deux doigts",
   "Theme and swipe animation": "Thème et animation du balayage",
-  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "Firefox natif uniquement. Installe AutoConfig pour tout le système. Redémarrez Firefox pour appliquer les changements."
+  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "Firefox natif uniquement. Installe AutoConfig pour tout le système. Redémarrez Firefox pour appliquer les changements.",
+  "Keyboard shortcuts": "Raccourcis clavier",
+  "{action} (alternate)": "{action} (secondaire)",
+  "On Apple keyboards, Command is the Meta key.": "Sur les claviers Apple, la touche Commande correspond à la touche Meta.",
+  "This shortcut is already in use.": "Ce raccourci est déjà utilisé.",
+  "Remove shortcut": "Supprimer le raccourci",
+  "Spotlight and Siri AI shortcuts": "Raccourcis de Spotlight et Siri AI"
 }

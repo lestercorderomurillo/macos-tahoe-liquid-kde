@@ -144,6 +144,12 @@ Focus|Concentración|专注|Foco|Fokus
 Bluetooth Settings…|Ajustes de Bluetooth…|蓝牙设置…|Configurações de Bluetooth…|Bluetooth-Einstellungen …
 Display|Pantalla|显示器|Tela|Bildschirm
 Sound|Sonido|声音|Som|Ton
+Keyboard shortcuts|Atajos de teclado|键盘快捷键|Atalhos de teclado|Tastenkürzel
+{action} (alternate)|{action} (alternativo)|{action}（备用）|{action} (alternativo)|{action} (alternativ)
+On Apple keyboards, Command is the Meta key.|En los teclados de Apple, Comando equivale a Meta.|在 Apple 键盘上，Command 键对应 Meta 键。|Nos teclados da Apple, Command corresponde à tecla Meta.|Auf Apple-Tastaturen entspricht die Befehlstaste der Meta-Taste.
+This shortcut is already in use.|Este atajo ya está en uso.|该快捷键已被占用。|Este atalho já está em uso.|Dieses Tastenkürzel ist bereits vergeben.
+Remove shortcut|Quitar atajo|移除快捷键|Remover atalho|Tastenkürzel entfernen
+Spotlight and Siri AI shortcuts|Atajos de Spotlight y Siri AI|Spotlight 和 Siri AI 快捷键|Atalhos do Spotlight e da Siri AI|Tastenkürzel für Spotlight und Siri AI
 Activation shortcut|Atajo de activación|激活快捷键|Atalho de ativação|Aktivierungskürzel
 Icon color palette|Paleta de colores de iconos|图标配色|Paleta de cores dos ícones|Symbolfarbpalette
 Apps preferences|Preferencias de Apps|应用程序偏好设置|Preferências de Apps|Apps-Einstellungen

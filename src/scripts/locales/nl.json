@@ -2029,5 +2029,11 @@
   "No native Firefox profile without a custom userChrome.js. Kept the CSS theme only.": "Geen systeemeigen Firefox-profiel zonder aangepaste userChrome.js gevonden. Alleen het CSS-thema is behouden.",
   "Animate two-finger history swipes": "Vegen met twee vingers door de geschiedenis animeren",
   "Theme and swipe animation": "Thema en veeganimatie",
-  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "Alleen voor de systeemeigen Firefox. Installeert AutoConfig voor het hele systeem. Herstart Firefox om de wijzigingen toe te passen."
+  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "Alleen voor de systeemeigen Firefox. Installeert AutoConfig voor het hele systeem. Herstart Firefox om de wijzigingen toe te passen.",
+  "Keyboard shortcuts": "Sneltoetsen",
+  "{action} (alternate)": "{action} (alternatief)",
+  "On Apple keyboards, Command is the Meta key.": "Op Apple-toetsenborden is Command de Meta-toets.",
+  "This shortcut is already in use.": "Deze sneltoets is al in gebruik.",
+  "Remove shortcut": "Sneltoets verwijderen",
+  "Spotlight and Siri AI shortcuts": "Sneltoetsen voor Spotlight en Siri AI"
 }

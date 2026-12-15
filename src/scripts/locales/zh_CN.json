@@ -2029,5 +2029,11 @@
   "No native Firefox profile without a custom userChrome.js. Kept the CSS theme only.": "未找到不含自定义 userChrome.js 的原生 Firefox 配置文件。仅保留 CSS 主题。",
   "Animate two-finger history swipes": "为双指滑动浏览历史记录添加动画",
   "Theme and swipe animation": "主题和滑动动画",
-  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "仅适用于原生 Firefox。将安装系统级 AutoConfig。请重启 Firefox 以生效。"
+  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "仅适用于原生 Firefox。将安装系统级 AutoConfig。请重启 Firefox 以生效。",
+  "Keyboard shortcuts": "键盘快捷键",
+  "{action} (alternate)": "{action}（备用）",
+  "On Apple keyboards, Command is the Meta key.": "在 Apple 键盘上，Command 键对应 Meta 键。",
+  "This shortcut is already in use.": "该快捷键已被占用。",
+  "Remove shortcut": "移除快捷键",
+  "Spotlight and Siri AI shortcuts": "Spotlight 和 Siri AI 快捷键"
 }

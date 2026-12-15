@@ -1313,6 +1313,37 @@ timer.click()
 window.navigate_settings('applications')
 QTest.qWait(50)
 assert set(window.panel_frames) == {'files', 'firefox', 'boot'}
+import search_shortcuts
+from PyQt6.QtGui import QKeySequence
+from wizard_window import LauncherShortcutEdit, ShortcutButton
+spotlight, siri = search_shortcuts.SPOTLIGHT, search_shortcuts.SIRI
+keys = {spotlight: [QKeySequence('Alt+Space'), QKeySequence('Meta+Alt+Space')], siri: []}
+search_shortcuts.actions = lambda: {name: name for name in keys}
+search_shortcuts._keys = keys.__getitem__
+search_shortcuts._write = keys.__setitem__
+search_shortcuts._call = lambda method, *args: method == 'globalShortcutAvailable'
+window.content.findChild(QPushButton, 'applications-spotlight').click()
+assert window.page == 'spotlight'
+def shortcut(action, index=0):
+    return window.content.findChild(ShortcutButton, f'{action}-{index}')
+assert shortcut(spotlight).keySequence() == QKeySequence('Alt+Space')
+assert shortcut(siri).keySequence().isEmpty()
+def respond_shortcut(role):
+    dialog = app.activeModalWidget()
+    editor = dialog.findChild(LauncherShortcutEdit)
+    editor._finish_recording()
+    editor.setKeySequence(QKeySequence('Meta+Space'))
+    buttons = dialog.findChild(QDialogButtonBox)
+    next(b for b in buttons.buttons() if buttons.buttonRole(b) == role).click()
+for role in (QDialogButtonBox.ButtonRole.RejectRole, QDialogButtonBox.ButtonRole.AcceptRole):
+    QTimer.singleShot(30, lambda: respond_shortcut(role))
+    shortcut(spotlight).click()
+    expected = 'Alt+Space' if role == QDialogButtonBox.ButtonRole.RejectRole else 'Meta+Space'
+    assert shortcut(spotlight).keySequence() == QKeySequence(expected)
+    assert shortcut(spotlight, 1).keySequence() == QKeySequence('Meta+Alt+Space')
+    assert shortcut(siri).keySequence().isEmpty()
+    window.activateWindow()  # Restore focus after each offscreen dialog.
+    app.processEvents()
 window.section_buttons['siri'].click()
 assert window.page == 'siri' and not window.panel_frames
 assistant_cards = window.content.findChildren(QFrame, 'settingsOptionPanel')

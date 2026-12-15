@@ -2029,5 +2029,11 @@
   "No native Firefox profile without a custom userChrome.js. Kept the CSS theme only.": "Özel userChrome.js içermeyen yerel Firefox profili bulunamadı. Yalnızca CSS teması korundu.",
   "Animate two-finger history swipes": "Geçmişte iki parmakla kaydırmayı canlandır",
   "Theme and swipe animation": "Tema ve kaydırma animasyonu",
-  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "Yalnızca yerel Firefox için. Sistem genelinde AutoConfig kurar. Uygulamak için Firefox’u yeniden başlatın."
+  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "Yalnızca yerel Firefox için. Sistem genelinde AutoConfig kurar. Uygulamak için Firefox’u yeniden başlatın.",
+  "Keyboard shortcuts": "Klavye kısayolları",
+  "{action} (alternate)": "{action} (alternatif)",
+  "On Apple keyboards, Command is the Meta key.": "Apple klavyelerinde Command tuşu Meta tuşuna karşılık gelir.",
+  "This shortcut is already in use.": "Bu kısayol zaten kullanımda.",
+  "Remove shortcut": "Kısayolu kaldır",
+  "Spotlight and Siri AI shortcuts": "Spotlight ve Siri AI kısayolları"
 }

@@ -2029,5 +2029,11 @@
   "No native Firefox profile without a custom userChrome.js. Kept the CSS theme only.": "独自の userChrome.js がないネイティブ版 Firefox のプロファイルが見つかりません。CSS テーマのみ保持しました。",
   "Animate two-finger history swipes": "2 本指のスワイプで履歴を移動するときにアニメーションを表示",
   "Theme and swipe animation": "テーマとスワイプアニメーション",
-  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "ネイティブ版 Firefox 専用です。システム全体に AutoConfig をインストールします。適用するには Firefox を再起動してください。"
+  "Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.": "ネイティブ版 Firefox 専用です。システム全体に AutoConfig をインストールします。適用するには Firefox を再起動してください。",
+  "Keyboard shortcuts": "キーボードショートカット",
+  "{action} (alternate)": "{action}（代替）",
+  "On Apple keyboards, Command is the Meta key.": "Apple キーボードの Command キーは Meta キーに相当します。",
+  "This shortcut is already in use.": "このショートカットはすでに使用されています。",
+  "Remove shortcut": "ショートカットを削除",
+  "Spotlight and Siri AI shortcuts": "Spotlight と Siri AI のショートカット"
 }

@@ -7,6 +7,26 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Spotlight and Siri AI shortcuts, 2026-12-15
+
+For [Golden Gate #27](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/issues/27),
+a disposable KDE neon guest ran Plasma 6.8.1 on Wayland with Qt 6.11.1 at
+3840 × 2160 and 2× scale. The shared installer used Golden Gate defaults
+for a targeted install of the plasmoids, Plasma theme and layout.
+
+In Settings, the Applications & Startup link opened Spotlight. A virtual
+keyboard changed Alt+Space to Meta+Space and assigned Ctrl+Alt+K to Siri AI.
+The new keys opened Spotlight Search and Search or Ask respectively.
+Alt+Space stopped opening search and Meta+Alt+Space still worked. Cancelling
+an edit and trying a conflicting key preserved the existing shortcuts.
+Custom keys, cleared keys and the restored defaults each survived a Plasma
+shell restart. The light and dark Spanish views were inspected. The guest
+overlay was discarded after restoring the defaults.
+
+The offscreen wizard exercised both editions. The native launcher and
+Settings routing checks ran in the isolated SDK. This run did not cover a
+physical Apple keyboard, X11 or a full installation or upgrade.
+
 ## Dock, native Firefox swipes and Settings, 2026-12-15
 
 The maintainer approved the rendered candidate for dev. A disposable KDE
