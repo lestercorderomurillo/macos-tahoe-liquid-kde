@@ -7,6 +7,43 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Dock, native Firefox swipes and Settings, 2026-12-15
+
+The maintainer approved the rendered candidate for dev. A disposable KDE
+neon guest ran Plasma 6.8.1 on Wayland with Qt 6.11.1 at 3840 × 2160 and
+2× scale. These were targeted component installs. The guest needed the
+libsodium development package. Discarding its overlay rolled back the desktop.
+
+- **Dock [#220](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/220).**
+  Pointer movement covered Files, the middle of the row, Downloads and Trash
+  with the bundled Regular icons and the current KWin glass effect. The row
+  stayed at its resting size at 100%. The 110% recording and 150% captures
+  showed neighboring icons moving, the background expanding and labels
+  staying above the icons. Both light and dark appearances were inspected.
+  The native QML probe passed all 13 scenarios. Two virtual DRM cases were
+  skipped. The launcher checks requiring a display ran in the isolated SDK.
+- **Firefox [#215](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/215).**
+  Firefox 158.0.1 received synthetic native gestures on two local pages.
+  A cancelled swipe returned to the same page. Back and forward changed
+  history and cleared the animation. Reduced motion kept the native controls.
+  Only the native profile received the marker. Disabling the option kept CSS
+  in both native and Snap profiles. Adding an administrator configuration
+  withdrew the managed files and preserved the administrator's file.
+  Uninstall restored both profiles, and a new Firefox session used its native
+  gesture feedback. Both installer flags preselected the expected checkbox
+  in the offscreen wizard. A physical touchpad and live Flatpak were untested.
+- **Settings [#191](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/191).**
+  In a Fedora 44 container, limiting the PyQt6 module path to the extensions
+  owned by python3-pyqt6-base reproduced the unavailable panels. The full
+  python3-pyqt6 package provided QtQml and QtQuickWidgets. In neon, Wi-Fi,
+  Bluetooth, Battery, Display and Sound reached Ready. Hiding QtQuickWidgets
+  exposed the KDE settings link and Retry. Restoring the import and clicking
+  Retry loaded Wi-Fi. The reporter's exact Fedora installation and hardware
+  were unavailable.
+
+This run did not cover an X11 desktop, a complete Golden Gate installation
+or a release upgrade.
+
 ## Recommended v0.108.0 source update
 
 On 2026-12-13, isolated v0.107.0 and v0.106.14 checkouts applied the candidate using local metadata and Git transport. After publication, fresh checkouts on the experimental channel at v0.107.0 and the recommended channel at v0.106.14 each discovered v0.108.0 through the public installer. Both ran `./installer --update` and reached tagged commit `1631f87f5429` with VERSION 0.108.0. The Golden Gate pin matched the published Tahoe manifest and independently downloaded archive.
