@@ -151,6 +151,8 @@ Options:
     --terminal         Tahoe Terminal profile and application entry for Kitty
     --firefox          Matching Firefox browser CSS (native, Flatpak,
                        and Snap; backs up every profile before changing it)
+    --firefox-swipe    Animate history swipes in native Firefox using system AutoConfig
+    --no-firefox-swipe Remove our AutoConfig and keep the Firefox CSS
     --sddm             Login screen theme
     --plymouth         Boot splash screen (Plymouth)
     --apps             App configuration tweaks
@@ -246,7 +248,7 @@ def load_features() -> dict[str, object]:
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or any(
-            not isinstance(value, bool) for name, value in data.items() if name in ALL_FEATURES
+            not isinstance(value, bool) for name, value in data.items() if name in ALL_FEATURES or name == "firefox_swipe"
         ):
             raise ValueError("invalid feature selection")
     except FileNotFoundError:
@@ -255,7 +257,7 @@ def load_features() -> dict[str, object]:
         raise ValueError(tr('Cannot read the saved options in {path}. Correct the file or reset the options with --reset.', path=CONFIG_FILE)) from exc
     out = dict(DEFAULT_FEATURES)
     for k, v in data.items():
-        if k in DEFAULT_FEATURES:
+        if k in DEFAULT_FEATURES or k == "firefox_swipe":
             out[k] = v
     return out
 
@@ -267,6 +269,8 @@ def save_features(feat: dict[str, object]) -> None:
             continue
         v = feat.get(k, True)
         lines.append(f'  "{k}":'.ljust(24) + f"{'true' if v else 'false'},")
+    if "firefox_swipe" in feat:
+        lines.append('  "firefox_swipe":'.ljust(24) + json.dumps(feat["firefox_swipe"]) + ",")
     lines.append('  "oled_interval":'.ljust(24) +
                  f"{_coerce_int(feat.get('oled_interval'), 5, 1, 59)},")
     lines.append('  "oled_max_shift":'.ljust(24) +
@@ -294,6 +298,7 @@ def save_features(feat: dict[str, object]) -> None:
 class ParsedArgs:
     def __init__(self):
         self.wizard_options: dict | None = None
+        self.firefox_swipe: bool | None = None
         self.theme_mode: str | None = None
         self.do_save = False
         self.do_reset = False
@@ -362,6 +367,9 @@ def parse_args(argv: list[str]) -> ParsedArgs:
             p.restart_only = True
         elif arg == "--reset-wallpapers":
             p.reset_wallpapers = True
+        elif arg in ("--firefox-swipe", "--no-firefox-swipe"):
+            p.firefox_swipe = arg == "--firefox-swipe"
+            p.cli_overrides.setdefault("firefox", True)
         elif arg == "--no-grub-modify":
             # Read by the plymouth step: print manual instructions
             # instead of editing /etc/default/grub.
@@ -667,6 +675,8 @@ def apply_overrides(feat: dict[str, object], parsed: ParsedArgs) -> dict[str, ob
 
     for k, v in parsed.cli_overrides.items():
         feat[k] = v
+    if parsed.firefox_swipe is not None:
+        feat["firefox_swipe"] = parsed.firefox_swipe
 
     from installer_choices import use_user_launcher
     launcher_installed = bool(feat.get("plasmoids"))
@@ -707,6 +717,10 @@ def export_env(feat: dict[str, object]) -> None:
     os.environ["MTTKDE_RESET_WALLPAPERS"] = _b(
         feat.get("_reset_wallpapers", False))
     os.environ["MTTKDE_PRESERVE_LAYOUT"] = _b(feat.get("_preserve_layout", False))
+    if "firefox_swipe" in feat:
+        os.environ["FEAT_FIREFOX_SWIPE"] = _b(feat["firefox_swipe"] is True)
+    else:
+        os.environ.pop("FEAT_FIREFOX_SWIPE", None)
     for k in ALL_FEATURES:
         os.environ[f"FEAT_{k.upper()}"] = _b(feat.get(k, True))
 

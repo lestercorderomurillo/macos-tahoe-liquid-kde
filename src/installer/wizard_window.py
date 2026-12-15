@@ -3283,6 +3283,10 @@ class InstallerWindow(OpaqueSurface):
             self.refresh_wallpaper_controls()
         elif key == "files":
             self.bookmarks.setVisible(value == "nautilus")
+        elif key == "firefox":
+            self.firefox_swipe.setEnabled(value)
+            if not value:
+                self.firefox_swipe.setChecked(False)
         elif key == "oled_care":
             for spin in self.content.findChildren(QSpinBox):
                 spin.setEnabled(value)
@@ -5543,9 +5547,15 @@ class InstallerWindow(OpaqueSurface):
     def page_firefox(self):
         if self.settings_mode:
             self.settings_switch("firefox", "Apply the theme")
-            return
-        self.radio("firefox", [(True, "Apply the theme"), (False, "Keep Firefox as it is")],
-                   inline=self.page == "applications")
+        else:
+            self.radio("firefox", [(True, "Apply the theme"), (False, "Keep Firefox as it is")],
+                       inline=self.page == "applications")
+        self.firefox_swipe = self.checkbox("firefox_swipe", "Animate two-finger history swipes")
+        self.firefox_swipe.setEnabled(self.choices["firefox"])
+        note = self.label("Native Firefox only. Installs system-wide AutoConfig. Restart Firefox to apply.")
+        note.setWordWrap(True)
+        note.setFont(relative_font(self, .78))
+        self.body.addWidget(note)
 
     def page_files(self):
         options = [("nautilus", "Install Nautilus"), ("dolphin", "Use Dolphin"), ("keep", "Keep my file manager")]
@@ -5692,6 +5702,7 @@ class InstallerWindow(OpaqueSurface):
                 "boot_icon": "Boot icon", "oled_care": "OLED protection",
                 "oled_interval": "Interval (minutes)", "oled_max_shift": "Maximum shift (pixels)",
                 "nautilus_bookmarks": "Add folder shortcuts to the sidebar",
+                "firefox_swipe": "Animate two-finger history swipes",
             }
             def caption(key, value):
                 if key == "boot_icon":
@@ -5791,7 +5802,7 @@ class InstallerWindow(OpaqueSurface):
             ("button_position", "Window buttons", value("button_position"), "button_position"),
             ("shadows", "Window shadows", value("shadows"), "shadows"),
             ("fonts", "Fonts", self.t("Theme fonts" if c["fonts"] else "Keep"), "fonts"),
-            ("firefox", "Firefox", enabled("firefox"), "firefox"),
+            ("firefox", "Firefox", self.t("Theme and swipe animation") if c["firefox_swipe"] else enabled("firefox"), "firefox"),
             ("files", "Files", self.t("Keep my file manager") if c["files"] == "keep" else value("files"), "files"),
             ("glass_style", "Glass", glass_label, "glass_style"),
             ("plymouth", "Boot icon", self.t(BOOT_ICONS[selected_icon(c)]), "boot"),

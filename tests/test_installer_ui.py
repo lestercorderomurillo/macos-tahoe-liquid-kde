@@ -29,6 +29,21 @@ def stable_installer_language(monkeypatch):
     monkeypatch.setattr(installer_ui, "get_language", lambda: "en")
 
 
+@pytest.mark.parametrize("flag,enabled", [("--firefox-swipe", True), ("--no-firefox-swipe", False)])
+def test_firefox_flags_only_preselect_the_graphical_wizard(installer_ui_module, monkeypatch, flag, enabled):
+    import cli
+    ui = installer_ui_module
+    updates = []
+    monkeypatch.setattr(ui, "drop_root_to_invoking_user", lambda: 0)
+    monkeypatch.setattr(ui, "_plasma_scope_command", lambda program, args: (program, args))
+    monkeypatch.setattr(cli, "auto_update_and_reexec", lambda argv, prog: updates.append(argv))
+    monkeypatch.setattr(ui, "_launch_preview_pyqt", lambda *, firefox_swipe: int(firefox_swipe != enabled))
+    assert ui.main([flag]) == 0
+    assert updates == [[flag]]
+    with pytest.raises(SystemExit):
+        ui.main(["--uninstall", flag])
+
+
 @pytest.mark.parametrize("section", ["weather_panel", "desktop_widget"])
 def test_desktop_widget_deep_links_accept_widget_ids(installer_ui_module, monkeypatch, section):
     monkeypatch.setattr(installer_ui_module, "drop_root_to_invoking_user", lambda: 17)

@@ -930,7 +930,7 @@ def _make_installer_bridge():
     return InstallerBridge()
 
 
-def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widget=None) -> int:
+def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widget=None, firefox_swipe=None) -> int:
     try:
         from PyQt6.QtCore import QLoggingCategory, Qt, QTimer
         from PyQt6.QtGui import QIcon
@@ -969,6 +969,8 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widge
     bridge = _make_installer_bridge()
     bridge.settings_updates = mode == "settings"
     window = InstallerWindow(bridge, uninstall=uninstall, mode=mode, section=section, widget=widget)
+    if firefox_swipe is not None:
+        window.choices.update(firefox=True, firefox_swipe=firefox_swipe)
     bridge.setParent(window)
     app._installer_bridge = bridge
     app._installer_window = window
@@ -1022,9 +1024,11 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widge
     return result
 
 
-def launch_preview(uninstall=False, *, mode="install", section=None, widget=None) -> int:
+def launch_preview(uninstall=False, *, mode="install", section=None, widget=None, firefox_swipe=None) -> int:
     if mode == "settings":
         rc = _launch_preview_pyqt(mode=mode, section=section, widget=widget)
+    elif firefox_swipe is not None:
+        rc = _launch_preview_pyqt(firefox_swipe=firefox_swipe)
     else:
         rc = _launch_preview_pyqt(True) if uninstall else _launch_preview_pyqt()
     if rc >= 0:
@@ -1085,6 +1089,8 @@ def main(argv: list[str]) -> int:
         help=argparse.SUPPRESS,
     )
     parser.add_argument("--uninstall", action="store_true", help="Open the graphical uninstaller.")
+    parser.add_argument("--firefox-swipe", action=argparse.BooleanOptionalAction,
+                        help="Preselect native Firefox history animations in the installation wizard.")
     parser.add_argument("--mode", choices=("install", "settings"), default="install",
                         help="Open guided installation or installed settings.")
     from control_settings import CONTROLS as control_pages
@@ -1099,6 +1105,8 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     if args.update and argv != ["--update"]:
         parser.error("--update must be used on its own")
+    if args.firefox_swipe is not None and (args.mode != "install" or args.uninstall or args.check_update or args.supervise):
+        parser.error("Firefox swipe options require the installation wizard")
     if args.widget is not None and (args.mode != "settings" or args.section not in {"dock_bar", "weather_panel", "desktop_widget"}
                                     or args.widget <= 0):
         parser.error("--widget requires a positive ID in widget settings")
@@ -1140,7 +1148,9 @@ def main(argv: list[str]) -> int:
 
     if not args.uninstall:
         from cli import auto_update_and_reexec
-        auto_update_and_reexec([], prog="installer")
+        auto_update_and_reexec(argv if args.firefox_swipe is not None else [], prog="installer")
+        if args.firefox_swipe is not None:
+            return launch_preview(firefox_swipe=args.firefox_swipe)
 
     return launch_preview(True) if args.uninstall else launch_preview()
 

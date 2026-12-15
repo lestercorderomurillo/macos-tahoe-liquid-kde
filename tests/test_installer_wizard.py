@@ -550,7 +550,11 @@ assert len(options) == 2 and abs(options[0].width() - options[1].width()) <= 1
 assert options[0].x() == options[1].x() == window.body.contentsMargins().left()
 assert options[0].y() < options[1].y()
 assert all(label.pixmap().isNull() for label in window.content.findChildren(QLabel))
+swipe = window.content.findChild(CheckOption, 'choice-firefox_swipe')
+assert swipe.isEnabled() and not swipe.isChecked()
+swipe.click(); assert window.choices['firefox_swipe']
 options[1].click(); assert not window.choices['firefox']
+assert not swipe.isEnabled() and not window.choices['firefox_swipe']
 from wizard_window import SettingsSwitch
 window.page = 'boot'; window.render(); app.processEvents()
 from wizard_window import AppearanceSample

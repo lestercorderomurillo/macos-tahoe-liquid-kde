@@ -100,6 +100,12 @@ def _compatibility_parents() -> tuple[str, ...]:
     return parents
 
 
+def native_firefox_roots() -> tuple[Path, ...]:
+    """System package locations only. Never derive privileged writes from PATH."""
+    return tuple(Path(base) / name for base in ("/usr/lib", "/usr/lib64", "/opt")
+                 for name in ("firefox", "firefox-esr"))
+
+
 def plymouth_use_simpledrm() -> bool:
     """Whether this distro should keep Plymouth on ``simpledrm``.
 

@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import shutil
+import subprocess
 
 import pytest
 
-from steps import firefox
+from steps import _firefox_swipe as swipe, firefox
 
 
 def _seed_profile(root: Path, name: str = "abc.default-release") -> Path:
@@ -28,6 +30,229 @@ def _seed_profile(root: Path, name: str = "abc.default-release") -> Path:
         encoding="utf-8",
     )
     return profile
+
+
+@pytest.fixture
+def native_browser(firefox_home, monkeypatch):
+    root = firefox_home / "usr/lib/firefox"
+    (root / "defaults/pref").mkdir(parents=True)
+    (root / "firefox").touch()
+    (root / "omni.ja").touch()
+    monkeypatch.setattr(swipe, "native_firefox_roots", lambda: (root,))
+    monkeypatch.setattr(swipe, "_safe_tree", lambda path: path == root)
+    monkeypatch.setattr(swipe, "sudo_install_file", lambda src, dest, label: shutil.copyfile(src, dest))
+    monkeypatch.setattr(swipe, "sudo_remove", lambda dest: dest.unlink() is None)
+    monkeypatch.delenv("FEAT_FIREFOX_SWIPE", raising=False)
+    return root
+
+
+def test_swipe_explicit_install_repair_disable_and_uninstall(firefox_home, native_browser, monkeypatch):
+    import cli
+    import installer_choices
+
+    profile = _seed_profile(firefox_home / ".mozilla/firefox")
+    flatpak = _seed_profile(firefox_home / ".var/app/org.mozilla.firefox/.mozilla/firefox")
+    marker = Path("chrome") / firefox.THEME_DIRNAME / ".history-swipe"
+    config = native_browser / swipe.SCRIPT
+    pref = native_browser / swipe.PREF
+    assert not installer_choices.validate({})["firefox_swipe"]
+    assert not installer_choices.validate({"firefox": False, "firefox_swipe": True})["firefox_swipe"]
+    with pytest.raises(ValueError):
+        installer_choices.validate({"firefox_swipe": "true"})
+    firefox.install()
+    assert not config.exists() and not pref.exists() and not (profile / marker).exists()
+    for option in ("--firefox-swipe", "--no-firefox-swipe"):
+        parsed = cli.parse_args(["--only", option])
+        features = cli.apply_overrides({}, parsed)
+        assert features["firefox"] and not features["plasmoids"]
+        with monkeypatch.context() as patch:
+            patch.setattr(cli.os, "environ", dict(cli.os.environ))
+            cli.export_env(features)
+            firefox.install()
+            if option == "--firefox-swipe":
+                assert config.is_file() and pref.is_file() and (profile / marker).is_file()
+                assert not (flatpak / marker).exists()
+                assert (flatpak / "chrome/userChrome.css").exists()
+                pref.unlink()
+                firefox.install()
+                assert pref.exists()
+            else:
+                assert not config.exists() and not pref.exists() and not (profile / marker).exists()
+                assert (profile / "chrome/userChrome.css").exists()
+    monkeypatch.setenv("FEAT_FIREFOX_SWIPE", "true")
+    firefox.install()
+    firefox.uninstall()
+    assert not config.exists() and not pref.exists() and not (profile / marker).exists()
+
+
+@pytest.mark.parametrize("conflict", ["config.js", "defaults/pref/config-prefs.js",
+                                    "defaults/pref/company.js", "mttkde-swipe.cfg",
+                                    "chrome/userChrome.js", "symlink", "broken_pref", "snap", "readonly"])
+def test_swipe_skips_conflicts_but_keeps_css(firefox_home, native_browser, monkeypatch, conflict):
+    profile = _seed_profile(firefox_home / ("snap/firefox/common/.mozilla/firefox"
+                                           if conflict == "snap" else ".mozilla/firefox"))
+    dest = native_browser / swipe.SCRIPT
+    if conflict == "symlink":
+        dest.symlink_to(firefox_home / "missing")
+    elif conflict == "broken_pref":
+        dest = native_browser / "defaults/pref/external.js"
+        dest.symlink_to(firefox_home / "missing")
+    elif conflict == "readonly":
+        monkeypatch.setattr(swipe, "_safe_tree", lambda path: False)
+    elif conflict != "snap":
+        target = (profile if conflict.startswith("chrome/") else native_browser) / conflict
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('pref("general.config.filename", "company.cfg");')
+    monkeypatch.setenv("FEAT_FIREFOX_SWIPE", "true")
+    firefox.install()
+    assert (profile / "chrome/userChrome.css").exists()
+    assert not (profile / "chrome" / firefox.THEME_DIRNAME / ".history-swipe").exists()
+    assert not (native_browser / swipe.PREF).exists()
+    firefox.uninstall()
+    if conflict in ("symlink", "broken_pref"):
+        assert dest.is_symlink() and not dest.exists()
+    elif conflict not in ("readonly", "snap"):
+        assert target.read_text() == 'pref("general.config.filename", "company.cfg");'
+
+
+def test_swipe_preserves_local_edits_and_recovery_record(firefox_home, native_browser, monkeypatch):
+    _seed_profile(firefox_home / ".mozilla/firefox")
+    monkeypatch.setenv("FEAT_FIREFOX_SWIPE", "true")
+    firefox.install()
+    config = native_browser / swipe.SCRIPT
+    config.write_text("// administrator edits")
+    firefox.install()
+    firefox.uninstall()
+    assert config.read_text() == "// administrator edits"
+    assert "swipe" in firefox.read_manifest()
+
+
+def test_failed_swipe_pref_install_rolls_back_script(firefox_home, native_browser, monkeypatch):
+    profile = _seed_profile(firefox_home / ".mozilla/firefox")
+    monkeypatch.setenv("FEAT_FIREFOX_SWIPE", "true")
+    copy = swipe.sudo_install_file
+    monkeypatch.setattr(swipe, "sudo_install_file",
+                        lambda src, dest, label: dest.name != swipe.PREF.name and copy(src, dest, label))
+    firefox.install()
+    assert not (native_browser / swipe.SCRIPT).exists()
+    assert not (profile / "chrome" / firefox.THEME_DIRNAME / ".history-swipe").exists()
+    assert "swipe" not in firefox.read_manifest()
+
+
+@pytest.mark.parametrize("name", ["defaults/pref/organization.js", "chrome/userChrome.js"])
+def test_swipe_withdraws_when_a_custom_loader_is_added(firefox_home, native_browser, monkeypatch, name):
+    profile = _seed_profile(firefox_home / ".mozilla/firefox")
+    monkeypatch.setenv("FEAT_FIREFOX_SWIPE", "true")
+    firefox.install()
+    assert (native_browser / swipe.PREF).exists()
+    custom = (profile if name.startswith("chrome/") else native_browser) / name
+    content = 'pref("general.config.filename", "organization.cfg");'
+    custom.write_text(content)
+    firefox.install()
+    assert custom.read_text() == content
+    assert not (native_browser / swipe.PREF).exists()
+    assert not (native_browser / swipe.SCRIPT).exists()
+    assert "swipe" not in firefox.read_manifest()
+
+
+def test_swipe_tracks_native_gestures_and_cleans_up(offline):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node is required to exercise Firefox gesture events")
+    script = swipe.offline("firefox", "swipe", swipe.SCRIPT.name).read_text()
+    fixture = """
+const assert = require("node:assert/strict");
+let attach, optedIn = false, reduced = false, frame, now = 0, slide, timeout;
+const Services = {
+  obs: {addObserver(callback, topic) {
+    assert.equal(topic, "browser-delayed-startup-finished");
+    attach = callback;
+  }},
+  dirsvc: {get() { return {
+    append() {}, clone: () => ({append() {}, exists: () => false}),
+    exists: () => optedIn, isFile: () => true,
+  }; }},
+  appinfo: {inSafeMode: false},
+};
+const Components = {interfaces: {}};
+const events = {};
+const listen = (type, handler) => { events[type] = handler; };
+const box = {style: {opacity: ".7"}};
+const page = {innerWindowId: 1};
+const browser = {
+  browsingContext: {currentWindowGlobal: page},
+  animate() { return slide = {pause() {}, cancel() { slide = null; }}; },
+};
+const history = {_container: box, _prevBox: {collapsed: false}, _nextBox: {collapsed: true}};
+const win = {
+  gBrowser: {selectedBrowser: browser, tabContainer: {addEventListener: listen},
+    tabbox: {addEventListener(type, handler, options) {
+      assert.equal(options.mozSystemGroup, true);
+      listen(type, handler);
+    }}},
+  gHistorySwipeAnimation: history, addEventListener: listen,
+  matchMedia: () => ({get matches() {return reduced;}, addEventListener: listen}),
+  clearTimeout() {}, setTimeout(callback) { timeout = callback; },
+  performance: {now: () => now},
+  requestAnimationFrame(callback) { frame = callback; return 1; },
+  cancelAnimationFrame() { frame = null; },
+};
+function tick(count) {
+  while (frame && count-- > 0) {
+    const fn = frame;
+    frame = null;
+    fn(now += 16);
+  }
+}
+function gesture(suffix, delta = 0, isTrusted = true) {
+  const type = "MozSwipeGesture" + suffix;
+  events[type]({type, delta, isTrusted});
+}
+"""
+    checks = """
+attach(win);
+assert.deepEqual(events, {});
+optedIn = true;
+attach(win);
+gesture("Start", 0, false);
+assert.ok(!slide);
+reduced = true;
+gesture("Start");
+assert.ok(!slide);
+reduced = false;
+gesture("Start");
+gesture("Update", .32);
+tick(25);
+assert.ok(Math.abs(slide.currentTime - 1320) < 1);
+assert.equal(box.style.opacity, "0");
+gesture("End");
+tick(40);
+assert.ok(!slide);
+assert.equal(box.style.opacity, ".7");
+history._prevBox.collapsed = true;
+gesture("Start");
+gesture("Update", -.6);
+tick(3);
+assert.equal(slide.currentTime, 1000);
+history._nextBox.collapsed = false;
+gesture("Update", -.6);
+tick(25);
+assert.ok(Math.abs(slide.currentTime - 400) < 1);
+gesture("");
+gesture("End");
+page.innerWindowId++;
+tick(1);
+assert.ok(slide.currentTime > 1000);
+tick(40);
+assert.ok(!slide);
+for (const reset of [events.TabSelect, events.unload, events.change, () => timeout()]) {
+  gesture("Start");
+  reset();
+  assert.ok(!slide && !frame);
+  assert.equal(box.style.opacity, ".7");
+}
+"""
+    subprocess.run([node, "-e", fixture + script + checks], check=True, timeout=10)
 
 
 @pytest.fixture
