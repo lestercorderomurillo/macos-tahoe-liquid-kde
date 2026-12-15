@@ -1,23 +1,35 @@
 {
-  "version": "0.108.0",
+  "version": "0.109.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Apps keeps labels readable with smaller icons. The Dock magnifies nearby icons and respects your Apps icon. Downloads labels look smoother, and the battery menu shows Energy Mode, charge status and time remaining.",
+  "scope": "Dock icons now grow in a wave, with labels above them. Set separate shortcuts for Spotlight and Siri AI, including Meta+Space. Native Firefox offers optional two-finger history animations. The installer adds Qt Quick support on Fedora, and Settings can open the KDE panel if a control fails to load.",
   "checks": [
     {
-      "command": "Isolated installer source updates from v0.106.14 and v0.107.0 to the v0.108.0 candidate passed with local metadata and Git transport.",
+      "command": "Local v0.108.0 to v0.109.0 installer update, summary, channel selection and downgrade protection. See TESTING.md.",
       "result": "passed"
     },
     {
-      "command": "Reused the approved v0.107.0 Wayland coverage and Small icon Xvfb launcher probe for the unchanged combined implementation. See TESTING.md.",
+      "command": "python3 -m pytest -q tests/test_release_update.py tests/test_release_evidence.py (25 passed)",
       "result": "passed"
     },
     {
-      "command": "Verified component hashes.",
+      "command": "python3 src/scripts/component_manifest.py and SHA-256 verification of the assembled icon ZIP.",
+      "result": "passed"
+    },
+    {
+      "command": "Tahoe dev e3ebfb64 passed tests, dock-checks and Gallery for the Dock, Firefox and Settings changes. See GitHub Actions runs 49587052288, 49587052291 and 49587052359.",
+      "result": "passed"
+    },
+    {
+      "command": "Reused Plasma Wayland Dock and Firefox checks and Fedora Qt Quick package verification documented in TESTING.md.",
+      "result": "passed"
+    },
+    {
+      "command": "Reused the Golden Gate Plasma Wayland shortcut controls, conflicts and restart checks on 63c8255b. The offscreen wizard passed in both editions along with four search shortcut tests. See TESTING.md.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer explicitly selected recommended v0.108.0 for both editions after reviewing the launcher fix and the v0.107.0 feature previews.",
-  "coverage_limits": "Source updates only. Reused shared desktop checks on Tahoe, including simulated battery changes. No fresh desktop install or separate Golden Gate session.",
-  "source_sha256": "7ca7d0bfa62c8328c7f9ed65c2ebcd1d0c7f83bd0b0246848fa05a4ead5a06fc"
+  "approval": "The maintainer approved the Dock, optional Firefox swipe animation and Settings previews for dev and approved the Spotlight and Siri AI controls for the experimental candidate.",
+  "coverage_limits": "Local installer source updates only. Desktop coverage comes from the targeted guest runs in TESTING.md. No X11 desktop, physical touchpad or full install. Apple keyboard input was simulated. CI for 63c8255b is tracked separately from the three-change base.",
+  "source_sha256": "26e6e85206ecc061367f46b02a67343877cdc783c782201fe3c15849e31e6823"
 }
