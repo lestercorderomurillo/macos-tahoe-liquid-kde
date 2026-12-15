@@ -47,6 +47,22 @@ def _force_distro(monkeypatch, distro_id: str, id_like: tuple[str, ...] = ()):
     monkeypatch.setattr(distro, "distro_id_like", lambda: id_like)
 
 
+@pytest.mark.parametrize("name,parents,quick", [
+    ("fedora", (), "python3-pyqt6"),
+    ("nobara", ("fedora",), "python3-pyqt6"),
+    ("debian", (), "python3-pyqt6.qtquick"),
+    ("neon", ("ubuntu", "debian"), "python3-pyqt6.qtquick"),
+    ("arch", (), "python-pyqt6"),
+    ("opensuse", (), "python3-qt6"),
+])
+def test_installed_controls_require_python_quick_bindings(monkeypatch, name, parents, quick):
+    _force_distro(monkeypatch, name, parents)
+    packages = {distro.package_for(cmd, pkg) for cmd, pkg in cli.step_deps("plasmoids")}
+    assert quick in packages
+    if name in ("fedora", "nobara"):
+        assert {"plasma-workspace", "plasma-nm", "plasma-pa", "kf6-bluez-qt", "powerdevil"} <= packages
+
+
 @pytest.mark.parametrize("id_like", [None, "", "arch"])
 def test_artix_without_arch_id_like_resolves_packages(tmp_path, monkeypatch, id_like, declared_dependency_tokens):
     release = tmp_path / "os-release"

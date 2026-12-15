@@ -861,6 +861,17 @@ _PACKAGE_MAP: dict[str, dict[str, str]] = {
         "alpine":   "qt6-qtdeclarative-dev",
         "void":     "qt6-declarative-devel",
     },
+    # The base bindings can open the wizard without providing QQuickWidget.
+    "pyqt6-quick": {
+        "arch": "python-pyqt6",
+        "debian": "python3-pyqt6.qtquick",
+        "ubuntu": "python3-pyqt6.qtquick",
+        "neon": "python3-pyqt6.qtquick",
+        "fedora": "python3-pyqt6",
+        "rhel": "python3-pyqt6",
+        "centos": "python3-pyqt6",
+        "opensuse": "python3-qt6",
+    },
     "qt6-folderlistmodel-qml": {
         "arch": "qt6-declarative",
         "debian": "qml6-module-qt-labs-folderlistmodel",
@@ -1133,6 +1144,15 @@ _PACKAGE_MAP: dict[str, dict[str, str]] = {
         "opensuse": "plasma6-pa",
         "alpine": "plasma-pa",
         "void": "plasma-pa"
+    },
+    "plasma-battery-qml": {
+        "arch": "plasma-workspace",
+        "debian": "plasma-workspace",
+        "ubuntu": "plasma-workspace",
+        "fedora": "plasma-workspace",
+        "rhel": "plasma-workspace",
+        "centos": "plasma-workspace",
+        "opensuse": "plasma6-workspace",
     },
     "plasma-power-qml": {
         "arch": "powerdevil",

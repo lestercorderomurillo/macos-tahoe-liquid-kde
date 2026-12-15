@@ -32,6 +32,12 @@ MERGED = {"microphone": "volume", "focus": "notifications", "overview": "windows
           "mirroring": "display"}
 CONTROLS = VIEWS | ACTIONS
 PAGES = {key: (entry[0], entry[1], ()) for key, entry in CONTROLS.items() if key not in MERGED}
+CONTROL_MODULES = {
+    "wifi": "kcm_networkmanagement", "bluetooth": "kcm_bluetooth",
+    "battery": "kcm_powerdevilprofilesconfig", "display": "kcm_kscreen",
+    "volume": "kcm_pulseaudio", "microphone": "kcm_pulseaudio",
+    "focus": "kcm_notifications",
+}
 
 
 def add_page_controls(window, page):
@@ -136,8 +142,8 @@ def add_controls(window, page, title=None):
 
 def prepare_control_views(window):
     """Attach Quick surfaces before the native window is shown. Compile each view independently."""
-    from PyQt6.QtCore import QTimer, QUrl, Qt
-    from PyQt6.QtWidgets import QFrame, QVBoxLayout
+    from PyQt6.QtCore import QProcess, QTimer, QUrl, Qt
+    from PyQt6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
     from wizard_window import SETTINGS_ROW_INSET, CONTROL_SYMBOLS, GlassButton
 
     def prepare(page, source, *, retrying=False):
@@ -150,8 +156,24 @@ def prepare_control_views(window):
         status = window.label("…")
         column.addWidget(status)
         retry = GlassButton(window.t("Retry"))
-        column.addWidget(retry, alignment=Qt.AlignmentFlag.AlignLeft)
-        retry.hide()
+        recovery = QFrame(panel)
+        actions = QHBoxLayout(recovery)
+        actions.setContentsMargins(0, 0, 0, 0)
+        actions.addWidget(retry)
+        if shutil.which("systemsettings"):
+            settings = GlassButton(window.t("System Settings") + " ↗")
+            settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [CONTROL_MODULES[page]]))
+            actions.addWidget(settings)
+        actions.addStretch()
+        column.addWidget(recovery)
+        recovery.hide()
+
+        def unavailable(message):
+            status.setText(window.t("Unavailable"))
+            status.setToolTip(message)
+            status.setAccessibleDescription(message)
+            status.show()
+            recovery.show()
 
         def retry_load():
             # A QML engine caches failed imports. Give only this provider a
@@ -170,9 +192,7 @@ def prepare_control_views(window):
             from PyQt6.QtQml import QQmlComponent, QQmlEngine
             from PyQt6.QtQuickWidgets import QQuickWidget
         except ImportError as exc:
-            status.setText(window.t("Unavailable"))
-            status.setToolTip(str(exc))
-            retry.show()
+            unavailable(str(exc))
             return
         from calendar_provider_settings import SettingsTranslations
         if retrying or not hasattr(window, "control_engine"):
@@ -202,10 +222,7 @@ def prepare_control_views(window):
         def fail(message):
             timer.stop()
             view.hide()
-            status.setText(window.t("Unavailable"))
-            status.setToolTip(message)
-            status.show()
-            retry.show()
+            unavailable(message)
 
         def finish(state):
             if not timer.isActive():
@@ -228,12 +245,12 @@ def prepare_control_views(window):
                     fail(str(error))
                     return
                 status.hide()
-                retry.hide()
+                recovery.hide()
                 view.show()
 
         def load():
             status.setText("…")
-            retry.hide()
+            recovery.hide()
             timer.start(12000)
             component.loadUrl(url, QQmlComponent.CompilationMode.Asynchronous)
 
@@ -271,12 +288,11 @@ def configure_view(window, page, panel, view, root):
             root.setProperty("serviceAvailable", bool(owner and owner.isValid() and owner.value()))
         watcher.serviceOwnerChanged.connect(update_service)
         update_service()
-        module = "kcm_bluetooth" if page == "bluetooth" else "kcm_networkmanagement"
         title = "Bluetooth Settings…" if page == "bluetooth" else "Wi-Fi Settings…"
         settings = GlassButton(window.t(title) + " ↗")
         settings.setToolTip(window.t("System Settings"))
         settings.setEnabled(shutil.which("systemsettings") is not None)
-        settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [module]))
+        settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [CONTROL_MODULES[page]]))
         column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignRight)
     if page == "battery":
         from PyQt6.QtWidgets import QHBoxLayout, QWidget
@@ -309,7 +325,7 @@ def configure_view(window, page, panel, view, root):
         sync_profiles()
         settings = GlassButton(window.t("Battery Settings…") + " ↗")
         settings.setEnabled(shutil.which("systemsettings") is not None)
-        settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", ["kcm_powerdevilprofilesconfig"]))
+        settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [CONTROL_MODULES[page]]))
         column.addWidget(settings, alignment=Qt.AlignmentFlag.AlignRight)
     if page in ("volume", "microphone"):
         from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLayout
@@ -351,13 +367,13 @@ def configure_view(window, page, panel, view, root):
         column.addLayout(mute_row)
         sync_mute()
     if page == "display":
-        title, module = "Display Settings…", "kcm_kscreen"
+        title = "Display Settings…"
         # The Settings card already provides the leading margin for its labels.
         root.setProperty("settingsPage", True)
         root.setProperty("detailed", True)
         settings = GlassButton(window.t(title))
         settings.setEnabled(shutil.which("systemsettings") is not None)
-        settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [module]))
+        settings.clicked.connect(lambda: QProcess.startDetached("systemsettings", [CONTROL_MODULES[page]]))
         root.detailsRequested.connect(settings.click)
         from PyQt6.QtWidgets import QHBoxLayout
         row = QHBoxLayout()
