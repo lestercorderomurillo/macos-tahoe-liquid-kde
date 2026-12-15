@@ -102,7 +102,7 @@ private:
 };
 
 // Singleton C++ Dock wave controller implementing Option A continuous
-// capsule expansion, exact 2*pitch zero-ripple kernel, native QQuickWindow
+// capsule expansion, exact 3*pitch zero-ripple kernel, native QQuickWindow
 // pointer filtering with extended vertical hover bounds, DockToolTip popup
 // hover retention, and live Plasma panel glass pill expansion.
 class DockWaveController : public QObject

@@ -31,20 +31,18 @@ Item {
     // Track only the real shared tooltip popup. Never fall back to
     // tip.Window.window: before reparenting that is the Dock's own PanelView,
     // and unregistering it would strip the Dock wave's event filter.
-    readonly property var trackedTooltipWindow: tip.popup
     property var previousTooltipWindow: null
-    onTrackedTooltipWindowChanged: {
-        if (previousTooltipWindow && previousTooltipWindow !== trackedTooltipWindow)
+    function trackPopup() {
+        if (previousTooltipWindow === popup)
+            return;
+        if (previousTooltipWindow)
             DockWaveController.unregisterTooltipWindow(previousTooltipWindow);
-        previousTooltipWindow = trackedTooltipWindow;
-        if (trackedTooltipWindow)
-            DockWaveController.registerTooltipWindow(trackedTooltipWindow);
+        previousTooltipWindow = popup;
+        if (popup)
+            DockWaveController.registerTooltipWindow(popup);
     }
-    Component.onCompleted: {
-        previousTooltipWindow = trackedTooltipWindow;
-        if (trackedTooltipWindow)
-            DockWaveController.registerTooltipWindow(trackedTooltipWindow);
-    }
+    onPopupChanged: trackPopup()
+    Component.onCompleted: trackPopup()
     Component.onDestruction: {
         if (previousTooltipWindow)
             DockWaveController.unregisterTooltipWindow(previousTooltipWindow);

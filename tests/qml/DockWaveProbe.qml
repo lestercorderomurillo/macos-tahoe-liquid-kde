@@ -468,7 +468,7 @@ Item {
     function scenarioDistantIconZeroRipple(win) {
         // Sweep slowly across interior TaskManager icons (task_3 -> task_5)
         // and verify distant icons (task_0 on left, trashcan on right) have
-        // near-zero ripple (< 1.0 px total excursion) with R = 2.0 * pitch.
+        // near-zero ripple (< 1.0 px total excursion) with R = 3.0 * pitch.
         NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.5);
         const startPt = iconCenter(taskRepeater.itemAt(3).dockIcon);
         const endPt = iconCenter(taskRepeater.itemAt(5).dockIcon);
@@ -965,6 +965,13 @@ Item {
         if (Math.abs(taskRepeater.itemAt(2).dockIcon.scale - 1.0) > 0.01) {
             throw new Error("window_max_scale_sync_all_applets: scale did not return to 1.0 when setWindowMaxScale(1.0)");
         }
+        root.taskCount++;
+        LauncherInteraction.pauseForEvents(60);
+        const added = taskRepeater.itemAt(root.taskCount - 1).dockIcon;
+        LauncherInteraction.movePointer(win, iconCenter(added).x, root.baseTop + 34);
+        LauncherInteraction.pauseForEvents(200);
+        if (added.scale !== 1.0)
+            throw new Error("A newly added icon used fallback hover at 100%");
     }
 
     Timer {

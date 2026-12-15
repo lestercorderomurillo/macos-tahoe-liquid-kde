@@ -127,7 +127,7 @@ void DockWaveAgent::setEnabled(bool enabled)
     if (!m_enabled) {
         resetWaveState();
     }
-    notifyGeometryDirty();
+    syncWindow();
     Q_EMIT enabledChanged();
 }
 
@@ -210,7 +210,7 @@ void DockWaveAgent::unbindItemSignals()
 
 void DockWaveAgent::syncWindow()
 {
-    QQuickWindow *nextWindow = m_item ? m_item->window() : nullptr;
+    QQuickWindow *nextWindow = m_enabled && m_item ? m_item->window() : nullptr;
     if (m_window == nextWindow) {
         if (m_window) {
             notifyGeometryDirty();
@@ -328,6 +328,7 @@ void DockWaveController::registerTooltipWindow(QWindow *window)
     if (m_tooltipWindows.size() >= kMaxTrackedTooltips) {
         if (auto *oldest = m_tooltipWindows.front().data(); oldest && !isDockWindow(oldest)) {
             oldest->removeEventFilter(this);
+            disconnect(oldest, nullptr, this, nullptr);
             m_tooltipRefCounts.remove(oldest);
             m_pendingTooltipCenters.remove(oldest);
         }
@@ -401,6 +402,9 @@ void DockWaveController::unregisterTooltipWindow(QWindow *window)
     }
     m_tooltipRefCounts.remove(window);
     window->removeEventFilter(this);
+    // ToolTipDialog is reused. Drop the old callbacks, including the
+    // destroyed lambda, before this window is handed to a different applet.
+    disconnect(window, nullptr, this, nullptr);
     m_pendingTooltipCenters.remove(window);
     m_tooltipWindows.erase(
         std::remove_if(m_tooltipWindows.begin(), m_tooltipWindows.end(),
@@ -1082,7 +1086,7 @@ void DockWaveController::refreshGeometry(WindowState &state)
     const qreal avgWidth = widthSum / static_cast<qreal>(state.iconSlots.size());
 
     // Compute inter-cell center-to-center pitch excluding wide separator gaps
-    // so R = 2.0 * pitch cancels periodic ripple identically on interior icons.
+    // so R = 3.0 * pitch cancels periodic ripple identically on interior icons.
     QVector<qreal> pitches;
     pitches.reserve(state.iconSlots.size());
     const qreal pitchCutoff = avgWidth * kSeparatorPitchCutoffRatio;
@@ -1134,8 +1138,9 @@ void DockWaveController::scheduleGeometryRefresh(QQuickWindow *window)
         if (!winIt->panelPillItem) {
             syncPanelGlassPill(*winIt, false, 0.0);
         }
-        if (winIt->pointerActive || winIt->lastExpansion > kShiftEpsilon) {
-            stepWindow(*winIt, qreal(kAnimInterval.count()));
+        // Delegates added after the scale was set must also suppress the
+        // legacy hover handler, including at 100% before any mouse move.
+        if (stepWindow(*winIt, qreal(kAnimInterval.count()))) {
             ensureTimerRunning();
         }
     });
@@ -1516,8 +1521,9 @@ void DockWaveController::scheduleTooltipCenter(QWindow *tipWin)
         if (!guarded) {
             return;
         }
-        m_pendingTooltipCenters.remove(guarded.data());
-        centerTooltipHorizontally(guarded.data());
+        if (m_pendingTooltipCenters.remove(guarded.data()) && m_tooltipRefCounts.contains(guarded.data())) {
+            centerTooltipHorizontally(guarded.data());
+        }
     });
 }
 

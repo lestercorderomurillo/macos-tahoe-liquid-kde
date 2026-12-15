@@ -62,7 +62,8 @@ PlasmoidItem {
     function syncDockWaveScale(): void {
         if (tasks.iconsOnly && !tasks.vertical && tasks.Window.window) {
             NativeLauncher.DockWaveController.setWindowMaxScale(
-                tasks.Window.window, tasks.configuredDockWaveScale);
+                tasks.Window.window, tasks.parabolicMagnificationEnabled && !tasks.dragSource
+                    ? tasks.configuredDockWaveScale : 1.0);
         }
     }
     onConfiguredDockWaveScaleChanged: syncDockWaveScale()
@@ -136,6 +137,7 @@ PlasmoidItem {
     readonly property bool parabolicMagnificationEnabled: iconsOnly && !vertical
         && taskList && taskList.rows === 1
     onParabolicMagnificationEnabledChanged: {
+        syncDockWaveScale();
         if (!parabolicMagnificationEnabled) {
             resetDockHover();
         }
@@ -291,6 +293,7 @@ PlasmoidItem {
     signal requestLayout
 
     onDragSourceChanged: {
+        syncDockWaveScale();
         if (dragSource === null) {
             tasksModel.syncLaunchers();
         } else {

@@ -145,7 +145,7 @@ PlasmaCore.ToolTipArea {
     NativeLauncher.DockWaveAgent {
         id: dockWave
         item: task
-        enabled: !task.inPopup && !tasksRoot.vertical
+        enabled: task.dockWaveEligible
         maxScale: 1.0 + (task.configuredDockScale - 1.0) * 1.4
     }
 
@@ -712,7 +712,7 @@ PlasmaCore.ToolTipArea {
                 scale: highResolution ? 0.5 : 1
                 smooth: true
                 // Real macOS Dock icons magnify without KDE's hover-brightness highlight.
-                active: task.highlighted && (task.inPopup || tasksRoot.vertical)
+                active: task.highlighted && !task.dockWaveEligible
                 enabled: true
 
                 // A cached QIcon can retain the outgoing theme's pixmap.

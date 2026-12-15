@@ -156,7 +156,7 @@ def compute_wave(
     - Filters to active items only (``visible and width > 0``).
     - Keeps hover active for vertical positions inside
       ``[base_top - max_extra_height, base_top + base_height]``.
-    - Uses exact ``2.0 * pitch`` raised-cosine magnification (Poisson-summation
+    - Uses exact ``3.0 * pitch`` raised-cosine magnification (Poisson-summation
       zero ripple across uniform strips) and symmetric cumulative capsule
       expansion (``A(p) = 0.5 * sum(extra_w)``) so every inter-item gap is
       preserved identically with zero overlap and no edge step.
