@@ -1,0 +1,1 @@
+Dock icons now grow in a wave, with labels above them. Set separate shortcuts for Spotlight and Siri AI, including Meta+Space. Native Firefox offers optional two-finger history animations. The installer adds Qt Quick support on Fedora, and Settings can open the KDE panel if a control fails to load.
