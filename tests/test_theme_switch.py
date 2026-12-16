@@ -2070,6 +2070,7 @@ def test_switch_uninstall_targets_xdg_wallpaper_state_and_fixed_layout_state(
         custom / "mac-tahoe-liquid-kde/personalization.json",
         tmp_path / "fixed/layout-installed",
         custom / "mac-tahoe-liquid-kde/appearance.json",
+        custom / "mac-tahoe-liquid-kde/plasma-events.log",
         custom / "mac-tahoe-liquid-kde/appearance-request.json",
         custom / "mac-tahoe-liquid-kde/appearance-request.lock",
     )
@@ -2160,6 +2161,8 @@ def test_switch_step_install_uninstall_reinstall(sandbox, tmp_path):
     state_dir = sandbox / ".local/state/mac-tahoe-liquid-kde"
     state_dir.mkdir(parents=True, exist_ok=True)
     wallpaper_state = state_dir / "wallpapers.json"
+    plasma_log = state_dir / "plasma-events.log"
+    plasma_log.write_text("old events\n")
     layout_marker = state_dir / "layout-installed"
     wallpaper_state.write_text("{}\n")
     layout_marker.write_text("1\n")
@@ -2178,6 +2181,7 @@ def test_switch_step_install_uninstall_reinstall(sandbox, tmp_path):
     )
     _run_step("theme_switch", "uninstall", env, shim_dir=shim_dir)
     assert not bin_path.exists()
+    assert not plasma_log.exists()
     assert not (svc_dir / "mac-tahoe-liquid-kde-theme.service").exists()
     assert not (svc_dir / "mac-tahoe-liquid-kde-theme.timer").exists()
     assert not (svc_dir / "mac-tahoe-liquid-kde-theme-apply.service").exists()
@@ -2360,8 +2364,10 @@ def test_scheduled_job_prefers_plasma_bus_over_runtime_socket(tmp_path, monkeypa
     (process / 'comm').write_text('plasmashell\n')
     (process / 'environ').write_bytes(b'DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/plasma-session\0WAYLAND_DISPLAY=wayland-1\0')
     monkeypatch.setattr(target, '_PROC_ROOT', proc)
+    # UNIX socket addresses have a short limit in nested test homes.
+    monkeypatch.chdir(tmp_path)
     with socket.socket(socket.AF_UNIX) as bus:
-        bus.bind(str(tmp_path / 'bus'))
+        bus.bind('bus')
         target._sync_session_env()
     assert os.environ['DBUS_SESSION_BUS_ADDRESS'] == 'unix:path=/tmp/plasma-session'
     assert os.environ['WAYLAND_DISPLAY'] == 'wayland-1'

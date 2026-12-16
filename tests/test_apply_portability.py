@@ -94,7 +94,7 @@ def test_flush_caches_warns_when_application_cache_rebuild_fails(
     assert any("application cache rebuild failed" in item for item in warns)
 
 
-# ── graceful Plasma restart with hard-stop fallback ──────────────────
+# ── one graceful Plasma restart per requested activation ──────────────────
 
 
 def _restart_env(monkeypatch, *, systemd=True):
@@ -105,8 +105,12 @@ def _restart_env(monkeypatch, *, systemd=True):
                         lambda: "systemd" if systemd else "openrc")
     monkeypatch.setattr(apply.time, "sleep", lambda seconds: None)
     monkeypatch.setattr(apply, "have", lambda command: command == "kquitapp6")
-    monkeypatch.setattr(apply, "_plasma_pids", lambda: {42})
+    pids = iter([{42}, set()] if not systemd else [{42}])
+    monkeypatch.setattr(apply, "_plasma_pids", lambda: next(pids, {43}))
+    monkeypatch.setattr("theme_switch.USER_SERVICE_MANAGER", ())
     monkeypatch.setattr(apply, "_wait_for_plasma_start", lambda attempts=30: True)
+    monkeypatch.setattr(apply, "feat_enabled", lambda _: False)
+    monkeypatch.setattr(apply, "fail", lambda message: calls.append(("fail", message)))
     monkeypatch.setattr(apply, "ok", lambda message: calls.append(("ok", message)))
     monkeypatch.setattr(apply, "warn",
                         lambda message: calls.append(("warn", message)))
@@ -123,11 +127,6 @@ def test_openrc_restart_uses_kquitapp_and_never_hard_kills_on_success(monkeypatc
     )
     monkeypatch.setattr(apply, "_wait_for_old_plasma_exit",
                         lambda pids, attempts=12: True)
-    monkeypatch.setattr(
-        apply, "_hard_kill_plasma",
-        lambda systemd: (_ for _ in ()).throw(
-            AssertionError("SIGKILL reached after graceful quit")),
-    )
     starts = []
     monkeypatch.setattr(apply, "_start_plasma",
                         lambda systemd: starts.append(systemd) or True)
@@ -141,7 +140,7 @@ def test_openrc_restart_uses_kquitapp_and_never_hard_kills_on_success(monkeypatc
 
 @pytest.mark.parametrize("job_result", [0, 124])
 def test_restart_uses_one_managed_restart_when_available(monkeypatch, job_result):
-    _restart_env(monkeypatch)
+    calls = _restart_env(monkeypatch)
     commands = []
     monkeypatch.setattr(apply, "_wait_for_old_plasma_exit",
                         lambda pids, attempts=12: True)
@@ -152,11 +151,6 @@ def test_restart_uses_one_managed_restart_when_available(monkeypatch, job_result
 
     monkeypatch.setattr(apply, "_run_quick", run)
     monkeypatch.setattr(
-        apply, "_hard_kill_plasma",
-        lambda systemd: (_ for _ in ()).throw(
-            AssertionError("SIGKILL reached after systemd restart")),
-    )
-    monkeypatch.setattr(
         apply, "_start_plasma",
         lambda systemd: (_ for _ in ()).throw(
             AssertionError("successful restart must not start twice")),
@@ -165,58 +159,45 @@ def test_restart_uses_one_managed_restart_when_available(monkeypatch, job_result
     apply.restart_plasma()
 
     assert commands == [["systemctl", "--user", "restart", "plasma-plasmashell"]]
+    assert [kind for kind, _ in calls] == ["ok"]
 
 
-def test_restart_rejects_false_positive_systemd_restart(monkeypatch):
-    _restart_env(monkeypatch)
-    monkeypatch.setattr(
-        apply, "_run_quick",
-        lambda command, **kwargs: subprocess.CompletedProcess(command, 0),
-    )
-    # Both graceful commands report success, but the original PID remains.
-    monkeypatch.setattr(apply, "_wait_for_old_plasma_exit",
-                        lambda pids, attempts=12: False)
-    hard = []
-    starts = []
-    monkeypatch.setattr(apply, "_hard_kill_plasma",
-                        lambda systemd: hard.append(systemd))
-    monkeypatch.setattr(apply, "_start_plasma",
-                        lambda systemd: starts.append(systemd) or True)
-
-    failures = []
-    monkeypatch.setattr(apply, "fail", failures.append)
-    apply.restart_plasma()
-
-    assert hard == [True]
-    assert failures
-    assert starts == []
-
-
-def test_restart_hard_kills_only_after_both_graceful_paths_fail(monkeypatch):
-    _restart_env(monkeypatch)
+@pytest.mark.parametrize("result,exited,started", [
+    (0, False, True), (124, False, True), (1, True, False), (0, True, False),
+])
+def test_managed_failure_never_kills_or_bypasses_manager(monkeypatch, result, exited, started):
+    calls = _restart_env(monkeypatch)
     commands = []
-    monkeypatch.setattr(
-        apply, "_run_quick",
-        lambda command, **kwargs:
-        commands.append(command) or subprocess.CompletedProcess(command, 1),
-    )
-    monkeypatch.setattr(apply, "_wait_for_old_plasma_exit",
-                        lambda pids, attempts=12: True)
-    hard = []
-    starts = []
-    monkeypatch.setattr(apply, "_hard_kill_plasma",
-                        lambda systemd: hard.append(systemd))
-    monkeypatch.setattr(apply, "_start_plasma",
-                        lambda systemd: starts.append(systemd) or True)
-
+    def run(command, **kwargs):
+        commands.append(command)
+        return subprocess.CompletedProcess(command, result)
+    monkeypatch.setattr(apply, "_run_quick", run)
+    monkeypatch.setattr(apply, "_wait_for_old_plasma_exit", lambda *a, **kw: exited)
+    monkeypatch.setattr(apply, "_wait_for_plasma_start", lambda **kw: started)
+    monkeypatch.setattr(apply.os, "kill", lambda *_: pytest.fail("sent a signal"))
+    monkeypatch.setattr(apply.subprocess, "Popen", lambda *a, **kw: pytest.fail("unmanaged start"))
     apply.restart_plasma()
+    assert commands == [["systemctl", "--user", "restart", "plasma-plasmashell"]]
+    assert [kind for kind, _ in calls] == ["fail"]
 
-    assert commands[:2] == [
-        ["systemctl", "--user", "restart", "plasma-plasmashell"],
-        ["kquitapp6", "plasmashell"],
-    ]
-    assert hard == [True]
-    assert starts == [True]
+
+def test_unmanaged_refused_quit_does_not_kill_other_shells(monkeypatch):
+    calls = _restart_env(monkeypatch, systemd=False)
+    monkeypatch.setattr(apply, "_run_quick", lambda cmd: subprocess.CompletedProcess(cmd, 1))
+    monkeypatch.setattr(apply.os, "kill", lambda *_: pytest.fail("sent a signal"))
+    monkeypatch.setattr(apply, "_start_plasma", lambda *_: pytest.fail("duplicate shell"))
+    apply.restart_plasma()
+    assert [kind for kind, _ in calls] == ["fail"]
+
+
+def test_restart_rejects_a_shell_that_dies_during_startup(monkeypatch):
+    calls = _restart_env(monkeypatch)
+    monkeypatch.setattr(apply, "_run_quick", lambda cmd: subprocess.CompletedProcess(cmd, 0))
+    monkeypatch.setattr(apply, "_wait_for_old_plasma_exit", lambda pids: True)
+    pids = iter([{42}, {43}, {44}])
+    monkeypatch.setattr(apply, "_plasma_pids", lambda: next(pids))
+    apply.restart_plasma()
+    assert [kind for kind, _ in calls] == ["fail"]
 
 
 # ── desktop database refresh keeps apps in the launcher after a switch ──

@@ -8,7 +8,6 @@ from localization import tr
 import os
 import re
 import shutil
-import signal
 import subprocess
 import time
 from pathlib import Path
@@ -397,6 +396,8 @@ def _run_quick(cmd: list[str], *, capture_output: bool = False):
 
 def _plasma_pids() -> set[int]:
     result = _run_quick(["pgrep", "-u", str(os.geteuid()), "-x", "plasmashell"], capture_output=True)
+    if result.returncode not in (0, 1):
+        raise RuntimeError("Cannot check for a running Plasma shell")
     pids: set[int] = set()
     for line in result.stdout.splitlines():
         try:
@@ -422,26 +423,12 @@ def _wait_for_plasma_start(attempts: int = 30) -> bool:
     return bool(_plasma_pids())
 
 
-def _hard_kill_plasma(systemd: bool) -> None:
-    command = user_service_manager_command(
-        "kill", "--signal=KILL", "plasma-plasmashell")
-    killed_via_systemd = (
-        systemd and command is not None and _run_quick(command).returncode == 0
-    )
-    if killed_via_systemd and not _plasma_pids():
-        return
-    for pid in _plasma_pids():
-        try:
-            os.kill(pid, signal.SIGKILL)
-        except OSError:
-            pass
-
-
 def _start_plasma(systemd: bool) -> bool:
-    command = user_service_manager_command("start", "plasma-plasmashell")
-    if systemd and command is not None:
-        if _run_quick(command).returncode == 0:
-            return True
+    if systemd:
+        command = user_service_manager_command("start", "plasma-plasmashell")
+        # A timed-out client may still have a job in the manager. Never
+        # bypass its start limit by launching a second, unmanaged shell.
+        return command is not None and _run_quick(command).returncode in (0, 124)
     from utils import drop_privs_in_child as _drop
     try:
         subprocess.Popen(
@@ -485,44 +472,23 @@ def restart_plasma() -> None:
     systemd = restart_command is not None
 
     original_pids = _plasma_pids()
-    stopped = not original_pids
+    if not original_pids:
+        requested = _start_plasma(systemd)
+    elif restart_command is not None:
+        requested = (_run_quick(restart_command).returncode in (0, 124)
+                     and _wait_for_old_plasma_exit(original_pids))
+    else:
+        # A failed quit is not permission to signal every same-user shell.
+        requested = (have("kquitapp6")
+                     and _run_quick(["kquitapp6", "plasmashell"]).returncode == 0
+                     and _wait_for_old_plasma_exit(original_pids)
+                     and (bool(_plasma_pids()) or _start_plasma(False)))
 
-    # Let the session manager own the stop/start transaction. Quitting over
-    # D-Bus while systemd supervises the same process can race its automatic
-    # recovery if Qt crashes tearing down old panel windows.
-    restarted_via_systemd = False
-    if not stopped and restart_command is not None:
-        restarted_via_systemd = (
-            # A timed-out client can leave the submitted job running.
-            _run_quick(restart_command).returncode in (0, 124)
-            and _wait_for_old_plasma_exit(original_pids)
-        )
-    if not stopped and not restarted_via_systemd and have("kquitapp6"):
-        quit_result = _run_quick(["kquitapp6", "plasmashell"])
-        if quit_result.returncode == 0:
-            stopped = _wait_for_old_plasma_exit(original_pids)
-
-    # Keep the proven hard-stop behavior only as the final fallback. OpenRC
-    # has no user service manager, so a failed kquitapp6 lands here directly.
-    if not stopped and not restarted_via_systemd:
-        _hard_kill_plasma(systemd)
-        if not _wait_for_old_plasma_exit(original_pids, attempts=6):
-            fail(tr('Plasma restart did not produce a running shell'))
-            return
-
-    if not restarted_via_systemd:
-        _start_plasma(systemd)
-
-    started = _wait_for_plasma_start()
-    if not started and restarted_via_systemd:
-        # A successful restart job can still leave the unit inactive. Retry an
-        # explicit managed start, then the init-agnostic kstart fallback.
-        _start_plasma(systemd)
-        started = _wait_for_plasma_start(attempts=10)
-        if not started:
-            _start_plasma(False)
-            started = _wait_for_plasma_start(attempts=10)
-    time.sleep(4)
+    started = requested and _wait_for_plasma_start()
+    if started:
+        replacement = _plasma_pids() - original_pids
+        time.sleep(4)
+        started = bool(replacement & _plasma_pids())
     if started:
         # The install-time effect load preceded the new Plasma surfaces.
         # Refresh their masks only after the replacement shell is running.
@@ -530,7 +496,10 @@ def restart_plasma() -> None:
             refresh_acrylic_glass()
         ok(tr('Plasma restarted '))
     else:
+        from theme_switch import record_plasma_event
+        record_plasma_event("installer restart failed")
         fail(tr('Plasma restart did not produce a running shell'))
+
 
 def _scrub_kdedefaults() -> None:
     # The scrub lives in a bundled kconf_update helper; run just

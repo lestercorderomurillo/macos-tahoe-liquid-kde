@@ -92,6 +92,8 @@ Bu örnekte **Up to date**, seçili kanal için temanın güncel olduğunu göst
 
 Klasik KDE ayarlarını açmak için **Sistem Ayarları…** → **Genel** → **KDE Sistem Ayarlarını aç** yolunu izleyin.
 
+Plasma sürekli yeniden başlıyorsa **Genel → Hata bildir** bölümünden son olayları inceleyin. Ayarlar açılmıyorsa uçbirimde `~/.local/bin/mac-tahoe-theme-switch logs` komutunu çalıştırın. Tema bilgisayarınızda en fazla 4 KiB günlük verisi saklar. Neleri paylaşacağınıza siz karar verirsiniz.
+
 <br>
 
 ![Katkı](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

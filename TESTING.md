@@ -7,6 +7,32 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.110.0 Plasma safety
+
+On 2026-12-16, a simulated slow D-Bus response sent four successive shell
+owners into the old forced recovery path. The original reporter supplied
+no crash trace. This reproduces a risk in the theme without identifying
+the cause of that specific crash.
+
+In a disposable KDE neon Wayland guest with Plasma 6.8.1 and Qt 6.11.1,
+the installer step upgraded the v0.109.0 switcher and its login service.
+Two watcher starts left a single process. Suspending the guest shell for
+10 seconds preserved its PID. Two requested installer restarts produced
+two diagnostic entries and no extra shell restart or login job. The
+installed `logs` command and **General → Report a bug** showed the events.
+The review was cancelled before sharing. Removing the switcher removed
+the watcher, command, autostart, service and log without disturbing Plasma.
+The run took 60 seconds and its 759 MiB overlay was removed. Switcher source
+`2431cdd5097e` produced installed SHA-256 prefix `9301874f9b75`.
+
+All 354 focused checks passed, including service and installer failures,
+unavailable D-Bus, rapid shell replacements, 1,000 events within 4 KiB,
+unsafe file paths, a full disk, report export, clock synchronization,
+OpenRC scheduling, Nix asset assembly and the release checks. One socket
+test required an isolated home outside the process sandbox. The VM exercised
+the affected component on an existing desktop. Live X11, OpenRC, dinit,
+physical hardware and a full desktop installation were outside this run.
+
 ## Published experimental v0.109.0 update
 
 On 2026-12-16, a clean v0.108.0 checkout queried GitHub anonymously using

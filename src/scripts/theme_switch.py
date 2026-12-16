@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import threading
@@ -415,11 +416,11 @@ def _theme_transition_lock(*, blocking: bool = True):
     try:
         path = _theme_transition_lock_path()
         path.parent.mkdir(parents=True, exist_ok=True)
-        lock = path.open("w", encoding="utf-8")
+        # flock owns the lock. Idle checks must not truncate or rewrite a PID
+        # four times per second, especially with the on-disk XDG fallback.
+        lock = path.open("a", encoding="utf-8")
         fcntl.flock(lock, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
         locked = True
-        lock.write(f"{os.getpid()}\n")
-        lock.flush()
     except OSError:
         if lock is not None:
             lock.close()
@@ -2317,7 +2318,8 @@ class _AppearanceGuard:
 def _synchronize_appearance(mode: str, preference: str, *, context: str = "user") -> bool:
     """Called with the transition lock held; re-read intent after cancellation."""
     global _APPEARANCE_GUARD
-    while True:
+    # A competing writer can otherwise keep us in the transition lock forever.
+    for _ in range(4):
         try:
             _APPEARANCE_GUARD = _AppearanceGuard(mode, follow_colors=context == "sync")
             with preserve_button_layout(button_position() == "keep"):
@@ -2345,9 +2347,10 @@ def _synchronize_appearance(mode: str, preference: str, *, context: str = "user"
             record["session_default"] = previous["session_default"]
         _save_appearance_state(record)
         return success
+    return False
 
 
-def reconcile_appearance() -> bool:
+def reconcile_appearance(*, retry_pending=True) -> bool:
     """One nonblocking follower iteration; latest desktop state wins.
 
     A running transition owns both the settings and its acknowledgement. The
@@ -2375,6 +2378,8 @@ def reconcile_appearance() -> bool:
                     return False
             if mode is None:
                 return False
+            if not retry_pending and not changed and state.get("pending") == mode:
+                return False
             if changed or mode != state.get("applied"):
                 return _synchronize_appearance(mode, preference, context="sync")
             if preference != state.get("preference"):
@@ -2385,107 +2390,170 @@ def reconcile_appearance() -> bool:
         return True
 
 
-def _shell_bus_value(method, name):
-    reply = subprocess.run(
-        ["dbus-send", "--session", "--print-reply=literal", "--dest=org.freedesktop.DBus",
-         "/org/freedesktop/DBus", "org.freedesktop.DBus." + method, "string:" + name],
-        capture_output=True, text=True, timeout=2)
+# The installed switcher runs without the checkout. Keep the local diagnostic
+# format here so that the CLI and the installer's review dialog share a reader.
+_PLASMA_LOG_LIMIT = 4096
+_PLASMA_EVENTS = ("shell changed", "repeated shell changes", "shell unavailable",
+                  "appearance sync failed", "installer restart failed")
+_SERVICE_FIELD = re.compile(r"(?:ActiveState=[a-z-]{1,24}|Result=[a-z-]{1,24}|"
+                            r"(?:NRestarts|ExecMainCode|ExecMainStatus)=[0-9]{1,10})")
+_PLASMA_RECORD = re.compile(
+    r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ (?:wayland|x11|unknown) (?:"
+    + "|".join(_PLASMA_EVENTS) + r") \| changes/60s=\d{1,3}(?: " + _SERVICE_FIELD.pattern + r"){0,5}")
+
+
+def plasma_log_path() -> Path:
+    return _appearance_state_path().with_name("plasma-events.log")
+
+
+def _plasma_service_details() -> str:
+    """Collect only service state and exit numbers, never raw journal text."""
+    manager = USER_SERVICE_MANAGER
+    if manager is None:
+        from distro import user_service_manager_command
+        manager = user_service_manager_command()
+    if not manager:
+        return ""
+    try:
+        reply = _run_user([*manager, "show", "plasma-plasmashell.service",
+                           "-p", "ActiveState,Result,NRestarts,ExecMainCode,ExecMainStatus"],
+                          capture=True, timeout=2, observe=True)
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return ""
+    fields = [v for v in reply.stdout.splitlines() if _SERVICE_FIELD.fullmatch(v)]
+    return "".join(" " + v for v in fields[:5])
+
+
+def plasma_log(record: str = "") -> str:
+    """One private, bounded file. Never follow a link or wait for a reader."""
+    path = plasma_log_path()
+    try:
+        if record:
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        directory = os.open(path.parent, os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            flags = os.O_RDWR | os.O_CREAT if record else os.O_RDONLY
+            fd = os.open(path.name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600,
+                         dir_fd=directory)
+        finally:
+            os.close(directory)
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or info.st_uid != os.geteuid() or info.st_mode & 0o077):
+                return ""
+            lock = fcntl.LOCK_EX if record else fcntl.LOCK_SH
+            fcntl.flock(fd, lock | fcntl.LOCK_NB)
+            raw = os.pread(fd, _PLASMA_LOG_LIMIT, 0).decode("ascii", errors="replace")
+            lines = [line for line in raw.splitlines() if _PLASMA_RECORD.fullmatch(line)]
+            if record and _PLASMA_RECORD.fullmatch(record):
+                lines.append(record)
+                data = ("\n".join(lines) + "\n").encode("ascii")
+                if len(data) > _PLASMA_LOG_LIMIT:
+                    data = data[-_PLASMA_LOG_LIMIT:].partition(b"\n")[2]
+                if os.pwrite(fd, data, 0) == len(data):
+                    os.ftruncate(fd, len(data))
+            return "\n".join(lines)
+        finally:
+            os.close(fd)
+    except OSError:
+        # Logging must never turn a full disk or unavailable state directory
+        # into another retry or a stream of errors in the session journal.
+        return ""
+
+
+def record_plasma_event(event: str, changes: int = 0) -> None:
+    session = os.environ.get("XDG_SESSION_TYPE")
+    if session not in ("wayland", "x11"):
+        session = "unknown"
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    plasma_log(f"{stamp} {session} {event} | changes/60s={changes}" + _plasma_service_details())
+
+
+class _PlasmaMonitor:
+    """Observe the bus name without activating, pinging or restarting Plasma."""
+
+    def __init__(self):
+        self.owner = ""
+        self.missing_since = None
+        self.changes = []
+        self.next_report = {}
+        self.reported = set()
+        self.resume = 0.0
+
+    def report(self, event, now):
+        if event not in self.reported and now >= self.next_report.get(event, 0):
+            self.reported.add(event)
+            self.next_report[event] = now + 300
+            record_plasma_event(event, len(self.changes))
+
+    def ready(self, owner, now):
+        self.changes = [t for t in self.changes if now - t < 60]
+        if not owner:
+            if self.missing_since is None:
+                self.missing_since = now
+            elif now - self.missing_since >= 30:
+                self.report("shell unavailable", now)
+            return False
+        if self.owner and self.owner != owner:
+            self.changes.append(now)
+            repeated = len(self.changes) >= 2
+            self.report("repeated shell changes" if repeated else "shell changed", now)
+            self.resume = now + (60 if repeated else 10)
+        self.owner = owner
+        self.missing_since = None
+        self.reported.discard("shell unavailable")
+        if not self.changes:
+            self.reported.difference_update(("shell changed", "repeated shell changes"))
+        return now >= self.resume
+
+
+def _plasma_owner():
+    try:
+        reply = _run_user(
+            ["dbus-send", "--session", "--print-reply=literal", "--dest=org.freedesktop.DBus",
+             "/org/freedesktop/DBus", "org.freedesktop.DBus.GetNameOwner",
+             "string:org.kde.plasmashell"], capture=True, timeout=2, observe=True)
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return ""
     return reply.stdout.strip() if reply.returncode == 0 else ""
 
 
-def _recover_shell(owner):
-    """Recover only the shell that answered before the timeout, in this session."""
-    pid_text = _shell_bus_value("GetConnectionUnixProcessID", owner).removeprefix("uint32 ").strip()
-    if not pid_text.isdecimal():
-        return
-    pid = int(pid_text)
-    fd = os.pidfd_open(pid)
-    try:
-        proc = _PROC_ROOT / str(pid)
-        if (proc.stat().st_uid != os.getuid() or (proc / "comm").read_text().strip() != "plasmashell"
-                or _shell_bus_value("GetNameOwner", "org.kde.plasmashell") != owner):
-            return
-        # The service manager owns shutdown and respawn on managed desktops.
-        unit = "plasma-plasmashell.service"
-        ctl = USER_SERVICE_MANAGER
-        if ctl is None:
-            from distro import user_service_manager_command
-            ctl = user_service_manager_command()
-        if ctl:
-            if not shutil.which(ctl[0]):
-                return
-            state = subprocess.run([*ctl, "show", unit, "-p", "MainPID", "-p", "ActiveState"],
-                                   capture_output=True, text=True, timeout=2)
-            if f"MainPID={pid}" in state.stdout.splitlines():
-                if "ActiveState=active" not in state.stdout.splitlines():
-                    return
-                job = subprocess.run([*ctl, "--job-mode=fail", "--no-block", "try-restart", unit],
-                                     capture_output=True, timeout=2)
-                if job.returncode == 0:
-                    signal.pidfd_send_signal(fd, signal.SIGKILL)
-                return
-            if state.returncode:
-                return
-        # Traditional Plasma sessions have no user unit to start the replacement.
-        shell = shutil.which("plasmashell")
-        if shell:
-            signal.pidfd_send_signal(fd, signal.SIGKILL)
-            subprocess.Popen([shell, "--replace"], start_new_session=True,
-                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    finally:
-        os.close(fd)
-
-
-def _watch_plasma():
-    # Probe an actual UI-thread method. A bus daemon ping can succeed during a freeze.
-    owner = ""
-    armed = False
-    first_seen = 0.0
+def _follow_appearance():
+    monitor = _PlasmaMonitor()
+    next_check = next_sync = time.monotonic()
+    failures = 0
     while True:
-        try:
-            if not owner:
-                owner = _shell_bus_value("GetNameOwner", "org.kde.plasmashell")
-                first_seen = time.monotonic()
-            if owner:
-                command = ["dbus-send", "--session", "--print-reply", "--dest=" + owner,
-                           "/PlasmaShell", "org.kde.PlasmaShell.immutable"]
-                try:
-                    reply = subprocess.run(command, capture_output=True, timeout=5)
-                except subprocess.TimeoutExpired:
-                    if armed or time.monotonic() - first_seen >= 30:
-                        # Confirm the UI is still hung after waking or a scheduling delay.
-                        try:
-                            subprocess.run(command, capture_output=True, timeout=0.25)
-                        except subprocess.TimeoutExpired:
-                            _recover_shell(owner)
-                            time.sleep(30)
-                        owner, armed = "", False
-                else:
-                    armed = reply.returncode == 0
-                    if not armed:
-                        owner = ""
-        except (OSError, subprocess.SubprocessError):
-            owner, armed = "", False
-        time.sleep(1)
+        now = time.monotonic()
+        if now >= next_check:
+            ready = monitor.ready(_plasma_owner(), now)
+            next_check = now + 3
+        if ready and now >= next_sync:
+            try:
+                success = reconcile_appearance(retry_pending=failures < 3)
+            except (OSError, subprocess.SubprocessError, ValueError):
+                success = False
+            if success:
+                failures = 0
+                monitor.reported.discard("appearance sync failed")
+            else:
+                failures = min(failures + 1, 3)
+                next_sync = time.monotonic() + (5, 30, 300)[failures - 1]
+                if failures == 3:
+                    monitor.report("appearance sync failed", now)
+        time.sleep(0.25 if ready and not failures else 3)
 
 
 def watch_system() -> int:
     """One follower per desktop, independent of systemd/OpenRC/dinit."""
     path = _theme_transition_lock_path().with_name("mac-tahoe-appearance-watch.lock")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w") as singleton:
+    with path.open("a") as singleton:
         try:
             fcntl.flock(singleton, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return 0
-        if os.getuid() == os.geteuid() != 0 and shutil.which("dbus-send"):
-            threading.Thread(target=_watch_plasma, name="plasma-watchdog", daemon=True).start()
-        while True:
-            try:
-                reconcile_appearance()
-            except (OSError, subprocess.SubprocessError) as error:
-                print(f"theme sync: {error}", file=sys.stderr)
-            time.sleep(0.25)
+        _follow_appearance()
 
 
 def _record_appearance_request(preference: str, context: str) -> dict:
@@ -2544,9 +2612,15 @@ USAGE = ("Usage: mac-tahoe-theme-switch "
 
 def main(argv: list[str]) -> int:
     if not argv:
-        print(tr(USAGE), file=sys.stderr)
+        print(tr(USAGE), "\n       mac-tahoe-theme-switch logs", sep="", file=sys.stderr)
         return 1
 
+    if argv == ["logs"]:
+        print(plasma_log_path())
+        print(plasma_log() or "No local Plasma events recorded.")
+        print("Recent user journal (review before sharing):")
+        print("journalctl --user -b -u plasma-plasmashell.service -n 80 --no-pager")
+        return 0
     _sync_session_env()
     mode = argv[0]
     if mode == "start-watcher":
@@ -2599,7 +2673,7 @@ def main(argv: list[str]) -> int:
             return 75  # EX_TEMPFAIL; only this result restarts the user unit.
         mode = detect_mode_by_time()
     if mode not in ("light", "dark"):
-        print(tr(USAGE), file=sys.stderr)
+        print(tr(USAGE), "\n       mac-tahoe-theme-switch logs", sep="", file=sys.stderr)
         return 1
 
     context = argv[1] if len(argv) > 1 else "user"

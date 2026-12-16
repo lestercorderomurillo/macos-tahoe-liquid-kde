@@ -112,17 +112,22 @@ in {
         ExecStartPre = "${initEffects}";
         ExecStart = "${packages.tools}/bin/mac-tahoe-theme-switch session ${cfg.mode}";
       };
-      Install.WantedBy = [ "plasma-plasmashell.service" ];
+      Install.WantedBy = [ "graphical-session.target" ];
     };
     systemd.user.services.mac-tahoe-appearance-sync = {
       Unit = {
         Description = "Synchronize desktop appearance";
         After = [ "mac-tahoe-theme.service" ];
         PartOf = [ "graphical-session.target" ];
+        StartLimitIntervalSec = "10min";
+        StartLimitBurst = 3;
       };
       Service = {
         ExecStart = "${packages.tools}/bin/mac-tahoe-theme-switch watch-system";
         Restart = "on-failure";
+        RestartSec = "15s";
+        LogRateLimitIntervalSec = "1min";
+        LogRateLimitBurst = 20;
       };
       Install.WantedBy = [ "graphical-session.target" ];
     };

@@ -30,6 +30,35 @@ preference. Home Manager records its last declared default separately: changing
 that declaration applies the new choice, while a login with the same declaration
 preserves a later manual choice. Failed application remains retryable.
 
+## When Plasma keeps restarting
+
+Open **System Settings → General → Report a bug** to review the local events.
+If the desktop is unavailable, sign in as the affected user on a text console
+and run `~/.local/bin/mac-tahoe-theme-switch logs`. Home Manager users can run
+`mac-tahoe-theme-switch logs`. The command works without a running shell.
+
+The file is `$XDG_STATE_HOME/mac-tahoe-liquid-kde/plasma-events.log`, normally
+`~/.local/state/mac-tahoe-liquid-kde/plasma-events.log`. It keeps at most 4 KiB
+in one owner-only file. Entries include UTC time, session type, observed shell
+changes and, when available, service status, restart count and exit code.
+The installer removes this file when uninstalling the switcher. Nothing is
+sent automatically. You can edit the report before copying it.
+
+A shell change can also be a normal restart. For more detail on systemd,
+including on older releases, check the last 80 entries for the shell with
+`journalctl --user -b -u plasma-plasmashell.service -n 80 --no-pager`.
+Use `-b -1` for the previous boot if available. Review private information
+before sharing any journal output.
+
+The follower checks the shell's D-Bus owner every three seconds. It pauses
+while the name is missing and records a sustained absence after 30 seconds.
+It waits 10 seconds after a replacement and 60 seconds after repeated changes
+within a minute. Each event type is recorded once per incident, at most once
+every five minutes per follower. Three failed synchronizations suspend retries
+of that same pending setting. A new selection or the next scheduled run can
+retry. The follower never signals or starts Plasma. Session management remains
+responsible for recovering the shell.
+
 ## Qualification scope
 
 The change affects the shared Python switcher, its installer lifecycle, scheduler

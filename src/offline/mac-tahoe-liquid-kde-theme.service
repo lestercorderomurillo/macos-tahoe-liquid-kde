@@ -7,8 +7,10 @@
 [Unit]
 Description=MacTahoe Liquid KDE — apply auto light/dark theme
 # Prefer an established desktop when login and timer jobs are queued together.
-After=plasma-plasmashell.service graphical-session.target
+After=plasma-plasmashell.service
 PartOf=graphical-session.target
+StartLimitIntervalSec=10min
+StartLimitBurst=3
 
 [Service]
 Type=exec
@@ -17,6 +19,9 @@ ExecStart=%h/.local/bin/mac-tahoe-theme-switch scheduled
 RestartForceExitStatus=75
 RestartSec=15s
 RuntimeMaxSec=3min
+LogRateLimitIntervalSec=1min
+LogRateLimitBurst=20
 
 [Install]
-WantedBy=plasma-plasmashell.service
+# A shell crash must not run the login job again.
+WantedBy=graphical-session.target

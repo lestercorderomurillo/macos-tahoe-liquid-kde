@@ -92,6 +92,8 @@
 
 要打开经典 KDE 设置，请进入**系统设置…** → **常规** → **打开 KDE 系统设置**。
 
+如果 Plasma 反复重启，请在**常规 → 报告错误**中查看最近的事件。如果无法打开设置，请在终端运行 `~/.local/bin/mac-tahoe-theme-switch logs`。主题只在本机保存最多 4 KiB 的日志。你可以自行选择分享哪些内容。
+
 <br>
 
 ![贡献](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

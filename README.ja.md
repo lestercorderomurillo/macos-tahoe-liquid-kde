@@ -92,6 +92,8 @@ Apple メニューから **システム設定…** → **全般** → **ソフ�
 
 従来の KDE の設定を開くには、**システム設定…** → **全般** → **KDE システム設定を開く** を選びます。
 
+Plasma が再起動を繰り返す場合は、**全般 → バグを報告** で最近のイベントを確認できます。設定が開かない場合は、端末で `~/.local/bin/mac-tahoe-theme-switch logs` を実行してください。ログは最大 4 KiB で、このコンピューターにのみ保存されます。共有する内容は自分で選べます。
+
 <br>
 
 ![貢献する](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

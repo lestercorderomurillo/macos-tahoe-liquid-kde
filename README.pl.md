@@ -92,6 +92,8 @@ W tym przykładzie **Up to date** oznacza, że masz najnowszą wersję motywu z 
 
 Aby otworzyć klasyczne ustawienia KDE, wybierz **Ustawienia systemu…** → **Ogólne** → **Otwórz ustawienia systemowe KDE**.
 
+Jeśli Plasma ciągle uruchamia się ponownie, sprawdź ostatnie zdarzenia w sekcji **Ogólne → Zgłoś błąd**. Jeśli nie możesz otworzyć ustawień, uruchom `~/.local/bin/mac-tahoe-theme-switch logs` w terminalu. Motyw zapisuje lokalnie do 4 KiB danych. Ty decydujesz, co udostępnić.
+
 <br>
 
 ![Wpływ](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

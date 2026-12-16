@@ -92,6 +92,8 @@
 
 لفتح إعدادات KDE التقليدية، انتقل إلى **إعدادات النظام…** ← **عامّ** ← **فتح إعدادات نظام KDE**.
 
+إذا تكررت إعادة تشغيل Plasma، فراجع الأحداث الأخيرة في **عامّ ← الإبلاغ عن خطأ**. إذا تعذّر فتح الإعدادات، شغّل `~/.local/bin/mac-tahoe-theme-switch logs` في الطرفية. تحتفظ السمة محليًا بسجل لا يتجاوز 4 KiB. أنت تختار ما تشاركه.
+
 <br>
 
 ![المساهمة](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

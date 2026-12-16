@@ -293,3 +293,16 @@ def test_late_progress_does_not_replace_cancellation_message(bridge):
     bridge.cancel()
     assert bridge.currentStep == message and bridge.statusMessage == message
     assert bridge.logText().count(message) == 1
+
+
+def test_diagnostic_preview_includes_only_local_plasma_events(bridge, sandbox, monkeypatch):
+    import theme_switch
+    monkeypatch.setattr(theme_switch, 'USER_SERVICE_MANAGER', ())
+    monkeypatch.setattr('about_info.collect', lambda: {})
+    assert 'Recent Plasma events' not in bridge.diagnosticText()
+    theme_switch.record_plasma_event('repeated shell changes', 3)
+    with theme_switch.plasma_log_path().open('a') as stream:
+        stream.write('secret journal text\n')
+    text = bridge.diagnosticText()
+    assert 'Recent Plasma events (UTC)' in text and 'repeated shell changes' in text
+    assert 'secret' not in text and str(sandbox) not in text

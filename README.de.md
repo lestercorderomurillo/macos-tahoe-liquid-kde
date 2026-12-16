@@ -92,6 +92,8 @@ Im Beispiel bedeutet **Up to date**, dass das Theme für den gewählten Kanal ak
 
 Die klassischen KDE-Einstellungen erreichst du über **Systemeinstellungen…** → **Allgemein** → **KDE-Systemeinstellungen öffnen**.
 
+Wenn Plasma immer wieder neu startet, findest du die letzten Ereignisse unter **Allgemein → Fehler melden**. Lassen sich die Einstellungen nicht öffnen, führe `~/.local/bin/mac-tahoe-theme-switch logs` im Terminal aus. Das Design speichert höchstens 4 KiB lokal. Du entscheidest, was du teilst.
+
 <br>
 
 ![Mitwirken](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

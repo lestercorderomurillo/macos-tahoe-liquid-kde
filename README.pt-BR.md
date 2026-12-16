@@ -92,6 +92,8 @@ Neste exemplo, **Up to date** indica que o tema está atualizado no canal seleci
 
 Para abrir as configurações clássicas do KDE, acesse **Configurações do sistema…** → **Geral** → **Abrir as configurações do sistema do KDE**.
 
+Se o Plasma reiniciar repetidamente, confira os eventos recentes em **Geral → Relatar um problema**. Se as configurações não abrirem, execute `~/.local/bin/mac-tahoe-theme-switch logs` no terminal. O tema salva até 4 KiB no seu computador. Você escolhe o que compartilhar.
+
 <br>
 
 ![Contribuições](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)

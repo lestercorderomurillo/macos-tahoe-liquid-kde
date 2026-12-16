@@ -113,6 +113,8 @@ cd macos-tahoe-liquid-kde
 
 Щоб перейти до стандартних налаштувань KDE, виберіть **Системні параметри…** → **Загальні** → **Відкрити системні параметри KDE**.
 
+Якщо Plasma постійно перезапускається, перегляньте останні події в розділі **Загальні → Надіслати звіт про ваду**. Якщо параметри не відкриваються, виконайте в терміналі `~/.local/bin/mac-tahoe-theme-switch logs`. Тема зберігає на комп’ютері до 4 КіБ даних. Ви самі вирішуєте, чим поділитися.
+
 ## Джерело й авторство
 
 Проєкт підтримує Lester Cordero Murillo. Цей репозиторій містить спільний інсталятор і компоненти стільниці для Tahoe та Golden Gate. Українську локалізацію надав [mister-flick](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/issues/26). Відомості про ліцензії та права на компоненти наведено у файлах [LICENSE](LICENSE), [NOTICE](NOTICE), [LICENSING.md](LICENSING.md) і [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

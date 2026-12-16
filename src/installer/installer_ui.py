@@ -602,7 +602,12 @@ def _make_installer_bridge():
             return "\n".join(lines)
 
         def diagnosticText(self) -> str:
-            return self._diagnostic_header + "\n\n" + self.logText()
+            from theme_switch import plasma_log
+            events = plasma_log()
+            header = self._diagnostic_header
+            if events:
+                header += "\n\nRecent Plasma events (UTC)\n" + events
+            return header + "\n\n" + self.logText()
 
         def saveLog(self, path):
             from PyQt6.QtCore import QSaveFile, QIODeviceBase, QFileDevice

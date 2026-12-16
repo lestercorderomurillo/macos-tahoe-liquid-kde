@@ -39,6 +39,7 @@ def _managed_state_files() -> tuple[Path, ...]:
     wallpaper_state = state_home / "mac-tahoe-liquid-kde/wallpapers.json"
     return (wallpaper_state, wallpaper_state.with_name("personalization.json"), LAYOUT_STATE_FILE,
             state_home / "mac-tahoe-liquid-kde/appearance.json",
+            state_home / "mac-tahoe-liquid-kde/plasma-events.log",
             state_home / "mac-tahoe-liquid-kde/appearance-request.json",
             state_home / "mac-tahoe-liquid-kde/appearance-request.lock")
 
@@ -47,7 +48,7 @@ def _managed_state_files() -> tuple[Path, ...]:
 AUTOSTART_DIR = HOME / ".config/autostart"
 GTK_SYNC_DESKTOP = "mac-tahoe-liquid-kde-gtk-sync.desktop"
 
-# --auto only: oneshot service (fires 10s after plasmashell) + 06:00/18:00
+# --auto only: session login service + 06:00/18:00
 # timer. --light/--dark pin the mode, so nothing is scheduled.
 UNITS = (
     "mac-tahoe-liquid-kde-theme.service",

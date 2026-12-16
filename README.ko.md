@@ -92,6 +92,8 @@ Apple 메뉴에서 **시스템 설정…** → **일반** → **소프트웨어 
 
 기존 KDE 설정을 열려면 **시스템 설정…** → **일반** → **KDE 시스템 설정 열기** 순서로 이동하세요.
 
+Plasma가 계속 다시 시작되면 **일반 → 버그 신고**에서 최근 이벤트를 확인하세요. 설정이 열리지 않으면 터미널에서 `~/.local/bin/mac-tahoe-theme-switch logs`를 실행하세요. 테마는 최대 4 KiB의 로그를 이 컴퓨터에만 저장합니다. 공유할 내용은 직접 선택할 수 있습니다.
+
 <br>
 
 ![기여](https://img.shields.io/badge/contributing-A04B4B?style=for-the-badge&logo=github&logoColor=white)
