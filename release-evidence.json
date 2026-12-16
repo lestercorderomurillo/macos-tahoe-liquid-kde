@@ -1,10 +1,22 @@
 {
   "version": "0.109.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Dock icons now grow in a wave, with labels above them. Set separate shortcuts for Spotlight and Siri AI, including Meta+Space. Native Firefox offers optional two-finger history animations. The installer adds Qt Quick support on Fedora, and Settings can open the KDE panel if a control fails to load.",
+  "scope": "Dock icons grow in a wave with labels above them. Set separate shortcuts for Spotlight and Siri AI. Enable two-finger history animations in native Firefox. Settings adds Qt Quick support on Fedora and a fallback to KDE controls. Ukrainian is available in the installer, Settings, Spotlight and widgets.",
   "checks": [
     {
-      "command": "Local v0.108.0 to v0.109.0 installer update, summary, channel selection and downgrade protection. See TESTING.md.",
+      "command": "Isolated v0.108.0 installer discovery, update, exact version, summary and downgrade checks with local release metadata and Git transport. See TESTING.md.",
+      "result": "passed"
+    },
+    {
+      "command": "Tahoe dev b5c0de3c passed GitHub Actions tests 49703807848, including Nix, and Gallery 49703807801.",
+      "result": "passed"
+    },
+    {
+      "command": "Reused the approved Dock, Firefox, Fedora Qt Quick and Spotlight shortcut exercises recorded in Tahoe TESTING.md. The Ukrainian language change, persistence and rollback passed in the KDE neon guest with Golden Gate defaults.",
+      "result": "passed"
+    },
+    {
+      "command": "Golden Gate staging matched nine shared files, selected the edition wallpaper and launcher defaults, and displayed Ukrainian installer help.",
       "result": "passed"
     },
     {
@@ -12,24 +24,16 @@
       "result": "passed"
     },
     {
-      "command": "python3 src/scripts/component_manifest.py and SHA-256 verification of the assembled icon ZIP.",
+      "command": "python3 src/scripts/component_manifest.py and prebuilt icon ZIP SHA-256 verification.",
       "result": "passed"
     },
     {
-      "command": "Tahoe dev e3ebfb64 passed tests, dock-checks and Gallery for the Dock, Firefox and Settings changes. See GitHub Actions runs 49587052288, 49587052291 and 49587052359.",
-      "result": "passed"
-    },
-    {
-      "command": "Reused Plasma Wayland Dock and Firefox checks and Fedora Qt Quick package verification documented in TESTING.md.",
-      "result": "passed"
-    },
-    {
-      "command": "Reused the Golden Gate Plasma Wayland shortcut controls, conflicts and restart checks on 63c8255b. The offscreen wizard passed in both editions along with four search shortcut tests. See TESTING.md.",
+      "command": "GitHub Actions dock-checks 49702833549 passed on 7db9fb70. The subsequent global theme name correction did not change Dock code.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the Dock, optional Firefox swipe animation and Settings previews for dev and approved the Spotlight and Siri AI controls for the experimental candidate.",
-  "coverage_limits": "Local installer source updates only. Desktop coverage comes from the targeted guest runs in TESTING.md. No X11 desktop, physical touchpad or full install. Apple keyboard input was simulated. CI for 63c8255b is tracked separately from the three-change base.",
-  "source_sha256": "26e6e85206ecc061367f46b02a67343877cdc783c782201fe3c15849e31e6823"
+  "approval": "The maintainer approved the Dock, optional Firefox swipe animation, Settings and shortcut previews and explicitly requested publication of all five changes, including Ukrainian, on the experimental channel.",
+  "coverage_limits": "Isolated source upgrade and staging, with the targeted desktop checks in Tahoe TESTING.md. No fresh full desktop installation, live X11 desktop, physical touchpad or Apple keyboard. Ukrainian review did not cover every widget visually or include a native-speaker editorial pass.",
+  "source_sha256": "fac164bc2851e738d68c3535047c035c9c51b9cf6859438e6ac8809d5d63464a"
 }

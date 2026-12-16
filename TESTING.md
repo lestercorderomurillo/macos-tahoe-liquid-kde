@@ -7,6 +7,26 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.109.0 with Ukrainian support
+
+On 2026-12-16, the maintainer chose all five changes for the experimental
+channel. The approved Dock, Firefox, Settings and keyboard shortcut changes
+are unchanged. The fifth change adds Ukrainian to the shared installer,
+Settings, Spotlight, Plasma and the optional widgets.
+
+An isolated v0.108.0 checkout used the normal installer with local release
+metadata and Git transport. The recommended channel offered no update.
+The experimental channel displayed the five-change summary and applied
+v0.109.0. The checkout matched the expected commit and version. Another
+check found no update. Switching back to recommended kept v0.109.0.
+
+The component manifest and prebuilt icon ZIP matched. All 25 release
+update and evidence tests passed. The [Tahoe development checks](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/49703807848)
+passed on `b5c0de3c`, including Nix and both installed theme names.
+The Golden Gate wrapper staged the same source and displayed Ukrainian
+help. This rehearsal covered source updates. It reused the desktop
+exercises and coverage limits recorded below.
+
 ## Initial four-change rehearsal for experimental v0.109.0
 
 On 2026-12-15, an isolated checkout of the published v0.108.0 tag used
