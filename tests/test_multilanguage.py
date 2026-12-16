@@ -36,6 +36,7 @@ LANGUAGES = localization.CATALOG_CODES
     ("fr_FR.UTF-8", "fr"), ("fr-CA", "fr"), ("fr_BE@euro", "fr"),
     ("it_IT.UTF-8", "it"), ("it-CH", "it"), ("italian", "en"),
     ("ru_RU.UTF-8", "ru"), ("ru-UA", "ru"), ("ru_RU@euro", "ru"), ("russian", "en"),
+    ("uk_UA.UTF-8", "uk"), ("uk-UA", "uk"), ("uk@euro", "uk"), ("ukrainian", "en"),
     ("ja_JP.UTF-8", "ja"), ("ko_KR", "ko"), ("ar-EG", "ar"), ("hi_IN", "hi"),
     ("nl_BE", "nl"), ("pl_PL", "pl"), ("tr_TR", "tr"),
     ("french", "en"), ("debug", "en"), ("esperanto", "en"),

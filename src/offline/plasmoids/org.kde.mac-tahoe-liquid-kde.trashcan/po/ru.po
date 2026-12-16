@@ -17,14 +17,26 @@ msgstr "Очистить Корзину"
 msgid "Empty trash icon:"
 msgstr "Значок пустой Корзины:"
 
+msgid "Emptying…"
+msgstr "Очистка корзины…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "Введите имя любого значка из текущей темы значков."
 
 msgid "Full trash icon:"
 msgstr "Значок полной Корзины:"
 
+msgid "Items in the trash: %1"
+msgstr "Элементов в корзине: %1"
+
 msgid "Open"
 msgstr "Открыть"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "Удалить все элементы из корзины без возможности восстановления?"
+
+msgid "The trash is empty"
+msgstr "Корзина пуста"
 
 msgid "Trash"
 msgstr "Корзина"

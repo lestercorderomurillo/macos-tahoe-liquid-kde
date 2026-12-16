@@ -1,6 +1,8 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
+      "Name[uk]": "Акрилове скло",
+      "Description[uk]": "Відкрити налаштування акрилового скла",
     "Id": "org.kde.mac-tahoe-liquid-kde.acrylicglass",
     "Name": "Acrylic Glass",
     "Description": "Open Acrylic Glass settings",

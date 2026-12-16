@@ -1,6 +1,8 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
+        "Name[uk]": "Смітник",
+        "Description[uk]": "Віджет смітника",
         "Authors": [
             {
                 "Name": "Lester Cordero Murillo"

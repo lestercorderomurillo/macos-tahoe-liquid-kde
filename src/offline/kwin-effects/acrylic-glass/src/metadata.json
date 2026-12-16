@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Liquid KDE — Акрилове скло",
+        "Description[uk]": "Розмиває тло й заокруглює кути вікон.",
         "Authors": [
             {
                 "Name": "MacTahoe Liquid KDE"

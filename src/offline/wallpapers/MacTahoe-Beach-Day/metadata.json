@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Пляж Tahoe — день",
+        "Description[uk]": "Озеро Tahoe вдень",
         "Id": "MacTahoe-Beach-Day",
         "Name": "Tahoe Beach — Day",
         "Description": "Lake Tahoe in daylight",

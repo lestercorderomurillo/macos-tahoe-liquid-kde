@@ -17,14 +17,26 @@ msgstr "Vaciar papelera"
 msgid "Empty trash icon:"
 msgstr "Icono de papelera vacía:"
 
+msgid "Emptying…"
+msgstr "Vaciando la papelera…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "Introduce cualquier nombre de icono del tema actual."
 
 msgid "Full trash icon:"
 msgstr "Icono de papelera llena:"
 
+msgid "Items in the trash: %1"
+msgstr "Elementos en la papelera: %1"
+
 msgid "Open"
 msgstr "Abrir"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "¿Eliminar permanentemente todos los elementos de la papelera?"
+
+msgid "The trash is empty"
+msgstr "La papelera está vacía"
 
 msgid "Trash"
 msgstr "Papelera"

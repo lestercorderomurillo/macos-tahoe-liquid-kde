@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Святилище в місячному світлі",
+        "Description[uk]": "Авторський краєвид у стилі аніме, денний і нічний варіанти",
         "Id": "MacAnime-MoonlitShrine",
         "Name": "Moonlit Shrine",
         "Description": "Original anime landscape — day and night",

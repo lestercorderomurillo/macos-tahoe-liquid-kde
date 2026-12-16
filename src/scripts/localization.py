@@ -38,6 +38,7 @@ LANGUAGES = (
     {"code": "pl", "label": "Polski"},
     {"code": "tr", "label": "Türkçe"},
     {"code": "ru", "label": "Русский"},
+    {"code": "uk", "label": "Українська"},
 )
 LANGUAGE_CODES = tuple(item["code"] for item in LANGUAGES)
 CATALOG_CODES = tuple(code for code in LANGUAGE_CODES if code not in ("auto", "en"))

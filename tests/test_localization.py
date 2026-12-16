@@ -53,6 +53,23 @@ def _catalog(path: Path) -> gettext.GNUTranslations:
         return gettext.GNUTranslations(stream)
 
 
+def test_ukrainian_update_plurals_and_trash_catalog(repo):
+    assets = repo / "src/offline"
+    menu = "org.kde.mac.tahoe.liquid.globalmenu"
+    catalog = _catalog(assets / "plasmoids" / menu / "locale/uk/LC_MESSAGES" / f"plasma_applet_{menu}.mo")
+    for count in (1, 2, 4, 21, 22, 104):
+        assert catalog.ngettext("%1 update", "%1 updates", count) == "%1 оновлення"
+    for count in (0, 5, 11, 12, 14, 20, 25, 111, 114):
+        assert catalog.ngettext("%1 update", "%1 updates", count) == "%1 оновлень"
+    trash = "org.kde.mac-tahoe-liquid-kde.trashcan"
+    catalog = _catalog(assets / "plasmoids" / trash / "contents/locale/uk/LC_MESSAGES"
+                       / f"plasma_applet_{trash}.mo")
+    assert catalog.gettext("Permanently delete all items in the trash?") == "Остаточно вилучити всі об’єкти зі смітника?"
+    assert catalog.gettext("Items in the trash: %1") == "Об’єктів у смітнику: %1"
+    lock = _catalog(assets / "lockscreen/locale/uk/LC_MESSAGES/golden_gate_lockscreen.mo")
+    assert lock.gettext("Enter Password") == "Введіть пароль"
+
+
 def test_plasmoid_catalogs_ship_for_spanish_and_simplified_chinese(repo):
     widgets = {
         "org.kde.mac-tahoe-liquid-kde.launcher": ("Apps", "Aplicaciones", "应用"),

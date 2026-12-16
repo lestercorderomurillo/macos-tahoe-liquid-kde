@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Liquid KDE (світла)",
+        "Description[uk]": "Світла тема MacTahoeLiquidKde від Lester Cordero Murillo",
         "Authors": [
             {
                 "Name": "Lester Cordero Murillo"

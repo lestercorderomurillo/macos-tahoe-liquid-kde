@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Sequoia — світанок",
+        "Description[uk]": "Шпалери macOS Sequoia на світанку",
         "Id": "MacHeritage-Sequoia-Sunrise",
         "Name": "macOS Sequoia — Sunrise",
         "Description": "macOS Sequoia sunrise variant",

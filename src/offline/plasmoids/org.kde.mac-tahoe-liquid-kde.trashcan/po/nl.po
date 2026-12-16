@@ -17,14 +17,26 @@ msgstr "Prullenbak legen"
 msgid "Empty trash icon:"
 msgstr "Vloot afval icoon:"
 
+msgid "Emptying…"
+msgstr "Prullenbak legen…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "Voer elke icoonnaam in van uw huidige icoontema."
 
 msgid "Full trash icon:"
 msgstr "Volledige afval-icon:"
 
+msgid "Items in the trash: %1"
+msgstr "Items in de prullenbak: %1"
+
 msgid "Open"
 msgstr "Openen"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "Alle items in de prullenbak definitief verwijderen?"
+
+msgid "The trash is empty"
+msgstr "De prullenbak is leeg"
 
 msgid "Trash"
 msgstr "Prullenbak"

@@ -7,6 +7,28 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Ukrainian localization, 2026-12-15
+
+For [Golden Gate #26](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/issues/26),
+the Golden Gate wrapper staged the local Tahoe development source and
+displayed Ukrainian installer help. An isolated KDE neon guest ran Plasma
+6.8.1 on Wayland with Qt 6.11.1 and Golden Gate defaults. Selecting
+**Українська** on the welcome page persisted in Settings. The language and
+Spotlight pages displayed Ukrainian labels. Standalone Spotlight found the
+screen lock action by both its Ukrainian and English names without activating
+it. Switching back to the automatic language persisted across a new launch.
+
+The focused installer, localization, widget, Spotlight, global menu and
+manifest suites passed 372 tests. Three additional Nix asset tests passed.
+GNU gettext compiled all 15 optional widget catalogs. Reapplying the source
+patch and rebuilding reproduced the unpacked bundle. The checks covered
+Ukrainian plural forms, shortcuts, format arguments and quoted trash prompts.
+
+The guest was disposable. This check covered language selection and rollback.
+It did not perform a full installation or upgrade, replace a system lock screen,
+empty the trash or inspect every widget visually. The contributor used AI
+assistance. Native-speaker editorial review remains welcome.
+
 ## Spotlight and Siri AI shortcuts, 2026-12-15
 
 For [Golden Gate #27](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/issues/27),

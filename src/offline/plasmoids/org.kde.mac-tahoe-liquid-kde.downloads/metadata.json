@@ -1,6 +1,8 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
+        "Name[uk]": "Завантаження",
+        "Description[uk]": "Нещодавно завантажені файли у вигляді віяла. Файли можна перетягувати.",
         "Id": "org.kde.mac-tahoe-liquid-kde.downloads",
         "Name": "Downloads",
         "Description": "Recent downloads in a fan, with file dragging",

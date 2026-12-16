@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Big Sur",
+        "Description[uk]": "Шпалери macOS Big Sur з автоматичним перемиканням світлого й темного варіантів",
         "Id": "MacHeritage-BigSur",
         "Name": "macOS Big Sur",
         "Description": "macOS Big Sur — auto light/dark",

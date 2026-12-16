@@ -91,5 +91,22 @@
     "Power Source: Battery": "Источник питания: аккумулятор",
     "Energy Mode": "Режим энергопотребления",
     "Battery Settings…": "Настройки аккумулятора…"
+  },
+  "uk": {
+    "%1 updates [many]": "%1 оновлень",
+    "Bluetooth is off": "Bluetooth вимкнено",
+    "No Bluetooth adapter": "Немає адаптера Bluetooth",
+    "Known Networks": "Відомі мережі",
+    "Other Networks": "Інші мережі",
+    "Wi-Fi Settings…": "Налаштування Wi-Fi…",
+    "Low Power": "Економія енергії",
+    "High Power": "Висока продуктивність",
+    "Automatic": "Автоматично",
+    "Power Source: Power Adapter": "Джерело живлення: адаптер живлення",
+    "Power Source: Battery": "Джерело живлення: акумулятор",
+    "Energy Mode": "Режим живлення",
+    "Battery Settings…": "Налаштування акумулятора…",
+    "Show hidden icons": "Показати приховані піктограми",
+    "Hide hidden icons": "Приховати додаткові піктограми"
   }
 }

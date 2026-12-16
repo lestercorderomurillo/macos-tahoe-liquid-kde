@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Golden Gate",
+        "Description[uk]": "Шпалери Golden Gate з автоматичним перемиканням світлого й темного варіантів",
         "Id": "MacGoldenGate",
         "Name": "macOS Golden Gate",
         "Description": "Auto light/dark Golden Gate wallpaper",

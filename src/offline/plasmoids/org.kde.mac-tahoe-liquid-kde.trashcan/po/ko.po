@@ -17,14 +17,26 @@ msgstr "휴지통 비우기"
 msgid "Empty trash icon:"
 msgstr "빈 쓰레기 아이콘:"
 
+msgid "Emptying…"
+msgstr "휴지통을 비우는 중…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "현재 아이콘 테마에서 아이콘 이름을 입력하세요."
 
 msgid "Full trash icon:"
 msgstr "전체 쓰레기 아이콘:"
 
+msgid "Items in the trash: %1"
+msgstr "휴지통의 항목 수: %1"
+
 msgid "Open"
 msgstr "열기"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "휴지통의 모든 항목을 영구적으로 삭제하시겠습니까?"
+
+msgid "The trash is empty"
+msgstr "휴지통이 비어 있습니다"
 
 msgid "Trash"
 msgstr "휴지통"

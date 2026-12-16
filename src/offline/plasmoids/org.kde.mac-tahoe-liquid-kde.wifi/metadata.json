@@ -1,6 +1,8 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
+      "Name[uk]": "Wi-Fi",
+      "Description[uk]": "Керування підключенням до мережі в Tahoe та Golden Gate",
     "Id": "org.kde.mac-tahoe-liquid-kde.wifi",
     "Name": "Wi-Fi",
     "Description": "Wi-Fi for the Tahoe and Golden Gate desktop",

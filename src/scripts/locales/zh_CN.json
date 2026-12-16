@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "在 Apple 键盘上，Command 键对应 Meta 键。",
   "This shortcut is already in use.": "该快捷键已被占用。",
   "Remove shortcut": "移除快捷键",
-  "Spotlight and Siri AI shortcuts": "Spotlight 和 Siri AI 快捷键"
+  "Spotlight and Siri AI shortcuts": "Spotlight 和 Siri AI 快捷键",
+  "Permanently delete all items in the trash?": "永久删除回收站中的所有项目吗？",
+  "Emptying…": "正在清空回收站…",
+  "Items in the trash: %1": "回收站中的项目数：%1",
+  "The trash is empty": "回收站为空"
 }

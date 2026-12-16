@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Tahoe — переливи",
+        "Description[uk]": "Переливчасті призматичні хвилі рідкого скла",
         "Id": "MacTahoe-Iridescence",
         "Name": "Tahoe Iridescence",
         "Description": "Liquid Glass iridescent prism waves",

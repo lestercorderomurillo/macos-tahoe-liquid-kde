@@ -1,6 +1,7 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
+        "Name[uk]": "Роздільник Dock",
         "Id": "org.kde.mac-tahoe-liquid-kde.dockseparator",
         "Name": "Dock Separator",
         "Icon": "insert-horizontal-rule",

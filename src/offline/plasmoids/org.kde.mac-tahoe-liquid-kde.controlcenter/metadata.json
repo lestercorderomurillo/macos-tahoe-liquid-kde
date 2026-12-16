@@ -1,6 +1,8 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
+      "Name[uk]": "Пункт керування",
+      "Description[uk]": "Пункт керування стільниці Tahoe та Golden Gate",
     "Id": "org.kde.mac-tahoe-liquid-kde.controlcenter",
     "Name": "Control Center",
     "Description": "Control Center for the Tahoe and Golden Gate desktop",

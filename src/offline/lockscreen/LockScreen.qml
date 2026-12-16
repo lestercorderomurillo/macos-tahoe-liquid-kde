@@ -26,6 +26,11 @@ Item {
     property date now: new Date()
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
 
+    function lockText(message) {
+        const localized = i18nd("golden_gate_lockscreen", message);
+        return localized === message ? i18nd("kscreenlocker_greet", message) : localized;
+    }
+
     onClearPassword: { password.text = ""; password.forceActiveFocus(); }
 
     Connections {
@@ -33,7 +38,7 @@ Item {
         function onFailed(kind) {
             if (kind !== 0) return;
             password.text = "";
-            message.text = i18nd("kscreenlocker_greet", "Incorrect password");
+            message.text = root.lockText("Incorrect password");
             shake.restart();
             authenticator.startAuthenticating();
         }
@@ -161,7 +166,7 @@ Item {
             echoMode: TextInput.Password
             passwordCharacter: "●"
             horizontalAlignment: TextInput.AlignHCenter
-            placeholderText: i18nd("kscreenlocker_greet", "Enter Password")
+            placeholderText: root.lockText("Enter Password")
             placeholderTextColor: Qt.rgba(1, 1, 1, 0.6)
             color: "white"
             font.family: root.textFamily; font.pixelSize: 13

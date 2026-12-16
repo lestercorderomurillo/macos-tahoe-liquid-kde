@@ -17,14 +17,26 @@ msgstr "أفرِغ المهملات"
 msgid "Empty trash icon:"
 msgstr "رمز القمامة الفارغة:"
 
+msgid "Emptying…"
+msgstr "جارٍ إفراغ سلة المهملات…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "ادخل أي اسم رمز من موضوع الايكون الحالي"
 
 msgid "Full trash icon:"
 msgstr "رمز القمامة الكامل:"
 
+msgid "Items in the trash: %1"
+msgstr "العناصر في سلة المهملات: %1"
+
 msgid "Open"
 msgstr "افتح"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "هل تريد حذف كل العناصر في سلة المهملات نهائيًا؟"
+
+msgid "The trash is empty"
+msgstr "سلة المهملات فارغة"
 
 msgid "Trash"
 msgstr "المهملات"

@@ -1,6 +1,8 @@
 {
     "KPackageStructure": "KWin/Script",
     "KPlugin": {
+        "Name[uk]": "Переміщення Dock між екранами",
+        "Description[uk]": "Переміщує Dock на інший екран, коли вказівник затримується біля його нижнього краю.",
         "Authors": [{ "Name": "Lester Cordero Murillo" }],
         "Category": "Windows and Desktops",
         "Description": "Moves the Dock to another screen when the pointer rests on that screen's bottom edge for a moment, like the macOS Dock on several displays.",

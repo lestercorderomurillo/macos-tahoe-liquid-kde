@@ -10,6 +10,7 @@ Run with Python from any directory; gettext's msgfmt must be on PATH.
 The JSON catalogs are the editable source shared with the installer.
 """
 
+import argparse
 import json
 from pathlib import Path
 import re
@@ -32,6 +33,7 @@ PLURAL_FORMS = {
     "hi": (2, "n > 1"),
     "pl": (3, "n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2"),
     "ar": (6, "n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5"),
+    "uk": (3, "n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2"),
     "ru": (3, "n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2"),
 }
 _STRING = r'"(?:[^"\\]|\\.)*"'
@@ -105,6 +107,8 @@ def write_catalog(base: Path, domain: str, messages: dict,
         lines.append("msgid " + quote(message))
         if plural:
             forms = [catalog[message]] + [catalog[plural]] * (plural_forms[0] - 1)
+            if len(forms) == 3:
+                forms[2] = catalog.get(plural + " [many]", forms[2])
             lines.append("msgid_plural " + quote(plural))
             lines.extend(f"msgstr[{index}] " + quote(form) for index, form in enumerate(forms))
         else:
@@ -119,7 +123,12 @@ def write_catalog(base: Path, domain: str, messages: dict,
 
 
 def main() -> None:
-    for language in CATALOG_CODES:
+    arguments = argparse.ArgumentParser(description=__doc__)
+    arguments.add_argument("languages", nargs="*", metavar="LANGUAGE")
+    requested = arguments.parse_args().languages or CATALOG_CODES
+    for language in requested:
+        if language not in CATALOG_CODES:
+            arguments.error(f"unsupported language: {language}")
         catalog = json.loads((ROOT / "scripts/locales" / f"{language}.json").read_text(encoding="utf-8"))
         catalog.update(STATUS_MENUS.get(language, {}))
         for widget in sorted((ROOT / "offline/plasmoids").glob("org.kde.mac*")):
@@ -130,6 +139,14 @@ def main() -> None:
             write_catalog(widget, f"plasma_applet_{widget.name}", messages, language, catalog, locales)
         effect = ROOT / "offline/kwin-effects/acrylic-glass"
         write_catalog(effect, KCM_DOMAIN, kcm_messages(), language, catalog, effect / "locale")
+
+    if "uk" in requested:
+        lock = ROOT / "offline/lockscreen"
+        target = lock / "locale/uk/LC_MESSAGES/golden_gate_lockscreen.mo"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["msgfmt", "--check", "--check-format", "-o", target, lock / "po/uk.po"],
+                       check=True)
+
 
 if __name__ == "__main__":
     main()

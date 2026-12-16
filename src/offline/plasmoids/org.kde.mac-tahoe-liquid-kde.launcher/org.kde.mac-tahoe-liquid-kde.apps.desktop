@@ -7,6 +7,7 @@
 [Desktop Entry]
 Type=Application
 Name=Apps
+Name[uk]=Програми
 Icon=view-app-grid
 NoDisplay=true
 StartupNotify=false

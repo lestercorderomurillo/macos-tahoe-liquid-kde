@@ -58,17 +58,22 @@ PlasmoidItem {
 
     property int trashCount: 0
     readonly property bool hasContents: trashCount > 0
-    property bool emptying: false
+    property string emptyCommand: ""
+    readonly property bool emptying: emptyCommand !== ""
     property bool containsAcceptableDrag: false
+
+    function shellQuote(value) {
+        return "'" + value.replace(/'/g, "'\\''") + "'";
+    }
 
     Plasmoid.title: i18n("Trash")
     toolTipSubText: {
         if (emptying) {
-            return "Emptying\u2026";
+            return i18n("Emptying…");
         } else if (hasContents) {
-            return trashCount === 1 ? "One item" : trashCount + " items";
+            return i18n("Items in the trash: %1", trashCount);
         }
-        return "Empty";
+        return i18n("The trash is empty");
     }
 
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
@@ -110,9 +115,6 @@ PlasmoidItem {
                 if (n !== root.trashCount) {
                     root.trashCount = n;
                 }
-                if (root.emptying && n === 0) {
-                    root.emptying = false;
-                }
             }
         }
     }
@@ -124,6 +126,9 @@ PlasmoidItem {
         connectedSources: []
 
         onNewData: (sourceName, data) => {
+            if (sourceName === root.emptyCommand) {
+                root.emptyCommand = "";
+            }
             disconnectSource(sourceName);
         }
 
@@ -165,12 +170,10 @@ PlasmoidItem {
             icon.name: "trash-empty-symbolic"
             enabled: root.hasContents && !root.emptying
             onTriggered: {
-                root.emptying = true;
-                executable.exec(
-                    "kdialog --warningyesno 'Permanently delete all items in the trash?' "
-                    + "--title 'Empty Trash' && ktrash6 --empty "
-                    + "|| true"
-                );
+                root.emptyCommand = "kdialog --warningyesno " + root.shellQuote(i18n("Permanently delete all items in the trash?"))
+                    + " --title " + root.shellQuote(i18n("Empty Trash")) + " && ktrash6 --empty "
+                    + "|| true";
+                executable.exec(root.emptyCommand);
             }
         }
     ]
@@ -239,7 +242,7 @@ PlasmoidItem {
                     let url = event.mimeData.urls[i].toString();
                     if (url.startsWith("file://")) {
                         let path = decodeURIComponent(url.substring(7));
-                        paths.push("'" + path.replace(/'/g, "'\\''") + "'");
+                        paths.push(root.shellQuote(path));
                     }
                 }
 

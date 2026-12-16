@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Призма",
+        "Description[uk]": "Абстрактні хвилі кольору, світлий і темний варіанти",
         "Id": "MacPrism",
         "Name": "Prism",
         "Description": "Psychedelic liquid color \u2014 light and dark",

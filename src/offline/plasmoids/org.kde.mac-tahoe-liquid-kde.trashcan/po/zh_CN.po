@@ -17,14 +17,26 @@ msgstr "清空回收站"
 msgid "Empty trash icon:"
 msgstr "空回收站图标："
 
+msgid "Emptying…"
+msgstr "正在清空回收站…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "输入当前图标主题中的任意图标名称。"
 
 msgid "Full trash icon:"
 msgstr "满回收站图标："
 
+msgid "Items in the trash: %1"
+msgstr "回收站中的项目数：%1"
+
 msgid "Open"
 msgstr "打开"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "永久删除回收站中的所有项目吗？"
+
+msgid "The trash is empty"
+msgstr "回收站为空"
 
 msgid "Trash"
 msgstr "回收站"

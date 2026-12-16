@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Sonoma — горизонт",
+        "Description[uk]": "Шпалери macOS Sonoma з краєвидом горизонту",
         "Id": "MacHeritage-Sonoma-Horizon",
         "Name": "macOS Sonoma — Horizon",
         "Description": "macOS Sonoma horizon variant",

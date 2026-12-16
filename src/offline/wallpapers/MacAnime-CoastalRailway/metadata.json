@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Прибережна залізниця",
+        "Description[uk]": "Авторський краєвид у стилі аніме, денний і нічний варіанти",
         "Id": "MacAnime-CoastalRailway",
         "Name": "Coastal Railway",
         "Description": "Original anime landscape — day and night",

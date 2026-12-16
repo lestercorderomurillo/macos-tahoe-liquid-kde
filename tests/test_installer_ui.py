@@ -341,6 +341,21 @@ def test_drop_root_to_invoking_user_is_noop_for_regular_user(
     assert installer_ui_module.drop_root_to_invoking_user() == 0
 
 
+def test_ukrainian_help_preserves_option_names(installer_ui_module, monkeypatch, capsys):
+    monkeypatch.setenv("MTTKDE_LANGUAGE", "uk")
+    monkeypatch.setenv("COLUMNS", "100")
+    with pytest.raises(SystemExit) as result:
+        installer_ui_module.main(["--help"])
+    assert result.value.code == 0
+    help_text = capsys.readouterr().out
+    assert "Графічний майстер" in help_text
+    assert "--firefox-swipe" in help_text and "--no-firefox-swipe" in help_text
+    with pytest.raises(SystemExit) as result:
+        installer_ui_module.main(["--mode=settings", "--firefox-swipe"])
+    assert result.value.code == 2
+    assert "Параметри жестів Firefox" in capsys.readouterr().err
+
+
 def test_help_does_not_require_a_desktop_user(installer_ui_module, monkeypatch, capsys):
     monkeypatch.setattr(installer_ui_module.os, "geteuid", lambda: 0)
     for key in ("SUDO_USER", "SUDO_UID", "SUDO_GID", "DISPLAY", "WAYLAND_DISPLAY"):

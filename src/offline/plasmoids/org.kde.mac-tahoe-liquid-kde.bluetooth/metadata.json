@@ -1,6 +1,8 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
+      "Name[uk]": "Bluetooth",
+      "Description[uk]": "Керування Bluetooth у Tahoe та Golden Gate",
     "Id": "org.kde.mac-tahoe-liquid-kde.bluetooth",
     "Name": "Tahoe Bluetooth",
     "Description": "Bluetooth for the Tahoe and Golden Gate desktop",

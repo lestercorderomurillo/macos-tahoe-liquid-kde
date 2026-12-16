@@ -5,6 +5,8 @@
 # A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 [Desktop Entry]
+Name[uk]=Liquid KDE (темна)
+Comment[uk]=Темна тема Liquid KDE для Plasma
 Name=MacTahoeLiquidKde-Dark
 Comment=MacOS Tahoe dark theme for plasma
 

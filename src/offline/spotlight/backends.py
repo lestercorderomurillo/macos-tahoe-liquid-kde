@@ -28,6 +28,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from spotlight_locale import session_language
+
 
 @dataclass
 class AppEntry:
@@ -166,21 +168,28 @@ class AppIndex:
             return None
         if sec.get("Hidden", "false").lower() == "true":
             return None
-        name = sec.get("Name[fr]") or sec.get("Name") or ""
+
+        language = session_language()
+        base = language.split("_", 1)[0]
+
+        def localized(key: str) -> str:
+            return sec.get(f"{key}[{language}]") or sec.get(f"{key}[{base}]") or sec.get(key, "")
+
+        name = localized("Name")
         exec_cmd = sec.get("Exec", "")
         if not name or not exec_cmd:
             return None
         cats = [c for c in sec.get("Categories", "").split(";") if c]
         return AppEntry(
             name=name,
-            generic_name=sec.get("GenericName[fr]") or sec.get("GenericName") or "",
-            comment=sec.get("Comment[fr]") or sec.get("Comment") or "",
+            generic_name=localized("GenericName"),
+            comment=localized("Comment"),
             exec_cmd=exec_cmd,
             icon_name=sec.get("Icon", "application-x-executable"),
             categories=cats,
             tahoe_category=_map_tahoe_category(cats),
             desktop_file=str(path),
-            keywords=(sec.get("Keywords[fr]") or sec.get("Keywords") or "").lower(),
+            keywords=localized("Keywords").lower(),
         )
 
     def search(self, query: str, limit: int = 12) -> list[tuple[float, AppEntry]]:

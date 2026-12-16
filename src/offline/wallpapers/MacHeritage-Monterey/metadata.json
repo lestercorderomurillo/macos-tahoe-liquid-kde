@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Monterey",
+        "Description[uk]": "Шпалери macOS Monterey з автоматичним перемиканням світлого й темного варіантів",
         "Id": "MacHeritage-Monterey",
         "Name": "macOS Monterey",
         "Description": "macOS Monterey — auto light/dark",

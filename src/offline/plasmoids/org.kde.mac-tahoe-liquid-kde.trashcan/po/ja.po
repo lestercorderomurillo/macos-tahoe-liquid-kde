@@ -17,14 +17,26 @@ msgstr "ごみ箱を空にする"
 msgid "Empty trash icon:"
 msgstr "廃棄物アイコン:"
 
+msgid "Emptying…"
+msgstr "ごみ箱を空にしています…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "現在のアイコンテーマから任意のアイコン名を入力します."
 
 msgid "Full trash icon:"
 msgstr "完全なゴミアイコン:"
 
+msgid "Items in the trash: %1"
+msgstr "ごみ箱内の項目: %1"
+
 msgid "Open"
 msgstr "開く"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "ごみ箱内のすべての項目を完全に削除しますか？"
+
+msgid "The trash is empty"
+msgstr "ごみ箱は空です"
 
 msgid "Trash"
 msgstr "ゴミ箱"

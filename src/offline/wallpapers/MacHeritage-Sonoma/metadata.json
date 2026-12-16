@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Sonoma",
+        "Description[uk]": "Шпалери macOS Sonoma з автоматичним перемиканням світлого й темного варіантів",
         "Id": "MacHeritage-Sonoma",
         "Name": "macOS Sonoma",
         "Description": "macOS Sonoma — auto light/dark",

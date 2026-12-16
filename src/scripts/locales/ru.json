@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "На клавиатурах Apple клавиша Command соответствует Meta.",
   "This shortcut is already in use.": "Это сочетание клавиш уже используется.",
   "Remove shortcut": "Удалить сочетание",
-  "Spotlight and Siri AI shortcuts": "Сочетания клавиш для Spotlight и Siri AI"
+  "Spotlight and Siri AI shortcuts": "Сочетания клавиш для Spotlight и Siri AI",
+  "Permanently delete all items in the trash?": "Удалить все элементы из корзины без возможности восстановления?",
+  "Emptying…": "Очистка корзины…",
+  "Items in the trash: %1": "Элементов в корзине: %1",
+  "The trash is empty": "Корзина пуста"
 }

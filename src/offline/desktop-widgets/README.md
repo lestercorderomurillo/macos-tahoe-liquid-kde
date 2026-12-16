@@ -45,4 +45,17 @@ apply `patch -p1 < widget-desktop-focus.patch` in each desktop widget package co
 apply `patch -p1 < widget-focus-variants.patch` from the unpacked widget directory,
 apply `patch -p0 < widget-font-weight.patch` from the unpacked widget directory,
 apply `patch -p0 < photos-placeholder.patch` from the same directory,
-then `tar -cf - . | zstd -19 --long=27`.
+then apply the [Ukrainian translation by mister-flick](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/issues/26)
+with `patch -p1 < widget-uk.patch` from that directory. Compile the catalogs
+before repacking the widgets. Keep the output outside the unpacked directory.
+
+```sh
+for po in */po/uk.po; do
+    package=${po%/po/uk.po}
+    locale="$package/contents/locale/uk/LC_MESSAGES"
+    mkdir -p "$locale"
+    msgfmt --check --check-format "$po" -o "$locale/plasma_applet_${package##*/}.mo"
+done
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - . |
+    zstd -19 --long=27 -T2 -o ../liquidglass-kde-widgets.tar.zst
+```

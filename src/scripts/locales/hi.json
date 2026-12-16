@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "Apple कीबोर्ड पर Command कुंजी, Meta कुंजी के समान है।",
   "This shortcut is already in use.": "यह शॉर्टकट पहले से उपयोग में है।",
   "Remove shortcut": "शॉर्टकट हटाएँ",
-  "Spotlight and Siri AI shortcuts": "Spotlight और Siri AI के शॉर्टकट"
+  "Spotlight and Siri AI shortcuts": "Spotlight और Siri AI के शॉर्टकट",
+  "Permanently delete all items in the trash?": "कूड़ेदान की सभी वस्तुओं को हमेशा के लिए मिटाएँ?",
+  "Emptying…": "कूड़ेदान खाली किया जा रहा है…",
+  "Items in the trash: %1": "कूड़ेदान में वस्तुएँ: %1",
+  "The trash is empty": "कूड़ेदान खाली है"
 }

@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Ventura",
+        "Description[uk]": "Шпалери macOS Ventura з автоматичним перемиканням світлого й темного варіантів",
         "Id": "MacHeritage-Ventura",
         "Name": "macOS Ventura",
         "Description": "macOS Ventura — auto light/dark",

@@ -17,14 +17,26 @@ msgstr "Papierkorb leeren"
 msgid "Empty trash icon:"
 msgstr "Symbol für leeren Papierkorb:"
 
+msgid "Emptying…"
+msgstr "Papierkorb wird geleert…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "Geben Sie einen Symbolnamen aus Ihrem aktuellen Symboldesign ein."
 
 msgid "Full trash icon:"
 msgstr "Symbol für vollen Papierkorb:"
 
+msgid "Items in the trash: %1"
+msgstr "Elemente im Papierkorb: %1"
+
 msgid "Open"
 msgstr "Öffnen"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "Alle Elemente im Papierkorb endgültig löschen?"
+
+msgid "The trash is empty"
+msgstr "Der Papierkorb ist leer"
 
 msgid "Trash"
 msgstr "Papierkorb"

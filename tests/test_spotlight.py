@@ -252,3 +252,48 @@ def test_native_blur_helper_compiles(tmp_path: Path) -> None:
     out_so = tmp_path / "libtahoe_blur.so"
     assert spotlight_step._build_blur_helper(out_so) is True
     assert out_so.is_file() and out_so.stat().st_size > 4096
+
+
+def test_spotlight_ukrainian_session_and_fallback(monkeypatch):
+    import runpy
+
+    for key in ("LC_ALL", "LC_MESSAGES"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("LANGUAGE", "uk_UA.UTF-8:en")
+    module = runpy.run_path(str(SPOTLIGHT_DIR / "spotlight_locale.py"))
+    translate = module["tr"]
+    assert translate("Applications") == "Програми"
+    assert translate("Run: {command}", command="echo 'ok'") == "Виконати: echo 'ok'"
+    assert translate("Untranslated") == "Untranslated"
+    monkeypatch.setenv("LC_MESSAGES", "en_US.UTF-8")
+    assert module["_catalog"]() == {}
+
+
+def test_spotlight_ukrainian_app_names_and_action_search(tmp_path, monkeypatch):
+    import spotlight_locale
+
+    monkeypatch.setenv("LC_ALL", "uk_UA.UTF-8")
+    monkeypatch.setattr(spotlight_locale, "_MESSAGES", spotlight_locale._catalog())
+    desktop = tmp_path / "browser.desktop"
+    desktop.write_text(
+        "[Desktop Entry]\nType=Application\nName=Browser\nName[fr]=Navigateur\n"
+        "Name[uk]=Переглядач\nGenericName=Web Browser\nKeywords[uk]=Мережа;\nExec=browser %U\n"
+    )
+    app = backends.AppIndex()._parse_desktop(desktop)
+    assert app.name == "Переглядач"
+    assert app.generic_name == "Web Browser" and app.keywords == "мережа;"
+    assert app.exec_cmd == "browser %U"
+
+    _get_qapp()
+    widget = import_payload("spotlight_app").TahoeSpotlightWidget(bg_image=None)
+    monkeypatch.setattr(backends, "search_files_baloo", lambda *args, **kwargs: [])
+    widget.mode = "actions"
+    widget.query = "Заблокувати"
+    widget._rebuild_current_list()
+    assert any(action.title == "Lock Screen" for action in widget.filtered_actions)
+    widget.mode = "search"
+    for widget.query in ("Lock Screen", "Заблокувати"):
+        widget._rebuild_current_list()
+        assert any(result.kind == "action" and result.title == "Заблокувати екран"
+                   for result in widget.results)
+    widget.close()

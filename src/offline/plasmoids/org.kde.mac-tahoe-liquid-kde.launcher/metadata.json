@@ -1,6 +1,8 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
+        "Name[uk]": "Засіб запуску Liquid KDE",
+        "Description[uk]": "Повноекранний засіб запуску програм у стилі macOS Tahoe",
         "Authors": [
             {
                 "Name": "Lester Cordero Murillo"

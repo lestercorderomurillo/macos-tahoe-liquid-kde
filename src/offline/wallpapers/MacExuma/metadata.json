@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Exuma",
+        "Description[uk]": "Припливні протоки острова Велика Ексума, зняті з Міжнародної космічної станції",
         "Id": "MacExuma",
         "Name": "Exuma",
         "Description": "Tidal channels of Great Exuma photographed from the International Space Station",

@@ -17,14 +17,26 @@ msgstr "Opróżnij kosz"
 msgid "Empty trash icon:"
 msgstr "Symbol pusty śmieci:"
 
+msgid "Emptying…"
+msgstr "Opróżnianie kosza…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "Wpisz nazwę ikony z aktualnego tematu ikony."
 
 msgid "Full trash icon:"
 msgstr "Pełna ikona śmieci:"
 
+msgid "Items in the trash: %1"
+msgstr "Liczba elementów w koszu: %1"
+
 msgid "Open"
 msgstr "Otwórz"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "Trwale usunąć wszystkie elementy z kosza?"
+
+msgid "The trash is empty"
+msgstr "Kosz jest pusty"
 
 msgid "Trash"
 msgstr "Kosz"

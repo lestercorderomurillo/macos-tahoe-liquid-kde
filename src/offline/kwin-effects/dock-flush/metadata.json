@@ -1,6 +1,8 @@
 {
     "KPackageStructure": "KWin/Effect",
     "KPlugin": {
+        "Name[uk]": "macOS Liquid KDE — Рух Dock",
+        "Description[uk]": "Переміщує Dock між екранами й опускає завжди видиму панель до краю екрана, коли вікна розгорнуто.",
         "Authors": [
             {
                 "Name": "Lester Cordero Murillo"

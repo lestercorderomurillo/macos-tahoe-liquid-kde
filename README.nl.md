@@ -24,6 +24,7 @@
   <a href="README.ja.md" lang="ja" hreflang="ja">🇯🇵 日本語</a> ·
   <a href="README.ko.md" lang="ko" hreflang="ko">🇰🇷 한국어</a> ·
   <a href="README.ru.md" lang="ru" hreflang="ru">🇷🇺 Русский</a> ·
+  <a href="README.uk.md" lang="uk" hreflang="uk">🇺🇦 Українська</a> ·
   <a href="README.ar.md" lang="ar" hreflang="ar">🇸🇦 العربية</a> ·
   <a href="README.hi.md" lang="hi" hreflang="hi">🇮🇳 हिन्दी</a> ·
   <a href="README.nl.md" lang="nl" hreflang="nl" aria-current="page">🇳🇱 Nederlands</a> ·
@@ -225,6 +226,7 @@ Zo maak je schijfruimte vrij met behoud van je Git-werkkopie en lokale wijziging
 | 🇫🇷 Français | ![Beschikbaar](https://img.shields.io/badge/Available-1A7F37) |
 | 🇮🇹 Italiano | ![Beschikbaar](https://img.shields.io/badge/Available-1A7F37) |
 | 🇷🇺 Русский | ![Beschikbaar](https://img.shields.io/badge/Available-1A7F37) |
+| 🇺🇦 Oekraïens | ![Beschikbaar](https://img.shields.io/badge/Available-1A7F37) |
 | 🇯🇵 日本語 | ![Beschikbaar](https://img.shields.io/badge/Available-1A7F37) |
 | 🇰🇷 한국어 | ![Beschikbaar](https://img.shields.io/badge/Available-1A7F37) |
 | 🇸🇦 العربية | ![Beschikbaar](https://img.shields.io/badge/Available-1A7F37) |

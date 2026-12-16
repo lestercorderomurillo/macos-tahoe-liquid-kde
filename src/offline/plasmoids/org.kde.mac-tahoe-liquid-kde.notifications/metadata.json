@@ -1,6 +1,8 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
+      "Name[uk]": "Сповіщення",
+      "Description[uk]": "Центр сповіщень Tahoe та Golden Gate",
     "Id": "org.kde.mac-tahoe-liquid-kde.notifications",
     "Name": "Notifications",
     "Description": "Notifications for the Tahoe and Golden Gate desktop",

@@ -499,8 +499,38 @@ for row in _ROWS.splitlines():
         CATALOGS[code][source] = text
 
 
+# Dynamic wallpaper names and help for the graphical installer.
+_UK_LABELS = {
+    "Apple menu": "Меню Apple",
+    "Local model": "Локальна модель",
+    "Iridescence": "Переливи",
+    "Prism": "Призма",
+    "Coastal Railway": "Прибережна залізниця",
+    "Snow Lanterns": "Ліхтарі в снігу",
+    "Rainy Crossing": "Дощовий перехід",
+    "Alpine Meadow": "Альпійська лука",
+    "Moonlit Shrine": "Святилище в місячному світлі",
+    "Graphical wizard and supervised privileged installation backend.": "Графічний майстер і служба керованого встановлення з підвищеними правами.",
+    "Update this checkout to a newer release allowed by your update settings and exit.": "Оновити вихідні файли до новішого випуску відповідно до налаштувань і вийти.",
+    "Print the update verdict as JSON (for the update banner).": "Показати результат перевірки оновлень у форматі JSON.",
+    "Open the graphical uninstaller.": "Відкрити графічний засіб вилучення.",
+    "Open guided installation or installed settings.": "Відкрити майстер встановлення або налаштування теми.",
+    "Section to open in settings mode.": "Розділ, який слід відкрити в налаштуваннях.",
+    "Open settings for a Plasma widget instance.": "Відкрити параметри конкретного віджета Plasma.",
+    "show this help message and exit": "показати цю довідку й вийти",
+    "--update must be used on its own": "Параметр --update потрібно використовувати окремо.",
+    "--widget requires a positive ID in widget settings": "Для --widget вкажіть додатний ідентифікатор у розділі налаштування віджетів.",
+    "--mode=settings cannot be combined with an installer operation": "Параметр --mode=settings не поєднується з операціями встановлення.",
+    "Updates are disabled for this invocation.": "Оновлення вимкнено для цього запуску.",
+    "Preselect native Firefox history animations in the installation wizard.": "Увімкнути в майстрі встановлення анімацію переходів в історії Firefox.",
+    "Firefox swipe options require the installation wizard": "Параметри жестів Firefox доступні лише в майстрі встановлення."
+}
+
+
 def wizard_translate(message, language):
     code = effective_language(language)
     if message in CATALOGS.get(code, {}):
         return CATALOGS[code][message]
+    if code == "uk" and message in _UK_LABELS:
+        return _UK_LABELS[message]
     return translate(message, code)

@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "Apple 키보드에서는 Command 키가 Meta 키에 해당합니다.",
   "This shortcut is already in use.": "이미 사용 중인 단축키입니다.",
   "Remove shortcut": "단축키 삭제",
-  "Spotlight and Siri AI shortcuts": "Spotlight 및 Siri AI 단축키"
+  "Spotlight and Siri AI shortcuts": "Spotlight 및 Siri AI 단축키",
+  "Permanently delete all items in the trash?": "휴지통의 모든 항목을 영구적으로 삭제하시겠습니까?",
+  "Emptying…": "휴지통을 비우는 중…",
+  "Items in the trash: %1": "휴지통의 항목 수: %1",
+  "The trash is empty": "휴지통이 비어 있습니다"
 }

@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "Apple klavyelerinde Command tuşu Meta tuşuna karşılık gelir.",
   "This shortcut is already in use.": "Bu kısayol zaten kullanımda.",
   "Remove shortcut": "Kısayolu kaldır",
-  "Spotlight and Siri AI shortcuts": "Spotlight ve Siri AI kısayolları"
+  "Spotlight and Siri AI shortcuts": "Spotlight ve Siri AI kısayolları",
+  "Permanently delete all items in the trash?": "Çöp kutusundaki tüm öğeler kalıcı olarak silinsin mi?",
+  "Emptying…": "Çöp kutusu boşaltılıyor…",
+  "Items in the trash: %1": "Çöp kutusundaki öğeler: %1",
+  "The trash is empty": "Çöp kutusu boş"
 }

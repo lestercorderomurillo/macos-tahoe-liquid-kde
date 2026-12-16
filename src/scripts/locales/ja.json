@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "Apple キーボードの Command キーは Meta キーに相当します。",
   "This shortcut is already in use.": "このショートカットはすでに使用されています。",
   "Remove shortcut": "ショートカットを削除",
-  "Spotlight and Siri AI shortcuts": "Spotlight と Siri AI のショートカット"
+  "Spotlight and Siri AI shortcuts": "Spotlight と Siri AI のショートカット",
+  "Permanently delete all items in the trash?": "ごみ箱内のすべての項目を完全に削除しますか？",
+  "Emptying…": "ごみ箱を空にしています…",
+  "Items in the trash: %1": "ごみ箱内の項目: %1",
+  "The trash is empty": "ごみ箱は空です"
 }

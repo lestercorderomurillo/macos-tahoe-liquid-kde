@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Sequoia",
+        "Description[uk]": "Шпалери macOS Sequoia з автоматичним перемиканням світлого й темного варіантів",
         "Id": "MacHeritage-Sequoia",
         "Name": "macOS Sequoia",
         "Description": "macOS Sequoia — auto light/dark",

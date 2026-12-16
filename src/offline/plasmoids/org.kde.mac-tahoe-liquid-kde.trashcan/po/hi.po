@@ -17,14 +17,26 @@ msgstr "खाली कूड़ा"
 msgid "Empty trash icon:"
 msgstr "खाली कूड़े का चिह्नः"
 
+msgid "Emptying…"
+msgstr "कूड़ेदान खाली किया जा रहा है…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "अपने वर्तमान आइकन विषय से किसी भी आइकन नाम दर्ज करें."
 
 msgid "Full trash icon:"
 msgstr "पूरा कचरा आइकनः"
 
+msgid "Items in the trash: %1"
+msgstr "कूड़ेदान में वस्तुएँ: %1"
+
 msgid "Open"
 msgstr "खोलें"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "कूड़ेदान की सभी वस्तुओं को हमेशा के लिए मिटाएँ?"
+
+msgid "The trash is empty"
+msgstr "कूड़ेदान खाली है"
 
 msgid "Trash"
 msgstr "रद्दी"

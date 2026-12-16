@@ -24,6 +24,7 @@
   <a href="README.ja.md" lang="ja" hreflang="ja">🇯🇵 日本語</a> ·
   <a href="README.ko.md" lang="ko" hreflang="ko">🇰🇷 한국어</a> ·
   <a href="README.ru.md" lang="ru" hreflang="ru" aria-current="page">🇷🇺 Русский</a> ·
+  <a href="README.uk.md" lang="uk" hreflang="uk">🇺🇦 Українська</a> ·
   <a href="README.ar.md" lang="ar" hreflang="ar">🇸🇦 العربية</a> ·
   <a href="README.hi.md" lang="hi" hreflang="hi">🇮🇳 हिन्दी</a> ·
   <a href="README.nl.md" lang="nl" hreflang="nl">🇳🇱 Nederlands</a> ·
@@ -225,6 +226,7 @@ cd macos-tahoe-liquid-kde
 | 🇫🇷 Французский | ![Доступен](https://img.shields.io/badge/Available-1A7F37) |
 | 🇮🇹 Итальянский | ![Доступен](https://img.shields.io/badge/Available-1A7F37) |
 | 🇷🇺 Русский | ![Доступен](https://img.shields.io/badge/Available-1A7F37) |
+| 🇺🇦 Украинский | ![Доступен](https://img.shields.io/badge/Available-1A7F37) |
 | 🇯🇵 Японский | ![Доступен](https://img.shields.io/badge/Available-1A7F37) |
 | 🇰🇷 Корейский | ![Доступен](https://img.shields.io/badge/Available-1A7F37) |
 | 🇸🇦 Арабский | ![Доступен](https://img.shields.io/badge/Available-1A7F37) |

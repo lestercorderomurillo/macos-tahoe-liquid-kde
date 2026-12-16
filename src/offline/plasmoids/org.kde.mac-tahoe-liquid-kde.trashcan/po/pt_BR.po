@@ -17,14 +17,26 @@ msgstr "Esvaziar lixeira"
 msgid "Empty trash icon:"
 msgstr "Ícone da lixeira vazia:"
 
+msgid "Emptying…"
+msgstr "Esvaziando a lixeira…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "Digite um nome de ícone do tema de ícones atual."
 
 msgid "Full trash icon:"
 msgstr "Ícone da lixeira cheia:"
 
+msgid "Items in the trash: %1"
+msgstr "Itens na lixeira: %1"
+
 msgid "Open"
 msgstr "Abrir"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "Excluir permanentemente todos os itens da lixeira?"
+
+msgid "The trash is empty"
+msgstr "A lixeira está vazia"
 
 msgid "Trash"
 msgstr "Lixeira"

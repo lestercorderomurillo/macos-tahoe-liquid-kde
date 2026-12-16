@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "macOS Tahoe",
+        "Description[uk]": "Шпалери Tahoe з автоматичним перемиканням світлого й темного варіантів",
         "Id": "MacTahoe",
         "Name": "macOS Tahoe",
         "Description": "Auto light/dark Tahoe wallpaper",

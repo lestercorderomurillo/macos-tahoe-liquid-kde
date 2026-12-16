@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "Sur les claviers Apple, la touche Commande correspond à la touche Meta.",
   "This shortcut is already in use.": "Ce raccourci est déjà utilisé.",
   "Remove shortcut": "Supprimer le raccourci",
-  "Spotlight and Siri AI shortcuts": "Raccourcis de Spotlight et Siri AI"
+  "Spotlight and Siri AI shortcuts": "Raccourcis de Spotlight et Siri AI",
+  "Permanently delete all items in the trash?": "Supprimer définitivement tous les éléments de la corbeille ?",
+  "Emptying…": "Vidage de la corbeille…",
+  "Items in the trash: %1": "Éléments dans la corbeille : %1",
+  "The trash is empty": "La corbeille est vide"
 }

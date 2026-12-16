@@ -1,6 +1,8 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
+        "Name[uk]": "Менеджер завдань Dock",
+        "Description[uk]": "Керування запущеними й закріпленими програмами в Dock зі значками стану.",
         "Category": "Windows and Tasks",
         "Category[es]": "Ventanas y tareas",
         "Category[zh_CN]": "窗口和任务",

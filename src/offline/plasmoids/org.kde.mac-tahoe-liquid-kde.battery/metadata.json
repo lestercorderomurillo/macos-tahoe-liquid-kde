@@ -1,6 +1,8 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
+      "Name[uk]": "Акумулятор",
+      "Description[uk]": "Стан акумулятора в Tahoe та Golden Gate",
     "Id": "org.kde.mac-tahoe-liquid-kde.battery",
     "Name": "Battery",
     "Description": "Battery for the Tahoe and Golden Gate desktop",

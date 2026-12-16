@@ -1,6 +1,8 @@
 {
     "KPackageStructure": "KWin/Effect",
     "KPlugin": {
+        "Name[uk]": "macOS Liquid KDE — Переходи",
+        "Description[uk]": "Плавно змінює прозорість і масштаб Пункту керування під час відкриття й закриття.",
         "Authors": [{ "Name": "Lester Cordero Murillo" }],
         "Category": "Appearance",
         "Description": "Fades and gently zooms the Control Center as it opens and closes.",

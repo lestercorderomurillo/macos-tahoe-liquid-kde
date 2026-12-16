@@ -26,6 +26,31 @@ def test_bundle_holds_the_widget_set_and_photos():
     assert (archive.parent / "LICENSE").read_text().startswith("                    GNU GENERAL PUBLIC LICENSE")
 
 
+def test_optional_widgets_ship_ukrainian_sources_and_catalogs(tmp_path):
+    import gettext
+    import json
+
+    archive = ROOT / "src/offline/desktop-widgets/liquidglass-kde-widgets.tar.zst"
+    subprocess.run(["tar", "--zstd", "-xf", str(archive), "-C", str(tmp_path)], check=True)
+    packages = sorted(tmp_path.glob("com.jaxparrow07.macoswidgets.*"))
+    assert len(packages) == 15
+    for package in packages:
+        plugin = json.loads((package / "metadata.json").read_text())["KPlugin"]
+        assert plugin["Name[uk]"] and plugin["Description[uk]"]
+        assert (package / "po/uk.po").is_file()
+        domain = "plasma_applet_" + plugin["Id"]
+        catalog = gettext.translation(domain, package / "contents/locale", languages=["uk"])
+        assert catalog.info()["language"] == "uk"
+        if package.name.endswith(".timer"):
+            assert catalog.gettext("min") == "хв"
+            assert catalog.gettext("sec") == "с"
+        elif package.name.endswith((".weather", ".weatherpanel")):
+            assert catalog.ngettext("No precipitation for %1 day", "No precipitation for %1 days", 1) == "Без опадів протягом %1 дня"
+        elif package.name.endswith(".photos"):
+            for count, unit in [(1, "хвилина"), (2, "хвилини"), (5, "хвилин"), (11, "хвилин"), (21, "хвилина")]:
+                assert catalog.ngettext("%1 minute", "%1 minutes", count) == "%1 " + unit
+
+
 def test_panel_weather_route_preserves_existing_context_actions(tmp_path):
     from weather_panel_settings import MARKER, PLUGIN, stage_configuration_route
 

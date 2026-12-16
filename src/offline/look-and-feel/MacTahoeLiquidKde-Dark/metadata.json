@@ -1,6 +1,8 @@
 {
     "KPackageStructure": "Plasma/LookAndFeel",
     "KPlugin": {
+        "Name[uk]": "Liquid KDE (темна)",
+        "Description[uk]": "Темна тема Liquid KDE для KDE Plasma",
         "Authors": [
             {
                 "Name": "Lester Cordero Murillo"

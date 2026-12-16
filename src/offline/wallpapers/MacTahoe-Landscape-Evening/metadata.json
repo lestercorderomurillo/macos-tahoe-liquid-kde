@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Краєвид Tahoe — вечір",
+        "Description[uk]": "Краєвид озера Tahoe ввечері",
         "Id": "MacTahoe-Landscape-Evening",
         "Name": "Tahoe Landscape — Evening",
         "Description": "Lake Tahoe landscape — Evening",

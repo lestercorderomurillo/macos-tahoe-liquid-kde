@@ -1073,45 +1073,54 @@ def update_status() -> dict[str, object]:
 
 
 def main(argv: list[str]) -> int:
+    from wizard_translations import wizard_translate
+
+    language = effective_language()
+
+    def text(message: str) -> str:
+        return wizard_translate(message, language)
+
     parser = argparse.ArgumentParser(
         prog=Path(sys.argv[0]).name or "installer",
-        description=__doc__,
+        description=text(__doc__),
+        add_help=False,
     )
-    parser.add_argument("--update", action="store_true", help="Update this checkout to a newer release allowed by your update settings and exit.")
+    parser.add_argument("-h", "--help", action="help", help=text("show this help message and exit"))
+    parser.add_argument("--update", action="store_true", help=text("Update this checkout to a newer release allowed by your update settings and exit."))
     parser.add_argument(
         "--check-update",
         action="store_true",
-        help="Print the update verdict as JSON (for the update banner).",
+        help=text("Print the update verdict as JSON (for the update banner)."),
     )
     parser.add_argument(
         "--supervise",
         choices=sorted(_ACTION_COMMANDS),
         help=argparse.SUPPRESS,
     )
-    parser.add_argument("--uninstall", action="store_true", help="Open the graphical uninstaller.")
+    parser.add_argument("--uninstall", action="store_true", help=text("Open the graphical uninstaller."))
     parser.add_argument("--firefox-swipe", action=argparse.BooleanOptionalAction,
-                        help="Preselect native Firefox history animations in the installation wizard.")
+                        help=text("Preselect native Firefox history animations in the installation wizard."))
     parser.add_argument("--mode", choices=("install", "settings"), default="install",
-                        help="Open guided installation or installed settings.")
+                        help=text("Open guided installation or installed settings."))
     from control_settings import CONTROLS as control_pages
     parser.add_argument("--section", choices=("appearance", "general", "updates", "language", "restoration", "theme", "desktop", "widgets", "preferences", "dock_bar", "windows",
                                              "acrylic_glass", "weather_panel", "desktop_widget", "applications", "startup",
                                              "display", "siri", "spotlight", "support", *control_pages),
-                        help="Section to open in settings mode.")
-    parser.add_argument("--widget", type=int, help="Open settings for a Plasma widget instance.")
+                        help=text("Section to open in settings mode."))
+    parser.add_argument("--widget", type=int, help=text("Open settings for a Plasma widget instance."))
     parser.add_argument("--wizard-options", help=argparse.SUPPRESS)
     parser.add_argument("--progress-file", help=argparse.SUPPRESS)
     parser.add_argument("--cancel-file", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.update and argv != ["--update"]:
-        parser.error("--update must be used on its own")
+        parser.error(text("--update must be used on its own"))
     if args.firefox_swipe is not None and (args.mode != "install" or args.uninstall or args.check_update or args.supervise):
-        parser.error("Firefox swipe options require the installation wizard")
+        parser.error(text("Firefox swipe options require the installation wizard"))
     if args.widget is not None and (args.mode != "settings" or args.section not in {"dock_bar", "weather_panel", "desktop_widget"}
                                     or args.widget <= 0):
-        parser.error("--widget requires a positive ID in widget settings")
+        parser.error(text("--widget requires a positive ID in widget settings"))
     if args.mode == "settings" and (args.uninstall or args.supervise or args.check_update):
-        parser.error("--mode=settings cannot be combined with an installer operation")
+        parser.error(text("--mode=settings cannot be combined with an installer operation"))
 
     rc = drop_root_to_invoking_user()
     if rc != 0:
@@ -1119,7 +1128,7 @@ def main(argv: list[str]) -> int:
 
     if args.update:
         if os.environ.get("GOLDEN_GATE_TAHOE_SOURCE") or os.environ.get("MAC_TAHOE_NO_UPDATE_CHECK", "").lower() == "true":
-            print("Updates are disabled for this invocation.", file=sys.stderr)
+            print(text("Updates are disabled for this invocation."), file=sys.stderr)
             return 1
         from cli import _update_published_checkout
         return _update_published_checkout([], "installer", update_only=True)

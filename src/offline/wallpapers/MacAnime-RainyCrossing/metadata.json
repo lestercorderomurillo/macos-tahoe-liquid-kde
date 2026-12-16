@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Дощовий перехід",
+        "Description[uk]": "Авторський краєвид у стилі аніме, денний і нічний варіанти",
         "Id": "MacAnime-RainyCrossing",
         "Name": "Rainy Crossing",
         "Description": "Original anime landscape — day and night",

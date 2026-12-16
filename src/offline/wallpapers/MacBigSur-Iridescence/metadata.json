@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Big Sur — Переливи",
+        "Description[uk]": "Світлий і темний варіанти переливчастих шпалер Big Sur",
         "Id": "MacBigSur-Iridescence",
         "Name": "Big Sur Iridescence",
         "Description": "The light and dark frames of the Big Sur iridescence wallpaper",

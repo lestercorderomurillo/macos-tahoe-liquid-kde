@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "في لوحات مفاتيح Apple، يقابل مفتاح Command مفتاح Meta.",
   "This shortcut is already in use.": "هذا الاختصار مستخدم بالفعل.",
   "Remove shortcut": "إزالة الاختصار",
-  "Spotlight and Siri AI shortcuts": "اختصارات Spotlight وSiri AI"
+  "Spotlight and Siri AI shortcuts": "اختصارات Spotlight وSiri AI",
+  "Permanently delete all items in the trash?": "هل تريد حذف كل العناصر في سلة المهملات نهائيًا؟",
+  "Emptying…": "جارٍ إفراغ سلة المهملات…",
+  "Items in the trash: %1": "العناصر في سلة المهملات: %1",
+  "The trash is empty": "سلة المهملات فارغة"
 }

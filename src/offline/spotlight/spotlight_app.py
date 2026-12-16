@@ -59,6 +59,7 @@ if __name__ == "__main__" and _fast_toggle_if_running():
 from PyQt6 import QtCore, QtDBus, QtGui, QtNetwork, QtOpenGL, QtOpenGLWidgets, QtWidgets, sip
 
 import backends
+from spotlight_locale import tr
 
 _BLUR_LIB = None
 try:
@@ -322,10 +323,10 @@ def get_theme_icon(icon_name: str, logical_size: int = 44) -> QtGui.QPixmap:
 
 
 MODES = [
-    ("apps", "Applications", "apps.svg", "⌘ 1"),
-    ("files", "Files", "files.svg", "⌘ 2"),
-    ("actions", "Actions", "actions.svg", "⌘ 3"),
-    ("clipboard", "Clipboard", "clipboard.svg", "⌘ 4"),
+    ("apps", tr("Applications"), "apps.svg", "⌘ 1"),
+    ("files", tr("Files"), "files.svg", "⌘ 2"),
+    ("actions", tr("Actions"), "actions.svg", "⌘ 3"),
+    ("clipboard", tr("Clipboard"), "clipboard.svg", "⌘ 4"),
 ]
 
 
@@ -500,6 +501,11 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         self.card_w_current += (tw - self.card_w_current) * blend
         self.card_h_current += (th - self.card_h_current) * blend
 
+    @staticmethod
+    def _matches_action(query: str, action: backends.ActionEntry) -> bool:
+        return any(query in text.lower() or query in tr(text).lower()
+                   for text in (action.title, action.subtitle, action.group))
+
     def _rebuild_current_list(self) -> None:
         self.hit_rects.clear()
         q = self.query.strip()
@@ -519,7 +525,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         elif self.mode == "actions":
             acts = self.system_actions
             if ql:
-                acts = [a for a in acts if ql in a.title.lower() or ql in a.subtitle.lower() or ql in a.group.lower()]
+                acts = [a for a in acts if self._matches_action(ql, a)]
             self.filtered_actions = acts
         elif self.mode == "clipboard":
             clips = self.clipboard_items
@@ -532,7 +538,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             calc = backends.eval_math(q)
             if calc is not None:
                 res.append(backends.SearchResult(
-                    kind="calc", title=f"= {calc}", subtitle=f"Copy result ({q})",
+                    kind="calc", title=f"= {calc}", subtitle=tr("Copy result ({expression})", expression=q),
                     icon_name="accessories-calculator", score=200.0,
                     activate=lambda v=calc: backends.set_clipboard_text(v), badge="Calculator",
                 ))
@@ -540,7 +546,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             if q.startswith(">") and len(q) > 1:
                 cmd_str = q[1:].strip()
                 res.append(backends.SearchResult(
-                    kind="command", title=f"Run: {cmd_str}", subtitle="Execute shell command",
+                    kind="command", title=tr("Run: {command}", command=cmd_str), subtitle=tr("Execute shell command"),
                     icon_name="utilities-terminal", score=190.0,
                     activate=lambda c=cmd_str: subprocess.Popen(c, shell=True, start_new_session=True), badge="Command",
                 ))
@@ -548,21 +554,21 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             if q.startswith(("http://", "https://")) or ("." in q and " " not in q and len(q) > 4):
                 url = q if q.startswith(("http://", "https://")) else f"https://{q}"
                 res.append(backends.SearchResult(
-                    kind="web", title=f"Open {url}", subtitle="Open in default browser",
+                    kind="web", title=tr("Open {url}", url=url), subtitle=tr("Open in default browser"),
                     icon_name="internet-web-browser", score=150.0,
                     activate=lambda u=url: subprocess.Popen(["xdg-open", u], start_new_session=True), badge="Web",
                 ))
             # 4. Applications
             for sc, a in self.app_index.search(q, limit=6):
                 res.append(backends.SearchResult(
-                    kind="app", title=a.name, subtitle=a.generic_name or a.comment or a.tahoe_category,
+                    kind="app", title=a.name, subtitle=a.generic_name or a.comment or tr(a.tahoe_category),
                     icon_name=a.icon_name, score=sc, activate=a.launch, badge="Application",
                 ))
             # 5. System Actions
             for a in self.system_actions:
-                if ql in a.title.lower() or ql in a.subtitle.lower():
+                if self._matches_action(ql, a):
                     res.append(backends.SearchResult(
-                        kind="action", title=a.title, subtitle=a.subtitle,
+                        kind="action", title=tr(a.title), subtitle=tr(a.subtitle),
                         icon_name=a.icon_name, score=65.0, activate=a.run, badge="Action",
                     ))
             # 6. Baloo Files
@@ -896,7 +902,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         painter.setFont(font)
         text_x = left + 46.0
 
-        placeholder = "Spotlight Search"
+        placeholder = tr("Spotlight Search")
         shortcut_hint = ""
         if self.mode == "compact" and 0 <= self.hover_circle < 4:
             placeholder = MODES[self.hover_circle][1]
@@ -991,7 +997,8 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         fm = QtGui.QFontMetricsF(f)
 
         for cat in categories:
-            w = fm.horizontalAdvance(cat) + 22.0
+            label = tr(cat)
+            w = fm.horizontalAdvance(label) + 22.0
             if x + w > rect.right():
                 break
             r = QtCore.QRectF(x, y, w, h)
@@ -1002,7 +1009,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             painter.setBrush(QtGui.QColor(255, 255, 255, 52 if active else 18))
             painter.drawRoundedRect(r, 13.0, 13.0)
             painter.setPen(QtGui.QColor(250, 252, 255) if active else QtGui.QColor(210, 214, 224))
-            painter.drawText(r, QtCore.Qt.AlignmentFlag.AlignCenter, cat)
+            painter.drawText(r, QtCore.Qt.AlignmentFlag.AlignCenter, label)
             x += w + 8.0
         return y + h + 12.0
 
@@ -1056,7 +1063,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         if not self.filtered_files:
             painter.setFont(self._make_font(15))
             painter.setPen(QtGui.QColor(185, 190, 200))
-            painter.drawText(grid_rect, QtCore.Qt.AlignmentFlag.AlignCenter, "No Files Found")
+            painter.drawText(grid_rect, QtCore.Qt.AlignmentFlag.AlignCenter, tr("No Files Found"))
             return
 
         cols = 5
@@ -1127,10 +1134,10 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
 
             painter.setFont(title_f)
             painter.setPen(QtGui.QColor(244, 246, 252))
-            painter.drawText(QtCore.QRectF(r.left() + 48, r.top() + 5, r.width() - 160, 20), QtCore.Qt.AlignmentFlag.AlignVCenter | QtCore.Qt.AlignmentFlag.AlignLeft, act.title)
+            painter.drawText(QtCore.QRectF(r.left() + 48, r.top() + 5, r.width() - 160, 20), QtCore.Qt.AlignmentFlag.AlignVCenter | QtCore.Qt.AlignmentFlag.AlignLeft, tr(act.title))
             painter.setFont(sub_f)
             painter.setPen(QtGui.QColor(168, 174, 188))
-            painter.drawText(QtCore.QRectF(r.left() + 48, r.top() + 24, r.width() - 160, 16), QtCore.Qt.AlignmentFlag.AlignVCenter | QtCore.Qt.AlignmentFlag.AlignLeft, act.subtitle)
+            painter.drawText(QtCore.QRectF(r.left() + 48, r.top() + 24, r.width() - 160, 16), QtCore.Qt.AlignmentFlag.AlignVCenter | QtCore.Qt.AlignmentFlag.AlignLeft, tr(act.subtitle))
 
             # Right subtle pill badge (like macOS Tahoe Actions)
             pill = QtCore.QRectF(r.right() - 84, r.top() + 11, 74, 22)
@@ -1139,14 +1146,14 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
             painter.drawRoundedRect(pill, 11.0, 11.0)
             painter.setFont(badge_f)
             painter.setPen(QtGui.QColor(200, 206, 218))
-            painter.drawText(pill, QtCore.Qt.AlignmentFlag.AlignCenter, act.group)
+            painter.drawText(pill, QtCore.Qt.AlignmentFlag.AlignCenter, tr(act.group))
         painter.restore()
 
     def _paint_clipboard_mode(self, painter: QtGui.QPainter, rect: QtCore.QRectF) -> None:
         if not self.filtered_clip:
             painter.setFont(self._make_font(15, QtGui.QFont.Weight.Medium))
             painter.setPen(QtGui.QColor(195, 200, 212))
-            painter.drawText(QtCore.QRectF(rect.left(), rect.top() + 26, rect.width(), 32), QtCore.Qt.AlignmentFlag.AlignCenter, "No Items")
+            painter.drawText(QtCore.QRectF(rect.left(), rect.top() + 26, rect.width(), 32), QtCore.Qt.AlignmentFlag.AlignCenter, tr("No Items"))
             return
 
         row_h = 46.0
@@ -1179,7 +1186,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
         if not self.results:
             painter.setFont(self._make_font(14))
             painter.setPen(QtGui.QColor(180, 186, 198))
-            painter.drawText(rect, QtCore.Qt.AlignmentFlag.AlignCenter, "No Results")
+            painter.drawText(rect, QtCore.Qt.AlignmentFlag.AlignCenter, tr("No Results"))
             return
 
         row_h = 50.0
@@ -1221,7 +1228,7 @@ class TahoeSpotlightWidget(QtOpenGLWidgets.QOpenGLWidget):
                 painter.drawRoundedRect(pill, 11.0, 11.0)
                 painter.setFont(badge_f)
                 painter.setPen(QtGui.QColor(205, 210, 222))
-                painter.drawText(pill, QtCore.Qt.AlignmentFlag.AlignCenter, res.badge)
+                painter.drawText(pill, QtCore.Qt.AlignmentFlag.AlignCenter, tr(res.badge))
         painter.restore()
 
     # ---- Input Handling ----
@@ -1571,7 +1578,7 @@ class GlobalShortcutBridge(QtCore.QObject):
             a.endArray()
             return a
 
-        action_id = ["tahoe-spotlight", "toggle", "Tahoe Spotlight", "Toggle Tahoe Spotlight"]
+        action_id = ["tahoe-spotlight", "toggle", "Tahoe Spotlight", tr("Toggle Tahoe Spotlight")]
         ctrl_space = 0x04000000 | 0x20  # Qt::ControlModifier | Qt::Key_Space (67108896)
 
         m1 = QtDBus.QDBusMessage.createMethodCall("org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel", "doRegister")

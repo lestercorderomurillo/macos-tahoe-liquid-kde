@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Альпійська лука",
+        "Description[uk]": "Авторський краєвид у стилі аніме, денний і нічний варіанти",
         "Id": "MacAnime-AlpineMeadow",
         "Name": "Alpine Meadow",
         "Description": "Original anime landscape — day and night",

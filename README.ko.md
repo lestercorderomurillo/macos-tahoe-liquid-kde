@@ -24,6 +24,7 @@
   <a href="README.ja.md" lang="ja" hreflang="ja">🇯🇵 日本語</a> ·
   <a href="README.ko.md" lang="ko" hreflang="ko" aria-current="page">🇰🇷 한국어</a> ·
   <a href="README.ru.md" lang="ru" hreflang="ru">🇷🇺 Русский</a> ·
+  <a href="README.uk.md" lang="uk" hreflang="uk">🇺🇦 Українська</a> ·
   <a href="README.ar.md" lang="ar" hreflang="ar">🇸🇦 العربية</a> ·
   <a href="README.hi.md" lang="hi" hreflang="hi">🇮🇳 हिन्दी</a> ·
   <a href="README.nl.md" lang="nl" hreflang="nl">🇳🇱 Nederlands</a> ·
@@ -225,6 +226,7 @@ Git 작업 사본과 로컬 변경 사항을 유지하면서 디스크 공간을
 | 🇫🇷 Français | ![사용 가능](https://img.shields.io/badge/Available-1A7F37) |
 | 🇮🇹 Italiano | ![사용 가능](https://img.shields.io/badge/Available-1A7F37) |
 | 🇷🇺 Русский | ![사용 가능](https://img.shields.io/badge/Available-1A7F37) |
+| 🇺🇦 우크라이나어 | ![사용 가능](https://img.shields.io/badge/Available-1A7F37) |
 | 🇯🇵 日本語 | ![사용 가능](https://img.shields.io/badge/Available-1A7F37) |
 | 🇰🇷 한국어 | ![사용 가능](https://img.shields.io/badge/Available-1A7F37) |
 | 🇸🇦 العربية | ![사용 가능](https://img.shields.io/badge/Available-1A7F37) |

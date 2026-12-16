@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "Op Apple-toetsenborden is Command de Meta-toets.",
   "This shortcut is already in use.": "Deze sneltoets is al in gebruik.",
   "Remove shortcut": "Sneltoets verwijderen",
-  "Spotlight and Siri AI shortcuts": "Sneltoetsen voor Spotlight en Siri AI"
+  "Spotlight and Siri AI shortcuts": "Sneltoetsen voor Spotlight en Siri AI",
+  "Permanently delete all items in the trash?": "Alle items in de prullenbak definitief verwijderen?",
+  "Emptying…": "Prullenbak legen…",
+  "Items in the trash: %1": "Items in de prullenbak: %1",
+  "The trash is empty": "De prullenbak is leeg"
 }

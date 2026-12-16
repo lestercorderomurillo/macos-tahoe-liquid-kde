@@ -17,14 +17,26 @@ msgstr "Svuota il cestino"
 msgid "Empty trash icon:"
 msgstr "Icona del cestino vuoto:"
 
+msgid "Emptying…"
+msgstr "Svuotamento del cestino…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "Inserisci il nome di un’icona del tema attuale."
 
 msgid "Full trash icon:"
 msgstr "Icona del cestino pieno:"
 
+msgid "Items in the trash: %1"
+msgstr "Elementi nel cestino: %1"
+
 msgid "Open"
 msgstr "Apri"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "Eliminare definitivamente tutti gli elementi nel cestino?"
+
+msgid "The trash is empty"
+msgstr "Il cestino è vuoto"
 
 msgid "Trash"
 msgstr "Cestino"

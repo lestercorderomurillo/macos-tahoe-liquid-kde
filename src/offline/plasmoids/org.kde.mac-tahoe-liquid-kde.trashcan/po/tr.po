@@ -17,14 +17,26 @@ msgstr "Çöp Kutusunu Boşalt"
 msgid "Empty trash icon:"
 msgstr "Boş çöp simgesi:"
 
+msgid "Emptying…"
+msgstr "Çöp kutusu boşaltılıyor…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "Şu anki ikon temenizden herhangi bir simge adını girin."
 
 msgid "Full trash icon:"
 msgstr "Tam çöp simgesi:"
 
+msgid "Items in the trash: %1"
+msgstr "Çöp kutusundaki öğeler: %1"
+
 msgid "Open"
 msgstr "Aç"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "Çöp kutusundaki tüm öğeler kalıcı olarak silinsin mi?"
+
+msgid "The trash is empty"
+msgstr "Çöp kutusu boş"
 
 msgid "Trash"
 msgstr "Çöp Kutusu"

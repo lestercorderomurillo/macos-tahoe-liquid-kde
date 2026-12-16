@@ -1,6 +1,8 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
+        "Name[uk]": "Менеджер завдань із піктограмами",
+        "Description[uk]": "Піктограми запущених і закріплених програм у Dock зі значками стану.",
         "Category": "Windows and Tasks",
         "Category[es]": "Ventanas y tareas",
         "Category[zh_CN]": "窗口和任务",

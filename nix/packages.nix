@@ -15,7 +15,7 @@ let
   locale = if matches "pt(_br)?([.@].*)?" then "pt_BR"
     else if matches "zh(_cn|_hans(_[a-z]+)?)?([.@].*)?" then "zh_CN"
     else lib.findFirst (code: matches (code + "([_.@].*)?")) "en"
-      [ "es" "de" "fr" "it" "ru" "ja" "ko" "ar" "hi" "nl" "pl" "tr" ];
+      [ "es" "de" "fr" "it" "ru" "uk" "ja" "ko" "ar" "hi" "nl" "pl" "tr" ];
   passwordPrompt = if locale == "en" then "Password:"
     else (builtins.fromJSON (builtins.readFile (../src/scripts/locales + "/${locale}.json")))."Password:";
   meta = {

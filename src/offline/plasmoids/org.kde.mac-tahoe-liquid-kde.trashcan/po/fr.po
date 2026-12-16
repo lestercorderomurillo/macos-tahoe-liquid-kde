@@ -17,14 +17,26 @@ msgstr "Vider la corbeille"
 msgid "Empty trash icon:"
 msgstr "Icône de corbeille vide :"
 
+msgid "Emptying…"
+msgstr "Vidage de la corbeille…"
+
 msgid "Enter any icon name from your current icon theme."
 msgstr "Saisissez un nom d’icône de votre thème d’icônes actuel."
 
 msgid "Full trash icon:"
 msgstr "Icône de corbeille pleine :"
 
+msgid "Items in the trash: %1"
+msgstr "Éléments dans la corbeille : %1"
+
 msgid "Open"
 msgstr "Ouvrir"
+
+msgid "Permanently delete all items in the trash?"
+msgstr "Supprimer définitivement tous les éléments de la corbeille ?"
+
+msgid "The trash is empty"
+msgstr "La corbeille est vide"
 
 msgid "Trash"
 msgstr "Corbeille"

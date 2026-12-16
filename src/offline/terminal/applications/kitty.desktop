@@ -2,8 +2,10 @@
 Version=1.0
 Type=Application
 Name=Tahoe Terminal
+Name[uk]=Термінал Tahoe
 GenericName=Terminal emulator
 Comment=Kitty with Tahoe glass and a Finder-style title
+Comment[uk]=Профіль Kitty з акриловим ефектом Tahoe та заголовком у стилі Finder
 TryExec=kitty
 Exec=kitty --config @CONFIG@ bash --rcfile @BASHRC@ -i
 Icon=utilities-terminal

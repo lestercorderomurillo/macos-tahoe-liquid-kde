@@ -24,6 +24,7 @@
   <a href="README.ja.md" lang="ja" hreflang="ja">🇯🇵 日本語</a> ·
   <a href="README.ko.md" lang="ko" hreflang="ko">🇰🇷 한국어</a> ·
   <a href="README.ru.md" lang="ru" hreflang="ru">🇷🇺 Русский</a> ·
+  <a href="README.uk.md" lang="uk" hreflang="uk">🇺🇦 Українська</a> ·
   <a href="README.ar.md" lang="ar" hreflang="ar">🇸🇦 العربية</a> ·
   <a href="README.hi.md" lang="hi" hreflang="hi">🇮🇳 हिन्दी</a> ·
   <a href="README.nl.md" lang="nl" hreflang="nl">🇳🇱 Nederlands</a> ·
@@ -231,6 +232,7 @@ To free disk space while keeping your Git checkout and local work:
 | 🇫🇷 French | ![Available](https://img.shields.io/badge/Available-1A7F37) |
 | 🇮🇹 Italian | ![Available](https://img.shields.io/badge/Available-1A7F37) |
 | 🇷🇺 Russian | ![Available](https://img.shields.io/badge/Available-1A7F37) |
+| 🇺🇦 Ukrainian | ![Available](https://img.shields.io/badge/Available-1A7F37) |
 | 🇯🇵 Japanese | ![Available](https://img.shields.io/badge/Available-1A7F37) |
 | 🇰🇷 Korean | ![Available](https://img.shields.io/badge/Available-1A7F37) |
 | 🇸🇦 Arabic | ![Available](https://img.shields.io/badge/Available-1A7F37) |

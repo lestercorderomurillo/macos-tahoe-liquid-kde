@@ -2035,5 +2035,9 @@
   "On Apple keyboards, Command is the Meta key.": "Sulle tastiere Apple, Comando corrisponde al tasto Meta.",
   "This shortcut is already in use.": "Questa scorciatoia è già in uso.",
   "Remove shortcut": "Rimuovi scorciatoia",
-  "Spotlight and Siri AI shortcuts": "Scorciatoie di Spotlight e Siri AI"
+  "Spotlight and Siri AI shortcuts": "Scorciatoie di Spotlight e Siri AI",
+  "Permanently delete all items in the trash?": "Eliminare definitivamente tutti gli elementi nel cestino?",
+  "Emptying…": "Svuotamento del cestino…",
+  "Items in the trash: %1": "Elementi nel cestino: %1",
+  "The trash is empty": "Il cestino è vuoto"
 }

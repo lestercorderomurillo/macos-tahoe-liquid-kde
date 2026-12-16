@@ -1,5 +1,7 @@
 {
     "KPlugin": {
+        "Name[uk]": "Ліхтарі в снігу",
+        "Description[uk]": "Авторський краєвид у стилі аніме, денний і нічний варіанти",
         "Id": "MacAnime-SnowLanterns",
         "Name": "Snow Lanterns",
         "Description": "Original anime landscape — day and night",

@@ -518,10 +518,13 @@ identity and other control flow independent of translated display names.
 Inherited Dock strings retain KDE's taskmanager domain; project-specific
 strings use the project's own domains.
 
-The installer supports English, Spanish, Simplified Chinese, Brazilian Portuguese
-and German. Brazilian Portuguese and German also cover project-owned CLI logs,
-help, recovery diagnostics and Acrylic Glass settings. Maintain their complete
-message catalogs in `src/scripts/locales/pt_BR.json` and `de.json`. Use
+The installer lists its languages in `src/scripts/localization.py`. Maintain
+complete catalogs in `src/scripts/locales/<code>.json`, including `uk.json`
+for Ukrainian. The graphical installer also has dynamic labels and help in
+`src/installer/wizard_translations.py`. Standalone Spotlight loads its own
+`src/offline/spotlight/uk.json` from the Plasma session language. See the
+[widget rebuild instructions](src/offline/desktop-widgets/README.md) for
+the optional pack. Use
 `tr("Complete message: {path}", path=path)` before logging; never interpolate
 before translation. Translate display labels separately, preserving commands,
 paths, configuration values and external tool diagnostics. `step()` translates
@@ -532,7 +535,7 @@ After editing widget or Acrylic Glass strings, run
 Commit the generated `.po` and `.mo` files together. Update localized metadata
 alongside its English source. `tests/test_multilanguage.py` checks coverage,
 placeholders, locale aliases, progress classification and installed helpers
-without access to the checkout. Check both languages visually for clipped text.
+without access to the checkout. Check changed languages visually for clipped text.
 Standalone theme-switch and OLED-care executables embed the localization runtime
 at installation; Nix installs the runtime and catalogs beside the scripts.
 
