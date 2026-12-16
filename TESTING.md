@@ -7,6 +7,56 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.110.1 Plasma freeze recovery
+
+On 2026-12-16, the maintainer requested automatic freeze recovery with
+five healthy minutes between attempts. The v0.110.0 watcher recorded shell
+changes but had no way to recover a frozen shell retaining its D-Bus name.
+
+The focused run passed 337 tests. Two additional lock-file cases brought
+the Plasma safety suite to 47 passing checks. Those included an hour of
+simulated timeouts, a watcher relaunch, failed or uncertain manager jobs,
+stale owners, repeated shell replacements, unavailable D-Bus, an unwritable
+recovery marker and the 4 KiB log limit. Each interrupted health interval
+required another five full minutes of replies. Golden Gate staging passed
+49 focused checks and all 68 wrapper tests.
+
+Two disposable KDE neon Wayland guests with Plasma 6.8.1 and Qt 6.11.1
+upgraded the switcher from v0.110.0 to v0.110.1. The new switcher source
+had SHA-256 prefix `579cf5b6a8d4`.
+With Tahoe defaults, the shell remained stopped for 66 seconds. A managed
+start and one requested installer restart produced the expected two owner
+changes without any automatic restart request. The log showed one absence,
+one change and one repeated change. Cancelling the report preview and
+uninstalling left the shell PID unchanged. The installed switcher had
+SHA-256 prefix `16f5a8759afd`. The 140-second run freed its 774 MiB overlay.
+
+With Golden Gate defaults, a nine-second suspension left Plasma's PID
+unchanged and produced no log. A sustained suspension recovered through
+the user service in 36 seconds. Restarting the watcher and freezing the
+replacement for 46 seconds left that shell in place. The log recorded
+`freeze recovery paused`. After resuming the same PID, the marker still
+existed at 290 seconds and cleared at 300 seconds. A new sustained freeze
+then recovered in 36 seconds. The private log contained two recovery
+requests and remained within 4 KiB. We cancelled the report preview and
+removed the watcher, shortcut and log without changing the last shell PID.
+The installed switcher had SHA-256 prefix `ce2611d76add`. The 503-second
+run freed its 3.2 GiB overlay.
+
+An additional Tahoe guest sampled the idle watcher over 24 seconds.
+Its `/proc` disk write counter stayed at zero, the user journal had no
+entries from its PID and there was no event log. The guest's system logs
+also grew before the watcher started. The zero-write result applies only
+to the follower. The 76-second run freed its 767 MiB overlay.
+
+These were controlled freezes on an existing desktop. The original crash
+had no trace. Live X11, OpenRC and dinit were outside this exercise.
+
+An isolated v0.110.0 checkout discovered and installed experimental
+`1d5ee6d8` using local release metadata and Git transport. Its version,
+summary and clean working tree matched the candidate. Checking again
+offered no repeat update. Recommended stayed on v0.108.0 without a downgrade.
+
 ## Published experimental v0.110.0 update
 
 On 2026-12-16, an isolated clean v0.109.0 checkout ran
