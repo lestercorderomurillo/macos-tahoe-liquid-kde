@@ -30,7 +30,7 @@ preference. Home Manager records its last declared default separately: changing
 that declaration applies the new choice, while a login with the same declaration
 preserves a later manual choice. Failed application remains retryable.
 
-## When Plasma keeps restarting
+## When Plasma freezes or keeps restarting
 
 After the first event, open **crash_logs → plasma-events.log** on your desktop.
 The shortcut points to a private folder and uses the desktop location in
@@ -57,14 +57,29 @@ including on older releases, check the last 80 entries for the shell with
 Use `-b -1` for the previous boot if available. Review private information
 before sharing any journal output.
 
-The follower checks the shell's D-Bus owner every three seconds. It pauses
-while the name is missing and records a sustained absence after 30 seconds.
-It waits 10 seconds after a replacement and 60 seconds after repeated changes
-within a minute. Each event type is recorded once per incident, at most once
-every five minutes per follower. Three failed synchronizations suspend retries
-of that same pending setting. A new selection or the next scheduled run can
-retry. The follower never signals or starts Plasma. Session management remains
-responsible for recovering the shell.
+The follower checks the shell's D-Bus owner every three seconds. When the
+shell is missing, it pauses appearance changes, records the absence after
+30 seconds and leaves startup to the session manager. It waits 10 seconds
+after a replacement and 60 seconds after repeated changes within a minute.
+
+For a running shell the follower checks the UI using its unique D-Bus name.
+It pauses appearance changes on a timeout. After 30 seconds of consecutive
+timeouts from the same shell, it can request one recovery. A shell that has
+yet to answer gets 60 seconds. A bus error or a long observation gap resets
+the timeout count. The follower verifies the owner, user and process before
+requesting a managed restart. On OpenRC and dinit it uses Plasma's native
+`--replace` option. It never sends a kill signal or falls back to a second
+launch if the service manager refuses the request.
+
+**Recovery stays paused until the same shell answers for five continuous
+minutes.** A timeout, failed probe, shell replacement or observation gap
+restarts that interval. Time spent frozen does not count. A one-byte marker
+in the watcher's session lock survives a watcher restart, including after
+a refused or uncertain restart request.
+
+Each event type is recorded once per incident, at most once every five
+minutes per follower. Three failed synchronizations suspend retries of that
+same pending setting. A new selection or the next scheduled run can retry.
 
 ## Qualification scope
 

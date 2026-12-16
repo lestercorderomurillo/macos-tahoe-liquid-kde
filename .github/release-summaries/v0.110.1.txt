@@ -1,0 +1,1 @@
+Automatic Plasma freeze recovery is back. The theme requests one restart after a sustained freeze and waits for five minutes of healthy replies from the same shell before allowing another. A missing shell or a crash loop never triggers recovery. Review recent events in crash_logs on your desktop.

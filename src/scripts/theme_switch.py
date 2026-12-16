@@ -2396,6 +2396,7 @@ def reconcile_appearance(*, retry_pending=True) -> bool:
 # format here so that the CLI and the installer's review dialog share a reader.
 _PLASMA_LOG_LIMIT = 4096
 _PLASMA_EVENTS = ("shell changed", "repeated shell changes", "shell unavailable",
+                  "freeze recovery requested", "freeze recovery failed", "freeze recovery paused",
                   "appearance sync failed", "installer restart failed")
 _SERVICE_FIELD = re.compile(r"(?:ActiveState=[a-z-]{1,24}|Result=[a-z-]{1,24}|"
                             r"(?:NRestarts|ExecMainCode|ExecMainStatus)=[0-9]{1,10})")
@@ -2493,12 +2494,16 @@ def remove_plasma_log() -> None:
         link.unlink()
 
 
+def _plasma_manager():
+    if USER_SERVICE_MANAGER is not None:
+        return USER_SERVICE_MANAGER
+    from distro import user_service_manager_command
+    return user_service_manager_command()
+
+
 def _plasma_service_details() -> str:
     """Collect only service state and exit numbers, never raw journal text."""
-    manager = USER_SERVICE_MANAGER
-    if manager is None:
-        from distro import user_service_manager_command
-        manager = user_service_manager_command()
+    manager = _plasma_manager()
     if not manager:
         return ""
     try:
@@ -2554,9 +2559,15 @@ def record_plasma_event(event: str, changes: int = 0) -> None:
 
 
 class _PlasmaMonitor:
-    """Observe the bus name without activating, pinging or restarting Plasma."""
+    """One freeze recovery until the same shell has responded for five minutes."""
 
-    def __init__(self):
+    def __init__(self, lock_fd):
+        # The singleton lock survives both a shell and a follower replacement.
+        # Only the watcher holding its exclusive flock may change this byte.
+        self.lock_fd = lock_fd
+        self.paused = bool(os.fstat(lock_fd).st_size)
+        self.healthy_since = self.frozen_since = self.last_probe = None
+        self.responded = False
         self.owner = ""
         self.missing_since = None
         self.changes = []
@@ -2590,26 +2601,126 @@ class _PlasmaMonitor:
             self.reported.difference_update(("shell changed", "repeated shell changes"))
         return now >= self.resume
 
+    def check(self, now):
+        owner = _plasma_owner()
+        if owner != self.owner:
+            self.responded = False
+        if not self.ready(owner, now):
+            self.healthy_since = self.frozen_since = None
+            return False
 
-def _plasma_owner():
+        # Neither a stalled observer nor a bus error proves anything about the UI.
+        if self.last_probe is not None and now - self.last_probe > 12:
+            self.healthy_since = self.frozen_since = None
+        self.last_probe = now
+        responsive = _plasma_responsive(owner)
+        if responsive is not False:
+            self.frozen_since = None
+            if responsive is None:
+                self.healthy_since = None
+                return True
+            self.responded = True
+            if self.healthy_since is None:
+                self.healthy_since = now
+            if self.paused and now - self.healthy_since >= 300:
+                try:
+                    os.ftruncate(self.lock_fd, 0)
+                except OSError:
+                    self.healthy_since = None
+                else:
+                    self.paused = False
+                    self.reported.difference_update(("freeze recovery requested",
+                                                     "freeze recovery failed", "freeze recovery paused"))
+            return True
+
+        self.healthy_since = None
+        if self.frozen_since is None:
+            self.frozen_since = now
+        # Allow extra time for a shell that is still starting up.
+        if now - self.frozen_since < (30 if self.responded else 60):
+            return False
+        if self.paused:
+            self.report("freeze recovery paused", now)
+            return False
+
+        # Reserve the only attempt before submitting it. Even an ambiguous
+        # timeout may have queued a restart, so never retry or bypass the manager.
+        self.paused = True
+        try:
+            requested = os.pwrite(self.lock_fd, b"1", 0) == 1 and _recover_frozen_plasma(owner)
+        except (OSError, subprocess.SubprocessError, UnicodeError):
+            requested = False
+        self.report("freeze recovery requested" if requested else "freeze recovery failed", now)
+        return False
+
+
+def _shell_bus_value(method, name):
     try:
         reply = _run_user(
             ["dbus-send", "--session", "--print-reply=literal", "--dest=org.freedesktop.DBus",
-             "/org/freedesktop/DBus", "org.freedesktop.DBus.GetNameOwner",
-             "string:org.kde.plasmashell"], capture=True, timeout=2, observe=True)
+             "/org/freedesktop/DBus", "org.freedesktop.DBus." + method,
+             "string:" + name], capture=True, timeout=2, observe=True)
     except (OSError, subprocess.SubprocessError, UnicodeError):
         return ""
     return reply.stdout.strip() if reply.returncode == 0 else ""
 
 
-def _follow_appearance():
-    monitor = _PlasmaMonitor()
+def _plasma_owner():
+    owner = _shell_bus_value("GetNameOwner", "org.kde.plasmashell")
+    return owner if owner.startswith(":") else ""
+
+
+def _plasma_responsive(owner):
+    """Only an actual timeout of the current owner's UI method counts as a freeze."""
+    try:
+        reply = _run_user(
+            ["dbus-send", "--session", "--print-reply", "--dest=" + owner,
+             "/PlasmaShell", "org.kde.PlasmaShell.immutable"],
+            capture=True, timeout=3, observe=True)
+    except subprocess.TimeoutExpired:
+        return False
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return None
+    return True if reply.returncode == 0 else None
+
+
+def _recover_frozen_plasma(owner) -> bool:
+    """Request a single restart of the verified session shell. Never send a kill signal."""
+    if os.getuid() != os.geteuid() or os.geteuid() == 0:
+        return False
+    pid = _shell_bus_value("GetConnectionUnixProcessID", owner).removeprefix("uint32 ").strip()
+    if not pid.isdecimal():
+        return False
+    process = _PROC_ROOT / pid
+    if process.stat().st_uid != os.getuid() or (process / "comm").read_text().strip() != "plasmashell":
+        return False
+    manager = _plasma_manager()
+    if manager:
+        unit = "plasma-plasmashell.service"
+        state = _run_user([*manager, "show", unit, "-p", "MainPID,ActiveState"],
+                          capture=True, timeout=2, observe=True)
+        if (state.returncode or not {"MainPID=" + pid, "ActiveState=active"}.issubset(state.stdout.splitlines())
+                or _plasma_owner() != owner):
+            return False
+        return _run_user([*manager, "--job-mode=fail", "--no-block", "try-restart", unit],
+                         timeout=2, observe=True).returncode == 0
+    # Traditional OpenRC/dinit desktops let Plasma negotiate replacement itself.
+    shell = shutil.which("plasmashell")
+    if not shell or _plasma_owner() != owner:
+        return False
+    subprocess.Popen([shell, "--replace"], start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
+
+
+def _follow_appearance(lock_fd):
+    monitor = _PlasmaMonitor(lock_fd)
     next_check = next_sync = time.monotonic()
     failures = 0
     while True:
         now = time.monotonic()
         if now >= next_check:
-            ready = monitor.ready(_plasma_owner(), now)
+            ready = monitor.check(now)
             next_check = now + 3
         if ready and now >= next_sync:
             try:
@@ -2631,12 +2742,17 @@ def watch_system() -> int:
     """One follower per desktop, independent of systemd/OpenRC/dinit."""
     path = _theme_transition_lock_path().with_name("mac-tahoe-appearance-watch.lock")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a") as singleton:
+    flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags, 0o600), "r+b") as singleton:
         try:
             fcntl.flock(singleton, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return 0
-        _follow_appearance()
+        info = os.fstat(singleton.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_nlink != 1
+                or os.pread(singleton.fileno(), 2, 0) not in (b"", b"1")):
+            return 1
+        _follow_appearance(singleton.fileno())
 
 
 def _record_appearance_request(preference: str, context: str) -> dict:
