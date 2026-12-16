@@ -19,10 +19,16 @@ screen lock action by both its Ukrainian and English names without activating
 it. Switching back to the automatic language persisted across a new launch.
 
 The focused installer, localization, widget, Spotlight, global menu and
-manifest suites passed 372 tests. Three additional Nix asset tests passed.
+manifest suites passed 372 tests. Three Nix asset tests and six additional
+global menu and Acrylic Glass removal checks also passed.
 GNU gettext compiled all 15 optional widget catalogs. Reapplying the source
 patch and rebuilding reproduced the unpacked bundle. The checks covered
 Ukrainian plural forms, shortcuts, format arguments and quoted trash prompts.
+
+CI caught missing edition names in the Ukrainian light and dark global
+themes. Both cases reproduced locally. After restoring the edition names,
+all 16 window control tests passed, including both installed theme names.
+The Nix asset checks and component manifest check passed again.
 
 The guest was disposable. This check covered language selection and rollback.
 It did not perform a full installation or upgrade, replace a system lock screen,
