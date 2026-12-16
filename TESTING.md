@@ -7,6 +7,17 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published experimental v0.110.1 update
+
+On 2026-12-16, an isolated clean v0.110.0 checkout ran
+`./installer --check-update` anonymously against GitHub. Recommended stayed
+on v0.108.0. Experimental offered [v0.110.1](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.110.1)
+with the five-minute freeze recovery summary. Running
+`./installer --update` reached tagged commit `e1312c153852` and VERSION 0.110.1
+with a clean checkout.
+This exercised the public source upgrade. The component install, report
+review and uninstall ran separately in the disposable guest.
+
 ## Experimental v0.110.1 Plasma freeze recovery
 
 On 2026-12-16, the maintainer requested automatic freeze recovery with
