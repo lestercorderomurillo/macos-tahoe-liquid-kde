@@ -1,39 +1,35 @@
 {
-  "version": "0.109.0",
+  "version": "0.110.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Dock icons grow in a wave with labels above them. Set separate shortcuts for Spotlight and Siri AI. Enable two-finger history animations in native Firefox. Settings adds Qt Quick support on Fedora and a fallback to KDE controls. Ukrainian is available in the installer, Settings, Spotlight and widgets.",
+  "scope": "Stop forced Plasma recovery, bound restart and appearance retries, and record recent shell events in a single private 4 KiB log. A Desktop crash_logs shortcut, the logs command and the existing bug report preview give users control over sharing.",
   "checks": [
     {
-      "command": "Isolated v0.108.0 installer discovery, update, exact version, summary and downgrade checks with local release metadata and Git transport. See TESTING.md.",
+      "command": "On 95502a8d, GitHub Actions run 49853297433 passed all four test shards, all 13 cross-distro jobs and artix-icons. The first run on 05fb071d caught missing translations, corrected in 95502a8d.",
       "result": "passed"
     },
     {
-      "command": "Tahoe dev b5c0de3c passed GitHub Actions tests 49703807848, including Nix, and Gallery 49703807801.",
+      "command": "354 focused tests on the safety changes. The Desktop revision passed tests/test_plasma_safety.py (24), the switcher uninstall round trip, the report preview, release checks and Nix packaging tests. See TESTING.md.",
       "result": "passed"
     },
     {
-      "command": "Reused the approved Dock, Firefox, Fedora Qt Quick and Spotlight shortcut exercises recorded in Tahoe TESTING.md. The Ukrainian language change, persistence and rollback passed in the KDE neon guest with Golden Gate defaults.",
+      "command": "Disposable KDE neon Plasma 6.8.1 Wayland guest. Upgraded the v0.109.0 switcher, suspended the shell and exercised controlled restarts. With Golden Gate defaults, verified a sustained absence, one private Desktop log, Spanish CLI output, the report preview and clean uninstall.",
       "result": "passed"
     },
     {
-      "command": "Golden Gate staging matched nine shared files, selected the edition wallpaper and launcher defaults, and displayed Ukrainian installer help.",
+      "command": "Golden Gate staging matched the shared runtime with edition defaults and passed 26 focused checks. The wrapper passed 68 tests.",
       "result": "passed"
     },
     {
-      "command": "python3 -m pytest -q tests/test_release_update.py tests/test_release_evidence.py (25 passed)",
+      "command": "Isolated v0.109.0 installer upgrade to fafc671a with local channel metadata and Git transport. Verified summary, tagged version, clean checkout, no repeat offer and no downgrade.",
       "result": "passed"
     },
     {
-      "command": "python3 src/scripts/component_manifest.py and prebuilt icon ZIP SHA-256 verification.",
-      "result": "passed"
-    },
-    {
-      "command": "GitHub Actions dock-checks 49702833549 passed on 7db9fb70. The subsequent global theme name correction did not change Dock code.",
+      "command": "python3 src/scripts/component_manifest.py, gallery verification and prebuilt icon ZIP SHA-256 verification.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the Dock, optional Firefox swipe animation, Settings and shortcut previews and explicitly requested publication of all five changes, including Ukrainian, on the experimental channel.",
-  "coverage_limits": "Isolated source upgrade and staging, with the targeted desktop checks in Tahoe TESTING.md. No fresh full desktop installation, live X11 desktop, physical touchpad or Apple keyboard. Ukrainian review did not cover every widget visually or include a native-speaker editorial pass.",
-  "source_sha256": "fac164bc2851e738d68c3535047c035c9c51b9cf6859438e6ac8809d5d63464a"
+  "approval": "The maintainer requested this experimental safety release and easy access to crash logs from the Desktop. The change uses the existing report preview and sends nothing automatically.",
+  "coverage_limits": "The reporter supplied no crash trace. The tests reproduced a forced recovery risk and simulated restarts. The isolated KDE neon Wayland runs exercised the switcher, service, report preview and removal on an existing desktop. No complete desktop installation or live X11, OpenRC or dinit session was tested.",
+  "source_sha256": "eb3a22da9555ae171f3b43de27b80f7e350868960ebde0198765825e1b4cbe75"
 }

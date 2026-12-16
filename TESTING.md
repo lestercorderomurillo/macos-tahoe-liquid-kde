@@ -33,6 +33,29 @@ test required an isolated home outside the process sandbox. The VM exercised
 the affected component on an existing desktop. Live X11, OpenRC, dinit,
 physical hardware and a full desktop installation were outside this run.
 
+After the Desktop shortcut change, the same guest image upgraded the
+switcher with Golden Gate defaults. Plasma stayed stopped for 38 seconds
+and logged a single absence. A managed start and one requested restart
+produced two more records. The Spanish command printed the desktop path.
+`Desktop/crash_logs/plasma-events.log` and the private file had the same
+inode and owner-only access. We cancelled the report preview and removed
+the switcher. Its shortcut and file disappeared and Plasma kept its PID.
+The 89-second run released its 765 MiB overlay. Switcher source
+`4a1d9ea125e1` produced installed SHA-256 prefix `597799bd60fd`.
+
+The initial CI translation check caught missing switcher help in 15
+catalogs. The corrected catalog checks and all four test shards passed
+on `95502a8d`. On the Desktop revision, 24 Plasma safety tests passed,
+including localized folders, disabled or occupied destinations, user
+files added beside the log, unsafe links and a full disk. The staged
+Golden Gate source passed these and the report and uninstall checks.
+All 68 Golden Gate wrapper checks passed.
+
+A separate v0.109.0 checkout used local release metadata and Git transport
+to exercise the installer against `fafc671a`. Experimental offered the new
+summary and updated the clean checkout to v0.110.0. A second check had
+no offer and switching to Recommended did not downgrade it.
+
 ## Published experimental v0.109.0 update
 
 On 2026-12-16, a clean v0.108.0 checkout queried GitHub anonymously using
