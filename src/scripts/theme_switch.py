@@ -2607,18 +2607,19 @@ def follow_system() -> int:
 
 USAGE = ("Usage: mac-tahoe-theme-switch "
          "{light|dark|auto|follow-system} [install]\n"
-         "       mac-tahoe-theme-switch patch-dock")
+         "       mac-tahoe-theme-switch patch-dock\n"
+         "       mac-tahoe-theme-switch logs")
 
 
 def main(argv: list[str]) -> int:
     if not argv:
-        print(tr(USAGE), "\n       mac-tahoe-theme-switch logs", sep="", file=sys.stderr)
+        print(tr(USAGE), file=sys.stderr)
         return 1
 
     if argv == ["logs"]:
         print(plasma_log_path())
-        print(plasma_log() or "No local Plasma events recorded.")
-        print("Recent user journal (review before sharing):")
+        print(plasma_log() or tr("No local Plasma events recorded."))
+        print(tr("Review recent journal entries before sharing them."))
         print("journalctl --user -b -u plasma-plasmashell.service -n 80 --no-pager")
         return 0
     _sync_session_env()
@@ -2673,7 +2674,7 @@ def main(argv: list[str]) -> int:
             return 75  # EX_TEMPFAIL; only this result restarts the user unit.
         mode = detect_mode_by_time()
     if mode not in ("light", "dark"):
-        print(tr(USAGE), "\n       mac-tahoe-theme-switch logs", sep="", file=sys.stderr)
+        print(tr(USAGE), file=sys.stderr)
         return 1
 
     context = argv[1] if len(argv) > 1 else "user"
