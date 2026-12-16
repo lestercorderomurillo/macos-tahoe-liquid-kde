@@ -7,6 +7,21 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Initial four-change rehearsal for experimental v0.109.0
+
+On 2026-12-15, an isolated checkout of the published v0.108.0 tag used
+local release metadata and Git transport. The recommended channel stayed
+on v0.108.0. On the experimental channel, `./installer --check-update`
+offered v0.109.0 with the candidate summary. Running `./installer --update`
+reached the expected candidate commit and VERSION. A second check found
+no update. Returning to recommended kept v0.109.0 installed.
+
+Component hashes and the prebuilt icon ZIP matched. The release and
+update suites passed 25 tests. Existing desktop checks below cover the
+shared changes. The maintainer approved the previews of all four changes,
+including the Spotlight and Siri AI shortcuts. The rehearsal covered the
+installer source before publication and did not install the full desktop.
+
 ## Ukrainian localization, 2026-12-15
 
 For [Golden Gate #26](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/issues/26),

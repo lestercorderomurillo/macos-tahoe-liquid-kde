@@ -1,0 +1,1 @@
+Dock icons grow in a wave with labels above them. Set separate shortcuts for Spotlight and Siri AI. Enable two-finger history animations in native Firefox. Settings adds Qt Quick support on Fedora and a fallback to KDE controls. Ukrainian is available in the installer, Settings, Spotlight and widgets.
