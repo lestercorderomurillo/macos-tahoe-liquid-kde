@@ -92,7 +92,7 @@ Dans cet exemple, **Up to date** indique que le thème est à jour pour le canal
 
 Pour ouvrir la configuration classique de KDE, allez dans **Réglages système…** → **Général** → **Ouvrir la configuration du système de KDE**.
 
-Si Plasma redémarre en boucle, consultez les événements récents dans **Général → Signaler un bug**. Si les réglages ne s’ouvrent pas, exécutez `~/.local/bin/mac-tahoe-theme-switch logs` dans un terminal. Le thème conserve au maximum 4 Kio sur votre ordinateur. Vous choisissez ce que vous partagez.
+Si Plasma redémarre en boucle, consultez les événements récents dans **Général → Signaler un bug**. Après le premier événement, ouvrez `crash_logs/plasma-events.log` sur le bureau. Si les réglages ne s’ouvrent pas, exécutez `~/.local/bin/mac-tahoe-theme-switch logs` dans un terminal. Le thème conserve au maximum 4 Kio sur votre ordinateur. Vous choisissez ce que vous partagez.
 
 <br>
 

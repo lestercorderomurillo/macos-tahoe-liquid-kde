@@ -15,11 +15,13 @@ only as a fallback for systems without the tool."""
 from localization import tr
 
 import datetime as _dt
+import errno
 import fcntl
 import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import stat
@@ -2403,7 +2405,92 @@ _PLASMA_RECORD = re.compile(
 
 
 def plasma_log_path() -> Path:
-    return _appearance_state_path().with_name("plasma-events.log")
+    return _appearance_state_path().parent / "crash_logs/plasma-events.log"
+
+
+def _desktop_log_link() -> Path | None:
+    """Respect localized, relocated and disabled XDG desktops without sourcing shell code."""
+    home = Path.home()
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+    desktop = home / "Desktop"
+    try:
+        user_dirs = config / "user-dirs.dirs"
+        if user_dirs.is_file():
+            with user_dirs.open(encoding="utf-8") as stream:
+                for line in stream.read(65536).splitlines():
+                    key, _, value = line.partition("=")
+                    if key.strip() == "XDG_DESKTOP_DIR":
+                        value, = shlex.split(value, comments=True)
+                        desktop = Path(re.sub(r"^\$(?:HOME|\{HOME\})(?=/|$)", lambda _: str(home), value))
+                        break
+        if (not desktop.is_absolute() or ".." in desktop.parts or desktop == home
+                or desktop.is_symlink() or not desktop.is_dir()):
+            return None
+        info = desktop.stat()
+        if info.st_uid == os.geteuid() and not info.st_mode & 0o022:
+            return desktop / "crash_logs"
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _plasma_shortcut(folder: Path, *, create=False) -> Path | None:
+    """Create once after a successful write. Never replace a user entry."""
+    link = _desktop_log_link()
+    if link and folder.is_absolute():
+        try:
+            if create:
+                link.symlink_to(folder, target_is_directory=True)
+            if link.readlink() == folder:
+                return link
+        except OSError:
+            pass
+    return None
+
+
+@contextmanager
+def _plasma_log_directory(path: Path, create: bool):
+    flags = os.O_DIRECTORY | os.O_NOFOLLOW
+    state = path.parent.parent
+    if create:
+        state.mkdir(mode=0o700, parents=True, exist_ok=True)
+    parent = os.open(state, flags)
+    try:
+        if create:
+            try:
+                os.mkdir(path.parent.name, 0o700, dir_fd=parent)
+            except FileExistsError:
+                pass
+        directory = os.open(path.parent.name, flags, dir_fd=parent)
+        try:
+            info = os.fstat(directory)
+            if info.st_uid != os.geteuid() or info.st_mode & 0o077:
+                raise PermissionError("Unsafe diagnostic directory")
+            yield directory
+        finally:
+            os.close(directory)
+    finally:
+        os.close(parent)
+
+
+def remove_plasma_log() -> None:
+    path = plasma_log_path()
+    try:
+        with _plasma_log_directory(path, False) as directory:
+            try:
+                os.unlink(path.name, dir_fd=directory)
+            except FileNotFoundError:
+                pass
+        path.parent.rmdir()
+    except FileNotFoundError:
+        pass
+    except OSError as exc:
+        if exc.errno == errno.ENOTEMPTY:
+            return  # Keep the user's files and their shortcut accessible.
+        raise
+    link = _plasma_shortcut(path.parent)
+    if link:
+        link.unlink()
 
 
 def _plasma_service_details() -> str:
@@ -2428,15 +2515,10 @@ def plasma_log(record: str = "") -> str:
     """One private, bounded file. Never follow a link or wait for a reader."""
     path = plasma_log_path()
     try:
-        if record:
-            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        directory = os.open(path.parent, os.O_DIRECTORY | os.O_NOFOLLOW)
-        try:
+        with _plasma_log_directory(path, bool(record)) as directory:
             flags = os.O_RDWR | os.O_CREAT if record else os.O_RDONLY
             fd = os.open(path.name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600,
                          dir_fd=directory)
-        finally:
-            os.close(directory)
         try:
             info = os.fstat(fd)
             if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
@@ -2453,6 +2535,7 @@ def plasma_log(record: str = "") -> str:
                     data = data[-_PLASMA_LOG_LIMIT:].partition(b"\n")[2]
                 if os.pwrite(fd, data, 0) == len(data):
                     os.ftruncate(fd, len(data))
+                    _plasma_shortcut(path.parent, create=True)
             return "\n".join(lines)
         finally:
             os.close(fd)
@@ -2617,7 +2700,8 @@ def main(argv: list[str]) -> int:
         return 1
 
     if argv == ["logs"]:
-        print(plasma_log_path())
+        path = plasma_log_path()
+        print((_plasma_shortcut(path.parent) or path.parent) / path.name)
         print(plasma_log() or tr("No local Plasma events recorded."))
         print(tr("Review recent journal entries before sharing them."))
         print("journalctl --user -b -u plasma-plasmashell.service -n 80 --no-pager")

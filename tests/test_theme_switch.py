@@ -2070,7 +2070,6 @@ def test_switch_uninstall_targets_xdg_wallpaper_state_and_fixed_layout_state(
         custom / "mac-tahoe-liquid-kde/personalization.json",
         tmp_path / "fixed/layout-installed",
         custom / "mac-tahoe-liquid-kde/appearance.json",
-        custom / "mac-tahoe-liquid-kde/plasma-events.log",
         custom / "mac-tahoe-liquid-kde/appearance-request.json",
         custom / "mac-tahoe-liquid-kde/appearance-request.lock",
     )
@@ -2161,7 +2160,11 @@ def test_switch_step_install_uninstall_reinstall(sandbox, tmp_path):
     state_dir = sandbox / ".local/state/mac-tahoe-liquid-kde"
     state_dir.mkdir(parents=True, exist_ok=True)
     wallpaper_state = state_dir / "wallpapers.json"
-    plasma_log = state_dir / "plasma-events.log"
+    plasma_log = state_dir / "crash_logs/plasma-events.log"
+    plasma_log.parent.mkdir(mode=0o700)
+    desktop = sandbox / "Desktop"
+    desktop.mkdir()
+    (desktop / "crash_logs").symlink_to(plasma_log.parent)
     plasma_log.write_text("old events\n")
     layout_marker = state_dir / "layout-installed"
     wallpaper_state.write_text("{}\n")
@@ -2182,6 +2185,8 @@ def test_switch_step_install_uninstall_reinstall(sandbox, tmp_path):
     _run_step("theme_switch", "uninstall", env, shim_dir=shim_dir)
     assert not bin_path.exists()
     assert not plasma_log.exists()
+    assert not (desktop / "crash_logs").is_symlink()
+    assert not plasma_log.parent.exists()
     assert not (svc_dir / "mac-tahoe-liquid-kde-theme.service").exists()
     assert not (svc_dir / "mac-tahoe-liquid-kde-theme.timer").exists()
     assert not (svc_dir / "mac-tahoe-liquid-kde-theme-apply.service").exists()

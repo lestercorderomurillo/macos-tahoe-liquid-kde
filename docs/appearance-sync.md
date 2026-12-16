@@ -32,16 +32,23 @@ preserves a later manual choice. Failed application remains retryable.
 
 ## When Plasma keeps restarting
 
+After the first event, open **crash_logs → plasma-events.log** on your desktop.
+The shortcut points to a private folder and uses the desktop location in
+`user-dirs.dirs`. An existing `crash_logs` entry is left alone. If the desktop
+is disabled or unavailable, the same log remains accessible below.
+
 Open **System Settings → General → Report a bug** to review the local events.
 If the desktop is unavailable, sign in as the affected user on a text console
 and run `~/.local/bin/mac-tahoe-theme-switch logs`. Home Manager users can run
 `mac-tahoe-theme-switch logs`. The command works without a running shell.
 
-The file is `$XDG_STATE_HOME/mac-tahoe-liquid-kde/plasma-events.log`, normally
-`~/.local/state/mac-tahoe-liquid-kde/plasma-events.log`. It keeps at most 4 KiB
+The file is `$XDG_STATE_HOME/mac-tahoe-liquid-kde/crash_logs/plasma-events.log`,
+normally `~/.local/state/mac-tahoe-liquid-kde/crash_logs/plasma-events.log`.
+It keeps at most 4 KiB
 in one owner-only file. Entries include UTC time, session type, observed shell
 changes and, when available, service status, restart count and exit code.
-The installer removes this file when uninstalling the switcher. Nothing is
+The installer removes the log and its shortcut when uninstalling the switcher.
+If you store other files there, it leaves the folder and shortcut in place. Nothing is
 sent automatically. You can edit the report before copying it.
 
 A shell change can also be a normal restart. For more detail on systemd,

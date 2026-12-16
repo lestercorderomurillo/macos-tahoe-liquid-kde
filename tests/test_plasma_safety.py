@@ -121,16 +121,98 @@ def test_log_is_bounded_and_private_even_after_many_incidents(monkeypatch, capsy
     assert 'changes/60s=999' in capsys.readouterr().out
 
 
+@pytest.mark.parametrize('name', ['Desktop', 'Mi escritorio', 'Custom'])
+def test_desktop_shortcut_shares_one_private_log(sandbox, capsys, name):
+    desktop = sandbox / name
+    desktop.mkdir(mode=0o700)
+    if name != 'Desktop':
+        value = str(desktop) if name == 'Custom' else '$HOME/' + name
+        (sandbox / '.config/user-dirs.dirs').write_text(f'XDG_DESKTOP_DIR="{value}"\n')
+    shortcut = desktop / 'crash_logs'
+    ts.main(['logs'])
+    assert not shortcut.is_symlink()
+    capsys.readouterr()
+    for n in range(100):
+        ts.record_plasma_event('shell changed', n)
+    log = shortcut / 'plasma-events.log'
+    assert log.samefile(ts.plasma_log_path())
+    assert log.stat().st_size <= 4096
+    assert list(shortcut.iterdir()) == [log]
+    assert shortcut.stat().st_mode & 0o777 == 0o700
+    assert ts.main(['logs']) == 0
+    assert str(log) in capsys.readouterr().out
+    ts.remove_plasma_log()
+    assert not shortcut.is_symlink()
+    assert not ts.plasma_log_path().exists()
+
+
+@pytest.mark.parametrize('kind', ['folder', 'link', 'file', 'disabled', 'missing', 'redirected'])
+def test_desktop_conflicts_preserve_user_data_and_private_access(sandbox, kind):
+    desktop = sandbox / 'Desktop'
+    target = sandbox / 'untouched'
+    target.mkdir()
+    if kind == 'redirected':
+        desktop.symlink_to(target)
+    elif kind != 'missing':
+        desktop.mkdir(mode=0o700)
+    shortcut = desktop / 'crash_logs'
+    if kind == 'folder':
+        shortcut.mkdir()
+        (shortcut / 'plasma-events.log').write_text('mine')
+    elif kind == 'link':
+        shortcut.symlink_to(target)
+    elif kind == 'file':
+        shortcut.write_text('mine')
+    elif kind == 'disabled':
+        (sandbox / '.config/user-dirs.dirs').write_text('XDG_DESKTOP_DIR="$HOME/"\n')
+    ts.record_plasma_event('shell unavailable')
+    assert 'shell unavailable' in ts.plasma_log()
+    assert not (sandbox / 'crash_logs').is_symlink()
+    assert not list(target.iterdir())
+    ts.remove_plasma_log()
+    if kind == 'folder':
+        assert (shortcut / 'plasma-events.log').read_text() == 'mine'
+    elif kind == 'link':
+        assert shortcut.readlink() == target
+    elif kind == 'file':
+        assert shortcut.read_text() == 'mine'
+    else:
+        assert not shortcut.is_symlink()
+
+
+def test_shortcut_replaced_before_uninstall_is_preserved(sandbox):
+    desktop = sandbox / 'Desktop'
+    desktop.mkdir(mode=0o700)
+    ts.record_plasma_event('shell unavailable')
+    shortcut = desktop / 'crash_logs'
+    shortcut.unlink()
+    shortcut.symlink_to(sandbox)
+    ts.remove_plasma_log()
+    assert shortcut.readlink() == sandbox
+
+
+def test_uninstall_keeps_user_files_accessible_from_the_desktop(sandbox):
+    desktop = sandbox / 'Desktop'
+    desktop.mkdir(mode=0o700)
+    ts.record_plasma_event('shell unavailable')
+    mine = desktop / 'crash_logs/notes.txt'
+    mine.write_text('mine')
+    ts.remove_plasma_log()
+    assert not ts.plasma_log_path().exists()
+    assert mine.read_text() == 'mine'
+
+
 @pytest.mark.parametrize('kind', ['symlink', 'directory-link', 'hardlink', 'fifo', 'public'])
 def test_log_rejects_unsafe_paths(kind, sandbox):
     path = ts.plasma_log_path()
+    path.parent.parent.mkdir()
     target = sandbox / 'unrelated'
     target.write_text('private data')
     target.chmod(0o600)
     if kind == 'directory-link':
         path.parent.symlink_to(sandbox)
     else:
-        path.parent.mkdir()
+        path.parent.mkdir(mode=0o700)
         if kind == 'symlink':
             path.symlink_to(target)
         if kind == 'hardlink':
@@ -148,12 +230,15 @@ def test_log_rejects_unsafe_paths(kind, sandbox):
         assert path.read_text() == 'untouched'
 
 
-def test_full_disk_produces_no_secondary_failure_or_print_loop(monkeypatch, capsys):
+def test_full_disk_produces_no_secondary_failure_or_print_loop(monkeypatch, capsys, sandbox):
     def full(*args):
         raise OSError('disk full')
+    desktop = sandbox / 'Desktop'
+    desktop.mkdir(mode=0o700)
     monkeypatch.setattr(os, 'pwrite', full)
     ts.record_plasma_event('shell changed')
     assert not ts.plasma_log()
+    assert not (desktop / 'crash_logs').is_symlink()
     assert not capsys.readouterr().err
 
 

@@ -1,1 +1,1 @@
-The theme stops forcing Plasma restarts and pauses appearance changes when the shell keeps restarting. Review recent events in Settings → General → Report a bug or run ~/.local/bin/mac-tahoe-theme-switch logs. The private log stays under 4 KiB and nothing is sent automatically.
+The theme stops forcing Plasma restarts and pauses appearance changes when the shell keeps restarting. Open crash_logs on your desktop after the first event or run ~/.local/bin/mac-tahoe-theme-switch logs. The private log holds up to 4 KiB. Nothing is sent automatically.

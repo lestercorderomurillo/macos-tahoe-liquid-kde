@@ -24,7 +24,7 @@ from steps._scheduler import (
     RemovalStatus, cron_command, install_at_times, is_systemd, remove_periodic,
 )
 from utils import run_user
-from theme_switch import (default_wallpaper, _appearance_snapshot,
+from theme_switch import (default_wallpaper, remove_plasma_log, _appearance_snapshot,
                           _save_appearance_state, _theme_transition_lock)
 
 BIN_DEST = HOME / ".local/bin/mac-tahoe-theme-switch"
@@ -39,7 +39,6 @@ def _managed_state_files() -> tuple[Path, ...]:
     wallpaper_state = state_home / "mac-tahoe-liquid-kde/wallpapers.json"
     return (wallpaper_state, wallpaper_state.with_name("personalization.json"), LAYOUT_STATE_FILE,
             state_home / "mac-tahoe-liquid-kde/appearance.json",
-            state_home / "mac-tahoe-liquid-kde/plasma-events.log",
             state_home / "mac-tahoe-liquid-kde/appearance-request.json",
             state_home / "mac-tahoe-liquid-kde/appearance-request.lock")
 
@@ -471,6 +470,11 @@ def uninstall() -> None:
         return
 
     state_cleanup_ok = True
+    try:
+        remove_plasma_log()
+    except OSError as exc:
+        warn(tr('Theme switch state could not be removed ({p}: {exc})', p="crash_logs", exc=exc))
+        state_cleanup_ok = False
     for p in _managed_state_files():
         try: p.unlink()
         except FileNotFoundError: pass

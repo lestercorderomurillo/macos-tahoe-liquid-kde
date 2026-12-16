@@ -96,7 +96,7 @@ In this example, **Up to date** means the theme already has the latest version f
 
 To open the classic KDE settings, go to **System Settings…** → **General** → **Open KDE System Settings**.
 
-If Plasma keeps restarting, review recent events under **General → Report a bug**. If Settings won’t open, run `~/.local/bin/mac-tahoe-theme-switch logs` in a terminal. The theme keeps up to 4 KiB locally. You choose what to share.
+If Plasma keeps restarting, review recent events under **General → Report a bug**. After the first event, open `crash_logs/plasma-events.log` on your desktop. If Settings won’t open, run `~/.local/bin/mac-tahoe-theme-switch logs` in a terminal. The theme keeps up to 4 KiB locally. You choose what to share.
 
 <br>
 

@@ -92,7 +92,7 @@ En la captura, **Up to date** (Al día) indica que ya tienes la última versión
 
 Para abrir las preferencias clásicas de KDE, ve a **Preferencias del sistema…** → **General** → **Abrir las preferencias del sistema de KDE**.
 
-Si Plasma se reinicia continuamente, revisa los eventos recientes en **General → Reportar un error**. Si no puedes abrir las preferencias, ejecuta `~/.local/bin/mac-tahoe-theme-switch logs` en una terminal. El tema guarda un máximo de 4 KiB en tu equipo. Tú decides qué compartir.
+Si Plasma se reinicia continuamente, revisa los eventos recientes en **General → Reportar un error**. Tras el primer evento, abre `crash_logs/plasma-events.log` en el escritorio. Si no puedes abrir las preferencias, ejecuta `~/.local/bin/mac-tahoe-theme-switch logs` en una terminal. El tema guarda un máximo de 4 KiB en tu equipo. Tú decides qué compartir.
 
 <br>
 
