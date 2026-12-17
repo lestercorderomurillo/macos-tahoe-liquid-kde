@@ -1,31 +1,27 @@
 {
-  "version": "0.113.1",
+  "version": "0.113.2",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "v0.113.1 fixes optional terminal selection and widget dependencies, batches installed package checks and reduces idle Dock, clipboard and City III work.",
+  "scope": "v0.113.2 restores translated installer help for the current reset instructions and adds the optional terminal help and option error in all 15 catalogs.",
   "checks": [
     {
-      "command": "Verified prior v0.113.0 CI run 50134309119 at bc15668572c7. The maintainer requested fixes for the dependency and background work review.",
+      "command": "Inspected v0.113.1 CI job 154652795668. All 15 previously failing test_every_python_message_has_a_complete_catalog cases passed in the corrected local suite.",
       "result": "passed"
     },
     {
-      "command": "Verified the component manifest, 808 focused tests and the effective selections in ./install and ./installer with --terminal and --no-terminal.",
+      "command": "Ran python3 -m pytest -q tests/test_multilanguage.py tests/test_localization.py tests/test_installer_ui.py with 270 passing cases and verified the component manifest.",
       "result": "passed"
     },
     {
-      "command": "Compared identical package plans on CachyOS and KDE neon. Both matched single probes. The simulated neon default install omitted Kitty and required four new packages with no removals.",
+      "command": "Checked ./installer --help and the ./install --no-terminal --uninstall rejection for all 15 translations.",
       "result": "passed"
     },
     {
-      "command": "Built the native module on the host and in the disposable neon guest. Exercised Downloads, the Trash lifecycle on three runs, City III visibility changes and clipboard actions on a private bus.",
-      "result": "passed"
-    },
-    {
-      "command": "Rehearsed ./installer --check-update, --update and --check-update with local release metadata from Recommended v0.112.1 and Experimental v0.113.0. Both advanced cleanly to 3411dc6e9665 with the correct summary and channel.",
+      "command": "Used ./installer --check-update, --update and --check-update from v0.113.1 on Recommended with local release metadata. Verified the exact summary, clean 4e5ca0ddd993 checkout and saved channel.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-17 the maintainer requested the dependency and desktop performance fixes from the v0.113.0 review. The repository directs nonvisual corrections to Recommended. There are no intended appearance changes.",
-  "coverage_limits": "The cited CI run covers the baseline. Synthetic model tests and a simulated package plan did not exercise an external Trash volume, install packages, time GPU frames or reproduce a live 3D render. Prepublication upgrades used isolated checkouts and local metadata.",
-  "source_sha256": "3289dd4ebeee6ad7b0f349ba23031f9c13d2df01a8a8cf1e566618011d9b9b7a"
+  "approval": "On 2026-12-17 the maintainer requested the dependency and desktop performance fixes from the v0.113.0 review. CI revealed a missing translated help key after the reset description changed. The repository directs nonvisual corrections to Recommended. There are no intended appearance changes.",
+  "coverage_limits": "The previous CI failure is recorded in TESTING.md. Focused validation covers all affected translations. No desktop or package logic changed after v0.113.1. Prepublication updates used a local fixture.",
+  "source_sha256": "783c6162579b85c975c4af9b715a93eab05c64e49536aa23ae20e164519f0498"
 }

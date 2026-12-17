@@ -7,6 +7,26 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Installer help checks for v0.113.2
+
+On 2026-12-17, [Tahoe CI job 154652795668](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50152266611/job/154652795668)
+reported 15 failures on v0.113.1. The installer help changed its description
+of the default feature set, leaving the catalog keys out of date in every
+translation. The fix updates those keys, the translated reset instructions
+and the two messages for the optional terminal.
+
+All 270 cases in test_multilanguage.py, test_localization.py and
+test_installer_ui.py passed locally, including all 15 failures from CI.
+For each language the public installer help showed the translated option
+and the install launcher rejected an incompatible terminal and uninstall
+combination with the localized message. The component manifest passed.
+
+An isolated Recommended v0.113.1 checkout used the normal installer check,
+update and recheck with local release metadata. It reached `4e5ca0ddd993`,
+kept its channel and reported v0.113.2 with a clean tree and no further
+offer. Only 15 catalog files changed under src. The v0.113.1 performance
+and desktop measurements below cover the identical implementation.
+
 ## Published recommended v0.113.1 update
 
 On 2026-12-17, [workflow 50152266607](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50152266607)
