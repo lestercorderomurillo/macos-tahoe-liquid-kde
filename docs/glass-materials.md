@@ -21,7 +21,7 @@ Both editions install Normal. The three editable profiles appear in the same ord
 
 **Reset all three profiles** restores every component and selects Normal. Window rules and adaptive contrast have their own settings.
 
-To change the top bar text and icons, right-click the bar and open **Text Color**, or choose **Desktop → Text Color**. Choose **Adapt to wallpaper** for live backgrounds, **Follow theme** for the system color scheme or **Fixed color…** to pick a color. Both menus share the preference with Liquid KDE Settings.
+To change the top bar text and icons, right-click the bar and open **Text Color**, or choose **Desktop → Text Color**. Choose **Adapt to wallpaper** for live backgrounds or **Follow theme** for the system color scheme. Select **White** or **Black** to keep the color constant. Both menus share the preference with Liquid KDE Settings. A custom color saved by an earlier version stays active until you choose a mode.
 
 **Surface** controls the overall material. Blur softens the backdrop;
 refraction bends it near the edges (0–0.2), with stronger values producing

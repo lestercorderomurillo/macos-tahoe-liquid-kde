@@ -10,7 +10,6 @@
 #include "dbusmenutypes_p.h"
 #include "recentfiles.h"
 #include <QApplication>
-#include <QColorDialog>
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDBusVariant>
@@ -404,7 +403,7 @@ private Q_SLOTS:
         QVERIFY(exporter.waitForFinished());
     }
 
-    void textColorFollowsSavedPreferencesAndCommitsOnlyAcceptedColors()
+    void textColorOffersFourImmediateChoices()
     {
         if (!qEnvironmentVariableIsSet("MTTKDE_TEST_X11"))
             QSKIP("Writes to the isolated test configuration");
@@ -412,59 +411,50 @@ private Q_SLOTS:
         auto *menu = model.textColorAction()->menu();
         QVERIFY(menu);
         const auto actions = menu->actions();
-        QCOMPARE(actions.size(), 3);
+        QCOMPARE(actions.size(), 4);
         QCOMPARE(actions[0]->text(), QStringLiteral("Adapt to wallpaper"));
         QCOMPARE(actions[1]->text(), QStringLiteral("Follow theme"));
-        QCOMPARE(actions[2]->text(), QStringLiteral("Fixed color…"));
+        QCOMPARE(actions[2]->text(), QStringLiteral("White"));
+        QCOMPARE(actions[3]->text(), QStringLiteral("Black"));
 
         KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
         auto bar = preferences.group(QStringLiteral("TopBar"));
+        const auto checkSelection = [&](int expected) {
+            Q_EMIT menu->aboutToShow();
+            for (int i = 0; i < actions.size(); ++i) QCOMPARE(actions[i]->isChecked(), i == expected);
+        };
         bar.writeEntry("Contrast", QStringLiteral("unknown"));
+        QVERIFY(preferences.sync());
+        checkSelection(0);
+        bar.writeEntry("Contrast", QStringLiteral("fixed"));
         bar.writeEntry("Color", QStringLiteral("#146ad8"));
         QVERIFY(preferences.sync());
-        Q_EMIT menu->aboutToShow();
-        QVERIFY(actions[0]->isChecked());
-        const auto dialog = []() -> QColorDialog * {
-            for (auto *widget : QApplication::topLevelWidgets())
-                if (auto *picker = qobject_cast<QColorDialog *>(widget); picker && picker->isVisible()) return picker;
-            return nullptr;
-        };
-        actions[1]->trigger();
-        QTRY_VERIFY([&] {
-            preferences.reparseConfiguration();
-            return bar.readEntry("Contrast") == QStringLiteral("theme");
-        }());
+        checkSelection(-1);
+        preferences.reparseConfiguration();
         QCOMPARE(bar.readEntry("Color"), QStringLiteral("#146ad8"));
         actions[2]->trigger();
-        QTRY_VERIFY(dialog());
-        QPointer<QColorDialog> picker = dialog();
-        QVERIFY(!picker->parentWidget());
-        QVERIFY(!picker->isModal());
-        QCOMPARE(picker->currentColor(), QColor("#146ad8"));
-        picker->reject();
-        QTRY_VERIFY(picker.isNull());
-        Q_EMIT menu->aboutToShow();
-        QVERIFY(actions[1]->isChecked());
-        QVERIFY(!actions[2]->isChecked());
-        actions[2]->trigger();
-        QTRY_VERIFY(dialog());
-        picker = dialog();
-        picker->setCurrentColor(QColor("#d45670"));
-        picker->accept();
         preferences.reparseConfiguration();
         QCOMPARE(bar.readEntry("Contrast"), QStringLiteral("fixed"));
-        QCOMPARE(bar.readEntry("Color"), QStringLiteral("#d45670"));
+        QCOMPARE(bar.readEntry("Color"), QStringLiteral("#ffffff"));
+        checkSelection(2);
+        actions[3]->trigger();
+        preferences.reparseConfiguration();
+        QCOMPARE(bar.readEntry("Contrast"), QStringLiteral("fixed"));
+        QCOMPARE(bar.readEntry("Color"), QStringLiteral("#000000"));
+        checkSelection(3);
+        actions[1]->trigger();
+        preferences.reparseConfiguration();
+        QCOMPARE(bar.readEntry("Contrast"), QStringLiteral("theme"));
+        checkSelection(1);
         actions[0]->trigger();
-        QTRY_VERIFY([&] {
-            preferences.reparseConfiguration();
-            return bar.readEntry("Contrast") == QStringLiteral("dynamic");
-        }());
-        QCOMPARE(bar.readEntry("Color"), QStringLiteral("#d45670"));
-        bar.writeEntry("Contrast", QStringLiteral("theme"));
+        preferences.reparseConfiguration();
+        QCOMPARE(bar.readEntry("Contrast"), QStringLiteral("dynamic"));
+        QCOMPARE(bar.readEntry("Color"), QStringLiteral("#000000"));
+        checkSelection(0);
+        bar.writeEntry("Contrast", QStringLiteral("fixed"));
+        bar.writeEntry("Color", QStringLiteral("#FFFFFF"));
         QVERIFY(preferences.sync());
-        Q_EMIT menu->aboutToShow();
-        QVERIFY(actions[1]->isChecked());
-        QVERIFY(!actions[0]->isChecked());
+        checkSelection(2);
     }
 
     void filesSharesFinderCommands()

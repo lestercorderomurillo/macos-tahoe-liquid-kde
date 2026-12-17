@@ -85,6 +85,9 @@ msgstr "Düzen"
 msgid "Automatic"
 msgstr "Otomatik"
 
+msgid "Black"
+msgstr "Siyah"
+
 msgid "Bottom"
 msgstr "Alt"
 
@@ -162,9 +165,6 @@ msgstr "Doldur"
 
 msgid "Finder"
 msgstr "Finder"
-
-msgid "Fixed color"
-msgstr "Sabit renk"
 
 msgid "Follow theme"
 msgstr "Temayı izle"
@@ -372,6 +372,9 @@ msgstr "Sistem ayarlarını göster"
 
 msgid "Water"
 msgstr "Su"
+
+msgid "White"
+msgstr "Beyaz"
 
 msgid "Window"
 msgstr "Pencere"

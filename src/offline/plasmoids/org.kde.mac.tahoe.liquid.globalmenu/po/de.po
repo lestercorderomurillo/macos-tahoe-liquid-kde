@@ -85,6 +85,9 @@ msgstr "Anordnung"
 msgid "Automatic"
 msgstr "Automatisch"
 
+msgid "Black"
+msgstr "Schwarz"
+
 msgid "Bottom"
 msgstr "Unten"
 
@@ -162,9 +165,6 @@ msgstr "Ausfüllen"
 
 msgid "Finder"
 msgstr "Finder"
-
-msgid "Fixed color"
-msgstr "Feste Farbe"
 
 msgid "Follow theme"
 msgstr "Dem Design folgen"
@@ -372,6 +372,9 @@ msgstr "Systemeinstellungen anzeigen"
 
 msgid "Water"
 msgstr "Wasser"
+
+msgid "White"
+msgstr "Weiß"
 
 msgid "Window"
 msgstr "Fenster"

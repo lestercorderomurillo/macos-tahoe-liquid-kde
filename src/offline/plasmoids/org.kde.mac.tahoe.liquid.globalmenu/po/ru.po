@@ -86,6 +86,9 @@ msgstr "Расположение"
 msgid "Automatic"
 msgstr "Автоматически"
 
+msgid "Black"
+msgstr "Чёрный"
+
 msgid "Bottom"
 msgstr "Снизу"
 
@@ -163,9 +166,6 @@ msgstr "Заполнить"
 
 msgid "Finder"
 msgstr "Finder"
-
-msgid "Fixed color"
-msgstr "Постоянный цвет"
 
 msgid "Follow theme"
 msgstr "Как в теме"
@@ -373,6 +373,9 @@ msgstr "Открыть параметры системы"
 
 msgid "Water"
 msgstr "Вода"
+
+msgid "White"
+msgstr "Белый"
 
 msgid "Window"
 msgstr "Окно"

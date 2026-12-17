@@ -89,6 +89,9 @@ msgstr "ترتيب"
 msgid "Automatic"
 msgstr "تلقائي"
 
+msgid "Black"
+msgstr "أسود"
+
 msgid "Bottom"
 msgstr "الأسفل"
 
@@ -166,9 +169,6 @@ msgstr "ملء"
 
 msgid "Finder"
 msgstr "Finder"
-
-msgid "Fixed color"
-msgstr "لون ثابت"
 
 msgid "Follow theme"
 msgstr "اتباع السمة"
@@ -376,6 +376,9 @@ msgstr "عرض إعدادات النظام"
 
 msgid "Water"
 msgstr "ماء"
+
+msgid "White"
+msgstr "أبيض"
 
 msgid "Window"
 msgstr "نافذة"

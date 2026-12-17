@@ -84,6 +84,9 @@ msgstr "배치"
 msgid "Automatic"
 msgstr "자동"
 
+msgid "Black"
+msgstr "검은색"
+
 msgid "Bottom"
 msgstr "아래"
 
@@ -161,9 +164,6 @@ msgstr "채우기"
 
 msgid "Finder"
 msgstr "Finder"
-
-msgid "Fixed color"
-msgstr "고정 색상"
 
 msgid "Follow theme"
 msgstr "테마 따르기"
@@ -371,6 +371,9 @@ msgstr "시스템 설정 열기"
 
 msgid "Water"
 msgstr "물"
+
+msgid "White"
+msgstr "흰색"
 
 msgid "Window"
 msgstr "윈도우"

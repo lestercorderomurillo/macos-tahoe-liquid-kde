@@ -1107,18 +1107,21 @@ for section in INSTALL_FLOW[1:]:
         panel = window.content.findChild(CheckOption, 'choice-panel')
         settings = window.content.findChild(CheckOption, 'choice-install_settings')
         contrast = window.content.findChild(QComboBox, 'panel-contrast')
-        color = window.content.findChild(QPushButton, 'panel-color')
-        assert [contrast.itemData(i) for i in range(contrast.count())] == ['dynamic', 'theme', 'fixed']
+        assert window.content.findChild(QPushButton, 'panel-color') is None
+        assert [contrast.itemText(i) for i in range(contrast.count())] == [
+            'Adaptar al fondo', 'Seguir el tema', 'Blanco', 'Negro']
         panel.click()
         assert not contrast.isEnabled() and settings.isChecked() and switch.isEnabled()
         panel.click()
         settings.click()
         assert not switch.isEnabled() and panel.isChecked() and contrast.isEnabled()
         settings.click()
-        for mode in ('theme', 'fixed', 'dynamic'):
+        for mode in ('theme', '#ffffff', '#000000', 'dynamic'):
             contrast.setCurrentIndex(contrast.findData(mode))
             contrast.activated.emit(contrast.currentIndex())
-            assert window.choices['panel_contrast'] == mode and color.isVisible() == (mode == 'fixed')
+            assert window.choices['panel_contrast'] == ('fixed' if mode.startswith('#') else mode)
+            if mode.startswith('#'):
+                assert window.choices['panel_color'] == mode
         assert installer_choices.top_bar_preferences()['panel_contrast'] == 'dynamic'
         assert switch.mapTo(window, QPoint()).x() == recents.mapTo(window, QPoint()).x()
         assert switch.width() == recents.width()
@@ -1162,8 +1165,31 @@ def apply_widget(kind, identifier, changes):
     widgets[kind][identifier] = widgets[kind][identifier] | changes
     return widgets[kind][identifier]
 plasmoid_settings.apply = apply_widget
+saved = []
+save_top_bar = installer_choices.save_top_bar
+installer_choices.save_top_bar = lambda key, value: saved.append((key, value)) or True
+read_top_bar = installer_choices.top_bar_preferences
+installer_choices.top_bar_preferences = lambda: dict(panel_contrast='fixed', panel_color='#146ad8')
+window.refresh_panel_contrast()
 window.navigate_settings('dock_bar')
 QTest.qWait(50)
+contrast = window.content.findChild(QComboBox, 'panel-contrast')
+assert contrast.count() == 4 and contrast.currentIndex() == -1
+assert contrast.placeholderText() == '#146AD8' and not saved
+for mode in ('#000000', '#ffffff', 'theme', 'dynamic'):
+    contrast.setCurrentIndex(contrast.findData(mode))
+    contrast.activated.emit(contrast.currentIndex())
+    assert saved[-1] == ('panel_contrast', 'fixed' if mode.startswith('#') else mode)
+    if mode.startswith('#'):
+        assert saved[-2] == ('panel_color', mode)
+    for key in ('panel_color', 'panel_contrast'):
+        assert window.settings_baseline[key] == window.choices[key]
+installer_choices.top_bar_preferences = lambda: dict(panel_contrast='fixed', panel_color='#FFFFFF')
+window.refresh_panel_contrast()
+assert contrast.currentData() == '#ffffff' and 'panel_contrast' not in window.pending_components()
+installer_choices.top_bar_preferences = read_top_bar
+installer_choices.save_top_bar = save_top_bar
+window.refresh_panel_contrast()
 assert window.content.findChild(QTabBar, 'dockTabs') is None
 assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 5
 captions = [label.text() for label in window.content.findChildren(QLabel)]

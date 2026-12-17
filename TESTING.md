@@ -7,6 +7,32 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Four top bar text color choices
+
+On 2026-12-16, a disposable KDE neon Wayland session with Plasma 6.8.1 and
+Qt 6.11.1 loaded the Tahoe global menu built from component `9236abce9421`.
+The installed plugin matched the build output (SHA-256
+`2b783a7796c44f56bb3bfd1d16eace141a7ebaf0bc0f51cf5d1611b3f875aef8`).
+The final Settings source started with SHA-256 `b3fa38d77477`.
+
+The panel initially kept the custom color `#146ad8` without marking an
+unrelated choice. Selecting White from Desktop and Black by right-click
+changed the bar immediately and saved `#ffffff` and `#000000` in the existing
+fixed color format. The two menus and Settings offered exactly four choices.
+The Spanish and English Settings lists displayed the saved selection.
+
+An open Settings window initially missed changes from the panel. After
+connecting the existing configuration watcher, the same window followed
+Black and White selected with the mouse and keyboard. Adapt to wallpaper
+and Follow theme worked, and the session returned to Adapt to wallpaper.
+The dark and light previews came from the guest at 2× scale.
+
+The native menu suite and 217 installer, localization and global menu
+checks passed, including navigation in both editions. Both navigation cases
+passed again with the watcher change. The live check covered one Tahoe
+display. QEMU reported a teardown fault after guest poweroff. The run took
+about 4 minutes 20 seconds and the 1.7 GiB overlay was removed.
+
 ## Desktop and panel text color menus
 
 On 2026-12-16, the Tahoe global menu built locally and in a disposable KDE neon

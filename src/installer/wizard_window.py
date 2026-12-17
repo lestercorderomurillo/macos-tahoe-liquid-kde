@@ -25,7 +25,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QObject, QPersistentModelIndex, QSignalBlocker, QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
 from PyQt6.QtWidgets import (
-    QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QColorDialog, QDialog, QDialogButtonBox, QFileDialog, QFrame,
+    QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
     QGraphicsColorizeEffect, QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
     QMessageBox, QAbstractButton, QDoubleSpinBox, QListWidget, QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QStyle, QStyleOptionSpinBox, QStyleOptionButton, QToolButton,
     QVBoxLayout, QWidget,
@@ -43,6 +43,12 @@ from progress_model import ProgressModel, elapsed_text
 
 ASSETS = Path(__file__).with_name("assets")
 ASSET_FILES = json.loads((ASSETS / "sources.json").read_text())
+PANEL_CONTRASTS = {
+    "dynamic": "Adapt to wallpaper",
+    "theme": "Follow theme",
+    "#ffffff": "White",
+    "#000000": "Black",
+}
 SETTING_ART_SIZE = 112
 WALLPAPER_TILE_WIDTH = 122
 WALLPAPER_ORDER = (
@@ -616,17 +622,9 @@ class GlassButton(QPushButton):
         self.update()
 
 
-class PanelColorButton(GlassButton):
-    def sizeHint(self):
-        return super().sizeHint() + QSize(18, 0)
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        ink = self.paint_face(painter)
-        painter.setPen(QPen(ink, 1))
-        painter.setBrush(QColor(self.text()))
-        painter.drawEllipse(QPointF(19, self.height() / 2 - 1), 7, 7)
-        painter.drawText(self.rect().adjusted(19, 0, 0, 0), Qt.AlignmentFlag.AlignCenter, self.text())
+def panel_contrast_choice(choices):
+    mode = choices["panel_contrast"]
+    return choices["panel_color"].lower() if mode == "fixed" else mode
 
 
 class ShortcutButton(GlassButton):
@@ -907,7 +905,8 @@ class GlassComboBox(QComboBox):
         if not self.isEditable():
             painter.setFont(self.item_font(self.currentIndex()))
             width = max(0, self.width() - 28 - left)
-            text = painter.fontMetrics().elidedText(self.currentText(), Qt.TextElideMode.ElideRight, width)
+            text = painter.fontMetrics().elidedText(self.currentText() or self.placeholderText(),
+                                                    Qt.TextElideMode.ElideRight, width)
             painter.drawText(QRectF(left, 0, width, self.height()),
                              Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, text)
         x, y = self.width() - 14, face.center().y()
@@ -2393,6 +2392,7 @@ class InstallerWindow(OpaqueSurface):
             if self.settings_mode:
                 self.config_timer.timeout.connect(self.refresh_sidebar_material)
                 self.config_timer.timeout.connect(self.refresh_material_choice)
+                self.config_timer.timeout.connect(self.refresh_panel_contrast)
             dirs = [str(path) for path in (Path(config), self.appearance_state.parent) if path.is_dir()]
             self.config_watcher = QFileSystemWatcher(dirs, self)
             self.config_watcher.directoryChanged.connect(lambda _: self.config_timer.start())
@@ -2626,6 +2626,21 @@ class InstallerWindow(OpaqueSurface):
             editor.refresh()
         elif self.page in ("theme", "windows", "material-editor"):
             self.render()
+
+    def refresh_panel_contrast(self):
+        from installer_choices import top_bar_preferences
+        if self.reinstall_requested:
+            return
+        current = top_bar_preferences()
+        if all(self.choices[key] == value for key, value in current.items()):
+            return
+        self.choices.update(current)
+        if self.settings_baseline is not None:
+            self.settings_baseline.update(current)
+        mode = self.content.findChild(QComboBox, "panel-contrast")
+        if mode is not None:
+            mode.setPlaceholderText(current["panel_color"].upper())
+            mode.setCurrentIndex(mode.findData(panel_contrast_choice(current)))
 
     def refresh_settings_appearance(self):
         if self.settings_mode and self.appearance_process is None:
@@ -5320,43 +5335,34 @@ class InstallerWindow(OpaqueSurface):
             mode.setFixedWidth(PREFERENCE_SELECTOR_WIDTH)
         mode.setAccessibleName(label.text())
         label.setBuddy(mode)
-        for value, caption in (("dynamic", "Adapt to wallpaper"), ("theme", "Follow theme"), ("fixed", "Fixed color")):
+        for value, caption in PANEL_CONTRASTS.items():
             mode.addItem(self.t(caption), value)
-        mode.setCurrentIndex(mode.findData(self.choices["panel_contrast"]))
-        color = PanelColorButton("")
-        color.setObjectName("panel-color")
-        color.setAccessibleName(self.t("Fixed color"))
-        row.addWidget(color)
+        # A custom color from an older installation remains active until changed.
+        mode.setPlaceholderText(self.choices["panel_color"].upper())
+        mode.setCurrentIndex(mode.findData(panel_contrast_choice(self.choices)))
         row.addWidget(mode)
         self.body.addLayout(row)
 
-        def refresh():
-            mode.setEnabled(enabled.isChecked())
-            label.setEnabled(enabled.isChecked())
-            color.setEnabled(enabled.isChecked())
-            color.setVisible(mode.currentData() == "fixed")
-            color.setText(self.choices["panel_color"].upper())
-
-        def change(key, value):
+        def change(index):
+            value = mode.itemData(index)
+            fixed = value.startswith("#")
+            updates = {"panel_color": value} if fixed else {}
+            updates["panel_contrast"] = "fixed" if fixed else value
             if self.settings_mode:
-                if not save_top_bar(key, value):
-                    mode.setCurrentIndex(mode.findData(self.choices["panel_contrast"]))
+                if not all(save_top_bar(key, setting) for key, setting in updates.items()):
+                    self.refresh_panel_contrast()
+                    mode.setCurrentIndex(mode.findData(panel_contrast_choice(self.choices)))
                     QMessageBox.warning(self, self.t("Top bar"), self.t("Save failed"))
                     return
                 if self.settings_baseline is not None:
-                    self.settings_baseline[key] = value
-            self.update_choice(key, value)
-            refresh()
+                    self.settings_baseline.update(updates)
+            self.choices.update(updates)
+            self.update_settings_review()
 
-        def pick():
-            picked = QColorDialog.getColor(QColor(self.choices["panel_color"]), self, self.t("Fixed color"))
-            if picked.isValid():
-                change("panel_color", picked.name())
-
-        color.clicked.connect(pick)
-        mode.activated.connect(lambda: change("panel_contrast", mode.currentData()))
-        enabled.toggled.connect(refresh)
-        refresh()
+        mode.activated.connect(change)
+        for control in (label, mode):
+            control.setEnabled(enabled.isChecked())
+            enabled.toggled.connect(control.setEnabled)
         settings = self.checkbox("install_settings", "Install Liquid KDE Settings")
         route = self.apple_menu_settings()
         route.setEnabled(settings.isChecked())
@@ -5877,7 +5883,8 @@ class InstallerWindow(OpaqueSurface):
         if not c["panel"]:
             desktop += " · " + self.t("Top bar") + " " + enabled("panel")
         elif c["panel_contrast"] != "dynamic":
-            desktop += " · " + (c["panel_color"].upper() if c["panel_contrast"] == "fixed" else self.t("Follow theme"))
+            caption = PANEL_CONTRASTS.get(panel_contrast_choice(c))
+            desktop += " · " + (self.t(caption) if caption else c["panel_color"].upper())
         rows = (
             ("appearance", "Appearance", value("appearance"), "appearance"),
             ("icons", "Icons", value("icons"), "icons"),

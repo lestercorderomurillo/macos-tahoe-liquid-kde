@@ -85,6 +85,9 @@ msgstr "Disposição"
 msgid "Automatic"
 msgstr "Automático"
 
+msgid "Black"
+msgstr "Preto"
+
 msgid "Bottom"
 msgstr "Inferior"
 
@@ -162,9 +165,6 @@ msgstr "Preencher"
 
 msgid "Finder"
 msgstr "Finder"
-
-msgid "Fixed color"
-msgstr "Cor fixa"
 
 msgid "Follow theme"
 msgstr "Seguir o tema"
@@ -372,6 +372,9 @@ msgstr "Ver configurações do sistema"
 
 msgid "Water"
 msgstr "Água"
+
+msgid "White"
+msgstr "Branco"
 
 msgid "Window"
 msgstr "Janela"

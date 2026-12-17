@@ -85,6 +85,9 @@ msgstr "विन्यास"
 msgid "Automatic"
 msgstr "स्वचालित"
 
+msgid "Black"
+msgstr "काला"
+
 msgid "Bottom"
 msgstr "निचला"
 
@@ -162,9 +165,6 @@ msgstr "भरें"
 
 msgid "Finder"
 msgstr "Finder"
-
-msgid "Fixed color"
-msgstr "निश्चित रंग"
 
 msgid "Follow theme"
 msgstr "थीम के अनुसार"
@@ -372,6 +372,9 @@ msgstr "सिस्टम सेटिंग्स देखें"
 
 msgid "Water"
 msgstr "पानी"
+
+msgid "White"
+msgstr "सफ़ेद"
 
 msgid "Window"
 msgstr "विंडो"

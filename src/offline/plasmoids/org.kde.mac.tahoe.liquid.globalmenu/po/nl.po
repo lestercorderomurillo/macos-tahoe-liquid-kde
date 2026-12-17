@@ -85,6 +85,9 @@ msgstr "Rangschikken"
 msgid "Automatic"
 msgstr "Automatisch"
 
+msgid "Black"
+msgstr "Zwart"
+
 msgid "Bottom"
 msgstr "Onder"
 
@@ -162,9 +165,6 @@ msgstr "Vullen"
 
 msgid "Finder"
 msgstr "Finder"
-
-msgid "Fixed color"
-msgstr "Vaste kleur"
 
 msgid "Follow theme"
 msgstr "Thema volgen"
@@ -372,6 +372,9 @@ msgstr "Systeeminstellingen bekijken"
 
 msgid "Water"
 msgstr "Water"
+
+msgid "White"
+msgstr "Wit"
 
 msgid "Window"
 msgstr "Venster"

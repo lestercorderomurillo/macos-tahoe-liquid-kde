@@ -18,7 +18,6 @@
 #include <QTemporaryFile>
 #include <QDir>
 #include <QActionGroup>
-#include <QColorDialog>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
@@ -481,15 +480,6 @@ QAction *AppMenuModel::applicationView() const
     return nullptr;
 }
 
-static void saveTextColor(const QString &mode, const QColor &color = {})
-{
-    KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
-    auto bar = preferences.group(QStringLiteral("TopBar"));
-    if (color.isValid()) bar.writeEntry("Color", color.name(), KConfig::Notify);
-    bar.writeEntry("Contrast", mode, KConfig::Notify);
-    preferences.sync();
-}
-
 static QAction *addTextColorMenu(QMenu *parent)
 {
     auto *menu = addPopupMenu(parent, i18n("Text Color"));
@@ -499,49 +489,34 @@ static QAction *addTextColorMenu(QMenu *parent)
         action->setCheckable(true);
         action->setData(mode);
         modes->addAction(action);
-        return action;
     };
-    auto *dynamic = addMode(i18n("Adapt to wallpaper"), QStringLiteral("dynamic"));
+    addMode(i18n("Adapt to wallpaper"), QStringLiteral("dynamic"));
     addMode(i18n("Follow theme"), QStringLiteral("theme"));
-    auto *fixed = addMode(i18n("Fixed color") + QChar(0x2026), QStringLiteral("fixed"));
+    addMode(i18n("White"), QStringLiteral("#ffffff"));
+    addMode(i18n("Black"), QStringLiteral("#000000"));
 
-    // Both the panel context menu and Desktop open this same submenu. Read
-    // the preference here even if the Settings application is disabled.
-    QObject::connect(menu, &QMenu::aboutToShow, menu, [modes, dynamic] {
+    // Both menus read the current choice even when Settings is disabled.
+    QObject::connect(menu, &QMenu::aboutToShow, menu, [modes] {
         const KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
-        const auto mode = preferences.group(QStringLiteral("TopBar")).readEntry("Contrast", QString());
-        auto *selected = dynamic;
+        const auto bar = preferences.group(QStringLiteral("TopBar"));
+        const auto mode = bar.readEntry("Contrast", QStringLiteral("dynamic"));
+        const bool fixed = mode == QStringLiteral("fixed");
+        const auto key = fixed ? bar.readEntry("Color", QStringLiteral("#ffffff")).toLower() : mode;
+        // A legacy custom color may match neither preset. Leave both unchecked.
+        QAction *selected = fixed ? nullptr : modes->actions().first();
         for (auto *action : modes->actions())
-            if (action->data().toString() == mode) selected = action;
-        selected->setChecked(true);
+            if (action->data().toString() == key) selected = action;
+        for (auto *action : modes->actions()) action->setChecked(action == selected);
     });
-    QObject::connect(modes, &QActionGroup::triggered, menu,
-                     [menu, fixed, picker = QPointer<QColorDialog>()](QAction *action) mutable {
-        const auto mode = action->data().toString();
-        if (action != fixed) {
-            saveTextColor(mode);
-            return;
-        }
-        if (picker) {
-            picker->raise();
-            picker->activateWindow();
-            return;
-        }
-
-        // A transient of a dismissed Wayland popup disappears with the popup.
-        // Keep the picker independent and non-modal so Plasma stays usable.
-        const KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
-        const auto color = preferences.group(QStringLiteral("TopBar")).readEntry("Color", QColor(Qt::white));
-        picker = new QColorDialog(color);
-        picker->setWindowTitle(i18n("Fixed color"));
-        picker->setAttribute(Qt::WA_DeleteOnClose);
-        picker->setAttribute(Qt::WA_QuitOnClose, false);
-        QObject::connect(menu, &QObject::destroyed, picker, &QObject::deleteLater);
-        QObject::connect(picker, &QColorDialog::colorSelected, menu, [mode](const QColor &chosen) {
-            if (chosen.isValid()) saveTextColor(mode, chosen);
-        });
-        picker->show();
-    }, Qt::QueuedConnection);
+    QObject::connect(modes, &QActionGroup::triggered, menu, [](QAction *action) {
+        KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
+        auto bar = preferences.group(QStringLiteral("TopBar"));
+        const auto key = action->data().toString();
+        const bool fixed = key.startsWith(QLatin1Char('#'));
+        if (fixed) bar.writeEntry("Color", key, KConfig::Notify);
+        bar.writeEntry("Contrast", fixed ? QStringLiteral("fixed") : key, KConfig::Notify);
+        if (!preferences.sync()) qWarning() << "Could not save the top bar text color";
+    });
 
     // Plasma's context menu uses icons. Desktop keeps its plain submenu rows.
     auto *context = new QAction(QIcon::fromTheme(QStringLiteral("format-text-color")), menu->title(), menu);

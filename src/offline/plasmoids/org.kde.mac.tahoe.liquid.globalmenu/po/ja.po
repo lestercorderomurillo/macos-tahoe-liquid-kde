@@ -84,6 +84,9 @@ msgstr "配置"
 msgid "Automatic"
 msgstr "自動"
 
+msgid "Black"
+msgstr "黒"
+
 msgid "Bottom"
 msgstr "下"
 
@@ -161,9 +164,6 @@ msgstr "画面いっぱいにする"
 
 msgid "Finder"
 msgstr "Finder"
-
-msgid "Fixed color"
-msgstr "固定色"
 
 msgid "Follow theme"
 msgstr "テーマに従う"
@@ -371,6 +371,9 @@ msgstr "システム設定を開く"
 
 msgid "Water"
 msgstr "ウォーター"
+
+msgid "White"
+msgstr "白"
 
 msgid "Window"
 msgstr "ウインドウ"
