@@ -1,0 +1,1 @@
+Fresh installs skip Kitty unless you choose --terminal. The installer checks packages in batches on Arch and Debian families and includes the D-Bus tool for widget placement. Downloads and World Clock III pause while hidden, Trash follows file changes and clipboard actions avoid duplicate history reads.
