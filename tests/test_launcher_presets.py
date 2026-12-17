@@ -380,6 +380,50 @@ def test_native_launcher_fractional_scale(repo, tmp_path, monkeypatch, launcher_
                                       preset, mode, edition)
 
 
+def test_downloads_only_lists_while_open_or_dragging(repo, tmp_path, launcher_popup_module):
+    ui = repo / 'src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.downloads/contents/ui'
+    shutil.copy(ui / 'RecentFiles.qml', tmp_path)
+    folder = tmp_path / 'Downloads'
+    folder.mkdir()
+    (tmp_path / 'user-dirs.dirs').write_text('XDG_DOWNLOAD_DIR="$HOME/Downloads"\n')
+    for n in range(10):
+        (folder / str(n)).touch()
+    (folder / 'partial.part').touch()
+    probe = tmp_path / 'Probe.qml'
+    probe.write_text("""import QtQuick
+Item {
+    RecentFiles { id: recent }
+    property int stage: 0
+    Timer {
+        interval: 20; running: true; repeat: true
+        onTriggered: {
+            if (stage === 0) {
+                if (recent.item || recent.entries.length || !recent.folder.toString().endsWith("/Downloads"))
+                    return Qt.exit(1);
+                recent.opened = true;
+                stage++;
+            } else if (recent.entries.length === 7) {
+                if (recent.entries.some(file => file.name.endsWith(".part"))) return Qt.exit(2);
+                recent.frozen = true;
+                recent.opened = false;
+                if (!recent.item || recent.entries.length !== 7) return Qt.exit(3);
+                recent.frozen = false;
+                if (recent.item || recent.entries.length) return Qt.exit(4);
+                if (stage === 2) return Qt.exit(0);
+                recent.opened = true;
+                stage++;
+            }
+        }
+    }
+}
+""")
+    env = dict(os.environ, HOME=str(tmp_path), XDG_CONFIG_HOME=str(tmp_path),
+               QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software')
+    result = subprocess.run([str(launcher_popup_module.parent / 'dockgeometryprobe'), str(probe)],
+                            env=env, capture_output=True, text=True, timeout=40)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_dock_applets_follow_panel_thickness(repo, tmp_path, launcher_popup_module):
     widgets = repo / 'src/offline/plasmoids'
     applets = ['launcher', 'trashcan']

@@ -447,6 +447,12 @@ def stage_configuration_route(package):
             albumArt = ""
             return
         }""")
+    if variant == "city-3":
+        # The face is a separate component. Its item can also be unloaded.
+        anchor = "        needsSeconds: true\n"
+        binding = "        active: !!root.fullRepresentationItem?.visible\n"
+        if binding not in text:
+            text = text.replace(anchor, anchor + binding, 1)
     if variant in SECOND_SWEEPS:
         sweep, step = SECOND_SWEEPS[variant]
         if text.count(sweep) == 1:

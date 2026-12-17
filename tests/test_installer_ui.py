@@ -919,3 +919,21 @@ def test_confirm_auto_accepts_in_no_confirm_mode(monkeypatch, capsys):
     import cli
     assert cli.confirm("Install at your own risk.") is True
     assert "auto-accepting" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("flag,enabled", [("--terminal", True), ("--no-terminal", False)])
+def test_terminal_choice_survives_wizard_restart(installer_ui_module, monkeypatch, flag, enabled):
+    import cli
+    ui = installer_ui_module
+    updates, launches = [], []
+    monkeypatch.setattr(ui, "drop_root_to_invoking_user", lambda: 0)
+    monkeypatch.setattr(ui, "_plasma_scope_command", lambda program, args: (program, args))
+    monkeypatch.setattr(cli, "auto_update_and_reexec", lambda argv, prog: updates.append(argv))
+    monkeypatch.setattr(ui, "_launch_preview_pyqt", lambda **options: launches.append(options) or 0)
+    argv = [flag, "--firefox-swipe"]
+    assert ui.main(argv) == 0
+    assert updates == [argv]
+    assert launches == [dict(terminal=enabled, firefox_swipe=True)]
+    for mode in ("--mode=settings", "--uninstall", "--check-update"):
+        with pytest.raises(SystemExit):
+            ui.main([mode, flag])

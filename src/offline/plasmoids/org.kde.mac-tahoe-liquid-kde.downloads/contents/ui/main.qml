@@ -50,7 +50,11 @@ PlasmoidItem {
             popup.visible = true;
     }
 
-    RecentFiles { id: recent }
+    RecentFiles {
+        id: recent
+        opened: popup.visible
+        frozen: fan.dragging
+    }
 
     function openFolder() {
         Qt.openUrlExternally(recent.folder);
@@ -167,7 +171,6 @@ PlasmoidItem {
             files: recent
             width: implicitWidth
             height: implicitHeight
-            onDraggingChanged: recent.frozen = dragging
             onOpenFile: file => {
                 Qt.openUrlExternally(file);
                 fan.closeFan();

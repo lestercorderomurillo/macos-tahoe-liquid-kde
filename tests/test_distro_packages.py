@@ -1091,3 +1091,70 @@ def test_package_manager_remove_cmd_rejects_unmapped_distro(monkeypatch):
     _force_distro(monkeypatch, "void")
     with pytest.raises(distro.UnsupportedDistroError):
         distro.package_manager_remove_cmd()
+
+
+def test_batch_matches_debian_arch_and_configured_state(monkeypatch):
+    from subprocess import CompletedProcess
+    _force_distro(monkeypatch, "neon", ("ubuntu", "debian"))
+    probes = []
+    monkeypatch.setattr(distro, "_run_query", lambda cmd: probes.append(cmd) or "amd64")
+
+    def query(cmd, **kwargs):
+        probes.append(cmd)
+        return CompletedProcess(cmd, 1, "cmake\tamd64\tinstalled\nfont\tall\tinstalled\n"
+                                "lib\ti386\tinstalled\nold\tamd64\tconfig-files\n"
+                                "lib\tamd64\tunpacked\nbroken\tamd64\thalf-configured\nnever\t\tnot-installed\n")
+    monkeypatch.setattr(distro, "run_user", query)
+    names = ["cmake", "font", "lib", "lib:i386", "lib:arm64", "old", "broken", "never", "missing"]
+    assert distro.missing_packages(names) == ["lib", "lib:arm64", "old", "broken", "never", "missing"]
+    assert probes == [["dpkg", "--print-architecture"],
+                      ["dpkg-query", "-W", "-f=${Package}\t${Architecture}\t${db:Status-Status}\n", *names]]
+
+
+def test_batch_arch_partial_and_fresh_recheck(monkeypatch):
+    from subprocess import CompletedProcess
+    _force_distro(monkeypatch, "artix")
+    calls = []
+
+    def query(cmd, **kwargs):
+        calls.append(cmd)
+        return CompletedProcess(cmd, 1, "b\n") if len(calls) == 1 else CompletedProcess(cmd, 0, "a\n")
+    monkeypatch.setattr(distro, "run_user", query)
+    missing = distro.missing_packages(["b", "a"])
+    assert missing == ["a"]
+    assert distro.missing_packages(missing) == []
+    assert calls == [["pacman", "-Qq", "b", "a"], ["pacman", "-Qq", "a"]]
+
+
+@pytest.mark.parametrize("output,status", [("garbage", 0), ("", 1), ("b", 2), ("a", 0), (None, 0)])
+def test_batch_failed_probe_uses_original_checks(monkeypatch, output, status):
+    from subprocess import CompletedProcess, TimeoutExpired
+    _force_distro(monkeypatch, "arch")
+
+    def query(cmd, **kwargs):
+        if output is None:
+            raise TimeoutExpired(cmd, 10)
+        return CompletedProcess(cmd, status, output)
+    monkeypatch.setattr(distro, "run_user", query)
+    monkeypatch.setattr(distro, "package_installed", lambda name: name == "b")
+    assert distro.missing_packages(["b", "a"]) == ["a"]
+
+
+def test_batch_preserves_rpm_capability_lookup(monkeypatch):
+    _force_distro(monkeypatch, "opensuse")
+    commands = []
+    monkeypatch.setattr(distro, "_run_query", lambda cmd: commands.append(cmd) or "python313-nautilus")
+    assert distro.missing_packages(["python3-nautilus"]) == []
+    assert commands == [["rpm", "-q", "--whatprovides", "python3-nautilus"]]
+
+
+def test_batch_cancellation_after_query(monkeypatch):
+    cancelled = []
+
+    def check():
+        if cancelled:
+            raise KeyboardInterrupt
+    monkeypatch.setattr(distro, "check_cancelled", check)
+    monkeypatch.setattr(distro, "_installed_package_batch", lambda names: cancelled.append(True) or set())
+    with pytest.raises(KeyboardInterrupt):
+        distro.missing_packages(["a"])

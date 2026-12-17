@@ -174,7 +174,7 @@ Options:
                        and apply the bundled wallpaper once
   Persistence:
     --save             Save current flags to features.json
-    --reset            Reset features.json to all-true defaults
+    --reset            Reset features.json to installation defaults
     --check-update     Check GitHub for a newer release and exit
     --preflight        Run preflight checks (sudo, paths, Qt6, IDs) and exit
     --restart          Restart Plasma shell. Standalone (no other flags)
@@ -229,6 +229,7 @@ Examples:
 
 
 DEFAULT_FEATURES: dict[str, object] = {f: True for f in ALL_FEATURES}
+DEFAULT_FEATURES["terminal"] = False
 # Opt-in: shifts panel geometry on a timer — only wanted on OLED monitors.
 DEFAULT_FEATURES["oled_care"] = False
 DEFAULT_FEATURES["oled_interval"] = 5   # minutes between shifts (1-59)
@@ -1157,7 +1158,7 @@ def _check_deps(feat: dict[str, object]) -> bool:
     # package against the rest is the classic partial-upgrade conflict trap.
     from distro import (
         PackageMappingError, UnsupportedDistroError, package_for,
-        package_installed, package_manager_install_cmd,
+        missing_packages, package_manager_install_cmd,
     )
 
     # Reject unsupported systems before resolving package names. In
@@ -1187,11 +1188,7 @@ def _check_deps(feat: dict[str, object]) -> bool:
         fail(str(exc))
         return False
 
-    missing: list[str] = []
-    for package in pkgs:
-        check_cancelled()
-        if not package_installed(package):
-            missing.append(package)
+    missing = missing_packages(pkgs)
     for p in pkgs:
         check_cancelled()
         if p not in missing:
@@ -1200,7 +1197,7 @@ def _check_deps(feat: dict[str, object]) -> bool:
         note(tr('Installing required packages: {value1}', value1=', '.join(missing)))
         transaction_ok = pkg_sync_install(*missing)
         check_cancelled()
-        remaining = [pkg for pkg in missing if not package_installed(pkg)] if transaction_ok else missing
+        remaining = missing_packages(missing) if transaction_ok else missing
         if remaining:
             note(", ".join(remaining))
             fail(tr('Installation stopped. The package manager could not install the required dependencies.'))
@@ -1784,6 +1781,9 @@ def run_uninstall(argv: list[str],
     feat = (dict(DEFAULT_FEATURES) if parsed.wizard_options is not None
             else apply_overrides({} if parsed.do_reset else load_features(), parsed))
     feat["_partial_removal"] = parsed.only_mode or bool(parsed.cli_overrides)
+    if not feat["_partial_removal"]:
+        # Full removal must also retire profiles from before Terminal was opt-in.
+        feat["terminal"] = True
     if parsed.cli_overrides and all(parsed.cli_overrides.values()):
         for feature in INSTALL_ORDER:
             feat[feature] = feature in parsed.cli_overrides

@@ -106,6 +106,8 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         assert "contrastMaterial.invalidate()" not in glass
         # A stepped second hand keeps an idle desktop from redrawing every frame.
         assert "interval: 16\n" not in updated
+        if variant == "city-3":
+            assert updated.count("active: !!root.fullRepresentationItem?.visible") == 1
         if variant in SECOND_SWEEPS:
             assert updated.count("Step once per wall-clock second") == 1
             assert "~60fps" not in updated
@@ -386,3 +388,11 @@ assert request["items"][4].startswith("#") and len(request["items"]) == 5
                             env=os.environ | {"QT_QPA_PLATFORM": "offscreen"},
                             text=True, capture_output=True, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_widget_placement_declares_dbus_with_preserved_layout(monkeypatch):
+    from steps import plasmoids
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", '{"reset_layout":false,"desktop_widgets":true}')
+    assert "qdbus6:qt6-tools" in plasmoids.deps()
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", '{"reset_layout":false,"desktop_widgets":false}')
+    assert "qdbus6:qt6-tools" not in plasmoids.deps()

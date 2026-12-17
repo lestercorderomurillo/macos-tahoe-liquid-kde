@@ -121,7 +121,7 @@ def deps():
         "libnotificationmanager-cmake:plasma-workspace",
     ]
     if selected().get("desktop_widgets"):
-        dependencies.append("zstd")
+        dependencies.extend(("zstd", "qdbus6:qt6-tools"))
     return dependencies
 
 

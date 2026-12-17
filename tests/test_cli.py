@@ -617,6 +617,7 @@ def test_auto_update_pulls_and_reexecs_install(cli_module, monkeypatch):
 @pytest.fixture
 def _deps_env(monkeypatch, cli_module):
     import distro
+    monkeypatch.setattr(distro, "_installed_package_batch", lambda packages: None)
     monkeypatch.setattr(cli_module, "_BASE_DEPS", [("cmake", "cmake")])
     monkeypatch.setattr(cli_module, "step_exists", lambda feature: True)
     monkeypatch.setattr(cli_module, "should_process",
@@ -1048,3 +1049,15 @@ def test_fresh_install_ignores_stale_keep_launcher_marker(sandbox, monkeypatch):
     assert not choices.use_user_launcher()
     monkeypatch.setenv("MTTKDE_EXISTING_INSTALL", "true")
     assert choices.use_user_launcher()
+
+
+def test_check_deps_rechecks_only_missing_after_transaction(monkeypatch, cli_module, _deps_env):
+    calls = []
+
+    def query(packages):
+        calls.append(packages)
+        return set(packages) - {"cmake"} if len(calls) == 1 else set(packages)
+    monkeypatch.setattr(_deps_env, "_installed_package_batch", query)
+    monkeypatch.setattr(cli_module, "pkg_sync_install", lambda *names: names == ("cmake",))
+    assert cli_module._check_deps({})
+    assert calls == [["cmake", "vulkan-headers", "vulkan-icd-loader"], ["cmake"]]

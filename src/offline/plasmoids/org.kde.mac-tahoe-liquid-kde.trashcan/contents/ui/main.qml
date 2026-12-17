@@ -1,7 +1,6 @@
 /*
     Fork: MacTahoe Liquid KDE — adds configurable empty/full icons.
-    Replaces compiled C++ backend with shell commands so no build step
-    is needed.
+    Shares the launcher module’s KDE Trash monitor across Dock instances.
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
@@ -56,7 +55,7 @@ PlasmoidItem {
     readonly property string cfgEmptyIcon: Plasmoid.configuration.emptyIcon || "user-trash"
     readonly property string cfgFullIcon: Plasmoid.configuration.fullIcon || "user-trash-full"
 
-    property int trashCount: 0
+    readonly property int trashCount: NativeLauncher.TrashMonitor.count
     readonly property bool hasContents: trashCount > 0
     property string emptyCommand: ""
     readonly property bool emptying: emptyCommand !== ""
@@ -98,26 +97,6 @@ PlasmoidItem {
     }
 
     Plasmoid.onActivated: Qt.openUrlExternally("trash:/")
-
-    // trash monitoring (polls every 3 s)
-    P5Support.DataSource {
-        id: trashMonitor
-        engine: "executable"
-        connectedSources: [cmd]
-        interval: 3000
-
-        readonly property string cmd:
-            "ls -1A \"$HOME/.local/share/Trash/files/\" 2>/dev/null | wc -l"
-
-        onNewData: (sourceName, data) => {
-            if (sourceName === cmd) {
-                let n = parseInt(data["stdout"]) || 0;
-                if (n !== root.trashCount) {
-                    root.trashCount = n;
-                }
-            }
-        }
-    }
 
     // command runner
     P5Support.DataSource {

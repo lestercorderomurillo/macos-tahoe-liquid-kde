@@ -105,16 +105,19 @@ private:
     void action(const QString &method, const QVariantList &args, bool copying = false) {
         if (method == QStringLiteral("clearHistory") ? !m_serviceAvailable : (!m_active || !m_available)) return;
         const auto activation = m_activation;
+        const auto generation = m_generation;
         auto msg = message(method); msg.setArguments(args);
         auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
-        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, copying, activation] {
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, copying, activation, generation] {
             const QDBusPendingReply<> reply = *watcher;
             watcher->deleteLater();
             if (!m_active || activation != m_activation) return;
             m_error = reply.isError() ? tr("Clipboard action failed. Try again.") : QString();
             Q_EMIT changed();
             if (!reply.isError() && copying) Q_EMIT copied();
-            else refresh();
+            // A mutation normally emits changed before the D-Bus reply.
+            // Fall back to a read for errors or services that sent no signal.
+            else if (reply.isError() || generation == m_generation) refresh();
         });
     }
     QDBusServiceWatcher m_service;

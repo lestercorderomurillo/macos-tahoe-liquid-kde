@@ -15,7 +15,7 @@
   "layout":             true,
   "sounds":             true,
   "gtk":                true,
-  "terminal":           true,
+  "terminal":           false,
   "firefox":            true,
   "sddm":               true,
   "plymouth":           true,
