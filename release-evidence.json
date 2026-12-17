@@ -1,31 +1,31 @@
 {
-  "version": "0.113.0",
+  "version": "0.113.1",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Experimental v0.113.0 defers Plasma recovery during system pressure and reduces idle work, Spotlight file search costs and Acrylic Glass readbacks.",
+  "scope": "v0.113.1 fixes optional terminal selection and widget dependencies, batches installed package checks and reduces idle Dock, clipboard and City III work.",
   "checks": [
     {
-      "command": "The v0.112.1 baseline passed CI in run 49997167043 at 43cb86ab4a43. The maintainer's suggestion that 3D rendering may contribute to #226 informed the controlled load test in TESTING.md.",
+      "command": "Verified prior v0.113.0 CI run 50134309119 at bc15668572c7. The maintainer requested fixes for the dependency and background work review.",
       "result": "passed"
     },
     {
-      "command": "Built the native launcher and both KWin modules. Verified the component manifest and 215 focused cases. The guest passed 89 cases including Spotlight and 70 focused checks after final adjustments.",
+      "command": "Verified the component manifest, 808 focused tests and the effective selections in ./install and ./installer with --terminal and --no-terminal.",
       "result": "passed"
     },
     {
-      "command": "KDE neon on Wayland retained the same shell across 79 seconds of CPU contention and a stopped shell. Once quiet, the installed monitor recovered one isolated stall in 69.2 seconds.",
+      "command": "Compared identical package plans on CachyOS and KDE neon. Both matched single probes. The simulated neon default install omitted Kitty and required four new packages with no removals.",
       "result": "passed"
     },
     {
-      "command": "Compared against v0.112.1. Verified identical colors at 1,800 sample points and the same 40 file results. Measured lower readback latency, GPU engine time, Files latency and peak RSS, and simulated idle CPU. See TESTING.md.",
+      "command": "Built the native module on the host and in the disposable neon guest. Exercised Downloads, the Trash lifecycle on three runs, City III visibility changes and clipboard actions on a private bus.",
       "result": "passed"
     },
     {
-      "command": "Used ./installer --check-update, --update and --check-update with local Experimental release data from v0.112.1. Verified the summary, clean ece2f31d7dac checkout, VERSION 0.113.0, retained channel and no repeat offer.",
+      "command": "Rehearsed ./installer --check-update, --update and --check-update with local release metadata from Recommended v0.112.1 and Experimental v0.113.0. Both advanced cleanly to 3411dc6e9665 with the correct summary and channel.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-17 the maintainer requested an Experimental release of the recovery and performance fixes for Tahoe #226 and #227. The maintainer identified 3D rendering as a possible trigger. These changes preserve the intended appearance.",
-  "coverage_limits": "The earlier CI run covers the baseline only. A targeted KDE neon installation used virgl on AMD with synthetic load and Baloo paused. NVIDIA and suspend cases used test doubles. The benchmarks measure specific workloads, without real render, battery life or desktop FPS data. QEMU faulted on teardown after evidence collection. The upgrade rehearsal used local release data.",
-  "source_sha256": "c431b6ee62f9baf4b3f24855bc9afbf4d106ccad167f94a2982197af779d2dd7"
+  "approval": "On 2026-12-17 the maintainer requested the dependency and desktop performance fixes from the v0.113.0 review. The repository directs nonvisual corrections to Recommended. There are no intended appearance changes.",
+  "coverage_limits": "The cited CI run covers the baseline. Synthetic model tests and a simulated package plan did not exercise an external Trash volume, install packages, time GPU frames or reproduce a live 3D render. Prepublication upgrades used isolated checkouts and local metadata.",
+  "source_sha256": "3289dd4ebeee6ad7b0f349ba23031f9c13d2df01a8a8cf1e566618011d9b9b7a"
 }

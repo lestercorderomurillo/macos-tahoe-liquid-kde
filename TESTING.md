@@ -7,6 +7,70 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Dependency and desktop checks for v0.113.1
+
+On 2026-12-17, 571 installer, package, component and update tests, 233 wizard,
+localization, static and theme switch tests, and four native Dock and Spotlight
+tests passed. Both public launchers opened the wizard offscreen with each
+terminal flag. The wizard defaults and backend plan agreed. Tests covered the
+previously managed Kitty profile, explicit opt-out, removal and restoration.
+[CI run 50134309119](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50134309119)
+covers the v0.113.0 baseline.
+
+### Installed package checks
+
+Each comparison retained the same package plan, including Kitty. Timings
+are median wall times for five runs after warm-up, alternating order.
+Both methods returned the same missing packages on each machine.
+
+| System | Packages | Calls before → after | Milliseconds before → after |
+| --- | ---: | ---: | ---: |
+| CachyOS | 61 | 61 → 1 | 1,722.5 → 28.5 |
+| KDE neon 24.04 | 74 | 148 → 2 | 885.0 → 12.7 |
+
+A fresh default plan omitted Kitty and Hack on both systems. On neon the APT
+simulation dropped from seven new packages to four with zero removals.
+No packages were installed. Tests also exercised multiarch status, unpacked
+packages, a missing architecture on a never-installed package, query failures,
+RPM providers, cancellation and the fresh check after a transaction.
+
+### Desktop activity
+
+The disposable KDE neon guest ran Plasma 6.8.1, Qt 6.11.1, six virtual CPUs
+and 8 GiB RAM. The host used Qt 6.11.2. All workloads used synthetic data.
+
+- In a folder with 20,000 files the closed Downloads model stayed unloaded.
+  Across 15 additions of excluded files, median process CPU per observation
+  went from 81.2 to 0.07 ms on CachyOS and 135.0 to 0.10 ms on neon. The
+  earlier v0.113.0 review timed model updates. The closed control included
+  250 ms of event-loop waiting. Opening loaded seven entries. Completion,
+  drag freezing, releasing after dismissal and rapid reopen all passed.
+- On three runs two views of the shared Trash count agreed after startup,
+  adding hidden and newline names through gio, restoring a file, emptying
+  and recreating the directory. A trace spanning the actions and 10.5 idle
+  seconds showed no ls or wc processes. The baseline started four shell
+  pipelines in about ten seconds including startup.
+- On a private bus, 11 pin toggles with a 40-item history made 12 list calls
+  including initial load, down from 23. With 256 KiB per text item the median
+  time to the updated model fell from 83.13 to 62.38 ms on CachyOS. At
+  64 KiB it fell from 24.52 to 19.24 ms.
+- With the staged City III visibility binding, a Qt Quick harness counted
+  188, zero and 187 sweep events across three consecutive three-second
+  intervals with the face visible, hidden and visible again. The hidden
+  v0.113.0 model had produced 188 events in three seconds.
+
+The guest shut down cleanly after about eight minutes and removed its overlay.
+The checks cover model activity and installer behavior. External Trash volumes,
+a full desktop installation, GPU timing, whole-desktop FPS and a live 3D
+render were outside this follow-up.
+
+### Upgrade rehearsal
+
+Isolated checkouts of Recommended v0.112.1 and Experimental v0.113.0 used
+local release metadata and the normal installer check, update and recheck.
+Both reached candidate `3411dc6e9665`, preserved the selected channel and
+reported a clean v0.113.1 checkout with no further offer.
+
 ## Published experimental v0.113.0 update
 
 On 2026-12-17, [workflow 50134309476](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50134309476)
