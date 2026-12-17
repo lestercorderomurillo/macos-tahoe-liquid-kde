@@ -18,6 +18,43 @@ import pytest
 import installer_choices as choices
 
 
+def test_missing_qtquick_offers_the_matching_kde_module(repo, sandbox):
+    script = """
+import sys
+from unittest.mock import patch
+from PyQt6.QtCore import QProcess
+from PyQt6.QtWidgets import QApplication, QLabel, QWidget
+from control_settings import prepare_control_views
+from wizard_window import GlassButton
+
+class Window(QWidget):
+    control_panels = {}
+    page = "wifi"
+    t = staticmethod(str)
+    label = staticmethod(QLabel)
+
+app = QApplication([])
+window = Window()
+with patch.dict(sys.modules, {"PyQt6.QtQuickWidgets": None}), \\
+     patch("control_settings.shutil.which", return_value="/usr/bin/systemsettings"):
+    prepare_control_views(window)
+for page, kcm in {"wifi": "networkmanagement", "bluetooth": "bluetooth",
+                  "battery": "powerdevilprofilesconfig", "display": "kscreen",
+                  "volume": "pulseaudio", "microphone": "pulseaudio"}.items():
+    panel = window.control_panels[page]
+    status = panel.findChild(QLabel)
+    assert status.text() == "Unavailable" and "QtQuickWidgets" in status.toolTip()
+    retry, link = panel.findChildren(GlassButton)
+    assert retry.text() == "Retry" and link.isVisibleTo(panel)
+    with patch.object(QProcess, "startDetached") as launch:
+        link.click()
+        launch.assert_called_once_with("systemsettings", ["kcm_" + kcm])
+"""
+    env = os.environ | {"QT_QPA_PLATFORM": "offscreen",
+                        "PYTHONPATH": os.pathsep.join(("src/installer", "src/scripts"))}
+    subprocess.run([sys.executable, "-c", script], cwd=repo, env=env, check=True, timeout=15)
+
+
 @pytest.mark.parametrize("width,height,scale", [(1920, 1080, "1.0"), (2560, 1440, "1.0"),
                                               (3840, 2160, "1.25"), (2160, 4096, "1.25")])
 def test_component_scale_uses_each_active_mode(monkeypatch, width, height, scale):

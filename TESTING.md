@@ -7,6 +7,16 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Settings dependency fix for the recommended channel
+
+On 2026-12-16, a checkout based on v0.108.0 took only the Settings
+dependency and fallback changes from 6969ba12 for
+[#191](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/191).
+The package mapping tests and the offscreen missing-QtQuickWidgets fallback
+passed. The five implementation and test files match that commit byte for
+byte and the component manifest was regenerated against v0.108.0. These
+checks did not install packages on a Fedora desktop or exercise an update.
+
 ## Recommended v0.106.14 source update
 
 On 2026-12-12, an isolated v0.106.13 checkout applied the candidate using local metadata and Git transport. After publication, a fresh v0.106.13 checkout discovered v0.106.14 on the public recommended channel. Running `./installer --update` advanced it to the tagged commit `892d6f244bc2`. VERSION matched and a second check reported it current. This exercised the source update only.
