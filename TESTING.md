@@ -7,6 +7,18 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended v0.112.1 release checks
+
+On 2026-12-17 a clean v0.112.0 checkout used the installer on Recommended
+with local release metadata and Git transport. It displayed the patch
+summary and reached `ed979f2c8993` with VERSION 0.112.1 and a clean tree.
+The installer retained the channel and offered no further update.
+
+The component manifest and 102 release, update, Plasma safety and
+interrupted activation tests passed. The implementation, native tests
+and component hashes match `68713a335761`. The focus and recovery checks
+below cover that code. The update rehearsal covered a source checkout.
+
 ## Plasma recovery and global menu focus changes
 
 On 2026-12-17 a Wayland session reproduced a sustained stall. KWin and

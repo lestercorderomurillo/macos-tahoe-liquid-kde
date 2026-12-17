@@ -1,31 +1,27 @@
 {
-  "version": "0.112.0",
+  "version": "0.112.1",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Recommended v0.112.0 adds four panel text color choices to the panel context menu, Desktop and Settings. It promotes the experimental updates since v0.108.0, including live wallpaper contrast, independent Settings and menu bar controls, the Fedora Settings fix, audio device selection and Plasma freeze recovery.",
+  "scope": "Recommended v0.112.1 addresses a Plasma stall during rapid focus changes and restores the recovery monitor when installation or activation is interrupted.",
   "checks": [
     {
-      "command": "The native menu suite and 217 targeted installer, localization and menu tests passed. Both wizard navigation cases also passed with the final Settings watcher. See the four-choice test record in TESTING.md.",
+      "command": "The maintainer observed an unresponsive desktop. A live stack sample showed the global menu rebuilding delegates during a task change. The missing monitor recovered the shell after being started and rearmed after five minutes.",
       "result": "passed"
     },
     {
-      "command": "KDE neon Wayland with Plasma 6.8.1 and Qt 6.11.1 loaded the candidate menu and Control Center. Confirmed the four choices, live Settings changes, white and black status icons, date and time, and restoration of the adaptive mode.",
+      "command": "Commit 68713a335761 passed the native menu suite and 319 focused Python cases. The regression produced one menu source change instead of 404 for 101 window switches. The release candidate has identical implementation, tests and component hashes.",
       "result": "passed"
     },
     {
-      "command": "Reused the v0.111.0 video and image, panel removal and restoration, Settings and PipeWire checks from PR #225, and the prior Fedora and Plasma recovery checks in TESTING.md.",
+      "command": "KDE neon on Wayland with Plasma 6.8.1 and Qt 6.11.1 completed 60 recorded focus changes and 110 shell UI probes. Interrupting activation restored one monitor without a shell restart. See TESTING.md.",
       "result": "passed"
     },
     {
-      "command": "python3 src/scripts/component_manifest.py and all 48 tests in test_release_evidence.py, test_release_update.py and test_auto_update.py passed.",
-      "result": "passed"
-    },
-    {
-      "command": "The installer updated clean v0.108.0 Recommended and v0.111.0 Experimental checkouts to candidate d36ef32ea899 using local release data and Git transport. Verified the summary, version, commit, clean tree, retained channel and no repeat offer.",
+      "command": "The component manifest and 102 release, updater, Plasma safety and interrupted activation checks passed. A clean v0.112.0 checkout updated to ed979f2c8993 through the installer with local release data and Git transport. Verified the summary, version, commit, clean tree and no repeat offer.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-16 the maintainer requested the next minor release on Recommended after reviewing the four-choice panel, Desktop and Settings previews. The request covers both editions.",
-  "coverage_limits": "The live panel check covered one virtual display. Application logos with color and notification badges retain their artwork by design. The guest had no physical Bluetooth or audio devices. QEMU exited with a fault after guest shutdown. The upgrade checks covered source updates. See TESTING.md for earlier coverage and limits.",
-  "source_sha256": "816adbf5303cd656a0399b5126fac3be577d104fdc6173bdd75522c6ad5f1125"
+  "approval": "On 2026-12-17 the maintainer requested a recommended patch release of the verified Plasma fix and asked that verified nonvisual fixes ship without a separate release request.",
+  "coverage_limits": "The VM covered one display. The main-thread sample identified the menu path during the stall without isolating the original triggering event. QEMU reported a fault during teardown after guest shutdown. The prepublication update exercised a source checkout.",
+  "source_sha256": "2c907aef414515a2320911b31e87a219b7f5a2df304eaa249b884b6fe21f0dfb"
 }
