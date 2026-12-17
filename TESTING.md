@@ -7,6 +7,17 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published experimental v0.111.0 update
+
+On 2026-12-16, [workflow 49963034392](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/49963034392)
+published [v0.111.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.111.0) as a prerelease.
+An isolated clean v0.110.1 checkout ran `./installer --check-update`
+anonymously against GitHub. Experimental offered the published summary.
+Running `./installer --update` reached tagged commit `26cf098881a8` and
+VERSION 0.111.0 with a clean checkout. Experimental then offered no further
+update. Recommended stayed on v0.108.0 without offering a downgrade.
+This check covered the public source upgrade. Desktop coverage is recorded below.
+
 ## Experimental v0.111.0 release checks
 
 On 2026-12-16, [PR #225](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/225)
