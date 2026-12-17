@@ -1,27 +1,31 @@
 {
-  "version": "0.112.1",
+  "version": "0.113.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Recommended v0.112.1 addresses a Plasma stall during rapid focus changes and restores the recovery monitor when installation or activation is interrupted.",
+  "scope": "Experimental v0.113.0 defers Plasma recovery during system pressure and reduces idle work, Spotlight file search costs and Acrylic Glass readbacks.",
   "checks": [
     {
-      "command": "The maintainer observed an unresponsive desktop. A live stack sample showed the global menu rebuilding delegates during a task change. The missing monitor recovered the shell after being started and rearmed after five minutes.",
+      "command": "The v0.112.1 baseline passed CI in run 49997167043 at 43cb86ab4a43. The maintainer's suggestion that 3D rendering may contribute to #226 informed the controlled load test in TESTING.md.",
       "result": "passed"
     },
     {
-      "command": "Commit 68713a335761 passed the native menu suite and 319 focused Python cases. The regression produced one menu source change instead of 404 for 101 window switches. The release candidate has identical implementation, tests and component hashes.",
+      "command": "Built the native launcher and both KWin modules. Verified the component manifest and 215 focused cases. The guest passed 89 cases including Spotlight and 70 focused checks after final adjustments.",
       "result": "passed"
     },
     {
-      "command": "KDE neon on Wayland with Plasma 6.8.1 and Qt 6.11.1 completed 60 recorded focus changes and 110 shell UI probes. Interrupting activation restored one monitor without a shell restart. See TESTING.md.",
+      "command": "KDE neon on Wayland retained the same shell across 79 seconds of CPU contention and a stopped shell. Once quiet, the installed monitor recovered one isolated stall in 69.2 seconds.",
       "result": "passed"
     },
     {
-      "command": "The component manifest and 102 release, updater, Plasma safety and interrupted activation checks passed. A clean v0.112.0 checkout updated to ed979f2c8993 through the installer with local release data and Git transport. Verified the summary, version, commit, clean tree and no repeat offer.",
+      "command": "Compared against v0.112.1. Verified identical colors at 1,800 sample points and the same 40 file results. Measured lower readback latency, GPU engine time, Files latency and peak RSS, and simulated idle CPU. See TESTING.md.",
+      "result": "passed"
+    },
+    {
+      "command": "Used ./installer --check-update, --update and --check-update with local Experimental release data from v0.112.1. Verified the summary, clean ece2f31d7dac checkout, VERSION 0.113.0, retained channel and no repeat offer.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-17 the maintainer requested a recommended patch release of the verified Plasma fix and asked that verified nonvisual fixes ship without a separate release request.",
-  "coverage_limits": "The VM covered one display. The main-thread sample identified the menu path during the stall without isolating the original triggering event. QEMU reported a fault during teardown after guest shutdown. The prepublication update exercised a source checkout.",
-  "source_sha256": "2c907aef414515a2320911b31e87a219b7f5a2df304eaa249b884b6fe21f0dfb"
+  "approval": "On 2026-12-17 the maintainer requested an Experimental release of the recovery and performance fixes for Tahoe #226 and #227. The maintainer identified 3D rendering as a possible trigger. These changes preserve the intended appearance.",
+  "coverage_limits": "The earlier CI run covers the baseline only. A targeted KDE neon installation used virgl on AMD with synthetic load and Baloo paused. NVIDIA and suspend cases used test doubles. The benchmarks measure specific workloads, without real render, battery life or desktop FPS data. QEMU faulted on teardown after evidence collection. The upgrade rehearsal used local release data.",
+  "source_sha256": "c431b6ee62f9baf4b3f24855bc9afbf4d106ccad167f94a2982197af779d2dd7"
 }

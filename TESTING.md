@@ -7,6 +7,61 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.113.0 performance and recovery checks
+
+On 2026-12-17 the maintainer identified 3D rendering as a possible
+contributor to [#226](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/226).
+The reporter described restarts with high load and swap use on Debian
+testing, Wayland and NVIDIA. [#227](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/227)
+reported lag, memory pressure and battery drain.
+
+A disposable KDE neon guest ran Plasma 6.8.1 on Wayland, Qt 6.11.1,
+six vCPUs, 8 GiB RAM and virgl on AMD graphics. A targeted installation
+loaded the launcher and Acrylic Glass. The installed monitor ran both checks.
+The five changed implementation files matched `75794d7e68c9`.
+
+- With 12 CPU workers running, we stopped plasmashell for 79 seconds.
+  CPU PSI some avg10 ranged from 47.41% to 98.52% during the timed probes.
+  The same process answered the UI probe after SIGCONT. No recovery ran.
+- Once CPU PSI dropped below 5%, we stopped plasmashell again with KWin
+  responsive. The same monitor requested one managed restart. A new shell
+  answered the UI probe after 69.2 seconds.
+
+The comparisons used v0.112.1 as the baseline. Times are medians.
+
+| Controlled workload | Before | After |
+| --- | ---: | ---: |
+| Acrylic Glass readback and map update, 51 pairs | 1.555 ms | 0.440 ms |
+| QEMU graphics engine time per 1,300 cycles, three runs each | 444.65 ms | 352.47 ms |
+| Spotlight Files with 20,000 files, 11 warm runs | 359.76 ms | 50.61 ms |
+| Spotlight test process peak RSS | 50.58 MiB | 29.25 MiB |
+| Appearance monitor CPU per simulated idle minute, ten runs | 52.30 ms | 1.29 ms |
+
+The 1920 × 1080 OpenGL framebuffer had three lines of 40 glyphs. After
+seven warm-up pairs, alternating the two readback loops returned identical
+colors at all 1,800 points with one read instead of 15. The host's
+deduplicated `drm-engine-gfx` counters include other guest graphics work.
+The native Files model returned the same 40 names in order for an empty
+query without keyboard delay. Baloo was paused for both runs after the
+guest extractor failed to connect to Wayland. The idle test simulated
+sleep and D-Bus replies with 250 extra settings. Full snapshots fell from
+240 to one and health probes from 20 to seven.
+
+Both KWin targets and the launcher built. All 215 focused monitor,
+appearance, clock, scheduler, readback, release and updater tests passed.
+The guest passed 89 tests including native Spotlight cases and a further
+70 checks of recovery and readback after the final adjustments. A clean
+v0.112.1 checkout updated to `ece2f31d7dac` through the Experimental
+installer using local release data and Git transport. The summary,
+VERSION, clean tree, channel and absence of a repeat offer were verified.
+
+The full installation lacked four packages in the guest. Testing covered
+the affected components. NVIDIA activity and suspension were simulated in
+tests. The guest did not reproduce the reporter's hardware or a real 3D
+render. These measurements cannot establish desktop FPS, whole-system
+memory or battery life. QEMU faulted during shutdown after the logs and
+captures had been saved. The disposable overlay was removed.
+
 ## Published recommended v0.112.1 update
 
 On 2026-12-17, [workflow 49997166422](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/49997166422)
