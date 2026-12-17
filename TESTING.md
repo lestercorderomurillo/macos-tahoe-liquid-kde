@@ -7,6 +7,17 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published experimental v0.113.0 update
+
+On 2026-12-17, [workflow 50134309476](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50134309476)
+published [v0.113.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.113.0)
+on Experimental. Recommended stayed on v0.112.1. In an isolated, clean
+v0.112.1 checkout, `./installer --check-update` queried GitHub anonymously
+and offered the expected version and summary. Running `./installer --update`
+reached the tagged commit `bc15668572c7` with VERSION 0.113.0 and a clean
+tree. The installer kept Experimental and offered no further update.
+This check covered a source upgrade. Desktop coverage is recorded below.
+
 ## Experimental v0.113.0 performance and recovery checks
 
 On 2026-12-17 the maintainer identified 3D rendering as a possible
