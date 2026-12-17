@@ -1,0 +1,1 @@
+Set the menu bar to adapt to your wallpaper, follow the theme or use a fixed color. Live backgrounds and videos now update the bar as they play. You can turn off the menu bar and Liquid KDE Settings separately, and choose speakers and microphones in Control Center.
