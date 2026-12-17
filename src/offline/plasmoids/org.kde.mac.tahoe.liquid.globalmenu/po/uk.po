@@ -20,6 +20,9 @@ msgstr[2] "%1 оновлень"
 msgid "&Copy"
 msgstr "&Копіювати"
 
+msgid "&Desktop"
+msgstr "&Стільниця"
+
 msgid "&Edit"
 msgstr "З&міни"
 
@@ -55,6 +58,9 @@ msgstr "Про цей комп’ютер:"
 
 msgid "About window:"
 msgstr "Про вікно:"
+
+msgid "Adapt to wallpaper"
+msgstr "Підлаштовувати під шпалери"
 
 msgid "App Store:"
 msgstr "Зберегти програму:"
@@ -157,6 +163,12 @@ msgstr "Заповнити"
 
 msgid "Finder"
 msgstr "Finder"
+
+msgid "Fixed color"
+msgstr "Сталий колір"
+
+msgid "Follow theme"
+msgstr "Як у темі"
 
 msgid "Force Quit:"
 msgstr "Примусове завершення роботи:"
@@ -325,6 +337,9 @@ msgstr "Системні параметри…"
 
 msgid "System menu"
 msgstr "Системне меню"
+
+msgid "Text Color"
+msgstr "Колір тексту"
 
 msgid "Top"
 msgstr "Угорі"

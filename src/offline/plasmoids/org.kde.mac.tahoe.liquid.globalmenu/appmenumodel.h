@@ -56,6 +56,7 @@ class AppMenuModel : public QAbstractListModel
     /// Human-readable name of the focused application — what the menu
     /// shows when the user clicks the app-name button.
     Q_PROPERTY(QString activeAppName READ activeAppName NOTIFY activeAppNameChanged)
+    Q_PROPERTY(QAction *textColorAction READ textColorAction CONSTANT)
 
     /// True iff the active window publishes an AppMenu we can render.
     Q_PROPERTY(bool enableGenericMenu READ enableGenericMenu WRITE setEnableGenericMenu NOTIFY enableGenericMenuChanged)
@@ -82,6 +83,7 @@ class AppMenuModel : public QAbstractListModel
 
 public:
     void refreshWindowActions(QMenu *menu);
+    QAction *textColorAction() const { return m_textColorAction; }
 
     // Construction
 
@@ -191,6 +193,7 @@ private:
     void updateGenericMenu();
     void sendGenericShortcut(const QKeySequence &sequence, const QPersistentModelIndex &target);
     std::unique_ptr<QMenu> m_viewMenu;
+    QAction *m_textColorAction = nullptr;
     void createViewMenu();
     QAction *applicationView() const;
     std::unique_ptr<QMenu> m_helpMenu;

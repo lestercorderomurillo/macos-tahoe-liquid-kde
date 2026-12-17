@@ -19,6 +19,9 @@ msgstr[1] "%1 mises à jour"
 msgid "&Copy"
 msgstr "&Copier"
 
+msgid "&Desktop"
+msgstr "&Bureau"
+
 msgid "&Edit"
 msgstr "É&dition"
 
@@ -54,6 +57,9 @@ msgstr "À propos de cet ordinateur :"
 
 msgid "About window:"
 msgstr "Fenêtre À propos :"
+
+msgid "Adapt to wallpaper"
+msgstr "Adapter au fond d’écran"
 
 msgid "App Store:"
 msgstr "App Store :"
@@ -156,6 +162,12 @@ msgstr "Remplir"
 
 msgid "Finder"
 msgstr "Finder"
+
+msgid "Fixed color"
+msgstr "Couleur fixe"
+
+msgid "Follow theme"
+msgstr "Suivre le thème"
 
 msgid "Force Quit:"
 msgstr "Forcer à quitter :"
@@ -324,6 +336,9 @@ msgstr "Réglages système…"
 
 msgid "System menu"
 msgstr "Menu système"
+
+msgid "Text Color"
+msgstr "Couleur du texte"
 
 msgid "Top"
 msgstr "Haut"

@@ -18,6 +18,9 @@ msgstr[0] "%1件のアップデート"
 msgid "&Copy"
 msgstr "コピー(&C)"
 
+msgid "&Desktop"
+msgstr "デスクトップ(&D)"
+
 msgid "&Edit"
 msgstr "編集(&E)"
 
@@ -53,6 +56,9 @@ msgstr "このコンピュータについて"
 
 msgid "About window:"
 msgstr "窓について"
+
+msgid "Adapt to wallpaper"
+msgstr "壁紙に合わせる"
 
 msgid "App Store:"
 msgstr "アップストア:"
@@ -155,6 +161,12 @@ msgstr "画面いっぱいにする"
 
 msgid "Finder"
 msgstr "Finder"
+
+msgid "Fixed color"
+msgstr "固定色"
+
+msgid "Follow theme"
+msgstr "テーマに従う"
 
 msgid "Force Quit:"
 msgstr "強制退出:"
@@ -323,6 +335,9 @@ msgstr "システム設定…"
 
 msgid "System menu"
 msgstr "システムメニュー"
+
+msgid "Text Color"
+msgstr "テキストの色"
 
 msgid "Top"
 msgstr "上"

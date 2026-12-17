@@ -11,7 +11,7 @@
 Open **System Settings → Desktop Effects → Acrylic Glass → Configure**.
 Choose a preset and press **Apply**. See the [light/dark preset gallery](../GLASS_PRESETS.md).
 
-Both editions install Normal. The three editable profiles appear in the same order in the installer, Liquid KDE Settings, the View menu and the effect configuration.
+Both editions install Normal. The three editable profiles appear in the same order in the installer, Liquid KDE Settings, the Desktop menu and the effect configuration.
 
 | Profile | Slider position | Application window blur |
 | --- | --- | --- |
@@ -20,6 +20,8 @@ Both editions install Normal. The three editable profiles appear in the same ord
 | Frosted | 100% | 8 |
 
 **Reset all three profiles** restores every component and selects Normal. Window rules and adaptive contrast have their own settings.
+
+To change the top bar text and icons, right-click the bar and open **Text Color**, or choose **Desktop → Text Color**. Choose **Adapt to wallpaper** for live backgrounds, **Follow theme** for the system color scheme or **Fixed color…** to pick a color. Both menus share the preference with Liquid KDE Settings.
 
 **Surface** controls the overall material. Blur softens the backdrop;
 refraction bends it near the edges (0–0.2), with stronger values producing

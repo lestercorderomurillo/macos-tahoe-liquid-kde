@@ -7,6 +7,38 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Desktop and panel text color menus
+
+On 2026-12-16, the Tahoe global menu built locally and in a disposable KDE neon
+Wayland desktop with Plasma 6.8.1 and Qt 6.11.1. The global menu component
+hash starts with `975e24aa6436`. The final guest plugin matched its build
+output (SHA-256 `72f499717677bc71a72febec393b8afcfa02e5583b3b824a882ef6351e21a6bb`).
+The process loaded this file with the candidate launcher module and catalogs.
+
+- With the Settings launcher absent, right-clicking a spacer, the global menu
+  and the battery exposed Text Color. Desktop showed it fourth. The dark and
+  light previews used the existing menu style at 2× scale. The guest displayed
+  Spanish and English. The catalogs covered all 15 translated languages.
+- Choosing fixed color `#55ffff` from Desktop changed the live text and icons.
+  Canceling another color from the context menu preserved the previous value.
+  Arrow keys and Return selected Follow theme. The light scheme produced dark
+  text. Choosing Adapt to wallpaper from the battery menu restored the default
+  mode. The mode and stored color survived a Plasma restart. The Settings
+  preference reader returned the same values.
+- The native menu tests on a private Xvfb display and D-Bus session exercised
+  live application View commands under Desktop, menu sharing, panel relocation,
+  the color picker and external preference changes. All 214 localization and
+  global menu installation checks passed, as did the installer preference
+  precedence test and the component manifest check.
+
+Three disposable sessions took about 12 minutes in total. The overlay
+directories measured 2.3, 1.2 and 1.3 GiB during testing. The first session
+ended early. Software graphics in the second session failed to draw both
+the picker and a separate KDE dialog. The same verified binary passed the
+full interaction on accelerated graphics in the third session. QEMU reported
+a teardown fault on both accelerated sessions. All overlays were removed.
+The live checks covered one Tahoe display and the affected components.
+
 ## Published experimental v0.111.0 update
 
 On 2026-12-16, [workflow 49963034392](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/49963034392)

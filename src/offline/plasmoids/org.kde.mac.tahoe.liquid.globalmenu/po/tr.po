@@ -19,6 +19,9 @@ msgstr[1] "%1 güncelleme"
 msgid "&Copy"
 msgstr "&Kopyala"
 
+msgid "&Desktop"
+msgstr "&Masaüstü"
+
 msgid "&Edit"
 msgstr "&Düzen"
 
@@ -54,6 +57,9 @@ msgstr "Bu Bilgisayar Hakkında:"
 
 msgid "About window:"
 msgstr "Pencereden:"
+
+msgid "Adapt to wallpaper"
+msgstr "Duvar kâğıdına uyarla"
 
 msgid "App Store:"
 msgstr "App Store:"
@@ -156,6 +162,12 @@ msgstr "Doldur"
 
 msgid "Finder"
 msgstr "Finder"
+
+msgid "Fixed color"
+msgstr "Sabit renk"
+
+msgid "Follow theme"
+msgstr "Temayı izle"
 
 msgid "Force Quit:"
 msgstr "İptal:"
@@ -324,6 +336,9 @@ msgstr "Sistem Ayarları…"
 
 msgid "System menu"
 msgstr "Sistem menüsü"
+
+msgid "Text Color"
+msgstr "Metin rengi"
 
 msgid "Top"
 msgstr "Üst"

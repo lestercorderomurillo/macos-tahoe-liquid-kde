@@ -18,6 +18,7 @@
 #include <QTemporaryFile>
 #include <QDir>
 #include <QActionGroup>
+#include <QColorDialog>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
@@ -468,7 +469,8 @@ QAction *AppMenuModel::applicationHelp() const
 QAction *AppMenuModel::applicationView() const
 {
     if (!m_menu) return nullptr;
-    const QStringList titles{m_viewMenu->title(), i18nd("kxmlgui6", "&View"), QStringLiteral("View")};
+    // The exporter still calls this menu View, even though our heading is Desktop.
+    const QStringList titles{i18n("&View"), i18nd("kxmlgui6", "&View"), QStringLiteral("View")};
     for (auto *action : m_menu->actions()) {
         if (!action->isVisible()) continue;
         const auto label = QuickBarMenu::visibleMenuText(action->text()).trimmed();
@@ -479,11 +481,79 @@ QAction *AppMenuModel::applicationView() const
     return nullptr;
 }
 
+static void saveTextColor(const QString &mode, const QColor &color = {})
+{
+    KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
+    auto bar = preferences.group(QStringLiteral("TopBar"));
+    if (color.isValid()) bar.writeEntry("Color", color.name(), KConfig::Notify);
+    bar.writeEntry("Contrast", mode, KConfig::Notify);
+    preferences.sync();
+}
+
+static QAction *addTextColorMenu(QMenu *parent)
+{
+    auto *menu = addPopupMenu(parent, i18n("Text Color"));
+    auto *modes = new QActionGroup(menu);
+    const auto addMode = [menu, modes](const QString &label, const QString &mode) {
+        auto *action = menu->addAction(label);
+        action->setCheckable(true);
+        action->setData(mode);
+        modes->addAction(action);
+        return action;
+    };
+    auto *dynamic = addMode(i18n("Adapt to wallpaper"), QStringLiteral("dynamic"));
+    addMode(i18n("Follow theme"), QStringLiteral("theme"));
+    auto *fixed = addMode(i18n("Fixed color") + QChar(0x2026), QStringLiteral("fixed"));
+
+    // Both the panel context menu and Desktop open this same submenu. Read
+    // the preference here even if the Settings application is disabled.
+    QObject::connect(menu, &QMenu::aboutToShow, menu, [modes, dynamic] {
+        const KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
+        const auto mode = preferences.group(QStringLiteral("TopBar")).readEntry("Contrast", QString());
+        auto *selected = dynamic;
+        for (auto *action : modes->actions())
+            if (action->data().toString() == mode) selected = action;
+        selected->setChecked(true);
+    });
+    QObject::connect(modes, &QActionGroup::triggered, menu,
+                     [menu, fixed, picker = QPointer<QColorDialog>()](QAction *action) mutable {
+        const auto mode = action->data().toString();
+        if (action != fixed) {
+            saveTextColor(mode);
+            return;
+        }
+        if (picker) {
+            picker->raise();
+            picker->activateWindow();
+            return;
+        }
+
+        // A transient of a dismissed Wayland popup disappears with the popup.
+        // Keep the picker independent and non-modal so Plasma stays usable.
+        const KConfig preferences(QStringLiteral("mactahoewidgetsrc"), KConfig::NoGlobals);
+        const auto color = preferences.group(QStringLiteral("TopBar")).readEntry("Color", QColor(Qt::white));
+        picker = new QColorDialog(color);
+        picker->setWindowTitle(i18n("Fixed color"));
+        picker->setAttribute(Qt::WA_DeleteOnClose);
+        picker->setAttribute(Qt::WA_QuitOnClose, false);
+        QObject::connect(menu, &QObject::destroyed, picker, &QObject::deleteLater);
+        QObject::connect(picker, &QColorDialog::colorSelected, menu, [mode](const QColor &chosen) {
+            if (chosen.isValid()) saveTextColor(mode, chosen);
+        });
+        picker->show();
+    }, Qt::QueuedConnection);
+
+    // Plasma's context menu uses icons. Desktop keeps its plain submenu rows.
+    auto *context = new QAction(QIcon::fromTheme(QStringLiteral("format-text-color")), menu->title(), menu);
+    context->setMenu(menu);
+    return context;
+}
+
 void AppMenuModel::createViewMenu()
 {
     m_viewMenu = std::make_unique<ShellMenu>();
     auto *view = m_viewMenu.get();
-    view->setTitle(i18n("&View"));
+    view->setTitle(i18n("&Desktop"));
     view->setObjectName(QStringLiteral("globalViewMenu"));
     auto *separator = view->addSeparator();
     const QString bin = QDir::homePath() + QStringLiteral("/.local/bin/");
@@ -514,6 +584,7 @@ void AppMenuModel::createViewMenu()
         {i18n("Frosted"), QStringLiteral("frosted")}});
     addChoices(i18n("Window Opacity"), QStringLiteral("opacity"), {
         {i18n("Enabled"), QStringLiteral("on")}, {i18n("Disabled"), QStringLiteral("off")}});
+    m_textColorAction = addTextColorMenu(view);
 
     const auto refresh = [this, separator] {
         // In full view the applet lends these actions to its persistent popup.
@@ -536,6 +607,7 @@ void AppMenuModel::createViewMenu()
         const auto state = QJsonDocument::fromJson(reader->readAllStandardOutput()).object();
         if (status || state.isEmpty()) return;
         for (auto *group : view->findChildren<QActionGroup *>()) {
+            if (!state.contains(group->objectName())) continue;
             const auto selected = state.value(group->objectName()).toString();
             for (auto *action : group->actions()) action->setChecked(action->data().toString() == selected);
         }

@@ -401,7 +401,7 @@ private Q_SLOTS:
         model.setEnableGenericMenu(false);
         QVERIFY(model.activeAppName().isEmpty());
         QCOMPARE(model.rowCount(), 1);
-        QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&View"));
+        QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&Desktop"));
         model.setEnableGenericMenu(true);
         QTRY_COMPARE(model.rowCount(), 4);
         QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));

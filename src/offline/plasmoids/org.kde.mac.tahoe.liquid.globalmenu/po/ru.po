@@ -20,6 +20,9 @@ msgstr[2] "Обновления: %1"
 msgid "&Copy"
 msgstr "&Копировать"
 
+msgid "&Desktop"
+msgstr "&Рабочий стол"
+
 msgid "&Edit"
 msgstr "&Правка"
 
@@ -55,6 +58,9 @@ msgstr "Об этом компьютере:"
 
 msgid "About window:"
 msgstr "Окно «Об этом компьютере»:"
+
+msgid "Adapt to wallpaper"
+msgstr "Подстраивать под обои"
 
 msgid "App Store:"
 msgstr "App Store:"
@@ -157,6 +163,12 @@ msgstr "Заполнить"
 
 msgid "Finder"
 msgstr "Finder"
+
+msgid "Fixed color"
+msgstr "Постоянный цвет"
+
+msgid "Follow theme"
+msgstr "Как в теме"
 
 msgid "Force Quit:"
 msgstr "Завершить принудительно:"
@@ -325,6 +337,9 @@ msgstr "Параметры системы…"
 
 msgid "System menu"
 msgstr "Системное меню"
+
+msgid "Text Color"
+msgstr "Цвет текста"
 
 msgid "Top"
 msgstr "Сверху"

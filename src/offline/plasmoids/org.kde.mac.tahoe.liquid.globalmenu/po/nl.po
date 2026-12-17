@@ -19,6 +19,9 @@ msgstr[1] "%1 updates"
 msgid "&Copy"
 msgstr "&Kopiëren"
 
+msgid "&Desktop"
+msgstr "Bureaubla&d"
+
 msgid "&Edit"
 msgstr "Be&werken"
 
@@ -54,6 +57,9 @@ msgstr "Over deze computer:"
 
 msgid "About window:"
 msgstr "Over het raam:"
+
+msgid "Adapt to wallpaper"
+msgstr "Aan achtergrond aanpassen"
 
 msgid "App Store:"
 msgstr "App Store:"
@@ -156,6 +162,12 @@ msgstr "Vullen"
 
 msgid "Finder"
 msgstr "Finder"
+
+msgid "Fixed color"
+msgstr "Vaste kleur"
+
+msgid "Follow theme"
+msgstr "Thema volgen"
 
 msgid "Force Quit:"
 msgstr "Force Quit:"
@@ -324,6 +336,9 @@ msgstr "Systeminstellingen…"
 
 msgid "System menu"
 msgstr "Systeemmenu"
+
+msgid "Text Color"
+msgstr "Tekstkleur"
 
 msgid "Top"
 msgstr "Boven"

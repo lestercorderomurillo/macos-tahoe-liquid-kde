@@ -467,6 +467,23 @@ PlasmoidItem {
         enableGenericMenu: Plasmoid.configuration.enableGenericMenu
         enableMenuSearch: Plasmoid.configuration.enableMenuSearch
         onRequestActivateIndex: Plasmoid.requestActivateIndex(index, false)
+        // Plasma builds the right-click menu for every widget and spacer
+        // from the panel's contextual actions. Leave other panels untouched.
+        readonly property QtObject topPanel: root.wallpaperTint ? Plasmoid.containment : null
+        property QtObject registeredPanel: null
+
+        function registerTextColor(panel: QtObject): void {
+            if (registeredPanel === panel)
+                return;
+            if (registeredPanel)
+                registeredPanel.contextualActions = registeredPanel.contextualActions.filter(action => action !== textColorAction);
+            registeredPanel = panel;
+            if (panel)
+                panel.contextualActions.push(textColorAction);
+        }
+
+        onTopPanelChanged: registerTextColor(topPanel)
+        Component.onDestruction: registerTextColor(null)
         Component.onCompleted: {
             Plasmoid.model = appMenuModel;
         }

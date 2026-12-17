@@ -42,6 +42,9 @@ private Q_SLOTS:
         QVERIFY(panel);
         panel->setFormFactor(Plasma::Types::Horizontal);
         panel->setLocation(Plasma::Types::TopEdge);
+        QAction existing(QStringLiteral("Other panel action"));
+        auto panelActions = panel->qmlContextualActions();
+        panelActions.append(&panelActions, &existing);
         auto *bar = panel->createApplet(QStringLiteral("org.kde.mac.tahoe.liquid.globalmenu"));
         QVERIFY(bar);
         QVERIFY2(!bar->failedToLaunch(), qPrintable(bar->launchErrorMessage()));
@@ -56,6 +59,15 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(item->fullRepresentationItem(), 10000);
         auto *model = bar->property("model").value<QObject *>();
         QVERIFY(model);
+        auto *textColor = model->property("textColorAction").value<QAction *>();
+        QVERIFY(textColor && textColor->menu());
+        QTRY_COMPARE(panel->contextualActions().count(textColor), 1);
+        QVERIFY(panel->contextualActions().contains(&existing));
+        panel->setLocation(Plasma::Types::BottomEdge);
+        QTRY_VERIFY(!panel->contextualActions().contains(textColor));
+        QVERIFY(panel->contextualActions().contains(&existing));
+        panel->setLocation(Plasma::Types::TopEdge);
+        QTRY_COMPARE(panel->contextualActions().count(textColor), 1);
         auto *tasks = model->findChild<TaskManager::TasksModel *>();
         QVERIFY(tasks);
         QStandardItemModel source(1, 1);
