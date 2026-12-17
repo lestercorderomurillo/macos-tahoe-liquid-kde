@@ -85,7 +85,7 @@ changes. Use the delivery rules below for other requests.
 | Change | Delivery |
 | --- | --- |
 | Documentation or policy only | Commit and push the reviewed edits to `dev` and `main` in both editions. Leave versions, release pins and tags unchanged. |
-| Brief nonvisual fix | Deliver the paired release after the human accepts the fix for release. |
+| Nonvisual bug fix | Verify the fix and publish both editions on Recommended without waiting for a separate release request. |
 | Appearance, new photographs or a judgment call | Show the actual candidate with its reference where applicable. Obtain explicit approval of that result before merging, promoting or publishing. A material revision needs a new preview. |
 
 Release bug fixes on the recommended channel. Release new features on the
