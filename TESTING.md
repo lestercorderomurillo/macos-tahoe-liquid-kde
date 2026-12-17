@@ -7,6 +7,20 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.111.0 release checks
+
+On 2026-12-16, [PR #225](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/225)
+at `09fcb3825252` passed all 22 GitHub checks, including the distribution
+matrix, four test groups, Dock checks and Nix. Candidate `14b96251c79d`
+added the version and release summary to that commit. The component manifest
+matched and all 48 release evidence, updater and automatic update tests passed.
+
+An isolated clean v0.110.1 clone used local release metadata and Git transport.
+The installer offered the experimental summary and advanced to `14b96251c79d`
+with VERSION 0.111.0. Rechecking offered no further update. Recommended still
+selected v0.108.0 without offering a downgrade. This exercised source updates.
+The UI tests and their limits are recorded below.
+
 ## Top bar, Settings and Control Center candidate
 
 On 2026-12-16 the installer and shared desktop components were exercised

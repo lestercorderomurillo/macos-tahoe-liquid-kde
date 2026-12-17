@@ -1,39 +1,27 @@
 {
-  "version": "0.110.1",
+  "version": "0.111.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Restore one automatic recovery for a confirmed Plasma UI freeze. Require five minutes of successful UI replies from the same shell before another attempt. Preserve the pause across watcher restarts and record recovery decisions in the existing private 4 KiB event log.",
+  "scope": "Menu bar contrast for video and custom wallpapers, theme and fixed color modes, independent installation choices for the bar and Liquid KDE Settings, and input and output selection in Control Center.",
   "checks": [
     {
-      "command": "On 1d5ee6d8, 337 focused runtime, installer, packaging and release checks passed. The final tests/test_plasma_safety.py suite passed 47 checks, including two additional lock-file cases. See TESTING.md.",
+      "command": "PR #225 at 09fcb3825252 passed 22 checks including GitHub Actions runs 49950655230 and 49950655180. Candidate 14b96251c79d has identical implementation, tests and component hashes.",
       "result": "passed"
     },
     {
-      "command": "Golden Gate staging matched eight shared files. All 49 focused tests and 68 wrapper checks passed.",
+      "command": "KDE neon Plasma 6.8.1 Wayland with Qt 6.11.1. Verified H.264 and custom image contrast, theme and fixed color selection, independent Settings controls, bar removal and restoration, and live PipeWire input and output selection. See TESTING.md for details and teardown limits.",
       "result": "passed"
     },
     {
-      "command": "Isolated v0.110.0 upgrade with local metadata and Git transport reached 1d5ee6d8. Verified Experimental discovery, the five-minute summary, a clean checkout, no repeat offer and no downgrade on Recommended.",
+      "command": "python3 src/scripts/component_manifest.py and 48 tests across test_release_evidence.py, test_release_update.py and test_auto_update.py passed.",
       "result": "passed"
     },
     {
-      "command": "python3 src/scripts/component_manifest.py, gallery checks and prebuilt icon ZIP SHA-256 verification.",
-      "result": "passed"
-    },
-    {
-      "command": "KDE neon Plasma 6.8.1 Wayland with Golden Gate defaults. A nine-second stall kept its PID, a sustained freeze recovered in 36 seconds, and a second freeze after a watcher relaunch stayed paused. The marker cleared after 300 healthy seconds. The next freeze recovered once. Report review and removal passed.",
-      "result": "passed"
-    },
-    {
-      "command": "The Tahoe guest stayed stopped for 66 seconds and recorded two controlled shell changes. Automatic restart requests stayed at zero. The report preview and switcher removal passed.",
-      "result": "passed"
-    },
-    {
-      "command": "Tahoe dev 1d5ee6d8 passed all four test shards in GitHub Actions 49867569783 and Gallery 49867569616. An idle guest check measured zero disk write bytes and zero user journal entries from the watcher over 24 seconds.",
+      "command": "Isolated v0.110.1 checkout advanced to candidate 14b96251c79d using the installer with local release metadata and Git transport. Verified the summary, clean fast-forward, no repeat offer and no downgrade on Recommended.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested the experimental Plasma safety release, asked to restore recovery without repeated restarts and accepted a five-minute interval. This correction stays on Experimental.",
-  "coverage_limits": "The original crash had no trace. A disposable KDE neon Wayland session exercised the managed service on a real suspended shell. The non-systemd replacement path was tested with simulated commands. No live X11, OpenRC or dinit session or full desktop installation was exercised.",
-  "source_sha256": "a267acb1b2cc6d032679cadfbf9ff05bb33557dbe1668ee886d7c91b4dc32e26"
+  "approval": "On 2026-12-16 the maintainer requested an experimental release after receiving the candidate screenshots and the test report for Tahoe PR #225. This approval covers the paired experimental release.",
+  "coverage_limits": "The component checks used a custom video plugin and virtual audio devices. They excluded the exact Waves and Waywallen plugins, lock and unlock, physical audio hardware and a live multi-monitor installation. QEMU reported a teardown fault after the captures. The prepublication upgrade checked the source tree.",
+  "source_sha256": "f5b6345a2df9c6cf028119a9286dd1734c1ad291c9b1c5f25dbdbde09143665b"
 }
