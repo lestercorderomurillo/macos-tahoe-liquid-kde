@@ -44,6 +44,9 @@ msgstr "%​%1"
 msgid "%1/s"
 msgstr "%1/sn"
 
+msgid "Audio inputs"
+msgstr "Ses girişleri"
+
 msgid "Audio outputs"
 msgstr "Ses çıkışları"
 
@@ -194,6 +197,9 @@ msgstr "Bluetooth adaptörü yok"
 msgid "No Wi-Fi adapter"
 msgstr "Adaptör Wi-Fi"
 
+msgid "No audio input"
+msgstr "Ses girişi yok"
+
 msgid "No audio output"
 msgstr "Ses çıkışı yok"
 
@@ -304,6 +310,9 @@ msgstr "Gizli simgeleri göster"
 
 msgid "Sound"
 msgstr "Ses"
+
+msgid "Sound Settings…"
+msgstr "Ses ayarları…"
 
 msgid "Unavailable"
 msgstr "Kullanılamıyor"

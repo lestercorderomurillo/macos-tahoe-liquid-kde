@@ -125,6 +125,19 @@ def test_settings_direct_launch(installer_ui_module, monkeypatch, in_panel, has_
     assert ui._plasma_scope_command("/usr/bin/python3", args) == ("/usr/bin/python3", args)
 
 
+def test_disabled_settings_recovery_route_opens_kde(installer_ui_module, monkeypatch):
+    import installer_choices
+    ui = installer_ui_module
+    commands = []
+    monkeypatch.setattr(ui, "drop_root_to_invoking_user", lambda: 0)
+    monkeypatch.setattr(ui, "_plasma_scope_command", lambda program, args: (program, args))
+    monkeypatch.setattr(installer_choices, "installed_choices", lambda: {"install_settings": False})
+    monkeypatch.setattr(ui.subprocess, "call", lambda args: commands.append(args) or 0)
+    monkeypatch.setattr(ui, "launch_preview", lambda **kw: pytest.fail("Themed settings opened"))
+    assert ui.main(["--mode=settings", "--section=dock_bar"]) == 0
+    assert commands == [["systemsettings"]]
+
+
 @pytest.mark.parametrize("action", ["install", "uninstall", "preflight"])
 def test_headless_command_skips_confirm_and_pins_progress_file(
         installer_ui_module, action):

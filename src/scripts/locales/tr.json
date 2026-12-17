@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "Çöp kutusundaki tüm öğeler kalıcı olarak silinsin mi?",
   "Emptying…": "Çöp kutusu boşaltılıyor…",
   "Items in the trash: %1": "Çöp kutusundaki öğeler: %1",
-  "The trash is empty": "Çöp kutusu boş"
+  "The trash is empty": "Çöp kutusu boş",
+  "Adapt to wallpaper": "Duvar kâğıdına uyarla",
+  "Audio inputs": "Ses girişleri",
+  "Fixed color": "Sabit renk",
+  "Follow theme": "Temayı izle",
+  "Install Liquid KDE Settings": "Liquid KDE Ayarlarını kur",
+  "Sound Settings…": "Ses ayarları…",
+  "Text and icon color": "Metin ve simge rengi"
 }

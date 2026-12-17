@@ -44,6 +44,9 @@ msgstr "%1%"
 msgid "%1/s"
 msgstr "%1/s"
 
+msgid "Audio inputs"
+msgstr "Audio-ingangen"
+
 msgid "Audio outputs"
 msgstr "Audio-uitgangen"
 
@@ -194,6 +197,9 @@ msgstr "Geen Bluetooth-adapter"
 msgid "No Wi-Fi adapter"
 msgstr "Adapter nr. Wi-Fi"
 
+msgid "No audio input"
+msgstr "Geen audio-invoer"
+
 msgid "No audio output"
 msgstr "Geen geluidsauto"
 
@@ -304,6 +310,9 @@ msgstr "Verborgen pictogrammen tonen"
 
 msgid "Sound"
 msgstr "Geluid"
+
+msgid "Sound Settings…"
+msgstr "Geluidsinstellingen…"
 
 msgid "Unavailable"
 msgstr "Niet beschikbaar"

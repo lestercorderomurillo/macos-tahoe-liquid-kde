@@ -140,8 +140,11 @@ function buildBar(screen) {
     bar.addWidget("org.kde.mac-tahoe-liquid-kde.bluetooth");
     bar.addWidget("org.kde.mac-tahoe-liquid-kde.wifi");
     bar.addWidget("org.kde.mac-tahoe-liquid-kde.battery");
+    // With no surviving bar there are no preferences to adopt. Add Control
+    // Center in order, before Plasma builds the new panel's visual layout.
+    var adoptPreferences = repairing && repairPlan.bars.length < screenCount;
     var controlPosition = bar.widgetIds.length;
-    if (!repairing) addMenuControls(bar);
+    if (!adoptPreferences) addMenuControls(bar);
 
     bar.addWidget("org.kde.plasma.marginsseparator");
 
@@ -170,7 +173,7 @@ function buildBar(screen) {
 
     // Register the new bar with MenuBarSync after its clock and tray have
     // their defaults. They can then adopt preferences from the surviving bar.
-    if (repairing) {
+    if (adoptPreferences) {
         var controls = addMenuControls(bar);
         if (controls) controls.index = controlPosition;
     }

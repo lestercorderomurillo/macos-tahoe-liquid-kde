@@ -32,7 +32,7 @@ PanelWallpaper {
     }
     readonly property color foreground: {
         if (active && panelPalette)
-            return panelSource?.baseForeground ?? "black";
+            return panelSource?.baseForeground ?? base;
         if (!panelSource || !settings.dynamicTinting) return base;
         panelSource.revision;
         if (!profile) return base;

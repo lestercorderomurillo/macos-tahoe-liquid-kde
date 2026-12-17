@@ -31,7 +31,7 @@ PlasmaCore.Action {
         engine: "executable"
         property bool available: false
         readonly property string program: "sh -c 'launcher=\"$HOME/.local/bin/mac-tahoe-settings\"; "
-            + "if [ -x \"$launcher\" ] && \"$launcher\" --available; then exec \"$launcher\" \"$@\"; fi; "
+            + "if [ -x \"$launcher\" ]; then exec \"$launcher\" \"$@\"; fi; "
             + "IFS= read -r source < \"${XDG_STATE_HOME:-$HOME/.local/state}/mac-tahoe-liquid-kde/settings-source\" || exit 1; "
             + "[ -x \"$source/installer\" ] || exit 1; [ \"$1\" != --available ] || exit 0; "
             + "exec \"$source/installer\" --mode=settings \"$@\"' settings "

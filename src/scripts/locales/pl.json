@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "Trwale usunąć wszystkie elementy z kosza?",
   "Emptying…": "Opróżnianie kosza…",
   "Items in the trash: %1": "Liczba elementów w koszu: %1",
-  "The trash is empty": "Kosz jest pusty"
+  "The trash is empty": "Kosz jest pusty",
+  "Adapt to wallpaper": "Dopasuj do tapety",
+  "Audio inputs": "Wejścia audio",
+  "Fixed color": "Stały kolor",
+  "Follow theme": "Zgodnie z motywem",
+  "Install Liquid KDE Settings": "Zainstaluj ustawienia Liquid KDE",
+  "Sound Settings…": "Ustawienia dźwięku…",
+  "Text and icon color": "Kolor tekstu i ikon"
 }

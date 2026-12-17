@@ -77,15 +77,16 @@ def probe(repo, pulse_server):
             errors.append(text)
     qInstallMessageHandler(message)
     engine.rootContext().setContextProperty('i18n', engine.evaluate('(function(text) { return text; })'))
-    path = repo / 'src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/AudioView.qml'
+    path = repo / 'src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/AudioDetails.qml'
     component = QQmlComponent(engine, QUrl.fromLocalFile(str(path)))
     assert component.isReady(), [e.toString() for e in component.errors()]
     audio = component.create()
     assert audio is not None
     window = QQuickWindow()
-    window.resize(400, 100)
+    window.resize(400, 520)
     audio.setParentItem(window.contentItem())
-    audio.setWidth(380)
+    audio.setWidth(300)
+    audio.setHeight(500)
     window.show()
     # QML-generated subclasses differ, so use QObject lookup for named controls.
     from PyQt6.QtCore import QObject
@@ -103,6 +104,20 @@ def probe(repo, pulse_server):
         point = item.mapToScene(QPointF(round(item.width() * fraction), round(item.height() / 2)))
         QTest.mouseClick(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, point.toPoint())
         QTest.qWait(30)
+
+    def device(name):
+        pending = [audio]
+        while pending:
+            item = pending.pop()
+            if item.objectName() == name:
+                return item
+            pending.extend(item.childItems())
+
+    def choose(prefix, kind, name):
+        key = prefix + '-' + name
+        wait(lambda: device(key) is not None)
+        click(device(key))
+        wait(lambda: pulse('get-default-' + kind) == name and device(key).property('selected'))
 
     def sinks():
         return {sink['name']: sink for sink in json.loads(pulse('--format=json', 'list', 'sinks'))}
@@ -127,11 +142,17 @@ def probe(repo, pulse_server):
 
     second = pulse('load-module', 'module-null-sink', 'sink_name=control_second')
     pulse('set-sink-volume', 'control_second', '45%')
-    pulse('set-default-sink', 'control_second')
+    choose('output', 'sink', 'control_second')
     wait(lambda: abs(slider.property('value') - 29491) <= 1)
     click(slider, 0.8)
     wait(lambda: volume('control_second') > 50000)
     assert volume('control_first') == 0
+    inputs = [pulse('load-module', 'module-remap-source', 'master=' + sink + '.monitor',
+                    'source_name=mic_' + sink) for sink in ('control_first', 'control_second')]
+    choose('input', 'source', 'mic_control_second')
+    choose('input', 'source', 'mic_control_first')
+    for module in inputs:
+        pulse('unload-module', module)
     pulse('unload-module', second)
     pulse('set-default-sink', 'control_first')
     wait(lambda: slider.property('value') == 0)
@@ -141,7 +162,7 @@ def probe(repo, pulse_server):
     wait(lambda: not slider.property('enabled') and not mute.property('enabled'))
     assert not errors, errors
     window.close()
-    print('CONTROL_CENTER_AUDIO_OK: discovery, pointer volume writes, mute/unmute, external changes, output switching, disconnect')
+    print('CONTROL_CENTER_AUDIO_OK: discovery, pointer volume writes, mute/unmute, external changes, input/output selection, disconnect')
 
 
 if __name__ == '__main__':

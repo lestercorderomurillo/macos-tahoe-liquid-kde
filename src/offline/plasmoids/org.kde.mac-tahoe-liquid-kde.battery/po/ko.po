@@ -44,6 +44,9 @@ msgstr "%1%"
 msgid "%1/s"
 msgstr "%1/초"
 
+msgid "Audio inputs"
+msgstr "오디오 입력"
+
 msgid "Audio outputs"
 msgstr "오디오 출력"
 
@@ -197,6 +200,9 @@ msgstr "블루투스 어댑터가 없습니다"
 msgid "No Wi-Fi adapter"
 msgstr "Wi-Fi 어댑터"
 
+msgid "No audio input"
+msgstr "오디오 입력 없음"
+
 msgid "No audio output"
 msgstr "오디오 출력 없습니다"
 
@@ -307,6 +313,9 @@ msgstr "숨은 아이콘 보기"
 
 msgid "Sound"
 msgstr "소리"
+
+msgid "Sound Settings…"
+msgstr "소리 설정…"
 
 msgid "Unavailable"
 msgstr "사용할 수 없음"

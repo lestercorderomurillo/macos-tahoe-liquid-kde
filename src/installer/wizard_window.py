@@ -25,7 +25,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QObject, QPersistentModelIndex, QSignalBlocker, QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
 from PyQt6.QtWidgets import (
-    QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
+    QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QColorDialog, QDialog, QDialogButtonBox, QFileDialog, QFrame,
     QGraphicsColorizeEffect, QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
     QMessageBox, QAbstractButton, QDoubleSpinBox, QListWidget, QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QStyle, QStyleOptionSpinBox, QStyleOptionButton, QToolButton,
     QVBoxLayout, QWidget,
@@ -614,6 +614,19 @@ class GlassButton(QPushButton):
     def leaveEvent(self, event):
         super().leaveEvent(event)
         self.update()
+
+
+class PanelColorButton(GlassButton):
+    def sizeHint(self):
+        return super().sizeHint() + QSize(18, 0)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        ink = self.paint_face(painter)
+        painter.setPen(QPen(ink, 1))
+        painter.setBrush(QColor(self.text()))
+        painter.drawEllipse(QPointF(19, self.height() / 2 - 1), 7, 7)
+        painter.drawText(self.rect().adjusted(19, 0, 0, 0), Qt.AlignmentFlag.AlignCenter, self.text())
 
 
 class ShortcutButton(GlassButton):
@@ -2036,7 +2049,7 @@ class InstallerWindow(OpaqueSurface):
                     "window_controls": "glassy" if outgoing_golden else "flat",
                 }
                 for key, value in saved.items():
-                    if key in ("reset_layout", "appearance_explicit", "wallpaper_explicit", "panel", "dock"):
+                    if key in ("reset_layout", "appearance_explicit", "wallpaper_explicit", "dock"):
                         continue
                     if switching and (outgoing_defaults.get(key) == value or
                                       (key == "wallpaper" and not saved["wallpaper_explicit"]
@@ -5293,6 +5306,63 @@ class InstallerWindow(OpaqueSurface):
         self.body.addLayout(row)
         self.body.addWidget(hint)
 
+    def top_bar_options(self):
+        from installer_choices import save_top_bar
+
+        enabled = self.checkbox("panel", "Top bar")
+        row = QHBoxLayout()
+        label = self.label("Text and icon color")
+        row.addWidget(label, 1)
+        mode = GlassComboBox()
+        mode.setObjectName("panel-contrast")
+        mode.setFont(relative_font(self, .76 if self.settings_mode else .86))
+        if self.settings_mode:
+            mode.setFixedWidth(PREFERENCE_SELECTOR_WIDTH)
+        mode.setAccessibleName(label.text())
+        label.setBuddy(mode)
+        for value, caption in (("dynamic", "Adapt to wallpaper"), ("theme", "Follow theme"), ("fixed", "Fixed color")):
+            mode.addItem(self.t(caption), value)
+        mode.setCurrentIndex(mode.findData(self.choices["panel_contrast"]))
+        color = PanelColorButton("")
+        color.setObjectName("panel-color")
+        color.setAccessibleName(self.t("Fixed color"))
+        row.addWidget(color)
+        row.addWidget(mode)
+        self.body.addLayout(row)
+
+        def refresh():
+            mode.setEnabled(enabled.isChecked())
+            label.setEnabled(enabled.isChecked())
+            color.setEnabled(enabled.isChecked())
+            color.setVisible(mode.currentData() == "fixed")
+            color.setText(self.choices["panel_color"].upper())
+
+        def change(key, value):
+            if self.settings_mode:
+                if not save_top_bar(key, value):
+                    mode.setCurrentIndex(mode.findData(self.choices["panel_contrast"]))
+                    QMessageBox.warning(self, self.t("Top bar"), self.t("Save failed"))
+                    return
+                if self.settings_baseline is not None:
+                    self.settings_baseline[key] = value
+            self.update_choice(key, value)
+            refresh()
+
+        def pick():
+            picked = QColorDialog.getColor(QColor(self.choices["panel_color"]), self, self.t("Fixed color"))
+            if picked.isValid():
+                change("panel_color", picked.name())
+
+        color.clicked.connect(pick)
+        mode.activated.connect(lambda: change("panel_contrast", mode.currentData()))
+        enabled.toggled.connect(refresh)
+        refresh()
+        settings = self.checkbox("install_settings", "Install Liquid KDE Settings")
+        route = self.apple_menu_settings()
+        route.setEnabled(settings.isChecked())
+        settings.toggled.connect(route.setEnabled)
+        self.body.addWidget(route)
+
     def page_layout(self):
         self.scale_selector("dock_scale", "Dock scale")
         row = QHBoxLayout()
@@ -5324,8 +5394,8 @@ class InstallerWindow(OpaqueSurface):
         reset = GlassButton(self.t("Reset layout" if self.settings_mode else "Reset Dock and panel customization") + "…")
         reset.setObjectName("reset-dock")
         reset.clicked.connect(self.edit_layout_reset)
+        self.top_bar_options()
         if not self.settings_mode and self.page == "desktop":
-            self.body.addWidget(self.apple_menu_settings())
             actions = QHBoxLayout()
             actions.addStretch()
             actions.addWidget(button)
@@ -5713,6 +5783,7 @@ class InstallerWindow(OpaqueSurface):
             if self.review_version:
                 self.body.addWidget(section_heading(self, self.update_title(), top=0))
             labels = PANEL_LABELS | {
+                "install_settings": "Install Liquid KDE Settings",
                 "panel": "Top bar", "dock": "Dock", "reset_layout": "Reset Dock and panel customization",
                 "dock_apps": "Dock apps", "dock_appearance": "Dock appearance",
                 "dock_apps_source": "Dock apps", "dock_add_flathub": "Allow adding Flathub for my user if it is missing",
@@ -5803,6 +5874,10 @@ class InstallerWindow(OpaqueSurface):
             desktop = self.t("Keep current layout")
         elif desktop:
             desktop = self.t("Reset layout") + ": " + desktop
+        if not c["panel"]:
+            desktop += " · " + self.t("Top bar") + " " + enabled("panel")
+        elif c["panel_contrast"] != "dynamic":
+            desktop += " · " + (c["panel_color"].upper() if c["panel_contrast"] == "fixed" else self.t("Follow theme"))
         rows = (
             ("appearance", "Appearance", value("appearance"), "appearance"),
             ("icons", "Icons", value("icons"), "icons"),
@@ -5812,8 +5887,9 @@ class InstallerWindow(OpaqueSurface):
             ("launcher_scale", "Spotlight and launcher scale", self.scale_caption(c["launcher_scale"]), "launcher"),
             ("dock_scale", "Dock scale", self.scale_caption(c["dock_scale"]), "layout"),
             ("launcher", "Siri AI", enabled("always_show_spotlight"), "launcher"),
-            ("liquid_menu_settings", "Apple menu", self.t("Themed settings" if c["liquid_menu_settings"]
-                                                       else "KDE System Settings"), "layout"),
+            ("liquid_menu_settings", "Apple menu" if c["install_settings"] else "Install Liquid KDE Settings",
+             self.t("Themed settings" if c["liquid_menu_settings"] else "KDE System Settings")
+             if c["install_settings"] else enabled("install_settings"), "layout"),
             ("panel", "Desktop", desktop or self.t("Keep"), "layout"),
             ("dock_apps", "Dock apps", self.dock_app_summary() + (" · " + self.t("macOS-style Dock icons" if c["dock_appearance"] == "macos" else "Application icons") if not keep_layout and c["dock"] and c["dock_appearance"] not in ("auto", "keep") else ""), "layout"),
             ("window_controls", "Window controls", value("window_controls"), "window_controls"),
@@ -6170,7 +6246,8 @@ class InstallerWindow(OpaqueSurface):
         self.body.addWidget(self.label(title, heading=True))
         if skipped:
             self.body.addWidget(self.label("Desktop preferences were left unchanged."))
-        self.body.addWidget(self.apple_menu_settings())
+        if self.choices["install_settings"]:
+            self.body.addWidget(self.apple_menu_settings())
         self.completion()
 
     def page_removed(self):
@@ -6280,7 +6357,7 @@ class InstallerWindow(OpaqueSurface):
                 self.action = "uninstall" if self.page == "uninstall" else "install"
             choices = dict(self.choices)
             if self.action == "install" and choices["reset_layout"]:
-                choices.update(panel=True, dock=True)
+                choices.update(dock=True)
             self.bridge.setChoices(validate(choices))
             self.apply_start_progress = None
             self.transition_dismissed = False

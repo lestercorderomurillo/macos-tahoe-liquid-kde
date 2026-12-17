@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "Alle items in de prullenbak definitief verwijderen?",
   "Emptying…": "Prullenbak legen…",
   "Items in the trash: %1": "Items in de prullenbak: %1",
-  "The trash is empty": "De prullenbak is leeg"
+  "The trash is empty": "De prullenbak is leeg",
+  "Adapt to wallpaper": "Aan achtergrond aanpassen",
+  "Audio inputs": "Audio-ingangen",
+  "Fixed color": "Vaste kleur",
+  "Follow theme": "Thema volgen",
+  "Install Liquid KDE Settings": "Liquid KDE-instellingen installeren",
+  "Sound Settings…": "Geluidsinstellingen…",
+  "Text and icon color": "Tekst- en pictogramkleur"
 }

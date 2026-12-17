@@ -178,14 +178,23 @@ def _append_launcher_restore(
     return script
 
 
+def _layout_choices() -> dict:
+    """CLI refreshes without a wizard payload must respect an opted-out bar."""
+    from installer_choices import installed_choices, selected
+    choices = selected()
+    if not choices and not (installed_choices() or {}).get("panel", True):
+        return {"panel": False, "dock": True}
+    return choices
+
+
 def _layout_script_with_launchers(
         script_path: Path, pins: list[str], widget_type: str) -> str | None:
     if not script_path.is_file():
         return None
     script = script_path.read_text()
     if script_path == LAYOUT_SCRIPT:
-        from installer_choices import selected, use_user_launcher
-        choices = selected()
+        from installer_choices import use_user_launcher
+        choices = _layout_choices()
         if use_user_launcher():
             pins = [pin for pin in pins if pin != "applications:org.kde.mac-tahoe-liquid-kde.apps.desktop"]
             script = user_launcher_script() + script
@@ -519,7 +528,7 @@ def _dock_migration_script(choices=None) -> str:
             + DOCK_MIGRATION.read_text())
 
 
-def panel_repair_script(choices: dict) -> str:
+def panel_repair_script(choices: dict, *, bar_only: bool = False) -> str:
     """Compose the normal panel constructors with an additive, per-screen plan."""
     launcher = 'var userLauncherTypes = [];\n' if choices.get("launcher") == "keep" else ""
     return (offline("layouts/repair-panels.js").read_text()
@@ -527,7 +536,29 @@ def panel_repair_script(choices: dict) -> str:
             + "var mttkdeTopPanel = repairPlan.bars.length > 0;\nvar mttkdeDock = repairPlan.dock;\n"
             + launcher + LAYOUT_SCRIPT.read_text()
             + "\nif (repairPlan.dock) {\n" + _dock_migration_script(choices | {"dock": True})
-            + "\n}\n});")
+            + "\n}\n}, " + json.dumps(choices.get("panel", True)) + ", " + json.dumps(not bar_only) + ");")
+
+
+def set_top_bar() -> None:
+    """Apply an explicit bar change without replacing the Dock or other panels."""
+    from installer_choices import selected
+    choices = selected()
+    if choices["panel"]:
+        _ensure_panel_colorizer()
+        script = panel_repair_script(choices, bar_only=True)
+    else:
+        # Location alone is not ownership. Never delete a stock or third-party panel.
+        script = """
+        for (const bar of panels()) {
+            const types = bar.widgetIds.map(id => bar.widgetById(id).type);
+            const dock = types.some(type => ["org.kde.mac.tahoe.liquid.icontasks",
+                "org.kde.mac.tahoe.liquid.taskmanager", "org.kde.mac-tahoe-liquid-kde.trashcan"].includes(type));
+            if (!dock && types.includes("org.kde.mac.tahoe.liquid.globalmenu") &&
+                types.includes("org.kde.mac-tahoe-liquid-kde.controlcenter")) bar.remove();
+        }
+        """
+    if not evaluate_panel_transaction(script):
+        fail(tr("layout failed — set layout manually"))
 
 
 def migrate_status_controls() -> None:
@@ -733,8 +764,8 @@ def _layout_looks_installed() -> bool:
         text = appletsrc.read_text()
     except OSError:
         return False
-    from installer_choices import selected, use_user_launcher
-    choices = selected()
+    from installer_choices import use_user_launcher
+    choices = _layout_choices()
     needles = _CUSTOM_PANEL_NEEDLES
     if use_user_launcher():
         needles = tuple(needle for needle in needles if LAUNCHER_ID not in needle)
@@ -761,9 +792,7 @@ def _wake_sleeping_outputs() -> bool:
 
 
 def _wait_for_layout_install(timeout_seconds: float = 15.0) -> bool:
-    from installer_choices import selected
-
-    choices = selected()
+    choices = _layout_choices()
     # A saved containment can outlive its PanelView. During a slow restart
     # Plasma can also report screen -1 while restoring the desktop applets.
     checks = []

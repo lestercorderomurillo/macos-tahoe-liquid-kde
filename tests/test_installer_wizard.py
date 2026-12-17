@@ -250,13 +250,14 @@ source = home / ".local/bin/mac-tahoe-theme-switch"
 source.parent.mkdir(parents=True, exist_ok=True)
 options = {"wallpaper": "keep", "launcher": "keep", "icons": "clear", "color": "red",
            "glass_style": "official", "window_controls": "glassy", "reset_layout": False,
+           "panel": False, "install_settings": False,
            "acrylic_glass": False, "rounded_corners": False, "backdrop_blur_mix": False}
 source.write_text("INSTALLER_OPTIONS = " + repr(options) + "\\n")
 launcher_defaults.record_applied_edition(home, sys.argv[1])
 app = QApplication([])
 window = InstallerWindow(_make_installer_bridge())
 window.advance()
-for key in ("wallpaper", "launcher", "icons", "color"):
+for key in ("wallpaper", "launcher", "icons", "color", "panel", "install_settings"):
     assert window.choices[key] == options[key]
 for key in ("acrylic_glass", "rounded_corners", "backdrop_blur_mix"):
     assert window.choices[key] is True
@@ -272,11 +273,27 @@ assert window.choices["window_controls"] == ("flat" if changed else "glassy")
 
 
 @pytest.mark.parametrize("payload", [[], {"shell": "echo bad"}, {"icons": "unknown"}, {"shadows": "unknown"}, {"window_controls": "unknown"}, {"button_position": "center"}, {"glass_style": "unknown"},
-                                    {"fonts": "false"}, {"oled_interval": True},
+                                    {"fonts": "false"}, {"oled_interval": True}, {"install_settings": "true"},
+                                    {"panel_color": 123}, {"panel_color": "#ff0088ff"}, {"panel_contrast": "video"},
                                     {"oled_max_shift": 17}, {"wallpaper": "custom"}])
 def test_reject_invalid_selections_before_install(payload):
     with pytest.raises(ValueError):
         choices.validate(payload)
+
+
+def test_live_panel_preferences_take_priority_over_installer_history(sandbox):
+    path = sandbox / ".config/mactahoewidgetsrc"
+    path.write_text("[TopBar]\nContrast=bad\nColor=transparent\n")
+    assert choices.top_bar_preferences() == {"panel_color": "#ffffff", "panel_contrast": "dynamic"}
+    path.write_text("[TopBar]\nContrast=fixed\nColor=#Ff0088\n")
+    script = sandbox / ".local/bin/mac-tahoe-theme-switch"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text("INSTALLER_OPTIONS = {'panel_contrast': 'theme', 'panel_color': '#000000'}\n")
+    current = choices.installed_choices()
+    assert current["panel_color"] == "#Ff0088" and current["panel_contrast"] == "fixed"
+    assert current["install_settings"] and current["panel"]
+    assert not choices.save_top_bar("panel_color", "#123")
+    assert not choices.save_top_bar("panel_contrast", "invalid")
 
 
 def test_control_previews_are_lossless_vm_crops_with_verified_hashes(repo):
@@ -1087,6 +1104,22 @@ for section in INSTALL_FLOW[1:]:
     if section == 'desktop':
         switch = window.content.findChild(QCheckBox, 'choice-liquid_menu_settings')
         recents = window.content.findChild(QCheckBox, 'choice-dock_show_recents')
+        panel = window.content.findChild(CheckOption, 'choice-panel')
+        settings = window.content.findChild(CheckOption, 'choice-install_settings')
+        contrast = window.content.findChild(QComboBox, 'panel-contrast')
+        color = window.content.findChild(QPushButton, 'panel-color')
+        assert [contrast.itemData(i) for i in range(contrast.count())] == ['dynamic', 'theme', 'fixed']
+        panel.click()
+        assert not contrast.isEnabled() and settings.isChecked() and switch.isEnabled()
+        panel.click()
+        settings.click()
+        assert not switch.isEnabled() and panel.isChecked() and contrast.isEnabled()
+        settings.click()
+        for mode in ('theme', 'fixed', 'dynamic'):
+            contrast.setCurrentIndex(contrast.findData(mode))
+            contrast.activated.emit(contrast.currentIndex())
+            assert window.choices['panel_contrast'] == mode and color.isVisible() == (mode == 'fixed')
+        assert installer_choices.top_bar_preferences()['panel_contrast'] == 'dynamic'
         assert switch.mapTo(window, QPoint()).x() == recents.mapTo(window, QPoint()).x()
         assert switch.width() == recents.width()
         switch.click()

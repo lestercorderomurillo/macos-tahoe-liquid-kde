@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "Excluir permanentemente todos os itens da lixeira?",
   "Emptying…": "Esvaziando a lixeira…",
   "Items in the trash: %1": "Itens na lixeira: %1",
-  "The trash is empty": "A lixeira está vazia"
+  "The trash is empty": "A lixeira está vazia",
+  "Adapt to wallpaper": "Adaptar ao papel de parede",
+  "Audio inputs": "Entradas de áudio",
+  "Fixed color": "Cor fixa",
+  "Follow theme": "Seguir o tema",
+  "Install Liquid KDE Settings": "Instalar os ajustes do Liquid KDE",
+  "Sound Settings…": "Ajustes de som…",
+  "Text and icon color": "Cor do texto e dos ícones"
 }

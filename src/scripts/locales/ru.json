@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "Удалить все элементы из корзины без возможности восстановления?",
   "Emptying…": "Очистка корзины…",
   "Items in the trash: %1": "Элементов в корзине: %1",
-  "The trash is empty": "Корзина пуста"
+  "The trash is empty": "Корзина пуста",
+  "Adapt to wallpaper": "Подстраивать под обои",
+  "Audio inputs": "Аудиовходы",
+  "Fixed color": "Постоянный цвет",
+  "Follow theme": "Как в теме",
+  "Install Liquid KDE Settings": "Установить настройки Liquid KDE",
+  "Sound Settings…": "Настройки звука…",
+  "Text and icon color": "Цвет текста и значков"
 }

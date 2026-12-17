@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "Остаточно вилучити всі об’єкти зі смітника?",
   "Emptying…": "Спорожнення…",
   "Items in the trash: %1": "Об’єктів у смітнику: %1",
-  "The trash is empty": "Смітник порожній"
+  "The trash is empty": "Смітник порожній",
+  "Adapt to wallpaper": "Підлаштовувати під шпалери",
+  "Audio inputs": "Аудіовходи",
+  "Fixed color": "Сталий колір",
+  "Follow theme": "Як у темі",
+  "Install Liquid KDE Settings": "Встановити налаштування Liquid KDE",
+  "Sound Settings…": "Налаштування звуку…",
+  "Text and icon color": "Колір тексту й піктограм"
 }

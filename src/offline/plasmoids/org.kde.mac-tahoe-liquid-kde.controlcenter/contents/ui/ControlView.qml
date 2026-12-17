@@ -85,6 +85,17 @@ Item {
     readonly property color componentTint: {
         const bounds = view.mapToItem(null, grid.x, grid.y, grid.width,
                                       section === "" ? edit.y + edit.height - grid.y : detail.height);
+        // Control Center uses white labels. Keep them legible until KWin
+        // supplies the first sample and on desktops without the glass effect.
+        if (backdrop && view.Window.window?.fixedForeground?.a) {
+            backdrop.backdropRevision;
+            if (!view.Window.window.inkSettings.dynamicTinting || !backdrop.backdropAt(Qt.point(bounds.x, bounds.y)).a) {
+                // Even over white, limit the brightest channel to 0.44 for white text.
+                const fill = detail.fillColor;
+                const brightest = 1 - fill.a * (1 - Math.max(fill.r, fill.g, fill.b));
+                return Qt.rgba(0, 0, 0, 1 - 0.44 / Math.max(0.44, brightest));
+            }
+        }
         return Native.AdaptiveContrast.componentSurfaceTint(backdrop, view, detail.fillColor, bounds);
     }
     component PopupTile: ControlPopupTile {
@@ -283,7 +294,23 @@ Item {
         visible: view.section !== ""
         cornerRadius: 18; padding: 8
         contentItem: ColumnLayout {
-            QQC.Button { visible: view.section !== "BluetoothView.qml" && view.section !== "WifiView.qml"; font.family: "SF Pro Text"; font.pixelSize: 13; text: i18n("Back"); icon.name: "go-previous"; flat: true; onClicked: view.section = "" }
+            QQC.AbstractButton {
+                id: back
+                visible: view.section !== "BluetoothView.qml" && view.section !== "WifiView.qml"
+                text: i18n("Back")
+                padding: 6
+                onClicked: view.section = ""
+                background: Rectangle { radius: 8; color: "white"; opacity: back.hovered || back.activeFocus ? 0.12 : 0 }
+                contentItem: RowLayout {
+                    Kirigami.Icon {
+                        source: "go-previous"
+                        implicitWidth: 16; implicitHeight: 16
+                        isMask: true
+                        color: backLabel.color
+                    }
+                    ControlLabel { id: backLabel; text: back.text }
+                }
+            }
             Loader { Layout.fillWidth: true; active: view.section !== ""; source: view.section; onLoaded: if (view.section === "EditControls.qml") item.preferences = view.preferences }
         }
     }

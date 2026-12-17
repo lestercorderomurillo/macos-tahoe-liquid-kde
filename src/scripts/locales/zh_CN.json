@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "永久删除回收站中的所有项目吗？",
   "Emptying…": "正在清空回收站…",
   "Items in the trash: %1": "回收站中的项目数：%1",
-  "The trash is empty": "回收站为空"
+  "The trash is empty": "回收站为空",
+  "Adapt to wallpaper": "适应壁纸",
+  "Audio inputs": "音频输入",
+  "Fixed color": "固定颜色",
+  "Follow theme": "跟随主题",
+  "Install Liquid KDE Settings": "安装 Liquid KDE 设置",
+  "Sound Settings…": "声音设置…",
+  "Text and icon color": "文字与图标颜色"
 }

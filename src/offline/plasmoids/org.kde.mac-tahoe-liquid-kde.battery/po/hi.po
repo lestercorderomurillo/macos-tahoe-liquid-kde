@@ -44,6 +44,9 @@ msgstr "%1%"
 msgid "%1/s"
 msgstr "%1/से."
 
+msgid "Audio inputs"
+msgstr "ऑडियो इनपुट"
+
 msgid "Audio outputs"
 msgstr "ऑडियो आउटपुट"
 
@@ -197,6 +200,9 @@ msgstr "ब्लूटूथ एडाप्टर नहीं"
 msgid "No Wi-Fi adapter"
 msgstr "एडाप्टर नं. Wi-Fi"
 
+msgid "No audio input"
+msgstr "कोई ऑडियो इनपुट नहीं"
+
 msgid "No audio output"
 msgstr "कोई ऑडियो आउटपुट नहीं"
 
@@ -307,6 +313,9 @@ msgstr "छुपे प्रतीक दिखाएँ"
 
 msgid "Sound"
 msgstr "ध्वनि"
+
+msgid "Sound Settings…"
+msgstr "ध्वनि सेटिंग्स…"
 
 msgid "Unavailable"
 msgstr "अनुपलब्ध"

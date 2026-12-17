@@ -44,6 +44,9 @@ msgstr "%1%"
 msgid "%1/s"
 msgstr "%1/с"
 
+msgid "Audio inputs"
+msgstr "Аудіовходи"
+
 msgid "Audio outputs"
 msgstr "Аудіовиходи"
 
@@ -194,6 +197,9 @@ msgstr "Немає адаптера Bluetooth"
 msgid "No Wi-Fi adapter"
 msgstr "Немає адаптера Wi-Fi"
 
+msgid "No audio input"
+msgstr "Немає вхідних даних"
+
 msgid "No audio output"
 msgstr "Немає аудіовиходу"
 
@@ -304,6 +310,9 @@ msgstr "Показати приховані піктограми"
 
 msgid "Sound"
 msgstr "Звук"
+
+msgid "Sound Settings…"
+msgstr "Налаштування звуку…"
 
 msgid "Unavailable"
 msgstr "Недоступно"

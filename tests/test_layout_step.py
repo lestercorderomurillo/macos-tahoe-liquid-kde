@@ -134,6 +134,18 @@ def test_reset_with_pins_skips_restore_block_when_no_pins(monkeypatch):
     assert "writeConfig('launchers'" not in captured["script"]
 
 
+def test_cli_layout_honors_saved_top_bar_opt_out(monkeypatch):
+    import installer_choices
+    from steps import layout
+
+    monkeypatch.delenv("MTTKDE_WIZARD_OPTIONS", raising=False)
+    monkeypatch.setattr(installer_choices, "installed_choices", lambda: {"panel": False})
+    monkeypatch.setattr(layout, "_discover_is_installed", lambda: True)
+    script = layout._layout_script_with_launchers(layout.LAYOUT_SCRIPT, [], layout.MAC_TASKS_ID)
+    assert "var mttkdeTopPanel = false;" in script
+    assert "var mttkdeDock = true;" in script
+
+
 def test_mac_layout_keeps_native_panel_surfaces():
     script = layout.LAYOUT_SCRIPT.read_text()
 

@@ -15,6 +15,7 @@ QQC.AbstractButton {
     id: row
     property string symbol
     property bool selected: false
+    readonly property bool textTruncated: caption.truncated
     property bool secured: false
     property bool busy: false
     property bool disclosure: false

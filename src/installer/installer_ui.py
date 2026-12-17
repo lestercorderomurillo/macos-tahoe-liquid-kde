@@ -1158,6 +1158,11 @@ def main(argv: list[str]) -> int:
         os.execvp(program, [program, *command_args])
 
     if args.mode == "settings":
+        # The installed source also acts as a recovery route if the helper
+        # is missing. That route must honor an explicit opt-out as well.
+        from installer_choices import installed_choices
+        if not (installed_choices() or {}).get("install_settings", True):
+            return subprocess.call(["systemsettings"])
         return launch_preview(mode=args.mode, section=args.section, widget=args.widget)
 
     if not args.uninstall:

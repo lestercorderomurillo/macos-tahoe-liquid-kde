@@ -6,7 +6,7 @@
 
 // Inspect and repair in one PlasmaShell script. A later call sees any panels
 // created by an earlier one, even if Settings closed while waiting for a reply.
-function repairMissingPanels(build) {
+function repairMissingPanels(build, wantBar = true, wantDock = true) {
     if (screenCount < 1) throw new Error("Plasma reports no active screens");
     var hasDock = false;
     var barScreens = [];
@@ -17,7 +17,7 @@ function repairMissingPanels(build) {
             "org.kde.mac-tahoe-liquid-kde.trashcan"].includes(type));
         if (panel.screen < 0 || panel.screen >= screenCount) {
             // A saved Dock can regain its view after Plasma restores the output.
-            if (dock) throw new Error("Dock screen is unavailable");
+            if (wantDock && dock) throw new Error("Dock screen is unavailable");
             continue;
         }
         const bar = widgets.some(type => ["org.kde.mac.tahoe.liquid.globalmenu",
@@ -27,9 +27,9 @@ function repairMissingPanels(build) {
         if (dock || (panel.location === "bottom" && !bar)) hasDock = true;
         if (bar || (panel.location === "top" && !dock)) barScreens.push(panel.screen);
     }
-    const plan = {bars: [], dock: !hasDock, created: []};
+    const plan = {bars: [], dock: wantDock && !hasDock, created: []};
     for (let screen = 0; screen < screenCount; screen++) {
-        if (!barScreens.includes(screen)) plan.bars.push(screen);
+        if (wantBar && !barScreens.includes(screen)) plan.bars.push(screen);
     }
     if (plan.dock || plan.bars.length) {
         try {

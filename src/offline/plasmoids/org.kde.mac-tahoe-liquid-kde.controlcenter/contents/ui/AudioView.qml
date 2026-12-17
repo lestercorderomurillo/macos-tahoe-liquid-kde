@@ -48,6 +48,7 @@ ColumnLayout {
         Kirigami.Icon { source: Style.symbol("audio-volume-high"); roundToIconSize: false; isMask: true; color: Style.foreground(this, Window.window, Kirigami.Theme.textColor); implicitWidth: 22; implicitHeight: 22 }
         ControlIconButton {
             objectName: "audioOutputs"
+            visible: !view.detailed
             implicitWidth: 26; implicitHeight: 26; padding: 4
             background: Rectangle { radius: width / 2; color: Qt.rgba(1,1,1,0.18) }
             icon.source: Style.symbol("mac-airplay")

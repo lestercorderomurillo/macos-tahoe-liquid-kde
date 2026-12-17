@@ -44,6 +44,9 @@ msgstr "%1%"
 msgid "%1/s"
 msgstr "%1/秒"
 
+msgid "Audio inputs"
+msgstr "オーディオ入力"
+
 msgid "Audio outputs"
 msgstr "音声出力"
 
@@ -197,6 +200,9 @@ msgstr "ブルーツエダプターなし"
 msgid "No Wi-Fi adapter"
 msgstr "調整機番号 Wi-Fi"
 
+msgid "No audio input"
+msgstr "オーディオ入力なし"
+
 msgid "No audio output"
 msgstr "音声出力なし"
 
@@ -307,6 +313,9 @@ msgstr "非表示のアイコンを表示"
 
 msgid "Sound"
 msgstr "サウンド"
+
+msgid "Sound Settings…"
+msgstr "サウンド設定…"
 
 msgid "Unavailable"
 msgstr "利用できません"

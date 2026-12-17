@@ -44,6 +44,9 @@ msgstr "%1%"
 msgid "%1/s"
 msgstr "%1/秒"
 
+msgid "Audio inputs"
+msgstr "音频输入"
+
 msgid "Audio outputs"
 msgstr "音频输出"
 
@@ -194,6 +197,9 @@ msgstr "没有蓝牙适配器"
 msgid "No Wi-Fi adapter"
 msgstr "没有无线网卡"
 
+msgid "No audio input"
+msgstr "无音频输入"
+
 msgid "No audio output"
 msgstr "没有音频输出"
 
@@ -304,6 +310,9 @@ msgstr "显示隐藏的图标"
 
 msgid "Sound"
 msgstr "声音"
+
+msgid "Sound Settings…"
+msgstr "声音设置…"
 
 msgid "Unavailable"
 msgstr "不可用"

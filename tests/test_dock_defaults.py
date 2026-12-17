@@ -494,6 +494,34 @@ for (let screen = 0; screen < screenCount; screen++) {
     execute(scenario, APPS)
 
 
+def test_top_bar_opt_out_survives_repair_and_preserves_custom_panels(monkeypatch):
+    scripts = []
+    monkeypatch.setattr(layout, "evaluate_panel_transaction", lambda script: scripts.append(script) or True)
+    monkeypatch.setattr(layout, "_ensure_panel_colorizer", lambda: None)
+    for enabled in (False, True):
+        monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps({"panel": enabled, "reset_layout": False}))
+        layout.set_top_bar()
+    disable, enable = scripts
+    repair = layout.panel_repair_script({"panel": False})
+    scenario = """
+function print(text) {}
+var custom = new Panel();
+custom.screen = 0;
+custom.location = "top";
+custom.addWidget("custom.clock");
+""" + enable + enable + """
+if (created.length !== 2 || created[1].screen !== 1) throw Error("Expected only one bar");
+""" + disable + """
+if (created.length !== 1 || created[0] !== custom) throw Error("Unexpected panel removal");
+""" + repair + repair + """
+if (created.length !== 2 || created[1].location !== "bottom") throw Error("Repair recreated the bar");
+var savedDock = created[1];
+""" + enable + disable + """
+if (created.length !== 2 || created[0] !== custom || created[1] !== savedDock) throw Error("Dock changed");
+"""
+    execute(scenario, APPS)
+
+
 def test_failed_panel_repair_removes_only_its_own_panels():
     repair = layout.panel_repair_script({"launcher": "keep", "dock_visibility": "none"})
     scenario = """

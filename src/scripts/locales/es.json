@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "¿Eliminar permanentemente todos los elementos de la papelera?",
   "Emptying…": "Vaciando la papelera…",
   "Items in the trash: %1": "Elementos en la papelera: %1",
-  "The trash is empty": "La papelera está vacía"
+  "The trash is empty": "La papelera está vacía",
+  "Adapt to wallpaper": "Adaptar al fondo",
+  "Audio inputs": "Entradas de audio",
+  "Fixed color": "Color fijo",
+  "Follow theme": "Seguir el tema",
+  "Install Liquid KDE Settings": "Instalar Ajustes de Liquid KDE",
+  "Sound Settings…": "Ajustes de sonido…",
+  "Text and icon color": "Color del texto y los iconos"
 }

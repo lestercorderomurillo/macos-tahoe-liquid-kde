@@ -35,7 +35,7 @@ def _autostart():
     return config / "autostart/mac-tahoe-update-notifications.desktop"
 
 
-def install(source):
+def install(source, *, enabled=True):
     source = Path(source).resolve()
     launcher = source / "installer"
     binary, desktop = _paths()
@@ -44,14 +44,17 @@ def install(source):
     for path, marker in ((binary, BINARY_MARKER), (desktop, DESKTOP_MARKER), (_autostart(), DESKTOP_MARKER)):
         if path.is_symlink() or (path.exists() and marker not in path.read_text(encoding="utf-8")):
             raise ValueError(f"Refusing to replace an unmanaged Settings launcher: {path}")
-    command = shlex.join((sys.executable, str(launcher), "--mode=settings"))
+    # Non-UI commands also serve Spotlight, the View menu and update checks.
+    # Keep those available when the user opts out of the settings application.
+    command = shlex.join((sys.executable, str(launcher), "--mode=settings")) + ' "$@"' if enabled else "systemsettings"
+    available = "test -r " + shlex.quote(str(launcher)) if enabled else "false"
     notifier = shlex.join((sys.executable, str(source / "src/scripts/release_updates.py")))
     personalization = shlex.join((sys.executable, str(source / "src/scripts/personalization_settings.py")))
     script = (f"#!/bin/sh\n{BINARY_MARKER}\n"
-              + "if [ \"$1\" = --available ]; then exec test -r " + shlex.quote(str(launcher)) + "; fi\n"
+              + "if [ \"$1\" = --available ]; then exec " + available + "; fi\n"
               + 'case "$1" in --watch-updates) exec ' + notifier + ' --watch;; --notify-updates) exec ' + notifier + ' --notify;; esac\n'
               + 'case "$1" in --view-state|--view-material|--view-opacity|--reduce-transparency) exec ' + personalization + ' "$@";; esac\n'
-              + "exec " + command + ' "$@"\n')
+              + "exec " + command + "\n")
     atomic_write(binary, script.encode())
     binary.chmod(0o755)
     # Desktop entry double quotes and field-code expansion have different
@@ -61,7 +64,11 @@ def install(source):
     content = ("[Desktop Entry]\nType=Application\nName=Liquid KDE Settings\n"
                "Name[es]=Ajustes de Liquid KDE\nName[uk]=Налаштування Liquid KDE\nIcon=preferences-system\n"
                f'Exec="{quoted}"\nTryExec={binary}\nStartupNotify=true\nCategories=Settings;DesktopSettings;\n{DESKTOP_MARKER}\n')
-    atomic_write(desktop, content.encode())
+    if enabled:
+        atomic_write(desktop, content.encode())
+    else:
+        # The ownership check above protects unrelated entries and symlinks.
+        desktop.unlink(missing_ok=True)
     startup = ("[Desktop Entry]\nType=Application\nName=Liquid KDE Update Notifications\n"
                f'Exec="{quoted}" --watch-updates\nOnlyShowIn=KDE;\nNoDisplay=true\n{DESKTOP_MARKER}\n')
     atomic_write(_autostart(), startup.encode())

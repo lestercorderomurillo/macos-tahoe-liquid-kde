@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "ごみ箱内のすべての項目を完全に削除しますか？",
   "Emptying…": "ごみ箱を空にしています…",
   "Items in the trash: %1": "ごみ箱内の項目: %1",
-  "The trash is empty": "ごみ箱は空です"
+  "The trash is empty": "ごみ箱は空です",
+  "Adapt to wallpaper": "壁紙に合わせる",
+  "Audio inputs": "オーディオ入力",
+  "Fixed color": "固定色",
+  "Follow theme": "テーマに従う",
+  "Install Liquid KDE Settings": "Liquid KDE 設定をインストール",
+  "Sound Settings…": "サウンド設定…",
+  "Text and icon color": "テキストとアイコンの色"
 }

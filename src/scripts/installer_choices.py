@@ -26,6 +26,7 @@ ENUMS = {
     "boot_icon": tuple(key for key in BOOT_ICONS if key != "keep"),
     "appearance": ("auto", "light", "dark"),
     "widget_dimming": ("auto", "always", "never"),
+    "panel_contrast": ("dynamic", "theme", "fixed"),
     "dock_scale": COMPONENT_SCALES,
     "launcher_scale": COMPONENT_SCALES,
     "dock_visibility": ("autohide", "none", "dodgewindows"),
@@ -94,6 +95,25 @@ def save_widget_dimming(mode: str) -> bool:
         "--file", "mactahoewidgetsrc", "--group", "Desktop", "--key", "DimMode", mode)
 
 
+def top_bar_preferences() -> dict:
+    bar = _appearance_kconfig("mactahoewidgetsrc").get("TopBar", {})
+    mode = bar.get("Contrast", "dynamic")
+    color = bar.get("Color", "#ffffff")
+    return dict(panel_contrast=mode if mode in ENUMS["panel_contrast"] else "dynamic",
+                panel_color=color if re.fullmatch(r"#[0-9a-fA-F]{6}", color) else "#ffffff")
+
+
+def save_top_bar(key: str, value: str) -> bool:
+    from utils import kw_write
+    if key == "panel_contrast" and value in ENUMS[key]:
+        entry = "Contrast"
+    elif key == "panel_color" and re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+        entry = "Color"
+    else:
+        return False
+    return kw_write("--file", "mactahoewidgetsrc", "--group", "TopBar", "--key", entry, value)
+
+
 def liquid_menu_settings() -> bool:
     menu = _appearance_kconfig("mactahoewidgetsrc").get("SystemMenu", {})
     return menu.get("UseLiquidSettings", "true").lower() == "true"
@@ -149,7 +169,7 @@ def defaults() -> dict:
         files="nautilus", nautilus_bookmarks=True, plymouth=True, boot_icon="apple", glass_style="normal",
         oled_care=False, oled_interval=5, oled_max_shift=8,
         desktop_widgets=True, widget_dimming=widget_dimming(), desktop_widget_selection=["calendar", "clock-analog", "photos"],
-        liquid_menu_settings=liquid_menu_settings(),
+        install_settings=True, liquid_menu_settings=liquid_menu_settings(), **top_bar_preferences(),
         dock_show_recents=dock_recents_enabled(), dock_visibility=dock_visibility(), dock_scale="auto", dock_scale_explicit=False,
         launcher_scale="auto", dock_appearance="auto", dock_apps=[], dock_apps_source="native", dock_add_flathub=False,
     )
@@ -175,6 +195,8 @@ def validate(value: object) -> dict:
     for key, maximum in (("oled_interval", 59), ("oled_max_shift", 16)):
         if type(result[key]) is not int or not 1 <= result[key] <= maximum:
             raise ValueError(f"Invalid range: {key}")
+    if not isinstance(result["panel_color"], str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", result["panel_color"]):
+        raise ValueError("Invalid top bar color")
     validate_material(result["material_blend"])
     widgets = result["desktop_widget_selection"]
     if (not isinstance(widgets, list)
@@ -214,7 +236,9 @@ def installed_choices() -> dict | None:
                     if not isinstance(stored, dict) or not stored:
                         return None
                     stored.pop("preserved_icon", None)
-                    stored["liquid_menu_settings"] = liquid_menu_settings()
+                    stored.update(top_bar_preferences())
+                    if stored.get("install_settings", True):
+                        stored["liquid_menu_settings"] = liquid_menu_settings()
                     stored["widget_dimming"] = widget_dimming()
                     stored["always_show_spotlight"] = always_show_spotlight()
                     from material_templates import live_blend

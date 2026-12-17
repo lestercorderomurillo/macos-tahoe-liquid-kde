@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "Eliminare definitivamente tutti gli elementi nel cestino?",
   "Emptying…": "Svuotamento del cestino…",
   "Items in the trash: %1": "Elementi nel cestino: %1",
-  "The trash is empty": "Il cestino è vuoto"
+  "The trash is empty": "Il cestino è vuoto",
+  "Adapt to wallpaper": "Adatta allo sfondo",
+  "Audio inputs": "Ingressi audio",
+  "Fixed color": "Colore fisso",
+  "Follow theme": "Segui il tema",
+  "Install Liquid KDE Settings": "Installa le impostazioni di Liquid KDE",
+  "Sound Settings…": "Impostazioni audio…",
+  "Text and icon color": "Colore del testo e delle icone"
 }

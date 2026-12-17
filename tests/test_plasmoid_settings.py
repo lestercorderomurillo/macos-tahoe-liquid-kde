@@ -36,6 +36,33 @@ def test_installed_settings_records_its_source(tmp_path, monkeypatch, golden_gat
     assert not record.exists()
 
 
+def test_settings_can_be_removed_and_restored_independently(sandbox, monkeypatch):
+    import os
+    import subprocess
+    import settings_launcher
+
+    source = sandbox / "edition"
+    source.mkdir()
+    (source / "installer").write_text("print('themed')")
+    binary, desktop = settings_launcher._paths()
+    settings_launcher.install(source)
+    assert desktop.exists()
+    kde = binary.with_name("systemsettings")
+    kde.write_text("#!/bin/sh\necho kde\n")
+    kde.chmod(0o755)
+    monkeypatch.setenv("PATH", str(kde.parent) + os.pathsep + os.environ["PATH"])
+    settings_launcher.install(source, enabled=False)
+    assert not desktop.exists()
+    assert subprocess.run([binary, "--available"]).returncode != 0
+    assert subprocess.check_output([binary, "--section=volume"], text=True).strip() == "kde"
+    assert settings_launcher._installed_source_record().is_file()
+    settings_launcher.install(source)
+    assert desktop.exists()
+    assert subprocess.check_output([binary], text=True).strip() == "themed"
+    settings_launcher.uninstall()
+    assert not binary.exists() and not desktop.exists()
+
+
 def test_system_menu_preferences_use_the_applet_appearance_group(monkeypatch):
     plugin = system_menu_preferences.PLUGIN
     qml = Path(__file__).resolve().parents[1] / "src/offline/plasmoids" / plugin / "qml"

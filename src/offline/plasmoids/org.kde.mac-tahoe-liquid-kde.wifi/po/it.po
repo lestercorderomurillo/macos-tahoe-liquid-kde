@@ -44,6 +44,9 @@ msgstr "%1%"
 msgid "%1/s"
 msgstr "%1/s"
 
+msgid "Audio inputs"
+msgstr "Ingressi audio"
+
 msgid "Audio outputs"
 msgstr "Uscite audio"
 
@@ -194,6 +197,9 @@ msgstr "Nessun adattatore Bluetooth"
 msgid "No Wi-Fi adapter"
 msgstr "Nessun adattatore Wi-Fi"
 
+msgid "No audio input"
+msgstr "Nessun ingresso audio"
+
 msgid "No audio output"
 msgstr "Nessuna uscita audio"
 
@@ -304,6 +310,9 @@ msgstr "Mostra le icone nascoste"
 
 msgid "Sound"
 msgstr "Audio"
+
+msgid "Sound Settings…"
+msgstr "Impostazioni audio…"
 
 msgid "Unavailable"
 msgstr "Non disponibile"

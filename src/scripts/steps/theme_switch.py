@@ -287,6 +287,7 @@ def install() -> None:
     _teardown_gtk_sync_autostart()
 
     BIN_DEST.parent.mkdir(parents=True, exist_ok=True)
+    options = {}
     if PY_SRC.is_file():
         from glass_surface_settings import atomic_write
         from installer_choices import installed_choices, selected
@@ -354,7 +355,7 @@ def install() -> None:
     if BIN_DEST.is_file() and BIN_DEST.stat().st_mode & 0o111:
         from settings_launcher import install as install_settings_launcher
         try:
-            install_settings_launcher(REPO_ROOT)
+            install_settings_launcher(REPO_ROOT, enabled=options.get("install_settings", True))
         except (OSError, ValueError) as error:
             fail(tr("Could not install desktop settings launcher: {error}", error=error))
         AUTOSTART_DIR.mkdir(parents=True, exist_ok=True)

@@ -2041,5 +2041,12 @@
   "Permanently delete all items in the trash?": "कूड़ेदान की सभी वस्तुओं को हमेशा के लिए मिटाएँ?",
   "Emptying…": "कूड़ेदान खाली किया जा रहा है…",
   "Items in the trash: %1": "कूड़ेदान में वस्तुएँ: %1",
-  "The trash is empty": "कूड़ेदान खाली है"
+  "The trash is empty": "कूड़ेदान खाली है",
+  "Adapt to wallpaper": "वॉलपेपर के अनुसार",
+  "Audio inputs": "ऑडियो इनपुट",
+  "Fixed color": "निश्चित रंग",
+  "Follow theme": "थीम के अनुसार",
+  "Install Liquid KDE Settings": "Liquid KDE सेटिंग्स इंस्टॉल करें",
+  "Sound Settings…": "ध्वनि सेटिंग्स…",
+  "Text and icon color": "टेक्स्ट और आइकन का रंग"
 }

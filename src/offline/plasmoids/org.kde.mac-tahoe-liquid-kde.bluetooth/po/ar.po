@@ -44,6 +44,9 @@ msgstr "%1٪"
 msgid "%1/s"
 msgstr "%1/ث"
 
+msgid "Audio inputs"
+msgstr "مدخلات الصوت"
+
 msgid "Audio outputs"
 msgstr "أجهزة الصوت"
 
@@ -194,6 +197,9 @@ msgstr "لا يوجد جهاز إعداد Bluetooth"
 msgid "No Wi-Fi adapter"
 msgstr "رقم Wi-Fi"
 
+msgid "No audio input"
+msgstr "لا يوجد إدخال صوتي"
+
 msgid "No audio output"
 msgstr "لا خروج صوتية"
 
@@ -304,6 +310,9 @@ msgstr "أظهر الأيقونات المخفية"
 
 msgid "Sound"
 msgstr "صوت"
+
+msgid "Sound Settings…"
+msgstr "إعدادات الصوت…"
 
 msgid "Unavailable"
 msgstr "غير متاح"

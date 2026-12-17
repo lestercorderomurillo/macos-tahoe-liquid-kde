@@ -7,6 +7,50 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Top bar, Settings and Control Center candidate
+
+On 2026-12-16 the installer and shared desktop components were exercised
+on a disposable KDE neon Wayland session with Plasma 6.8.1 and Qt 6.11.1.
+The launcher and global menu were built from the candidate. The session
+used the prepared image's compositor and installed desktop as its base.
+
+- A custom wallpaper plugin played a looping H.264 clip with four seconds
+  each of black and white. It exposed neither an Image nor a Video setting.
+  The menu, status items and clock switched together to white over black
+  and black over white. Two custom PNG wallpapers produced the same result.
+  With Follow theme selected, Breeze Dark gave white text and Breeze Light
+  gave black text. The fixed color selected in Settings appeared on the bar.
+- The Spanish Settings page saved all three modes immediately. Choosing
+  #146AD8 with a scripted color dialog updated the saved color. Neither
+  preference created a pending reinstall. Turning off the bar left Settings
+  enabled. Turning off Settings left the bar enabled. Offscreen tests
+  exercised disabling and restoring the launcher and KDE fallback.
+- Removing the bar, repairing the layout while disabled and enabling the
+  bar twice kept Dock 630 and its three widget IDs. The final restored bar
+  placed Control Center next to the other status items. A two-screen
+  JavaScript test also checked preservation of a custom panel.
+- In the live popup, selecting Speakers and Microphone changed both
+  PipeWire defaults, as confirmed by pactl. A separate private audio server
+  exercised input and output selection, volume, mute, device removal and
+  disconnection. The final popup and its navigation were readable on both
+  video frames without a compositor sample.
+
+The broad local run passed 794 tests and caught a stale component manifest
+after a QML edit. After regeneration, 171 focused tests passed, including
+the manifest check, the installer flow for both editions, opt-out
+combinations and panel repair. Another 15 checks passed for desktop
+widgets, Settings handoff and Panel Colorizer. The separate v0.108.0
+backport of #191 passed seven dependency and fallback checks.
+
+The two VM sessions used about 16 minutes total. The second overlay
+directory occupied 2.9 GiB before shutdown. QEMU reported a fault during
+teardown after captures. Both disposable overlays were removed. Plasma
+also logged an effectiveStatus reference error from the stock notifications
+applet during panel removal. The live panel checks completed afterward.
+Coverage excludes the actual Waves and Waywallen plugins, a lock and unlock
+cycle, physical audio hardware, a multi-monitor desktop, a complete paired
+installation and a published update.
+
 ## Published experimental v0.110.1 update
 
 On 2026-12-16, an isolated clean v0.110.0 checkout ran

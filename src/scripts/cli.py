@@ -1339,8 +1339,11 @@ def _run_install_steps(feat: dict[str, object]) -> int:
 
     progress_event('phase', id='build', state='done' if _build_features(feat) else 'skipped')
     progress_event('phase', id='install', state='running')
-    from installer_choices import keep_panel_layout, selected
+    from installer_choices import installed_choices, keep_panel_layout, selected
     keep_layout = keep_panel_layout()
+    # Capture the previous choice before replacing the installed switcher.
+    options = selected()
+    previous = installed_choices() if keep_layout and options else None
     if not keep_layout and selected().get("launcher") == "keep" and not run_phase("clipboard", "uninstall"):
         return 1
     if keep_layout and should_process("plasmoids", feat):
@@ -1439,6 +1442,9 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         if not keep_layout and not feat.get("layout", True) and step_exists("layout"):
             run_phase("layout", "migrate_dock_preset")
         if keep_layout and step_exists("layout"):
+            if options and options["panel"] != (previous or {}).get("panel", True):
+                if not run_phase("layout", "set_top_bar"):
+                    return 1
             if not run_phase("layout", "repair_kept_dock_motion"):
                 return 1
         elif step_exists("layout") and (feat.get("layout", True) or _layout_is_installed()):
@@ -1457,15 +1463,19 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         step('Skipping Activation')
         note(tr('--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.'))
 
-    if not errors and selected():
-        from installer_choices import save_dock_recents, save_liquid_menu_settings, save_spotlight, save_widget_dimming
-        if not save_liquid_menu_settings(selected()["liquid_menu_settings"]):
+    if not errors and options:
+        from installer_choices import (save_dock_recents, save_liquid_menu_settings, save_spotlight,
+                                       save_top_bar, save_widget_dimming)
+        for key in ("panel_color", "panel_contrast"):
+            if not save_top_bar(key, options[key]):
+                fail(tr("Save failed"))
+        if not save_liquid_menu_settings(options["install_settings"] and options["liquid_menu_settings"]):
             fail(tr("Save failed"))
-        if selected()["dock"] and not save_dock_recents(selected()["dock_show_recents"]):
+        if options["dock"] and not save_dock_recents(options["dock_show_recents"]):
             fail(tr("Save failed"))
-        if not save_widget_dimming(selected()["widget_dimming"]):
+        if not save_widget_dimming(options["widget_dimming"]):
             fail(tr("Save failed"))
-        if not save_spotlight(selected()["always_show_spotlight"]):
+        if not save_spotlight(options["always_show_spotlight"]):
             fail(tr("Could not save the Spotlight search preference."))
     return 1 if errors else 0
 

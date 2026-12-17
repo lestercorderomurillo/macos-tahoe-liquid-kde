@@ -808,19 +808,23 @@ def test_run_install_body_stops_before_download_when_deps_fail(
     assert cli_module._run_install_body({}) == 1
 
 
-@pytest.mark.parametrize("existing,reset,layout_runs", [
-    (False, False, False), (True, False, False), (True, True, True),
+@pytest.mark.parametrize("existing,reset,layout_runs,old_bar,new_bar", [
+    (False, False, False, True, True), (True, False, False, True, True),
+    (True, True, True, True, True), (True, False, False, True, False),
+    (True, False, False, False, True), (True, False, False, False, False),
+    (True, True, True, True, False),
 ])
 @pytest.mark.parametrize("file_manager", ["nautilus", "dolphin", "keep"])
 def test_wizard_update_preserves_layout_and_respects_file_manager(
-        monkeypatch, cli_module, sandbox, existing, reset, layout_runs, file_manager):
+        monkeypatch, cli_module, sandbox, existing, reset, layout_runs, old_bar, new_bar, file_manager):
     import desktop_backup
     import json
     import installer_choices
     from steps import nautilus
 
     monkeypatch.setattr(desktop_backup, "_theme_targets", lambda name: [])
-    selected = installer_choices.defaults() | {"reset_layout": reset, "files": file_manager}
+    monkeypatch.setattr(installer_choices, "installed_choices", lambda: {"panel": old_bar} if existing else None)
+    selected = installer_choices.defaults() | {"reset_layout": reset, "files": file_manager, "panel": new_bar}
     monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(selected))
     features = installer_choices.features(selected, cli_module.DEFAULT_FEATURES,
                                           existing_install=existing)
@@ -844,9 +848,11 @@ def test_wizard_update_preserves_layout_and_respects_file_manager(
         assert phases.index(("apply", "restart_plasma")) < phases.index(("layout", "install"))
     else:
         assert ("layout", "finish_reset") not in phases
+    assert phases.count(("layout", "set_top_bar")) == int(not reset and old_bar != new_bar)
     if not reset:
+        changes = ["set_top_bar"] if old_bar != new_bar else []
         assert [phase for step, phase in phases if step == "layout"] == [
-            "refresh_installed_packages", "repair_kept_dock_motion", "configure_component_scales"]
+            "refresh_installed_packages", *changes, "repair_kept_dock_motion", "configure_component_scales"]
     assert (("nautilus", "install") in phases) == (file_manager == "nautilus")
     assert defaults == ([(nautilus.DOLPHIN_DESKTOP, mime)
                          for mime in (nautilus.MIME_FOLDER, nautilus.MIME_SEARCH)]
