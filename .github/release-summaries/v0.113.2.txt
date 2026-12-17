@@ -1,0 +1,1 @@
+The installer now shows terminal options and reset instructions in all 15 translations. This update keeps the faster package checks and reduced background activity from v0.113.1.
