@@ -57,19 +57,34 @@ including on older releases, check the last 80 entries for the shell with
 Use `-b -1` for the previous boot if available. Review private information
 before sharing any journal output.
 
-The follower checks the shell's D-Bus owner every three seconds. When the
+The follower checks file metadata twice a second and reopens the settings
+on changes, after an interruption and once a minute as a fallback. It checks
+the shell's D-Bus owner every nine seconds when healthy and every three
+seconds between probes while waiting for a response. When the
 shell is missing, it pauses appearance changes, records the absence after
 30 seconds and leaves startup to the session manager. It waits 10 seconds
 after a replacement and 60 seconds after repeated changes within a minute.
 
 For a running shell the follower checks the UI using its unique D-Bus name.
-It pauses appearance changes on a timeout. After 30 seconds of consecutive
-timeouts from the same shell, it can request one recovery. A shell that has
-yet to answer gets 60 seconds. A bus error or a long observation gap resets
-the timeout count. The follower verifies the owner, user and process before
+It pauses appearance changes on a timeout. Recovery needs a full minute of
+consecutive UI timeouts from the same shell while KWin's main loop responds.
+A bus error, delayed probe, long observation gap or unresponsive compositor
+resets the count. When Linux pressure metrics are available, the same applies
+if the ten-second share of time with stalled tasks reaches 2% for memory,
+5% for I/O or 20% for CPU. After a UI timeout the follower also defers
+recovery if a GPU reports at least 90% utilization through DRM or
+`nvidia-smi`, or the NVIDIA query times out. Healthy sessions make no
+GPU queries. Without these counters the pressure and KWin checks still apply.
+The follower verifies the owner, user and process before
 requesting a managed restart. On OpenRC and dinit it uses Plasma's native
 `--replace` option. It never sends a kill signal or falls back to a second
 launch if the service manager refuses the request.
+
+To disable automatic restarts while keeping appearance synchronization and
+diagnostics, create an empty file named
+`$XDG_CONFIG_HOME/mac-tahoe-liquid-kde/disable-plasma-recovery` (by default
+`~/.config/mac-tahoe-liquid-kde/disable-plasma-recovery`). Remove it to
+allow recovery again. The monitor checks this file on each timeout.
 
 **Recovery stays paused until the same shell answers for five continuous
 minutes.** A timeout, failed probe, shell replacement or observation gap

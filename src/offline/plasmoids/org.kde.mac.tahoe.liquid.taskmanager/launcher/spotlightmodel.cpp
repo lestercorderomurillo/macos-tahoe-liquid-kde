@@ -25,11 +25,13 @@
 #include <QGuiApplication>
 #include <QMimeDatabase>
 #include <QProcess>
+#include <QPromise>
 #include <QStandardPaths>
 #include <QUrlQuery>
 #include <QtConcurrentRun>
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <utility>
 
 using namespace Qt::StringLiterals;
@@ -175,9 +177,22 @@ QString calculate(QString text)
     return values.size() == 1 && std::isfinite(values.first()) ? QString::number(values.first(), 'g', 12) : QString();
 }
 
-void addFiles(QList<Result> &out, const QString &query)
+using Search = QPromise<QList<Result>>;
+
+void addFiles(QList<Result> &out, const QString &query, const Search &search)
 {
-    QList<QUrl> urls;
+    constexpr int limit = 40;
+    QSet<QUrl> seen;
+    QMimeDatabase types;
+    const auto append = [&](const QUrl &url, bool indexed) {
+        if (!url.isLocalFile() || seen.contains(url)) return;
+        const QFileInfo info(url.toLocalFile());
+        const int rank = match(info.fileName(), query);
+        if ((!rank && !indexed) || !info.exists()) return;
+        seen.insert(url);
+        out << Result{SpotlightModel::File, info.fileName(), info.absolutePath(),
+                      types.mimeTypeForFile(info, QMimeDatabase::MatchExtension).iconName(), {}, url, {}, rank};
+    };
     if (query.size() >= 2) {
         const auto program = QStandardPaths::findExecutable(u"baloosearch6"_s);
         if (!program.isEmpty()) {
@@ -186,7 +201,8 @@ void addFiles(QList<Result> &out, const QString &query)
             if (proc.waitForFinished(450)) {
                 for (const auto &line : proc.readAllStandardOutput().split('\n')) {
                     const QString path = QFile::decodeName(line);
-                    if (path.startsWith(u'/')) urls << QUrl::fromLocalFile(path);
+                    if (path.startsWith(u'/')) append(QUrl::fromLocalFile(path), true);
+                    if (seen.size() >= limit || search.isCanceled()) return;
                 }
             } else {
                 proc.kill();
@@ -194,37 +210,38 @@ void addFiles(QList<Result> &out, const QString &query)
             }
         }
     }
-    const auto indexedCount = urls.size();
-    urls.append(KRecentDocument::recentUrls());
-    // Some desktops only record recently opened documents for cooperating apps.
-    // Browse the visible XDG folders as a fallback, without walking the home tree.
-    {
-        QFileInfoList recent;
-        for (auto location : {QStandardPaths::DocumentsLocation, QStandardPaths::DownloadLocation,
-                              QStandardPaths::PicturesLocation, QStandardPaths::DesktopLocation}) {
-            const auto dir = QStandardPaths::writableLocation(location);
-            if (dir.isEmpty()) continue;
-            QDirIterator it(dir, QDir::Files | QDir::Readable | QDir::NoSymLinks);
-            while (it.hasNext()) {
-                it.next();
-                if (match(it.fileName(), query)) recent.append(it.fileInfo());
-            }
+    if (search.isCanceled()) return;
+    for (const auto &url : KRecentDocument::recentUrls()) {
+        append(url, false);
+        if (seen.size() >= limit || search.isCanceled()) return;
+    }
+
+    // Keep only the missing rows. Equivalent timestamps retain directory
+    // order, as in the old stable sort. XDG locations can share a directory.
+    const auto remaining = limit - seen.size();
+    std::multimap<qint64, QUrl, std::greater<>> recent;
+    QSet<QString> visited;
+    for (auto location : {QStandardPaths::DocumentsLocation, QStandardPaths::DownloadLocation,
+                          QStandardPaths::PicturesLocation, QStandardPaths::DesktopLocation}) {
+        const auto dir = QStandardPaths::writableLocation(location);
+        if (dir.isEmpty() || visited.contains(dir)) continue;
+        visited.insert(dir);
+        QDirIterator it(dir, QDir::Files | QDir::NoSymLinks);
+        while (it.hasNext()) {
+            if (search.isCanceled()) return;
+            it.next();
+            if (!match(it.fileName(), query)) continue;
+            const auto info = it.fileInfo();
+            if (!info.isReadable()) continue;
+            const auto time = info.lastModified().toMSecsSinceEpoch();
+            if (std::ssize(recent) == remaining && time <= recent.rbegin()->first) continue;
+            const auto url = QUrl::fromLocalFile(info.absoluteFilePath());
+            if (seen.contains(url)) continue;
+            recent.emplace(time, url);
+            if (std::ssize(recent) > remaining) recent.erase(std::prev(recent.end()));
         }
-        std::stable_sort(recent.begin(), recent.end(), [](const auto &a, const auto &b) { return a.lastModified() > b.lastModified(); });
-        for (const auto &info : std::as_const(recent)) urls.append(QUrl::fromLocalFile(info.absoluteFilePath()));
     }
-    QSet<QUrl> seen;
-    QMimeDatabase types;
-    for (qsizetype i = 0; i < urls.size() && seen.size() < 40; ++i) {
-        const auto &url = urls.at(i);
-        if (!url.isLocalFile() || seen.contains(url)) continue;
-        QFileInfo info(url.toLocalFile());
-        int rank = match(info.fileName(), query);
-        if ((!rank && i >= indexedCount) || !info.exists()) continue;
-        seen.insert(url);
-        out << Result{SpotlightModel::File, info.fileName(), info.absolutePath(),
-                      types.mimeTypeForFile(info, QMimeDatabase::MatchExtension).iconName(), {}, url, {}, rank};
-    }
+    for (const auto &entry : recent) append(entry.second, false);
 }
 
 // All built-in system actions are listed in the Actions browser. Only installed
@@ -259,7 +276,7 @@ QList<SystemAction> systemActions()
     };
 }
 
-QList<Result> collect(const QString &query, SpotlightModel::Scope scope)
+QList<Result> collect(const QString &query, SpotlightModel::Scope scope, const Search &search)
 {
     QList<Result> rows;
     if (scope == SpotlightModel::Everywhere && query.startsWith(u'>')) {
@@ -282,6 +299,7 @@ QList<Result> collect(const QString &query, SpotlightModel::Scope scope)
     }
     if (scope != SpotlightModel::Files) {
         for (const auto &app : KService::allServices()) {
+            if (search.isCanceled()) return {};
             if (!app->isApplication() || app->noDisplay()) continue;
             if (scope != SpotlightModel::Actions) {
                 int rank = match(app->name(), query);
@@ -299,7 +317,8 @@ QList<Result> collect(const QString &query, SpotlightModel::Scope scope)
             }
         }
     }
-    if (scope == SpotlightModel::Everywhere || scope == SpotlightModel::Files) addFiles(rows, query);
+    if (search.isCanceled()) return {};
+    if (scope == SpotlightModel::Everywhere || scope == SpotlightModel::Files) addFiles(rows, query, search);
     std::stable_sort(rows.begin(), rows.end(), [&](const Result &a, const Result &b) {
         if (a.kind == SpotlightModel::Calculator || b.kind == SpotlightModel::Calculator) return a.kind != b.kind && a.kind == SpotlightModel::Calculator;
         if (scope == SpotlightModel::Actions && query.isEmpty() && a.description != b.description) {
@@ -434,6 +453,7 @@ void SpotlightModel::search(const QString &text, Scope scope)
     m_text = query;
     m_scope = scope;
     ++m_revision;
+    if (m_busy) m_worker.cancel();
     m_debounce.stop();
     m_searchPending = !query.isEmpty() || scope != Everywhere;
     replace({});
@@ -444,7 +464,9 @@ void SpotlightModel::startSearch()
     if (m_busy || (m_text.isEmpty() && m_scope == Everywhere)) return;
     m_busy = true;
     m_runningRevision = m_revision;
-    m_worker.setFuture(QtConcurrent::run(collect, m_text, m_scope));
+    m_worker.setFuture(QtConcurrent::run([text = m_text, scope = m_scope](Search &search) {
+        search.addResult(collect(text, scope, search));
+    }));
 }
 void SpotlightModel::replace(QList<Result> rows)
 {

@@ -18,12 +18,15 @@ import theme_switch as ts
 @pytest.fixture(autouse=True)
 def private_session(sandbox, monkeypatch):
     monkeypatch.setattr(ts, 'USER_SERVICE_MANAGER', ())
+    monkeypatch.setattr(ts, '_PROC_ROOT', sandbox / 'proc')
+    monkeypatch.setattr(ts, '_DRM_ROOT', sandbox / 'drm')
     monkeypatch.setenv('XDG_RUNTIME_DIR', str(sandbox))
     monkeypatch.setenv('XDG_SESSION_TYPE', 'wayland')
 
 
 @pytest.fixture
-def watcher_lock(sandbox):
+def watcher_lock(sandbox, monkeypatch):
+    monkeypatch.setattr(ts, '_kwin_responsive', lambda: True)
     with (sandbox / 'mac-tahoe-appearance-watch.lock').open('w+b') as lock:
         yield lock.fileno()
 
@@ -107,7 +110,7 @@ def test_missing_shell_or_bus_never_activates_plasma(monkeypatch):
             raise StopIteration
     monkeypatch.setattr(ts, '_run_user', bus)
     monkeypatch.setattr(ts, 'reconcile_appearance', lambda **kw: pytest.fail('touched desktop'))
-    monkeypatch.setattr(ts.time, 'monotonic', lambda: now)
+    monkeypatch.setattr(ts, '_observer_clock', lambda: now)
     monkeypatch.setattr(ts.time, 'sleep', sleep)
     with pytest.raises(StopIteration):
         ts.watch_system()
@@ -135,13 +138,13 @@ def test_one_attempt_survives_crashes_watcher_relaunch_and_long_freezes(
     monitor = ts._PlasmaMonitor(watcher_lock)
     assert monitor.check(0)
     responsive = False
-    for now in range(3, 33, 3):
+    for now in range(3, 63, 3):
         assert not monitor.check(now)
     assert attempts == []
-    assert not monitor.check(33)
+    assert not monitor.check(63)
     assert attempts == [owner]
-    for now in range(36, 3636, 3):
-        if now in (60, 720):
+    for now in range(66, 3636, 3):
+        if now in (72, 720):
             monitor = ts._PlasmaMonitor(watcher_lock)
         if now in (90, 120, 132, 156):
             owner = f':1.{now}'
@@ -185,7 +188,7 @@ def test_rearm_needs_five_continuous_healthy_minutes(watcher_lock, monkeypatch, 
     assert monitor.check(start + 300)
     assert os.fstat(watcher_lock).st_size == 0
     responsive = False
-    for now in range(start + 303, start + 345, 3):
+    for now in range(start + 303, start + 375, 3):
         assert not monitor.check(now)
     assert attempts == [owner]
 
@@ -212,10 +215,10 @@ def test_short_stalls_startup_and_probe_errors_do_not_accumulate(monkeypatch, wa
     for now in range(0, 129, 3):
         monitor.check(now)
     assert attempts == []
-    for now in range(180, 210, 3):
+    for now in range(180, 240, 3):
         monitor.check(now)
     assert attempts == []
-    assert not monitor.check(210)
+    assert not monitor.check(240)
     assert attempts == [owner]
 
 
@@ -325,7 +328,7 @@ def test_failed_sync_stops_reapplying_same_input_and_accepts_new_choice(monkeypa
     monkeypatch.setattr(ts, '_apply_unlocked', apply)
     monkeypatch.setattr(ts, '_plasma_owner', lambda: ':1.5')
     monkeypatch.setattr(ts, '_plasma_responsive', lambda owner: True)
-    monkeypatch.setattr(ts.time, 'monotonic', lambda: now)
+    monkeypatch.setattr(ts, '_observer_clock', lambda: now)
     monkeypatch.setattr(ts.time, 'sleep', sleep)
     with pytest.raises(StopIteration):
         ts.watch_system()
@@ -518,3 +521,110 @@ def test_login_job_and_crashing_helpers_have_start_limits(repo, sandbox, monkeyp
         assert 'StartLimitIntervalSec=10min' in unit
         assert 'StartLimitBurst=3' in unit
         assert 'LogRateLimitBurst=20' in unit
+
+
+@pytest.mark.parametrize('reason', ['cpu', 'memory', 'io', 'gpu', 'kwin', 'disabled', 'slow-probe', 'suspend'])
+def test_general_stall_does_not_spend_or_prime_recovery(reason, monkeypatch, watcher_lock):
+    attempts = []
+    pressure = ts._PROC_ROOT / 'pressure'
+    pressure.mkdir(parents=True)
+    gpu = ts._DRM_ROOT / 'card0/device/gpu_busy_percent'
+    disabled = ts._xdg_config() / 'mac-tahoe-liquid-kde/disable-plasma-recovery'
+    def probe(owner):
+        nonlocal clock
+        if reason == 'slow-probe' and 60 <= now < 150:
+            clock += 12
+        return now == 0
+    monkeypatch.setattr(ts, '_plasma_owner', lambda: ':1.6')
+    monkeypatch.setattr(ts, '_plasma_responsive', probe)
+    monkeypatch.setattr(ts, '_kwin_responsive', lambda: reason != 'kwin' or now < 60 or now >= 150)
+    monkeypatch.setattr(ts, '_recover_frozen_plasma', lambda owner: attempts.append(now) or True)
+    monkeypatch.setattr(ts, '_observer_clock', lambda: clock)
+    monitor = ts._PlasmaMonitor(watcher_lock)
+    for now in range(0, 211, 6):
+        clock = now
+        if now == 60:
+            if reason == 'gpu':
+                gpu.parent.mkdir(parents=True)
+                gpu.write_text('98')
+            elif reason == 'disabled':
+                disabled.parent.mkdir(exist_ok=True)
+                disabled.touch()
+            elif reason in ('cpu', 'io', 'memory'):
+                (pressure / reason).write_text('some avg10=35.00 avg60=1.00 avg300=0.2 total=13000\n')
+        if now == 150:
+            disabled.unlink(missing_ok=True)
+            gpu.unlink(missing_ok=True)
+            (pressure / reason).unlink(missing_ok=True)
+        if reason == 'suspend' and 60 <= now < 150:
+            continue
+        assert monitor.check(now) == (now == 0)
+        if now < 210:
+            assert os.fstat(watcher_lock).st_size == 0
+    assert attempts == [210]
+
+
+@pytest.mark.parametrize('outcome', ['ok', 'timeout', 'bus-error', 'missing'])
+def test_kwin_check_uses_live_ui_without_activating_it(outcome, monkeypatch):
+    monkeypatch.setattr(ts, '_shell_bus_value', lambda method, name: '' if outcome == 'missing' else ':1.10')
+    def run(command, **kwargs):
+        assert outcome != 'missing'
+        assert '--dest=:1.10' in command and command[-1] == 'org.kde.KWin.currentDesktop'
+        assert kwargs['observe'] and kwargs['timeout'] <= 2
+        if outcome == 'timeout':
+            raise subprocess.TimeoutExpired(command, 2)
+        return subprocess.CompletedProcess(command, int(outcome == 'bus-error'))
+    monkeypatch.setattr(ts, '_run_user', run)
+    assert ts._kwin_responsive() == (outcome == 'ok')
+
+
+def test_idle_follower_reopens_only_changed_settings(monkeypatch, sandbox):
+    now = 0
+    probes = []
+    reads = []
+    config = sandbox / '.config/kdeglobals'
+    config.write_text('Light')
+    def sleep(seconds):
+        nonlocal now
+        now += seconds
+        if 4 <= now < 5 and config.read_text() == 'Light':
+            new = config.with_suffix('.new')
+            new.write_text('Other')
+            new.replace(config)
+        if now >= 25:
+            raise StopIteration
+    monkeypatch.setattr(ts, '_plasma_owner', lambda: probes.append(now) or ':1.5')
+    monkeypatch.setattr(ts, '_plasma_responsive', lambda owner: True)
+    monkeypatch.setattr(ts, 'reconcile_appearance', lambda **kw: reads.append((now, config.read_text())) or True)
+    monkeypatch.setattr(ts, '_observer_clock', lambda: now)
+    monkeypatch.setattr(ts.time, 'sleep', sleep)
+    with pytest.raises(StopIteration):
+        ts.watch_system()
+    assert [value for _, value in reads] == ['Light', 'Other']
+    assert reads[1][0] <= 5
+    assert 2 <= len(probes) <= 4
+
+
+@pytest.mark.parametrize("output,busy", [("1\n90\n", True), ("[N/A]\n30\n", False), (None, True)])
+def test_nvidia_pressure_only_after_a_timeout(watcher_lock, monkeypatch, output, busy):
+    (ts._PROC_ROOT / "driver/nvidia/gpus").mkdir(parents=True)
+    calls = []
+
+    def run(command, **kwargs):
+        assert command == ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"]
+        assert kwargs["observe"] and kwargs["timeout"] == 2
+        calls.append(command)
+        if output is None:
+            raise subprocess.TimeoutExpired(command, 2)
+        return subprocess.CompletedProcess(command, 0, output)
+
+    monkeypatch.setattr(ts.shutil, "which", lambda binary: binary)
+    monkeypatch.setattr(ts, "_plasma_owner", lambda: ":1.7")
+    monkeypatch.setattr(ts, "_plasma_responsive", lambda owner: responsive)
+    monkeypatch.setattr(ts, "_run_user", run)
+    monitor = ts._PlasmaMonitor(watcher_lock)
+    responsive = True
+    assert monitor.check(0) and not calls
+    responsive = False
+    assert not monitor.check(9) and len(calls) == 1
+    assert (monitor.frozen_since is None) == busy

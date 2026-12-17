@@ -297,3 +297,50 @@ def test_spotlight_ukrainian_app_names_and_action_search(tmp_path, monkeypatch):
         assert any(result.kind == "action" and result.title == "Заблокувати екран"
                    for result in widget.results)
     widget.close()
+
+
+def test_native_recent_files_bounded_and_cancellable(sandbox, tmp_path, launcher_popup_module):
+    """A superseded query must never displace the newest 40 distinct files."""
+    documents = sandbox / "Documents"
+    documents.mkdir()
+    (sandbox / ".config/user-dirs.dirs").write_text(
+        'XDG_DOCUMENTS_DIR="$HOME/Documents"\nXDG_DOWNLOAD_DIR="$HOME/Documents"\n')
+    for index in range(85):
+        path = documents / f"frame-{index:02}.png"
+        path.touch()
+        os.utime(path, (1000 + index, 1000 + index))
+    (documents / ".frame-99.png").touch()
+    (documents / "frame-98.png").symlink_to(documents / "frame-00.png")
+    (documents / "frame-97.png").mkdir()
+    baloo = tmp_path / "baloosearch6"
+    baloo.write_text('#!/bin/sh\n/bin/sleep 0.25\nprintf "%s\\n" "$HOME/Documents/frame-00.png"\n')
+    baloo.chmod(0o755)
+    qml = tmp_path / "RecentFiles.qml"
+    qml.write_text("""
+import QtQuick
+import org.kde.mac.tahoe.launcher as Native
+Item {
+    Native.SpotlightModel {
+        id: model
+        onResultsChanged: {
+            if (searchPending) return
+            if (rowCount() !== 40) return Qt.exit(1)
+            for (let i = 0; i < 40; ++i) {
+                if (!fileAt(i).toString().endsWith("/frame-" + (84-i) + ".png"))
+                    return Qt.exit(2)
+            }
+            Qt.exit(0)
+        }
+    }
+    Component.onCompleted: model.search("older", Native.SpotlightModel.Files)
+    Timer {
+        interval: 120; running: true
+        onTriggered: model.search("", Native.SpotlightModel.Files)
+    }
+}
+""")
+    env = os.environ | {"QML_IMPORT_PATH": str(launcher_popup_module), "QT_QPA_PLATFORM": "offscreen",
+                        "QT_QUICK_BACKEND": "software", "PATH": str(tmp_path)}
+    result = subprocess.run([str(launcher_popup_module.parent / "dockgeometryprobe"), str(qml)],
+                            env=env, capture_output=True, text=True, timeout=15)
+    assert result.returncode == 0, result.stdout + result.stderr

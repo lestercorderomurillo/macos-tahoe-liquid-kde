@@ -18,6 +18,7 @@
 #include <QDBusServiceWatcher>
 #endif
 #include "surfaceoptics.h"
+#include "inkreadback.h"
 #include "build_identity.h"
 // KConfigSkeleton
 #include "glassconfig.h"
@@ -1805,12 +1806,16 @@ void BlurEffect::readInkPixels(const RenderTarget &renderTarget, const RenderVie
     if (found == m_inkRequests.end() || !BlurConfig::dynamicTinting()) return;
     auto &request = found->second;
     if (request.inkFrame != w->frameGeometry().toAlignedRect()) return;
-    if (deferInkRepaint(w, request)) return;
-    request.timer.start();
     auto *target = renderTarget.framebuffer();
-    struct Sample { int column; QPair<double, double> key; };
-    QMap<int, QList<Sample>> rows;
-    for (auto it = request.inkPixels.cbegin(); target && it != request.inkPixels.cend(); ++it) {
+    if (!target || request.inkPixels.isEmpty()) return;
+#if defined(GLASS_X11)
+    if (!damage.intersects(viewport.mapToRenderTarget(request.inkFrame))) return;
+#else
+    if (!damage.intersects(viewport.mapToDeviceCoordinatesAligned(Rect(request.inkFrame)))) return;
+#endif
+    if (deferInkRepaint(w, request)) return;
+    InkReadback::Rows rows;
+    for (auto it = request.inkPixels.cbegin(); it != request.inkPixels.cend(); ++it) {
         const auto key = it.key();
         const QPointF logical = QPointF(key.first, key.second) + w->frameGeometry().topLeft();
         const QPoint cell(qFloor(logical.x()), qFloor(logical.y()));
@@ -1828,33 +1833,25 @@ void BlurEffect::readInkPixels(const RenderTarget &renderTarget, const RenderVie
     }
     QJsonArray changed;
     if (!rows.isEmpty()) {
+        request.timer.start();
         GLFramebuffer::pushFramebuffer(target);
         GLint packBuffer = 0;
         glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
         glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-        const std::array<GLenum, 3> names{GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS};
-        std::array<GLint, 3> values{};
+        const std::array<GLenum, 4> names{GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS, GL_PACK_ALIGNMENT};
+        std::array<GLint, 4> values{};
         for (size_t i = 0; i < names.size(); ++i) {
             glGetIntegerv(names[i], &values[i]);
-            glPixelStorei(names[i], 0);
+            glPixelStorei(names[i], names[i] == GL_PACK_ALIGNMENT ? 4 : 0);
         }
-        for (auto row = rows.cbegin(); row != rows.cend(); ++row) {
-            int first = target->size().width(), last = 0;
-            for (const auto &sample : *row) {
-                first = std::min(first, sample.column);
-                last = std::max(last, sample.column);
-            }
-            QByteArray scanline((last - first + 1) * 4, 0);
-            glReadPixels(first, row.key(), last - first + 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, scanline.data());
-            for (const auto &sample : *row) {
-                const auto *rgb = reinterpret_cast<const uchar *>(scanline.constData()) + 4 * (sample.column - first);
-                const int color = (int(rgb[0]) << 16) | (int(rgb[1]) << 8) | rgb[2];
-                auto &old = request.inkPixels[sample.key];
-                if (old == color) continue;
-                old = color;
-                changed.append(QJsonArray{sample.key.first, sample.key.second, color});
-            }
-        }
+        InkReadback::sample(rows, [](const QRect &band, char *pixels) {
+            glReadPixels(band.x(), band.y(), band.width(), band.height(), GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+        }, [&](const auto &key, int color) {
+            auto &old = request.inkPixels[key];
+            if (old == color) return;
+            old = color;
+            changed.append(QJsonArray{key.first, key.second, color});
+        });
         for (size_t i = 0; i < names.size(); ++i) glPixelStorei(names[i], values[i]);
         glBindBuffer(GL_PIXEL_PACK_BUFFER, packBuffer);
         GLFramebuffer::popFramebuffer();
@@ -2983,7 +2980,8 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
             // One trailing repaint catches the settled frame of a transition;
             // unchanged notifications do not keep a polling repaint loop alive.
             blurInfo.contrastScheduled = true;
-            QTimer::singleShot(sampleInterval - blurInfo.contrastTimer.elapsed(), this, [this, w] {
+            QTimer::singleShot(std::chrono::milliseconds(std::max<qint64>(0, sampleInterval - blurInfo.contrastTimer.elapsed())),
+                               Qt::PreciseTimer, this, [this, w] {
                 const auto found = m_windows.find(w);
                 if (found == m_windows.end()) return;
                 found->second.contrastScheduled = false;

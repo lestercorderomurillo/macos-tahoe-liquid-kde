@@ -217,6 +217,10 @@ public:
         GlassInk::zonePoints(bounds, profile.value(u"sampleCount"_s).toInt(15), [&](QPointF p) {
             const QColor rendered = material ? material->at(p) : QColor();
             const QColor foreground = rendered.isValid() ? rendered : fill;
+            if (foreground.isValid() && foreground.alpha() == 255) {
+                samples.add(foreground);
+                return;
+            }
             QColor exact;
             // The blur grid can be absent on transparent panels.
             if (m_panel && m_panel->containmentType() != Plasma::Containment::Desktop
@@ -224,9 +228,7 @@ public:
                 m_pixels.locate(m_window->geometry(), u"mttkde-panel-ink"_s);
                 exact = m_pixels.at(p);
             }
-            if (foreground.isValid() && foreground.alpha() == 255) {
-                samples.add(foreground);
-            } else if (exact.isValid() || (!m_liveColors.isEmpty() && m_liveFrame == m_window->geometry())) {
+            if (exact.isValid() || (!m_liveColors.isEmpty() && m_liveFrame == m_window->geometry())) {
                 QColor surface = exact;
                 if (!surface.isValid()) surface = liveColor(p);
                 const auto frame = m_frame.at(p);

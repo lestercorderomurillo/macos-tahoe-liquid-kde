@@ -38,6 +38,7 @@ LAF_DARK = "org.kde.mac-tahoe-liquid-kde.dark"
 KVANTUM_THEME_LIGHT = "mac-tahoe-liquid-kde"
 KVANTUM_THEME_DARK = "mac-tahoe-liquid-kdeDark"
 _PROC_ROOT = Path("/proc")
+_DRM_ROOT = Path("/sys/class/drm")
 LEGACY_REDUCED_SUFFIX = "-ReducedTransparency"
 DEFAULT_WALLPAPER = "MacTahoe"
 INSTALLER_OPTIONS = {}
@@ -2558,6 +2559,62 @@ def record_plasma_event(event: str, changes: int = 0) -> None:
     plasma_log(f"{stamp} {session} {event} | changes/60s={changes}" + _plasma_service_details())
 
 
+def _observer_clock():
+    # Unlike CLOCK_MONOTONIC this includes time spent suspended.
+    return time.clock_gettime(time.CLOCK_BOOTTIME)
+
+
+def _system_under_pressure():
+    """Read Linux stall percentages only after a timeout. Low free RAM or
+    a large, inactive swap allocation alone says nothing about progress."""
+    for resource, limit in (("memory", 2), ("io", 5), ("cpu", 20)):
+        try:
+            for line in (_PROC_ROOT / "pressure" / resource).read_text().splitlines():
+                if line.startswith("some "):
+                    for field in line.split():
+                        if field.startswith("avg10=") and float(field[6:]) >= limit:
+                            return True
+        except (OSError, ValueError):
+            # PSI is optional. Still require a responsive compositor.
+            continue
+    return False
+
+
+def _gpu_busy():
+    # Only consult drivers on the timeout path. Do not wake suspended GPUs
+    # to sample an otherwise healthy desktop.
+    for path in _DRM_ROOT.glob("card[0-9]*/device/gpu_busy_percent"):
+        try:
+            if int(path.read_text()) >= 90:
+                return True
+        except (ValueError, OSError):
+            continue
+    if (_PROC_ROOT / "driver/nvidia/gpus").is_dir() and shutil.which("nvidia-smi"):
+        try:
+            result = _run_user(["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
+                               timeout=2, capture=True, observe=True)
+            return any(int(line) >= 90 for line in result.stdout.splitlines() if line.strip().isdecimal())
+        except subprocess.TimeoutExpired:
+            return True
+        except (OSError, subprocess.SubprocessError, UnicodeError):
+            pass
+    return False
+
+
+def _kwin_responsive():
+    # Peer.Ping can be served by Qt's D-Bus thread even if rendering is
+    # blocked. currentDesktop requires a reply from KWin's main loop.
+    owner = _shell_bus_value("GetNameOwner", "org.kde.KWin")
+    if not owner.startswith(":"):
+        return False
+    try:
+        return _run_user(["dbus-send", "--session", "--print-reply", "--dest=" + owner,
+                          "/KWin", "org.kde.KWin.currentDesktop"],
+                         capture=True, timeout=2, observe=True).returncode == 0
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return False
+
+
 class _PlasmaMonitor:
     """One freeze recovery until the same shell has responded for five minutes."""
 
@@ -2567,7 +2624,6 @@ class _PlasmaMonitor:
         self.lock_fd = lock_fd
         self.paused = bool(os.fstat(lock_fd).st_size)
         self.healthy_since = self.frozen_since = self.last_probe = None
-        self.responded = False
         self.owner = ""
         self.missing_since = None
         self.changes = []
@@ -2602,9 +2658,8 @@ class _PlasmaMonitor:
         return now >= self.resume
 
     def check(self, now):
+        started = _observer_clock()
         owner = _plasma_owner()
-        if owner != self.owner:
-            self.responded = False
         if not self.ready(owner, now):
             self.healthy_since = self.frozen_since = None
             return False
@@ -2619,7 +2674,6 @@ class _PlasmaMonitor:
             if responsive is None:
                 self.healthy_since = None
                 return True
-            self.responded = True
             if self.healthy_since is None:
                 self.healthy_since = now
             if self.paused and now - self.healthy_since >= 300:
@@ -2634,10 +2688,16 @@ class _PlasmaMonitor:
             return True
 
         self.healthy_since = None
+        # Only a stall isolated to Plasma counts. Restart the full window
+        # after system pressure, a slow observer or a blocked compositor.
+        if ((_xdg_config() / "mac-tahoe-liquid-kde/disable-plasma-recovery").exists()
+                or _system_under_pressure() or not _kwin_responsive() or _gpu_busy()
+                or _observer_clock() - started > 6):
+            self.frozen_since = None
+            return False
         if self.frozen_since is None:
             self.frozen_since = now
-        # Allow extra time for a shell that is still starting up.
-        if now - self.frozen_since < (30 if self.responded else 60):
+        if now - self.frozen_since < 60:
             return False
         if self.paused:
             self.report("freeze recovery paused", now)
@@ -2713,29 +2773,55 @@ def _recover_frozen_plasma(owner) -> bool:
     return True
 
 
+def _appearance_revision(paths):
+    # Treat atomic replacements and changes to kdedefaults as writes too.
+    revision = [detect_mode_by_time()]
+    for path in paths:
+        try:
+            info = path.stat()
+            revision.append((info.st_ino, info.st_mtime_ns, info.st_ctime_ns, info.st_size))
+        except OSError:
+            revision.append(None)
+    return revision
+
+
 def _follow_appearance(lock_fd):
     monitor = _PlasmaMonitor(lock_fd)
-    next_check = next_sync = time.monotonic()
+    config = _xdg_config()
+    paths = [config / name for name in (
+        "kdeglobals", "kdedefaults/kdeglobals", "plasmarc", "kdedefaults/plasmarc",
+        "Kvantum/kvantum.kvconfig", "gtk-3.0/settings.ini", "dconf/user")]
+    paths.append(_appearance_state_path())
+    previous = None
+    next_check = next_sync = refresh = _observer_clock()
     failures = 0
     while True:
-        now = time.monotonic()
+        now = _observer_clock()
         if now >= next_check:
             ready = monitor.check(now)
-            next_check = now + 3
-        if ready and now >= next_sync:
+            next_check = now + (9 if ready else 3)
+            if not ready:
+                previous = None
+        revision = _appearance_revision(paths) if ready and now >= next_sync else None
+        if revision is not None and (revision != previous or now >= refresh):
             try:
                 success = reconcile_appearance(retry_pending=failures < 3)
             except (OSError, subprocess.SubprocessError, ValueError):
                 success = False
             if success:
+                # Keep the pre-read identity so changes during a transition
+                # are seen on the next tick. Periodically recover missed writes.
+                previous = revision
+                refresh = now + 60
                 failures = 0
                 monitor.reported.discard("appearance sync failed")
             else:
+                previous = None
                 failures = min(failures + 1, 3)
-                next_sync = time.monotonic() + (5, 30, 300)[failures - 1]
+                next_sync = _observer_clock() + (5, 30, 300)[failures - 1]
                 if failures == 3:
                     monitor.report("appearance sync failed", now)
-        time.sleep(0.25 if ready and not failures else 3)
+        time.sleep(0.5 if ready and not failures else 3)
 
 
 def watch_system() -> int:
