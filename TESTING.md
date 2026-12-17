@@ -7,6 +7,28 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended v0.112.0 release checks
+
+On 2026-12-16 the installer advanced two clean checkouts to `d36ef32ea899`
+using local release metadata and Git transport. The starting versions were
+v0.108.0 on Recommended and v0.111.0 on Experimental. Both displayed the
+new summary, kept their channel and reached VERSION 0.112.0 with a clean
+tree. Neither offered another update. The component manifest and 48 release
+and update tests passed.
+
+A fresh KDE neon Wayland guest ran the menu and Control Center from
+`96b275e64eda` on Plasma 6.8.1 and Qt 6.11.1. With the same gray background,
+choosing Black and White from the panel context menu changed the tray
+arrow, Wi-Fi, battery, Spotlight, Control Center, bell, date and time
+together. The session then returned to Adapt to wallpaper. The guest had
+one display. The check excluded third-party logos and physical Bluetooth
+devices. QEMU reported a teardown fault after guest poweroff. The temporary
+overlay was removed after about 2 minutes 25 seconds.
+
+The checks below cover the four choices, the v0.111.0 live wallpaper and
+audio scenarios and earlier experimental changes including Fedora Settings
+and freeze recovery. The prepublication updates exercised source checkouts.
+
 ## Four top bar text color choices
 
 On 2026-12-16, a disposable KDE neon Wayland session with Plasma 6.8.1 and

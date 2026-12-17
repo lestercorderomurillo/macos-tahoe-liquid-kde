@@ -1,27 +1,31 @@
 {
-  "version": "0.111.0",
+  "version": "0.112.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Menu bar contrast for video and custom wallpapers, theme and fixed color modes, independent installation choices for the bar and Liquid KDE Settings, and input and output selection in Control Center.",
+  "scope": "Recommended v0.112.0 adds four panel text color choices to the panel context menu, Desktop and Settings. It promotes the experimental updates since v0.108.0, including live wallpaper contrast, independent Settings and menu bar controls, the Fedora Settings fix, audio device selection and Plasma freeze recovery.",
   "checks": [
     {
-      "command": "PR #225 at 09fcb3825252 passed 22 checks including GitHub Actions runs 49950655230 and 49950655180. Candidate 14b96251c79d has identical implementation, tests and component hashes.",
+      "command": "The native menu suite and 217 targeted installer, localization and menu tests passed. Both wizard navigation cases also passed with the final Settings watcher. See the four-choice test record in TESTING.md.",
       "result": "passed"
     },
     {
-      "command": "KDE neon Plasma 6.8.1 Wayland with Qt 6.11.1. Verified H.264 and custom image contrast, theme and fixed color selection, independent Settings controls, bar removal and restoration, and live PipeWire input and output selection. See TESTING.md for details and teardown limits.",
+      "command": "KDE neon Wayland with Plasma 6.8.1 and Qt 6.11.1 loaded the candidate menu and Control Center. Confirmed the four choices, live Settings changes, white and black status icons, date and time, and restoration of the adaptive mode.",
       "result": "passed"
     },
     {
-      "command": "python3 src/scripts/component_manifest.py and 48 tests across test_release_evidence.py, test_release_update.py and test_auto_update.py passed.",
+      "command": "Reused the v0.111.0 video and image, panel removal and restoration, Settings and PipeWire checks from PR #225, and the prior Fedora and Plasma recovery checks in TESTING.md.",
       "result": "passed"
     },
     {
-      "command": "Isolated v0.110.1 checkout advanced to candidate 14b96251c79d using the installer with local release metadata and Git transport. Verified the summary, clean fast-forward, no repeat offer and no downgrade on Recommended.",
+      "command": "python3 src/scripts/component_manifest.py and all 48 tests in test_release_evidence.py, test_release_update.py and test_auto_update.py passed.",
+      "result": "passed"
+    },
+    {
+      "command": "The installer updated clean v0.108.0 Recommended and v0.111.0 Experimental checkouts to candidate d36ef32ea899 using local release data and Git transport. Verified the summary, version, commit, clean tree, retained channel and no repeat offer.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-16 the maintainer requested an experimental release after receiving the candidate screenshots and the test report for Tahoe PR #225. This approval covers the paired experimental release.",
-  "coverage_limits": "The component checks used a custom video plugin and virtual audio devices. They excluded the exact Waves and Waywallen plugins, lock and unlock, physical audio hardware and a live multi-monitor installation. QEMU reported a teardown fault after the captures. The prepublication upgrade checked the source tree.",
-  "source_sha256": "f5b6345a2df9c6cf028119a9286dd1734c1ad291c9b1c5f25dbdbde09143665b"
+  "approval": "On 2026-12-16 the maintainer requested the next minor release on Recommended after reviewing the four-choice panel, Desktop and Settings previews. The request covers both editions.",
+  "coverage_limits": "The live panel check covered one virtual display. Application logos with color and notification badges retain their artwork by design. The guest had no physical Bluetooth or audio devices. QEMU exited with a fault after guest shutdown. The upgrade checks covered source updates. See TESTING.md for earlier coverage and limits.",
+  "source_sha256": "816adbf5303cd656a0399b5126fac3be577d104fdc6173bdd75522c6ad5f1125"
 }
