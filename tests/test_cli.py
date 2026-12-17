@@ -808,6 +808,33 @@ def test_run_install_body_stops_before_download_when_deps_fail(
     assert cli_module._run_install_body({}) == 1
 
 
+def test_failed_activation_still_starts_plasma_monitor(cli_module, monkeypatch, sandbox):
+    import desktop_backup
+    from steps import theme_switch
+
+    # Failing the first activation step used to leave the session unprotected
+    # until the next login, even after a successful switcher replacement.
+    for name in ("run_preflight", "verify_plasma", "_check_selected_inputs", "_check_deps",
+                 "_prepare_downloads", "_run_builds_or_abort"):
+        monkeypatch.setattr(cli_module, name, lambda *args: True)
+    monkeypatch.setattr(cli_module, "INSTALL_ORDER", ())
+    monkeypatch.setattr(cli_module, "errors", [])
+    monkeypatch.setattr(desktop_backup, "record_component", lambda feature: None)
+    monkeypatch.setattr(theme_switch, "is_systemd", lambda: False)
+    switcher = sandbox / "mac-tahoe-theme-switch"
+    monkeypatch.setattr(theme_switch, "BIN_DEST", switcher)
+
+    def run_phase(feature, phase):
+        if (feature, phase) == ("theme_switch", "install"):
+            switcher.write_text('#!/bin/sh\nprintf "%s" "$1" > "$0.invocation"\n')
+            switcher.chmod(0o755)
+        return (feature, phase) != ("apply", "install")
+
+    monkeypatch.setattr(cli_module, "run_phase", run_phase)
+    assert cli_module._run_install_steps({"apply_theme": True}) == 1
+    assert (sandbox / "mac-tahoe-theme-switch.invocation").read_text() == "start-watcher"
+
+
 @pytest.mark.parametrize("existing,reset,layout_runs,old_bar,new_bar", [
     (False, False, False, True, True), (True, False, False, True, True),
     (True, True, True, True, True), (True, False, False, True, False),

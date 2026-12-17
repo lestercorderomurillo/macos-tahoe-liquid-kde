@@ -22,6 +22,7 @@
 #include <QKeySequence>
 #include <QRect>
 #include <QStringList>
+#include <QTimer>
 #include <qqmlregistration.h>
 #include <tasksmodel.h>
 
@@ -108,7 +109,7 @@ public:
 
     /// Swap the watched dbus service / object — called when the active
     /// window changes. Hooks the new importer up and tears down the old.
-    void updateApplicationMenu(const QString& serviceName, const QString& menuObjectPath);
+    void updateApplicationMenu(const QString& serviceName, const QString& menuObjectPath, bool localFallback = false);
 
     QString activeAppName() const;
     KService::Ptr windowClassOverride() const;
@@ -180,6 +181,7 @@ private:
     // Task tracking + menu source
 
     TaskManager::TasksModel* m_tasksModel;
+    QTimer m_windowUpdate;
     std::unique_ptr<QMenu> m_genericMenu;
     QPersistentModelIndex m_genericTarget;
     // Shown while no window is active, like the Finder menu on macOS (#159).

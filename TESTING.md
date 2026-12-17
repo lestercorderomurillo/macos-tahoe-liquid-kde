@@ -7,6 +7,40 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Plasma recovery and global menu focus changes
+
+On 2026-12-17 a Wayland session reproduced a sustained stall. KWin and
+the shell's D-Bus peer still responded, while the Plasma UI method timed
+out. A main-thread sample showed the global menu updating its fallback
+during a task change. Qt was rebuilding the menu repeater and collecting
+JavaScript objects. A single sample cannot identify the event that started
+the stall. The appearance monitor was absent. Once started, it requested
+one shell restart and rearmed after five healthy minutes.
+
+The native test on a private Xvfb display and session bus originally saw
+404 menu source change signals for a burst of 101 window switches. After
+the fix it observed one change to the final window. The applet also kept
+its menu during 100 focus cycles ending on the original window. The model,
+popup and composition tests passed with the current code and with the two
+model changes applied to the older v0.111.0 menu.
+
+In a disposable KDE neon Wayland session with Plasma 6.8.1 and Qt 6.11.1,
+the loaded global menu came from the candidate build (plugin SHA-256 prefix
+`edf56af3cb87`). The installer replaced the previous monitor. Interrupting
+activation restored a single session-owned watcher. Requesting another
+start preserved its PID and lock. Two windows without exported menus
+recorded 60 focus switches. All 110 shell UI probes returned within 16 ms
+and the shell PID stayed unchanged. The run used a 1.3 GiB overlay for
+about 3 minutes. QEMU reported a fault during teardown after guest shutdown.
+The overlay was removed.
+
+All 319 selected Python cases passed across the focused runs. Two cases
+that replace HOME needed the test environment's XDG overrides cleared.
+A prepared Golden Gate copy matched the shared sources and passed 29
+installer, navigation and monitor checks. The guest used one display.
+The tests covered interrupted activation and rapid focus changes. They
+did not reproduce the full duration of the original two-display session.
+
 ## Published recommended v0.112.0 update
 
 On 2026-12-16, [workflow 49984895335](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/49984895335)

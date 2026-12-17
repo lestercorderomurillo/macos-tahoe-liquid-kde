@@ -107,8 +107,8 @@ private Q_SLOTS:
         QTRY_VERIFY(model.tasksModel()->sourceModel());
         model.tasksModel()->setSourceModel(&tasks);
         Q_EMIT model.tasksModel()->activeTaskChanged();
-        QTRY_COMPARE(model.rowCount(), 4);
-        QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QString("&Edit"));
+        QTRY_COMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QString("&Edit"));
+        QCOMPARE(model.rowCount(), 4);
         auto actionAt = [&model](int row) {
             return model.index(row).data(AppMenuModel::ActionRole).value<QAction *>();
         };
@@ -148,8 +148,61 @@ private Q_SLOTS:
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus));
         tasks.removeRow(1);
         Q_EMIT model.tasksModel()->activeTaskChanged();
-        QTRY_COMPARE(model.rowCount(), 4);
-        QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
+        QTRY_COMPARE(model.activeAppName(), QStringLiteral("Finder"));
+        QCOMPARE(model.rowCount(), 4);
+    }
+    void coalescesGenericFocusChanges()
+    {
+        using Roles = TaskManager::AbstractTasksModel;
+        QStandardItemModel tasks(2, 1);
+        for (int i = 0; i < 2; ++i) {
+            const auto index = tasks.index(i, 0);
+            tasks.setData(index, true, Roles::IsWindow);
+            tasks.setData(index, QVariantList{i + 1}, Roles::WinIdList);
+            tasks.setData(index, i == 0, Roles::IsActive);
+            tasks.setData(index, i == 0, Roles::IsMinimizable);
+        }
+        AppMenuModel model;
+        QTRY_VERIFY(model.tasksModel()->sourceModel());
+        model.tasksModel()->setSourceModel(&tasks);
+        Q_EMIT model.tasksModel()->activeTaskChanged();
+        QTRY_COMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QString("&Edit"));
+        QCOMPARE(model.rowCount(), 4);
+        auto edit = [&model] {
+            return model.index(0).data(AppMenuModel::ActionRole).value<QAction *>();
+        };
+        QPointer<QAction> original(edit());
+        QVERIFY(original);
+        QSignalSpy changed(&model, &AppMenuModel::menuSourceAboutToChange);
+        QSignalSpy visibility(&model, &AppMenuModel::visibleChanged);
+        // Wayland may interleave deactivation, activation and more task changes
+        // in one dispatch. The intermediate windows never receive input.
+        for (int i = 0; i < 101; ++i) {
+            tasks.setData(tasks.index(i % 2, 0), false, Roles::IsActive);
+            Q_EMIT model.tasksModel()->activeTaskChanged();
+            tasks.setData(tasks.index((i + 1) % 2, 0), true, Roles::IsActive);
+            Q_EMIT model.tasksModel()->activeTaskChanged();
+        }
+        QCOMPARE(changed.count(), 0);
+        QTRY_VERIFY(original.isNull());
+        QCOMPARE(model.rowCount(), 4);
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(visibility.count(), 0);
+        auto *window = model.index(2).data(AppMenuModel::ActionRole).value<QAction *>();
+        QVERIFY(window && window->menu());
+        QVERIFY(!window->menu()->actions().first()->isEnabled());
+
+        // A partial D-Bus address still identifies the same generic window.
+        QPointer<QAction> current(edit());
+        changed.clear();
+        tasks.setData(tasks.index(1, 0), service, Roles::ApplicationMenuServiceName);
+        Q_EMIT model.tasksModel()->activeTaskChanged();
+        QCoreApplication::processEvents();
+        QCOMPARE(changed.count(), 0);
+        QVERIFY(current && current.data() == edit());
+        tasks.setData(tasks.index(1, 0), path, Roles::ApplicationMenuObjectPath);
+        QTRY_COMPARE(model.rowCount(), 5);
+        QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("File"));
     }
     void fallbackShortcutRequiresTheOriginalWindow()
     {
@@ -170,7 +223,8 @@ private Q_SLOTS:
         QTRY_VERIFY(model.tasksModel()->sourceModel());
         model.tasksModel()->setSourceModel(&tasks);
         Q_EMIT model.tasksModel()->activeTaskChanged();
-        QTRY_COMPARE(model.rowCount(), 4);
+        QTRY_COMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QString("&Edit"));
+        QCOMPARE(model.rowCount(), 4);
         QLineEdit editor(QStringLiteral("Original document"));
         editor.show();
         auto *connection = xcb_connect(nullptr, nullptr);
@@ -296,8 +350,8 @@ private Q_SLOTS:
         QVERIFY(QMetaObject::invokeMethod(&model, "onActiveWindowChanged"));
         QCOMPARE(model.rowCount(), 4);
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::ActiveStatus));
-        QTRY_COMPARE(model.rowCount(), 4);
-        QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
+        QTRY_COMPARE(model.activeAppName(), QStringLiteral("Finder"));
+        QCOMPARE(model.rowCount(), 4);
         QVERIFY(model.menuAvailable());
     }
     void activeApplicationWinsWhilePanelStillAcceptsInput()
@@ -317,7 +371,7 @@ private Q_SLOTS:
         model.tasksModel()->setSourceModel(&tasks);
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus));
         QTRY_VERIFY(model.tasksModel()->activeTask().isValid());
-        QCOMPARE(model.rowCount(), 0);
+        QTRY_COMPARE(model.rowCount(), 0);
         auto activate = [&](const QModelIndex& previous, const QModelIndex& next) {
             tasks.setData(previous, false, Roles::IsActive);
             tasks.setData(next, true, Roles::IsActive);
@@ -339,8 +393,8 @@ private Q_SLOTS:
         QTRY_VERIFY(!model.tasksModel()->activeTask().isValid());
         QCOMPARE(model.rowCount(), 5);
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::ActiveStatus));
-        QTRY_COMPARE(model.rowCount(), 4);
-        QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
+        QTRY_COMPARE(model.activeAppName(), QStringLiteral("Finder"));
+        QCOMPARE(model.rowCount(), 4);
     }
     void x11ActiveApplicationWinsWhilePanelStillAcceptsInput()
     {
@@ -377,7 +431,7 @@ private Q_SLOTS:
         model.setEnableGenericMenu(false);
         QVERIFY(model.setProperty("containmentStatus", Plasma::Types::AcceptingInputStatus));
         QTRY_VERIFY(model.tasksModel()->activeTask().isValid());
-        QCOMPARE(model.rowCount(), 2);
+        QTRY_COMPARE(model.rowCount(), 2);
         setWindowProperty("_NET_ACTIVE_WINDOW", {xcb_window_t(first.winId())});
         QTRY_COMPARE(model.rowCount(), 5);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("File"));
@@ -403,8 +457,8 @@ private Q_SLOTS:
         QCOMPARE(model.rowCount(), 1);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&Desktop"));
         model.setEnableGenericMenu(true);
-        QTRY_COMPARE(model.rowCount(), 4);
-        QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
+        QTRY_COMPARE(model.activeAppName(), QStringLiteral("Finder"));
+        QCOMPARE(model.rowCount(), 4);
     }
     void finderUsesThePreferredFileManager()
     {

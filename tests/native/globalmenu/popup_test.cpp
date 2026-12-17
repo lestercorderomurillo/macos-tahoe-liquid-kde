@@ -472,8 +472,8 @@ private Q_SLOTS:
         QTRY_VERIFY(model.tasksModel()->sourceModel());
         model.tasksModel()->setSourceModel(&tasks);
         Q_EMIT model.tasksModel()->activeTaskChanged();
+        QTRY_COMPARE(model.rowCount(), 6);
         QCOMPARE(model.activeAppName(), QStringLiteral("Finder"));
-        QCOMPARE(model.rowCount(), 6);
         QCOMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&File"));
         QCOMPARE(model.index(2).data(AppMenuModel::MenuRole).toString(), QStringLiteral("&Go"));
         QQuickWindow window;
@@ -626,7 +626,8 @@ private Q_SLOTS:
         QTRY_VERIFY(model.tasksModel()->sourceModel());
         model.tasksModel()->setSourceModel(&tasks);
         Q_EMIT model.tasksModel()->activeTaskChanged();
-        QTRY_COMPARE(model.rowCount(), 4);
+        QTRY_COMPARE(model.index(0).data(AppMenuModel::MenuRole).toString(), QString("&Edit"));
+        QCOMPARE(model.rowCount(), 4);
         if (exported) {
             model.updateApplicationMenu("org.mttkde.PopupTest", "/Menu");
             QTRY_COMPARE(model.rowCount(), 5);

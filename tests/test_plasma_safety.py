@@ -28,6 +28,52 @@ def watcher_lock(sandbox):
         yield lock.fileno()
 
 
+@pytest.mark.parametrize('activate,running', [(True, True), (True, False), (False, True), (False, False)])
+def test_interrupted_install_preserves_session_monitor(sandbox, monkeypatch, activate, running):
+    from steps import theme_switch as step
+
+    binary = sandbox / 'mac-tahoe-theme-switch'
+    binary.write_text('#!/bin/sh\nexit 1\n')
+    binary.chmod(0o755)
+    (sandbox / step.GTK_SYNC_DESKTOP).touch()
+    monkeypatch.setattr(step, 'BIN_DEST', binary)
+    monkeypatch.setattr(step, 'AUTOSTART_DIR', sandbox)
+    monkeypatch.setattr(step, 'is_systemd', lambda: True)
+    monkeypatch.setattr(step, '_watcher_pids', lambda: [123] if running else [])
+    unit = r'app-mac\x2dtahoe\x2dliquid\x2dkde\x2dgtk\x2dsync@autostart.service'
+    active = set()
+
+    def manager(command, *args):
+        if command == 'start':
+            active.add(args[0])
+        return command != 'is-active' or args[-1] in active
+
+    monkeypatch.setattr(step, '_user_service', manager)
+    monkeypatch.setattr(step, 'run_user', lambda *a, **kw: pytest.fail('duplicate watcher'))
+    with pytest.raises(KeyboardInterrupt):
+        with step.restore_watcher_after_install(activate=activate):
+            assert not active
+            raise KeyboardInterrupt
+    assert active == ({unit} if activate or running else set())
+
+
+@pytest.mark.parametrize('systemd', [False, True])
+def test_installer_falls_back_when_session_has_no_autostart_unit(sandbox, monkeypatch, systemd):
+    from steps import theme_switch as step
+
+    binary = sandbox / 'mac-tahoe-theme-switch'
+    binary.write_text('#!/bin/sh\nprintf "%s" "$1" > "$0.invocation"\n')
+    binary.chmod(0o755)
+    (sandbox / step.GTK_SYNC_DESKTOP).touch()
+    monkeypatch.setattr(step, 'BIN_DEST', binary)
+    monkeypatch.setattr(step, 'AUTOSTART_DIR', sandbox)
+    monkeypatch.setattr(step, 'is_systemd', lambda: systemd)
+    monkeypatch.setattr(step, '_user_service', lambda command, *args: command != 'is-active')
+    with step.restore_watcher_after_install(activate=True):
+        pass
+    assert (sandbox / 'mac-tahoe-theme-switch.invocation').read_text() == 'start-watcher'
+
+
 def test_owner_churn_pauses_changes_until_stable(monkeypatch, watcher_lock):
     monitor = ts._PlasmaMonitor(watcher_lock)
     assert monitor.ready(':1.1', 0)

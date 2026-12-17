@@ -1377,8 +1377,16 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         from steps.nautilus import _set_default, DOLPHIN_DESKTOP, MIME_FOLDER, MIME_SEARCH
         if not all(_set_default(DOLPHIN_DESKTOP, mime) for mime in (MIME_FOLDER, MIME_SEARCH)):
             fail("Could not select Dolphin as the default file manager")
+    from steps.theme_switch import restore_watcher_after_install
     record_component("theme_switch")
-    run_phase("theme_switch", "install")
+    with restore_watcher_after_install(activate=bool(feat.get("apply_theme", True))):
+        run_phase("theme_switch", "install")
+        return _finish_install(feat, keep_layout, options, previous)
+
+
+def _finish_install(feat, keep_layout, options, previous) -> int:
+    from desktop_backup import record_component
+    from installer_choices import selected
 
     step('Installing OLED Care')
     note(tr('Opt-in pixel shift that guards OLED panels against burn-in'))

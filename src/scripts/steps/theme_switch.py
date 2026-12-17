@@ -9,6 +9,7 @@
 from localization import tr
 from localization_bundle import standalone_source
 
+from contextlib import contextmanager
 import os
 import json
 import signal
@@ -46,6 +47,8 @@ def _managed_state_files() -> tuple[Path, ...]:
 # before replacement or removal.
 AUTOSTART_DIR = HOME / ".config/autostart"
 GTK_SYNC_DESKTOP = "mac-tahoe-liquid-kde-gtk-sync.desktop"
+# systemd-xdg-autostart-generator escapes dashes in the desktop file stem.
+_WATCHER_UNIT = "app-" + Path(GTK_SYNC_DESKTOP).stem.replace("-", r"\x2d") + "@autostart.service"
 
 # --auto only: session login service + 06:00/18:00
 # timer. --light/--dark pin the mode, so nothing is scheduled.
@@ -213,9 +216,38 @@ def _install_units() -> bool:
     return all(results)
 
 
+def _start_watcher() -> None:
+    if not BIN_DEST.is_file() or not os.access(BIN_DEST, os.X_OK):
+        return
+    # Use the same session-owned process as login. A detached subprocess can
+    # still be collected with the installer scope after its parent exits.
+    if (is_systemd() and (AUTOSTART_DIR / GTK_SYNC_DESKTOP).is_file()
+            and _user_service("daemon-reload")
+            and _user_service("start", _WATCHER_UNIT)
+            and _user_service("is-active", "--quiet", _WATCHER_UNIT)):
+        return
+    # OpenRC, dinit and sessions without the XDG autostart generator.
+    try:
+        result = run_user([str(BIN_DEST), "start-watcher"], check=False, timeout=10)
+        if result.returncode and os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+            warn(tr("{label} failed (exit {value2})", label="watch-system", value2=result.returncode))
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        warn(tr("{label} failed: {exc}", label="watch-system", exc=exc))
+
+
+@contextmanager
+def restore_watcher_after_install(*, activate: bool):
+    # install() stops the old follower before replacing it. Activation may
+    # return early or be cancelled long before the schedule is started.
+    resume = activate or bool(_watcher_pids())
+    try:
+        yield
+    finally:
+        if resume:
+            _start_watcher()
+
+
 def start_schedule() -> None:
-    if BIN_DEST.is_file():
-        run_user([str(BIN_DEST), "start-watcher"], check=False, timeout=10)
     if theme_mode() == "auto" and is_systemd():
         if not _user_service("start", UNITS[1]):
             warn(tr('Theme switch: user timer could not be started'))

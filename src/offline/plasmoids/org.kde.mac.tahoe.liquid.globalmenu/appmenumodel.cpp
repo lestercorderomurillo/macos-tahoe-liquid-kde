@@ -181,26 +181,32 @@ AppMenuModel::AppMenuModel(QObject* parent)
     , m_serviceWatcher(new QDBusServiceWatcher(this))
 {
     m_tasksModel->setFilterByScreen(!m_allScreens);
-    connect(m_tasksModel, &TaskManager::TasksModel::activeTaskChanged, this, &AppMenuModel::onActiveWindowChanged);
-    connect(m_tasksModel, &TaskManager::TasksModel::dataChanged,
-        [this](const QModelIndex& topLeft, const QModelIndex& bottomRight, const QList<int>& roles = QList<int>()) {
-            Q_UNUSED(topLeft)
-            Q_UNUSED(bottomRight)
+    // One Wayland dispatch can clear focus, select another window and publish
+    // its menu address in separate signals. Read the final task after dispatch
+    // so constructing a QML delegate cannot re-enter the task notification.
+    m_windowUpdate.setSingleShot(true);
+    connect(&m_windowUpdate, &QTimer::timeout, this, &AppMenuModel::onActiveWindowChanged);
+    const auto schedule = [this] {
+        if (!m_windowUpdate.isActive()) m_windowUpdate.start();
+    };
+    connect(m_tasksModel, &TaskManager::TasksModel::activeTaskChanged, this, schedule);
+    connect(m_tasksModel, &TaskManager::TasksModel::dataChanged, this,
+        [schedule](const QModelIndex&, const QModelIndex&, const QList<int>& roles) {
             if (roles.contains(TaskManager::AbstractTasksModel::ApplicationMenuObjectPath)
                 || roles.contains(TaskManager::AbstractTasksModel::ApplicationMenuServiceName)
                 || roles.contains(TaskManager::AbstractTasksModel::AppId)
                 || roles.contains(TaskManager::AbstractTasksModel::LauncherUrlWithoutIcon)
                 || roles.contains(TaskManager::AbstractTasksModel::LauncherUrl) || roles.isEmpty()) {
-                onActiveWindowChanged();
+                schedule();
             }
         });
-    connect(m_tasksModel, &TaskManager::TasksModel::activityChanged, this, &AppMenuModel::onActiveWindowChanged);
-    connect(m_tasksModel, &TaskManager::TasksModel::virtualDesktopChanged, this, &AppMenuModel::onActiveWindowChanged);
-    connect(m_tasksModel, &TaskManager::TasksModel::countChanged, this, &AppMenuModel::onActiveWindowChanged);
+    connect(m_tasksModel, &TaskManager::TasksModel::activityChanged, this, schedule);
+    connect(m_tasksModel, &TaskManager::TasksModel::virtualDesktopChanged, this, schedule);
+    connect(m_tasksModel, &TaskManager::TasksModel::countChanged, this, schedule);
     connect(m_tasksModel, &TaskManager::TasksModel::screenGeometryChanged, this, &AppMenuModel::screenGeometryChanged);
     // A focus change can arrive while the panel still accepts input. Replay
     // it when the panel releases focus, even if activeTask does not change again.
-    connect(this, &AppMenuModel::containmentStatusChanged, this, &AppMenuModel::onActiveWindowChanged);
+    connect(this, &AppMenuModel::containmentStatusChanged, this, schedule);
 
     connect(this, &AppMenuModel::modelNeedsUpdate, this, [this] {
         if (!m_updatePending) {
@@ -706,6 +712,7 @@ void AppMenuModel::update()
 
 void AppMenuModel::onActiveWindowChanged()
 {
+    m_windowUpdate.stop();
     const QModelIndex activeTaskIndex = m_tasksModel->activeTask();
     if (!activeTaskIndex.isValid() && showingFinder()) return;
     if (!activeTaskIndex.isValid() && m_containmentStatus == Plasma::Types::AcceptingInputStatus
@@ -722,7 +729,9 @@ void AppMenuModel::onActiveWindowChanged()
     if (m_enableGenericMenu && (filesWindow || !activeTaskIndex.isValid())) ensureFinderMenu();
     const QString objectPath = m_tasksModel->data(activeTaskIndex, TaskManager::AbstractTasksModel::ApplicationMenuObjectPath).toString();
     const QString serviceName = m_tasksModel->data(activeTaskIndex, TaskManager::AbstractTasksModel::ApplicationMenuServiceName).toString();
-    updateApplicationMenu(serviceName, objectPath);
+    const bool localFallback = (serviceName.isEmpty() || objectPath.isEmpty())
+        && (!activeTaskIndex.isValid() || activeTaskIndex.data(TaskManager::AbstractTasksModel::IsWindow).toBool());
+    updateApplicationMenu(serviceName, objectPath, localFallback);
     if (!activeTaskIndex.isValid()) updateFinderMenu();
     else if (serviceName.isEmpty() || objectPath.isEmpty()) updateGenericMenu();
     Q_EMIT activeAppNameChanged();
@@ -849,7 +858,7 @@ void AppMenuModel::updateFinderMenu()
 {
     ensureFinderMenu();
     if (m_menu == m_finderMenu.get()) return;
-    Q_EMIT menuSourceAboutToChange();
+    if (m_menu) Q_EMIT menuSourceAboutToChange();
     m_menu = m_finderMenu.get();
     setMenuAvailable(true);
     setVisible(true);
@@ -929,9 +938,9 @@ void AppMenuModel::setLoadingTitles(const QVariantList &titles)
 /// Swap the watched dbus service / object. The old importer is
 /// destroyed when ``m_importer`` is reassigned (unique_ptr); the new
 /// one starts publishing via ``modelNeedsUpdate``.
-void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QString& menuObjectPath)
+void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QString& menuObjectPath, bool localFallback)
 {
-    if (serviceName.isEmpty() && menuObjectPath.isEmpty() && m_genericMenu
+    if (localFallback && m_serviceName.isEmpty() && m_genericMenu
         && m_genericTarget.isValid() && m_genericTarget == m_tasksModel->activeTask()) return;
     if (m_serviceName == serviceName && m_menuObjectPath == menuObjectPath && m_importer) {
         QMetaObject::invokeMethod(m_importer.get(), "updateMenu", Qt::QueuedConnection);
@@ -960,12 +969,13 @@ void AppMenuModel::updateApplicationMenu(const QString& serviceName, const QStri
     m_genericMenu.reset();
     m_genericTarget = QPersistentModelIndex();
     ++m_shortcutGeneration;
-    setMenuAvailable(false);
+    // A local replacement is ready in this same call stack. Hiding the bar
+    // here would detach and rebuild its Repeater before the queued reset.
+    if (!localFallback) setMenuAvailable(false);
     Q_EMIT modelNeedsUpdate();
 
     if (serviceName.isEmpty() || menuObjectPath.isEmpty()) {
-        setMenuAvailable(false);
-        setVisible(false);
+        if (!localFallback) setVisible(false);
         m_serviceName = QString();
         m_menuObjectPath = QString();
         m_serviceWatcher->setWatchedServices({});
@@ -1120,7 +1130,7 @@ void AppMenuModel::updateGenericMenu()
         setVisible(true);
         return;
     }
-    Q_EMIT menuSourceAboutToChange();
+    if (m_menu) Q_EMIT menuSourceAboutToChange();
     m_menu.clear();
     m_genericMenu = std::make_unique<ShellMenu>();
     m_genericTarget = target;

@@ -11,6 +11,7 @@
 #include <QApplication>
 #include <QMenu>
 #include <QQuickWindow>
+#include <QSignalSpy>
 #include <QTest>
 #include <QQmlEngine>
 #include <QQmlProperty>
@@ -80,7 +81,23 @@ private Q_SLOTS:
         QTRY_VERIFY(tasks->sourceModel());
         tasks->setSourceModel(&source);
         Q_EMIT tasks->activeTaskChanged();
-        QTRY_VERIFY(model->property("menuAvailable").toBool());
+        auto *rows = qobject_cast<QAbstractItemModel *>(model);
+        QVERIFY(rows);
+        const int titleRole = rows->roleNames().key("activeMenu", -1);
+        QVERIFY(titleRole >= 0);
+        // Finder also has four entries. Wait for the actual target before
+        // opening a popup, then exercise a burst with no net focus change.
+        QTRY_COMPARE(rows->index(0, 0).data(titleRole).toString(), QStringLiteral("&Edit"));
+        QVERIFY(model->property("menuAvailable").toBool());
+        QSignalSpy sourceChanges(model, SIGNAL(menuSourceAboutToChange()));
+        for (int i = 0; i < 100; ++i) {
+            source.setData(task, false, Roles::IsActive);
+            Q_EMIT tasks->activeTaskChanged();
+            source.setData(task, true, Roles::IsActive);
+            Q_EMIT tasks->activeTaskChanged();
+        }
+        QCoreApplication::processEvents();
+        QCOMPARE(sourceChanges.count(), 0);
         auto *representation = item->fullRepresentationItem();
         QQmlProperty minimumWidth(representation, QStringLiteral("Layout.minimumWidth"), qmlContext(representation));
         QVERIFY(minimumWidth.isValid());
