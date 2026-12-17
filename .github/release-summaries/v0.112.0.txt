@@ -1,0 +1,1 @@
+Right-click the menu bar or open Desktop → Text Color to adapt to wallpapers and videos, follow the theme, or choose white or black. Switch speakers and microphones in Control Center. Turn off Settings and the bar separately. Includes the Fedora Settings fix and Plasma freeze recovery.
