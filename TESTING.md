@@ -7,6 +7,17 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published recommended v0.112.0 update
+
+On 2026-12-16, [workflow 49984895335](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/49984895335)
+published [v0.112.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.112.0) on Recommended.
+Two clean checkouts ran `./installer --check-update` anonymously against
+GitHub. Recommended on v0.108.0 and Experimental on v0.111.0 both offered
+the published version and summary. In each case `./installer --update`
+reached the tagged commit `f60dc9e01897` with VERSION 0.112.0 and a clean
+working tree. Both kept the selected channel and offered no further update.
+These checks exercised source upgrades. Desktop coverage is recorded below.
+
 ## Recommended v0.112.0 release checks
 
 On 2026-12-16 the installer advanced two clean checkouts to `d36ef32ea899`
