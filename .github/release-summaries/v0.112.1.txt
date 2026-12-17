@@ -1,0 +1,1 @@
+Fixes a Plasma freeze when switching windows quickly. The menu bar now waits for the final window before rebuilding its menus. The installer also restores the Plasma recovery monitor if an update is interrupted.
