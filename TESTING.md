@@ -7,6 +7,25 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Experimental v0.114.0 update
+
+On 2026-12-18 [workflow 50251023365](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50251023365)
+published [v0.114.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.114.0)
+as an Experimental prerelease. In a clean v0.113.3 checkout, the previous
+installer queried GitHub anonymously. Recommended stayed at v0.113.3.
+On Experimental, `./installer --check-update` offered v0.114.0 with the
+published summary. Running `./installer --update` reached the tagged commit
+`da5ca9c3112a` with VERSION 0.114.0, a clean tree and the Experimental
+channel retained. Another check found no further update. The updated
+checkout passed release evidence verification.
+
+All 19 [CI jobs](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50251023081)
+passed on the tagged commit, including Nix and the distribution checks.
+The four primary pytest groups reported 3,415 passes and 6 skips. Dock
+checks passed on [dev](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50251023223)
+and [main](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50251023322).
+The desktop measurements and coverage limits are recorded below.
+
 ## Experimental v0.114.0 upgrade rehearsal
 
 On 2026-12-18 the maintainer requested an Experimental release of the
