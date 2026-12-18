@@ -1,27 +1,31 @@
 {
-  "version": "0.113.2",
+  "version": "0.113.3",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "v0.113.2 restores translated installer help for the current reset instructions and adds the optional terminal help and option error in all 15 catalogs.",
+  "scope": "v0.113.3 restores the red background and top-right placement of unread counts on Dock icons in Tahoe and Golden Gate and preserves the icon size when a badge appears.",
   "checks": [
     {
-      "command": "Inspected v0.113.1 CI job 154652795668. All 15 previously failing test_every_python_message_has_a_complete_catalog cases passed in the corrected local suite.",
+      "command": "Reproduced #228 on v0.113.2 in KDE neon with Plasma 6.8.1 and Qt 6.11.1. Both edition modes went from a zero-height badge to a visible red count. Clearing and restoring counts reproduced the corrected frames.",
       "result": "passed"
     },
     {
-      "command": "Ran python3 -m pytest -q tests/test_multilanguage.py tests/test_localization.py tests/test_installer_ui.py with 270 passing cases and verified the component manifest.",
+      "command": "Ran tests/test_taskmanager_qml.py in the VM. All five cases passed, including both edition modes with magnification on and off. The same probe detected the regression in each mode on v0.113.2.",
       "result": "passed"
     },
     {
-      "command": "Checked ./installer --help and the ./install --no-terminal --uninstall rejection for all 15 translations.",
+      "command": "Ran 43 zoom, plasmoid and appearance checks and six targeted component cache checks. Verified the component manifest and matched the approved images and installed QML to the release candidate.",
       "result": "passed"
     },
     {
-      "command": "Used ./installer --check-update, --update and --check-update from v0.113.1 on Recommended with local release metadata. Verified the exact summary, clean 4e5ca0ddd993 checkout and saved channel.",
+      "command": "Rehearsed the Recommended upgrade from v0.113.2 with the installer in an isolated checkout and local release metadata. Verified the exact commit, version, summary, retained channel and clean checkout. A second check offered no update.",
+      "result": "passed"
+    },
+    {
+      "command": "Checked baseline CI run 50154129561 for v0.113.2. All 19 jobs passed.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-17 the maintainer requested the dependency and desktop performance fixes from the v0.113.0 review. CI revealed a missing translated help key after the reset description changed. The repository directs nonvisual corrections to Recommended. There are no intended appearance changes.",
-  "coverage_limits": "The previous CI failure is recorded in TESTING.md. Focused validation covers all affected translations. No desktop or package logic changed after v0.113.1. Prepublication updates used a local fixture.",
-  "source_sha256": "783c6162579b85c975c4af9b715a93eab05c64e49536aa23ae20e164519f0498"
+  "approval": "On 2026-12-17 the maintainer explicitly approved the Tahoe and Golden Gate Dock previews and the Recommended release for issue #228. The reviewed crops have SHA-256 prefixes d098ee6b536e and fe8306366048. The installed Task.qml matched 670973f8b904.",
+  "coverage_limits": "Desktop checks used synthetic LauncherEntry messages in one Wayland VM with both edition markers. Live accounts, full desktop installations and other display configurations were outside this check. Prepublication updates used local metadata. Baseline CI predates this fix.",
+  "source_sha256": "2e240366ac897964a6d0ae4db6e2288c5b036d21172ce60d3a77d85efc79e670"
 }

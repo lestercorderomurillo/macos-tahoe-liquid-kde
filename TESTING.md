@@ -7,6 +7,16 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended v0.113.3 review
+
+On 2026-12-17 the maintainer approved the two Dock previews for
+[#228](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/228).
+The reviewed crops have SHA-256 prefixes `d098ee6b536e` for Tahoe and
+`fe8306366048` for Golden Gate. Both came from the VM run below.
+The release candidate matched the tested QML, component manifest
+and update summary. [The previous CI run](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50154129561)
+covered the v0.113.2 baseline. The focused tests below cover this fix.
+
 ## Dock unread counts in [#228](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/228)
 
 On 2026-12-17 a disposable KDE neon VM ran Plasma 6.8.1 and Qt 6.11.1
