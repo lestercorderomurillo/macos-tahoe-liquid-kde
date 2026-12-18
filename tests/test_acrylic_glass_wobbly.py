@@ -237,6 +237,21 @@ struct Data {
 };
 """ + helpers + r"""
 void run() {
+    // One clipped triangle touches two disjoint damage strips. Compare
+    // against full polygon clipping, including texture interpolation.
+    const std::array<GLVertex2D, 3> tri{{{{0,0},{1,2}}, {{8,0},{9,2}}, {{0,8},{1,10}}}};
+    for (const std::vector<QRectF> &clips : std::vector<std::vector<QRectF>>{
+             {{0,0,8,8}}, {{12,12,2,2}}, {{0,0,2,8}, {5,0,3,8}}}) {
+        std::vector<GLVertex2D> actual, expected;
+        appendClippedTriangle(actual, tri, clips);
+        for (const auto &clip : clips)
+            appendTriangleFan(expected, clipPolygonToRect({tri.begin(), tri.end()}, clip));
+        assert(actual.size() == expected.size());
+        for (size_t i = 0; i < actual.size(); ++i) {
+            assert(actual[i].position == expected[i].position);
+            assert(actual[i].texcoord == expected[i].texcoord);
+        }
+    }
     const QRectF frameRect(900, 80, 400, 300);
     Window window; auto* w = &window; Viewport viewport; Data data;
     std::map<Window*, WobblyShapeTracker> shapes;

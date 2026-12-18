@@ -99,19 +99,26 @@ Page {
         Repeater {
             id: wiredRepeater
             model: view.settingsPage ? view.statusConnections : view.connections
-            delegate: StatusMenuRow {
-                objectName: "wiredRow"
+            // A network can appear in only one section. Keep the other
+            // delegates cheap, especially when a scan returns many access points.
+            delegate: Loader {
+                id: wired
                 required property var model
-                readonly property bool activeWired: model.Type === Network.Enums.Wired && selected
+                readonly property bool activeWired: model.Type === Network.Enums.Wired
+                    && model.ConnectionState === Network.Enums.Activated
                 Layout.fillWidth: true
-                visible: view.settingsPage ? activeWired : model.Type === Network.Enums.Wired && !!model.ConnectionPath
-                text: model.Name || (view.settingsPage ? i18n("Ethernet") : "")
-                detail: view.settingsPage ? i18n("Connected") : ""
-                symbol: "network-wired-symbolic"
-                selected: model.ConnectionState === Network.Enums.Activated
-                busy: model.ConnectionState === Network.Enums.Activating
-                enabled: !busy && (!view.settingsPage || (!!model.ConnectionPath && !!model.DevicePath))
-                onClicked: view.activate(model)
+                active: view.settingsPage ? activeWired : model.Type === Network.Enums.Wired && !!model.ConnectionPath
+                visible: active
+                sourceComponent: StatusMenuRow {
+                    objectName: "wiredRow"
+                    text: wired.model.Name || (view.settingsPage ? i18n("Ethernet") : "")
+                    detail: view.settingsPage ? i18n("Connected") : ""
+                    symbol: "network-wired-symbolic"
+                    selected: wired.activeWired
+                    busy: wired.model.ConnectionState === Network.Enums.Activating
+                    enabled: !busy && (!view.settingsPage || (!!wired.model.ConnectionPath && !!wired.model.DevicePath))
+                    onClicked: view.activate(wired.model)
+                }
             }
         }
     }
@@ -131,7 +138,7 @@ Page {
             spacing: 4
             ControlLabel {
                 id: knownNetworksHeading
-                visible: !view.settingsPage || Array.from(networksColumn.children).some(row => row.objectName === "networkRow" && row.visible)
+                visible: !view.settingsPage || Array.from(networksColumn.children).some(row => row.objectName === "savedNetworkLoader" && row.active)
                 text: i18n("Known Networks")
                 font.weight: Font.DemiBold
                 font.pixelSize: 12
@@ -143,19 +150,24 @@ Page {
             }
             Repeater {
                 model: view.connections
-                delegate: StatusMenuRow {
-                    objectName: "networkRow"
+                delegate: Loader {
+                    id: saved
+                    objectName: "savedNetworkLoader"
                     required property var model
                     Layout.fillWidth: true
-                    visible: model.Type === Network.Enums.Wireless && !!model.ConnectionPath
+                    active: model.Type === Network.Enums.Wireless && !!model.ConnectionPath
                         && (!view.settingsPage || model.ConnectionState !== Network.Enums.Activated)
-                    text: model.Name || ""
-                    symbol: "network-wireless"
-                    selected: model.ConnectionState === Network.Enums.Activated
-                    busy: model.ConnectionState === Network.Enums.Activating
-                    secured: model.SecurityType !== undefined && model.SecurityType !== Network.Enums.NoneSecurity
-                    enabled: view.wirelessAvailable && !busy
-                    onClicked: view.activate(model)
+                    visible: active
+                    sourceComponent: StatusMenuRow {
+                        objectName: "networkRow"
+                        text: saved.model.Name || ""
+                        symbol: "network-wireless"
+                        selected: saved.model.ConnectionState === Network.Enums.Activated
+                        busy: saved.model.ConnectionState === Network.Enums.Activating
+                        secured: saved.model.SecurityType !== undefined && saved.model.SecurityType !== Network.Enums.NoneSecurity
+                        enabled: view.wirelessAvailable && !busy
+                        onClicked: view.activate(saved.model)
+                    }
                 }
             }
             StatusMenuDivider { visible: knownNetworksHeading.visible }
@@ -171,19 +183,23 @@ Page {
                 }
             }
             Repeater {
-                model: view.connections
-                delegate: StatusMenuRow {
-                    objectName: "otherNetworkRow"
+                model: view.otherNetworksExpanded ? view.connections : null
+                delegate: Loader {
+                    id: discovered
                     required property var model
                     Layout.fillWidth: true
-                    visible: view.otherNetworksExpanded && model.Type === Network.Enums.Wireless && !model.ConnectionPath
+                    active: model.Type === Network.Enums.Wireless && !model.ConnectionPath
                         && (!view.settingsPage || model.ConnectionState !== Network.Enums.Activated)
-                    text: model.Name || ""
-                    symbol: "network-wireless"
-                    busy: model.ConnectionState === Network.Enums.Activating
-                    secured: model.SecurityType !== undefined && model.SecurityType !== Network.Enums.NoneSecurity
-                    enabled: view.wirelessAvailable && !busy
-                    onClicked: view.activate(model)
+                    visible: active
+                    sourceComponent: StatusMenuRow {
+                        objectName: "otherNetworkRow"
+                        text: discovered.model.Name || ""
+                        symbol: "network-wireless"
+                        busy: discovered.model.ConnectionState === Network.Enums.Activating
+                        secured: discovered.model.SecurityType !== undefined && discovered.model.SecurityType !== Network.Enums.NoneSecurity
+                        enabled: view.wirelessAvailable && !busy
+                        onClicked: view.activate(discovered.model)
+                    }
                 }
             }
             StatusMenuRow {

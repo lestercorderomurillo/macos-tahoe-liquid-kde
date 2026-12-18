@@ -102,6 +102,10 @@ const right = { geometry: { x: 2649, y: 0, width: 1920, height: 1080 } };
 const dock = { dock: true, visible: false, y: 1420, screen: left, windowHiddenChanged: signal() };
 const effects = { stackingOrder: [dock, { screen: right }], cursorPos: { x: 3600, y: 1079 },
     windowAdded: signal(), windowClosed: signal(), desktopChanged: signal(), mouseChanged: signal() };
+const windows = effects.stackingOrder;
+let reads = 0;
+Object.defineProperty(effects, "stackingOrder", { get() { ++reads; return windows; } });
+effects.screenRemoved = signal();
 const effect = { readConfig: () => false, animationEnded: signal() };
 const Effect = { Opacity: 1 };
 const active = new Set();
@@ -113,6 +117,23 @@ effects.mouseChanged.emit(effects.cursorPos);
 assert.equal(active.size, 0);
 dock.visible = true;
 dock.windowHiddenChanged.emit();
+effects.mouseChanged.emit(effects.cursorPos);
+assert.equal(active.size, 1);
+// Leaving the edge cancels a pending departure. Further motion inside
+// this output should not query the KWin window list at pointer rate.
+reads = 0;
+for (let i = 0; i < 1000; ++i) effects.mouseChanged.emit({x: 3600, y: i});
+assert.equal(active.size, 0);
+assert.equal(reads, 0);
+right.geometry.height = 1000;
+effects.mouseChanged.emit({x: 3600, y: 999});
+assert.equal(active.size, 1);
+windows.pop();
+effects.screenRemoved.emit(right);
+effects.mouseChanged.emit({x: 3600, y: 999});
+assert.equal(active.size, 0);
+windows.push({screen: right});
+right.geometry.height = 1080;
 effects.mouseChanged.emit(effects.cursorPos);
 assert.equal(active.size, 1);
 dock.visible = false;

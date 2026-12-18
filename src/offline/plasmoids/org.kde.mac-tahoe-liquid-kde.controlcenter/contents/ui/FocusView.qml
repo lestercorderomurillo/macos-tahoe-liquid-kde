@@ -13,15 +13,18 @@ ColumnLayout {
     id: view
     spacing: 2
     Native.FocusSettings { id: settings }
-    property date now: new Date()
-    Timer { interval: 1000; running: view.visible; repeat: true; onTriggered: view.now = new Date() }
+    FocusDeadline {
+        id: deadline
+        until: settings.until
+        observing: view.visible && (view.Window.window?.visible ?? true)
+    }
     ControlLabel { text: i18n("Focus"); font.bold: true; Layout.leftMargin: 6 }
     StatusMenuRow {
         Layout.fillWidth: true
         text: i18n("Do Not Disturb")
         detail: i18n("One hour")
         symbol: "weather-clear-night"
-        selected: !settings.profile.length && settings.until > view.now
+        selected: !settings.profile.length && deadline.pending
         enabled: !settings.isUntilImmutable && !settings.notificationsInhibitedByApplication
         Accessible.checkable: true
         Accessible.checked: selected

@@ -15,8 +15,8 @@
 #include "effect.h"
 #if defined(GLASS_WAYLAND)
 #include "displaycornerinput.h"
-#include <QDBusServiceWatcher>
 #endif
+#include <QDBusServiceWatcher>
 #include "surfaceoptics.h"
 #include "inkreadback.h"
 #include "build_identity.h"
@@ -73,6 +73,7 @@
 #include <cmath> // for ceil()
 #include <cstdlib>
 #include <climits>
+#include <utility>
 #include <vector>
 
 #include <KConfigGroup>
@@ -256,9 +257,20 @@ void appendClippedTriangle(std::vector<GLVertex2D>& vertices, const std::array<G
         return;
     }
 
-    const std::vector<GLVertex2D> polygon(triangle.begin(), triangle.end());
+    // Most triangles are wholly inside one damage rect or outside the
+    // others. Only allocate a polygon for an actual edge intersection.
+    const auto &[a, b, c] = triangle;
+    const auto [left, right] = std::minmax({a.position.x(), b.position.x(), c.position.x()});
+    const auto [top, bottom] = std::minmax({a.position.y(), b.position.y(), c.position.y()});
+    const QRectF bounds(QPointF(left, top), QPointF(right, bottom));
     for (const QRectF& clipRect : clipRects) {
-        appendTriangleFan(vertices, clipPolygonToRect(polygon, clipRect));
+        if (!bounds.intersects(clipRect)) continue;
+        if (clipRect.contains(bounds)) {
+            if (std::abs(triangleArea(a, b, c)) > 0.0001f)
+                vertices.insert(vertices.end(), triangle.begin(), triangle.end());
+            return; // Damage rectangles are disjoint.
+        }
+        appendTriangleFan(vertices, clipPolygonToRect({triangle.begin(), triangle.end()}, clipRect));
     }
 }
 
@@ -401,6 +413,18 @@ BlurEffect::BlurEffect()
         m_roundedOnscreenPass.gradientCenterLocation = m_roundedOnscreenPass.shader->uniformLocation("gradientCenter");
         m_roundedOnscreenPass.gradientCenterPositionLocation = m_roundedOnscreenPass.shader->uniformLocation("gradientCenterPosition");
         m_roundedOnscreenPass.gradientBottomLocation = m_roundedOnscreenPass.shader->uniformLocation("gradientBottom");
+        m_roundedOnscreenPass.glassRevealLocation = m_roundedOnscreenPass.shader->uniformLocation("glassReveal");
+        m_roundedOnscreenPass.sharpBackdropLocation = m_roundedOnscreenPass.shader->uniformLocation("sharpBackdrop");
+        m_roundedOnscreenPass.backdropBlurMixLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropBlurMix");
+        m_roundedOnscreenPass.backdropModeLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropMode");
+        m_roundedOnscreenPass.backdropCountLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropCount");
+        m_roundedOnscreenPass.backdropShapesLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropShapes");
+        m_roundedOnscreenPass.backdropRadiiLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropRadii");
+        m_roundedOnscreenPass.backdropGapLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropGap");
+        m_roundedOnscreenPass.backdropFeatherLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropFeather");
+        m_roundedOnscreenPass.backdropShadowLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropShadow");
+        m_roundedOnscreenPass.backdropCurveLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropCurve");
+        m_roundedOnscreenPass.backdropTopFadeLocation = m_roundedOnscreenPass.shader->uniformLocation("backdropTopFade");
 
         qCDebug(KWIN_BLUR) << "Onscreen shader uniforms:"
                            << "mvp=" << m_roundedOnscreenPass.mvpMatrixLocation << "color=" << m_roundedOnscreenPass.colorMatrixLocation
@@ -520,10 +544,18 @@ BlurEffect::BlurEffect()
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
         QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
         QStringLiteral("displayCornersChanged"), this, SLOT(slotDisplayCorners(QString)));
+#endif
+    QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.plasmashell"),
+        QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
+        QStringLiteral("requestPanelBackdrop"), this, SLOT(requestPanelBackdrop()));
     auto *shell = new QDBusServiceWatcher(QStringLiteral("org.kde.plasmashell"), QDBusConnection::sessionBus(),
                                          QDBusServiceWatcher::WatchForUnregistration, this);
-    connect(shell, &QDBusServiceWatcher::serviceUnregistered, this, [this] { slotDisplayCorners({}); });
+    connect(shell, &QDBusServiceWatcher::serviceUnregistered, this, [this] {
+        m_panelBackdropRequested = false;
+#if defined(GLASS_WAYLAND)
+        slotDisplayCorners({});
 #endif
+    });
     QDBusConnection::sessionBus().send(QDBusMessage::createSignal(QStringLiteral("/org/kde/MacTahoe/Glass"),
         QStringLiteral("org.kde.MacTahoe.Glass"), QStringLiteral("requestWindows")));
 
@@ -776,6 +808,19 @@ void BlurEffect::slotInkPixels(int pid, const QRect &frame, const QString &role,
         }
         if (!deferInkRepaint(w, state)) effects->addRepaint(w->frameGeometry().toAlignedRect());
         return;
+    }
+}
+
+void BlurEffect::requestPanelBackdrop()
+{
+    // The normal panel palette uses the wallpaper. Only applets opting
+    // into per-region ink need synchronous compositor readbacks.
+    m_panelBackdropRequested = true;
+    for (auto &[window, state] : m_windows) {
+        if (!window->isDock()) continue;
+        state.contrastTimer.invalidate();
+        state.contrastGrid.clear();
+        effects->addRepaint(window->frameGeometry().toAlignedRect());
     }
 }
 
@@ -1476,11 +1521,13 @@ static bool clientHasAlpha(const Surface *surface)
 /// the whole window content rect" (Wayland blur protocol semantics).
 Region BlurEffect::blurRegion(EffectWindow* w) const
 {
+    const auto it = m_windows.find(w);
+    if (it == m_windows.end()) return {};
     Region region;
     const auto output = effects->clientArea(FullScreenArea, w);
     const bool coversOutput = !w->decoration() && w->frameGeometry().contains(output);
 
-    if (auto it = m_windows.find(w); it != m_windows.end()) {
+    {
         const std::optional<Region>& content = it->second.content;
         const std::optional<Region>& frame = it->second.frame;
         const bool clientPopup = !w->decoration() && (w->isDock() || w->isTooltip()
@@ -1505,7 +1552,7 @@ Region BlurEffect::blurRegion(EffectWindow* w) const
         }
     }
 
-    if (auto it = m_windows.find(w); it != m_windows.end() && it->second.implicitClient) {
+    if (it->second.implicitClient) {
         const auto *item = w->windowItem();
         const auto *surface = item ? item->surfaceItem() : nullptr;
         if (surface) {
@@ -1566,7 +1613,6 @@ static bool opaqueClientCoversFrame(EffectWindow *w, int mask)
 void BlurEffect::prePaintScreen(ScreenPrePaintData& data ACRYLIC_GLASS_PRESENT_TIME_PARAM)
 {
     m_paintedDeviceArea = Region();
-    m_currentDeviceBlur = Region();
 #if defined(GLASS_X11)
     m_currentView = nullptr;
 #else
@@ -1671,7 +1717,6 @@ void BlurEffect::prePaintWindow(RenderView* view, EffectWindow* w, WindowPrePain
     if (m_paintedDeviceArea.intersects(blurArea) || data.paint.intersects(blurArea)) {
         data.paint += blurArea;
     }
-    m_currentDeviceBlur += blurArea;
     m_paintedDeviceArea -= data.opaque;
     m_paintedDeviceArea += data.paint;
 #else
@@ -1679,7 +1724,6 @@ void BlurEffect::prePaintWindow(RenderView* view, EffectWindow* w, WindowPrePain
         data.devicePaint += blurArea;
     }
 
-    m_currentDeviceBlur += blurArea;
     m_paintedDeviceArea -= data.deviceOpaque;
     m_paintedDeviceArea += data.devicePaint;
 #endif
@@ -2105,17 +2149,19 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
     }
     const bool seamlessBackdrop = optics.backdropFeather > 0 && !shapes.isEmpty()
         && (history || (shapes.size() >= 2 && w->caption() == QStringLiteral("mttkde-control-center")));
-    Region blurShape = blurRegion(w).translated(w->pos().toPoint());
-    if (!wobblySurface && !shapes.isEmpty()) {
+    Region blurShape;
+    if (wobblySurface || shapes.isEmpty()) {
+        blurShape = blurRegion(w).translated(w->pos().toPoint());
+    } else {
         // Integer scanline clipping cuts off the shader's fractional coverage.
         // Rasterize complete tile bounds; the SDF supplies the curved edge.
-        blurShape = Region();
+        const QPoint origin = w->pos().toPoint();
         for (const auto &shape : shapes) {
             if (shape.rasterClip.isEmpty())
-                blurShape += shape.bounds.translated(w->pos().toPoint());
+                blurShape += shape.bounds.translated(origin);
             else
                 for (const auto &rect : shape.rasterClip)
-                    blurShape += rect.translated(w->pos().toPoint());
+                    blurShape += rect.translated(origin);
         }
     }
     if (!wobblySurface) {
@@ -2187,7 +2233,7 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
     // backdrop quad on pointer damage would erase the retained popup outside it.
     const Region backdropDamage = seamlessBackdrop && !wobblySurface
         ? deviceRegion & Rect(deviceBackgroundRect) : Region();
-    QList<RectF> effectiveShape;
+    QList<QRectF> effectiveShape;
     if (!wobblySurface) {
         effectiveShape.reserve(blurShape.rects().size());
 #if ACRYLIC_GLASS_WAYLAND_BACKGROUND_EFFECT_V1
@@ -2215,7 +2261,7 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
 #if defined(GLASS_X11)
                 effectiveShape.append(viewport.mapToRenderTarget(rect).translated(-deviceBackgroundRect.topLeft()));
 #else
-                effectiveShape.append(rect.translated(-backgroundRect.topLeft()).scaled(viewport.scale()).rounded());
+                effectiveShape.append(RectF(rect.translated(-backgroundRect.topLeft()).scaled(viewport.scale()).rounded()));
 #endif
             }
         }
@@ -2252,7 +2298,8 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
                 return;
             }
         }
-        wobblyVertices.reserve(static_cast<size_t>(xTessellation) * yTessellation * 6 * std::max<size_t>(1, clipRects.size()));
+        // Damage splits only the cells along its boundaries.
+        wobblyVertices.reserve(static_cast<size_t>(xTessellation) * yTessellation * 6);
 
         const QPointF frameOrigin(w->x(), w->y());
 #if !defined(GLASS_X11)
@@ -2300,10 +2347,10 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
                     const qreal right = (part.right() - frameRect.x()) / frameRect.width();
                     const qreal top = (part.top() - frameRect.y()) / frameRect.height();
                     const qreal bottom = (part.bottom() - frameRect.y()) / frameRect.height();
-                    appendClippedTriangle(wobblyVertices,
-                        {makeVertex(left, top), makeVertex(right, bottom), makeVertex(left, bottom)}, clipRects);
-                    appendClippedTriangle(wobblyVertices,
-                        {makeVertex(left, top), makeVertex(right, top), makeVertex(right, bottom)}, clipRects);
+                    const auto topLeft = makeVertex(left, top);
+                    const auto bottomRight = makeVertex(right, bottom);
+                    appendClippedTriangle(wobblyVertices, {topLeft, bottomRight, makeVertex(left, bottom)}, clipRects);
+                    appendClippedTriangle(wobblyVertices, {topLeft, makeVertex(right, top), bottomRight}, clipRects);
                 }
             }
         }
@@ -2404,6 +2451,35 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
 #endif
 
     // 5. Upload vertex geometry
+    const auto nativeBoxFor = [&](const QRectF &surfaceRect) {
+        const QRectF transformedRect = QRectF {
+            w->x() + (surfaceRect.x() - w->x()) * data.xScale() + data.xTranslation(),
+            w->y() + (surfaceRect.y() - w->y()) * data.yScale() + data.yTranslation(),
+            surfaceRect.width() * data.xScale(),
+            surfaceRect.height() * data.yScale(),
+        };
+        // Match the SDF box exactly, including fractional scale and slide transforms.
+        return agSnapToPixelGridF(scaledRect(transformedRect, viewport.scale()))
+#if defined(GLASS_X11)
+            .translated(-deviceBackgroundRect.topLeft());
+#else
+            .translated(-scaledBackgroundRect.topLeft());
+#endif
+    };
+    // Each tile's glass and grain used to run over the entire damaged
+    // union. Draw only the part intersecting that particular tile.
+    const bool tiled = !wobblySurface && shapes.size() > 1;
+    QList<GlassTileDraw> tiles;
+    if (tiled) {
+        QList<QRectF> clipped;
+        clipped.reserve(effectiveShape.size());
+        tiles.reserve(shapes.size());
+        for (const auto &tile : shapes) {
+            const auto box = nativeBoxFor(tile.surfaceRect().translated(w->pos()));
+            tiles.append(appendGlassTile(box, effectiveShape, clipped));
+        }
+        effectiveShape = std::move(clipped);
+    }
     // First 6 vertices are the offscreen quad reused by every Kawase pass.
     // The rest are the onscreen geometry (one quad per effectiveShape rect).
     GLVertexBuffer* vbo = GLVertexBuffer::streamingBuffer();
@@ -2475,7 +2551,7 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
                 map[vboIndex++] = vertex;
             }
         } else {
-            for (const RectF& rect : effectiveShape) {
+            for (const QRectF& rect : std::as_const(effectiveShape)) {
                 const float x0 = rect.left();
                 const float y0 = rect.top();
                 const float x1 = rect.right();
@@ -2726,27 +2802,27 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
         shader->setUniform(m_roundedOnscreenPass.opacityLocation, modulation);
         shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation, QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
         const bool blurBackdrop = BlurConfig::backdropBlurMix();
-        glUniform1i(shader->uniformLocation("backdropBlurMix"), blurBackdrop);
+        glUniform1i(m_roundedOnscreenPass.backdropBlurMixLocation, blurBackdrop);
         if (blurBackdrop) {
             shader->setUniform(m_roundedOnscreenPass.colorMatrixLocation, colorMatrix);
             shader->setUniform(m_roundedOnscreenPass.halfpixelLocation, halfpixel);
             shader->setUniform(m_roundedOnscreenPass.offsetLocation, float(blurOffset * viewport.scale()));
             read->colorAttachment()->bind();
         }
-        glUniform1i(shader->uniformLocation("backdropMode"), 1);
-        glUniform1i(shader->uniformLocation("backdropCount"), count);
-        glUniform4fv(shader->uniformLocation("backdropShapes"), count, boxes.data());
-        glUniform1fv(shader->uniformLocation("backdropRadii"), count, radii.data());
-        glUniform1f(shader->uniformLocation("backdropGap"), optics.backdropGap * viewport.scale());
-        glUniform1f(shader->uniformLocation("backdropFeather"), optics.backdropFeather * viewport.scale());
-        glUniform1f(shader->uniformLocation("backdropShadow"), optics.backdropShadow);
-        glUniform1f(shader->uniformLocation("backdropCurve"), optics.backdropCurve);
-        glUniform1f(shader->uniformLocation("backdropTopFade"), topFade);
+        glUniform1i(m_roundedOnscreenPass.backdropModeLocation, 1);
+        glUniform1i(m_roundedOnscreenPass.backdropCountLocation, count);
+        glUniform4fv(m_roundedOnscreenPass.backdropShapesLocation, count, boxes.data());
+        glUniform1fv(m_roundedOnscreenPass.backdropRadiiLocation, count, radii.data());
+        glUniform1f(m_roundedOnscreenPass.backdropGapLocation, optics.backdropGap * viewport.scale());
+        glUniform1f(m_roundedOnscreenPass.backdropFeatherLocation, optics.backdropFeather * viewport.scale());
+        glUniform1f(m_roundedOnscreenPass.backdropShadowLocation, optics.backdropShadow);
+        glUniform1f(m_roundedOnscreenPass.backdropCurveLocation, optics.backdropCurve);
+        glUniform1f(m_roundedOnscreenPass.backdropTopFadeLocation, topFade);
         glEnable(GL_BLEND);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         vbo->draw(GL_TRIANGLES, 6 + vertexCount, backdropVertexCount);
         glDisable(GL_BLEND);
-        glUniform1i(shader->uniformLocation("backdropMode"), 0);
+        glUniform1i(m_roundedOnscreenPass.backdropModeLocation, 0);
         ShaderManager::instance()->popShader();
     }
 
@@ -2757,80 +2833,70 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
         glActiveTexture(GL_TEXTURE0);
     }
     const qsizetype surfaceCount = wobblySurface ? 1 : std::max(qsizetype(1), shapes.size());
+    bool firstSurface = true;
+    GLTexture *noiseTexture = nullptr;
     for (qsizetype surfaceIndex = 0; surfaceIndex < surfaceCount; ++surfaceIndex) {
+        const int drawCount = tiled ? tiles[surfaceIndex].count : vertexCount;
+        if (!drawCount) continue;
+        const int drawFirst = 6 + (tiled ? tiles[surfaceIndex].first : 0);
         if (!wobblySurface && !shapes.isEmpty()) {
             const auto &shape = shapes[surfaceIndex];
             // The flat header defines background coverage only. Its text floats
             // directly over the feathered backdrop, without a lens or rim.
             if (&shape == header) continue;
-            surfaceRect = shape.surfaceRect().translated(w->pos());
+            if (!tiled) surfaceRect = shape.surfaceRect().translated(w->pos());
             const float radius = shape.cornerRadius();
             cornerRadius = BorderRadius(radius, radius, radius, radius);
         }
-        const QRectF transformedRect = QRectF {
-            w->x() + (surfaceRect.x() - w->x()) * data.xScale() + data.xTranslation(),
-            w->y() + (surfaceRect.y() - w->y()) * data.yScale() + data.yTranslation(),
-            surfaceRect.width() * data.xScale(),
-            surfaceRect.height() * data.yScale(),
-        };
-        // Floor to integer device pixels so the SDF rounded corners are always
-        // pixel-aligned — prevents subpixel border artifacts that shift with
-        // window position.
-        const QRectF nativeBoxF = agSnapToPixelGridF(scaledRect(transformedRect, viewport.scale()))
-    #if defined(GLASS_X11)
-            .translated(-deviceBackgroundRect.topLeft());
-    #else
-            .translated(-scaledBackgroundRect.topLeft());
-    #endif
-        const QRectF nativeBox(std::floor(nativeBoxF.x()), std::floor(nativeBoxF.y()), std::floor(nativeBoxF.width()), std::floor(nativeBoxF.height()));
+        const QRectF nativeBox = tiled ? tiles[surfaceIndex].box : nativeBoxFor(surfaceRect);
         const BorderRadius nativeCornerRadius = cornerRadius.scaled(viewport.scale()).rounded();
 
         ShaderManager::instance()->pushShader(m_roundedOnscreenPass.shader.get());
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.mvpMatrixLocation, projectionMatrix);
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.colorMatrixLocation, colorMatrix);
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.halfpixelLocation, halfpixel);
+        // Program uniforms survive intervening grain draws. Upload the
+        // common material only for the first tile with damage.
+        const auto &pass = m_roundedOnscreenPass;
+        if (firstSurface) {
+            pass.shader->setUniform(pass.mvpMatrixLocation, projectionMatrix);
+            pass.shader->setUniform(pass.colorMatrixLocation, colorMatrix);
+            pass.shader->setUniform(pass.halfpixelLocation, halfpixel);
 
-        // The Gaussian finish is a fixed reconstruction filter in source texels.
-        // Scale compensation belongs to the Kawase passes; offset gates bypass.
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.offsetLocation, float(blurOffset * viewport.scale()));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.boxLocation,
+            // The Gaussian finish is a fixed reconstruction filter in source texels.
+            // Scale compensation belongs to the Kawase passes; offset gates bypass.
+            pass.shader->setUniform(pass.offsetLocation, float(blurOffset * viewport.scale()));
+
+            pass.shader->setUniform(pass.cornerSquircleLocation, cornerSquircle);
+            pass.shader->setUniform(pass.opacityLocation, surfaceOpacity);
+            glUniform1f(pass.glassRevealLocation, blurInfo.glassReveal);
+            glUniform1i(pass.sharpBackdropLocation, 1);
+            pass.shader->setUniform(pass.rgbDriftStrengthLocation,
+                float(optics.rgbDrift * viewport.scale()));
+            pass.shader->setUniform(pass.magnifyGlassStrengthLocation, optics.refraction);
+            pass.shader->setUniform(pass.refractionWidthLocation, float(optics.refractionWidth * viewport.scale()));
+            pass.shader->setUniform(pass.edgeLensDepthLocation, float(optics.edgeLens * viewport.scale()));
+            pass.shader->setUniform(pass.highlightWidthLocation, float(optics.highlightWidth * viewport.scale()));
+            pass.shader->setUniform(pass.highlightStrengthLocation, optics.highlightStrength);
+            pass.shader->setUniform(pass.launcherTintLocation, int(material.launcherTint));
+            pass.shader->setUniform(pass.darkGradientOverlayLocation, int(material.gradient));
+            pass.shader->setUniform(pass.cardContrastLocation, cardContrast);
+            pass.shader->setUniform(pass.dockSurfaceLocation, int(dockSurface));
+            pass.shader->setUniform(pass.backgroundSizeLocation,
+                QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
+            pass.shader->setUniform(pass.gradientTopLocation, gradientTop);
+            pass.shader->setUniform(pass.gradientCenterLocation, gradientCenter);
+            pass.shader->setUniform(pass.gradientCenterPositionLocation, material.centerPosition);
+            pass.shader->setUniform(pass.gradientBottomLocation, gradientBottom);
+        }
+        pass.shader->setUniform(pass.boxLocation,
             QVector4D(nativeBox.x() + nativeBox.width() * 0.5, nativeBox.y() + nativeBox.height() * 0.5, nativeBox.width() * 0.5, nativeBox.height() * 0.5));
-
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cornerSquircleLocation, cornerSquircle);
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cornerRadiusLocation, nativeCornerRadius.toVector());
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.opacityLocation, surfaceOpacity);
-        glUniform1f(m_roundedOnscreenPass.shader->uniformLocation("glassReveal"), blurInfo.glassReveal);
-        glUniform1i(m_roundedOnscreenPass.shader->uniformLocation("sharpBackdrop"), 1);
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.blurSizeLocation, QVector2D(nativeBox.width(), nativeBox.height()));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.rgbDriftStrengthLocation,
-            float(optics.rgbDrift * viewport.scale()));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.magnifyGlassStrengthLocation, optics.refraction);
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.refractionWidthLocation, float(optics.refractionWidth * viewport.scale()));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.edgeLensDepthLocation, float(optics.edgeLens * viewport.scale()));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.highlightWidthLocation, float(optics.highlightWidth * viewport.scale()));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.highlightStrengthLocation, optics.highlightStrength);
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.launcherTintLocation, int(material.launcherTint));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.darkGradientOverlayLocation,
-            int(material.gradient));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.dockSurfaceLocation, int(dockSurface));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.cardContrastLocation,
-            cardContrast.y() > 0 && (cardMenu || shapes[surfaceIndex].cornerRadius() > 0) ? cardContrast : QVector4D());
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.backgroundSizeLocation,
-            QVector2D(scaledBackgroundRect.width(), scaledBackgroundRect.height()));
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.gradientTopLocation,
-            gradientTop);
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.gradientCenterLocation,
-            gradientCenter);
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.gradientCenterPositionLocation, material.centerPosition);
-        m_roundedOnscreenPass.shader->setUniform(m_roundedOnscreenPass.gradientBottomLocation,
-            gradientBottom);
+        pass.shader->setUniform(pass.cornerRadiusLocation, nativeCornerRadius.toVector());
+        pass.shader->setUniform(pass.blurSizeLocation, QVector2D(nativeBox.width(), nativeBox.height()));
 
         read->colorAttachment()->bind();
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-        vbo->draw(GL_TRIANGLES, 6, vertexCount);
+        vbo->draw(GL_TRIANGLES, drawFirst, drawCount);
 
         glDisable(GL_BLEND);
 
@@ -2846,34 +2912,30 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
             glEnable(GL_BLEND);
             glBlendFunc(GL_ONE, GL_ONE);
 
-            if (GLTexture* noiseTexture = ensureNoiseTexture(material.noise)) {
+            if (firstSurface) noiseTexture = ensureNoiseTexture(material.noise);
+            if (noiseTexture) {
                 ShaderManager::instance()->pushShader(m_noisePass.shader.get());
 
-                QMatrix4x4 projectionMatrix = viewport.projectionMatrix();
-    #if defined(GLASS_X11)
-                projectionMatrix.translate(deviceBackgroundRect.x(), deviceBackgroundRect.y());
-    #else
-                projectionMatrix.translate(scaledBackgroundRect.x(), scaledBackgroundRect.y());
-    #endif
-
-                m_noisePass.shader->setUniform(m_noisePass.mvpMatrixLocation, projectionMatrix);
-                m_noisePass.shader->setUniform(m_noisePass.noiseTextureSizeLocation, QVector2D(noiseTexture->width(), noiseTexture->height()));
+                if (firstSurface) {
+                    m_noisePass.shader->setUniform(m_noisePass.mvpMatrixLocation, projectionMatrix);
+                    m_noisePass.shader->setUniform(m_noisePass.noiseTextureSizeLocation, QVector2D(noiseTexture->width(), noiseTexture->height()));
+                    m_noisePass.shader->setUniform(m_noisePass.cornerSquircleLocation, cornerSquircle);
+                    m_noisePass.shader->setUniform(m_noisePass.opacityLocation, modulation * (dockSurface ? 0.25f : 1.0f));
+                }
 
                 m_noisePass.shader->setUniform(m_noisePass.boxLocation, QVector4D(nativeBox.center().x(), nativeBox.center().y(), nativeBox.width() * 0.5, nativeBox.height() * 0.5));
                 m_noisePass.shader->setUniform(m_noisePass.blurSizeLocation, QVector2D(nativeBox.width(), nativeBox.height()));
                 m_noisePass.shader->setUniform(m_noisePass.cornerRadiusLocation, nativeCornerRadius.toVector());
-                m_noisePass.shader->setUniform(m_noisePass.cornerSquircleLocation, cornerSquircle);
-                m_noisePass.shader->setUniform(m_noisePass.opacityLocation,
-                    modulation * (dockSurface ? 0.25f : 1.0f));
                 noiseTexture->bind();
 
-                vbo->draw(GL_TRIANGLES, 6, vertexCount);
+                vbo->draw(GL_TRIANGLES, drawFirst, drawCount);
 
                 ShaderManager::instance()->popShader();
             }
 
             glDisable(GL_BLEND);
         }
+        firstSurface = false;
     }
 
     vbo->unbindArrays();
@@ -2889,8 +2951,9 @@ void BlurEffect::blurSurfaces(const RenderTarget &renderTarget, const RenderView
         && caption.startsWith(m_aboutAppPrefix) && caption.endsWith(m_aboutAppSuffix)
         && caption.size() > m_aboutAppPrefix.size() + m_aboutAppSuffix.size();
     const bool about = plasma && (aboutApp || caption == m_aboutTitle || caption == QStringLiteral("About This Computer"));
-    const auto panelMaterial = m_componentMaterials.constFind(QStringLiteral("panel"));
-    const bool panel = plasma && w->isDock() && panelMaterial != m_componentMaterials.cend() && &panelMaterial.value() == &material;
+    const auto panelMaterial = m_panelBackdropRequested && plasma && dockSurface
+        ? m_componentMaterials.constFind(QStringLiteral("panel")) : m_componentMaterials.cend();
+    const bool panel = panelMaterial != m_componentMaterials.cend() && &panelMaterial.value() == &material;
     // Only the results use adaptive text. Give them the window's sample slot
     // when the Siri capsule and results are drawn in separate passes.
     const bool samplePopup = namedPopup && !(hasSiriBar(w)

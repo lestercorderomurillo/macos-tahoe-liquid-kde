@@ -132,6 +132,9 @@ Item {
         }
     }
 
+    // A newly enabled preset can have an existing window and no model delta.
+    Component.onCompleted: updateWindowsInfo()
+
     function update() {
         if (!updateTimer.running) {
             updateTimer.start();

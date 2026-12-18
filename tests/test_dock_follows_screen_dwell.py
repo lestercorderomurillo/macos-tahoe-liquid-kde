@@ -22,7 +22,11 @@ function QTimer() { this.interval = 0; this.singleShot = false; this.active = fa
     this.start = () => { this.active = true; }; this.stop = () => { this.active = false; };
     this.fire = () => { if (!this.active) return; this.active = false; slots.forEach(f => f()); };
     timers.push(this); }
-function Signal() { const s = []; return { connect: f => s.push(f), emit: () => s.forEach(f => f()) }; }
+function Signal() {
+    const s = [];
+    return { connect: f => s.push(f), disconnect: f => s.splice(s.indexOf(f), 1),
+             count: () => s.length, emit: () => s.forEach(f => f()) };
+}
 const screens = [
     { name: "A", geometryChanged: Signal(), scaleChanged: Signal(), geometry: { x: 0, y: 0, width: 1920, height: 1080 } },
     { name: "B", geometryChanged: Signal(), scaleChanged: Signal(), geometry: { x: 1920, y: 0, width: 1920, height: 1080 } },
@@ -76,6 +80,28 @@ def test_move_updates_the_existing_panel(task_type):
 def test_leaving_the_edge_before_the_delay_keeps_the_dock_in_place():
     out = run('point(2500, 1079); point(2500, 1000); timers[0].fire();')
     assert out["moves"] == []
+
+
+def test_pointer_tracking_follows_output_count_and_cancels_pending_dwell():
+    out = run("""
+        point(2500, 1079);
+        const other = screens.pop();
+        workspace.screensChanged.emit();
+        moves.push(workspace.cursorPosChanged.count());
+        timers[0].fire();
+        screens.pop();
+        workspace.screensChanged.emit();
+        moves.push(workspace.cursorPosChanged.count());
+        screens.push(other);
+        workspace.screensChanged.emit();
+        screens.push({ ...other, name: "C", geometry: { x: 0, y: 0, width: 1920, height: 1080 } });
+        workspace.screensChanged.emit();
+        workspace.screensChanged.emit();
+        moves.push(workspace.cursorPosChanged.count());
+        point(200, 1079);
+        timers[0].fire();
+    """)
+    assert out["moves"] == ["A", 0, 0, "B", 1, "C"]
 
 
 def test_sliding_to_another_screen_restarts_the_wait():

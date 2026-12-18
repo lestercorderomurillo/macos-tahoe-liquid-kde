@@ -9,8 +9,28 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+import uuid
 
 import pytest
+
+
+def test_launcher_combines_pending_history_reads(launcher_popup_module, tmp_path):
+    pytest.importorskip("PyQt6.QtDBus")
+    pytest.importorskip("PyQt6.QtQml")
+    if not shutil.which("dbus-run-session"):
+        pytest.skip("dbus-run-session unavailable")
+    # No service activation or access to the desktop clipboard.
+    config = tmp_path / "bus.conf"
+    config.write_text(
+        f'<busconfig><type>session</type><listen>unix:abstract=tahoe_{uuid.uuid4().hex}</listen>'
+        '<policy context="default"><allow user="*"/><allow send_destination="*"/>'
+        '<allow receive_sender="*"/><allow own="*"/></policy></busconfig>')
+    subprocess.run(["dbus-run-session", "--config-file", str(config), "--", sys.executable,
+                    str(Path(__file__).parent / "native/clipboard_refresh.py")],
+                   env=os.environ | {"QML_IMPORT_PATH": str(launcher_popup_module),
+                                     "XDG_CACHE_HOME": str(tmp_path / "cache")},
+                   check=True, timeout=15)
 
 
 def test_native_clipboard_persistence_pins_and_invalid_paths(repo, tmp_path):

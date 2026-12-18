@@ -222,6 +222,7 @@ public Q_SLOTS:
     void setMenuCardEnabled(int pid, const QRect &frame, bool enabled);
     void slotInkPixels(int pid, const QRect &frame, const QString &role, const QByteArray &points);
     void slotGlassWindows(const QString &json);
+    void requestPanelBackdrop();
 #if defined(GLASS_WAYLAND)
     void slotDisplayCorners(const QString &json);
 #endif
@@ -350,6 +351,18 @@ private:
         int gradientCenterLocation;
         int gradientCenterPositionLocation;
         int gradientBottomLocation;
+        int glassRevealLocation;
+        int sharpBackdropLocation;
+        int backdropBlurMixLocation;
+        int backdropModeLocation;
+        int backdropCountLocation;
+        int backdropShapesLocation;
+        int backdropRadiiLocation;
+        int backdropGapLocation;
+        int backdropFeatherLocation;
+        int backdropShadowLocation;
+        int backdropCurveLocation;
+        int backdropTopFadeLocation;
     } m_roundedOnscreenPass;
 
     // A tiny readback target for notification foreground contrast only.
@@ -406,7 +419,6 @@ private:
 #endif
 
     Region m_paintedDeviceArea; ///< Accumulated painted area in the current frame, bottom-up.
-    Region m_currentDeviceBlur; ///< Accumulated blurred area in the current frame, bottom-up.
     RenderView* m_currentView = nullptr; ///< View being painted right now (set by prePaintWindow).
 
     // kcfg-driven knobs (kept in sync by reconfigure)
@@ -442,6 +454,7 @@ private:
     };
     QMap<QString, ComponentMaterial> m_componentMaterials;
     QList<QPair<qint64, QRect>> m_dockWindows;
+    bool m_panelBackdropRequested = false;
 #if defined(GLASS_WAYLAND)
     std::unique_ptr<DisplayCornerInput> m_displayCornerInput;
 #endif

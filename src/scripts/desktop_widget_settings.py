@@ -93,8 +93,9 @@ ANALOG_STEP = """    // Step once per wall-clock second. A continuous sweep redr
     Timer {
         id: frameTimer
         interval: 1000
-        repeat: false
-        running: true
+        repeat: true
+        running: !!root.fullRepresentationItem?.visible
+        triggeredOnStart: true
         onTriggered: {
             const now = Date.now()
             const d = new Date(now)
@@ -105,7 +106,6 @@ ANALOG_STEP = """    // Step once per wall-clock second. A continuous sweep redr
             root._minuteAngle = min / 60 * 360
             root._hourAngle   = hr / 12 * 360
             interval = 1000 - (now % 1000) + 5
-            start()
         }
 """
 DIGITAL_SWEEP = """        // Smoothly advance the second hand at ~60fps while visible.
@@ -272,6 +272,42 @@ def stage_appearance(package, variant):
     palette.write_text(text, encoding="utf-8")
 
 
+def stage_wallpaper_capture(source):
+    """Limit the wallpaper texture before either widget blur pipeline runs."""
+    # Refraction with blur disabled can sample beyond the widget. In that case
+    # use Qt's default full source, as before. With blur, the crop pass already
+    # limits the downstream shaders to the widget. Keep the existing texel grid
+    # and a bilinear sampling margin even at fractional positions and scales.
+    start = source.index("    readonly property vector2d _uvOff:")
+    end = source.index("\n\n", source.index("    readonly property vector2d _uvSc:", start))
+    source = source[:start] + """    readonly property rect captureRect: {
+        if (!_blurActive || width <= 0 || height <= 0)
+            return Qt.rect(0, 0, 0, 0)
+        const dpr = surfaceDpr
+        const w = Math.ceil(width * dpr) + 2
+        const h = Math.ceil(height * dpr) + 2
+        const x = Math.floor(_offX * dpr) - 1
+        const y = Math.floor(_offY * dpr) - 1
+        const maxX = Math.round(wallpaperItem.width * dpr) - w
+        const maxY = Math.round(wallpaperItem.height * dpr) - h
+        if (maxX < 0 || maxY < 0)
+            return Qt.rect(0, 0, 0, 0)
+        return Qt.rect(Math.max(0, Math.min(x, maxX)) / dpr,
+                       Math.max(0, Math.min(y, maxY)) / dpr, w / dpr, h / dpr)
+    }
+    readonly property rect sampleRect: captureRect.width > 0 ? captureRect
+        : Qt.rect(0, 0, wallpaperItem?.width || 1, wallpaperItem?.height || 1)
+    readonly property vector2d _uvOff: Qt.vector2d((_offX - sampleRect.x) / sampleRect.width,
+                                                   (_offY - sampleRect.y) / sampleRect.height)
+    readonly property vector2d _uvSc: Qt.vector2d(width / sampleRect.width, height / sampleRect.height)""" + source[end:]
+    return source.replace("id: wallpaperTex", """id: wallpaperTex
+        sourceRect: glass.captureRect
+        textureSize: sourceRect.width > 0
+            ? Qt.size(Math.round(sourceRect.width * glass.surfaceDpr),
+                      Math.round(sourceRect.height * glass.surfaceDpr)) : Qt.size(0, 0)
+        onSourceRectChanged: scheduleUpdate()""", 1)
+
+
 def stage_glass_blur(source):
     """Use the application strength scale in both bundled Kawase pipelines."""
     start = source.index("\n", source.index("readonly property bool _blurActive:"))
@@ -303,7 +339,7 @@ def stage_glass_text(package):
         if '"mttkde-widget-material"' in source:
             continue
         source = source.replace("Item {", 'Item {\n    objectName: "mttkde-widget-material"', 1)
-        source = stage_glass_blur(source)
+        source = stage_glass_blur(stage_wallpaper_capture(source))
         props = """
     // Explicit ShaderEffectSource sizes are physical texels. Supersample small
     // refractive surfaces and retain the native pixel density on large ones.
@@ -447,6 +483,24 @@ def stage_configuration_route(package):
             albumArt = ""
             return
         }""")
+    if variant in ("clock-glass-text", "clock-square") and "id: minuteWatchdog" in text:
+        # Plasma also handles resume and time-zone changes. The second hand
+        # of the square clock still has its own selectable cadence.
+        start = text.index("    Timer {\n        id: minuteWatchdog")
+        end = text.index("\n    }", start) + len("\n    }")
+        text = text[:start].replace("import QtQuick\n", "import QtQuick\nimport org.kde.plasma.clock as PlasmaClock\n", 1) + """    PlasmaClock.Clock {
+        id: localClock
+        timeZone: "Local"
+        trackSeconds: false
+    }""" + text[end:]
+        text = text.replace("property date now: new Date()", "readonly property date now: localClock.dateTime")
+        text = text.replace("by minuteWatchdog", "by Plasma")
+    if variant in ("city-1", "city-2"):
+        # Grids use each city's stepped seconds. Only the single clock
+        # consumes the smooth sweep, even when both items are instantiated.
+        text = text.replace("active: full.visible", "active: singleView.visible", 1)
+        text = text.replace("Seconds sweep in every mode (single + grid faces show a second hand).",
+                            "Grid faces track seconds without the single face's animation.")
     if variant == "city-3":
         # The face is a separate component. Its item can also be unloaded.
         anchor = "        needsSeconds: true\n"
@@ -457,6 +511,8 @@ def stage_configuration_route(package):
         sweep, step = SECOND_SWEEPS[variant]
         if text.count(sweep) == 1:
             text = text.replace(sweep, step)
+            if variant.startswith("clock-analog"):
+                text = text.replace("        Component.onCompleted: triggered()\n", "", 1)
     if variant in ("clock-analog", "clock-analog-2"):
         # The dial sits above the sampled surface. Tint it away from the shared ink.
         original = "color: colors.isGlass\n                    ? Qt.rgba(1, 1, 1, 0.20)"

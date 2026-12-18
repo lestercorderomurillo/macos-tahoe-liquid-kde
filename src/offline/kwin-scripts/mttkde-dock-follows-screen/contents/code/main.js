@@ -27,11 +27,9 @@ dwell.singleShot = true;
 dwell.interval = DWELL_MS + SLIDE_MS;
 
 function bottomEdgeOutput() {
-    if (!workspace.screens.length) return null;
     const pos = workspace.cursorPos;
-    const single = workspace.screens.length === 1;
-    const output = single ? workspace.screens[0] : workspace.screenAt(pos);
-    if (!output || (!single && pos.y < output.geometry.y + output.geometry.height - EDGE)) return null;
+    const output = workspace.screenAt(pos);
+    if (!output || pos.y < output.geometry.y + output.geometry.height - EDGE) return null;
     return output;
 }
 
@@ -120,6 +118,7 @@ dwell.timeout.connect(function () {
 function followBottomEdge() {
     const output = bottomEdgeOutput();
     if (!output) {
+        if (edgeOutput === null && pendingOutput === null) return;
         edgeOutput = null;
         pendingOutput = null;
         dwell.stop();
@@ -129,12 +128,6 @@ function followBottomEdge() {
     if (edgeOutput === output.name) {
         pendingOutput = null;
         dwell.stop();
-        return;
-    }
-    // A single screen has nowhere else to move the Dock.
-    if (workspace.screens.length === 1) {
-        edgeOutput = output.name;
-        moveDockTo(edgeOutput);
         return;
     }
     pendingOutput = output.name;
@@ -185,13 +178,21 @@ function watchWindow(w) {
 
 workspace.windowAdded.connect(function (w) { watchWindow(w); fitAboveDock(w); });
 workspace.windowList().forEach(watchWindow);
-workspace.cursorPosChanged.connect(followBottomEdge);
-observeScreens();
-workspace.screensChanged.connect(function () {
+// No pointer events need to cross into JavaScript on a single output.
+let trackingEdge = false;
+function updateScreens() {
     observeScreens();
     edgeOutput = null;
     pendingOutput = null;
     dwell.stop();
-    followBottomEdge();
-});
-followBottomEdge();
+    const screens = workspace.screens;
+    if (trackingEdge !== (screens.length > 1)) {
+        trackingEdge = screens.length > 1;
+        if (trackingEdge) workspace.cursorPosChanged.connect(followBottomEdge);
+        else workspace.cursorPosChanged.disconnect(followBottomEdge);
+    }
+    if (trackingEdge) followBottomEdge();
+    else if (screens.length === 1) moveDockTo(screens[0].name);
+}
+workspace.screensChanged.connect(updateScreens);
+updateScreens();

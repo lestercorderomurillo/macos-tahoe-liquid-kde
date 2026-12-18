@@ -39,6 +39,7 @@ public:
         m_serviceAvailable = bus && bus->isServiceRegistered(service()).value();
         connect(&m_service, &QDBusServiceWatcher::serviceOwnerChanged, this,
             [this](const QString &, const QString &, const QString &owner) {
+                m_pending = nullptr;
                 m_serviceAvailable = !owner.isEmpty();
                 Q_EMIT serviceAvailableChanged();
                 refresh();
@@ -55,7 +56,7 @@ public:
         ++m_generation;
         ++m_activation;
         if (value) refresh();
-        else { m_entries.clear(); m_error.clear(); Q_EMIT changed(); }
+        else { m_pending = nullptr; m_entries.clear(); m_error.clear(); Q_EMIT changed(); }
         Q_EMIT activeChanged();
     }
     Q_INVOKABLE void copy(const QString &id) { action(QStringLiteral("copy"), {id}, true); }
@@ -66,11 +67,20 @@ public Q_SLOTS:
     void refresh() {
         if (!m_active) return;
         const auto generation = ++m_generation;
+        // A burst of changes invalidates one outstanding snapshot. Request
+        // the latest history once the reply arrives, before decoding any JSON.
+        if (m_pending) return;
         auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message(QStringLiteral("list"))), this);
+        m_pending = watcher;
         connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, generation] {
-            QDBusPendingReply<QString> reply = *watcher;
             watcher->deleteLater();
-            if (!m_active || generation != m_generation) return;
+            if (watcher != m_pending) return;
+            m_pending = nullptr;
+            if (generation != m_generation) {
+                refresh();
+                return;
+            }
+            QDBusPendingReply<QString> reply = *watcher;
             m_entries.clear();
             QJsonParseError parse;
             const auto document = QJsonDocument::fromJson(reply.isError() ? QByteArray() : reply.value().toUtf8(), &parse);
@@ -121,6 +131,7 @@ private:
         });
     }
     QDBusServiceWatcher m_service;
+    QDBusPendingCallWatcher *m_pending = nullptr;
     QVariantList m_entries;
     QString m_error;
     quint64 m_generation = 0, m_activation = 0;

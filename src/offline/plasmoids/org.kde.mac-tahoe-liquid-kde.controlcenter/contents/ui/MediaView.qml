@@ -31,13 +31,18 @@ ColumnLayout {
         Image {
             id: cover
             anchors.fill: parent
-            source: view.hasTrack ? view.player.artUrl : ""
+            // Decode once for the largest tile, including its opening zoom.
+            // Binding to the animated layout would reload the artwork repeatedly.
+            readonly property int pixels: Math.ceil(39 * 1.08 * Screen.devicePixelRatio)
+            sourceSize: Qt.size(pixels, pixels)
+            asynchronous: true
+            source: view.hasTrack && view.visible ? view.player.artUrl : ""
             fillMode: Image.PreserveAspectCrop
             // Same 9 px corners as the empty artwork placeholder.
             layer.enabled: status === Image.Ready
             layer.effect: MultiEffect { maskEnabled: true; maskSource: artMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
         }
-        Rectangle { id: artMask; anchors.fill: parent; radius: 9; visible: false; layer.enabled: true; layer.smooth: true }
+        Rectangle { id: artMask; anchors.fill: parent; radius: 9; visible: false; layer.enabled: cover.status === Image.Ready; layer.smooth: true }
     }
     ControlLabel { Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.minimumHeight: implicitHeight; objectName: "trackTitle"; wrapMode: Text.Wrap; maximumLineCount: 2; font.pixelSize: Style.tileTitle; font.weight: Font.DemiBold; text: view.hasTrack ? view.player.track : i18n("Nothing playing"); elide: Text.ElideRight }
     ControlLabel { Layout.fillWidth: true; Layout.minimumHeight: implicitHeight; visible: view.hasTrack && text.length > 0; font.pixelSize: Style.caption; opacity: Window.window?.fixedForeground?.a ? 1 : 0.7; text: view.player ? view.player.artist : ""; elide: Text.ElideRight }

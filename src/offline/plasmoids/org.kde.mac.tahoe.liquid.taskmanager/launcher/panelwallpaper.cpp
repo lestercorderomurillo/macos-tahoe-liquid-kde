@@ -24,6 +24,7 @@
 #include <QQuickItemGrabResult>
 #include <QDir>
 #include <QDBusConnection>
+#include <QDBusMessage>
 #include "backdropgeometry.h"
 #include <QEvent>
 #include <QFutureWatcher>
@@ -119,7 +120,6 @@ struct Wallpaper {
 
 struct WallpaperSpec {
     QSize screen;
-    QRect panel;
     QString plugin;
     QString source;
     QColor color;
@@ -150,14 +150,6 @@ public:
     PanelInk(QQuickWindow *window, Plasma::Containment *panel)
         : QObject(window), m_window(window), m_panel(panel)
     {
-        if (panel->containmentType() != Plasma::Containment::Desktop)
-            QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.KWin"), QStringLiteral("/org/kde/MacTahoe/Glass"),
-                QStringLiteral("org.kde.MacTahoe.Glass"), QStringLiteral("controlBackdrop"),
-                this, SLOT(panelBackdrop(int,QRect,QRect,QByteArray,QString)));
-    QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.KWin"),
-        QStringLiteral("/org/kde/MacTahoe/Glass"), QStringLiteral("org.kde.MacTahoe.Glass"),
-        QStringLiteral("inkPixels"), this, SLOT(pixelReply(int,QRect,QString,QByteArray)));
-        connect(&m_frame, &MaterialSample::changed, this, &PanelInk::samplesChanged);
         m_refresh.setSingleShot(true);
         connect(&m_refresh, &QTimer::timeout, this, &PanelInk::refresh);
         m_confirmation.setSingleShot(true);
@@ -213,6 +205,9 @@ public:
                                      MaterialSample *material, QColor reference, QObject *owner = nullptr, int run = -1)
     {
         if (m_window->size().isEmpty()) return base;
+        const bool panel = m_panel && m_panel->containmentType() != Plasma::Containment::Desktop;
+        if (panel && !m_observingBackdrop) observePanelBackdrop();
+        const bool perLetter = panel && profile.value(u"scope"_s) == u"letter"_s;
         GlassInk::Samples samples;
         GlassInk::zonePoints(bounds, profile.value(u"sampleCount"_s).toInt(15), [&](QPointF p) {
             const QColor rendered = material ? material->at(p) : QColor();
@@ -223,8 +218,7 @@ public:
             }
             QColor exact;
             // The blur grid can be absent on transparent panels.
-            if (m_panel && m_panel->containmentType() != Plasma::Containment::Desktop
-                && profile.value(u"scope"_s) == u"letter"_s) {
+            if (perLetter) {
                 m_pixels.locate(m_window->geometry(), u"mttkde-panel-ink"_s);
                 exact = m_pixels.at(p);
             }
@@ -235,7 +229,7 @@ public:
                 if (frame.isValid()) surface = GlassInk::composite(surface, frame);
                 samples.add(GlassInk::composite(surface, foreground));
             } else if (m_wallpaperPixels && m_requested) {
-                const QColor surface = m_wallpaperPixels->pixel(m_requested->panel.topLeft() + p);
+                const QColor surface = m_wallpaperPixels->pixel(m_panelBounds.topLeft() + p);
                 samples.add(GlassInk::composite(surface, foreground));
             }
         });
@@ -254,6 +248,11 @@ Q_SIGNALS:
     void wallpaperFrameReady();
 
 private Q_SLOTS:
+    void requestPanelBackdrop()
+    {
+        QDBusConnection::sessionBus().send(QDBusMessage::createTargetedSignal(u"org.kde.KWin"_s,
+            u"/org/kde/MacTahoe/Glass"_s, u"org.kde.MacTahoe.Glass"_s, u"requestPanelBackdrop"_s));
+    }
     void lockChanged(bool locked)
     {
         m_locked = locked;
@@ -290,6 +289,23 @@ private Q_SLOTS:
     }
 
 private:
+    // The default panel palette samples only the wallpaper. Subscribe to
+    // compositor pixels lazily for spatial contrast and renew after reloads.
+    void observePanelBackdrop()
+    {
+        m_observingBackdrop = true;
+        auto bus = QDBusConnection::sessionBus();
+        const auto service = u"org.kde.KWin"_s;
+        const auto path = u"/org/kde/MacTahoe/Glass"_s;
+        const auto interface = u"org.kde.MacTahoe.Glass"_s;
+        bus.connect(service, path, interface, u"controlBackdrop"_s,
+                    this, SLOT(panelBackdrop(int,QRect,QRect,QByteArray,QString)));
+        bus.connect(service, path, interface, u"inkPixels"_s, this, SLOT(pixelReply(int,QRect,QString,QByteArray)));
+        bus.connect(service, path, interface, u"requestWindows"_s, this, SLOT(requestPanelBackdrop()));
+        connect(&m_frame, &MaterialSample::changed, this, &PanelInk::samplesChanged);
+        requestPanelBackdrop();
+    }
+
     void readPreferences()
     {
         const auto group = m_preferences->config()->group(u"TopBar"_s);
@@ -352,7 +368,7 @@ private:
                 samplesChanged();
                 return;
             }
-            updatePanelInk(spec.panel, [&](QPointF point) {
+            updatePanelInk(m_panelBounds, [&](QPointF point) {
                 const int x = std::clamp(int(point.x() * image.width() / spec.screen.width()), 0, image.width() - 1);
                 const int y = std::clamp(int(point.y() * image.height() / spec.screen.height()), 0, image.height() - 1);
                 return GlassInk::composite(spec.color, image.pixelColor(x, y));
@@ -462,10 +478,22 @@ private:
         const QUrl url(source);
         const bool automaticVariant = url.fragment().isEmpty()
             && QFileInfo(url.isLocalFile() ? url.toLocalFile() : source).isDir();
-        const WallpaperSpec spec{screen.size(), QRect(origin, m_window->size()), plugin,
+        const bool panel = m_panel->containmentType() != Plasma::Containment::Desktop;
+        const QRect bounds(origin, m_window->size());
+        const bool moved = m_panelBounds != bounds;
+        m_panelBounds = bounds;
+        const WallpaperSpec spec{screen.size(), plugin,
             source, background, fillMode.isValid() ? fillMode.toInt() : 2,
             setting("Blur").toBool(), automaticVariant && GlassInk::luminance(qGuiApp->palette().color(QPalette::Window)) < .179};
-        if (!sourceChanged && m_requested == spec) return;
+        if (!sourceChanged && m_requested == spec) {
+            if (!moved) return;
+            // Geometry changes only move the sampling band. A pending decode
+            // will also use the latest bounds when its result arrives.
+            if (panel && !m_videoTimer.isActive()) {
+                if (m_wallpaperPixels) sampleStaticPanel();
+                return;
+            }
+        }
         if (sourceChanged || !m_requested || m_requested->plugin != plugin) {
             m_foreground = {};
             samplesChanged();
@@ -477,7 +505,6 @@ private:
         m_stillTimer.stop();
         m_videoTimer.stop();
         m_videoFrame.reset();
-        const bool panel = m_panel->containmentType() != Plasma::Containment::Desktop;
         const bool videoPlugin = !video.isEmpty() || plugin.contains(u"video", Qt::CaseInsensitive);
         if (!panel) {
             QImageReader imageReader(url.isLocalFile() ? url.toLocalFile() : source);
@@ -492,8 +519,8 @@ private:
         // A shader or third-party wallpaper may expose neither Image nor Video.
         // Sample the wallpaper item itself, never windows or the panel's own text.
         const bool fileWallpaper = plugin == u"org.kde.image" || plugin == u"org.kde.slideshow";
+        m_wallpaperPixels.reset();
         if (videoPlugin || (!fileWallpaper && plugin != u"org.kde.color")) {
-            m_wallpaperPixels.reset();
             m_videoTimer.start();
             sampleWallpaperFrame();
             return;
@@ -504,18 +531,27 @@ private:
             if (generation != m_generation) return;
             m_wallpaperPixels = job->result();
             if (m_wallpaperPixels && m_requested) {
-                updatePanelInk(m_requested->panel, [this](QPointF point) { return m_wallpaperPixels->pixel(point); });
+                sampleStaticPanel();
             } else {
                 // Missing or undecodable files can still have a rendered frame.
                 m_foreground = {};
                 m_videoTimer.start();
                 sampleWallpaperFrame();
+                samplesChanged();
             }
-            samplesChanged();
         });
         job->setFuture(QtConcurrent::run(panelWallpaper, spec));
     }
+
+    void sampleStaticPanel()
+    {
+        updatePanelInk(m_panelBounds, [this](QPointF point) { return m_wallpaperPixels->pixel(point); });
+        samplesChanged();
+    }
+
     InkPixels m_pixels;
+    bool m_observingBackdrop = false;
+    QRect m_panelBounds;
     QQuickWindow *m_window;
     QPointer<Plasma::Containment> m_panel, m_desktop;
     QPointer<QObject> m_wallpaper, m_config;

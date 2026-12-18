@@ -63,18 +63,21 @@ ColumnLayout {
         visible: view.powered && children.some(row => row.device?.paired === true)
         Repeater {
             model: Bluetooth.DevicesModel { id: devices }
-            delegate: StatusMenuRow {
-                objectName: "bluetoothDeviceRow"
+            delegate: Loader {
+                id: paired
                 required property var model
                 readonly property var device: model.Device
                 Layout.fillWidth: true
-                visible: view.powered && !!device && device.paired
-                text: device ? device.name : ""
-                symbol: view.deviceSymbol(device ? device.icon : "")
-                selected: !!device && device.connected
-                detail: device && device.connected && device.battery ? device.battery.percentage + " %" : ""
-                busy: false
-                onClicked: { if (device.connected) device.disconnectFromDevice(); else device.connectToDevice(); }
+                active: view.powered && !!device && device.paired
+                visible: active
+                sourceComponent: StatusMenuRow {
+                    objectName: "bluetoothDeviceRow"
+                    text: paired.device ? paired.device.name : ""
+                    symbol: view.deviceSymbol(paired.device ? paired.device.icon : "")
+                    selected: !!paired.device && paired.device.connected
+                    detail: selected && paired.device.battery ? paired.device.battery.percentage + " %" : ""
+                    onClicked: { if (paired.device.connected) paired.device.disconnectFromDevice(); else paired.device.connectToDevice(); }
+                }
             }
         }
     }

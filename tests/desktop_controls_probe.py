@@ -86,7 +86,7 @@ def click(obj):
     QTest.qWait(10)
 
 # Native imports must load even when the desktop services and hardware are absent.
-for name in ('ControlView.qml','BatteryView.qml','WifiView.qml','NotificationsView.qml'):
+for name in ('ControlView.qml','BatteryView.qml','BluetoothView.qml','WifiView.qml','NotificationsView.qml','FocusView.qml'):
     component(name)
 
 # Notification windows and the process-wide frontend must load independently
@@ -145,6 +145,9 @@ Item {
     }
     function inhibit() { service.settings.notificationsInhibitedUntil = new Date(Date.now() + 60000); service.settings.save(); }
     function restore() { service.settings.notificationsInhibitedUntil = new Date(0); service.settings.save(); }
+    function pauseBriefly() { service.settings.notificationsInhibitedUntil = new Date(Date.now() + 200); }
+    function quietProfile() { service.settings.notificationsInhibitedUntil = new Date(9999, 0, 1); }
+    readonly property bool ticking: service.clock.running
     Component.onCompleted: { service.settings = settings; service.adopt(host); }
 }''')
 noticeService = noticeHost.property('service')
@@ -155,11 +158,19 @@ QMetaObject.invokeMethod(noticeHost, 'removeHost'); QTest.qWait(10)
 assert noticeService.property('host') == noticeHost.property('secondHost')
 QMetaObject.invokeMethod(noticeHost, 'resetHosts'); QTest.qWait(10)
 assert noticeService.property('host') == noticeHost
-assert noticeHost.property('normalAllowed')
+assert noticeHost.property('normalAllowed') and not noticeHost.property('ticking')
+QMetaObject.invokeMethod(noticeHost, 'quietProfile'); QTest.qWait(10)
+assert noticeService.property('inhibited') and not noticeHost.property('ticking')
+QMetaObject.invokeMethod(noticeHost, 'pauseBriefly'); QTest.qWait(10)
+assert noticeHost.property('ticking')
+QTest.qWait(1150)
+assert noticeHost.property('normalAllowed') and not noticeHost.property('ticking')
 QMetaObject.invokeMethod(noticeHost, 'inhibit'); QTest.qWait(10)
+assert noticeHost.property('ticking')
 assert noticeService.property('inhibited') and not noticeHost.property('normalAllowed')
 QMetaObject.invokeMethod(noticeHost, 'restore'); QTest.qWait(10)
 assert not noticeService.property('inhibited') and noticeHost.property('normalAllowed')
+assert not noticeHost.property('ticking')
 banner = noticeHost.property('banner')
 assert banner.property('mainItem').parentItem() == banner.contentItem()
 assert not banner.property('takeFocus')
@@ -450,19 +461,24 @@ def menuRows(menu, name):
         if hasattr(item,'childItems'):pending.extend(item.childItems())
     return found
 saved=next(r for r in menuRows(netMenu,'networkRow') if r.property('text')=='Saved Wi-Fi')
-other=next(r for r in menuRows(netMenu,'otherNetworkRow') if r.property('text')=='Open Wi-Fi')
-assert saved.property('visible') and saved.property('secured') and not other.property('visible')
+assert saved.property('visible') and saved.property('secured')
+assert len(menuRows(netMenu, 'networkRow')) == len(menuRows(netMenu, 'wiredRow')) == 1
+assert not menuRows(netMenu, 'otherNetworkRow')
 click(saved);assert networkHandler.property('action')=='activate' and networkHandler.property('calls').toVariant()==['/saved','/wifi','/ap']
 networkRows.update(0,'ConnectionState',enums.property('activated'))
 assert saved.property('selected')
 click(saved);assert networkHandler.property('action')=='deactivate' and networkHandler.property('calls').toVariant()==['/saved','/wifi']
 click(child(netMenu,'otherNetworks'));assert netMenu.property('otherNetworksExpanded') and networkHandler.property('action')=='scan'
+other, = menuRows(netMenu,'otherNetworkRow')
+assert other.property('text') == 'Open Wi-Fi'
 assert other.property('visible') and not other.property('secured')
 click(other);assert networkHandler.property('action')=='add' and networkHandler.property('calls').toVariant()==['/wifi','/open']
 networkRows.update(1,'ConnectionState',enums.property('activating'))
 assert other.property('busy') and not other.property('enabled')
 assert not any(r.property('visible') for r in menuRows(netMenu,'networkRow') if r.property('text')=='Wired')
 networkHandler.setProperty('scanning',True);assert not child(netMenu,'scanNetworks').property('enabled')
+click(child(netMenu,'otherNetworks'))
+assert not menuRows(netMenu, 'otherNetworkRow')
 wireless.setProperty('wirelessHwEnabled',False);assert not saved.property('enabled')
 wireless.setProperty('wirelessHwEnabled',True)
 
@@ -938,6 +954,22 @@ role = fake('''QtObject {
 notice = component(str(notices / 'NotificationPopup.qml'), {'model':role, 'index':0,
                    'history':history, 'settings':noticeHost.property('settings')})
 notice.setProperty('visible', True)
+# A scan of the ungrouped model is only useful for a collapsed stack.
+noticeCard = child(notice, 'notificationCard')
+rev = noticeCard.property('previewRevision')
+index = history.index(0, 0)
+history.dataChanged.emit(index, index, [])
+QTest.qWait(20)
+assert noticeCard.property('previewRevision') == rev
+role.setProperty('isGroup', True)
+for _ in range(25):
+    history.dataChanged.emit(index, index, [])
+QTest.qWait(20)
+assert noticeCard.property('previewRevision') == rev + 1
+history.dataChanged.emit(index, index, [int(Qt.ItemDataRole.ForegroundRole)])
+QTest.qWait(20)
+assert noticeCard.property('previewRevision') == rev + 1
+role.setProperty('isGroup', False)
 from PyQt6.QtGui import QColor
 frames=[]
 for dark in (False, True, False):

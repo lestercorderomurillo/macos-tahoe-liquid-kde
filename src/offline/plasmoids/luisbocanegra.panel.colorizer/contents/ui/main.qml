@@ -73,11 +73,11 @@ PlasmoidItem {
     property bool blacklistIslandSeparator: Plasmoid.configuration.blacklistIslandSeparator
     property bool islandsEnabled: Plasmoid.configuration.islandsEnabled
     property var panelState: {
-        "fullscreenWindow": tasksModel.fullscreenExists,
-        "maximized": tasksModel.maximizedExists,
+        "fullscreenWindow": tasksModel.item?.fullscreenExists ?? false,
+        "maximized": tasksModel.item?.maximizedExists ?? false,
         "touchingWindow": panelElement && panelElement.touchingWindow,
-        "activeWindow": tasksModel.activeExists,
-        "visibleWindows": tasksModel.visibleExists,
+        "activeWindow": tasksModel.item?.activeExists ?? false,
+        "visibleWindows": tasksModel.item?.visibleExists ?? false,
         "floating": panelElement && panelElement.floatingness > 0,
         "activity": activityInfo.currentActivity
     }
@@ -605,6 +605,8 @@ PlasmoidItem {
     }
 
     onEditModeChanged: {
+        if (editMode && versionCheck)
+            versionCheck.restart();
         if (editMode)
             return;
         Qt.callLater(updatePlasmoidStatus);
@@ -640,7 +642,8 @@ PlasmoidItem {
     onPresetAutoloadingChanged: {
         if (!isEnabled)
             return;
-        switchPreset();
+        // Let the window tracker load or unload before selecting a preset.
+        Qt.callLater(switchPreset);
     }
 
     Binding {
@@ -801,12 +804,15 @@ PlasmoidItem {
         }, main);
     }
 
-    TasksModel {
+    Loader {
         id: tasksModel
-        screenGeometry: Plasmoid.containment.screenGeometry
-        filterByActive: main.presetAutoloading.filterByActive ?? false
-        filterByScreen: main.presetAutoloading.filterByScreen ?? true
-        trackLastActive: main.presetAutoloading.trackLastActive ?? false
+        active: main.isEnabled && Utils.needsWindowTracking(main.presetAutoloading)
+        sourceComponent: TasksModel {
+            screenGeometry: Plasmoid.containment.screenGeometry
+            filterByActive: main.presetAutoloading.filterByActive ?? false
+            filterByScreen: main.presetAutoloading.filterByScreen ?? true
+            trackLastActive: main.presetAutoloading.trackLastActive ?? false
+        }
     }
 
     RunCommand {
@@ -852,6 +858,8 @@ PlasmoidItem {
 
     activationTogglesExpanded: false
     onExpandedChanged: {
+        if (expanded && versionCheck)
+            versionCheck.restart();
         if (Plasmoid.configuration.widgetClickMode !== Enum.WidgetClickModes.ShowPopup) {
             main.expanded = false;
         }
@@ -922,8 +930,7 @@ PlasmoidItem {
     Plasmoid.contextualActions: [hideWidgetAction]
 
     property var localVersion: new VersionUtil.Version("999.999.999") // to assume latest
-    property string metadataFile: Qt.resolvedUrl("../../metadata.json").toString().substring(7)
-    property string localVersionCmd: `cat '${metadataFile}' | grep \\"Version | sed 's/.* //;s/[",]//g'`
+    readonly property string metadataFile: decodeURIComponent(Qt.resolvedUrl("../../metadata.json").toString().substring(7))
     property bool runningLatest: true
     RunCommand {
         id: versionChecker
@@ -932,20 +939,26 @@ PlasmoidItem {
                 console.error(cmd, exitCode, exitStatus, stdout, stderr);
                 return;
             }
-            if (stdout) {
-                main.localVersion = new VersionUtil.Version(stdout.trim());
+            try {
+                const version = JSON.parse(stdout).KPlugin.Version;
+                main.localVersion = new VersionUtil.Version(version);
                 main.runningLatest = main.localVersion.isEqual(Plasmoid.metaData.version);
+            } catch (error) {
+                console.error("Invalid Panel Colorizer metadata", error);
             }
         }
     }
+    // Layout-only installs can lack Qt.labs.folderlistmodel. In that case
+    // still check on startup, entering edit mode and opening the applet.
+    Loader {
+        source: "PackageMonitor.qml"
+        onLoaded: item.statusChanged.connect(() => versionCheck.restart())
+    }
     Timer {
+        id: versionCheck
         running: true
-        interval: 5000
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            versionChecker.exec(main.localVersionCmd);
-        }
+        interval: 250
+        onTriggered: versionChecker.exec("cat -- '" + main.metadataFile.replace(/'/g, "'\\''") + "'")
     }
 
     property Component popupView: Components.PopupView {

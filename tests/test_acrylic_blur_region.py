@@ -235,6 +235,30 @@ int main() {
         assert(std::abs(tile.radius - 22) <= 3);
         assert(!tile.bounds.contains(QPoint(134,40)));
     }
+    // Twelve separate tiles used to submit every damaged pixel twelve
+    // times. Each glass/grain pass now submits each tile just once.
+    QList<QRectF> damage, quads;
+    for (int i = 0; i < 12; ++i)
+        damage.append(QRectF(112 * (i % 3), 84 * (i / 3), 100, 72));
+    for (int i = 0; i < damage.size(); ++i) {
+        const auto draw = appendGlassTile(damage[i], damage, quads);
+        assert(draw.box == damage[i] && draw.first == i * 6 && draw.count == 6);
+    }
+    assert(quads == damage);
+    // A small repaint must not draw any unrelated tile.
+    quads.clear();
+    const QList<QRectF> partial{{116.5, 12, 4, 7}};
+    assert(appendGlassTile(damage[0], partial, quads).count == 0);
+    const auto covered = appendGlassTile(damage[1], partial, quads);
+    assert(covered.first == 0 && covered.count == 6 && quads == partial);
+    // Preserve a two-pixel antialiasing fringe, overlap and a raster gap
+    // even when the damage rectangles span more than one surface.
+    quads.clear();
+    const QList<QRectF> split{{0,0,15,60}, {18,0,42,60}};
+    const auto card = appendGlassTile(QRectF(10,10,40,40), split, quads);
+    const auto button = appendGlassTile(QRectF(4,6,20,20), split, quads);
+    assert(card.first == 0 && card.count == 12 && button.first == 12 && button.count == 12);
+    assert((quads == QList<QRectF>{{8,8,7,44}, {18,8,34,44}, {2,4,13,24}, {18,4,8,24}}));
     const QRegion irregular = tiles - QRect(30,30,8,8);
     assert(clientBlurShapes(irregular).isEmpty());
     const auto history = clientBlurShapes(irregular | QRect(0,-26,268,24), true);

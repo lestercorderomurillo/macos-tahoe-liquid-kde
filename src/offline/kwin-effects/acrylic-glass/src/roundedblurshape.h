@@ -125,6 +125,28 @@ inline std::optional<float> roundedBlurRadius(const QRegion &region, const QRect
     return bestRadius;
 }
 
+// Vertex range relative to the first on-screen quad in the streaming VBO.
+struct GlassTileDraw
+{
+    QRectF box;
+    int first;
+    int count;
+};
+
+inline GlassTileDraw appendGlassTile(const QRectF &box, const QList<QRectF> &damage, QList<QRectF> &quads)
+{
+    // Keep the SDF's fwidth coverage outside the box. Intersect the union
+    // with each tile independently so overlapping dismiss buttons still
+    // composite over their card and custom mask holes stay unpainted.
+    const auto bounds = box.adjusted(-2, -2, 2, 2);
+    const int first = int(quads.size()) * 6;
+    for (const auto &rect : damage) {
+        const auto part = rect.intersected(bounds);
+        if (!part.isEmpty()) quads.append(part);
+    }
+    return {box, first, int(quads.size()) * 6 - first};
+}
+
 struct ClientBlurShape
 {
     QRect bounds;

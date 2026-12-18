@@ -37,11 +37,11 @@ class DockWaveAgent : public QObject
     Q_PROPERTY(qreal maxScale READ maxScale WRITE setMaxScale NOTIFY maxScaleChanged)
     Q_PROPERTY(bool topEdge READ topEdge WRITE setTopEdge NOTIFY topEdgeChanged)
 
-    Q_PROPERTY(bool active READ active NOTIFY waveChanged)
-    Q_PROPERTY(bool suppressed READ suppressed NOTIFY waveChanged)
-    Q_PROPERTY(qreal scale READ scale NOTIFY waveChanged)
-    Q_PROPERTY(qreal shiftX READ shiftX NOTIFY waveChanged)
-    Q_PROPERTY(int zOrder READ zOrder NOTIFY waveChanged)
+    Q_PROPERTY(bool active READ active NOTIFY activeChanged)
+    Q_PROPERTY(bool suppressed READ suppressed NOTIFY suppressedChanged)
+    Q_PROPERTY(qreal scale READ scale NOTIFY scaleChanged)
+    Q_PROPERTY(qreal shiftX READ shiftX NOTIFY shiftXChanged)
+    Q_PROPERTY(int zOrder READ zOrder NOTIFY zOrderChanged)
 
 public:
     explicit DockWaveAgent(QObject *parent = nullptr);
@@ -78,6 +78,11 @@ Q_SIGNALS:
     void dividerChanged();
     void maxScaleChanged();
     void topEdgeChanged();
+    void activeChanged();
+    void suppressedChanged();
+    void scaleChanged();
+    void shiftXChanged();
+    void zOrderChanged();
     void waveChanged();
 
 private:

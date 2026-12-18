@@ -18,9 +18,12 @@ ControlAction {
     property var settings: nativeSettings
     Native.FocusSettings { id: nativeSettings }
     readonly property string profile: settings.profile ?? ""
-    readonly property bool paused: settings.until > now || settings.notificationsInhibitedByApplication
-    property date now: new Date()
-    Timer { interval: 1000; running: control.visible; repeat: true; onTriggered: control.now = new Date() }
+    readonly property bool paused: deadline.pending || settings.notificationsInhibitedByApplication
+    FocusDeadline {
+        id: deadline
+        until: settings.until
+        observing: control.visible && (control.Window.window?.visible ?? true)
+    }
     checkable: !showProfiles
     checked: paused || profile.length > 0
     active: checked

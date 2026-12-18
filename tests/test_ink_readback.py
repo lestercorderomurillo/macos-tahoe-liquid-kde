@@ -63,3 +63,106 @@ int main()
     subprocess.run(["c++", "-std=c++20", "-fPIC", "-I", str(repo / "src/offline/kwin-effects/acrylic-glass/src"),
                     str(source), "-o", str(binary), *shlex.split(flags.stdout)], check=True, timeout=60)
     subprocess.run([str(binary)], check=True, timeout=10)
+
+
+def test_panel_backdrop_opt_in_survives_effect_reload(repo, tmp_path):
+    """Run the shell and KWin subscription paths on a bus without desktop activation."""
+    from pathlib import Path
+    import uuid
+
+    if not all(shutil.which(tool) for tool in ("dbus-run-session", "pkg-config", "c++")):
+        pytest.skip("A private D-Bus session and Qt6 build tools are required")
+    flags = subprocess.run(["pkg-config", "--cflags", "--libs", "Qt6DBus", "Qt6Test"],
+                           text=True, capture_output=True, timeout=10)
+    if flags.returncode:
+        pytest.skip("Qt6DBus and Qt6Test development files required")
+    moc = Path(subprocess.check_output(
+        ["pkg-config", "--variable=libexecdir", "Qt6Core"], text=True).strip()) / "moc"
+    if not moc.is_file():
+        pytest.skip("Qt6 moc required")
+    offline = repo / "src/offline"
+    glass = (offline / "kwin-effects/acrylic-glass/src/effect.cpp").read_text()
+    panel = (offline / "plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher/panelwallpaper.cpp").read_text()
+    start = glass.rindex("    QDBusConnection::sessionBus().connect(", 0, glass.index("SLOT(requestPanelBackdrop())"))
+    init = glass[start:glass.index("    // EffectsHandler signal wiring", start)]
+    slot = glass[glass.index("void BlurEffect::requestPanelBackdrop()"):glass.index("void BlurEffect::slotGlassWindows")]
+    request = panel[panel.index("    void requestPanelBackdrop()"):panel.index("    void lockChanged(")]
+    observe = panel[panel.index("    void observePanelBackdrop()"):panel.index("        connect(&m_frame,")]
+    probe = tmp_path / "panel.cpp"
+    probe.write_text(r"""
+#include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QRect>
+#include <QTest>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusServiceWatcher>
+#include <cassert>
+#include <map>
+using namespace Qt::StringLiterals;
+class Panel: public QObject {
+    Q_OBJECT
+public:
+    bool m_observingBackdrop = false;
+""" + observe + r"""
+        requestPanelBackdrop();
+    }
+public Q_SLOTS:
+    void panelBackdrop(int,QRect,QRect,QByteArray,QString) {}
+    void pixelReply(int,QRect,QString,QByteArray) {}
+""" + request + r"""
+};
+struct Window {
+    bool dock;
+    bool isDock() const { return dock; }
+    QRectF frameGeometry() const { return {0,0,100,100}; }
+};
+struct State { QElapsedTimer contrastTimer; QByteArray contrastGrid = "prior"; };
+struct Effects { int repaints = 0; void addRepaint(QRect) { ++repaints; } } handler;
+auto effects = &handler;
+class BlurEffect: public QObject {
+    Q_OBJECT
+public:
+    Window dock{true}, app{false};
+    std::map<Window*, State> m_windows{{&dock,State{}},{&app,State{}}};
+    bool m_panelBackdropRequested = false;
+    BlurEffect() {
+""" + init + r"""
+    }
+public Q_SLOTS:
+    void requestPanelBackdrop();
+};
+""" + slot + r"""
+int main(int argc, char **argv) {
+    QCoreApplication app(argc,argv);
+    auto bus = QDBusConnection::sessionBus();
+    assert(bus.registerService(u"org.kde.plasmashell"_s));
+    assert(bus.registerService(u"org.kde.KWin"_s));
+    Panel panel;
+    {
+        BlurEffect kwin;
+        assert(!kwin.m_panelBackdropRequested && handler.repaints == 0);
+        panel.observePanelBackdrop();
+        assert(QTest::qWaitFor([&]{return kwin.m_panelBackdropRequested;}, 1000));
+        assert(kwin.m_windows[&kwin.dock].contrastGrid.isEmpty());
+        assert(!kwin.m_windows[&kwin.app].contrastGrid.isEmpty());
+        assert(handler.repaints >= 1);
+    }
+    BlurEffect reloaded;
+    assert(QTest::qWaitFor([&]{return reloaded.m_panelBackdropRequested;}, 1000));
+    assert(handler.repaints >= 2);
+    assert(bus.unregisterService(u"org.kde.plasmashell"_s));
+    assert(QTest::qWaitFor([&]{return !reloaded.m_panelBackdropRequested;}, 1000));
+}
+#include "panel.moc"
+""")
+    binary = tmp_path / "panel"
+    subprocess.run([str(moc), str(probe), "-o", str(probe.with_suffix(".moc"))], check=True, timeout=10)
+    subprocess.run(["c++", "-std=c++20", "-fPIC", str(probe), "-o", str(binary),
+                    *shlex.split(flags.stdout)], check=True, timeout=60)
+    config = tmp_path / "bus.conf"
+    config.write_text(
+        f'<busconfig><type>session</type><listen>unix:abstract=tahoe_{uuid.uuid4().hex}</listen>'
+        '<policy context="default"><allow user="*"/><allow send_destination="*"/>'
+        '<allow receive_sender="*"/><allow own="*"/></policy></busconfig>')
+    subprocess.run(["dbus-run-session", "--config-file", str(config), "--", str(binary)], check=True, timeout=10)

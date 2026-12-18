@@ -172,11 +172,23 @@ void DockWaveAgent::applyWaveState(bool active, qreal scale, qreal shiftX, int z
     if (!changed) {
         return;
     }
+    // Update the complete snapshot before notifying QML. A distant icon can
+    // translate for many frames without changing scale, stacking or hover mode.
+    const bool activeDiffers = m_active != active;
+    const bool suppressedDiffers = m_suppressed != suppressed;
+    const bool scaleDiffers = m_scale != scale;
+    const bool shiftDiffers = m_shiftX != shiftX;
+    const bool zDiffers = m_zOrder != zOrder;
     m_active = active;
     m_suppressed = suppressed;
     m_scale = scale;
     m_shiftX = shiftX;
     m_zOrder = zOrder;
+    if (activeDiffers) Q_EMIT activeChanged();
+    if (suppressedDiffers) Q_EMIT suppressedChanged();
+    if (scaleDiffers) Q_EMIT scaleChanged();
+    if (shiftDiffers) Q_EMIT shiftXChanged();
+    if (zDiffers) Q_EMIT zOrderChanged();
     Q_EMIT waveChanged();
 }
 

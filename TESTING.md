@@ -7,6 +7,98 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Desktop CPU and GPU review on dev
+
+On 2026-12-18 we compared the shared runtime with Tahoe `6746528d`.
+The candidate's `component-hashes.json` SHA-256 starts with `2bfe9c0f9ffa`.
+These measurements isolate selected operations. They do not predict
+whole-desktop frame rates, idle power or battery life.
+
+| Workload | Before | Candidate | What changed |
+| --- | ---: | ---: | --- |
+| GPU graphics engine time, 80 wallpaper updates | 615.3 ms | 429.4 ms | Blurred widgets capture their own area plus a sampling border |
+| CPU time to build a collapsed network menu with 100 connections | 75.45 ms | 6.68 ms | Only the six visible rows construct full controls |
+| Wobbly window clipping, 512 triangles, full damage | 48.06 µs | 3.78 µs | Keep interior triangles without allocating a polygon |
+| Same mesh, 16 damage strips | 226.84 µs | 77.80 µs | Clip only at intersecting edges |
+| Pixels submitted per glass or grain pass for 12 separate tiles | 1,036,800 | 86,400 | Restrict each draw to that tile's damaged area |
+| Ten panel geometry changes, Tahoe wallpaper | 2,165 ms | 236 ms | Reuse the decoded image at the new positions |
+| Same operation, Golden Gate wallpaper | 206 ms | 22 ms | Same path with the other edition's image |
+| Window list reads for 1,000 pointer moves away from the edge | 2,000 | 0 | Reuse the current output after warm-up |
+| QML property notifications for 60 horizontal Dock updates | 300 | 60 | Notify only properties that changed |
+| Clipboard history reads on opening plus 40 overlapping refreshes | 41 | 2 | Follow the pending read with one fresh snapshot |
+
+### How to interpret the measurements
+
+- The Wayland guest ran KDE neon, Plasma and KWin 6.8.1, Qt 6.11.1,
+  six vCPUs, 8 GiB RAM and virgl on AMD graphics. A Qt Quick view used
+  the staged calendar glass with a synthetic moving striped wallpaper,
+  blur radius 6 and highlights disabled. At 2× scale the 220 × 210 widget
+  captured 442 × 422 texels instead of 3,840 × 2,160. Each run warmed up
+  nine times, then refreshed the wallpaper and grabbed the window 80 times.
+  Four runs per version alternated which version went first. The table
+  reports median host DRM `drm-engine-gfx` deltas across QEMU's unique
+  clients, including other guest graphics work. Median elapsed time went
+  from 1.050 to 0.848 seconds. Process CPU time was close in both versions.
+- At 1×, 1.5× and 2×, 27 of 30 blurred calendar and glass text frames
+  matched exactly. Three fractional-position cases differed by at most
+  two levels per 8-bit channel. With blur off, the full wallpaper remains
+  available for refraction. Three of six frames matched exactly. The other
+  three had sparse differences up to 33 levels, with mean absolute error
+  below 0.002 levels per channel over the frame. Coverage included a corner,
+  movement, two blur strengths and both Kawase and Gaussian blur.
+- Host Qt 6.11.2 measurements used nine warm alternating network menu
+  trials with one wired connection, five saved networks and 94 discoveries.
+  The native clipping comparison used seven batches of 50 iterations after
+  warm-up and produced identical vertices. The 100 × 72 tile case counts
+  submitted area. The serial wallpaper probes sampled 15 points at
+  1920 × 1080 and produced matching checksums. Pointer events used a
+  simulated KWin workspace. Clipboard traffic used a private bus.
+- Other checks covered disabled recent applications, single-screen Dock
+  tracking, opt-in panel contrast readback, paired Bluetooth rows, Focus
+  expiry and notification groups. A burst of 25 changes triggered one
+  preview refresh for a collapsed group and none for a single notification.
+  At 1× a 2048 × 2048 cover retained a 43 × 43 image for the media tile.
+  Panel Colorizer 8.0.0.2 skips unused task tracking and replaces its
+  five-second shell poll with package directory monitoring. An in-place
+  metadata edit can wait until applet opening, edit mode or restart.
+
+### Other components reviewed
+
+| Area | Decision |
+| --- | --- |
+| Clocks and desktop widgets | Use Plasma minute updates, pause hidden analog clocks and skip the single clock's animation in a city grid. Retain user-selected seconds and blur settings. |
+| Launcher, Spotlight, Downloads and Trash | Change the launcher's clipboard reads. Keep the existing search path, deferred Downloads model and shared Trash count. |
+| Global menu, battery, tray, panel and Dock | Share the panel sampling changes. Retain menu styling, indicator behavior and animation timing. |
+| KWin transitions and window decorations | Keep existing open and close triggers, decoration assets and the external rounded corners effect. |
+| Appearance switching and OLED Care | Keep the existing session checks and optional pixel shift schedule. |
+| GTK, Kvantum, Plasma styles and application integrations | Leave toolkit rendering, Firefox, terminal, file manager and portal settings in place. |
+| Wallpaper collection, icons, cursors, fonts, sounds and color schemes | Keep the original assets and resolution. Limit repeated decoding and capture in consumers. |
+| Boot, login, lock screen, layout and installer | Keep startup assets and layout defaults. Apply the widget changes while staging the bundled archive. |
+
+Unchanged components received source review without independent timing.
+
+### Installation and coverage
+
+The focused host run passed 310 tests and the component cache suite passed
+18 more. KWin Wayland, X11 and the configuration module built against the
+6.7.4 SDK. Three Golden Gate wrapper tests passed. An isolated wrapper staged
+all 27 changed runtime and manifest files byte for byte and retained the
+Golden Gate wallpaper and launcher defaults.
+
+The disposable guest passed 18 tests covering Dock QML, widget editors,
+clipboard, shader pixels and desktop controls. A targeted dark Tahoe install
+exercised the panel, Dock hover, Control Center, Focus on and off, Wi-Fi and
+Bluetooth menus. Five clock widgets and a calendar rendered. The clocks
+advanced across a minute boundary. After removal Plasma reported an empty
+desktop widget list. Uninstall restored the stock Plasma panel. QEMU exited
+with a segmentation fault during power-off after these checks. The disposable
+overlay and run directories were removed.
+
+X11 runtime, physical wireless devices, live monitor hotplug and a separate
+Golden Gate desktop installation remain unverified. The guest lacked Panel
+Colorizer's optional native custom blur plugin. The theme's own KWin glass
+effect was installed.
+
 ## Published recommended v0.113.3 update
 
 On 2026-12-17, [workflow 50234710299](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50234710299)

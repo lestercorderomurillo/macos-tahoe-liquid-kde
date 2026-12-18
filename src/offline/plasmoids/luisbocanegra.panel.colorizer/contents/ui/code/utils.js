@@ -553,6 +553,12 @@ function loadPreset(presetContent, item, ignoredConfigs, defaults, store) {
     }
 }
 
+// Older configurations omit enabled. Match getPresetName's opt-out.
+function needsWindowTracking(presets) {
+    return (!presets.hasOwnProperty("enabled") || presets.enabled)
+        && !!(presets.fullscreenWindow || presets.maximized || presets.activeWindow || presets.visibleWindows);
+}
+
 function getPresetName(panelState, presetAutoloading) {
     if (presetAutoloading.hasOwnProperty("enabled") && !presetAutoloading.enabled)
         return null;

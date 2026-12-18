@@ -23,13 +23,20 @@ Item {
     required property var history
     property var previewHistory: history
     property int previewRevision: 0
-    function refreshPreview() { Qt.callLater(function() { ++row.previewRevision; }); }
+    // Only collapsed stacks read the ungrouped model. A burst of role
+    // changes needs just one lookup once the model has settled.
+    readonly property bool previewing: !!model.isGroup && !model.isGroupExpanded
+    function refreshPreview() { ++previewRevision; }
     Connections {
-        target: row.previewHistory
+        target: row.previewing ? row.previewHistory : null
         ignoreUnknownSignals: true
-        function onCountChanged() { row.refreshPreview(); }
-        function onDataChanged() { row.refreshPreview(); }
-        function onModelReset() { row.refreshPreview(); }
+        function onCountChanged() { Qt.callLater(row.refreshPreview); }
+        function onDataChanged(first, last, roles) {
+            if (!roles?.length || roles.includes(Notifications.Notifications.IdRole)
+                    || roles.includes(Notifications.Notifications.BodyRole))
+                Qt.callLater(row.refreshPreview);
+        }
+        function onModelReset() { Qt.callLater(row.refreshPreview); }
     }
     property bool compact: false
     property bool replying: false
@@ -158,8 +165,8 @@ Item {
                             // Read the aggregate role as well, so a new message in
                             // an existing collapsed group refreshes its preview.
                             const body = row.model.body || "";
+                            if (!row.previewing) return body;
                             const revision = row.previewRevision;
-                            if (!row.model.isGroup || row.model.isGroupExpanded) return body;
                             for (let i = 0; i < row.previewHistory.count; ++i) {
                                 const index = row.previewHistory.index(i, 0);
                                 if (String(row.previewHistory.data(index, Notifications.Notifications.IdRole)) === String(row.model.notificationId))

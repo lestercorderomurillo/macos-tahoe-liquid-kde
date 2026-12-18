@@ -52,7 +52,7 @@ QQC.AbstractButton {
                 color: row.tinted ? "#1d1d1f" : row.selected ? (row.lightMode ? "white" : "#008aff") : caption.color
                 visible: !row.busy
             }
-            QQC.BusyIndicator { anchors.centerIn: parent; width: 22; height: 22; running: row.busy; visible: running }
+            QQC.BusyIndicator { anchors.centerIn: parent; width: 22; height: 22; running: row.busy && row.visible && (row.Window.window?.visible ?? true); visible: running }
         }
         ControlLabel {
             id: caption

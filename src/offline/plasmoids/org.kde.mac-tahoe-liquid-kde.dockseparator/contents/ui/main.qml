@@ -37,7 +37,7 @@ PlasmoidItem {
     readonly property int gap: Math.round((vertical ? width : height) * 0.3)
     readonly property var manager: NativeLauncher.DockMetrics.cells.find(cell =>
         cell.taskManager && cell.panelWindow === root.Window.window)?.applet
-    readonly property var excluded: manager?.visibleAppIds || []
+    readonly property var excluded: history ? manager?.visibleAppIds || [] : []
     // Plasma insets this separator. Size its icons from the adjacent task manager.
     readonly property real iconThickness: vertical ? (manager?.width || width) : (manager?.height || height)
     readonly property int cellSize: NativeLauncher.DockMetrics.preferredCellSize(iconThickness)
@@ -48,18 +48,23 @@ PlasmoidItem {
     Layout.maximumWidth: vertical ? Infinity : length
     Layout.minimumHeight: vertical ? length : 0
     Layout.maximumHeight: vertical ? length : Infinity
-    Kicker.RecentUsageModel {
-        id: history
-        shownItems: Kicker.RecentUsageModel.OnlyApps
-        ordering: Kicker.RecentUsageModel.Recent
-    }
-    readonly property bool showRecentApps: NativeLauncher.DesktopWidgetSettings.showRecentDockApps
-    onShowRecentAppsChanged: updateRecentApps()
-    function updateRecentApps() {
-        if (!showRecentApps) {
-            recentApps = [];
-            return;
+    // Kicker watches activity history. Release the model and its subscriptions
+    // entirely while the user has recent applications turned off.
+    Loader {
+        id: historyLoader
+        active: NativeLauncher.DesktopWidgetSettings.showRecentDockApps
+        sourceComponent: Kicker.RecentUsageModel {
+            shownItems: Kicker.RecentUsageModel.OnlyApps
+            ordering: Kicker.RecentUsageModel.Recent
         }
+    }
+    readonly property var history: historyLoader.item
+    onHistoryChanged: {
+        if (history) Qt.callLater(updateRecentApps);
+        else recentApps = [];
+    }
+    function updateRecentApps() {
+        if (!history) return;
         const result = [];
         const role = history.KItemModels.KRoleNames.role("favoriteId");
         for (let row = 0; row < history.count && result.length < 3; ++row) {
@@ -70,16 +75,15 @@ PlasmoidItem {
         }
         recentApps = result;
     }
-    onExcludedChanged: Qt.callLater(updateRecentApps)
+    onExcludedChanged: if (history) Qt.callLater(updateRecentApps)
     Connections {
-        target: history
+        target: root.history
         function onModelReset() { Qt.callLater(root.updateRecentApps); }
         function onRowsInserted() { Qt.callLater(root.updateRecentApps); }
         function onRowsRemoved() { Qt.callLater(root.updateRecentApps); }
         function onRowsMoved() { Qt.callLater(root.updateRecentApps); }
         function onDataChanged() { Qt.callLater(root.updateRecentApps); }
     }
-    Component.onCompleted: Qt.callLater(updateRecentApps)
     component Divider: Item {
         id: dividerItem
         width: root.vertical ? root.width : root.gap
@@ -121,7 +125,7 @@ PlasmoidItem {
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: mainText
-                function activate() { history.trigger(modelData.row, "", null); }
+                function activate() { root.history?.trigger(modelData.row, "", null); }
                 Accessible.onPressAction: activate()
                 Keys.onReturnPressed: activate()
                 Keys.onSpacePressed: activate()
@@ -132,7 +136,8 @@ PlasmoidItem {
                     height: root.vertical ? recent.height : root.iconThickness
                     location: Plasmoid.location
                     function currentSource() {
-                        const decoration = history.data(history.index(recent.modelData.row, 0), Qt.DecorationRole);
+                        if (!root.history) return "";
+                        const decoration = root.history.data(root.history.index(recent.modelData.row, 0), Qt.DecorationRole);
                         return root.manager?.backend?.iconSource(decoration) ?? decoration;
                     }
                     source: currentSource()

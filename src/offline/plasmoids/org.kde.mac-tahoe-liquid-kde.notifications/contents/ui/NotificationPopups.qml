@@ -59,14 +59,13 @@ QtObject {
         stock.watchShell(item.plasmoid);
     }
     function forget(item) { hosts = hosts.filter(value => value !== item); }
-    property date now: new Date()
-    property Timer clock: Timer {
-        interval: 1000; running: !!service.host; repeat: true
-        onTriggered: service.now = new Date()
+    property Controls.FocusDeadline clock: Controls.FocusDeadline {
+        until: service.settings.notificationsInhibitedUntil
+        observing: !!service.host
     }
     property var settings: nativeSettings
     property Notifications.Settings nativeSettings: Notifications.Settings {}
-    readonly property bool inhibited: settings.notificationsInhibitedUntil > now
+    readonly property bool inhibited: clock.pending
         || settings.notificationsInhibitedByApplication
         || (settings.inhibitNotificationsWhenFullscreen && settings.fullscreenFocused)
         || (settings.inhibitNotificationsWhenScreensMirrored && settings.screensMirrored)

@@ -102,10 +102,29 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         assert 'scope: "component", correction: "flip", widgetSurface: true' in glass
         assert "readonly property alias widgetSurface: glass" in updated
         assert "glass.darkenSurface" in glass
+        assert glass.count("sourceRect: glass.captureRect") == 1
+        assert glass.count("readonly property real _widgetW:") == 1
+        assert glass.count("readonly property real _widgetH:") == 1
+        assert "if (!_blurActive || width <= 0 || height <= 0)" in glass
+        assert "(_offX - sampleRect.x) / sampleRect.width" in glass
+        assert "(_offY - sampleRect.y) / sampleRect.height" in glass
+        assert "onSourceRectChanged: scheduleUpdate()" in glass
         assert "widgetSurface.widgetForeground" in palette
         assert "contrastMaterial.invalidate()" not in glass
         # A stepped second hand keeps an idle desktop from redrawing every frame.
         assert "interval: 16\n" not in updated
+        if variant in ("city-1", "city-2"):
+            assert "active: singleView.visible" in updated
+            assert "needsSeconds: true" in updated
+            assert "secondAngle: cell.modelData.secondAngle" in updated
+        if variant in ("clock-square", "clock-glass-text"):
+            assert "minuteWatchdog" not in updated
+            assert "readonly property date now: localClock.dateTime" in updated
+            assert "trackSeconds: false" in updated
+        if variant.startswith("clock-analog"):
+            assert "running: !!root.fullRepresentationItem?.visible" in updated
+            assert "triggeredOnStart: true" in updated
+            assert "Component.onCompleted: triggered()" not in updated
         if variant == "city-3":
             assert updated.count("active: !!root.fullRepresentationItem?.visible") == 1
         if variant in SECOND_SWEEPS:
