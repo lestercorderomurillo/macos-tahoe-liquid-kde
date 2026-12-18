@@ -1,23 +1,27 @@
 {
-  "version": "0.115.0",
+  "version": "0.116.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Experimental v0.115.0 prepares a verified detached release worktree when local changes block a Tahoe Settings update. Automatic checkout updates continue to preserve local changes.",
+  "scope": "Lossless offline icon packaging and Apply-only fullscreen timing. Promote the previously tested performance and Settings changes.",
   "checks": [
     {
-      "command": "Tahoe 85615dc6 passed 150 CLI, updater and offscreen wizard tests including both edition modes. Verified the component manifest and ran 14 release evidence checks. All 19 jobs passed on baseline CI run 50251023081.",
+      "command": "72 focused tests covering installer progress, offscreen Qt navigation, translations, icon installation and corruption, component cache, release evidence and updates",
       "result": "passed"
     },
     {
-      "command": "Tested the Settings worker with a modified checkout, local release metadata and real Git worktrees. Verified the launcher handoff, opened the prepared review offscreen, cancelled and removed the test worktree. The original files, index and stashes remained intact.",
+      "command": "Compare extracted content and links for all 94,238 entries against v0.115.0 and verify the rebuilt public ZIP metadata",
       "result": "passed"
     },
     {
-      "command": "Rehearsed the normal upgrade from Experimental v0.114.0 to 64998b8628db in an isolated checkout. Verified the summary, commit, version, retained channel, clean tree and no repeat offer. Recommended stayed on v0.113.3.",
+      "command": "Regenerate and verify the component manifest",
+      "result": "passed"
+    },
+    {
+      "command": "Isolated v0.115.0 installer upgrade with a local Recommended release response and fetched candidate commit",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-18 the maintainer requested publication after reviewing the isolated Settings update feature in Tahoe 85615dc6. The existing Experimental channel carries the feature.",
-  "coverage_limits": "The previous installer can still block its own upgrade if its checkout has local changes. The new behavior takes effect after upgrading. The worker probe intercepted the restart and opened the prepared wizard separately. It used local metadata without applying a privileged desktop installation. The original reporter's changed files remain unknown. Baseline CI predates the feature.",
-  "source_sha256": "b1951c95cf066d377a791ed5a75543c78c54e234855be3c9c4f7ea9f1304e314"
+  "approval": "On 2026-12-18 the maintainer requested Recommended publication with the size and fullscreen timing fixes and explicitly approved promotion of v0.114.0 and v0.115.0.",
+  "coverage_limits": "The rehearsal used local release metadata and Git transport. Qt navigation used offscreen phase events. Existing v0.114.0 and v0.115.0 evidence covers the promoted changes. No fresh Plasma VM install, physical monitor test or performance benchmark was run for this packaging and timing fix.",
+  "source_sha256": "67b6cfb90ad147678c60968edfec3874477cd71579ff786ad4dde350489610a1"
 }

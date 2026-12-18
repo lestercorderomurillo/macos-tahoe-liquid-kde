@@ -7,6 +7,17 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended v0.116.0 upgrade rehearsal
+
+On 2026-12-18 the maintainer approved both prior Experimental releases for Recommended. Lossless offline icon packaging and Apply-only fullscreen timing. Promote the previously tested performance and Settings changes.
+
+- Passed — 72 focused tests covering installer progress, offscreen Qt navigation, translations, icon installation and corruption, component cache, release evidence and updates.
+- Passed — Compare extracted content and links for all 94,238 entries against v0.115.0 and verify the rebuilt public ZIP metadata.
+- Passed — Regenerate and verify the component manifest.
+- Passed — Isolated v0.115.0 installer upgrade with a local Recommended release response and fetched candidate commit.
+
+The rehearsal used local release metadata and Git transport. Qt navigation used offscreen phase events. Existing v0.114.0 and v0.115.0 evidence covers the promoted changes. No fresh Plasma VM install, physical monitor test or performance benchmark was run for this packaging and timing fix.
+
 ## Published Experimental v0.115.0 update
 
 On 2026-12-18 [workflow 50258113299](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50258113299)
