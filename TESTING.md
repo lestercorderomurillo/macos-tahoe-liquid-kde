@@ -7,6 +7,25 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Experimental v0.115.0 update
+
+On 2026-12-18 [workflow 50258113299](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50258113299)
+published [v0.115.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.115.0)
+as an Experimental prerelease. In a clean v0.114.0 checkout, the previous
+installer queried GitHub anonymously. Recommended stayed at v0.113.3.
+On Experimental, `./installer --check-update` offered v0.115.0 with the
+published summary. Running `./installer --update` reached the tagged commit
+`bf322c7527ec` with VERSION 0.115.0, a clean tree and the Experimental
+channel retained. Another check found no further update. The updated
+checkout passed release evidence verification.
+
+A separate fresh clone of the v0.115.0 tag using `--filter=blob:none`
+and `--single-branch` reached the same commit. Running `./installer --help`
+succeeded and left the clone clean. This provides a separate source for
+users whose previous installer blocks its own upgrade. This check did
+not install the desktop. The [full CI run](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50258112582)
+tracks platform coverage independently.
+
 ## Experimental v0.115.0 upgrade rehearsal
 
 On 2026-12-18 the v0.114.0 installer in an isolated clean checkout
