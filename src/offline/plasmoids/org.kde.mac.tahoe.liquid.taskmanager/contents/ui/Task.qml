@@ -696,7 +696,10 @@ PlasmaCore.ToolTipArea {
         Item {
             id: icon
             anchors.fill: parent
-            scale: tasksRoot.iconsOnly && !task.inPopup ? NativeLauncher.DockMetrics.artworkScale : 1
+            // TaskBadgeOverlay sizes the count from the displayed artwork,
+            // including the half-scale high-resolution texture.
+            readonly property real paintedWidth: artwork.paintedWidth * artwork.scale
+            readonly property real paintedHeight: artwork.paintedHeight * artwork.scale
 
             // Allocate once for the largest wave instead of stretching the
             // resting texture or reloading the icon on every pointer move.
@@ -709,7 +712,10 @@ PlasmaCore.ToolTipArea {
                 width: highResolution ? 2 * extent : icon.width
                 height: highResolution ? 2 * extent : icon.height
                 roundToIconSize: !highResolution
-                scale: highResolution ? 0.5 : 1
+                // The badge shader captures icon's contents before its own
+                // transform. Keep the edition scale inside that capture.
+                readonly property real editionScale: tasksRoot.iconsOnly && !task.inPopup ? NativeLauncher.DockMetrics.artworkScale : 1
+                scale: highResolution ? editionScale / 2 : editionScale
                 smooth: true
                 // Real macOS Dock icons magnify without KDE's hover-brightness highlight.
                 active: task.highlighted && !task.dockWaveEligible
