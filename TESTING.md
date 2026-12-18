@@ -7,6 +7,23 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Greeter layout and account transitions, 2026-12-18
+
+An isolated Xvfb display with software OpenGL ran Plasma Screen Locker
+6.8.4 in testing mode and the Qt 6 SDDM 0.21.0 test greeter. The locker
+showed its configured wallpaper, fingerprint hint and session menu at
+800×600. SDDM showed the Lake Tahoe beach, session menu and on-screen
+keyboard at 1280×1024. A separate 1320×860 QML preview used three sample
+accounts and a simulated login failure to exercise selection, password
+visibility, rejection and return to the list. The recording illustrates
+the interactions and does not measure hardware frame pacing.
+
+Qt Quick Test 6.12.1 passed the three cases in `tests/qml/tst_Greeters.qml`
+for manual entry, menu focus and clearing a secret on account change.
+Six Python checks passed for SDDM staging, Plasma backup and restore, and
+component hashes. No KVM device was available. Live PAM, session launch,
+hardware actions and native Wayland presentation still need VM coverage.
+
 ## SDDM installer option and Plasma backup script, 2026-12-18
 
 87 focused tests passed, covering both editions’ offscreen wizard navigation,

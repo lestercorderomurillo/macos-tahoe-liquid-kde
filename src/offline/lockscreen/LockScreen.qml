@@ -86,7 +86,16 @@ Item {
         }
         actions: [
             GlassButton {
-                text: qsTr("Virtual Keyboard")
+                text: (layouts.layoutNames.shortName || layouts.layoutNames.longName.slice(0, 3)).toUpperCase()
+                visible: layouts.hasMultipleKeyboardLayouts
+                Accessible.name: qsTr("Keyboard layout")
+                entries: layouts.keyboardLayout.layoutsList.map(item => item.longName)
+                selection: layouts.keyboardLayout.layout
+                onChosen: index => layouts.keyboardLayout.layout = index
+            },
+            GlassButton {
+                symbol: "keyboard"
+                Accessible.name: qsTr("Virtual Keyboard")
                 onClicked: {
                     if (Layouts.KWinVirtualKeyboard.visible)
                         Layouts.KWinVirtualKeyboard.active = false
@@ -97,26 +106,18 @@ Item {
                 }
             },
             GlassButton {
-                visible: layouts.hasMultipleKeyboardLayouts
-                text: layouts.layoutNames.longName
-                onClicked: layouts.keyboardLayout.switchToNextLayout()
-            },
-            GlassButton {
-                text: qsTr("Sleep")
-                visible: session.canSuspend
-                onClicked: session.suspend()
-            },
-            GlassButton {
-                text: qsTr("Hibernate")
-                visible: session.canHibernate
-                onClicked: session.hibernate()
-            },
-            GlassButton {
-                text: qsTr("Switch User")
-                visible: session.canSwitchUser
-                onClicked: {
+                symbol: "power"
+                Accessible.name: qsTr("Session options")
+                readonly property var options: [
+                    { label: qsTr("Sleep"), available: session.canSuspend, run: () => session.suspend() },
+                    { label: qsTr("Hibernate"), available: session.canHibernate, run: () => session.hibernate() },
+                    { label: qsTr("Switch User"), available: session.canSwitchUser, run: () => session.switchUser() }
+                ].filter(option => option.available)
+                entries: options.map(option => option.label)
+                visible: count > 0
+                onChosen: index => {
                     root.clearPassword()
-                    session.switchUser()
+                    options[index].run()
                 }
             }
         ]

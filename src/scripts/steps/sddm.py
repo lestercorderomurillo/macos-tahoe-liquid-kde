@@ -45,7 +45,7 @@ def install() -> bool:
                    for name in ("Main.qml", "Keyboard.qml", "metadata.desktop", "theme.conf")}
         for name in ("GlassButton.qml", "TahoeScreen.qml"):
             sources[name] = offline("lockscreen", name)
-        sources["background.jpg"] = offline("wallpapers/MacTahoe/contents/images/3840x2160.jpg")
+        sources["background.jpg"] = offline("wallpapers/MacTahoe-Beach-Day/contents/images/3840x2160.jpg")
         for name, source in sources.items():
             (stage / name).write_bytes(source.read_bytes())
         (stage / RECEIPT).write_text(json.dumps(_contents(stage), sort_keys=True))

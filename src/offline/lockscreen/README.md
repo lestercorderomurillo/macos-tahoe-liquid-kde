@@ -58,14 +58,23 @@ uses Plasma's lock wallpaper. Set it in System Settings → Screen Locking.
 mkdir "$work/tahoe"
 cp src/offline/sddm/{Main.qml,Keyboard.qml,metadata.desktop,theme.conf} "$work/tahoe/"
 cp src/offline/lockscreen/{TahoeScreen,GlassButton}.qml "$work/tahoe/"
-cp src/offline/wallpapers/MacTahoe/contents/images/3840x2160.jpg "$work/tahoe/background.jpg"
+cp src/offline/wallpapers/MacTahoe-Beach-Day/contents/images/3840x2160.jpg "$work/tahoe/background.jpg"
 QT_IM_MODULE=qtvirtualkeyboard sddm-greeter-qt6 --test-mode --theme "$work/tahoe"
 ```
 
-Check the user, Other and session controls. Layout switching appears with
-multiple layouts. Power and switch-user controls depend on capabilities
-reported by the host. Test mode can hide them. Neither preview proves
-authentication works. Stop if you see a fallback theme or QML errors.
+SDDM uses the bundled Lake Tahoe beach wallpaper. With multiple accounts,
+choose an avatar or use the arrow keys and Enter. With a single account, the
+password field opens immediately. Click the avatar or press Escape in an
+empty password field to return to the list. Choose **Other…** to type a
+username. The eye appears when you type and hides the password after ten
+seconds.
+
+Use the monitor icon at the top right to choose a desktop session. The
+keyboard icon toggles the virtual keyboard. Layout switching appears when
+multiple layouts are available. The power menu shows only the actions
+reported by the host, including Switch User on supported Plasma sessions.
+Test mode can hide these actions. Neither preview proves authentication
+works. Stop if you see a fallback theme or QML errors.
 
 To use the optional Ukrainian catalog, run this command as your desktop user
 from the checkout. Other languages use Plasma's own translations.

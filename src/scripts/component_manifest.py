@@ -95,7 +95,7 @@ def component_inputs(root):
                     inputs.append(('adaptive-contrast/' + header, launcher / header))
             if path.name == 'sddm':
                 for shared in ('lockscreen/TahoeScreen.qml', 'lockscreen/GlassButton.qml',
-                               'wallpapers/MacTahoe/contents/images/3840x2160.jpg'):
+                               'wallpapers/MacTahoe-Beach-Day/contents/images/3840x2160.jpg'):
                     inputs.append((shared, offline / shared))
             if path.name == 'plymouth':
                 inputs.append(('boot-icons', offline / 'plasmoids/org.kde.mac.tahoe.liquid.globalmenu/qml/menu-icons'))
