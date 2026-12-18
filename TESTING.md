@@ -7,6 +7,76 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Lock screen installer updates, 2026-12-18
+
+Six staged tests passed, including incomplete receipts, package changes and
+rollback after failed publication. In a temporary copy of Plasma 6.8.4,
+`install` refused stock files, updated a Tahoe installation from bfa03894
+and preserved the stock entry point for byte-identical restoration. A fresh
+`first-install` and restore also passed. Other Plasma layouts and live
+authentication were outside this installer check.
+
+## Plasma dual-display locker, 2026-12-18
+
+On Plasma 6.8.4, two Xvfb screens (900×650 and 800×600) ran
+`kscreenlocker_greet --testing --shell` with a private session bus.
+Stock Plasma displayed the configured image. Tahoe at bfa03894 showed
+black backgrounds and logged cross-window item and render-thread warnings.
+With a separate wallpaper source captured at completion in each view, both
+screens displayed the configured image and enabled password entry without
+those warnings during a five-second preview. Startup still logged worker
+readiness warnings. Three installation and restore tests passed.
+
+The maintainer reported repeated attempts ending in TTY recovery. The
+preview did not submit credentials, exercise retries, reproduce the crash
+under a debugger or verify a real Wayland unlock. Keep the stock locker
+on working sessions pending disposable VM validation.
+
+## Greeter layout and account transitions, 2026-12-18
+
+An isolated Xvfb display with software OpenGL ran Plasma Screen Locker
+6.8.4 in testing mode and the Qt 6 SDDM 0.21.0 test greeter. The locker
+showed its configured wallpaper, fingerprint hint and session menu at
+800×600. SDDM showed the Lake Tahoe beach, session menu and on-screen
+keyboard at 1280×1024. A separate 1320×860 QML preview used three sample
+accounts and a simulated login failure to exercise selection, password
+visibility, rejection and return to the list. The recording illustrates
+the interactions and does not measure hardware frame pacing.
+
+Qt Quick Test 6.12.1 passed the three cases in `tests/qml/tst_Greeters.qml`
+for manual entry, menu focus and clearing a secret on account change.
+Six Python checks passed for SDDM staging, Plasma backup and restore, and
+component hashes. No KVM device was available. Live PAM, session launch,
+hardware actions and native Wayland presentation still need VM coverage.
+
+## SDDM installer option and Plasma backup script, 2026-12-18
+
+87 focused tests passed, covering both editions’ offscreen wizard navigation,
+SDDM opt-in and staged removal, translation catalogs, preflight, component
+hashes and the standalone Bash script. The script also installed twice and
+restored a scratch copy of the Plasma 6.8.4 lockscreen directory with no
+remaining differences. Simulated package changes blocked restoration, and
+a failed entry-point replacement rolled back the staged files. Bash syntax
+passed. ShellCheck was unavailable. These checks did not change the host
+login configuration or exercise a privileged install or real authentication.
+
+## Optional Plasma lock screen and SDDM preview, 2026-12-18
+
+Plasma Workspace and KScreenLocker 6.8.4 and SDDM 0.21.0 (Qt 6)
+loaded the staged [greeters](src/offline/lockscreen/README.md) in test
+mode under Xvfb with an isolated home and D-Bus session. The 800×600
+locker showed Sleep and Switch User. Both screens masked dummy input and
+revealed it with the eye. SDDM displayed Plasma (Wayland), and opening
+the virtual keyboard masked the text again. SDDM test mode did not expose
+power actions. No real credentials were submitted.
+
+The manual file copy and rollback commands restored the original QML and
+removed the staged SDDM directory in an unprivileged scratch tree.
+
+This was a render and input check. There was no KVM device. VM installation,
+authentication, fingerprint, suspend, user and session switching, native
+Wayland input, multi-display use and recovery remain unverified.
+
 ## Published Recommended v0.116.0 update
 
 On 2026-12-18 [workflow 50261086789](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50261086789) published [v0.116.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.116.0) as Recommended at `7a8d814a02e6f098e70480507740f808b7031b5f`.

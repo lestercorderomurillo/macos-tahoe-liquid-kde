@@ -17,7 +17,7 @@
   "gtk":                true,
   "terminal":           false,
   "firefox":            true,
-  "sddm":               true,
+  "sddm":               false,
   "plymouth":           true,
   "apps":               true,
   "nautilus":           true,

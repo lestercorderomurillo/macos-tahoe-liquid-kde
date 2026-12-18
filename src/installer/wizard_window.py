@@ -5732,6 +5732,8 @@ class InstallerWindow(OpaqueSurface):
                 QTimer.singleShot(0, lambda target=button: strip.ensureWidgetVisible(target, 4, 0)
                                   if not sip.isdeleted(target) else None)
         strip.setFixedHeight(button.height() + strip.horizontalScrollBar().sizeHint().height())
+        self.checkbox("sddm", "Install the SDDM login theme")
+        self.body.addWidget(self.label("Select Tahoe in System Settings → Login Screen (SDDM) after installation."))
 
     def page_oled(self):
         if self.settings_mode:
@@ -5912,6 +5914,7 @@ class InstallerWindow(OpaqueSurface):
             ("files", "Files", self.t("Keep my file manager") if c["files"] == "keep" else value("files"), "files"),
             ("glass_style", "Glass", glass_label, "glass_style"),
             ("plymouth", "Boot icon", self.t(BOOT_ICONS[selected_icon(c)]), "boot"),
+            ("sddm", "SDDM", self.t("Install" if c["sddm"] else "Keep"), "boot"),
             ("oled_care", "OLED", enabled("oled_care"), "oled"),
         )
         card = self.option_card()
@@ -5919,7 +5922,7 @@ class InstallerWindow(OpaqueSurface):
         grid = QGridLayout(card)
         grid.setContentsMargins(12, 7, 12, 7)
         grid.setHorizontalSpacing(14)
-        grid.setVerticalSpacing(1)
+        grid.setVerticalSpacing(0)
         grid.setColumnStretch(2, 1)
         sections = {}
         for key, title, text, step in rows:
