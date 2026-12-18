@@ -7,6 +7,22 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Plasma dual-display locker, 2026-12-18
+
+On Plasma 6.8.4, two Xvfb screens (900×650 and 800×600) ran
+`kscreenlocker_greet --testing --shell` with a private session bus.
+Stock Plasma displayed the configured image. Tahoe at bfa03894 showed
+black backgrounds and logged cross-window item and render-thread warnings.
+With a separate wallpaper source captured at completion in each view, both
+screens displayed the configured image and enabled password entry without
+those warnings during a five-second preview. Startup still logged worker
+readiness warnings. Three installation and restore tests passed.
+
+The maintainer reported repeated attempts ending in TTY recovery. The
+preview did not submit credentials, exercise retries, reproduce the crash
+under a debugger or verify a real Wayland unlock. Keep the stock locker
+on working sessions pending disposable VM validation.
+
 ## Greeter layout and account transitions, 2026-12-18
 
 An isolated Xvfb display with software OpenGL ran Plasma Screen Locker

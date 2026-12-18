@@ -67,10 +67,20 @@ Item {
         function onErrorMessageChanged() { root.notification = authenticator.errorMessage }
     }
 
+    // Plasma supplies a separate offscreen wallpaper for each view. Capture
+    // it once like Breeze so later views cannot retarget this window's texture.
+    ShaderEffectSource {
+        id: background
+        anchors.fill: parent
+        Component.onCompleted: sourceItem = wallpaper
+    }
+
     TahoeScreen {
         id: screen
         anchors.fill: parent
-        backdrop: typeof wallpaper !== "undefined" ? wallpaper : null
+        backdrop: background
+        // Both views share one PAM conversation. Wait for an interactive prompt.
+        busy: authenticator.busy || !(authenticator.promptForSecret || authenticator.prompt)
         passwordPrompt: root.lockText("Enter Password")
         account: kscreenlocker_userName
         photo: kscreenlocker_userImage ? "file://" + kscreenlocker_userImage.split("/").map(encodeURIComponent).join("/") : ""
