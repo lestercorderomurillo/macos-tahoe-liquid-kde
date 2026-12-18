@@ -7,6 +7,14 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Recommended v0.116.0 update
+
+On 2026-12-18 [workflow 50261086789](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50261086789) published [v0.116.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.116.0) as Recommended at `7a8d814a02e6f098e70480507740f808b7031b5f`.
+
+Isolated clean checkouts running `./installer --update` found the release anonymously from Recommended v0.113.3 and Experimental v0.115.0. Both reached the tagged commit, reported version 0.116.0, retained their update channel and passed release evidence verification. These checks updated the source checkout only.
+
+The offline icon payload fell from 278,334,523 to 222,449,791 bytes. The published ZIP matched its GitHub SHA-256 and all 94,238 offline entries, including file contents, permissions, timestamps and symbolic link targets.
+
 ## Recommended v0.116.0 upgrade rehearsal
 
 On 2026-12-18 the maintainer approved both prior Experimental releases for Recommended. Lossless offline icon packaging and Apply-only fullscreen timing. Promote the previously tested performance and Settings changes.
