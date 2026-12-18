@@ -19,6 +19,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from component_cache import fingerprint
 from distro import (
     package_for, plymouth_activation_commands, plymouth_use_simpledrm, system_lib_dir,
     plymouth_cleanup_commands, plymouth_query_command, plymouth_tools, plymouth_uses_alternatives,
@@ -431,6 +432,7 @@ def install() -> None:
         if not _save_previous(previous):
             return
 
+    theme_unchanged = False
     with temp_dir("mttkde-plymouth") as temporary:
         staged = temporary / THEME_NAME
         shutil.copytree(offline("plymouth", THEME_NAME), staged)
@@ -445,6 +447,10 @@ def install() -> None:
         prompt = json.dumps(tr("Password:"), ensure_ascii=False)
         script.write_text(script.read_text(encoding="utf-8").replace(
             'prompt = "Password:";', f'prompt = {prompt};'), encoding="utf-8")
+        theme_unchanged = (
+            DEST.is_dir()
+            and fingerprint(staged, portable=True) == fingerprint(DEST, portable=True)
+        )
         if not sudo_install_tree(staged, DEST, tr('Boot splash files')):
             return
 
@@ -454,6 +460,10 @@ def install() -> None:
         info(tr('Theme files left on disk but NOT activated — previous splash still active'))
         return
 
+    try:
+        had_script_plugin = _script_plugin_path().is_file()
+    except Exception:
+        had_script_plugin = False
     if not _ensure_script_plugin():
         info(tr('Theme files left on disk but NOT activated — previous splash still active'))
         return
@@ -464,20 +474,29 @@ def install() -> None:
         info(tr('Theme files left on disk but NOT activated — previous Plymouth renderer policy could not be saved'))
         return
     use_simpledrm = plymouth_use_simpledrm()
+    expected_simpledrm = "true" if use_simpledrm else "0"
+    existing_cp = _read_plymouthd_config()
+    simpledrm_unchanged = (
+        existing_cp is not None
+        and existing_cp.has_option("Daemon", "UseSimpledrm")
+        and existing_cp.get("Daemon", "UseSimpledrm").strip() == expected_simpledrm
+    )
     if not _set_plymouthd_simpledrm(use_simpledrm):
         info(tr('Theme files left on disk but NOT activated — Plymouth renderer policy could not be applied'))
         return
 
-    if not _activate(THEME_NAME):
-        # Roll back so the next boot has a working splash; with no snapshot
-        # the fallback is the universal bgrt.
-        snapshot = _read_previous()
-        _restore_previous_simpledrm()
-        warn(tr('attempting rollback to {snapshot}', snapshot=snapshot))
-        _activate(snapshot)
-        return
-
-    ok(tr('Boot splash activated'))
+    if previous == THEME_NAME and theme_unchanged and had_script_plugin and simpledrm_unchanged:
+        ok(tr("{label} (unchanged)", label=tr('Boot splash files')))
+    else:
+        if not _activate(THEME_NAME):
+            # Roll back so the next boot has a working splash; with no snapshot
+            # the fallback is the universal bgrt.
+            snapshot = _read_previous()
+            _restore_previous_simpledrm()
+            warn(tr('attempting rollback to {snapshot}', snapshot=snapshot))
+            _activate(snapshot)
+            return
+        ok(tr('Boot splash activated'))
     if use_simpledrm:
         ok(tr('Forced UseSimpledrm=true (keeps the shutdown splash full-size)'))
     else:

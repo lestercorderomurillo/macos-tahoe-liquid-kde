@@ -102,6 +102,20 @@ def test_acrylic_glass_reports_the_optional_x11_artifact(monkeypatch, tmp_path):
     assert any(not path.exists() for path in acrylic_glass.build_artifacts())
 
 
+def test_acrylic_glass_session_cmake_args_skip_inactive_backend(monkeypatch):
+    from steps import acrylic_glass
+    monkeypatch.delenv("MTTKDE_BUILD_ALL_BACKENDS", raising=False)
+    monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
+    assert acrylic_glass._session_cmake_args() == ("-DGLASS_X11=OFF",)
+    monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+    assert acrylic_glass._session_cmake_args() == ("-DGLASS_WAYLAND=OFF",)
+    monkeypatch.delenv("XDG_SESSION_TYPE", raising=False)
+    assert acrylic_glass._session_cmake_args() == ()
+    monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
+    monkeypatch.setenv("MTTKDE_BUILD_ALL_BACKENDS", "1")
+    assert acrylic_glass._session_cmake_args() == ()
+
+
 def test_acrylic_glass_version_floor_matches_preflight():
     """The effect's CMake floor, the preflight runtime floor, and the
     README must all agree on 6.6 — they drifted once (CMake said 6.4

@@ -20,12 +20,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 
+import hashlib
+import os
 import shutil
 import subprocess
 from pathlib import Path
 
 from distro import user_service_manager_command
 from steps._helpers import DATA_HOME, HOME, build_dir, fail, install_tree, ok, offline, remove_tree, warn
+from steps._native_build import _qt_version
 from utils import have, run_user
 
 SRC = offline("spotlight")
@@ -48,8 +51,37 @@ def deps() -> list[str]:
     ]
 
 
+def _blur_source_key(src_file: Path) -> str:
+    digest = hashlib.sha256()
+    digest.update(src_file.read_bytes())
+    digest.update(b"\0")
+    digest.update(_qt_version().encode("utf-8"))
+    return digest.hexdigest()
+
+
+def _nice_child() -> None:
+    try:
+        os.nice(10)
+    except OSError:
+        pass
+
+
 def _build_blur_helper(output_path: Path) -> bool:
     """Compile tahoe_blur.cpp into libtahoe_blur.so against PlasmaQuick + KF6WindowSystem."""
+    src_file = SRC / "tahoe_blur.cpp"
+    stamp = output_path.with_suffix(output_path.suffix + ".sha256")
+    try:
+        source_key = _blur_source_key(src_file)
+        if (
+            output_path.is_file()
+            and output_path.stat().st_size > 0
+            and stamp.is_file()
+            and stamp.read_text(encoding="utf-8").strip() == source_key
+        ):
+            return True
+    except OSError:
+        source_key = ""
+
     if not have("g++"):
         warn("Spotlight: g++ not found — skipping native blur helper build")
         return False
@@ -57,9 +89,11 @@ def _build_blur_helper(output_path: Path) -> bool:
     qt_inc = Path("/usr/include/x86_64-linux-gnu/qt6")
     if not qt_inc.is_dir():
         qt_inc = Path("/usr/include/qt6")
+    compiler_prefix = [cc] if (cc := shutil.which("ccache")) else []
     cmd = [
+        *compiler_prefix,
         "g++", "-O2", "-shared", "-fPIC",
-        str(SRC / "tahoe_blur.cpp"),
+        str(src_file),
         "-o", str(output_path),
         f"-I{qt_inc}",
         f"-I{qt_inc / 'QtGui'}",
@@ -67,10 +101,15 @@ def _build_blur_helper(output_path: Path) -> bool:
         "-I/usr/include/KF6/KWindowSystem",
         "-lPlasmaQuick", "-lKF6WindowSystem", "-lQt6Gui", "-lQt6Core",
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False, preexec_fn=_nice_child)
     if res.returncode != 0:
         fail(f"Spotlight blur helper build failed: {res.stderr.strip()}")
         return False
+    if output_path.is_file() and source_key:
+        try:
+            stamp.write_text(source_key + "\n", encoding="utf-8")
+        except OSError:
+            pass
     return output_path.is_file()
 
 

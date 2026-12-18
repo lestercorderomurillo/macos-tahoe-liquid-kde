@@ -114,8 +114,11 @@ def build_artifacts() -> list[Path]:
 
 
 def build() -> None:
-    cmake_build(SRC, BUILD, "Global Menu", extra_sources=(
-        SRC.parent / "org.kde.mac.tahoe.liquid.taskmanager/launcher",))
+    cmake_build(
+        SRC, BUILD, "Global Menu",
+        extra_sources=(SRC.parent / "org.kde.mac.tahoe.liquid.taskmanager/launcher",),
+        expected_artifacts=tuple(build_artifacts()),
+    )
 
 
 def _drop_legacy() -> None:
