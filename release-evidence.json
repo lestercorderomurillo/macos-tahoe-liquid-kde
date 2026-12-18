@@ -1,31 +1,23 @@
 {
-  "version": "0.114.0",
+  "version": "0.115.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Experimental v0.114.0 reduces repeated CPU and GPU work in KWin, the Dock, the panel, Control Center, notifications, clipboard history and desktop widgets in both editions.",
+  "scope": "Experimental v0.115.0 prepares a verified detached release worktree when local changes block a Tahoe Settings update. Automatic checkout updates continue to preserve local changes.",
   "checks": [
     {
-      "command": "Reviewed v0.113.3 baseline CI run 50234710935. All 19 jobs passed after the distribution retries. Both Dock workflows passed.",
+      "command": "Tahoe 85615dc6 passed 150 CLI, updater and offscreen wizard tests including both edition modes. Verified the component manifest and ran 14 release evidence checks. All 19 jobs passed on baseline CI run 50251023081.",
       "result": "passed"
     },
     {
-      "command": "Tahoe 9f7d47c2 passed the 310 focused host tests and 18 component cache tests documented in TESTING.md. Verified the component manifest and built the Wayland and X11 effects and configuration module with the KWin 6.7.4 SDK.",
+      "command": "Tested the Settings worker with a modified checkout, local release metadata and real Git worktrees. Verified the launcher handoff, opened the prepared review offscreen, cancelled and removed the test worktree. The original files, index and stashes remained intact.",
       "result": "passed"
     },
     {
-      "command": "On KDE neon with Plasma 6.8.1 and Qt 6.11.1, the targeted install, interactive panel and widget checks, 18 guest tests, widget removal and uninstall passed. Verified the stock panel after rollback. The tested component manifest SHA-256 starts with 2bfe9c0f9ffa.",
-      "result": "passed"
-    },
-    {
-      "command": "Compared glass, menu, wallpaper, Dock and clipboard workloads with 6746528d. Measured median GPU graphics time of 429.4 ms for 80 wallpaper updates versus 615.3 ms in the same guest. TESTING.md records the frame differences and scope.",
-      "result": "passed"
-    },
-    {
-      "command": "Ran 25 release evidence and update tests. In a clean isolated v0.113.3 checkout, local release metadata kept Recommended on v0.113.3. Experimental offered the summary and upgraded to 51ed1797335e. Verified the exact commit, version, channel, clean tree and no further update.",
+      "command": "Rehearsed the normal upgrade from Experimental v0.114.0 to 64998b8628db in an isolated checkout. Verified the summary, commit, version, retained channel, clean tree and no repeat offer. Recommended stayed on v0.113.3.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-18 the maintainer requested the next 0.x Experimental release after reviewing the performance report for Tahoe 9f7d47c2. The candidate keeps the existing appearance settings.",
-  "coverage_limits": "The workload measurements do not establish whole-desktop performance or battery life. The VM used Wayland and virgl without physical radios, monitor hotplug or Panel Colorizer's optional native blur plugin. Some glass frames differed at individual pixels. QEMU faulted on power-off after successful uninstall. X11 received build coverage only. The upgrade rehearsal used local metadata and the baseline CI predates the changes.",
-  "source_sha256": "8e888f472634868396c21dbe25401621a59bf89e14a490a1cc33058c5fa4dc94"
+  "approval": "On 2026-12-18 the maintainer requested publication after reviewing the isolated Settings update feature in Tahoe 85615dc6. The existing Experimental channel carries the feature.",
+  "coverage_limits": "The previous installer can still block its own upgrade if its checkout has local changes. The new behavior takes effect after upgrading. The worker probe intercepted the restart and opened the prepared wizard separately. It used local metadata without applying a privileged desktop installation. The original reporter's changed files remain unknown. Baseline CI predates the feature.",
+  "source_sha256": "b1951c95cf066d377a791ed5a75543c78c54e234855be3c9c4f7ea9f1304e314"
 }

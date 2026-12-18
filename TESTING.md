@@ -7,6 +7,16 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.115.0 upgrade rehearsal
+
+On 2026-12-18 the v0.114.0 installer in an isolated clean checkout
+used local release metadata. Recommended stayed on v0.113.3. Experimental
+offered v0.115.0 with its summary. The update fast-forwarded to
+`64998b8628db` with the expected version, channel and clean tree. The
+next check offered no further update. The component manifest and 14 release
+evidence tests passed. The checks below cover the new Settings behavior.
+Older installers still use their own update logic until upgraded.
+
 ## Isolated Tahoe Settings update review
 
 On 2026-12-18 the CLI, update and offscreen wizard checks passed 150 tests.
