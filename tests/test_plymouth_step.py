@@ -426,6 +426,41 @@ def test_install_does_not_overwrite_snapshot_with_own_name(tmp_path, monkeypatch
     assert prev_file.read_text().strip() == "breeze"
 
 
+def test_install_skips_initramfs_rebuild_when_theme_and_policy_unchanged(tmp_path, monkeypatch):
+    state_dir = tmp_path / "state"
+    prev_file = state_dir / "plymouth-previous-theme"
+    state_dir.mkdir(parents=True)
+    prev_file.write_text("breeze\n")
+    dest = tmp_path / "dest/MacTahoeLiquidKde"
+    monkeypatch.setattr(plymouth, "HOME", tmp_path)
+    monkeypatch.setattr(plymouth, "STATE_DIR", state_dir)
+    monkeypatch.setattr(plymouth, "PREV_THEME_FILE", prev_file)
+    monkeypatch.setattr(plymouth, "DEST", dest)
+
+    # First install populates DEST and plymouthd.conf using the real staged tree.
+    import shutil
+    calls = _stub(monkeypatch, have_bin=True, current_theme="breeze")
+    def real_copy(src, dst, label=None):
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+        return True
+    monkeypatch.setattr(plymouth, "sudo_install_tree", real_copy)
+    plymouth.install()
+    assert len(_activation_calls(calls)) == 1
+
+    # Second install with our theme already active and unchanged skips -R rebuild.
+    calls2 = _stub(monkeypatch, have_bin=True, current_theme="MacTahoeLiquidKde")
+    monkeypatch.setattr(plymouth, "sudo_install_tree", real_copy)
+    script_so = tmp_path / "script.so"
+    script_so.write_bytes(b"elf")
+    monkeypatch.setattr(plymouth, "_script_plugin_path", lambda: script_so)
+    # Preserve the plymouthd.conf written by the first install.
+    plymouth.PLYMOUTHD_CONF.parent.mkdir(parents=True, exist_ok=True)
+    expected = "true" if plymouth.plymouth_use_simpledrm() else "0"
+    plymouth.PLYMOUTHD_CONF.write_text(f"[Daemon]\nUseSimpledrm={expected}\n", encoding="utf-8")
+    plymouth.install()
+    assert _activation_calls(calls2) == []
+
+
 def test_install_aborts_on_invalid_metadata(tmp_path, monkeypatch):
     """A broken .plymouth on disk MUST NOT trigger the activate call.
     Leaving the previous theme intact is the whole point of the
