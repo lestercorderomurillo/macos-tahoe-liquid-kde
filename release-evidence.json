@@ -1,31 +1,31 @@
 {
-  "version": "0.113.3",
+  "version": "0.114.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "v0.113.3 restores the red background and top-right placement of unread counts on Dock icons in Tahoe and Golden Gate and preserves the icon size when a badge appears.",
+  "scope": "Experimental v0.114.0 reduces repeated CPU and GPU work in KWin, the Dock, the panel, Control Center, notifications, clipboard history and desktop widgets in both editions.",
   "checks": [
     {
-      "command": "Reproduced #228 on v0.113.2 in KDE neon with Plasma 6.8.1 and Qt 6.11.1. Both edition modes went from a zero-height badge to a visible red count. Clearing and restoring counts reproduced the corrected frames.",
+      "command": "Reviewed v0.113.3 baseline CI run 50234710935. All 19 jobs passed after the distribution retries. Both Dock workflows passed.",
       "result": "passed"
     },
     {
-      "command": "Ran tests/test_taskmanager_qml.py in the VM. All five cases passed, including both edition modes with magnification on and off. The same probe detected the regression in each mode on v0.113.2.",
+      "command": "Tahoe 9f7d47c2 passed the 310 focused host tests and 18 component cache tests documented in TESTING.md. Verified the component manifest and built the Wayland and X11 effects and configuration module with the KWin 6.7.4 SDK.",
       "result": "passed"
     },
     {
-      "command": "Ran 43 zoom, plasmoid and appearance checks and six targeted component cache checks. Verified the component manifest and matched the approved images and installed QML to the release candidate.",
+      "command": "On KDE neon with Plasma 6.8.1 and Qt 6.11.1, the targeted install, interactive panel and widget checks, 18 guest tests, widget removal and uninstall passed. Verified the stock panel after rollback. The tested component manifest SHA-256 starts with 2bfe9c0f9ffa.",
       "result": "passed"
     },
     {
-      "command": "Rehearsed the Recommended upgrade from v0.113.2 with the installer in an isolated checkout and local release metadata. Verified the exact commit, version, summary, retained channel and clean checkout. A second check offered no update.",
+      "command": "Compared glass, menu, wallpaper, Dock and clipboard workloads with 6746528d. Measured median GPU graphics time of 429.4 ms for 80 wallpaper updates versus 615.3 ms in the same guest. TESTING.md records the frame differences and scope.",
       "result": "passed"
     },
     {
-      "command": "Checked baseline CI run 50154129561 for v0.113.2. All 19 jobs passed.",
+      "command": "Ran 25 release evidence and update tests. In a clean isolated v0.113.3 checkout, local release metadata kept Recommended on v0.113.3. Experimental offered the summary and upgraded to 51ed1797335e. Verified the exact commit, version, channel, clean tree and no further update.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-17 the maintainer explicitly approved the Tahoe and Golden Gate Dock previews and the Recommended release for issue #228. The reviewed crops have SHA-256 prefixes d098ee6b536e and fe8306366048. The installed Task.qml matched 670973f8b904.",
-  "coverage_limits": "Desktop checks used synthetic LauncherEntry messages in one Wayland VM with both edition markers. Live accounts, full desktop installations and other display configurations were outside this check. Prepublication updates used local metadata. Baseline CI predates this fix.",
-  "source_sha256": "2e240366ac897964a6d0ae4db6e2288c5b036d21172ce60d3a77d85efc79e670"
+  "approval": "On 2026-12-18 the maintainer requested the next 0.x Experimental release after reviewing the performance report for Tahoe 9f7d47c2. The candidate keeps the existing appearance settings.",
+  "coverage_limits": "The workload measurements do not establish whole-desktop performance or battery life. The VM used Wayland and virgl without physical radios, monitor hotplug or Panel Colorizer's optional native blur plugin. Some glass frames differed at individual pixels. QEMU faulted on power-off after successful uninstall. X11 received build coverage only. The upgrade rehearsal used local metadata and the baseline CI predates the changes.",
+  "source_sha256": "8e888f472634868396c21dbe25401621a59bf89e14a490a1cc33058c5fa4dc94"
 }

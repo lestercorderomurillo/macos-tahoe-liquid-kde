@@ -7,6 +7,18 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.114.0 upgrade rehearsal
+
+On 2026-12-18 the maintainer requested an Experimental release of the
+performance changes in `9f7d47c2`. The component manifest remained unchanged
+through release preparation. The 25 release evidence and updater tests
+passed. In an isolated v0.113.3 checkout, local release metadata kept
+Recommended at v0.113.3. On Experimental, `./installer --check-update`
+offered v0.114.0 with its summary. Running `./installer --update` advanced
+to `51ed1797335e` with the expected version, clean tree and retained channel.
+A second check found no further update. The desktop results below apply to
+the same runtime.
+
 ## Desktop CPU and GPU review on dev
 
 On 2026-12-18 we compared the shared runtime with Tahoe `6746528d`.
