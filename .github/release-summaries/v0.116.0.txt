@@ -1,0 +1,1 @@
+Offline icons take 20% less space. The installer keeps generation and final checks windowed and goes fullscreen only to apply desktop settings. Glass widgets, the Dock and panel reuse more work. Settings can prepare updates separately while preserving local changes.
