@@ -7,6 +7,45 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Dock unread counts in [#228](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/issues/228)
+
+On 2026-12-17 a disposable KDE neon VM ran Plasma 6.8.1 and Qt 6.11.1
+on Wayland at 3840 × 2160 and 200% scale. A panel loaded the built
+task manager and five test launchers with the theme's icons. Synthetic
+`com.canonical.Unity.LauncherEntry.Update` messages set counts of 78
+and 48 on the Discord and Telegram launchers. WhatsApp had no count.
+
+The v0.113.2 build reproduced the white numbers above the icons with no
+red background. The QML probe measured a badge height of zero in both
+edition modes. With [49e0ef81](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/commit/49e0ef8193252a97f0311f6972054e77fbf2a531)
+the badges appeared at the top right. For a 48-pixel cell the probe
+measured 18 logical pixels in Tahoe and 17 in Golden Gate at both
+1× and 1.5× configured magnification. Clearing the counts removed both
+badges. Restoring the counts reproduced the exact captured frame for
+each edition. Tahoe also displayed 1, 123 and the 9,999+ cap.
+
+The installed and staged `Task.qml` SHA-256 prefixes matched
+(`670973f8b904`, previously `5506c2cfa021`). Full-frame SHA-256 prefixes
+were `0e6c5fd92a51` before the fix, `cc366a2cdd22` for Tahoe and
+`9bb74919e9c7` for Golden Gate. The VM ran for about 13 minutes.
+Its temporary disk used 3.2 GiB at the last in-use check and was removed
+after shutdown. Captures stayed outside the tracked gallery.
+
+All five cases in `tests/test_taskmanager_qml.py` passed in the VM.
+The zoom, plasmoid installer and appearance suites passed 43 cases.
+Six focused component cache checks passed and the manifest changed
+only for the task manager. The Golden Gate wrapper prepared the same
+QML and component hashes with its own defaults from an explicit local
+Tahoe source. Desktop coverage used both edition markers in the same
+guest, test messages and a single display. It did not cover live chat
+accounts or a full installation of either desktop.
+
+An isolated Tahoe checkout on Recommended ran `./installer --check-update`,
+`./installer --update` and a second check against local release metadata.
+It advanced from v0.113.2 to the v0.113.3 candidate, matched the expected
+commit and summary, kept its channel and offered no further update.
+This rehearsal used a local Git remote.
+
 ## Published recommended v0.113.2 update
 
 On 2026-12-17, [workflow 50154128000](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50154128000)
