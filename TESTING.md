@@ -7,6 +7,29 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published recommended v0.113.3 update
+
+On 2026-12-17, [workflow 50234710299](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50234710299)
+published [v0.113.3](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.113.3)
+on Recommended. In an isolated v0.113.2 checkout,
+`./installer --check-update` queried GitHub anonymously
+and offered the expected version and summary. Running `./installer --update`
+reached the tagged commit `1c4e32220590` with VERSION 0.113.3 and a clean
+tree. The installer kept Recommended and offered no further update.
+The updated source passed the release evidence check. Desktop coverage
+is recorded below.
+
+Dock checks on [dev](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50234710899)
+and [main](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50234710911)
+passed. The four primary [pytest groups](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50234710935)
+reported 3,408 passes and 6 skips, including passes for both unread
+badge cases. In the distribution checks, [Fedora](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50234710935/job/154932813262)
+and the [Nobara simulation](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50234710935/job/154932813690)
+each hit the 120-second limit for `dnf info --quiet kf6-bluez-qt` on
+the first attempt. Fedora passed on the second attempt and the
+Nobara simulation passed on the third. All 19 jobs passed on the
+same release commit.
+
 ## Recommended v0.113.3 review
 
 On 2026-12-17 the maintainer approved the two Dock previews for
