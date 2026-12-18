@@ -216,6 +216,8 @@ cd macos-tahoe-liquid-kde
 ./installer
 ```
 
+For the optional [Plasma lock screen and SDDM theme](src/offline/lockscreen/README.md), follow the separate preview, installation and rollback guide.
+
 Bug fixes are published on the **recommended** channel, which is enabled by default. To try new features, open **Settings → General → Software Update** and turn on **Also include experimental updates**.
 
 To free disk space while keeping your Git checkout and local work:

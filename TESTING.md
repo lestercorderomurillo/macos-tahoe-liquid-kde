@@ -7,6 +7,23 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Optional Plasma lock screen and SDDM preview, 2026-12-18
+
+Plasma Workspace and KScreenLocker 6.8.4 and SDDM 0.21.0 (Qt 6)
+loaded the staged [greeters](src/offline/lockscreen/README.md) in test
+mode under Xvfb with an isolated home and D-Bus session. The 800×600
+locker showed Sleep and Switch User. Both screens masked dummy input and
+revealed it with the eye. SDDM displayed Plasma (Wayland), and opening
+the virtual keyboard masked the text again. SDDM test mode did not expose
+power actions. No real credentials were submitted.
+
+The manual file copy and rollback commands restored the original QML and
+removed the staged SDDM directory in an unprivileged scratch tree.
+
+This was a render and input check. There was no KVM device. VM installation,
+authentication, fingerprint, suspend, user and session switching, native
+Wayland input, multi-display use and recovery remain unverified.
+
 ## Published Recommended v0.116.0 update
 
 On 2026-12-18 [workflow 50261086789](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50261086789) published [v0.116.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.116.0) as Recommended at `7a8d814a02e6f098e70480507740f808b7031b5f`.

@@ -5,11 +5,12 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-// macOS Tahoe style lock screen: date and large clock at the top,
-// avatar, name and a glass password pill at the bottom.
 import QtQuick
-import QtQuick.Controls as QQC
-import Qt5Compat.GraphicalEffects
+import org.kde.kscreenlocker as Locker
+import org.kde.plasma.private.sessions
+import org.kde.plasma.private.keyboardindicator as Indicator
+import org.kde.plasma.workspace.keyboardlayout as Layouts
+import org.kde.plasma.workspace.components as Workspace
 
 Item {
     id: root
@@ -21,168 +22,103 @@ Item {
     implicitWidth: 800
     implicitHeight: 600
 
-    readonly property string displayFamily: "SF Pro Display"
-    readonly property string textFamily: "SF Pro Text"
-    property date now: new Date()
-    Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
-
     function lockText(message) {
         const localized = i18nd("golden_gate_lockscreen", message);
         return localized === message ? i18nd("kscreenlocker_greet", message) : localized;
     }
 
-    onClearPassword: { password.text = ""; password.forceActiveFocus(); }
+    SessionManagement {
+        id: session
+        onAboutToSuspend: root.clearPassword()
+    }
+    Indicator.KeyState { id: caps; key: Qt.Key_CapsLock }
+    Workspace.KeyboardLayoutSwitcher { id: layouts; visible: false }
+    onClearPassword: screen.reset()
+    onViewVisibleChanged: if (!viewVisible) clearPassword()
+    Component.onCompleted: authenticator.startAuthenticating()
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.viewVisible && !authenticator.unlocked
+        onTriggered: authenticator.startAuthenticating()
+    }
 
     Connections {
         target: authenticator
         function onFailed(kind) {
-            if (kind !== 0) return;
-            password.text = "";
-            message.text = root.lockText("Incorrect password");
-            shake.restart();
-            authenticator.startAuthenticating();
+            if (kind !== 0) return
+            screen.reject()
+            root.notification = root.lockText("Incorrect password")
+            authenticator.startAuthenticating()
         }
-        function onSucceeded() { Qt.quit(); }
-        function onPromptForSecretChanged() { password.forceActiveFocus(); }
+        function onSucceeded() {
+            authenticator.stopAuthenticating()
+            screen.reset()
+            // A promptless PAM success still needs an intentional unlock.
+            if (authenticator.hadPrompt)
+                Qt.quit()
+            else
+                screen.confirmUnlock = true
+        }
+        function onPromptChanged() { root.notification = authenticator.prompt }
+        function onNoninteractiveError(kind, method) { root.notification = method.errorMessage }
+        function onPromptForSecretChanged() { screen.focusPassword() }
+        function onInfoMessageChanged() { root.notification = authenticator.infoMessage }
+        function onErrorMessageChanged() { root.notification = authenticator.errorMessage }
     }
-    Component.onCompleted: { authenticator.startAuthenticating(); password.forceActiveFocus(); }
 
-    // Soft darkening at top and bottom so white text stays legible on any wallpaper.
-    Rectangle {
+    TahoeScreen {
+        id: screen
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.22) }
-            GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.0) }
-            GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.0) }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.28) }
+        backdrop: typeof wallpaper !== "undefined" ? wallpaper : null
+        passwordPrompt: root.lockText("Enter Password")
+        account: kscreenlocker_userName
+        photo: kscreenlocker_userImage ? "file://" + kscreenlocker_userImage.split("/").map(encodeURIComponent).join("/") : ""
+        capsLock: caps.locked
+        readonly property bool fingerprint: (authenticator.authenticatorTypes & Locker.Authenticator.Fingerprint) !== 0
+        statusText: confirmUnlock ? "" : root.notification.trim() || (fingerprint ? qsTr("Or scan your fingerprint") : "")
+        onConfirmed: {
+            if (confirmUnlock && authenticator.unlocked) Qt.quit()
         }
-    }
-
-    // macOS Tahoe glass clock: SF Pro Display Bold with slightly rounded
-    // corners, a translucent white body over the wallpaper and a ~1 px bevel
-    // (light top-left, softer bottom-right). All layers are full screen so the
-    // masks line up exactly.
-    readonly property real clockY: height * 0.07 + dateLabel.implicitHeight + 2
-    Rectangle { id: whiteFill; anchors.fill: parent; color: "white"; visible: false }
-    component RoundGlyphs: Item {
-        property real dx: 0
-        property real dy: 0
-        property string label
-        property real size: 110
-        property real yPos: 0
-        property real round: 8
-        property int weight: Font.Bold
-        anchors.fill: parent
-        visible: false
-        layer.enabled: true
-        Item {
-            id: raw; anchors.fill: parent; visible: false; layer.enabled: true
-            Text {
-                x: (parent.width - width) / 2 + dx; y: yPos + dy
-                text: label
-                color: "white"
-                font.family: "SF Pro Display"; font.weight: weight; font.pointSize: size
-                font.capitalization: Font.Capitalize
+        onSubmit: secret => {
+            root.notification = ""
+            authenticator.respond(secret)
+        }
+        actions: [
+            GlassButton {
+                text: qsTr("Virtual Keyboard")
+                onClicked: {
+                    if (Layouts.KWinVirtualKeyboard.visible)
+                        Layouts.KWinVirtualKeyboard.active = false
+                    else {
+                        screen.focusPassword()
+                        Layouts.KWinVirtualKeyboard.forceActivate()
+                    }
+                }
+            },
+            GlassButton {
+                visible: layouts.hasMultipleKeyboardLayouts
+                text: layouts.layoutNames.longName
+                onClicked: layouts.keyboardLayout.switchToNextLayout()
+            },
+            GlassButton {
+                text: qsTr("Sleep")
+                visible: session.canSuspend
+                onClicked: session.suspend()
+            },
+            GlassButton {
+                text: qsTr("Hibernate")
+                visible: session.canHibernate
+                onClicked: session.hibernate()
+            },
+            GlassButton {
+                text: qsTr("Switch User")
+                visible: session.canSwitchUser
+                onClicked: {
+                    root.clearPassword()
+                    session.switchUser()
+                }
             }
-        }
-        FastBlur { id: soft; anchors.fill: parent; source: raw; radius: round; visible: false }
-        ThresholdMask { anchors.fill: parent; source: whiteFill; maskSource: soft; threshold: 0.5; spread: 0.35 }
-    }
-    // One glass treatment for the clock and the date.
-    component GlassText: Item {
-        property string label
-        property real size: 110
-        property real yPos: 0
-        property real round: 8
-        property real shift: 0.7
-        property real fillOpacity: 0.38
-        property real edgeLight: 0.4
-        property real edgeSoft: 0.24
-        property int weight: Font.Bold
-        anchors.fill: parent
-        RoundGlyphs { id: g; label: parent.label; size: parent.size; yPos: parent.yPos; round: parent.round; weight: parent.weight }
-        RoundGlyphs { id: gDR; label: parent.label; size: parent.size; yPos: parent.yPos; round: parent.round; weight: parent.weight; dx: parent.shift; dy: parent.shift }
-        RoundGlyphs { id: gUL; label: parent.label; size: parent.size; yPos: parent.yPos; round: parent.round; weight: parent.weight; dx: -parent.shift; dy: -parent.shift }
-        BrightnessContrast {
-            anchors.fill: parent
-            source: typeof wallpaper !== "undefined" ? wallpaper : null
-            visible: source !== null
-            contrast: 0.3
-            layer.enabled: true
-            layer.effect: OpacityMask { maskSource: g }
-        }
-        OpacityMask { anchors.fill: parent; source: whiteFill; maskSource: g; opacity: parent.fillOpacity }
-        OpacityMask { anchors.fill: parent; source: g; maskSource: gDR; invert: true; opacity: parent.edgeLight }
-        OpacityMask { anchors.fill: parent; source: g; maskSource: gUL; invert: true; opacity: parent.edgeSoft }
-    }
-    Text { id: dateLabel; visible: false; text: "X"; font.family: "SF Pro Display"; font.weight: Font.DemiBold; font.pointSize: 20 }
-    GlassText { label: Qt.locale().toString(root.now, "dddd d MMMM"); size: 20; weight: Font.DemiBold; yPos: root.height * 0.07 + 14; round: 1.6; shift: 0.5; fillOpacity: 0.6; edgeLight: 0.14; edgeSoft: 0.08 }
-    GlassText { label: Qt.locale().toString(root.now, "HH:mm"); size: 110; yPos: root.clockY }
-
-    Column {
-        id: login
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: parent.height * 0.07
-        spacing: 10
-        transform: Translate { id: shakeX }
-        SequentialAnimation {
-            id: shake
-            loops: 2
-            NumberAnimation { target: shakeX; property: "x"; to: -10; duration: 50 }
-            NumberAnimation { target: shakeX; property: "x"; to: 10; duration: 100 }
-            NumberAnimation { target: shakeX; property: "x"; to: 0; duration: 50 }
-        }
-
-        Item {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 64; height: 64
-            Image {
-                id: avatar
-                anchors.fill: parent
-                source: kscreenlocker_userImage !== "" ? "file://" + kscreenlocker_userImage : ""
-                fillMode: Image.PreserveAspectCrop
-                visible: false
-            }
-            Rectangle { id: avatarMask; anchors.fill: parent; radius: width / 2; visible: false }
-            OpacityMask { anchors.fill: parent; source: avatar; maskSource: avatarMask; visible: avatar.status === Image.Ready }
-            Rectangle {
-                anchors.fill: parent; radius: width / 2
-                visible: avatar.status !== Image.Ready
-                color: Qt.rgba(1, 1, 1, 0.3)
-                Text { anchors.centerIn: parent; text: kscreenlocker_userName.charAt(0).toUpperCase(); color: "white"; font.family: root.displayFamily; font.pixelSize: 28; font.weight: Font.DemiBold }
-            }
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: kscreenlocker_userName
-            font.family: root.textFamily; font.weight: Font.DemiBold; font.pixelSize: 15
-            color: "white"
-        }
-        QQC.TextField {
-            id: password
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 200; height: 30
-            echoMode: TextInput.Password
-            passwordCharacter: "●"
-            horizontalAlignment: TextInput.AlignHCenter
-            placeholderText: root.lockText("Enter Password")
-            placeholderTextColor: Qt.rgba(1, 1, 1, 0.6)
-            color: "white"
-            font.family: root.textFamily; font.pixelSize: 13
-            focus: true
-            background: Rectangle { radius: height / 2; color: Qt.rgba(1, 1, 1, 0.22); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.28) }
-            onTextEdited: message.text = ""
-            onAccepted: if (text.length) authenticator.respond(text)
-            Keys.onEscapePressed: text = ""
-        }
-        Text {
-            id: message
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.notification.length ? root.notification : ""
-            font.family: root.textFamily; font.pixelSize: 12
-            color: Qt.rgba(1, 1, 1, 0.85)
-            height: 16
-        }
+        ]
     }
 }

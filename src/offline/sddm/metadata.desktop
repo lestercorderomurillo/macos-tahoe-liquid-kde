@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Tahoe
+Description=Tahoe sign-in for SDDM
+Author=Tahoe contributors
+Website=https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde
+License=GPL-3.0-or-later
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=tahoe
+Theme-API=2.0
+QtVersion=6
