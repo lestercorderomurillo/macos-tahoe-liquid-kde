@@ -1087,7 +1087,7 @@
   "On All Activities": "Tüm Etkinliklerde",
   "On battery power": "Akü güçünde",
   "On the Current Activity": "Yalnızca Geçerli Etkinlikte",
-  "Once the components are built, the screen will go black while your desktop is updated.": "Bileşenler derlendikten sonra masaüstü güncellenirken ekran kararır.",
+  "The screen will go black only while desktop settings are applied.": "Ekran yalnızca masaüstü ayarları uygulanırken kararır.",
   "One hour": "Bir saat",
   "One window class or resource name per line.": "Satır başına bir pencere sınıfı veya kaynak adı.",
   "Only Dock icons change. Your apps, pin order and desktop icon theme stay the same.": "Sadece Dock simgeleri değişir. Uygulamalarınız, pin sırası ve masaüstü simgesi teması aynı kalır.",

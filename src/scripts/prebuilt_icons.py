@@ -6,11 +6,12 @@
 
 """Read the shipped UNIX ZIP, including relative links between icon themes."""
 import hashlib
+import lzma
 import os
+import re
 import shutil
 import stat
 import tempfile
-from contextlib import contextmanager
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -40,37 +41,45 @@ THEMES = (*BASE_THEMES, *OVERLAYS)
 
 
 def parts(directory):
-    fields = (directory / (NAME + ".sha256")).read_text().split()
-    if len(fields) != 2 or fields[1] != NAME or len(fields[0]) != 64:
-        raise ValueError("Invalid prebuilt icon ZIP checksum")
-    checksum = fields[0]
-    chunks = sorted(directory.glob(NAME + ".[0-9][0-9][0-9]"))
-    if not chunks or any(p.name != f"{NAME}.{i:03}" for i, p in enumerate(chunks, 1)):
-        raise ValueError("Incomplete prebuilt icon ZIP")
-    return checksum, chunks
+    lines = (directory / (NAME + ".sha256")).read_text().splitlines()
+    chunks = []
+    for number, line in enumerate(lines, 1):
+        checksum, _, name = line.partition("  ")
+        if not re.fullmatch("[0-9a-f]{64}", checksum) or name != f"{NAME}.{number:03}.xz":
+            raise ValueError("Invalid icon volume manifest")
+        chunks.append((directory / name, checksum))
+    if not chunks or sorted(directory.glob(NAME + ".*.xz")) != [path for path, _ in chunks]:
+        raise ValueError("Incomplete icon volumes")
+    return chunks
 
 
-@contextmanager
-def archive(directory):
-    expected, chunks = parts(directory)
-    with tempfile.TemporaryFile() as stream:
-        digest = hashlib.sha256()
-        for chunk in chunks:
-            with chunk.open("rb") as src:
-                while data := src.read(1024 * 1024):
-                    digest.update(data)
-                    stream.write(data)
-        if digest.hexdigest() != expected:
-            raise ValueError("Prebuilt icon ZIP checksum mismatch")
-        stream.seek(0)
-        with ZipFile(stream) as bundle:
-            yield bundle
+def volumes(directory):
+    # Stage one volume at a time. Verify its compressed bytes before decoding.
+    for path, checksum in parts(directory):
+        with path.open("rb") as source, tempfile.TemporaryFile() as stream:
+            digest = hashlib.sha256()
+            while data := source.read(1024**2):
+                digest.update(data)
+            if digest.hexdigest() != checksum:
+                raise ValueError(f"Checksum mismatch for {path.name}")
+            source.seek(0)
+            try:
+                with lzma.open(source) as decoded:
+                    while data := decoded.read(1024**2):
+                        if stream.tell() + len(data) > 64 * 1024**2:
+                            raise ValueError("Oversized icon volume")
+                        stream.write(data)
+            except (lzma.LZMAError, EOFError) as exc:
+                raise ValueError(f"Invalid icon volume {path.name}") from exc
+            stream.seek(0)
+            with ZipFile(stream) as bundle:
+                yield bundle
 
 
 def extract(directory, staging):
     # Write regular entries into a fresh tree before creating any symlinks.
     links = []
-    with archive(directory) as bundle:
+    for bundle in volumes(directory):
         for item in bundle.infolist():
             name = safe_name(item.filename)
             path = staging / name

@@ -1087,7 +1087,7 @@
   "On All Activities": "すべてのアクティビティ",
   "On battery power": "電池の電源",
   "On the Current Activity": "現在のアクティビティ",
-  "Once the components are built, the screen will go black while your desktop is updated.": "ビルドが終わると、デスクトップの更新中は画面が黒くなります。",
+  "The screen will go black only while desktop settings are applied.": "デスクトップ設定の適用中のみ画面が黒くなります。",
   "One hour": "1時間",
   "One window class or resource name per line.": "列ごとに 1 つのウィンドウクラスまたはリソース名",
   "Only Dock icons change. Your apps, pin order and desktop icon theme stay the same.": "しか Dock アップ,ピン順とデスクトップアイコンテーマは変わっていません",

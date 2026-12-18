@@ -6136,7 +6136,7 @@ class InstallerWindow(OpaqueSurface):
         if self.inline_review:
             self.progress.setStyleSheet("QProgressBar::chunk {background: #007aff; border-radius: 4px;}")
         elif self.action == "install":
-            self.body.addWidget(self.label("Once the components are built, the screen will go black while your desktop is updated."))
+            self.body.addWidget(self.label("The screen will go black only while desktop settings are applied."))
         self.details()
         self._eta_timer.start()
         self.refresh_progress()
@@ -6144,7 +6144,8 @@ class InstallerWindow(OpaqueSurface):
     def cover_screen(self, screen):
         if (self.inline_review or screen in self.transition_screens or self.page not in ("progress", "error")
                 or self.action != "install" or self.transition_dismissed
-                or self.bridge.summary.active not in ("install", "apply", "verify")):
+                or self.bridge.summary.active != "apply"
+                or (self.page == "progress" and not self.bridge.summary.applying)):
             return
         if self.transition_bus is None and self.page == "progress":
             # The screensaver releases this presentation inhibitor when its
@@ -6195,6 +6196,7 @@ class InstallerWindow(OpaqueSurface):
             self.progress.setValue(round(1000 * summary.preparation_fraction))
             if summary.application_started:
                 self.next.setEnabled(False)
+            if summary.applying:
                 if self.apply_start_progress is None:
                     self.apply_start_progress = fraction
                     self.progress.setValue(1000)
@@ -6204,6 +6206,9 @@ class InstallerWindow(OpaqueSurface):
                 applied = max(0, fraction - self.apply_start_progress) / max(.01, 1 - self.apply_start_progress)
                 for cover in self.transition_screens.values():
                     cover.bar.setValue(round(1000 * applied))
+            elif self.apply_start_progress is not None and not self.transition_dismissed:
+                if summary.active == "verify" or summary.phases["apply"]["state"] != "failed":
+                    self.dismiss_transition()
         else:
             self.progress.setValue(round(fraction * 1000))
         self.progress.setAccessibleDescription(self.bridge.currentStep)

@@ -54,12 +54,16 @@ class ProgressModel:
 
     @property
     def preparation_fraction(self):
-        preparing = ("system", "dependencies", "downloads", "build")
+        preparing = ("system", "dependencies", "downloads", "build", "install")
         finished = {"done", "unchanged", "skipped"}
         completed = sum(self.phases[key]["state"] in finished for key in preparing)
         if self.phases["build"]["state"] == "running" and self.tasks:
             completed += sum(task["state"] in finished for task in self.tasks.values()) / len(self.tasks)
         return completed / len(preparing)
+
+    @property
+    def applying(self):
+        return self.active == "apply" and self.phases["apply"]["state"] == "running"
 
     @property
     def application_started(self):

@@ -7,7 +7,8 @@
 """Regression tests for staged icon-theme installation."""
 
 import shutil
-import hashlib
+import runpy
+
 from zipfile import ZipFile
 import sys
 from pathlib import Path
@@ -17,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "src/scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
+
+
+archive = runpy.run_path(str(ROOT / ".github/scripts/icon_archive.py"))
 
 
 def _existing_themes(dest: Path) -> None:
@@ -41,13 +45,15 @@ def test_install_stages_archive_before_replacing_active_themes(
         (theme / "index.theme").write_text("previous material\n")
     from prebuilt_icons import NAME
     payload = offline / "prebuilt"
-    payload.mkdir()
-    part = payload / (NAME + ".001")
+    part = offline / NAME
     names = (*icons._THEME_NAMES, *icons._OVERLAY_NAMES)
     with ZipFile(part, "w") as bundle:
         for name in names:
             bundle.writestr(name + "/index.theme", "new\n")
-    (payload / (NAME + ".sha256")).write_text(hashlib.sha256(part.read_bytes()).hexdigest() + "  " + NAME)
+    archive["pack"](part, payload, limit=256)
+    archive["publish"](payload, offline / "review.zip")
+    with ZipFile(offline / "review.zip") as review:
+        assert {review.read(n + "/index.theme") for n in names} == {b"new\n"}
     (offline / "legacy-base-hashes.json").write_text("{}")
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
 
@@ -82,9 +88,11 @@ def test_failed_icon_extraction_preserves_active_themes(monkeypatch, tmp_path):
     _existing_themes(dest)
     from prebuilt_icons import NAME
     payload = offline / "prebuilt"
-    payload.mkdir()
-    (payload / (NAME + ".001")).write_bytes(b"corrupt")
-    (payload / (NAME + ".sha256")).write_text("0" * 64 + "  " + NAME)
+    with ZipFile(offline / NAME, "w") as bundle:
+        for name in icons._THEME_NAMES:
+            bundle.writestr(name + "/index.theme", "new\n")
+    archive["pack"](offline / NAME, payload, limit=1)
+    (payload / (NAME + ".002.xz")).write_bytes(b"corrupt")
     monkeypatch.setattr(icons, "DEST_DIR", dest)
     monkeypatch.setattr(icons, "OFFLINE_DIR", offline)
     icons.install()

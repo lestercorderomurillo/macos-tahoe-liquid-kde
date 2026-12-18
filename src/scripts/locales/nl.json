@@ -1087,7 +1087,7 @@
   "On All Activities": "Op alle activiteiten",
   "On battery power": "Op batterij",
   "On the Current Activity": "Op huidige activiteit",
-  "Once the components are built, the screen will go black while your desktop is updated.": "Na het bouwen van de onderdelen wordt het scherm zwart terwijl het bureaublad wordt bijgewerkt.",
+  "The screen will go black only while desktop settings are applied.": "Het scherm wordt alleen zwart tijdens het toepassen van de bureaubladinstellingen.",
   "One hour": "Eén uur",
   "One window class or resource name per line.": "Eén vensterklasse of bronnaam per rij.",
   "Only Dock icons change. Your apps, pin order and desktop icon theme stay the same.": "Alleen de iconen van Dock veranderen, maar je apps, pin volgorde en desktop-icon thema blijven hetzelfde.",

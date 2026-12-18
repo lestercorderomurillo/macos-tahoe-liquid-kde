@@ -1087,7 +1087,7 @@
   "On All Activities": "На всех комнатах",
   "On battery power": "Питание от аккумулятора",
   "On the Current Activity": "В текущей комнате",
-  "Once the components are built, the screen will go black while your desktop is updated.": "После сборки компонентов экран станет чёрным на время обновления рабочего стола.",
+  "The screen will go black only while desktop settings are applied.": "Экран станет чёрным только на время применения настроек рабочего стола.",
   "One hour": "Один час",
   "One window class or resource name per line.": "Один класс окна или имя ресурса на строку.",
   "Only Dock icons change. Your apps, pin order and desktop icon theme stay the same.": "Меняются только значки Dock. Ваши приложения, порядок закреплённых и тема значков рабочего стола остаются прежними.",

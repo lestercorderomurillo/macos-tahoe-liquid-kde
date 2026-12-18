@@ -729,8 +729,14 @@ for phase in ('system', 'dependencies', 'downloads', 'build'):
     bridge.summary.accept(dict(kind='phase', id=phase, state='running'))
     bridge.summary.accept(dict(kind='phase', id=phase, state='done'))
 window.refresh_progress()
-assert window.progress.value() == 1000 and not window.transition_screens
+assert window.progress.value() == 800 and not window.transition_screens
 bridge.summary.accept(dict(kind='phase', id='install', state='running'))
+window.refresh_progress(); app.processEvents()
+window.cover_screen(app.primaryScreen())
+assert not window.transition_screens and window.transition_bus is None
+assert not window.next.isEnabled()
+bridge.summary.accept(dict(kind='phase', id='install', state='done'))
+bridge.summary.accept(dict(kind='phase', id='apply', state='running'))
 window.refresh_progress(); app.processEvents()
 cover, = window.transition_screens.values()
 assert cover.isVisible() and cover.bar.value() == 0 and not window.next.isEnabled()
@@ -746,6 +752,12 @@ cover.toggle.setChecked(False)
 assert cover.bar.isVisible() and not cover.log.isVisible()
 window.advance(); window.close(); bridge.cancel()
 assert not bridge.cancelRequested and not window.close_pending
+bridge.summary.accept(dict(kind='phase', id='apply', state='done'))
+window.refresh_progress()
+assert not window.transition_screens and window.transition_bus is None
+bridge.summary.accept(dict(kind='phase', id='verify', state='running'))
+window.refresh_progress(); window.cover_screen(app.primaryScreen())
+assert not window.transition_screens and not window.next.isEnabled()
 
 original_size = window.size()
 window.showMinimized()

@@ -1087,7 +1087,7 @@
   "On All Activities": "في كلّ الأنشطة",
   "On battery power": "على طاقة البطارية",
   "On the Current Activity": "في النّشاط الحاليّ",
-  "Once the components are built, the screen will go black while your desktop is updated.": "بعد بناء المكونات ستصبح الشاشة سوداء أثناء تحديث سطح المكتب.",
+  "The screen will go black only while desktop settings are applied.": "ستصبح الشاشة سوداء فقط أثناء تطبيق إعدادات سطح المكتب.",
   "One hour": "ساعة واحدة",
   "One window class or resource name per line.": "فئة واحدة من النوافذ أو اسم الموارد لكل سطر.",
   "Only Dock icons change. Your apps, pin order and desktop icon theme stay the same.": "فقط Dock تغيرت الرموز التطبيقات و ترتيب اللوحة والرمز المكتبية",

@@ -1087,7 +1087,7 @@
   "On All Activities": "सभी गतिविधियों पर",
   "On battery power": "बैटरी शक्ति पर",
   "On the Current Activity": "वर्तामान गतिविधि पर",
-  "Once the components are built, the screen will go black while your desktop is updated.": "घटकों का निर्माण पूरा होने पर डेस्कटॉप अपडेट के दौरान स्क्रीन काली हो जाएगी।",
+  "The screen will go black only while desktop settings are applied.": "केवल डेस्कटॉप की सेटिंग लागू करते समय स्क्रीन काली होगी।",
   "One hour": "एक घंटा",
   "One window class or resource name per line.": "प्रति पंक्ति एक विंडो वर्ग या संसाधन नाम।",
   "Only Dock icons change. Your apps, pin order and desktop icon theme stay the same.": "केवल Dock आपके ऐप्स, पिन क्रम और डेस्कटॉप आइकन विषय समान रहते हैं।",

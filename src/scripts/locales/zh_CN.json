@@ -1087,7 +1087,7 @@
   "On All Activities": "在全部活动中",
   "On battery power": "使用电池供电",
   "On the Current Activity": "在当前活动中",
-  "Once the components are built, the screen will go black while your desktop is updated.": "组件构建完成后，屏幕将变黑，直到桌面更新完成。",
+  "The screen will go black only while desktop settings are applied.": "仅在应用桌面设置时，屏幕才会变黑。",
   "One hour": "一小时",
   "One window class or resource name per line.": "每行一个窗口类或资源名称.",
   "Only Dock icons change. Your apps, pin order and desktop icon theme stay the same.": "仅更改程序坞图标。应用、固定顺序和桌面图标主题保持不变。",

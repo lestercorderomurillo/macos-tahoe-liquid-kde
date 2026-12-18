@@ -380,12 +380,12 @@ For the exact glass material used by the installer and Dock photographs, use
 `installer-build`. It transforms original SVG artwork with Pillow/librsvg;
 there is no image-generation model, random seed or downloaded artwork.
 
-The installer copies the complete prebuilt UNIX ZIP. To refresh its offline payload, use a fresh output directory and the reference renderer. The ZIP preserves theme aliases as symbolic links. The repository stores the archive in 48 MiB pieces for distribution through Git.
+The installer verifies and extracts one XZ-compressed ZIP volume at a time. To refresh the offline icons, use a fresh output directory and the reference renderer. Rebuild the public UNIX ZIP and check its contents and symbolic links before replacing all volumes and their checksum file together in `src/offline/icons/prebuilt`.
 
 ```sh
 ./icon-toolset installer-zip --jobs 12 --output build/icons/MacTahoeLiquidKde-Icons.zip
-(cd build/icons && sha256sum MacTahoeLiquidKde-Icons.zip) > src/offline/icons/prebuilt/MacTahoeLiquidKde-Icons.zip.sha256
-split -b 48M --numeric-suffixes=1 -a 3 build/icons/MacTahoeLiquidKde-Icons.zip src/offline/icons/prebuilt/MacTahoeLiquidKde-Icons.zip.
+python3 .github/scripts/icon_archive.py pack build/icons/MacTahoeLiquidKde-Icons.zip build/icons/prebuilt
+python3 .github/scripts/icon_archive.py publish build/icons/prebuilt build/icons/review.zip
 ```
 
 The following commands build individual materials for review.

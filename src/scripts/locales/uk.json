@@ -1087,7 +1087,7 @@
   "On All Activities": "На всіх просторах дій",
   "On battery power": "На живлення від акумулятора",
   "On the Current Activity": "У поточному просторі дій",
-  "Once the components are built, the screen will go black while your desktop is updated.": "Після збирання компонентів екран тимчасово згасне, поки стільниця оновлюватиметься.",
+  "The screen will go black only while desktop settings are applied.": "Екран стане чорним лише під час застосування налаштувань стільниці.",
   "One hour": "Одна година",
   "One window class or resource name per line.": "Один клас вікна або назва ресурсу у рядку.",
   "Only Dock icons change. Your apps, pin order and desktop icon theme stay the same.": "Тільки піктограми панелей змінюються. Ваші програми, порядок точок і тема піктограм стільниці залишаються однаковою.",

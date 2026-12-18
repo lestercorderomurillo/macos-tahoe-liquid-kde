@@ -1087,7 +1087,7 @@
   "On All Activities": "In allen Aktivitäten",
   "On battery power": "Im Akkubetrieb",
   "On the Current Activity": "In der aktuellen Aktivität",
-  "Once the components are built, the screen will go black while your desktop is updated.": "Nach dem Kompilieren wird der Bildschirm schwarz, während der Desktop aktualisiert wird.",
+  "The screen will go black only while desktop settings are applied.": "Der Bildschirm wird nur beim Anwenden der Desktop-Einstellungen schwarz.",
   "One hour": "Eine Stunde",
   "One window class or resource name per line.": "Eine Fensterklasse oder ein Ressourcenname pro Zeile.",
   "Only Dock icons change. Your apps, pin order and desktop icon theme stay the same.": "Nur die Dock-Symbole ändern sich. Anwendungen, Reihenfolge und Desktop-Symboldesign bleiben erhalten.",
