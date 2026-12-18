@@ -3106,8 +3106,12 @@ class InstallerWindow(OpaqueSurface):
             env = update_env()
             env["MAC_TAHOE_REVIEW_UPDATE"] = self.review_version
             try:
-                os.execve(sys.executable, [sys.executable, str(update_launcher()), "--mode=settings", "--section=updates"], env)
-            except OSError as exc:
+                prepared = self.bridge.preparedUpdateLauncher()
+                if prepared and (prepared.resolve() != prepared or not prepared.is_file()
+                                 or (prepared.parent / "VERSION").read_text().strip() != self.review_version):
+                    raise ValueError("The selected release could not be loaded.")
+                os.execve(sys.executable, [sys.executable, str(prepared or update_launcher()), "--mode=settings", "--section=updates"], env)
+            except (OSError, RuntimeError, ValueError) as exc:
                 error = str(exc)
         self.updating = False
         self.set_inline_review(False)
@@ -3128,6 +3132,7 @@ class InstallerWindow(OpaqueSurface):
             if self.updating or self.personalization_process or self.personalization_queue or not self.flush_settings_forms():
                 return
             self.review_version = self.update_available
+            self.bridge.requested_update = self.review_version
             self.set_inline_review(True)
         self.updating = True
         self.render()

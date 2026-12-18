@@ -33,6 +33,7 @@ def releases(tmp_path, monkeypatch):
     git(remote, 'init', '-q')
     (remote / 'VERSION').write_text('0.61.9\n')
     (remote / 'installer').write_text('# old installer\n')
+    (remote / '.gitignore').write_text('build/\n')
     old = commit(remote, 'old release')
     local = tmp_path / 'local'
     subprocess.run(['git', 'clone', '-q', str(remote), str(local)], check=True)
@@ -110,6 +111,67 @@ def test_version_update_preserves_development_work(releases, monkeypatch, state)
         assert git(local, 'status', '--porcelain', '--untracked-files=all') == status
         assert all((local / name).read_bytes() == value for name, value in files.items())
         assert not restarts
+
+
+@pytest.mark.parametrize("case", ["dirty", "interrupted", "wrong-version", "occupied", "symlink",
+                                  "status-error", "changed-offer", "worktree-failed", "same-version"])
+def test_settings_update_isolates_local_changes(releases, monkeypatch, capsys, case):
+    local, remote, old, new, _, _ = releases
+    monkeypatch.setenv("MTTKDE_SETTINGS_UPDATE", "1")
+    monkeypatch.setenv("MTTKDE_SETTINGS_VERSION", "0.61.11" if case == "changed-offer" else "0.61.10")
+    monkeypatch.setattr(cli, "fetch_latest_release", lambda **kw: "0.61.10")
+    (local / "installer").write_text("staged")
+    git(local, "add", "installer")
+    (local / "installer").write_text("working copy")
+    (local / ".directory").write_text("desktop metadata")
+    target = local / "build" / ("settings-release-" + new)
+    if case == "same-version":
+        (local / "VERSION").write_text("0.61.10\n")
+    elif case == "interrupted":
+        git(remote, "tag", "-d", "v0.61.10")
+    elif case == "wrong-version":
+        git(remote, "tag", "-f", "v0.61.10", old)
+    elif case == "occupied":
+        target.mkdir(parents=True)
+        (target / "installer").write_text("unrelated")
+    elif case == "symlink":
+        (local / "build").symlink_to(remote, target_is_directory=True)
+    elif case in ("status-error", "worktree-failed"):
+        original = cli._git
+        failure = "status" if case == "status-error" else "worktree"
+        monkeypatch.setattr(cli, "_git", lambda *args, **kw: None if args[0] == failure else original(*args, **kw))
+
+    def update():
+        rc = cli._update_published_checkout([], "installer", update_only=True)
+        assert git(local, "rev-parse", "HEAD") == old
+        assert git(local, "show", ":installer") == "staged"
+        assert (local / "installer").read_text() == "working copy"
+        assert (local / ".directory").read_text() == "desktop metadata"
+        assert not git(local, "stash", "list")
+        return rc, capsys.readouterr().out
+
+    if case not in ("dirty", "same-version"):
+        rc, output = update()
+        assert rc != 0 and "MTTKDE_UPDATE_READY" not in output
+        if case == "changed-offer":
+            assert not (local / ".git/FETCH_HEAD").exists()
+        if case == "occupied":
+            assert (target / "installer").read_text() == "unrelated"
+        else:
+            assert not target.exists()
+        return
+    try:
+        for _ in range(2):
+            assert update() == (0, f"MTTKDE_UPDATE_READY={new}\n")
+            assert git(target, "rev-parse", "HEAD") == new
+            assert (target / "installer").read_text() == "# new installer\n"
+        (target / "installer").write_text("later edit")
+        rc, output = update()
+        assert rc != 0 and "MTTKDE_UPDATE_READY" not in output
+        assert (target / "installer").read_text() == "later edit"
+    finally:
+        if (target / ".git").is_file():
+            git(local, "worktree", "remove", "--force", str(target))
 
 
 def test_edit_during_fetch_prevents_update(releases, monkeypatch):

@@ -435,6 +435,8 @@ def _make_installer_bridge():
         def __init__(self, parent, clean_project=None):
             super().__init__(parent)
             self.clean_project = clean_project
+            self.prepared_launcher = None
+            self.requested_version = parent.requested_update
 
         def run(self) -> None:
             if self.parent().settings_updates:
@@ -444,9 +446,18 @@ def _make_installer_bridge():
                         save_local_changes(self.clean_project)
                         self.result.emit("")
                         return
+                    env = update_env() | {"MTTKDE_SETTINGS_UPDATE": "1",
+                                          "MTTKDE_SETTINGS_VERSION": self.requested_version}
                     proc = subprocess.run([sys.executable, str(update_launcher()), "--update"],
-                                          env=update_env() | {"MTTKDE_SETTINGS_UPDATE": "1"}, capture_output=True, text=True, timeout=180)
+                                          env=env, capture_output=True, text=True, timeout=180)
                     message = (proc.stdout + proc.stderr).strip()
+                    if proc.returncode == 0:
+                        ready = re.fullmatch(r"MTTKDE_UPDATE_READY=([0-9a-f]{40})", proc.stdout.strip())
+                        if ready:
+                            from cli import settings_release_path
+                            self.prepared_launcher = settings_release_path(ready[1]) / "installer"
+                        elif "MTTKDE_UPDATE_READY" in proc.stdout:
+                            raise ValueError("Invalid prepared release response.")
                     self.result.emit("" if proc.returncode == 0 else message or "Update failed.")
                 except (OSError, ValueError, subprocess.SubprocessError) as exc:
                     self.result.emit(str(exc))
@@ -485,6 +496,7 @@ def _make_installer_bridge():
             self._update_thread: _UpdateCheckThread | None = None
             self._update_install_thread = None
             self.settings_updates = False
+            self.requested_update = ""
             self._language = get_language()
             self._choices = None
             self.summary = ProgressModel()
@@ -765,6 +777,9 @@ def _make_installer_bridge():
 
         def cleanLocalUpdate(self, project):
             self._start_update_worker(project)
+
+        def preparedUpdateLauncher(self):
+            return self._update_install_thread.prepared_launcher if self._update_install_thread else None
 
         def _start_update_worker(self, project=None):
             if self._running or (self._update_install_thread and self._update_install_thread.isRunning()):

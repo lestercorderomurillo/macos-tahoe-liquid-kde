@@ -65,6 +65,14 @@ In-place installer updates require the matching GitHub origin (HTTPS or SSH).
 Forks and archive installations receive updates from their distributor.
 Downstream maintainers can package a new upstream release on their own schedule.
 
+When Tahoe Settings finds local changes, it prepares the selected release in
+a detached Git worktree under `build/settings-release-<commit>`. The original
+branch, index, files and stashes stay in place. The review opens only after
+the checkout passes the release and workspace checks. Cancelling the review
+leaves the prepared source available for a retry. Keep it while the installed
+Settings launcher uses it. An occupied or modified destination stops the
+update. Ordinary automatic updates still skip modified checkouts.
+
 ### Installer storage maintenance
 
 Recommended clones use `--filter=blob:none`: full commit ancestry is available

@@ -7,6 +7,24 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Isolated Tahoe Settings update review
+
+On 2026-12-18 the CLI, update and offscreen wizard checks passed 150 tests.
+Real Git fixtures preserved staged content, working files and untracked
+desktop metadata. A changed offer, missing tag, wrong version, unavailable
+status, failed worktree creation, symlink, occupied directory and modified
+candidate each stopped the update. Repeating a valid review reused the
+verified checkout. The component manifest also passed.
+
+With local release metadata, the candidate Settings worker ran in an
+isolated v0.113.3 checkout containing the new updater and a test .directory
+file. It selected the detached v0.114.0 launcher at `da5ca9c3112a`.
+The probe intercepted the restart call and checked its target and version.
+The prepared wizard opened the review offscreen and Cancel returned to
+Software Update. The original version and metadata remained in place with
+no stash. The test removed the worktree afterwards. It did not perform a
+privileged installation or identify the original reporter's changed files.
+
 ## Published Experimental v0.114.0 update
 
 On 2026-12-18 [workflow 50251023365](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50251023365)
