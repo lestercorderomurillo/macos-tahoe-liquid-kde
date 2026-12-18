@@ -1,0 +1,1 @@
+Unread counts now appear on red badges at the top right of Dock icons. The badges stay in place with Dock magnification on or off, and showing a count preserves the icon size.
