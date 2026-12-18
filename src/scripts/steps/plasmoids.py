@@ -140,7 +140,11 @@ def build() -> None:
         # Global Menu installs its own build of the shared launcher module
         # after this step. Only compile it here for a standalone Dock.
         targets = ("org.kde.mac.tahoe.liquid.taskmanager",) if feat_enabled("GLOBALMENU", False) else ()
-        cmake_build(TASKMANAGER_SRC, TASKMANAGER_BUILD, "Dock Task Manager", targets=targets)
+        cmake_build(
+            TASKMANAGER_SRC, TASKMANAGER_BUILD, "Dock Task Manager",
+            targets=targets,
+            expected_artifacts=tuple(build_artifacts()),
+        )
 
 
 def _migrate_appletsrc() -> None:

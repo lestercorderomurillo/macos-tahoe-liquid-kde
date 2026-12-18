@@ -230,6 +230,47 @@ def test_native_build_reuses_objects_and_rebuilds_changed_source(tmp_path, monke
         assert not (tmp_path / 'auto.log').exists()
 
 
+def test_native_build_skips_unchanged_artifacts_even_after_object_cleanup(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+    from steps._native_build import cmake_build
+    import steps._native_build as native
+    if not all(shutil.which(tool) for tool in ('cmake', 'c++')) or not (shutil.which('ninja') or shutil.which('make')):
+        pytest.skip('Native build tools are unavailable')
+    source = tmp_path / 'source'; source.mkdir()
+    (source / 'CMakeLists.txt').write_text('cmake_minimum_required(VERSION 3.16)\nproject(probe LANGUAGES CXX)\nadd_executable(probe main.cpp)\n')
+    code = source / 'main.cpp'
+    code.write_text('int main() { return 0; }\n')
+    build = tmp_path / 'build'
+    binary = build / 'probe'
+    assert cmake_build(source, build, 'probe', expected_artifacts=(binary,))
+    assert binary.is_file()
+    # Simulate installation_build_cleanup() removing .o files after a successful install.
+    for obj in build.rglob('*.o'):
+        obj.unlink()
+    real_run = subprocess.run
+    invocations = []
+    def tracked_run(cmd, *args, **kwargs):
+        invocations.append(cmd)
+        return real_run(cmd, *args, **kwargs)
+    monkeypatch.setattr(native.subprocess, 'run', tracked_run)
+    # Unchanged source + existing artifact must skip cmake & build completely.
+    assert cmake_build(source, build, 'probe', expected_artifacts=(binary,))
+    assert invocations == []
+    # Changing cmake_args or source must invalidate and rebuild.
+    assert cmake_build(source, build, 'probe', cmake_args=('-DPROBE_FLAG=1',), expected_artifacts=(binary,))
+    assert len(invocations) == 2
+
+
+def test_build_jobs_leaves_desktop_headroom_on_multicore(monkeypatch):
+    from steps import _native_build as native
+    monkeypatch.setattr(native.os, 'sched_getaffinity', lambda _pid: set(range(8)))
+    monkeypatch.setattr(native.Path, 'read_text', lambda self: 'MemAvailable: 32000000 kB\n')
+    assert native._build_jobs() == 7
+    monkeypatch.setattr(native.os, 'sched_getaffinity', lambda _pid: {0, 1})
+    assert native._build_jobs() == 2
+
+
 def test_source_ledger_uses_git_modes_but_runtime_checks_real_permissions(tmp_path):
     source = tmp_path / 'source'; source.mkdir(mode=0o700)
     target = tmp_path / 'target'; target.mkdir(mode=0o755)

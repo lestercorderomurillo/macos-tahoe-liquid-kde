@@ -390,7 +390,7 @@ def test_kw_write_drops_privs_and_bounds_timeout(monkeypatch):
                           "--key", "k", "v") is True
     assert seen["cmd"][0] == "kwriteconfig6"
     assert seen["preexec_fn"] is utils.drop_privs_in_child
-    assert seen["timeout"] == 5
+    assert seen["timeout"] == 15
 
 
 def test_kw_write_returns_false_on_timeout(monkeypatch):
@@ -412,7 +412,7 @@ def test_kw_read_drops_privs_and_bounds_timeout(monkeypatch):
     monkeypatch.setattr(utils, "have", lambda cmd: True)
     assert utils.kw_read("f", "g", "k") == "value"
     assert seen["preexec_fn"] is utils.drop_privs_in_child
-    assert seen["timeout"] == 5
+    assert seen["timeout"] == 15
 
 
 def test_kw_read_returns_empty_on_timeout(monkeypatch):

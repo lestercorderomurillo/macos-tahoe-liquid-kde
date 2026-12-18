@@ -158,12 +158,28 @@ def _plugin_dir() -> Path:
     return qt6_plugins_dir()
 
 
+def _session_cmake_args() -> tuple[str, ...]:
+    """Skip building the inactive compositor backend when the session type is known."""
+    if os.environ.get("MTTKDE_BUILD_ALL_BACKENDS") == "1":
+        return ()
+    session = os.environ.get("XDG_SESSION_TYPE", "").lower()
+    if session == "wayland":
+        return ("-DGLASS_X11=OFF",)
+    if session == "x11":
+        return ("-DGLASS_WAYLAND=OFF",)
+    return ()
+
+
 def build() -> None:
     if not (SRC / "CMakeLists.txt").is_file():
         return
     launcher = offline("plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher")
-    cmake_build(SRC, BUILD, "Acrylic Glass", extra_sources=(
-        launcher / "contrastpreset.h", launcher / "glassink.h", *kwin_sdk_headers()))
+    cmake_build(
+        SRC, BUILD, "Acrylic Glass",
+        extra_sources=(launcher / "contrastpreset.h", launcher / "glassink.h", *kwin_sdk_headers()),
+        cmake_args=_session_cmake_args(),
+        expected_artifacts=tuple(build_artifacts()),
+    )
 
 
 # Exact plugin IDs only; unrelated effects (including Rounded Corners) stay enabled.
