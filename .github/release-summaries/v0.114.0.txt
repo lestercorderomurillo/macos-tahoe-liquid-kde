@@ -1,0 +1,1 @@
+Glass widgets use less GPU time when the wallpaper changes. The Dock and panel reuse wallpaper samples, Control Center opens large network lists with less CPU work, and notifications, clocks and clipboard history skip redundant updates.
