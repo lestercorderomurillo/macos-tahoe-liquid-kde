@@ -1,0 +1,1 @@
+Tahoe Settings can now prepare an update in a separate checkout when Git detects local changes. Your files stay in place. Settings checks the selected version and prepared files before restarting for review.
