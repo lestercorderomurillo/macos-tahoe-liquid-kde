@@ -216,7 +216,7 @@ cd macos-tahoe-liquid-kde
 ./installer
 ```
 
-For the optional [Plasma lock screen and SDDM theme](src/offline/lockscreen/README.md), follow the separate preview, installation and rollback guide.
+Under **Startup & Display**, optionally install the SDDM login theme. See the [preview and recovery guide](src/offline/lockscreen/README.md) for activation and the separate Plasma lock screen script.
 
 Bug fixes are published on the **recommended** channel, which is enabled by default. To try new features, open **Settings → General → Software Update** and turn on **Also include experimental updates**.
 

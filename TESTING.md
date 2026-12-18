@@ -7,6 +7,17 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## SDDM installer option and Plasma backup script, 2026-12-18
+
+87 focused tests passed, covering both editions’ offscreen wizard navigation,
+SDDM opt-in and staged removal, translation catalogs, preflight, component
+hashes and the standalone Bash script. The script also installed twice and
+restored a scratch copy of the Plasma 6.8.4 lockscreen directory with no
+remaining differences. Simulated package changes blocked restoration, and
+a failed entry-point replacement rolled back the staged files. Bash syntax
+passed. ShellCheck was unavailable. These checks did not change the host
+login configuration or exercise a privileged install or real authentication.
+
 ## Optional Plasma lock screen and SDDM preview, 2026-12-18
 
 Plasma Workspace and KScreenLocker 6.8.4 and SDDM 0.21.0 (Qt 6)

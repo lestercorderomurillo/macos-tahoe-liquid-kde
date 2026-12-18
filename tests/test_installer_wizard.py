@@ -574,6 +574,12 @@ options[1].click(); assert not window.choices['firefox']
 assert not swipe.isEnabled() and not window.choices['firefox_swipe']
 from wizard_window import SettingsSwitch
 window.page = 'boot'; window.render(); app.processEvents()
+sddm = window.content.findChild(CheckOption, 'choice-sddm')
+assert not sddm.isChecked() and not window.choices['sddm']
+sddm.click()
+assert installer_choices.features(window.choices, cli.DEFAULT_FEATURES)['sddm']
+sddm.click()
+assert not window.choices['sddm']
 from wizard_window import AppearanceSample
 tiles = window.content.findChildren(AppearanceSample)
 from boot_icons import LABELS

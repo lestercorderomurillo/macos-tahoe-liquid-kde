@@ -12,16 +12,20 @@ session. SDDM starts a session after login. Both use `TahoeScreen.qml` and
 `GlassButton.qml`. Each greeter supplies its own accounts and authentication.
 No Tahoe look-and-feel package is required.
 
-## Why the installer skips them
+## Choose a screen
 
 On Plasma 6.8.4, `kscreenlocker_greet` loads the desktop shell's
 `contents/lockscreen/LockScreen.qml`. Its `--shell` option only applies with
 `--testing`. A global theme cannot select that file. The Tahoe installer has
 no step to replace this distribution-owned shell file. A Plasma upgrade may
-overwrite it or change the private QML APIs it uses. SDDM has a separate
-system-wide theme directory and configuration. The installer and uninstaller
-leave both alone. The legacy `--sddm` flag remains in CLI help, but
-there is no corresponding installation step in `src/scripts/steps/`.
+overwrite it or change the private QML APIs it uses.
+
+For Qt 6 SDDM, choose **Startup & Display → Install the SDDM login theme**
+in the wizard. This is off by default. The installer adds the theme files
+without switching display managers or changing your current login screen.
+Select Tahoe in System Settings → Login Screen (SDDM) after previewing it.
+Before uninstalling, select your previous theme. The uninstaller preserves
+active or modified themes. Do not mix manual and wizard installation.
 
 ## Preview first
 
@@ -75,21 +79,17 @@ Remove this user catalog when you restore the original lock screen.
 
 ## Optional Plasma installation in the VM
 
-Check that the original belongs to your installed Plasma package and that
-the two helper names are unused. Save the original once, then install the
-entry point last. The subshell stops on errors.
+From the checkout, verify the current lock screen is the distribution's
+original, then run the standalone script. This affects all users.
 
 ```bash
-(
-    set -e
-    test ! -e "$lock/LockScreen.qml.before-tahoe"
-    test ! -e "$lock/TahoeScreen.qml"
-    test ! -e "$lock/GlassButton.qml"
-    sudo cp -a "$lock/LockScreen.qml" "$lock/LockScreen.qml.before-tahoe"
-    sudo install -m644 "$work/shell/contents/lockscreen/"{GlassButton,TahoeScreen}.qml "$lock/"
-    sudo install -m644 "$work/shell/contents/lockscreen/LockScreen.qml" "$lock/"
-)
+sudo ./src/offline/lockscreen/install.sh
 ```
+
+The script saves the original as `LockScreen.qml.before-tahoe` in the shell's
+lockscreen directory. It stages both helpers and replaces the entry point
+last. Running it again preserves the backup. Restore before installing a
+different revision. Restore before upgrading Plasma when possible.
 
 Test a failed password and a successful unlock in the VM. Check suspend,
 resume, user switching and any fingerprint reader you rely on. The hint
@@ -101,14 +101,16 @@ on the same Plasma version. After an upgrade, restore the distribution's
 current shell package instead of copying an older backup over it.
 
 ```bash
-lock=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
-sudo mv "$lock/LockScreen.qml.before-tahoe" "$lock/LockScreen.qml" &&
-    sudo rm -- "$lock/GlassButton.qml" "$lock/TahoeScreen.qml"
+sudo ./src/offline/lockscreen/install.sh restore
 ```
+
+Run this from the same checkout. The script refuses to overwrite changes
+to the installed files or use a modified backup. If verification fails,
+restore the current Plasma shell package using your distribution's tools.
 
 An already running greeter may need a reboot. Save work first.
 
-## Optional SDDM installation in the VM
+## Manual SDDM installation in the VM (alternative to the wizard)
 
 Only use this with an existing Qt 6 SDDM setup. Keep the previous theme
 installed and record its name. Start with an unused directory.

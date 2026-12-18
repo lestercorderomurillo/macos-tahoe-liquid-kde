@@ -106,6 +106,11 @@ def native_firefox_roots() -> tuple[Path, ...]:
                  for name in ("firefox", "firefox-esr"))
 
 
+SDDM_THEMES = Path("/usr/share/sddm/themes")
+SDDM_CONFIG_DIRS = (Path("/usr/lib/sddm/sddm.conf.d"), Path("/etc/sddm.conf.d"))
+SDDM_CONFIG = Path("/etc/sddm.conf")
+
+
 def plymouth_use_simpledrm() -> bool:
     """Whether this distro should keep Plymouth on ``simpledrm``.
 

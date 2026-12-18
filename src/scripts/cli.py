@@ -85,7 +85,7 @@ INSTALL_ORDER = [
     "sounds",
     "kconf_update",
     "plasmoids", "globalmenu", "acrylic_glass", "rounded_corners",
-    "layout", "nautilus", "apps", "portals", "plymouth", "clipboard",
+    "layout", "nautilus", "apps", "portals", "sddm", "plymouth", "clipboard",
 ]
 
 FEATURE_DESC = {
@@ -230,6 +230,7 @@ Examples:
 
 DEFAULT_FEATURES: dict[str, object] = {f: True for f in ALL_FEATURES}
 DEFAULT_FEATURES["terminal"] = False
+DEFAULT_FEATURES["sddm"] = False
 # Opt-in: shifts panel geometry on a timer — only wanted on OLED monitors.
 DEFAULT_FEATURES["oled_care"] = False
 DEFAULT_FEATURES["oled_interval"] = 5   # minutes between shifts (1-59)
@@ -268,7 +269,7 @@ def save_features(feat: dict[str, object]) -> None:
     for k in ALL_FEATURES:
         if k == "clipboard":
             continue
-        v = feat.get(k, True)
+        v = feat.get(k, DEFAULT_FEATURES[k])
         lines.append(f'  "{k}":'.ljust(24) + f"{'true' if v else 'false'},")
     if "firefox_swipe" in feat:
         lines.append('  "firefox_swipe":'.ljust(24) + json.dumps(feat["firefox_swipe"]) + ",")
@@ -1090,7 +1091,7 @@ def should_process(feature: str, feat: dict[str, object]) -> bool:
     # current desktop. Feature flags still govern activation and verification.
     if feature in ("icons", "wallpapers") and feat.get("_personalization_library"):
         return True
-    return bool(feat.get(feature, True))
+    return bool(feat.get(feature, feature != "sddm"))
 
 
 def _layout_is_installed() -> bool:
@@ -1747,6 +1748,8 @@ def run_install(argv: list[str],
         feat["_preserve_layout"] = not wizard["reset_layout"]
     else:
         feat = apply_overrides({} if parsed.do_reset else load_features(), parsed)
+        # Older features.json files shipped with the unused SDDM flag on.
+        feat["sddm"] = parsed.cli_overrides.get("sddm", False)
         preserve = not default_layout_reset(existing_install) and "layout" not in parsed.cli_overrides
         if preserve:
             feat["layout"] = False

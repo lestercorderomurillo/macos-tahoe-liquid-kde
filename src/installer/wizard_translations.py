@@ -14,6 +14,8 @@ Clear this option to keep your panels, widgets and pinned apps.|Desmarca esta op
 Remove the installed Launchpad widget.|Eliminar el widget de Launchpad instalado.|移除已安装的启动台组件。|Remover o widget do Launchpad instalado.|Das installierte Launchpad-Miniprogramm entfernen.
 Remove Launchpad and its saved clipboard history.|Eliminar Launchpad y su historial del portapapeles guardado.|移除启动台及其保存的剪贴板历史记录。|Remover o Launchpad e seu histórico salvo da área de transferência.|Launchpad und seinen gespeicherten Zwischenablageverlauf entfernen.
 Could not save the Dock preference.|No se pudo guardar la preferencia del Dock.|无法保存程序坞偏好设置。|Não foi possível salvar a preferência do Dock.|Die Dock-Einstellung konnte nicht gespeichert werden.
+Install the SDDM login theme|Instalar el tema de inicio de sesión de SDDM|安装 SDDM 登录主题|Instalar o tema de login do SDDM|SDDM-Anmeldedesign installieren
+Select Tahoe in System Settings → Login Screen (SDDM) after installation.|Después de instalar, selecciona Tahoe en Preferencias del sistema → Pantalla de inicio de sesión (SDDM).|安装后，在系统设置 → 登录屏幕 (SDDM) 中选择 Tahoe。|Após a instalação, selecione Tahoe em Configurações do sistema → Tela de login (SDDM).|Nach der Installation Tahoe unter Systemeinstellungen → Anmeldebildschirm (SDDM) auswählen.
 Performance improvements|Mejoras de rendimiento|性能改进|Melhorias de desempenho|Leistungsverbesserungen
 Animate two-finger history swipes|Animar la navegación con dos dedos|为双指滑动浏览历史记录添加动画|Animar a navegação com dois dedos|Zwei-Finger-Wischgesten im Verlauf animieren
 Theme and swipe animation|Tema y animación de deslizamiento|主题和滑动动画|Tema e animação de deslizar|Design und Wischanimation
