@@ -5,7 +5,7 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-// macOS Tahoe style lock screen: date and large clock at the top,
+// Tahoe lock screen with date and large clock at the top,
 // avatar, name and a glass password pill at the bottom.
 import QtQuick
 import QtQuick.Controls.Basic as QQC
