@@ -92,13 +92,25 @@ From the checkout, verify the current lock screen is the distribution's
 original, then run the standalone script. This affects all users.
 
 ```bash
-sudo ./src/offline/lockscreen/install.sh
+sudo ./src/offline/lockscreen/install.sh first-install
 ```
 
 The script saves the original as `LockScreen.qml.before-tahoe` in the shell's
 lockscreen directory. It stages both helpers and replaces the entry point
-last. Running it again preserves the backup. Restore before installing a
-different revision. Restore before upgrading Plasma when possible.
+last. The first installation checks for Plasma’s `LockScreenUi` wrapper and
+companion file. Customized wrappers can have the same structure, so confirm
+the original with your distribution before using `first-install`.
+
+To update a managed Tahoe installation, run this from the new checkout.
+
+```bash
+sudo ./src/offline/lockscreen/install.sh install
+```
+
+With or without the `install` argument, updates require a complete receipt
+matching the installed files and backup. Updates leave unmanaged screens
+alone and preserve the original backup. Restore before upgrading Plasma
+when possible.
 
 Test a failed password and a successful unlock in the VM. Check suspend,
 resume, user switching and any fingerprint reader you rely on. The hint

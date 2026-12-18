@@ -8,12 +8,12 @@
 set -euo pipefail
 
 die() { printf '%s\n' "$*" >&2; exit 1; }
-usage() { echo "Usage: sudo $0 [install|restore] [--root STAGING_DIRECTORY]"; }
+usage() { echo "Usage: sudo $0 [install|first-install|restore] [--root STAGING_DIRECTORY]"; }
 
 action=${1:-install}
 case "$action" in
     --help|-h) usage; exit 0 ;;
-    install|restore) ;;
+    install|first-install|restore) ;;
     *) usage >&2; exit 2 ;;
 esac
 prefix=
@@ -43,51 +43,81 @@ for file in "$backup" "$receipt" "${helpers[@]}"; do
     [[ ! -L $file ]] || die "Refusing symbolic link: $file"
 done
 
+managed=("$backup" "${helpers[@]}" "$main")
+publish=("${helpers[@]}" "$receipt")
 if [[ -e $receipt ]]; then
-    [[ -f $receipt && -f $backup ]] || die "Incomplete backup. Inspect $dest."
-    sha256sum --check --status "$receipt" ||
-        die "Files changed since installation. Check for Plasma updates before restoring."
-    if [[ $action == install ]]; then
-        for file in "${helpers[@]}" "$main"; do
-            cmp -s "$src/$file" "$file" || die "Restore the previous Tahoe installation before updating."
-        done
-        echo "Tahoe is already installed. Original backup preserved."
+    [[ -f $receipt ]] || die "Invalid Tahoe receipt in $dest."
+    for file in "${managed[@]}"; do
+        [[ -f $file ]] || die "Incomplete Tahoe installation. Missing $file."
+    done
+    # Require the complete file list, even if the receipt has been truncated.
+    sha256sum "${managed[@]}" | cmp -s - "$receipt" ||
+        die "Files changed since installation. Check for Plasma updates before continuing."
+    if [[ $action == restore ]]; then
+        mv -T -- "$backup" "$main"
+        rm -- "${helpers[@]}" "$receipt"
+        echo "Restored $dest/$main"
         exit 0
     fi
-    mv -T -- "$backup" "$main"
-    rm -- "${helpers[@]}" "$receipt"
-    echo "Restored $dest/$main"
-    exit 0
+    [[ $action == install ]] || die "Tahoe already installed. Use install to update."
+else
+    [[ $action != restore ]] || die "No verified Tahoe backup found in $dest."
+    [[ $action == first-install ]] ||
+        die "No verified Tahoe installation. Stock or unmanaged lock screen preserved. See first-install in README.md."
+    for file in "$backup" "${helpers[@]}"; do
+        [[ ! -e $file ]] || die "Existing $file preserved. Check for a previous manual installation."
+    done
+    # Plasma shell versions can ship different wrappers. This identifies the
+    # supported layout, not the provenance of a locally customized wrapper.
+    [[ -s LockScreenUi.qml && -f LockScreenUi.qml && ! -L LockScreenUi.qml ]] &&
+        grep -Eq '^[[:space:]]*LockScreenUi[[:space:]]*[{]' "$main" &&
+        ! grep -q TahoeScreen "$main" ||
+        die "Unrecognized Plasma lock screen. Preserving $main."
+    publish=("$backup" "${publish[@]}")
 fi
 
-[[ $action == install ]] || die "No verified Tahoe backup found in $dest."
-for file in "$backup" "${helpers[@]}"; do
-    [[ ! -e $file ]] || die "Existing $file preserved. Check for a previous manual installation."
-done
 for file in "${helpers[@]}" "$main"; do
     [[ -f $src/$file && -s $src/$file && ! -L $src/$file ]] || die "Missing or linked source: $file"
 done
-if cmp -s "$main" "$src/$main"; then
-    die "Tahoe is already present without a verified original backup."
-fi
 
 # Stage on the target filesystem. Publish the entry point last by atomic rename.
 stage=$(mktemp -d .tahoe-lockscreen.XXXXXXXX)
 cleanup() {
     if [[ -f $stage/commit-pending && -f $stage/$main ]]; then
-        rm -f -- "${helpers[@]}" "$receipt" "$backup"
+        if [[ $action == install ]]; then
+            for file in "${publish[@]}"; do
+                if [[ ! -e $stage/$file ]]; then
+                    mv -T -- "$stage/previous/$file" "$file" || {
+                        echo "Rollback failed. Recovery files retained in $dest/$stage." >&2
+                        return 1
+                    }
+                fi
+            done
+        else
+            rm -f -- "${publish[@]}"
+        fi
     fi
     rm -rf -- "$stage"
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
-cp -a -- "$main" "$stage/$backup"
+if [[ $action == install ]]; then
+    mkdir "$stage/previous"
+    cp -a -- "${publish[@]}" "$stage/previous/"
+    cp -a -- "$backup" "$stage/$backup"
+else
+    cp -a -- "$main" "$stage/$backup"
+fi
 for file in "${helpers[@]}" "$main"; do
     install -m644 -- "$src/$file" "$stage/$file"
 done
-(cd "$stage" && sha256sum "$backup" "${helpers[@]}" "$main" > "$receipt")
+(cd "$stage" && sha256sum "${managed[@]}" > "$receipt")
+if [[ $action == install ]] && cmp -s "$stage/$receipt" "$receipt"; then
+    echo "Tahoe is already installed. Original backup preserved."
+    exit 0
+fi
 touch "$stage/commit-pending"
-for file in "$backup" "${helpers[@]}" "$receipt" "$main"; do
+for file in "${publish[@]}" "$main"; do
     mv -T -- "$stage/$file" "$file"
 done
-printf 'Installed Tahoe. Original saved at %s/%s\n' "$dest" "$backup"
+printf 'Installed Tahoe. Original preserved at %s/%s\n' "$dest" "$backup"

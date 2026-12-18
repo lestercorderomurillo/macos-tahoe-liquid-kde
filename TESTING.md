@@ -7,6 +7,15 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Lock screen installer updates, 2026-12-18
+
+Six staged tests passed, including incomplete receipts, package changes and
+rollback after failed publication. In a temporary copy of Plasma 6.8.4,
+`install` refused stock files, updated a Tahoe installation from bfa03894
+and preserved the stock entry point for byte-identical restoration. A fresh
+`first-install` and restore also passed. Other Plasma layouts and live
+authentication were outside this installer check.
+
 ## Plasma dual-display locker, 2026-12-18
 
 On Plasma 6.8.4, two Xvfb screens (900×650 and 800×600) ran
