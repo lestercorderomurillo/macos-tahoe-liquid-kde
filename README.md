@@ -197,7 +197,7 @@ Thanks to everyone who contributed code or reported issues across Tahoe and Gold
 8. **Clipboard history.** Find copied text and images, reuse an earlier item or pin something you want to keep.
 9. **Files and apps.** Finder (Nautilus) and Settings use a rounded sidebar inset from the window edge. Use supported GTK app menus in the menu bar and apply the Firefox theme with a backup of your profile.
 10. **Tahoe Terminal.** Open Tahoe Terminal from Applications for bytedump’s glass Kitty profile, Finder folder glyphs and a Bash title that follows the current directory. Run `./installer --terminal` to include this optional profile and its dependencies. Upgrades remember your choice. Use `./installer --no-terminal` to skip it.
-11. **System information and startup.** View hardware and system details in About This Computer and choose an optional matching boot splash.
+11. **System information and startup.** View hardware and system details in About This Computer, enable the Liquid Glass login screen (SDDM and Plasma Login) and choose an optional matching boot splash.
 12. **Installation and recovery.** Choose components in the graphical installer, keep your existing panel layout and restore backed-up settings on uninstall.
 13. **Software updates.** Settings checks for recommended releases by default. Turn on experimental updates to check both channels. See the edition, version and release summary, then update or check again. If local changes block an update, you can save them in a Git stash from the same panel.
 14. **Languages.** Choose the installer language in Settings. Plasma widgets follow the desktop language.
@@ -257,6 +257,23 @@ If you use OpenRC or dinit, enable cron for automatic light/dark switching or OL
 sudo pacman -S --needed cronie cronie-dinit
 sudo dinitctl --system enable cronie
 ```
+
+</details>
+
+<details>
+<summary><b>Login screen</b></summary>
+
+macOS Tahoe Liquid Glass first-login screen for SDDM 0.21+ (Qt 6 Wayland and X11) and Plasma Login (`plasmalogin`) on Plasma 6.8+.
+
+- **SDDM:** installs the `MacTahoeLiquidKde` Qt 6 Liquid Glass theme (blurred refractive glass clock/date, progressive blur on typing, blinking caret, multi-user avatar switcher, `Other…` manual username entry, Session/Keyboard glass dropdowns, Caps Lock badge and Sleep/Restart/Shut Down buttons), syncs your active wallpaper and user avatar with safe root-owned permissions, and enables `kwin_wayland` on Wayland-capable SDDM unless you already configured `DisplayServer=`.
+- **Plasma Login (`plasmalogin`):** stages your active wallpaper and writes a reversible drop-in under `/etc/plasmalogin.conf.d/90-mac-tahoe.conf` for matching wallpaper, SF Pro typography and cursor theme.
+
+```bash
+sudo ./install --only --sddm
+sudo ./uninstall --sddm
+```
+
+Full documentation and safe preview instructions live in [src/offline/sddm/README.md](src/offline/sddm/README.md).
 
 </details>
 

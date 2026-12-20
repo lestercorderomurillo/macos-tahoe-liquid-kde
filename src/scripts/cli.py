@@ -85,7 +85,7 @@ INSTALL_ORDER = [
     "sounds",
     "kconf_update",
     "plasmoids", "globalmenu", "acrylic_glass", "rounded_corners",
-    "layout", "nautilus", "apps", "portals", "lockscreen", "plymouth", "clipboard",
+    "layout", "nautilus", "apps", "portals", "sddm", "lockscreen", "plymouth", "clipboard",
 ]
 
 FEATURE_DESC = {
@@ -1417,8 +1417,10 @@ def _run_install_steps(feat: dict[str, object]) -> int:
     previous = installed_choices() if keep_layout and options else None
     if not keep_layout and selected().get("launcher") == "keep" and not run_phase("clipboard", "uninstall"):
         return 1
-    if options.get("lockscreen") is False:
+    if options and options.get("lockscreen") is False and step_exists("lockscreen"):
         run_phase("lockscreen", "uninstall")
+    if options and options.get("sddm") is False and step_exists("sddm"):
+        run_phase("sddm", "uninstall")
     if keep_layout and should_process("plasmoids", feat):
         if not run_phase("layout", "refresh_installed_packages"):
             return 1

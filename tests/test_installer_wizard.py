@@ -320,7 +320,7 @@ def test_control_previews_are_lossless_vm_crops_with_verified_hashes(repo):
 def test_preserve_options_and_mandatory_components():
     import cli
     selected = choices.defaults() | dict(icons="keep", wallpaper="keep", fonts=False,
-                                        panel=False, dock=True, files="dolphin")
+                                        panel=False, dock=True, files="dolphin", sddm=False)
     actual = choices.features(selected, cli.DEFAULT_FEATURES)
     assert not any(actual[key] for key in ("icons", "wallpapers", "fonts", "nautilus", "nautilus_bookmarks"))
     assert actual["layout"]
