@@ -106,6 +106,11 @@ def native_firefox_roots() -> tuple[Path, ...]:
                  for name in ("firefox", "firefox-esr"))
 
 
+def plasma_lockscreen_dir() -> Path:
+    """System Plasma Desktop shell directory owning LockScreen.qml."""
+    return Path("/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen")
+
+
 def plymouth_use_simpledrm() -> bool:
     """Whether this distro should keep Plymouth on ``simpledrm``.
 

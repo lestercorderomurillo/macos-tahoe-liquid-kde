@@ -203,6 +203,7 @@ Thanks to everyone who contributed code or reported issues across Tahoe and Gold
 14. **Languages.** Choose the installer language in Settings. Plasma widgets follow the desktop language.
 15. **Compatibility.** Supports Plasma 6.6–6.8 on Arch- and Fedora-based systems, openSUSE, Debian and KDE neon. NixOS and Home Manager support is experimental.
 16. **OLED care.** Enable periodic pixel shifting for the Dock and panels and choose how often they move.
+17. **Lock screen.** macOS Tahoe Liquid Glass lock screen (`kscreenlocker_greet`) with optical `.frag.qsb` refraction shaders, 4× MSAA `CurveRendering` clock and date, progressive backdrop blur and `OutQuint` zoom while typing, 3-row MPRIS Now Playing card with expandable album artwork, and reversible SHA-256 backup/rollback in the installer. Enabled by default; see the [lock screen guide](src/offline/lockscreen/README.md) for details and preview instructions. *(A matching first-login screen for SDDM / `plasmalogin` is currently in progress.)*
 
 <br>
 
@@ -274,6 +275,27 @@ mac-tahoe-oled-care shift
 mac-tahoe-oled-care restore
 mac-tahoe-oled-care status
 ```
+
+</details>
+
+<details>
+<summary><b>Lock screen</b></summary>
+
+Enabled by default in the graphical wizard (**Startup & Display → Lock screen**) and `./install`; backs up Plasma's stock `LockScreen.qml` by SHA-256 and restores it cleanly on uninstall (preserving Plasma package upgrades and skipping read-only `/usr` systems gracefully).
+
+- **Liquid Glass typography & surfaces:** precompiled Qt 6 `.frag.qsb` refraction shaders (`tahoe-glass-surface.frag.qsb`, `tahoe-glass-glyph.frag.qsb`) with automatic `MultiEffect` / software fallback.
+- **Interactive password entry:** progressive backdrop blur + `OutQuint` zoom as you type, blinking caret, Caps Lock indicator, and hardened PAM prompt gating.
+- **Now Playing (MPRIS):** 3-row glass media card with clickable expandable album artwork, live progress bar + seeking, favicon filter, and browser MPRIS companion bridge for Chrome/Chromium/Firefox.
+- **Status:** covers the session Lock Screen (`kscreenlocker_greet`); a matching first-login screen (SDDM / `plasmalogin`) is being prepared in a separate PR.
+
+**Standalone CLI controls**
+
+```bash
+sudo ./install --only --lockscreen
+sudo ./uninstall --only --lockscreen
+```
+
+Full documentation, shader rebuild commands, and safe `--testing` preview instructions live in [src/offline/lockscreen/README.md](src/offline/lockscreen/README.md).
 
 </details>
 

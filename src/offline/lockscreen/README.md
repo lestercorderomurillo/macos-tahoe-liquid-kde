@@ -8,13 +8,59 @@
 -->
 
 
-`LockScreen.qml` is a drop-in replacement for Plasma's lock screen UI
+`LockScreen.qml` is a self-contained drop-in replacement for Plasma's lock screen UI
 (`/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml`).
 
-It is **not wired into the installer**. Plasma 6 does not let a global theme
-ship its own lock screen: `kscreenlocker_greet` loads it from the desktop shell
-package. Installing it means replacing that system file, which needs root and
-is undone by every Plasma update.
+> **Scope note:** This component covers the session **Lock Screen**
+> (`kscreenlocker_greet`). A matching **First-Login Screen** (SDDM /
+> `plasmalogin`) reusing the same Liquid Glass shaders is being prepared in a
+> separate PR.
+
+### Features
+
+- **Qt 6 Liquid Glass (`ShaderEffect` `.frag.qsb` + `QtQuick.Effects.MultiEffect`):**
+  replaces legacy `Qt5Compat.GraphicalEffects` with Tahoe's optical edge
+  refraction, subtle RGB dispersion, and directional specular highlights
+  (`shaders/tahoe-glass-surface.frag.qsb` for cards/pills and
+  `shaders/tahoe-glass-glyph.frag.qsb` over 4× MSAA GPU `CurveRendering` for
+  clock/date numerals) over a shared pre-blurred backdrop (`blurMax: 32`,
+  `blur: 0.35`), plus progressive backdrop blur + `OutQuint` zoom as you type
+  your password. Degrades gracefully to `MultiEffect` / software rendering if
+  the `.frag.qsb` shaders are absent or GPU shaders are unavailable.
+- **Now Playing (MPRIS):** 3-row Liquid Glass media card (`radius: 28`) with
+  rounded album artwork (click to expand with blurred cover backdrop),
+  track/artist metadata, live elapsed/remaining progress bar with seeking, and
+  Previous / Play-Pause / Next controls via `org.kde.plasma.private.mpris`
+  (respecting Plasma's `showMediaControls` setting).
+- **Hardened PAM & multi-display safety:** keeps native `kscreenlocker_greet`
+  PAM authentication with prompt gating (`pamTimeout` / `promptForSecret`),
+  Caps Lock indicator, non-destructive per-view wallpaper capture, and clean
+  macOS-faithful bottom corners (Sleep / Switch User buttons stay hidden by
+  default as on macOS Lock Screen and can be opted in via `showSessionActions`).
+- **Optional video wallpaper fallback:** setting `videoWallpaperSource` loads
+  `QtMultimedia` dynamically on demand and degrades silently to the static
+  Plasma wallpaper when unset or when `qml6-module-qtmultimedia` is not installed.
+
+### Installer integration
+
+The Tahoe installer enables the Liquid Glass lock screen by default (`./install`
+or the **Lock screen** switch under Startup & Display in the graphical wizard).
+Because Plasma 6 loads `LockScreen.qml` from the system desktop shell package
+(`/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen`),
+`src/scripts/steps/lockscreen.py` backs up the stock `LockScreen.qml` with a
+SHA-256 receipt, stages the compiled `.frag.qsb` shaders first, installs
+`LockScreen.qml`, and registers the optional Ukrainian catalog via
+`owned_assets`. On read-only/immutable `/usr` systems it warns and skips
+cleanly. `./uninstall` (or `./uninstall --only --lockscreen`) restores the exact
+original `LockScreen.qml` unless a Plasma package update has already replaced
+it, and removes the staged shaders and user catalog.
+
+You can also target it standalone via CLI:
+
+```sh
+sudo ./install --only --lockscreen
+sudo ./uninstall --only --lockscreen
+```
 
 Manual install (keeps the original):
 
@@ -22,6 +68,16 @@ Manual install (keeps the original):
 D=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
 sudo cp -n "$D/LockScreen.qml" "$D/LockScreen.qml.orig"
 sudo install -m 644 src/offline/lockscreen/LockScreen.qml "$D/LockScreen.qml"
+sudo install -d -m 755 "$D/shaders"
+sudo install -m 644 src/offline/lockscreen/shaders/*.frag.qsb "$D/shaders/"
+```
+
+To rebuild the portable `.frag.qsb` shaders after editing `shaders/*.frag`:
+
+```sh
+for f in src/offline/lockscreen/shaders/*.frag; do
+    /usr/lib/qt6/bin/qsb --glsl 100es,120,150 --hlsl 50 --msl 12 -o "${f}.qsb" "$f"
+done
 ```
 
 To use the optional Ukrainian catalog, run this command as your desktop user
@@ -38,4 +94,4 @@ Preview without installing:
 `/usr/lib/x86_64-linux-gnu/libexec/kscreenlocker_greet --testing --shell <package>`
 with a Plasma/Shell package whose `contents/lockscreen/LockScreen.qml` is this file.
 
-Restore: `sudo mv "$D/LockScreen.qml.orig" "$D/LockScreen.qml"`.
+Restore: `sudo mv "$D/LockScreen.qml.orig" "$D/LockScreen.qml" && sudo rm -rf "$D/shaders"`.

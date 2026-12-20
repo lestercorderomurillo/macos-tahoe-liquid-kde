@@ -166,7 +166,7 @@ def defaults() -> dict:
         backdrop_blur_mix=True, acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True,
         firefox=True, firefox_swipe=False, terminal=False,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
-        files="nautilus", nautilus_bookmarks=True, plymouth=True, boot_icon="apple", glass_style="normal",
+        files="nautilus", nautilus_bookmarks=True, lockscreen=True, plymouth=True, boot_icon="apple", glass_style="normal",
         oled_care=False, oled_interval=5, oled_max_shift=8,
         desktop_widgets=True, widget_dimming=widget_dimming(), desktop_widget_selection=["calendar", "clock-analog", "photos"],
         install_settings=True, liquid_menu_settings=liquid_menu_settings(), **top_bar_preferences(),
@@ -287,7 +287,7 @@ def features(choices: dict, baseline: dict, *, existing_install: bool = False) -
     choices = validate(choices)
     result = dict(baseline)
     for key in ("acrylic_glass", "rounded_corners", "fonts", "terminal", "firefox", "firefox_swipe",
-                "plymouth", "oled_care", "oled_interval", "oled_max_shift"):
+                "lockscreen", "plymouth", "oled_care", "oled_interval", "oled_max_shift"):
         result[key] = choices[key]
     result.update(
         clipboard=choices["launcher"] != "keep",
