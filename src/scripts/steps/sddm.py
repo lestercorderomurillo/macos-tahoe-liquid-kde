@@ -53,7 +53,6 @@ DROPIN_NAME = "90-mac-tahoe.conf"
 RECEIPT_NAME = "sddm-state.json"
 REQUIRED_SHADERS = (
     "tahoe-glass-surface.frag.qsb",
-    "tahoe-glass-glyph.frag.qsb",
 )
 IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")
 MAX_AVATAR_BYTES = 10 * 1024 * 1024

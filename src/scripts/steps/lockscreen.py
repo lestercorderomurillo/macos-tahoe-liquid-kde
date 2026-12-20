@@ -35,7 +35,6 @@ from steps._helpers import (
 
 SHADERS = (
     "tahoe-glass-surface.frag.qsb",
-    "tahoe-glass-glyph.frag.qsb",
 )
 LOCALE_REL = Path("uk/LC_MESSAGES/golden_gate_lockscreen.mo")
 RECEIPT_NAME = "lockscreen-state.json"

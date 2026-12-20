@@ -19,9 +19,6 @@ Item {
 
     property string activeScenario: "idle_to_typing_progressive_blur_and_zoom"
     property var loginCalls: []
-    property int suspendCalls: 0
-    property int rebootCalls: 0
-    property int powerOffCalls: 0
 
     // Real QML ListModel mirrors SDDM's C++ QAbstractListModel (multi-role).
     ListModel {
@@ -59,10 +56,6 @@ Item {
 
     QtObject {
         id: fakeSddm
-        property bool canSuspend: true
-        property bool canReboot: true
-        property bool canPowerOff: true
-
         signal loginFailed()
         signal loginSucceeded()
         signal informationMessage(string message)
@@ -73,9 +66,6 @@ Item {
             next.push({ user: user, password: password, sessionIndex: sessionIndex });
             harness.loginCalls = next;
         }
-        function suspend() { harness.suspendCalls += 1; }
-        function reboot() { harness.rebootCalls += 1; }
-        function powerOff() { harness.powerOffCalls += 1; }
     }
 
     QtObject {
@@ -83,9 +73,22 @@ Item {
         property bool capsLock: false
         property int currentLayout: 0
         property var layouts: [
-            { shortName: "us", longName: "English (US)" },
-            { shortName: "br", longName: "Portuguese (Brazil)" }
+            { shortName: "br", longName: "Portuguese (Brazil)" },
+            { shortName: "us", longName: "English (US)" }
         ]
+    }
+
+    QtObject {
+        id: fakeWifi
+        property string linkType: "wifi"
+        property bool wirelessEnabled: true
+    }
+
+    QtObject {
+        id: fakeBattery
+        property bool hasBattery: true
+        property int percent: 86
+        property bool charging: false
     }
 
     SddmTheme.Main {
@@ -95,6 +98,8 @@ Item {
         userModelOverride: fakeUserModel
         sessionModelOverride: fakeSessionModel
         keyboardOverride: fakeKeyboard
+        wifiOverride: fakeWifi
+        batteryOverride: fakeBattery
         configOverride: ({
             type: "color",
             color: "#121a28",
@@ -133,8 +138,10 @@ Item {
             assertTrue(!!blur, "Missing sddmBackdropBlur");
             assertTrue(!!clockCol, "Missing sddmClockColumn");
             assertTrue(!!pwField, "Missing sddmPasswordField");
-            assertTrue(clockCol.spacing <= -36, "Clock spacing too loose: " + clockCol.spacing);
+            assertTrue(clockCol.spacing <= -10, "Clock spacing too loose: " + clockCol.spacing);
 
+            sddmView.selectAccount(0);
+            assertTrue(!sddmView.choosingAccount, "selectAccount(0) should enter sign-in panel");
             assertTrue(!sddmView.promptEngaged, "Should start idle");
             assertTrue(sddmView.targetBlur === 0.0, "Idle blur should be 0, got " + sddmView.targetBlur);
             assertTrue(sddmView.targetBackdropScale === 1.0, "Idle scale should be 1.0");
@@ -154,10 +161,12 @@ Item {
         }
 
         if (sc === "password_caret_and_caps_lock") {
+            sddmView.selectAccount(0);
             const pwField = findByName(sddmView, "sddmPasswordField");
             const caret = findByName(sddmView, "sddmPasswordCaretBar");
             const caps = findByName(sddmView, "sddmCapsLockBadge");
             assertTrue(!!pwField && !!caret && !!caps, "Missing password/caret/caps elements");
+            assertTrue(findByName(sddmView, "sddmSubmitButton") === null, "Password pill must be arrow-less");
 
             const initialX = caret.x;
             assertTrue(initialX <= 16, "Caret should start left-aligned inside pill: x=" + initialX);
@@ -178,6 +187,7 @@ Item {
         }
 
         if (sc === "login_submit_failure_shake_and_success") {
+            sddmView.selectAccount(0);
             const pwField = findByName(sddmView, "sddmPasswordField");
             const status = findByName(sddmView, "sddmStatusMessage");
             assertTrue(!!pwField && !!status, "Missing password field or status label");
@@ -187,7 +197,7 @@ Item {
             assertTrue(harness.loginCalls.length === 1, "Expected 1 login call, got " + harness.loginCalls.length);
             assertTrue(harness.loginCalls[0].user === "lester", "Expected first ListModel user 'lester', got " + harness.loginCalls[0].user);
             assertTrue(harness.loginCalls[0].password === "wrongpass", "Password mismatch");
-            assertTrue(harness.loginCalls[0].sessionIndex === 0, "Session index should be 0");
+            assertTrue(harness.loginCalls[0].sessionIndex === 0, "Session index should default to sessionModel.lastIndex (0)");
             assertTrue(sddmView.authBusy === true, "authBusy should be true after submit");
 
             fakeSddm.loginFailed();
@@ -205,22 +215,32 @@ Item {
             return;
         }
 
-        if (sc === "multi_user_switcher_and_other_user_prompt") {
+        if (sc === "vertical_account_picker_and_other_user_prompt") {
+            const picker = findByName(sddmView, "sddmAccountPicker");
+            const userList = findByName(sddmView, "sddmUserList");
             const userLabel = findByName(sddmView, "sddmUserName");
             const userPill = findByName(sddmView, "sddmUsernamePill");
             const userField = findByName(sddmView, "sddmUsernameField");
             const pwField = findByName(sddmView, "sddmPasswordField");
-            assertTrue(!!userLabel && !!userPill && !!userField && !!pwField, "Missing multi-user controls");
+            assertTrue(!!picker && !!userList && !!userLabel && !!userPill && !!userField && !!pwField,
+                "Missing vertical account picker controls");
 
+            // With 3 users, SDDM opens on the vertical account list.
             assertTrue(sddmView.userCount === 3, "Expected 3 users in ListModel, got " + sddmView.userCount);
-            assertTrue(userLabel.text === "Lester Cordero", "Initial display name mismatch: " + userLabel.text);
+            assertTrue(sddmView.choosingAccount === true, "Expected multi-user SDDM to start in choosingAccount=true");
 
-            sddmView.stepUser(1);
-            assertTrue(sddmView.currentUserIndex === 1, "stepUser(1) failed");
-            assertTrue(userLabel.text === "Alex Rivera", "Second user mismatch: " + userLabel.text);
+            // Selecting Alex Rivera switches to sign-in panel for that user.
+            sddmView.selectAccount(1);
+            assertTrue(!sddmView.choosingAccount && sddmView.currentUserIndex === 1, "selectAccount(1) failed");
+            assertTrue(userLabel.text === "Alex Rivera", "Selected user mismatch: " + userLabel.text);
 
+            // Clicking account header returns to the vertical picker.
+            sddmView.showAccounts();
+            assertTrue(sddmView.choosingAccount === true, "showAccounts() must reopen vertical picker");
+
+            // Choosing Other... enters manual username + password sign-in.
             sddmView.enterManualUserMode();
-            assertTrue(sddmView.manualUserMode === true, "manualUserMode should be true");
+            assertTrue(!sddmView.choosingAccount && sddmView.manualUserMode === true, "manualUserMode should be active");
             assertTrue(userPill.visible === true, "Username pill should be visible in manual mode");
 
             userField.text = "rootadmin";
@@ -234,41 +254,35 @@ Item {
             return;
         }
 
-        if (sc === "session_and_keyboard_selectors") {
-            const sessPopup = findByName(sddmView, "sddmSessionPopup");
+        if (sc === "top_status_bar_keyboard_wifi_battery_clean_edges") {
+            const statusRow = findByName(sddmView, "sddmTopStatusRow");
+            const kbBtn = findByName(sddmView, "sddmKeyboardButton");
             const kbPopup = findByName(sddmView, "sddmKeyboardPopup");
-            const pwField = findByName(sddmView, "sddmPasswordField");
-            assertTrue(!!sessPopup && !!kbPopup && !!pwField, "Missing selector popups");
+            const wifiPill = findByName(sddmView, "sddmWifiPill");
+            const batPill = findByName(sddmView, "sddmBatteryPill");
+            assertTrue(!!statusRow && !!kbBtn && !!kbPopup && !!wifiPill && !!batPill,
+                "Missing top-right Liquid Glass Keyboard/Wi-Fi/Battery status controls");
 
-            sddmView.sessionMenuOpen = true;
-            assertTrue(sddmView.sessionCount === 2, "Expected 2 sessions in ListModel");
-            selectorTimer.step = 1;
+            // Session pill, submit arrow, and bottom power row must be absent.
+            assertTrue(findByName(sddmView, "sddmSessionButton") === null, "Plasma session pill must be removed");
+            assertTrue(findByName(sddmView, "sddmSessionPopup") === null, "Session popup must be removed");
+            assertTrue(findByName(sddmView, "sddmPowerActionsRow") === null, "Bottom power buttons must be removed");
+            assertTrue(findByName(sddmView, "sddmSubmitButton") === null, "Password pill must be arrow-less");
+
+            // Battery visibility adapts cleanly to laptop vs desktop.
+            assertTrue(batPill.visible === true && sddmView.batteryPercent === 86, "Battery pill should show 86%");
+            fakeBattery.hasBattery = false;
+            assertTrue(batPill.visible === false, "Battery pill must hide when hasBattery=false");
+            fakeBattery.hasBattery = true;
+
+            // Wi-Fi live status reacts cleanly.
+            assertTrue(sddmView.wifiConnected === true, "Expected wifiConnected=true");
+            fakeWifi.linkType = "off";
+            assertTrue(sddmView.wifiConnected === false, "Expected wifiConnected=false when off");
+
+            // Keyboard popup animates open and updates keyboard.currentLayout.
+            sddmView.keyboardMenuOpen = true;
             selectorTimer.start();
-            return;
-        }
-
-        if (sc === "power_actions_visibility_and_dispatch") {
-            const sleepBtn = findByName(sddmView, "sddmSleepButton");
-            const restartBtn = findByName(sddmView, "sddmRestartButton");
-            const shutdownBtn = findByName(sddmView, "sddmShutdownButton");
-            assertTrue(!!sleepBtn && !!restartBtn && !!shutdownBtn, "Missing power action buttons");
-
-            sleepBtn.clicked();
-            restartBtn.clicked();
-            shutdownBtn.clicked();
-            assertTrue(harness.suspendCalls === 1, "suspend() not called");
-            assertTrue(harness.rebootCalls === 1, "reboot() not called");
-            assertTrue(harness.powerOffCalls === 1, "powerOff() not called");
-
-            fakeSddm.canSuspend = false;
-            fakeSddm.canReboot = false;
-            fakeSddm.canPowerOff = false;
-            assertTrue(!sleepBtn.parent.visible, "Sleep button should hide when canSuspend=false");
-            assertTrue(!restartBtn.parent.visible, "Restart button should hide when canReboot=false");
-            assertTrue(!shutdownBtn.parent.visible, "Shut Down button should hide when canPowerOff=false");
-
-            console.info("SDDM_PROBE_OK: " + sc);
-            Qt.exit(0);
             return;
         }
 
@@ -277,37 +291,17 @@ Item {
 
     Timer {
         id: selectorTimer
-        property int step: 0
         interval: 220
         repeat: false
         onTriggered: {
-            const sessPopup = harness.findByName(sddmView, "sddmSessionPopup");
             const kbPopup = harness.findByName(sddmView, "sddmKeyboardPopup");
-            const pwField = harness.findByName(sddmView, "sddmPasswordField");
-            if (step === 1) {
-                harness.assertTrue(sessPopup.visible && sessPopup.opacity > 0.5,
-                    "Session popup should animate visible, opacity=" + sessPopup.opacity);
-                sddmView.selectSession(1);
-                harness.assertTrue(sddmView.currentSessionIndex === 1, "Session index did not change to 1");
-                harness.assertTrue(!sddmView.sessionMenuOpen, "Session popup should close after selection");
-
-                pwField.text = "okpass";
-                sddmView.submitLogin();
-                harness.assertTrue(harness.loginCalls.length === 1 && harness.loginCalls[0].sessionIndex === 1,
-                    "sddm.login did not pass updated sessionIndex=1");
-
-                sddmView.keyboardMenuOpen = true;
-                step = 2;
-                start();
-            } else if (step === 2) {
-                harness.assertTrue(kbPopup.visible && kbPopup.opacity > 0.5,
-                    "Keyboard popup should animate visible, opacity=" + kbPopup.opacity);
-                sddmView.selectKeyboardLayout(1);
-                harness.assertTrue(fakeKeyboard.currentLayout === 1, "Keyboard layout did not switch to 1");
-                harness.assertTrue(!sddmView.keyboardMenuOpen, "Keyboard popup should close after selection");
-                console.info("SDDM_PROBE_OK: session_and_keyboard_selectors");
-                Qt.exit(0);
-            }
+            harness.assertTrue(kbPopup.visible && kbPopup.opacity > 0.5,
+                "Keyboard popup should animate visible, opacity=" + kbPopup.opacity);
+            sddmView.selectKeyboardLayout(1);
+            harness.assertTrue(fakeKeyboard.currentLayout === 1, "Keyboard layout did not switch to 1");
+            harness.assertTrue(!sddmView.keyboardMenuOpen, "Keyboard popup should close after selection");
+            console.info("SDDM_PROBE_OK: top_status_bar_keyboard_wifi_battery_clean_edges");
+            Qt.exit(0);
         }
     }
 

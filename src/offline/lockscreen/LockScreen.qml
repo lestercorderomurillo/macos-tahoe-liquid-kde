@@ -6,10 +6,13 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 // macOS Tahoe Liquid Glass lock screen for KDE Plasma 6 (kscreenlocker_greet):
-// QtQuick.Effects.MultiEffect luminous glass clock and date, progressive blur +
-// OutQuint zoom on password entry, 3-row MPRIS Now Playing glass card with
-// live progress bar and expandable album artwork, optional QtMultimedia video
-// backdrop with silent fallback, and hardened PAM prompt handling.
+// Clean macOS CurveRendering clock/date typography, Liquid Glass (.frag.qsb +
+// MultiEffect fallback) top-right Keyboard/Wi-Fi/Battery status bar & arrow-less
+// password pill, progressive blur + OutQuint zoom on password entry, 3-row MPRIS
+// Now Playing glass card with live progress bar and expandable album artwork,
+// optional QtMultimedia video backdrop, and hardened PAM prompt handling.
+// Clock typography, compact password pill proportions, and promptless PAM /
+// secret auto-clear UX inspired by @0LostConnection (PR #231).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -44,12 +47,17 @@ Item {
     property var configOverride: null
     property var capsLockOverride: null
     property var sessionManagementOverride: null
+    property var keyboardOverride: null
+    property var wifiOverride: null
+    property var batteryOverride: null
     property bool suppressQuitForTest: false
 
     // Observable runtime state.
     property bool promptEngaged: false
     property bool authBusy: false
     property bool unlockSucceeded: false
+    property bool confirmUnlock: false
+    property bool keyboardMenuOpen: false
     property bool mediaExpanded: false
     property string pendingPassword: ""
     property string statusMessage: ""
@@ -61,8 +69,10 @@ Item {
 
     readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
     readonly property real dpr: Math.max(1.0, Window.window ? Window.window.devicePixelRatio : 1.0)
-    readonly property string displayFamily: "SF Pro Display"
-    readonly property string textFamily: "SF Pro Text"
+    readonly property var availableFonts: Qt.fontFamilies()
+    readonly property string displayFamily: availableFonts.indexOf("SF Pro Display") >= 0 ? "SF Pro Display" : "sans-serif"
+    readonly property string clockFamily: availableFonts.indexOf("SF Pro Rounded") >= 0 ? "SF Pro Rounded" : displayFamily
+    readonly property string textFamily: availableFonts.indexOf("SF Pro Text") >= 0 ? "SF Pro Text" : displayFamily
 
     // Resolve kscreenlocker context properties once without shadowing them.
     readonly property var activeAuthenticator: authenticatorOverride !== null
@@ -92,10 +102,48 @@ Item {
         ? Boolean(activeConfig.hideClockWhenIdle) : false
     readonly property bool showMediaControls: activeConfig && activeConfig.showMediaControls !== undefined
         ? Boolean(activeConfig.showMediaControls) : true
-    // macOS hides power/user-switch buttons on an active Lock Screen (they live
-    // on the Login Window instead); keep them opt-in via config.showSessionActions.
-    readonly property bool showSessionActions: activeConfig && activeConfig.showSessionActions !== undefined
-        ? Boolean(activeConfig.showSessionActions) : false
+
+    // Top-right Liquid Glass status bar derived state (Keyboard, Wi-Fi, Battery).
+    readonly property var activeKeyboard: keyboardOverride !== null
+        ? keyboardOverride
+        : keyboardStatusHost.bridge
+    readonly property var keyboardLayouts: activeKeyboard && activeKeyboard.layouts
+        ? activeKeyboard.layouts : []
+    readonly property int keyboardLayoutIndex: activeKeyboard && activeKeyboard.currentLayout !== undefined
+        ? Math.max(0, Math.min(Math.max(0, keyboardLayouts.length - 1), Number(activeKeyboard.currentLayout)))
+        : 0
+    readonly property string activeKeyboardShortName: {
+        if (keyboardLayouts.length > 0) {
+            const entry = keyboardLayouts[keyboardLayoutIndex];
+            if (entry) {
+                const raw = entry.displayName || entry.shortName || entry.longName || "";
+                if (String(raw).trim().length > 0) return String(raw).trim().toUpperCase();
+            }
+        }
+        const loc = Qt.locale().name || "";
+        const parts = loc.split("_");
+        return parts.length > 1 ? parts[1].toUpperCase() : (parts[0] ? parts[0].toUpperCase() : "US");
+    }
+
+    readonly property var activeWifi: wifiOverride !== null
+        ? wifiOverride
+        : wifiStatusHost.bridge
+    readonly property string wifiLinkType: activeWifi && activeWifi.linkType !== undefined
+        ? String(activeWifi.linkType)
+        : "wifi"
+    readonly property bool wifiConnected: wifiLinkType === "wifi" || wifiLinkType === "wired"
+    readonly property bool wifiEnabled: activeWifi && activeWifi.wirelessEnabled !== undefined
+        ? Boolean(activeWifi.wirelessEnabled)
+        : (wifiLinkType !== "off")
+
+    readonly property var activeBattery: batteryOverride !== null
+        ? batteryOverride
+        : batteryStatusHost.bridge
+    readonly property bool batteryVisible: Boolean(activeBattery && activeBattery.hasBattery)
+    readonly property int batteryPercent: activeBattery && activeBattery.percent !== undefined
+        ? Math.max(0, Math.min(100, Math.round(Number(activeBattery.percent))))
+        : 100
+    readonly property bool batteryCharging: Boolean(activeBattery && activeBattery.charging)
 
     readonly property bool hasBackdrop: videoHost.videoReady || activeWallpaper !== null
     readonly property Item backdropItem: videoHost.videoReady ? videoHost : activeWallpaper
@@ -312,20 +360,43 @@ Item {
         if (name === "music") {
             return "M9 17.5a2.5 2.5 0 1 1-1.5-2.3V6.8c0-.7.45-1.2 1.15-1.35l8.2-1.7c.9-.2 1.65.45 1.65 1.35v9.4a2.5 2.5 0 1 1-1.5-2.3V7.3l-6.5 1.35v8.85Z";
         }
+        if (name === "wifi-dot") {
+            return "M12 17.2a1.65 1.65 0 1 0 0 3.3 1.65 1.65 0 0 0 0-3.3Z";
+        }
+        if (name === "bolt") {
+            return "M13.3 3.2L6.8 13h4.5l-.9 7.8L17.2 11h-4.5l.6-7.8Z";
+        }
         return "";
     }
 
     function glyphStrokePath(name) {
-        if (name === "arrow-right") {
-            return "M4.5 12h14 M13 6.5L18.5 12 13 17.5";
+        if (name === "keyboard") {
+            return "M3.2 6.5h17.6a1.7 1.7 0 0 1 1.7 1.7v7.6a1.7 1.7 0 0 1-1.7 1.7H3.2a1.7 1.7 0 0 1-1.7-1.7V8.2a1.7 1.7 0 0 1 1.7-1.7Z M6 10.5h.5 M9.2 10.5h.5 M12.4 10.5h.5 M15.6 10.5h.5 M18 10.5h.5 M7.5 14h9";
         }
-        if (name === "arrow-left") {
-            return "M19.5 12h-14 M11 6.5L5.5 12 11 17.5";
+        if (name === "check") {
+            return "M5 12.5L9.8 17.2L19 7.8";
         }
-        if (name === "switch-user") {
-            return "M15.8 7.5h4.7 M18.7 5.5l2 2-2 2 M20.5 13.5h-4.7 M17.8 15.5l-2-2 2-2";
+        if (name === "wifi") {
+            return "M2.4 9.0a13.6 13.6 0 0 1 19.2 0 M5.8 12.4a8.9 8.9 0 0 1 12.4 0 M9.1 15.7a4.2 4.2 0 0 1 5.8 0";
+        }
+        if (name === "wifi-off") {
+            return "M2.4 9.0a13.6 13.6 0 0 1 19.2 0 M5.8 12.4a8.9 8.9 0 0 1 12.4 0 M4.2 4.2L19.8 19.8";
+        }
+        if (name === "wired") {
+            return "M4 6h16v9H4Z M9 15v3 M15 15v3 M7 18h10";
         }
         return "";
+    }
+
+    function selectKeyboardLayout(index) {
+        if (!activeKeyboard || index < 0 || index >= keyboardLayouts.length) return;
+        if (typeof activeKeyboard.selectLayout === "function") {
+            activeKeyboard.selectLayout(index);
+        } else {
+            activeKeyboard.currentLayout = index;
+        }
+        keyboardMenuOpen = false;
+        passwordField.forceActiveFocus();
     }
 
     function resetToIdle() {
@@ -334,8 +405,10 @@ Item {
         authBusy = false;
         statusMessage = "";
         promptEngaged = false;
+        keyboardMenuOpen = false;
         mediaExpanded = false;
         idleTimer.stop();
+        secretClearTimer.stop();
         passwordField.forceActiveFocus();
     }
 
@@ -703,6 +776,124 @@ Item {
         }
     }
 
+    Timer {
+        id: secretClearTimer
+        interval: 60000
+        repeat: false
+        onTriggered: {
+            if (!root.authBusy && passwordField.text.length > 0) {
+                root.resetToIdle();
+            }
+        }
+    }
+
+    // Dynamic read-only Plasma 6 hosts for Keyboard layout, Wi-Fi, and Battery.
+    // Loaded inside try/catch so missing optional modules never break unlocking.
+    Item {
+        id: keyboardStatusHost
+        visible: false
+        property var bridge: null
+
+        Component.onCompleted: {
+            if (root.keyboardOverride !== null) return;
+            const qml =
+                "import QtQuick\n"
+                + "import org.kde.plasma.workspace.keyboardlayout as KB\n"
+                + "QtObject {\n"
+                + "    id: kbBridge\n"
+                + "    property var kl: KB.KeyboardLayout {}\n"
+                + "    readonly property var layouts: kl.layoutsList || []\n"
+                + "    readonly property int currentLayout: Number(kl.layout) || 0\n"
+                + "    function selectLayout(idx) { kl.layout = idx; }\n"
+                + "}\n";
+            try {
+                bridge = Qt.createQmlObject(qml, keyboardStatusHost, "TahoeKeyboardStatus");
+            } catch (err) {
+                bridge = null;
+            }
+        }
+        Component.onDestruction: {
+            if (bridge) { bridge.destroy(); bridge = null; }
+        }
+    }
+
+    Item {
+        id: wifiStatusHost
+        visible: false
+        property var bridge: null
+
+        Component.onCompleted: {
+            if (root.wifiOverride !== null) return;
+            const qml =
+                "import QtQuick\n"
+                + "import QtQml.Models\n"
+                + "import org.kde.plasma.networkmanagement as Network\n"
+                + "QtObject {\n"
+                + "    id: netBridge\n"
+                + "    property var enabledConn: Network.EnabledConnections {}\n"
+                + "    property var links: Network.NetworkModel {}\n"
+                + "    property var activeLinks: Instantiator {\n"
+                + "        model: netBridge.links\n"
+                + "        delegate: QtObject {\n"
+                + "            required property var model\n"
+                + "            readonly property bool up: model.ConnectionState === Network.Enums.Activated\n"
+                + "            readonly property bool wifi: model.Type === Network.Enums.Wireless\n"
+                + "            readonly property bool wired: model.Type === Network.Enums.Wired\n"
+                + "        }\n"
+                + "    }\n"
+                + "    readonly property bool wirelessEnabled: Boolean(enabledConn.wirelessEnabled)\n"
+                + "    readonly property string linkType: {\n"
+                + "        let wired = false;\n"
+                + "        for (let i = 0; i < activeLinks.count; ++i) {\n"
+                + "            const item = activeLinks.objectAt(i);\n"
+                + "            if (!item || !item.up) continue;\n"
+                + "            if (item.wifi) return 'wifi';\n"
+                + "            if (item.wired) wired = true;\n"
+                + "        }\n"
+                + "        if (wired) return 'wired';\n"
+                + "        return wirelessEnabled ? 'disconnected' : 'off';\n"
+                + "    }\n"
+                + "}\n";
+            try {
+                bridge = Qt.createQmlObject(qml, wifiStatusHost, "TahoeWifiStatus");
+            } catch (err) {
+                bridge = null;
+            }
+        }
+        Component.onDestruction: {
+            if (bridge) { bridge.destroy(); bridge = null; }
+        }
+    }
+
+    Item {
+        id: batteryStatusHost
+        visible: false
+        property var bridge: null
+
+        Component.onCompleted: {
+            if (root.batteryOverride !== null) return;
+            const qml =
+                "import QtQuick\n"
+                + "import org.kde.plasma.private.battery as Power\n"
+                + "QtObject {\n"
+                + "    id: batBridge\n"
+                + "    property var ctrl: Power.BatteryControlModel {}\n"
+                + "    readonly property bool hasBattery: Boolean(ctrl.hasInternalBatteries)\n"
+                + "    readonly property int percent: Math.max(0, Math.min(100, Math.round(Number(ctrl.percent) || 0)))\n"
+                + "    readonly property bool charging: ctrl.state === Power.BatteryControlModel.Charging\n"
+                + "    readonly property bool pluggedIn: Boolean(ctrl.pluggedIn)\n"
+                + "}\n";
+            try {
+                bridge = Qt.createQmlObject(qml, batteryStatusHost, "TahoeBatteryStatus");
+            } catch (err) {
+                bridge = null;
+            }
+        }
+        Component.onDestruction: {
+            if (bridge) { bridge.destroy(); bridge = null; }
+        }
+    }
+
     // Live Plasma service loaders (deactivated when test overrides are provided).
     Loader {
         id: mprisLoader
@@ -760,10 +951,16 @@ Item {
         function onSucceeded() {
             root.authBusy = false;
             root.pendingPassword = "";
-            root.unlockSucceeded = true;
+            secretClearTimer.stop();
             if (root.activeAuthenticator && typeof root.activeAuthenticator.stopAuthenticating === "function") {
                 root.activeAuthenticator.stopAuthenticating();
             }
+            if (root.activeAuthenticator && root.activeAuthenticator.hadPrompt === false) {
+                passwordField.text = "";
+                root.confirmUnlock = true;
+                return;
+            }
+            root.unlockSucceeded = true;
             if (!root.suppressQuitForTest) {
                 Qt.quit();
             }
@@ -1045,10 +1242,11 @@ Item {
         }
     }
 
-    // Click anywhere on empty space to wake/engage the glass prompt and keep focus.
+    // Click anywhere on empty space to wake/engage the glass prompt and close popups.
     MouseArea {
         anchors.fill: parent
         onPressed: function(mouse) {
+            root.keyboardMenuOpen = false;
             root.engagePrompt();
             mouse.accepted = false;
         }
@@ -1204,195 +1402,301 @@ Item {
         }
     }
 
-    // ── macOS Tahoe Crystal Liquid Glass Typography (Clock & Date) ───────────
-    component GlassText: Item {
-        id: glassText
-        property string label: ""
-        property real pointSize: 108
-        property int fontWeight: Font.Bold
-        property real refractPx: 8.5
-        property real bevelGain: 4.2
-        property real dispersion: 0.09
-        property real frostMix: 0.16
-        property real saturation: 1.32
-        property real lift: 0.08
-        property real rimStrength: 0.54
-        property real rimBlur: 0.38
-        property int rimBlurMax: 16
-        property real shadowOpacity: 0.26
-        property real shadowOffsetY: 4
-        property bool capitalize: false
+    // ── macOS Vector Battery Indicator (used inside Liquid Glass status pill) ─
+    component BatteryGlyph: Item {
+        id: batGlyph
+        property int percent: 100
+        property bool charging: false
+        implicitWidth: 24
+        implicitHeight: 12
 
-        property real padX: 24
-        property real padY: 16
-        // Snap bounds to even pixels so horizontal centering never lands on .5.
-        implicitWidth: Math.ceil((measure.implicitWidth + padX * 2) / 2) * 2
-        implicitHeight: Math.ceil((measure.implicitHeight + padY * 2) / 2) * 2
+        Rectangle {
+            id: batBody
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 3
+            height: parent.height
+            radius: 3
+            color: "transparent"
+            border.width: 1.2
+            border.color: Qt.rgba(1, 1, 1, 0.86)
 
-        function resolveOrigin() {
-            let px = 0;
-            let py = 0;
-            let cur = glassText;
-            while (cur && cur !== root) {
-                px += cur.x;
-                py += cur.y;
-                cur = cur.parent;
+            Rectangle {
+                anchors.left: parent.left
+                anchors.leftMargin: 2
+                anchors.verticalCenter: parent.verticalCenter
+                height: parent.height - 4
+                width: Math.max(2, Math.round((parent.width - 4) * Math.max(0, Math.min(100, batGlyph.percent)) / 100.0))
+                radius: 1.4
+                color: batGlyph.charging
+                    ? "#4cd964"
+                    : (batGlyph.percent <= 20 ? "#ff453a" : "white")
             }
-            return Qt.point(px, py);
-        }
 
-        readonly property point scenePos: (root.hasBackdrop || root.expandedArtworkActive) && !root.softwareRendering
-            ? resolveOrigin()
-            : Qt.point(0, 0)
-        readonly property bool useShader: !root.softwareRendering
-            && (root.hasBackdrop || root.expandedArtworkActive)
-            && glyphGlassShader.status !== ShaderEffect.Error
-
-        Text {
-            id: measure
-            visible: false
-            text: glassText.label
-            font.family: root.displayFamily
-            font.weight: glassText.fontWeight
-            font.pointSize: glassText.pointSize
-            font.capitalization: glassText.capitalize ? Font.Capitalize : Font.MixedCase
-        }
-
-        // Software-rendering or missing-shader fallback: crisp frosted typography.
-        Text {
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: 2
-            visible: !glassText.useShader
-            text: glassText.label
-            color: Qt.rgba(0, 0, 0, 0.36)
-            font.family: root.displayFamily
-            font.weight: glassText.fontWeight
-            font.pointSize: glassText.pointSize
-            font.capitalization: glassText.capitalize ? Font.Capitalize : Font.MixedCase
-        }
-        Text {
-            anchors.centerIn: parent
-            visible: !glassText.useShader
-            text: glassText.label
-            color: Qt.rgba(1, 1, 1, Math.min(0.95, 0.62 + glassText.frostMix * 0.35))
-            font.family: root.displayFamily
-            font.weight: glassText.fontWeight
-            font.pointSize: glassText.pointSize
-            font.capitalization: glassText.capitalize ? Font.Capitalize : Font.MixedCase
-        }
-
-        // 1:1 physical-pixel MSAA4 Bézier CurveRendering glyph mask: zero
-        // distance-field distortion and razor-smooth curves in a single pass.
-        readonly property size nativeTextureSize: Qt.size(
-            Math.max(1, Math.round(width * root.dpr)),
-            Math.max(1, Math.round(height * root.dpr))
-        )
-
-        Item {
-            id: glyphMaskItem
-            anchors.fill: parent
-            visible: false
-            layer.enabled: !root.softwareRendering
-            layer.smooth: true
-            layer.samples: 4
-            layer.textureSize: glassText.nativeTextureSize
-            Text {
+            TahoeGlyph {
                 anchors.centerIn: parent
-                text: glassText.label
-                color: "white"
-                antialiasing: true
-                renderType: Text.CurveRendering
-                font.family: root.displayFamily
-                font.weight: glassText.fontWeight
-                font.pointSize: glassText.pointSize
-                font.capitalization: glassText.capitalize ? Font.Capitalize : Font.MixedCase
+                width: 9
+                height: 9
+                visible: batGlyph.charging
+                glyphName: "bolt"
+                color: "#0b140d"
             }
         }
 
-        // Softly diffused heightfield derived from glyphMaskItem for optical refraction normals.
-        MultiEffect {
-            id: glyphMaskSoft
-            anchors.fill: parent
-            visible: false
-            layer.enabled: !root.softwareRendering
-            layer.smooth: true
-            source: !root.softwareRendering ? glyphMaskItem : null
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blurMax: glassText.rimBlurMax
-            blur: glassText.rimBlur
-        }
-
-        // Exterior-only contrast shadow behind the crystal glass glyphs.
-        Item {
-            id: glyphShadowRaw
-            anchors.fill: parent
-            visible: false
-            layer.enabled: !root.softwareRendering
-            layer.smooth: true
-            MultiEffect {
-                x: 0
-                y: glassText.shadowOffsetY
-                width: parent.width
-                height: parent.height
-                source: !root.softwareRendering ? glyphMaskItem : null
-                autoPaddingEnabled: false
-                blurEnabled: true
-                blurMax: 28
-                blur: 0.56
-                colorization: 1.0
-                colorizationColor: "black"
-            }
-        }
-
-        MultiEffect {
-            anchors.fill: parent
-            source: !root.softwareRendering ? glyphShadowRaw : null
-            visible: glassText.useShader && glassText.shadowOpacity > 0.001
-            autoPaddingEnabled: false
-            maskEnabled: true
-            maskSource: glyphMaskItem
-            maskInverted: true
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1.0
-            opacity: glassText.shadowOpacity
-        }
-
-        // Crystal Liquid Glass typography shader (Snell refraction + subtle RGB
-        // dispersion + directional flank lighting + single-pass MSAA4 alpha).
-        ShaderEffect {
-            id: glyphGlassShader
-            objectName: "lockGlassGlyphShader"
-            anchors.fill: parent
-            visible: glassText.useShader
-            fragmentShader: Qt.resolvedUrl("shaders/tahoe-glass-glyph.frag.qsb")
-
-            property variant backdropTex: glassSceneTex
-            property variant glyphMask: glyphMaskItem
-            property variant glyphHeight: glyphMaskSoft
-            property vector2d itemSize: Qt.vector2d(Math.max(1, width), Math.max(1, height))
-            property vector2d backdropSize: Qt.vector2d(Math.max(1, root.width), Math.max(1, root.height))
-            property vector2d backdropOrigin: Qt.vector2d(glassText.scenePos.x, glassText.scenePos.y)
-            property real refractPx: glassText.refractPx
-            property real bevelGain: glassText.bevelGain
-            property real dispersion: glassText.dispersion
-            property real frostMix: glassText.frostMix
-            property real saturation: glassText.saturation
-            property real lift: glassText.lift
-            property real rimStrength: glassText.rimStrength
+        Rectangle {
+            anchors.left: batBody.right
+            anchors.leftMargin: 1
+            anchors.verticalCenter: parent.verticalCenter
+            width: 2
+            height: 5
+            radius: 1
+            color: Qt.rgba(1, 1, 1, 0.72)
         }
     }
 
-    // ── Top Liquid Glass Date & Clock ────────────────────────────────────────
+    // ── Top-Right macOS Liquid Glass Status Capsule (Keyboard · Battery · Wi-Fi)
+    Item {
+        id: topStatusRow
+        objectName: "lockTopStatusRow"
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: 14
+        anchors.rightMargin: 18
+        width: statusContentRow.implicitWidth + 22
+        height: 28
+        z: 25
+        opacity: root.unlockSucceeded ? 0.0 : 1.0
+
+        Behavior on opacity { NumberAnimation { duration: 280; easing.type: Easing.OutQuint } }
+
+        GlassSurface {
+            anchors.fill: parent
+            cornerRadius: height / 2
+            tintOpacity: root.keyboardMenuOpen ? 0.24 : 0.16
+            refractionBand: 14
+            refractionStrength: 14
+            chromaticDrift: 0.07
+            rimStrength: 0.48
+            shadowStrength: 0.34
+        }
+
+        Row {
+            id: statusContentRow
+            anchors.centerIn: parent
+            spacing: 12
+
+            // 1. Keyboard Input Source (macOS style: label + tiny keyboard badge on right)
+            QQC.AbstractButton {
+                id: keyboardButton
+                objectName: "lockKeyboardButton"
+                anchors.verticalCenter: parent.verticalCenter
+                implicitWidth: keyboardPillRow.implicitWidth + 6
+                implicitHeight: 22
+                hoverEnabled: true
+                focusPolicy: Qt.TabFocus
+                Accessible.name: root.lockText("Keyboard Layout")
+                onClicked: {
+                    if (root.keyboardLayouts.length > 1) {
+                        root.keyboardMenuOpen = !root.keyboardMenuOpen;
+                    }
+                }
+
+                background: Rectangle {
+                    radius: height / 2
+                    color: root.keyboardMenuOpen
+                        ? Qt.rgba(1, 1, 1, 0.22)
+                        : (keyboardButton.hovered ? Qt.rgba(1, 1, 1, 0.14) : "transparent")
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                }
+
+                contentItem: Row {
+                    id: keyboardPillRow
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.activeKeyboardShortName
+                        color: "white"
+                        font.family: root.textFamily
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                    }
+
+                    TahoeGlyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 15
+                        height: 15
+                        glyphName: "keyboard"
+                        opacity: 0.92
+                    }
+                }
+            }
+
+            // 2. Battery (macOS style: percentage + filled rounded battery capsule; auto-hides on desktops)
+            Item {
+                id: batteryPill
+                objectName: "lockBatteryPill"
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.batteryVisible
+                width: batteryPillRow.implicitWidth
+                height: 22
+
+                Row {
+                    id: batteryPillRow
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.batteryPercent + "%"
+                        color: "white"
+                        font.family: root.textFamily
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                    }
+
+                    BatteryGlyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        percent: root.batteryPercent
+                        charging: root.batteryCharging
+                    }
+                }
+            }
+
+            // 3. Wi-Fi / Network (macOS far-right crisp 3-arc Wi-Fi glyph)
+            Item {
+                id: wifiPill
+                objectName: "lockWifiPill"
+                anchors.verticalCenter: parent.verticalCenter
+                width: 17
+                height: 22
+
+                Item {
+                    anchors.centerIn: parent
+                    width: 16
+                    height: 16
+
+                    TahoeGlyph {
+                        anchors.fill: parent
+                        glyphName: root.wifiLinkType === "wired"
+                            ? "wired"
+                            : (root.wifiLinkType === "off" ? "wifi-off" : "wifi")
+                        opacity: root.wifiConnected ? 0.96 : 0.45
+                    }
+
+                    TahoeGlyph {
+                        anchors.fill: parent
+                        visible: root.wifiLinkType === "wifi" || root.wifiLinkType === "disconnected"
+                        glyphName: "wifi-dot"
+                        opacity: root.wifiConnected ? 0.96 : 0.45
+                    }
+                }
+            }
+        }
+    }
+
+    // Floating Liquid Glass Keyboard Layout Picker Popup
+    Item {
+        id: keyboardPopup
+        objectName: "lockKeyboardPopup"
+        anchors.top: topStatusRow.bottom
+        anchors.right: topStatusRow.right
+        anchors.topMargin: 8
+        width: 210
+        height: keyboardPopupCol.implicitHeight + 16
+        visible: opacity > 0.01
+        opacity: root.keyboardMenuOpen && root.keyboardLayouts.length > 1 ? 1.0 : 0.0
+        scale: root.keyboardMenuOpen ? 1.0 : 0.95
+        transformOrigin: Item.TopRight
+        z: 30
+
+        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
+        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+
+        GlassSurface {
+            anchors.fill: parent
+            cornerRadius: 16
+            tintOpacity: 0.32
+            refractionBand: 20
+            refractionStrength: 16
+            rimStrength: 0.58
+            shadowStrength: 0.58
+        }
+
+        Column {
+            id: keyboardPopupCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: 8
+            spacing: 2
+
+            Repeater {
+                model: root.keyboardLayouts
+                delegate: QQC.AbstractButton {
+                    id: kbItem
+                    required property int index
+                    required property var model
+                    readonly property var rec: model && model.modelData !== undefined ? model.modelData : model
+                    readonly property string itemName: {
+                        if (!rec) return "";
+                        const longN = rec.longName ? String(rec.longName) : "";
+                        const shortN = rec.displayName ? String(rec.displayName) : (rec.shortName ? String(rec.shortName) : "");
+                        return longN.length > 0 ? longN : shortN.toUpperCase();
+                    }
+                    readonly property bool selected: index === root.keyboardLayoutIndex
+                    width: keyboardPopupCol.width
+                    height: 30
+                    hoverEnabled: true
+                    onClicked: root.selectKeyboardLayout(index)
+
+                    background: Rectangle {
+                        radius: 8
+                        color: kbItem.down
+                            ? Qt.rgba(1, 1, 1, 0.24)
+                            : (kbItem.hovered ? Qt.rgba(1, 1, 1, 0.14) : "transparent")
+                    }
+
+                    contentItem: RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
+                        spacing: 8
+
+                        TahoeGlyph {
+                            Layout.preferredWidth: 13
+                            Layout.preferredHeight: 13
+                            glyphName: "check"
+                            opacity: kbItem.selected ? 0.96 : 0.0
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: kbItem.itemName
+                            color: "white"
+                            font.family: root.textFamily
+                            font.pixelSize: 12
+                            font.weight: kbItem.selected ? Font.DemiBold : Font.Normal
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ── Top macOS Date & Clock (flat translucent CurveRendering typography
+    //    inspired by @0LostConnection PR #231 — no heavy 3D refraction) ─────
     Column {
         id: clockColumn
         objectName: "lockClockColumn"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: Math.max(18, root.height * (root.expandedArtworkActive ? 0.022 : 0.052))
-        // Cancel GlassText shadow padding + font ascent headroom above digit cap-height
-        // so the date sits tightly above the clock like macOS Tahoe.
-        spacing: -(dateGlass.padY + clockGlass.padY + Math.round(clockPointSize * 0.28))
+        anchors.topMargin: Math.max(22, Math.round(root.height * (root.expandedArtworkActive ? 0.024 : 0.072)))
+        readonly property real clockPixelSize: Math.round(Math.min(148, Math.max(76, root.height * 0.132)))
+        readonly property real datePixelSize: Math.max(16, Math.round(clockPixelSize * 0.195))
+        spacing: -Math.round(clockPixelSize * 0.14)
         transformOrigin: Item.Top
         visible: root.showClockSetting && (!root.hideClockWhenIdleSetting || root.promptEngaged)
         opacity: visible ? (1.0 - 0.12 * root.typingProgress) : 0.0
@@ -1408,52 +1712,37 @@ Item {
             NumberAnimation { duration: 480; easing.type: Easing.OutQuint }
         }
 
-        readonly property real datePointSize: Math.round(Math.max(15, Math.min(20, root.height * 0.022)))
-        readonly property real clockPointSize: Math.round(Math.max(64, Math.min(96, root.height * 0.106)))
         readonly property real visualBottomY: y + height * scale
-        readonly property real expandedVisualBottomY: Math.max(18, root.height * 0.022) + height * 0.64
+        readonly property real expandedVisualBottomY: Math.max(22, Math.round(root.height * 0.024)) + height * 0.64
 
-        GlassText {
-            id: dateGlass
+        Text {
+            id: dateText
             objectName: "lockDateText"
             anchors.horizontalCenter: parent.horizontalCenter
-            label: Qt.locale().toString(root.now, "dddd, d MMMM")
-            pointSize: clockColumn.datePointSize
-            fontWeight: Font.DemiBold
-            padY: 12
-            refractPx: 2.0
-            bevelGain: 2.4
-            dispersion: 0.03
-            frostMix: 0.72
-            saturation: 1.16
-            lift: 0.10
-            rimStrength: 0.18
-            rimBlur: 0.18
-            rimBlurMax: 8
-            shadowOpacity: 0.28
-            shadowOffsetY: 2
-            capitalize: true
+            text: Qt.locale().toString(root.now, "dddd, d MMMM")
+            font.capitalization: Font.Capitalize
+            color: "#e6ffffff"
+            font.family: root.displayFamily
+            font.pixelSize: clockColumn.datePixelSize
+            font.weight: Font.DemiBold
+            renderType: Text.CurveRendering
+            style: Text.Raised
+            styleColor: "#28000000"
         }
 
-        GlassText {
-            id: clockGlass
+        Text {
+            id: clockText
             objectName: "lockClockText"
             anchors.horizontalCenter: parent.horizontalCenter
-            label: Qt.locale().toString(root.now, "HH:mm")
-            pointSize: clockColumn.clockPointSize
-            fontWeight: Font.Bold
-            padY: 14
-            refractPx: 5.5
-            bevelGain: 3.0
-            dispersion: 0.05
-            frostMix: root.expandedArtworkActive ? 0.40 : 0.22
-            saturation: 1.28
-            lift: 0.08
-            rimStrength: 0.42
-            rimBlur: 0.20
-            rimBlurMax: 12
-            shadowOpacity: 0.24
-            shadowOffsetY: 3
+            text: Qt.locale().toString(root.now, "HH:mm")
+            font.family: root.clockFamily
+            font.weight: Font.Bold
+            font.pixelSize: clockColumn.clockPixelSize
+            font.letterSpacing: -clockColumn.clockPixelSize * 0.025
+            color: Qt.rgba(1, 1, 1, 0.76)
+            renderType: Text.CurveRendering
+            style: Text.Raised
+            styleColor: Qt.rgba(0, 0, 0, 0.14)
         }
     }
 
@@ -2026,12 +2315,56 @@ Item {
             }
         }
 
-        // Liquid Glass Password Pill (left-aligned with crisp blinking caret + inline submit).
+        // Promptless PAM unlock confirmation pill (e.g. fingerprint / biometric
+        // success without a password prompt — inspired by @0LostConnection PR #231).
+        QQC.AbstractButton {
+            id: confirmUnlockButton
+            objectName: "lockConfirmUnlockButton"
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 196
+            height: 34
+            visible: root.confirmUnlock
+            hoverEnabled: true
+            onVisibleChanged: if (visible) forceActiveFocus()
+            onClicked: {
+                root.unlockSucceeded = true;
+                if (!root.suppressQuitForTest) {
+                    Qt.quit();
+                }
+            }
+            Keys.onReturnPressed: click()
+            Keys.onEnterPressed: click()
+
+            background: GlassSurface {
+                cornerRadius: height / 2
+                tintOpacity: confirmUnlockButton.down ? 0.34 : (confirmUnlockButton.hovered ? 0.28 : 0.22)
+                refractionBand: 14
+                refractionStrength: 18
+                chromaticDrift: 0.09
+                rimStrength: 0.56
+                shadowStrength: 0.42
+                focusedRing: confirmUnlockButton.activeFocus
+            }
+
+            contentItem: Text {
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: root.plasmaText("@action:button accessible only", "Unlock")
+                color: "white"
+                font.family: root.textFamily
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+            }
+        }
+
+        // Clean arrow-less macOS Liquid Glass Password Pill (submit with Enter).
         Item {
             id: passwordPill
+            objectName: "lockPasswordPill"
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 222
-            height: 34
+            visible: !root.confirmUnlock
+            width: 192
+            height: 31
 
             GlassSurface {
                 anchors.fill: parent
@@ -2063,18 +2396,19 @@ Item {
                 objectName: "lockPasswordField"
                 anchors.fill: parent
                 leftPadding: 14
-                rightPadding: 34
+                rightPadding: 14
                 echoMode: TextInput.Password
                 passwordCharacter: "●"
                 horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
-                cursorVisible: activeFocus
+                cursorVisible: activeFocus || focus
                 activeFocusOnPress: true
                 color: "white"
                 selectionColor: Qt.rgba(1, 1, 1, 0.32)
                 selectedTextColor: "white"
                 font.family: root.textFamily
-                font.pixelSize: 13
+                font.pixelSize: text.length > 0 ? 15 : 13
+                font.letterSpacing: text.length > 0 ? 1.4 : 0
                 focus: true
                 enabled: !root.authBusy
                 background: Item {}
@@ -2097,14 +2431,22 @@ Item {
                     caretResetSeq += 1;
                     root.engagePrompt();
                 }
+                onTextChanged: {
+                    if (text.length > 0 && !root.promptEngaged) {
+                        root.promptEngaged = true;
+                        idleTimer.stop();
+                    }
+                }
                 onTextEdited: {
                     caretResetSeq += 1;
                     root.statusMessage = "";
                     root.promptEngaged = true;
                     if (text.length === 0) {
                         idleTimer.restart();
+                        secretClearTimer.stop();
                     } else {
                         idleTimer.stop();
+                        secretClearTimer.restart();
                     }
                 }
                 onAccepted: root.submitPassword()
@@ -2129,7 +2471,7 @@ Item {
                 height: 17
                 radius: 0.9
                 color: "white"
-                visible: passwordField.activeFocus && !root.authBusy
+                visible: (passwordField.activeFocus || passwordField.focus) && !root.authBusy && !root.confirmUnlock
 
                 SequentialAnimation on opacity {
                     id: caretBlinkAnim
@@ -2150,47 +2492,6 @@ Item {
                         }
                     }
                 }
-            }
-
-            // Inline circular unlock submit arrow button (macOS Tahoe style).
-            QQC.AbstractButton {
-                id: submitButton
-                objectName: "lockSubmitButton"
-                anchors.right: parent.right
-                anchors.rightMargin: 5
-                anchors.verticalCenter: parent.verticalCenter
-                width: 24
-                height: 24
-                visible: passwordField.text.length > 0 || root.authBusy
-                enabled: passwordField.text.length > 0 && !root.authBusy
-                hoverEnabled: true
-                opacity: visible ? 1.0 : 0.0
-                Accessible.name: root.plasmaText("@action:button accessible only", "Unlock")
-
-                Behavior on opacity {
-                    NumberAnimation { duration: 180; easing.type: Easing.OutQuint }
-                }
-
-                background: Rectangle {
-                    radius: height / 2
-                    color: submitButton.down
-                        ? Qt.rgba(1, 1, 1, 0.42)
-                        : (submitButton.hovered ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.22))
-                    border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.40)
-                }
-
-                contentItem: Item {
-                    TahoeGlyph {
-                        anchors.centerIn: parent
-                        width: 13
-                        height: 13
-                        glyphName: LayoutMirroring.enabled ? "arrow-left" : "arrow-right"
-                        opacity: submitButton.enabled ? 0.96 : 0.45
-                    }
-                }
-
-                onClicked: root.submitPassword()
             }
         }
 
@@ -2249,96 +2550,7 @@ Item {
                 font.pixelSize: 11
                 color: Qt.rgba(1, 1, 1, 0.62)
                 horizontalAlignment: Text.AlignHCenter
-                visible: statusLabel.text.length === 0 && !root.capsLockActive
-            }
-        }
-    }
-
-    // ── Optional Liquid Glass Session Actions (opt-in via config.showSessionActions)
-    Row {
-        id: sessionActionsRow
-        objectName: "lockSessionActionsRow"
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.rightMargin: 28
-        anchors.bottomMargin: 24
-        spacing: 10
-        visible: root.showSessionActions && (root.canSuspend || root.canSwitchUser)
-        opacity: root.promptEngaged ? 0.96 : 0.78
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 280
-                easing.type: Easing.OutQuint
-            }
-        }
-
-        component SessionPillButton: QQC.AbstractButton {
-            id: actionBtn
-            property string glyphName: ""
-            property string labelText: ""
-            implicitWidth: Math.max(36, actionRow.implicitWidth + 24)
-            implicitHeight: 34
-            hoverEnabled: true
-            focusPolicy: Qt.TabFocus
-            Accessible.name: labelText
-
-            GlassSurface {
-                anchors.fill: parent
-                cornerRadius: height / 2
-                tintOpacity: actionBtn.down ? 0.34 : (actionBtn.hovered ? 0.28 : 0.20)
-                refractionBand: 14
-                refractionStrength: 16
-                chromaticDrift: 0.08
-                rimStrength: 0.50
-                shadowStrength: 0.40
-            }
-
-            Row {
-                id: actionRow
-                anchors.centerIn: parent
-                spacing: 7
-
-                TahoeGlyph {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 14
-                    height: 14
-                    glyphName: actionBtn.glyphName
-                    opacity: 0.94
-                }
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: actionBtn.labelText
-                    color: "white"
-                    font.family: root.textFamily
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                }
-            }
-        }
-
-        SessionPillButton {
-            objectName: "lockSleepButton"
-            visible: root.canSuspend
-            glyphName: "sleep"
-            labelText: root.plasmaText("@action:button", "Sleep")
-            onClicked: {
-                if (root.activeSession && typeof root.activeSession.suspend === "function") {
-                    root.activeSession.suspend();
-                }
-            }
-        }
-
-        SessionPillButton {
-            objectName: "lockSwitchUserButton"
-            visible: root.canSwitchUser
-            glyphName: "switch-user"
-            labelText: root.plasmaText("@action:button", "Switch User")
-            onClicked: {
-                if (root.activeSession && typeof root.activeSession.switchUser === "function") {
-                    root.activeSession.switchUser();
-                }
+                visible: statusLabel.text.length === 0 && !root.capsLockActive && passwordField.text.length === 0 && !root.confirmUnlock
             }
         }
     }

@@ -111,7 +111,7 @@ def test_lockscreen_uses_qtquick_effects_without_qt5compat_or_static_multimedia(
         "blurred backdrops are never flipped vertically on OpenGL"
     )
     shader_dir = repo / "src/offline/lockscreen/shaders"
-    for base in ("tahoe-glass-surface.frag", "tahoe-glass-glyph.frag"):
+    for base in ("tahoe-glass-surface.frag",):
         src_path = shader_dir / base
         qsb_path = shader_dir / f"{base}.qsb"
         assert src_path.is_file(), f"Missing GLSL shader source: {src_path}"
@@ -121,6 +121,12 @@ def test_lockscreen_uses_qtquick_effects_without_qt5compat_or_static_multimedia(
         assert f'Qt.resolvedUrl("shaders/{base}.qsb")' in qml, (
             f"LockScreen.qml must load shaders/{base}.qsb via Qt.resolvedUrl"
         )
+    # Clean macOS UX contracts: arrow-less password pill, clean bottom edge,
+    # and top-right Liquid Glass Keyboard / Wi-Fi / Battery status bar.
+    assert "lockSubmitButton" not in qml
+    assert "lockSessionActionsRow" not in qml
+    for token in ("lockTopStatusRow", "lockKeyboardButton", "lockWifiPill", "lockBatteryPill"):
+        assert token in qml, f"Missing expected LockScreen status bar token: {token}"
 
 
 def test_lockscreen_preserves_kscreenlocker_and_golden_gate_contract(repo: Path) -> None:

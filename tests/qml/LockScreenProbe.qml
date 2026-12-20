@@ -193,9 +193,8 @@ Item {
         if (name === "idle_to_typing_progressive_blur_and_zoom") {
             const placeholder = findByObjectName(lockScreen, "lockPasswordPlaceholder");
             const surfaceShader = findByObjectName(lockScreen, "lockGlassSurfaceShader");
-            const glyphShader = findByObjectName(lockScreen, "lockGlassGlyphShader");
             if (!assertTrue(placeholder !== null && placeholder.visible, "Expected Enter Password placeholder visible while empty")) return;
-            if (!assertTrue(surfaceShader !== null && glyphShader !== null, "Expected Liquid Glass ShaderEffect nodes to instantiate")) return;
+            if (!assertTrue(surfaceShader !== null, "Expected Liquid Glass Surface ShaderEffect node to instantiate")) return;
             if (!assertTrue(Math.abs(lockScreen.targetBlur) < 0.001, "Expected 0 idle targetBlur, got " + lockScreen.targetBlur)) return;
             if (!assertTrue(Math.abs(lockScreen.targetBackdropScale - 1.0) < 0.001, "Expected 1.0 idle scale, got " + lockScreen.targetBackdropScale)) return;
 
@@ -365,10 +364,10 @@ Item {
             const progressRow = findByObjectName(lockScreen, "lockMediaProgressRow");
             if (!assertTrue(clockCol !== null && dateText !== null && clockText !== null && expandedCover !== null && expandedImg !== null && progressRow !== null,
                             "Missing clock, date, expanded cover, expanded cover image, or progress row")) return;
-            if (!assertTrue(clockCol.clockPointSize >= 64 && clockCol.clockPointSize <= 96,
-                            "Expected refined clockPointSize in [64, 96], got " + clockCol.clockPointSize)) return;
-            if (!assertTrue(clockCol.spacing <= -36,
-                            "Expected tight date-to-clock negative spacing canceling shadow/ascent headroom, got " + clockCol.spacing)) return;
+            if (!assertTrue(clockCol.clockPixelSize >= 76 && clockCol.clockPixelSize <= 148,
+                            "Expected clean macOS clockPixelSize in [76, 148], got " + clockCol.clockPixelSize)) return;
+            if (!assertTrue(clockCol.spacing <= -10,
+                            "Expected tight date-to-clock negative spacing, got " + clockCol.spacing)) return;
             if (!assertTrue(expandedImg.cache === false && expandedImg.sourceSize.width >= 200,
                             "Expanded cover must keep cache=false and fixed sourceSize")) return;
             if (!assertTrue(progressRow.visible === true, "Normal track must show progress bar")) return;
@@ -461,30 +460,60 @@ Item {
             return;
         }
 
-        if (name === "session_actions_visibility_and_dispatch") {
-            const sessionRow = findByObjectName(lockScreen, "lockSessionActionsRow");
-            const sleepBtn = findByObjectName(lockScreen, "lockSleepButton");
-            const switchBtn = findByObjectName(lockScreen, "lockSwitchUserButton");
-            if (!assertTrue(sessionRow !== null && sleepBtn !== null && switchBtn !== null,
-                            "Missing session action controls")) return;
+        if (name === "top_status_bar_and_promptless_unlock") {
+            const statusRow = findByObjectName(lockScreen, "lockTopStatusRow");
+            const kbBtn = findByObjectName(lockScreen, "lockKeyboardButton");
+            const wifiPill = findByObjectName(lockScreen, "lockWifiPill");
+            const batPill = findByObjectName(lockScreen, "lockBatteryPill");
+            if (!assertTrue(statusRow !== null && kbBtn !== null && wifiPill !== null && batPill !== null,
+                            "Missing top-right Liquid Glass Keyboard/Wi-Fi/Battery status controls")) return;
+            if (!assertTrue(findByObjectName(lockScreen, "lockSubmitButton") === null,
+                            "LockScreen password pill must be arrow-less (no lockSubmitButton)")) return;
+            if (!assertTrue(findByObjectName(lockScreen, "lockSessionActionsRow") === null,
+                            "LockScreen bottom edge must stay clean (no lockSessionActionsRow)")) return;
 
-            // Faithful to macOS Lock Screen: hidden by default even when supported.
-            lockScreen.promptEngaged = true;
-            if (!assertTrue(!sessionRow.visible && !sleepBtn.visible && !switchBtn.visible,
-                            "Session action buttons must stay hidden by default like macOS Lock Screen")) return;
+            // Battery hides cleanly on desktops without an internal battery and shows on laptops.
+            lockScreen.batteryOverride = { hasBattery: false, percent: 0, charging: false };
+            if (!assertTrue(!batPill.visible, "Battery pill must hide when hasBattery=false")) return;
+            lockScreen.batteryOverride = { hasBattery: true, percent: 84, charging: true };
+            if (!assertTrue(batPill.visible && lockScreen.batteryPercent === 84 && lockScreen.batteryCharging,
+                            "Battery pill must show live percentage and charging state")) return;
 
-            // Opt-in via config.showSessionActions exposes them and dispatches cleanly.
-            mockConfig.showSessionActions = true;
-            if (!assertTrue(sessionRow.visible && sleepBtn.visible && switchBtn.visible,
-                            "Expected session buttons visible when opted in and supported")) return;
-            sleepBtn.clicked();
-            switchBtn.clicked();
-            if (!assertTrue(mockSession.suspendCalls === 1, "suspend() not called")) return;
-            if (!assertTrue(mockSession.switchUserCalls === 1, "switchUser() not called")) return;
+            // Keyboard layout switching updates activeKeyboardShortName.
+            const mockKb = {
+                currentLayout: 0,
+                layouts: [
+                    { shortName: "br", longName: "Portuguese (Brazil)" },
+                    { shortName: "us", longName: "English (US)" }
+                ]
+            };
+            lockScreen.keyboardOverride = mockKb;
+            if (!assertTrue(lockScreen.activeKeyboardShortName === "BR",
+                            "Expected initial keyboard layout BR, got " + lockScreen.activeKeyboardShortName)) return;
+            lockScreen.selectKeyboardLayout(1);
+            if (!assertTrue(mockKb.currentLayout === 1, "selectKeyboardLayout(1) did not update currentLayout")) return;
 
-            mockSession.canSuspend = false;
-            mockSession.canSwitchUser = false;
-            if (!assertTrue(!sleepBtn.visible && !switchBtn.visible, "Session buttons must hide when unsupported")) return;
+            // Wi-Fi status reflects online/offline overrides cleanly.
+            lockScreen.wifiOverride = { linkType: "wifi", wirelessEnabled: true };
+            if (!assertTrue(lockScreen.wifiConnected === true, "Expected wifiConnected=true")) return;
+            lockScreen.wifiOverride = { linkType: "off", wirelessEnabled: false };
+            if (!assertTrue(lockScreen.wifiConnected === false, "Expected wifiConnected=false when off")) return;
+
+            // Promptless PAM success requires intentional Unlock confirmation (fingerprint flow).
+            const confirmBtn = findByObjectName(lockScreen, "lockConfirmUnlockButton");
+            if (!assertTrue(confirmBtn !== null && !confirmBtn.visible, "Confirm button must start hidden")) return;
+            lockScreen.authenticatorOverride = {
+                hadPrompt: false,
+                unlocked: false,
+                stopCalls: 0,
+                stopAuthenticating: function() { this.stopCalls += 1; },
+                startAuthenticating: function() {}
+            };
+            lockScreen.confirmUnlock = true;
+            if (!assertTrue(confirmBtn.visible, "Confirm Unlock pill must show on promptless PAM success")) return;
+            confirmBtn.clicked();
+            if (!assertTrue(lockScreen.unlockSucceeded === true, "Confirm Unlock click must complete unlock")) return;
+
             pass(name);
             return;
         }

@@ -11,32 +11,37 @@
 `LockScreen.qml` is a self-contained drop-in replacement for Plasma's lock screen UI
 (`/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml`).
 
-> **Scope note:** This component covers the session **Lock Screen**
-> (`kscreenlocker_greet`). A matching **First-Login Screen** (SDDM /
-> `plasmalogin`) reusing the same Liquid Glass shaders is being prepared in a
-> separate PR.
+> **Unified greeters:** Paired with the matching macOS Tahoe Liquid Glass
+> **First-Login Screen** for SDDM / `plasmalogin` in
+> [`src/offline/sddm/`](../sddm/README.md). Clock/date typography, compact
+> arrow-less password pill layout, and PAM/secret auto-clear safeguards were
+> inspired by `@0LostConnection` (PR #231).
 
 ### Features
 
 - **Qt 6 Liquid Glass (`ShaderEffect` `.frag.qsb` + `QtQuick.Effects.MultiEffect`):**
   replaces legacy `Qt5Compat.GraphicalEffects` with Tahoe's optical edge
   refraction, subtle RGB dispersion, and directional specular highlights
-  (`shaders/tahoe-glass-surface.frag.qsb` for cards/pills and
-  `shaders/tahoe-glass-glyph.frag.qsb` over 4× MSAA GPU `CurveRendering` for
-  clock/date numerals) over a shared pre-blurred backdrop (`blurMax: 32`,
-  `blur: 0.35`), plus progressive backdrop blur + `OutQuint` zoom as you type
-  your password. Degrades gracefully to `MultiEffect` / software rendering if
-  the `.frag.qsb` shaders are absent or GPU shaders are unavailable.
+  (`shaders/tahoe-glass-surface.frag.qsb` for status pills, popups, password
+  pill, and Now Playing card) paired with clean macOS flat translucent
+  `CurveRendering` clock/date typography, plus progressive backdrop blur +
+  `OutQuint` zoom as you type your password. Degrades gracefully to
+  `MultiEffect` / software rendering if `.frag.qsb` shaders or GPU acceleration
+  are unavailable.
+- **Top-right Liquid Glass status bar:** live Keyboard layout switcher,
+  read-only Wi-Fi/network indicator, and Battery indicator (auto-hides on
+  desktops without an internal battery) via dynamic Plasma 6 modules.
 - **Now Playing (MPRIS):** 3-row Liquid Glass media card (`radius: 28`) with
   rounded album artwork (click to expand with blurred cover backdrop),
   track/artist metadata, live elapsed/remaining progress bar with seeking, and
   Previous / Play-Pause / Next controls via `org.kde.plasma.private.mpris`
-  (respecting Plasma's `showMediaControls` setting).
+  plus a browser D-Bus companion bridge (respecting Plasma's `showMediaControls`
+  setting).
 - **Hardened PAM & multi-display safety:** keeps native `kscreenlocker_greet`
   PAM authentication with prompt gating (`pamTimeout` / `promptForSecret`),
-  Caps Lock indicator, non-destructive per-view wallpaper capture, and clean
-  macOS-faithful bottom corners (Sleep / Switch User buttons stay hidden by
-  default as on macOS Lock Screen and can be opted in via `showSessionActions`).
+  promptless biometric `Unlock` confirmation, 60s secret auto-clear, arrow-less
+  password pill with blinking caret, Caps Lock indicator, non-destructive
+  per-view wallpaper capture, and a clean bottom edge.
 - **Optional video wallpaper fallback:** setting `videoWallpaperSource` loads
   `QtMultimedia` dynamically on demand and degrades silently to the static
   Plasma wallpaper when unset or when `qml6-module-qtmultimedia` is not installed.

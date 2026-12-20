@@ -6,11 +6,12 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 // macOS Tahoe Liquid Glass login screen for SDDM 0.21+ (Qt 6 / Wayland & X11):
-// Reusable Liquid Glass .frag.qsb refraction shaders (surface + 4x MSAA
-// CurveRendering clock/date typography) with automatic MultiEffect/software
-// fallback, progressive blur + OutQuint zoom on typing, macOS user switcher
-// and manual "Other..." prompt, top-right session & keyboard layout glass
-// selectors, and bottom-center macOS Login Window power actions.
+// Clean macOS CurveRendering clock/date typography, Liquid Glass (.frag.qsb +
+// MultiEffect fallback) top-right Keyboard/Wi-Fi/Battery status bar & arrow-less
+// password pill, progressive backdrop blur + OutQuint zoom while typing, and
+// smooth vertical account selection with manual "Other..." sign-in.
+// Clock typography, vertical account picker transitions, compact password pill
+// proportions, and secret auto-clear UX inspired by @0LostConnection (PR #231).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -27,6 +28,8 @@ Item {
     property var userModelOverride: null
     property var sessionModelOverride: null
     property var keyboardOverride: null
+    property var wifiOverride: null
+    property var batteryOverride: null
     property var configOverride: null
     property var capsLockOverride: null
     property url backgroundOverride: ""
@@ -36,8 +39,8 @@ Item {
     property bool promptEngaged: false
     property bool authBusy: false
     property bool loginSucceeded: false
+    property bool choosingAccount: false
     property bool manualUserMode: false
-    property bool sessionMenuOpen: false
     property bool keyboardMenuOpen: false
     property int currentUserIndex: 0
     property int currentSessionIndex: 0
@@ -53,6 +56,7 @@ Item {
 
     readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
     readonly property real dpr: Math.max(1.0, Window.window ? Window.window.devicePixelRatio : 1.0)
+    readonly property var availableFonts: Qt.fontFamilies()
 
     // Resolve SDDM context properties safely without shadowing them.
     readonly property var activeSddm: sddmOverride !== null
@@ -91,13 +95,16 @@ Item {
         return fallback;
     }
 
-    readonly property string displayFamily: cfgString("displayFontFamily", "SF Pro Display")
-    readonly property string textFamily: cfgString("fontFamily", "SF Pro Text")
+    readonly property string configuredDisplay: cfgString("displayFontFamily", "SF Pro Display")
+    readonly property string configuredText: cfgString("fontFamily", "SF Pro Text")
+    readonly property string displayFamily: availableFonts.indexOf(configuredDisplay) >= 0 ? configuredDisplay : "sans-serif"
+    readonly property string clockFamily: availableFonts.indexOf("SF Pro Rounded") >= 0 ? "SF Pro Rounded" : displayFamily
+    readonly property string textFamily: availableFonts.indexOf(configuredText) >= 0 ? configuredText : displayFamily
+
     readonly property bool showClockSetting: cfgBool("showClock", true)
     readonly property string clockFormatSetting: cfgString("clockFormat", "HH:mm")
     readonly property string dateFormatSetting: cfgString("dateFormat", "dddd, d MMMM")
     readonly property bool showOtherUserSetting: cfgBool("showOtherUser", true)
-    readonly property bool showHostnameSetting: cfgBool("showHostname", false)
     readonly property string backgroundType: cfgString("type", "image")
     readonly property color fallbackBackgroundColor: cfgString("color", "#101520")
 
@@ -137,8 +144,8 @@ Item {
             : (capsLockHost.locked))
 
     readonly property int userCount: userRepeater.count
-    readonly property bool showUserList: {
-        if (manualUserMode || userCount === 0) return false;
+    readonly property bool enumerableUsers: {
+        if (userCount === 0) return false;
         if (activeUserModel && activeUserModel.containsAllUsers === false) return false;
         if (activeUserModel && activeUserModel.disableAvatarsThreshold !== undefined
                 && Number(activeUserModel.disableAvatarsThreshold) > 0
@@ -147,6 +154,8 @@ Item {
         }
         return true;
     }
+    readonly property bool showUserList: !manualUserMode && enumerableUsers
+    readonly property bool canChooseAccount: enumerableUsers && (userCount > 1 || showOtherUserSetting)
 
     readonly property Item activeUserEntry: showUserList && currentUserIndex >= 0 && currentUserIndex < userRepeater.count
         ? userRepeater.itemAt(currentUserIndex)
@@ -172,30 +181,42 @@ Item {
     }
 
     readonly property int sessionCount: sessionRepeater.count
-    readonly property Item activeSessionEntry: currentSessionIndex >= 0 && currentSessionIndex < sessionRepeater.count
-        ? sessionRepeater.itemAt(currentSessionIndex)
-        : null
-    readonly property string activeSessionName: activeSessionEntry && activeSessionEntry.sessionName
-        ? String(activeSessionEntry.sessionName)
-        : sddmText("Plasma")
 
+    // Top-right Liquid Glass status bar derived state (Keyboard, Wi-Fi, Battery).
     readonly property var keyboardLayouts: activeKeyboard && activeKeyboard.layouts
         ? activeKeyboard.layouts : []
     readonly property int keyboardLayoutIndex: activeKeyboard && activeKeyboard.currentLayout !== undefined
-        ? Math.max(0, Math.min(keyboardLayouts.length - 1, Number(activeKeyboard.currentLayout)))
+        ? Math.max(0, Math.min(Math.max(0, keyboardLayouts.length - 1), Number(activeKeyboard.currentLayout)))
         : 0
     readonly property string activeKeyboardShortName: {
-        if (keyboardLayouts.length === 0) return "";
-        const entry = keyboardLayouts[keyboardLayoutIndex];
-        if (!entry) return "";
-        const raw = entry.shortName || entry.longName || "";
-        return String(raw).trim().toUpperCase();
+        if (keyboardLayouts.length > 0) {
+            const entry = keyboardLayouts[keyboardLayoutIndex];
+            if (entry) {
+                const raw = entry.displayName || entry.shortName || entry.longName || "";
+                if (String(raw).trim().length > 0) return String(raw).trim().toUpperCase();
+            }
+        }
+        const loc = Qt.locale().name || "";
+        const parts = loc.split("_");
+        return parts.length > 1 ? parts[1].toUpperCase() : (parts[0] ? parts[0].toUpperCase() : "US");
     }
 
-    readonly property bool canSuspend: Boolean(activeSddm && activeSddm.canSuspend)
-    readonly property bool canReboot: Boolean(activeSddm && activeSddm.canReboot)
-    readonly property bool canPowerOff: Boolean(activeSddm && activeSddm.canPowerOff)
-    readonly property bool anyPowerAction: canSuspend || canReboot || canPowerOff
+    readonly property var activeWifi: wifiOverride !== null
+        ? wifiOverride
+        : wifiStatusHost.bridge
+    readonly property string wifiLinkType: activeWifi && activeWifi.linkType !== undefined
+        ? String(activeWifi.linkType)
+        : "wifi"
+    readonly property bool wifiConnected: wifiLinkType === "wifi" || wifiLinkType === "wired"
+
+    readonly property var activeBattery: batteryOverride !== null
+        ? batteryOverride
+        : batteryStatusHost.bridge
+    readonly property bool batteryVisible: Boolean(activeBattery && activeBattery.hasBattery)
+    readonly property int batteryPercent: activeBattery && activeBattery.percent !== undefined
+        ? Math.max(0, Math.min(100, Math.round(Number(activeBattery.percent))))
+        : 100
+    readonly property bool batteryCharging: Boolean(activeBattery && activeBattery.charging)
 
     property date now: new Date()
     Timer {
@@ -208,68 +229,62 @@ Item {
     function sddmText(text) {
         if (typeof textConstants !== "undefined" && textConstants) {
             if (text === "Enter Password" && textConstants.password) return String(textConstants.password);
+            if (text === "Username" && textConstants.userName) return String(textConstants.userName);
             if (text === "Login Failed" && textConstants.loginFailed) return String(textConstants.loginFailed);
-            if (text === "Sleep" && textConstants.suspend) return String(textConstants.suspend);
-            if (text === "Restart" && textConstants.reboot) return String(textConstants.reboot);
-            if (text === "Shut Down" && textConstants.shutdown) return String(textConstants.shutdown);
+            if (text === "Login Succeeded" && textConstants.loginSucceeded) return String(textConstants.loginSucceeded);
             if (text === "Caps Lock is on" && textConstants.capslockWarning) return String(textConstants.capslockWarning);
-        }
-        if (typeof i18nd === "function") {
-            return i18nd("plasma-desktop-sddm-theme", text);
         }
         return text;
     }
 
-    // Inline SF-style SVG vector paths (rendered via QtQuick.Shapes — zero
-    // data: URLs and zero icon-theme dependency inside the SDDM greeter).
     function glyphFillPath(name) {
-        if (name === "sleep") {
-            return "M20.35 15.35A8.5 8.5 0 0 1 8.65 3.65a8.5 8.5 0 1 0 11.7 11.7Z";
-        }
         if (name === "user") {
-            return "M12 4.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4ZM5.2 19.6c.7-3.4 3.4-5.4 6.8-5.4s6.1 2 6.8 5.4Z";
+            return "M12 4.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4ZM5 19.6c.7-3.4 3.4-5.4 7-5.4s6.3 2 7 5.4Z";
         }
-        if (name === "other-user") {
-            return "M9.5 4.8a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6ZM3.4 19.2c.6-3 3-4.9 6.1-4.9s5.5 1.9 6.1 4.9Z";
+        if (name === "wifi-dot") {
+            return "M12 17.2a1.65 1.65 0 1 0 0 3.3 1.65 1.65 0 0 0 0-3.3Z";
+        }
+        if (name === "bolt") {
+            return "M13.3 3.2L6.8 13h4.5l-.9 7.8L17.2 11h-4.5l.6-7.8Z";
         }
         return "";
     }
 
     function glyphStrokePath(name) {
-        if (name === "arrow-right") {
-            return "M4.5 12h14 M13 6.5L18.5 12 13 17.5";
-        }
-        if (name === "arrow-left") {
-            return "M19.5 12h-14 M11 6.5L5.5 12 11 17.5";
-        }
-        if (name === "restart") {
-            return "M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.5 4.5v4h-4";
-        }
-        if (name === "shutdown") {
-            return "M12 3.5v8.5 M7.2 6.4a7.5 7.5 0 1 0 9.6 0";
-        }
-        if (name === "session") {
-            return "M4 6.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 16V8A1.5 1.5 0 0 1 4 6.5Z M8.5 20.5h7";
-        }
         if (name === "keyboard") {
-            return "M3.5 7h17a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 15.5v-7A1.5 1.5 0 0 1 3.5 7Z M6 10.5h1.5 M10 10.5h1.5 M14 10.5h1.5 M17.5 10.5h1 M7 14h10";
+            return "M3.2 6.5h17.6a1.7 1.7 0 0 1 1.7 1.7v7.6a1.7 1.7 0 0 1-1.7 1.7H3.2a1.7 1.7 0 0 1-1.7-1.7V8.2a1.7 1.7 0 0 1 1.7-1.7Z M6 10.5h.5 M9.2 10.5h.5 M12.4 10.5h.5 M15.6 10.5h.5 M18 10.5h.5 M7.5 14h9";
         }
         if (name === "check") {
-            return "M5 12.5l4.5 4.5L19 7.5";
+            return "M5 12.5L9.8 17.2L19 7.8";
         }
-        if (name === "other-user") {
-            return "M18.5 7.5v6 M15.5 10.5h6";
+        if (name === "wifi") {
+            return "M2.4 9.0a13.6 13.6 0 0 1 19.2 0 M5.8 12.4a8.9 8.9 0 0 1 12.4 0 M9.1 15.7a4.2 4.2 0 0 1 5.8 0";
+        }
+        if (name === "wifi-off") {
+            return "M2.4 9.0a13.6 13.6 0 0 1 19.2 0 M5.8 12.4a8.9 8.9 0 0 1 12.4 0 M4.2 4.2L19.8 19.8";
+        }
+        if (name === "wired") {
+            return "M4 6h16v9H4Z M9 15v3 M15 15v3 M7 18h10";
+        }
+        if (name === "chevron-down") {
+            return "M5.5 9.0L12.0 15.5L18.5 9.0";
         }
         return "";
     }
 
     function closeMenus() {
-        sessionMenuOpen = false;
         keyboardMenuOpen = false;
     }
 
+    function clearSecret() {
+        secretClearTimer.stop();
+        passwordField.text = "";
+    }
+
     function focusPrimaryInput() {
-        if (!showUserList && usernameField.text.trim().length === 0) {
+        if (choosingAccount) {
+            accountListView.forceActiveFocus();
+        } else if (!showUserList && usernameField.text.length === 0) {
             usernameField.forceActiveFocus();
         } else {
             passwordField.forceActiveFocus();
@@ -277,8 +292,9 @@ Item {
     }
 
     function engagePrompt() {
+        closeMenus();
         promptEngaged = true;
-        if (passwordField.text.length === 0 && !authBusy && !manualUserMode) {
+        if (passwordField.text.length === 0 && !authBusy) {
             idleTimer.restart();
         } else {
             idleTimer.stop();
@@ -287,54 +303,57 @@ Item {
     }
 
     function resetToIdle() {
-        closeMenus();
-        passwordField.text = "";
-        authBusy = false;
+        clearSecret();
         statusMessage = "";
         statusIsError = false;
         promptEngaged = false;
-        if (userCount > 0) {
-            manualUserMode = false;
-            usernameField.text = "";
-        }
+        closeMenus();
         idleTimer.stop();
         focusPrimaryInput();
+    }
+
+    function showAccounts() {
+        if (!canChooseAccount || authBusy) return;
+        clearSecret();
+        usernameField.text = "";
+        statusMessage = "";
+        statusIsError = false;
+        promptEngaged = false;
+        closeMenus();
+        choosingAccount = true;
+        accountListView.currentIndex = Math.max(0, Math.min(userCount - 1, currentUserIndex));
+        accountListView.positionViewAtIndex(accountListView.currentIndex, ListView.Contain);
+        accountListView.forceActiveFocus();
+    }
+
+    function selectAccount(index) {
+        if (authBusy) return;
+        accountListView.navigating = false;
+        clearSecret();
+        usernameField.text = "";
+        statusMessage = "";
+        statusIsError = false;
+        closeMenus();
+        if (index < 0) {
+            manualUserMode = true;
+            choosingAccount = false;
+            promptEngaged = true;
+            usernameField.forceActiveFocus();
+            return;
+        }
+        if (index >= userCount) return;
+        manualUserMode = false;
+        currentUserIndex = index;
+        choosingAccount = false;
+        passwordField.forceActiveFocus();
     }
 
     function selectUser(index) {
-        if (index < 0 || index >= userCount) return;
-        closeMenus();
-        manualUserMode = false;
-        currentUserIndex = index;
-        passwordField.text = "";
-        statusMessage = "";
-        statusIsError = false;
-        engagePrompt();
-    }
-
-    function stepUser(delta) {
-        if (!showUserList || userCount <= 1) return;
-        const next = (currentUserIndex + delta + userCount) % userCount;
-        selectUser(next);
+        selectAccount(index);
     }
 
     function enterManualUserMode() {
-        closeMenus();
-        manualUserMode = true;
-        usernameField.text = "";
-        passwordField.text = "";
-        statusMessage = "";
-        statusIsError = false;
-        promptEngaged = true;
-        idleTimer.stop();
-        usernameField.forceActiveFocus();
-    }
-
-    function selectSession(index) {
-        if (index < 0 || index >= sessionCount) return;
-        currentSessionIndex = index;
-        sessionMenuOpen = false;
-        focusPrimaryInput();
+        selectAccount(-1);
     }
 
     function selectKeyboardLayout(index) {
@@ -346,6 +365,7 @@ Item {
 
     function submitLogin() {
         closeMenus();
+        if (choosingAccount || authBusy) return;
         const dm = root.activeSddm;
         const user = root.selectedUsername;
         const secret = passwordField.text;
@@ -362,6 +382,7 @@ Item {
         root.statusMessage = "";
         root.statusIsError = false;
         idleTimer.stop();
+        secretClearTimer.stop();
         const sessionIdx = root.sessionCount > 0
             ? Math.max(0, Math.min(root.sessionCount - 1, root.currentSessionIndex))
             : 0;
@@ -380,6 +401,7 @@ Item {
             currentSessionIndex = 0;
         }
         manualUserMode = false;
+        choosingAccount = enumerableUsers && userCount > 1;
     }
 
     // Optional KDE KeyboardIndicator Caps Lock fallback when SDDM's keyboard
@@ -412,6 +434,85 @@ Item {
                 dynamicState.destroy();
                 dynamicState = null;
             }
+        }
+    }
+
+    // Dynamic read-only Plasma 6 Wi-Fi & Battery hosts (safe try/catch fallback
+    // when optional KDE modules are absent or on desktops without battery).
+    Item {
+        id: wifiStatusHost
+        visible: false
+        property var bridge: null
+
+        Component.onCompleted: {
+            if (root.wifiOverride !== null) return;
+            const qml =
+                "import QtQuick\n"
+                + "import QtQml.Models\n"
+                + "import org.kde.plasma.networkmanagement as Network\n"
+                + "QtObject {\n"
+                + "    id: netBridge\n"
+                + "    property var enabledConn: Network.EnabledConnections {}\n"
+                + "    property var links: Network.NetworkModel {}\n"
+                + "    property var activeLinks: Instantiator {\n"
+                + "        model: netBridge.links\n"
+                + "        delegate: QtObject {\n"
+                + "            required property var model\n"
+                + "            readonly property bool up: model.ConnectionState === Network.Enums.Activated\n"
+                + "            readonly property bool wifi: model.Type === Network.Enums.Wireless\n"
+                + "            readonly property bool wired: model.Type === Network.Enums.Wired\n"
+                + "        }\n"
+                + "    }\n"
+                + "    readonly property bool wirelessEnabled: Boolean(enabledConn.wirelessEnabled)\n"
+                + "    readonly property string linkType: {\n"
+                + "        let wired = false;\n"
+                + "        for (let i = 0; i < activeLinks.count; ++i) {\n"
+                + "            const item = activeLinks.objectAt(i);\n"
+                + "            if (!item || !item.up) continue;\n"
+                + "            if (item.wifi) return 'wifi';\n"
+                + "            if (item.wired) wired = true;\n"
+                + "        }\n"
+                + "        if (wired) return 'wired';\n"
+                + "        return wirelessEnabled ? 'disconnected' : 'off';\n"
+                + "    }\n"
+                + "}\n";
+            try {
+                bridge = Qt.createQmlObject(qml, wifiStatusHost, "TahoeSddmWifiStatus");
+            } catch (err) {
+                bridge = null;
+            }
+        }
+        Component.onDestruction: {
+            if (bridge) { bridge.destroy(); bridge = null; }
+        }
+    }
+
+    Item {
+        id: batteryStatusHost
+        visible: false
+        property var bridge: null
+
+        Component.onCompleted: {
+            if (root.batteryOverride !== null) return;
+            const qml =
+                "import QtQuick\n"
+                + "import org.kde.plasma.private.battery as Power\n"
+                + "QtObject {\n"
+                + "    id: batBridge\n"
+                + "    property var ctrl: Power.BatteryControlModel {}\n"
+                + "    readonly property bool hasBattery: Boolean(ctrl.hasInternalBatteries)\n"
+                + "    readonly property int percent: Math.max(0, Math.min(100, Math.round(Number(ctrl.percent) || 0)))\n"
+                + "    readonly property bool charging: ctrl.state === Power.BatteryControlModel.Charging\n"
+                + "    readonly property bool pluggedIn: Boolean(ctrl.pluggedIn)\n"
+                + "}\n";
+            try {
+                bridge = Qt.createQmlObject(qml, batteryStatusHost, "TahoeSddmBatteryStatus");
+            } catch (err) {
+                bridge = null;
+            }
+        }
+        Component.onDestruction: {
+            if (bridge) { bridge.destroy(); bridge = null; }
         }
     }
 
@@ -456,7 +557,7 @@ Item {
 
         function onLoginFailed() {
             root.authBusy = false;
-            passwordField.text = "";
+            root.clearSecret();
             root.statusMessage = root.sddmText("Login Failed");
             root.statusIsError = true;
             root.promptEngaged = true;
@@ -467,6 +568,7 @@ Item {
 
         function onLoginSucceeded() {
             root.authBusy = false;
+            root.clearSecret();
             root.loginSucceeded = true;
             root.statusMessage = "";
             root.statusIsError = false;
@@ -474,29 +576,39 @@ Item {
         }
 
         function onInformationMessage(message) {
-            if (message && String(message).length > 0) {
-                root.statusMessage = String(message);
-                root.statusIsError = false;
-                statusClearTimer.restart();
-            }
+            if (!message || String(message).length === 0) return;
+            root.statusMessage = String(message);
+            root.statusIsError = false;
+            statusClearTimer.restart();
         }
 
         function onErrorMessage(message) {
-            if (message && String(message).length > 0) {
-                root.statusMessage = String(message);
-                root.statusIsError = true;
-                statusClearTimer.restart();
-            }
+            if (!message || String(message).length === 0) return;
+            root.statusMessage = String(message);
+            root.statusIsError = true;
+            statusClearTimer.restart();
+            rejectShake.restart();
         }
     }
 
     Timer {
         id: idleTimer
-        interval: 15000
+        interval: 14000
         repeat: false
         onTriggered: {
-            if (passwordField.text.length === 0 && !root.authBusy && !root.manualUserMode && !root.sessionMenuOpen && !root.keyboardMenuOpen) {
+            if (passwordField.text.length === 0 && !root.authBusy && !root.manualUserMode && root.statusMessage.length === 0) {
                 root.promptEngaged = false;
+            }
+        }
+    }
+
+    Timer {
+        id: secretClearTimer
+        interval: 60000
+        repeat: false
+        onTriggered: {
+            if (!root.authBusy && passwordField.text.length > 0) {
+                root.resetToIdle();
             }
         }
     }
@@ -514,21 +626,21 @@ Item {
         }
     }
 
-    // SDDM greeter window activation workaround (mirrors Plasma Breeze theme).
     Timer {
         id: initialFocusTimer
-        interval: 180
-        running: !root.suppressFocusTimerForTest
+        interval: 80
         repeat: false
         onTriggered: root.focusPrimaryInput()
     }
 
     Component.onCompleted: {
         initModelDefaults();
-        focusPrimaryInput();
+        if (!suppressFocusTimerForTest) {
+            initialFocusTimer.start();
+        }
     }
 
-    // ── Wallpaper Backdrop + Progressive Blur & OutQuint Zoom ────────────────
+    // ── Wallpaper Host & Progressive Blur / OutQuint Zoom Pipeline ───────────
     Item {
         id: wallpaperHost
         anchors.fill: parent
@@ -536,9 +648,9 @@ Item {
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.darker(root.fallbackBackgroundColor, 1.15) }
-                GradientStop { position: 0.55; color: root.fallbackBackgroundColor }
-                GradientStop { position: 1.0; color: Qt.lighter(root.fallbackBackgroundColor, 1.25) }
+                GradientStop { position: 0.0; color: Qt.lighter(root.fallbackBackgroundColor, 1.35) }
+                GradientStop { position: 0.52; color: root.fallbackBackgroundColor }
+                GradientStop { position: 1.0; color: Qt.darker(root.fallbackBackgroundColor, 1.4) }
             }
         }
 
@@ -549,8 +661,11 @@ Item {
             asynchronous: false
             cache: true
             fillMode: Image.PreserveAspectCrop
-            smooth: true
             source: root.resolvedBackgroundUrl
+            sourceSize: Qt.size(
+                Math.max(1, Math.ceil(root.width * root.dpr)),
+                Math.max(1, Math.ceil(root.height * root.dpr))
+            )
             visible: status === Image.Ready
         }
     }
@@ -562,7 +677,7 @@ Item {
         visible: false
         hideSource: false
         smooth: true
-        live: !root.softwareRendering && root.backdropBlurActive
+        live: true
     }
 
     Item {
@@ -570,22 +685,23 @@ Item {
         objectName: "sddmBackdropEffectClip"
         anchors.fill: parent
         clip: true
-        visible: !root.softwareRendering && root.backdropBlurActive
+        visible: root.backdropBlurActive
 
         MultiEffect {
             id: backdropBlur
             objectName: "sddmBackdropBlur"
             anchors.fill: parent
-            source: !root.softwareRendering ? backdropSource : null
+            source: backdropSource
             autoPaddingEnabled: false
             blurEnabled: true
             blurMax: 64
             blur: root.targetBlur
-            saturation: 0.18 * blur
-            brightness: -0.08 * blur
 
             Behavior on blur {
-                NumberAnimation { duration: 480; easing.type: Easing.OutQuint }
+                NumberAnimation {
+                    duration: 520
+                    easing.type: Easing.OutQuint
+                }
             }
 
             transform: Scale {
@@ -596,24 +712,16 @@ Item {
                 yScale: root.targetBackdropScale
 
                 Behavior on xScale {
-                    NumberAnimation { duration: 520; easing.type: Easing.OutQuint }
+                    NumberAnimation { duration: 600; easing.type: Easing.OutQuint }
                 }
                 Behavior on yScale {
-                    NumberAnimation { duration: 520; easing.type: Easing.OutQuint }
+                    NumberAnimation { duration: 600; easing.type: Easing.OutQuint }
                 }
             }
         }
     }
 
-    // Software-backend progressive dimming fallback.
-    Rectangle {
-        anchors.fill: parent
-        visible: root.softwareRendering && root.effectiveBlur > 0.001
-        color: Qt.rgba(0.04, 0.06, 0.10, 0.42 * root.effectiveBlur)
-    }
-
-    // Shared gently pre-blurred scene (blurMax: 32, blur: 0.35) refracted by
-    // every Liquid Glass pill, button, menu, and clock glyph.
+    // ── Shared Liquid Glass Scene Texture (Single Blurred Pass for All Pills)
     ShaderEffectSource {
         id: glassRawSource
         anchors.fill: parent
@@ -633,8 +741,9 @@ Item {
         visible: false
         autoPaddingEnabled: false
         blurEnabled: true
-        blurMax: 32
-        blur: 0.35
+        blurMax: 40
+        blur: 0.62
+        saturation: 0.14
     }
 
     ShaderEffectSource {
@@ -647,28 +756,30 @@ Item {
         live: !root.softwareRendering
     }
 
-    // Subtle top/bottom legibility vignette over any light or dark wallpaper.
+    // Adaptive top/bottom legibility vignette matching LockScreen.qml.
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
             GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.20 + 0.14 * root.effectiveBlur) }
-            GradientStop { position: 0.32; color: Qt.rgba(0, 0, 0, 0.02 * root.effectiveBlur) }
-            GradientStop { position: 0.66; color: Qt.rgba(0, 0, 0, 0.06 * root.effectiveBlur) }
+            GradientStop { position: 0.34; color: Qt.rgba(0, 0, 0, 0.02 * root.effectiveBlur) }
+            GradientStop { position: 0.68; color: Qt.rgba(0, 0, 0, 0.06 * root.effectiveBlur) }
             GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.34 + 0.16 * root.effectiveBlur) }
         }
     }
 
-    // Click empty backdrop to dismiss menus and re-focus input.
+    // Click anywhere on background to dismiss popups and focus primary input.
     MouseArea {
         anchors.fill: parent
         onPressed: function(mouse) {
             root.closeMenus();
-            root.engagePrompt();
+            if (!root.choosingAccount) {
+                root.engagePrompt();
+            }
             mouse.accepted = false;
         }
     }
 
-    // ── Reusable SF-Style Vector Icon (QtQuick.Shapes) ───────────────────────
+    // ── Reusable SF-Style Vector Icon (QtQuick.Shapes — zero data: URLs) ─────
     component TahoeGlyph: Item {
         id: glyph
         property string glyphName: ""
@@ -699,7 +810,7 @@ Item {
             ShapePath {
                 fillColor: "transparent"
                 strokeColor: glyph.strokeData.length > 0 ? glyph.color : "transparent"
-                strokeWidth: glyph.glyphName === "session" || glyph.glyphName === "keyboard" ? 1.8 : 2.1
+                strokeWidth: 2.0
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.RoundJoin
                 PathSvg { path: glyph.strokeData }
@@ -707,7 +818,59 @@ Item {
         }
     }
 
-    // ── Reusable Crystal Liquid Glass Surface (QSB + MultiEffect fallback) ──
+    // ── macOS Vector Battery Indicator (used inside Liquid Glass status pill) ─
+    component BatteryGlyph: Item {
+        id: batGlyph
+        property int percent: 100
+        property bool charging: false
+        implicitWidth: 24
+        implicitHeight: 12
+
+        Rectangle {
+            id: batBody
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 3
+            height: parent.height
+            radius: 3
+            color: "transparent"
+            border.width: 1.2
+            border.color: Qt.rgba(1, 1, 1, 0.86)
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.leftMargin: 2
+                anchors.verticalCenter: parent.verticalCenter
+                height: parent.height - 4
+                width: Math.max(2, Math.round((parent.width - 4) * Math.max(0, Math.min(100, batGlyph.percent)) / 100.0))
+                radius: 1.4
+                color: batGlyph.charging
+                    ? "#4cd964"
+                    : (batGlyph.percent <= 20 ? "#ff453a" : "white")
+            }
+
+            TahoeGlyph {
+                anchors.centerIn: parent
+                width: 9
+                height: 9
+                visible: batGlyph.charging
+                glyphName: "bolt"
+                color: "#0b140d"
+            }
+        }
+
+        Rectangle {
+            anchors.left: batBody.right
+            anchors.leftMargin: 1
+            anchors.verticalCenter: parent.verticalCenter
+            width: 2
+            height: 5
+            radius: 1
+            color: Qt.rgba(1, 1, 1, 0.72)
+        }
+    }
+
+    // ── Reusable Crystal Liquid Glass Surface (QSB refraction + MultiEffect fallback)
     component GlassSurface: Item {
         id: surface
         property real cornerRadius: height / 2
@@ -753,7 +916,7 @@ Item {
             property vector2d backdropSize: Qt.vector2d(Math.max(1, root.width), Math.max(1, root.height))
             property vector2d backdropOrigin: Qt.vector2d(surface.scenePos.x - surface.pad, surface.scenePos.y - surface.pad)
             property real pad: surface.pad
-            property real cornerRadius: surface.cornerRadius
+            property real cornerRadius: Math.min(surface.cornerRadius, Math.min(surface.width, surface.height) * 0.5)
             property real refractionBand: surface.refractionBand
             property real refractionStrength: surface.refractionStrength
             property real chromaticDrift: surface.chromaticDrift
@@ -764,38 +927,39 @@ Item {
             property real focusBoost: surface.focusedRing ? 0.22 : 0.0
         }
 
+        // Software / missing-shader fallback (never combines maskEnabled + shadowEnabled).
         Rectangle {
             id: surfaceFallbackMask
             anchors.fill: parent
             radius: surface.cornerRadius
             color: "white"
             visible: false
-            layer.enabled: !root.softwareRendering && !surface.useShader
+            layer.enabled: !surface.useShader && !root.softwareRendering
             layer.smooth: true
-            layer.samples: 4
-            layer.textureSize: Qt.size(
-                Math.max(1, Math.round(width * root.dpr)),
-                Math.max(1, Math.round(height * root.dpr))
-            )
         }
 
         ShaderEffectSource {
             id: surfaceFallbackBackdrop
             anchors.fill: parent
-            sourceItem: !surface.useShader && !root.softwareRendering ? glassSceneTex : null
+            sourceItem: !surface.useShader && !root.softwareRendering
+                ? (root.backdropBlurActive ? backdropEffectClip : wallpaperHost)
+                : null
             sourceRect: Qt.rect(surface.scenePos.x, surface.scenePos.y, surface.width, surface.height)
             visible: false
             hideSource: false
             smooth: true
-            live: surface.visible && !surface.useShader && !root.softwareRendering
+            live: !surface.useShader && !root.softwareRendering
         }
 
         MultiEffect {
             anchors.fill: parent
             source: !surface.useShader && !root.softwareRendering ? surfaceFallbackBackdrop : null
-            visible: surface.visible && !surface.useShader && !root.softwareRendering
+            visible: !surface.useShader && !root.softwareRendering
             autoPaddingEnabled: false
-            saturation: 0.26
+            blurEnabled: true
+            blurMax: 44
+            blur: 0.72
+            saturation: 0.24
             maskEnabled: true
             maskSource: surfaceFallbackMask
             maskThresholdMin: 0.5
@@ -806,384 +970,261 @@ Item {
             anchors.fill: parent
             visible: !surface.useShader
             radius: surface.cornerRadius
-            color: Qt.rgba(0.09, 0.095, 0.105, root.softwareRendering ? Math.min(0.56, surface.tintOpacity + 0.26) : surface.tintOpacity)
+            color: Qt.rgba(0.09, 0.095, 0.105, root.softwareRendering ? Math.min(0.58, surface.tintOpacity + 0.26) : surface.tintOpacity)
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, surface.focusedRing ? 0.46 : 0.24)
+            border.color: Qt.rgba(1, 1, 1, surface.focusedRing ? 0.48 : 0.24)
         }
     }
 
-    // ── macOS Tahoe Crystal Liquid Glass Typography (Clock & Date) ───────────
-    component GlassText: Item {
-        id: glassText
-        property string label: ""
-        property real pointSize: 92
-        property int fontWeight: Font.Bold
-        property real refractPx: 5.5
-        property real bevelGain: 3.0
-        property real dispersion: 0.05
-        property real frostMix: 0.22
-        property real saturation: 1.28
-        property real lift: 0.08
-        property real rimStrength: 0.42
-        property real rimBlur: 0.20
-        property int rimBlurMax: 12
-        property real shadowOpacity: 0.24
-        property real shadowOffsetY: 3
-        property bool capitalize: false
-        property real padX: 24
-        property real padY: 16
+    // ── Reusable Qt 6 Circular User Avatar (MultiEffect mask — pure Qt 6) ───
+    component AvatarCircle: Item {
+        id: av
+        property url pictureUrl: ""
+        property string title: ""
+        property bool showGenericUserIcon: false
+        implicitWidth: 48
+        implicitHeight: width
 
-        implicitWidth: Math.ceil((measure.implicitWidth + padX * 2) / 2) * 2
-        implicitHeight: Math.ceil((measure.implicitHeight + padY * 2) / 2) * 2
-
-        function resolveOrigin() {
-            let px = 0;
-            let py = 0;
-            let cur = glassText;
-            while (cur && cur !== root) {
-                px += cur.x;
-                py += cur.y;
-                cur = cur.parent;
-            }
-            return Qt.point(px, py);
-        }
-
-        readonly property point scenePos: !root.softwareRendering ? resolveOrigin() : Qt.point(0, 0)
-        readonly property bool useShader: !root.softwareRendering
-            && glyphGlassShader.status !== ShaderEffect.Error
-
-        Text {
-            id: measure
-            visible: false
-            text: glassText.label
-            font.family: root.displayFamily
-            font.weight: glassText.fontWeight
-            font.pointSize: glassText.pointSize
-            font.capitalization: glassText.capitalize ? Font.Capitalize : Font.MixedCase
-        }
-
-        Text {
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: 2
-            visible: !glassText.useShader
-            text: glassText.label
-            color: Qt.rgba(0, 0, 0, 0.36)
-            font.family: root.displayFamily
-            font.weight: glassText.fontWeight
-            font.pointSize: glassText.pointSize
-            font.capitalization: glassText.capitalize ? Font.Capitalize : Font.MixedCase
-        }
-        Text {
-            anchors.centerIn: parent
-            visible: !glassText.useShader
-            text: glassText.label
-            color: Qt.rgba(1, 1, 1, Math.min(0.95, 0.62 + glassText.frostMix * 0.35))
-            font.family: root.displayFamily
-            font.weight: glassText.fontWeight
-            font.pointSize: glassText.pointSize
-            font.capitalization: glassText.capitalize ? Font.Capitalize : Font.MixedCase
-        }
-
-        readonly property size nativeTextureSize: Qt.size(
-            Math.max(1, Math.round(width * root.dpr)),
-            Math.max(1, Math.round(height * root.dpr))
-        )
-
-        Item {
-            id: glyphMaskItem
+        Rectangle {
+            id: avMask
             anchors.fill: parent
+            radius: width / 2
+            color: "white"
             visible: false
             layer.enabled: !root.softwareRendering
             layer.smooth: true
             layer.samples: 4
-            layer.textureSize: glassText.nativeTextureSize
-            Text {
-                anchors.centerIn: parent
-                text: glassText.label
-                color: "white"
-                antialiasing: true
-                renderType: Text.CurveRendering
-                font.family: root.displayFamily
-                font.weight: glassText.fontWeight
-                font.pointSize: glassText.pointSize
-                font.capitalization: glassText.capitalize ? Font.Capitalize : Font.MixedCase
+            layer.textureSize: Qt.size(
+                Math.max(1, Math.round(width * root.dpr)),
+                Math.max(1, Math.round(height * root.dpr))
+            )
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            visible: avImage.status !== Image.Ready
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#7aa6e0" }
+                GradientStop { position: 1.0; color: "#3b5680" }
             }
         }
 
-        MultiEffect {
-            id: glyphMaskSoft
-            anchors.fill: parent
-            visible: false
-            layer.enabled: !root.softwareRendering
-            layer.smooth: true
-            source: !root.softwareRendering ? glyphMaskItem : null
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blurMax: glassText.rimBlurMax
-            blur: glassText.rimBlur
+        TahoeGlyph {
+            anchors.centerIn: parent
+            width: Math.round(parent.width * 0.50)
+            height: width
+            visible: avImage.status !== Image.Ready && av.showGenericUserIcon
+            glyphName: "user"
+            opacity: 0.92
         }
 
-        Item {
-            id: glyphShadowRaw
+        Text {
+            anchors.centerIn: parent
+            visible: avImage.status !== Image.Ready && !av.showGenericUserIcon
+            text: av.title.length > 0 ? av.title.charAt(0).toUpperCase() : "U"
+            color: "white"
+            font.family: root.displayFamily
+            font.pixelSize: Math.round(parent.width * 0.44)
+            font.weight: Font.DemiBold
+        }
+
+        Image {
+            id: avImage
             anchors.fill: parent
-            visible: false
-            layer.enabled: !root.softwareRendering
+            asynchronous: true
+            cache: false
+            fillMode: Image.PreserveAspectCrop
+            source: av.pictureUrl
+            sourceSize: Qt.size(Math.ceil(128 * root.dpr), Math.ceil(128 * root.dpr))
+            visible: root.softwareRendering && status === Image.Ready
+            layer.enabled: status === Image.Ready && !root.softwareRendering
             layer.smooth: true
-            MultiEffect {
-                x: 0
-                y: glassText.shadowOffsetY
-                width: parent.width
-                height: parent.height
-                source: !root.softwareRendering ? glyphMaskItem : null
-                autoPaddingEnabled: false
-                blurEnabled: true
-                blurMax: 28
-                blur: 0.56
-                colorization: 1.0
-                colorizationColor: "black"
-            }
         }
 
         MultiEffect {
             anchors.fill: parent
-            source: !root.softwareRendering ? glyphShadowRaw : null
-            visible: glassText.useShader && glassText.shadowOpacity > 0.001
+            source: !root.softwareRendering ? avImage : null
+            visible: !root.softwareRendering && avImage.status === Image.Ready
             autoPaddingEnabled: false
             maskEnabled: true
-            maskSource: glyphMaskItem
-            maskInverted: true
+            maskSource: avMask
             maskThresholdMin: 0.5
             maskSpreadAtMin: 1.0
-            opacity: glassText.shadowOpacity
         }
 
-        ShaderEffect {
-            id: glyphGlassShader
-            objectName: "sddmGlassGlyphShader"
+        Rectangle {
             anchors.fill: parent
-            visible: glassText.useShader
-            fragmentShader: Qt.resolvedUrl("shaders/tahoe-glass-glyph.frag.qsb")
-
-            property variant backdropTex: glassSceneTex
-            property variant glyphMask: glyphMaskItem
-            property variant glyphHeight: glyphMaskSoft
-            property vector2d itemSize: Qt.vector2d(Math.max(1, width), Math.max(1, height))
-            property vector2d backdropSize: Qt.vector2d(Math.max(1, root.width), Math.max(1, root.height))
-            property vector2d backdropOrigin: Qt.vector2d(glassText.scenePos.x, glassText.scenePos.y)
-            property real refractPx: glassText.refractPx
-            property real bevelGain: glassText.bevelGain
-            property real dispersion: glassText.dispersion
-            property real frostMix: glassText.frostMix
-            property real saturation: glassText.saturation
-            property real lift: glassText.lift
-            property real rimStrength: glassText.rimStrength
+            radius: width / 2
+            color: "transparent"
+            border.width: 1.25
+            border.color: Qt.rgba(1, 1, 1, 0.46)
         }
     }
 
-    // ── Top-Right macOS Login Window Status Controls (Session & Keyboard) ────
-    Row {
+    // ── Animated Panel Container (smooth account picker <-> sign-in transition,
+    //    inspired by @0LostConnection PR #231) ────────────────────────────────
+    component TransitionPanel: FocusScope {
+        id: panel
+        required property bool shown
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Math.max(32, Math.round(root.height * 0.068))
+        enabled: shown && !root.loginSucceeded
+        visible: shown || opacity > 0.01
+        opacity: shown && !root.loginSucceeded ? 1.0 : 0.0
+        scale: shown ? 1.0 : 0.975
+        transformOrigin: Item.Bottom
+
+        Behavior on opacity {
+            SequentialAnimation {
+                PauseAnimation { duration: panel.shown ? 70 : 0 }
+                NumberAnimation { duration: panel.shown ? 200 : 110; easing.type: Easing.InOutQuad }
+            }
+        }
+        Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        transform: Translate {
+            y: panel.shown ? 0 : 12
+            Behavior on y { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        }
+    }
+
+    // ── Top-Right macOS Liquid Glass Status Capsule (Keyboard · Battery · Wi-Fi)
+    Item {
         id: topStatusRow
         objectName: "sddmTopStatusRow"
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: 18
-        anchors.rightMargin: 22
-        spacing: 10
+        anchors.topMargin: 14
+        anchors.rightMargin: 18
+        width: statusContentRow.implicitWidth + 22
+        height: 28
+        z: 25
         opacity: root.loginSucceeded ? 0.0 : 1.0
-        z: 20
 
-        Behavior on opacity {
-            NumberAnimation { duration: 320; easing.type: Easing.OutQuint }
-        }
-
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.showHostnameSetting && root.activeSddm && root.activeSddm.hostName
-                && String(root.activeSddm.hostName).length > 0
-            text: root.activeSddm && root.activeSddm.hostName ? String(root.activeSddm.hostName) : ""
-            color: Qt.rgba(1, 1, 1, 0.80)
-            font.family: root.textFamily
-            font.pixelSize: 12
-            font.weight: Font.Medium
-        }
-
-        QQC.AbstractButton {
-            id: keyboardButton
-            objectName: "sddmKeyboardButton"
-            visible: root.keyboardLayouts.length > 1
-            implicitWidth: keyboardRow.implicitWidth + 22
-            implicitHeight: 30
-            hoverEnabled: true
-            focusPolicy: Qt.TabFocus
-            Accessible.name: root.sddmText("Keyboard Layout")
-            onClicked: {
-                root.sessionMenuOpen = false;
-                root.keyboardMenuOpen = !root.keyboardMenuOpen;
-            }
-
-            background: GlassSurface {
-                cornerRadius: height / 2
-                tintOpacity: keyboardButton.down ? 0.32 : (keyboardButton.hovered || root.keyboardMenuOpen ? 0.27 : 0.20)
-                refractionBand: 14
-                refractionStrength: 12
-                chromaticDrift: 0.07
-                rimStrength: 0.50
-                shadowStrength: 0.36
-                focusedRing: root.keyboardMenuOpen
-            }
-
-            contentItem: Row {
-                id: keyboardRow
-                anchors.centerIn: parent
-                spacing: 6
-                TahoeGlyph {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 14
-                    height: 14
-                    glyphName: "keyboard"
-                    opacity: 0.92
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.activeKeyboardShortName
-                    color: "white"
-                    font.family: root.textFamily
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                }
-            }
-        }
-
-        QQC.AbstractButton {
-            id: sessionButton
-            objectName: "sddmSessionButton"
-            visible: root.sessionCount > 1
-            implicitWidth: Math.min(220, sessionRow.implicitWidth + 24)
-            implicitHeight: 30
-            hoverEnabled: true
-            focusPolicy: Qt.TabFocus
-            Accessible.name: root.sddmText("Desktop Session")
-            onClicked: {
-                root.keyboardMenuOpen = false;
-                root.sessionMenuOpen = !root.sessionMenuOpen;
-            }
-
-            background: GlassSurface {
-                cornerRadius: height / 2
-                tintOpacity: sessionButton.down ? 0.32 : (sessionButton.hovered || root.sessionMenuOpen ? 0.27 : 0.20)
-                refractionBand: 14
-                refractionStrength: 12
-                chromaticDrift: 0.07
-                rimStrength: 0.50
-                shadowStrength: 0.36
-                focusedRing: root.sessionMenuOpen
-            }
-
-            contentItem: Row {
-                id: sessionRow
-                anchors.centerIn: parent
-                spacing: 6
-                TahoeGlyph {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 14
-                    height: 14
-                    glyphName: "session"
-                    opacity: 0.92
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.activeSessionName
-                    color: "white"
-                    font.family: root.textFamily
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                    elide: Text.ElideRight
-                    width: Math.min(implicitWidth, 168)
-                }
-            }
-        }
-    }
-
-    // Floating Liquid Glass Session Picker Popup
-    Item {
-        id: sessionPopup
-        objectName: "sddmSessionPopup"
-        anchors.top: topStatusRow.bottom
-        anchors.right: topStatusRow.right
-        anchors.topMargin: 8
-        width: 224
-        height: sessionPopupCol.implicitHeight + 16
-        visible: opacity > 0.01
-        opacity: root.sessionMenuOpen && root.sessionCount > 1 ? 1.0 : 0.0
-        scale: root.sessionMenuOpen ? 1.0 : 0.95
-        transformOrigin: Item.TopRight
-        z: 30
-
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
-        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: 280; easing.type: Easing.OutQuint } }
 
         GlassSurface {
             anchors.fill: parent
-            cornerRadius: 16
-            tintOpacity: 0.32
-            refractionBand: 20
-            refractionStrength: 16
-            rimStrength: 0.58
-            shadowStrength: 0.58
+            cornerRadius: height / 2
+            tintOpacity: root.keyboardMenuOpen ? 0.24 : 0.16
+            refractionBand: 14
+            refractionStrength: 14
+            chromaticDrift: 0.07
+            rimStrength: 0.48
+            shadowStrength: 0.34
         }
 
-        Column {
-            id: sessionPopupCol
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: 8
-            spacing: 2
+        Row {
+            id: statusContentRow
+            anchors.centerIn: parent
+            spacing: 12
 
-            Repeater {
-                model: root.activeSessionModel
-                delegate: QQC.AbstractButton {
-                    id: sessItem
-                    required property int index
-                    required property var model
-                    readonly property var rec: model && model.modelData !== undefined ? model.modelData : model
-                    readonly property string itemName: rec && rec.name !== undefined
-                        ? String(rec.name) : ""
-                    readonly property bool selected: index === root.currentSessionIndex
-                    width: sessionPopupCol.width
-                    height: 30
-                    hoverEnabled: true
-                    onClicked: root.selectSession(index)
+            // 1. Keyboard Input Source (macOS style: label + tiny keyboard badge on right)
+            QQC.AbstractButton {
+                id: keyboardButton
+                objectName: "sddmKeyboardButton"
+                anchors.verticalCenter: parent.verticalCenter
+                implicitWidth: keyboardRow.implicitWidth + 6
+                implicitHeight: 22
+                hoverEnabled: true
+                focusPolicy: Qt.TabFocus
+                Accessible.name: root.sddmText("Keyboard Layout")
+                onClicked: {
+                    if (root.keyboardLayouts.length > 1) {
+                        root.keyboardMenuOpen = !root.keyboardMenuOpen;
+                    }
+                }
 
-                    background: Rectangle {
-                        radius: 8
-                        color: sessItem.down
-                            ? Qt.rgba(1, 1, 1, 0.24)
-                            : (sessItem.hovered ? Qt.rgba(1, 1, 1, 0.14) : "transparent")
+                background: Rectangle {
+                    radius: height / 2
+                    color: root.keyboardMenuOpen
+                        ? Qt.rgba(1, 1, 1, 0.22)
+                        : (keyboardButton.hovered ? Qt.rgba(1, 1, 1, 0.14) : "transparent")
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                }
+
+                contentItem: Row {
+                    id: keyboardRow
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.activeKeyboardShortName
+                        color: "white"
+                        font.family: root.textFamily
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
                     }
 
-                    contentItem: RowLayout {
+                    TahoeGlyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 15
+                        height: 15
+                        glyphName: "keyboard"
+                        opacity: 0.92
+                    }
+                }
+            }
+
+            // 2. Battery (macOS style: percentage + filled rounded battery capsule; auto-hides on desktops)
+            Item {
+                id: batteryPill
+                objectName: "sddmBatteryPill"
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.batteryVisible
+                width: batteryRow.implicitWidth
+                height: 22
+
+                Row {
+                    id: batteryRow
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.batteryPercent + "%"
+                        color: "white"
+                        font.family: root.textFamily
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                    }
+
+                    BatteryGlyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        percent: root.batteryPercent
+                        charging: root.batteryCharging
+                    }
+                }
+            }
+
+            // 3. Wi-Fi / Network (macOS far-right crisp 3-arc Wi-Fi glyph)
+            Item {
+                id: wifiPill
+                objectName: "sddmWifiPill"
+                anchors.verticalCenter: parent.verticalCenter
+                width: 17
+                height: 22
+
+                Item {
+                    anchors.centerIn: parent
+                    width: 16
+                    height: 16
+
+                    TahoeGlyph {
                         anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        spacing: 8
+                        glyphName: root.wifiLinkType === "wired"
+                            ? "wired"
+                            : (root.wifiLinkType === "off" ? "wifi-off" : "wifi")
+                        opacity: root.wifiConnected ? 0.96 : 0.45
+                    }
 
-                        TahoeGlyph {
-                            Layout.preferredWidth: 13
-                            Layout.preferredHeight: 13
-                            glyphName: "check"
-                            opacity: sessItem.selected ? 0.96 : 0.0
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            text: sessItem.itemName
-                            color: "white"
-                            font.family: root.textFamily
-                            font.pixelSize: 12
-                            font.weight: sessItem.selected ? Font.DemiBold : Font.Normal
-                            elide: Text.ElideRight
-                        }
+                    TahoeGlyph {
+                        anchors.fill: parent
+                        visible: root.wifiLinkType === "wifi" || root.wifiLinkType === "disconnected"
+                        glyphName: "wifi-dot"
+                        opacity: root.wifiConnected ? 0.96 : 0.45
                     }
                 }
             }
@@ -1231,9 +1272,14 @@ Item {
                 delegate: QQC.AbstractButton {
                     id: kbItem
                     required property int index
-                    required property var modelData
-                    readonly property string itemLabel: modelData
-                        ? String(modelData.longName || modelData.shortName || "") : ""
+                    required property var model
+                    readonly property var rec: model && model.modelData !== undefined ? model.modelData : model
+                    readonly property string itemName: {
+                        if (!rec) return "";
+                        const longN = rec.longName ? String(rec.longName) : "";
+                        const shortN = rec.displayName ? String(rec.displayName) : (rec.shortName ? String(rec.shortName) : "");
+                        return longN.length > 0 ? longN : shortN.toUpperCase();
+                    }
                     readonly property bool selected: index === root.keyboardLayoutIndex
                     width: keyboardPopupCol.width
                     height: 30
@@ -1262,7 +1308,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: kbItem.itemLabel
+                            text: kbItem.itemName
                             color: "white"
                             font.family: root.textFamily
                             font.pixelSize: 12
@@ -1275,14 +1321,17 @@ Item {
         }
     }
 
-    // ── Top Liquid Glass Date & Clock (Exact Approved macOS Tahoe Spacing) ───
+    // ── Top macOS Date & Clock (flat translucent CurveRendering typography
+    //    inspired by @0LostConnection PR #231 — no heavy 3D refraction) ─────
     Column {
         id: clockColumn
         objectName: "sddmClockColumn"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: Math.max(18, root.height * 0.052)
-        spacing: -(dateGlass.padY + clockGlass.padY + Math.round(clockPointSize * 0.28))
+        anchors.topMargin: Math.max(24, Math.round(root.height * 0.072))
+        readonly property real clockPixelSize: Math.round(Math.min(148, Math.max(76, root.height * 0.132)))
+        readonly property real datePixelSize: Math.max(16, Math.round(clockPixelSize * 0.195))
+        spacing: -Math.round(clockPixelSize * 0.14)
         transformOrigin: Item.Top
         visible: root.showClockSetting
         opacity: root.loginSucceeded ? 0.0 : (1.0 - 0.12 * root.typingProgress)
@@ -1291,664 +1340,508 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 420; easing.type: Easing.OutQuint } }
         Behavior on scale { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
 
-        readonly property real datePointSize: Math.round(Math.max(15, Math.min(20, root.height * 0.022)))
-        readonly property real clockPointSize: Math.round(Math.max(64, Math.min(96, root.height * 0.106)))
-
-        GlassText {
-            id: dateGlass
+        Text {
+            id: dateText
             objectName: "sddmDateText"
             anchors.horizontalCenter: parent.horizontalCenter
-            label: Qt.locale().toString(root.now, root.dateFormatSetting)
-            pointSize: clockColumn.datePointSize
-            fontWeight: Font.DemiBold
-            padY: 12
-            refractPx: 2.0
-            bevelGain: 2.4
-            dispersion: 0.03
-            frostMix: 0.72
-            saturation: 1.16
-            lift: 0.10
-            rimStrength: 0.18
-            rimBlur: 0.18
-            rimBlurMax: 8
-            shadowOpacity: 0.28
-            shadowOffsetY: 2
-            capitalize: true
+            text: Qt.locale().toString(root.now, root.dateFormatSetting)
+            font.capitalization: Font.Capitalize
+            color: "#e6ffffff"
+            font.family: root.displayFamily
+            font.pixelSize: clockColumn.datePixelSize
+            font.weight: Font.DemiBold
+            renderType: Text.CurveRendering
+            style: Text.Raised
+            styleColor: "#28000000"
         }
 
-        GlassText {
-            id: clockGlass
+        Text {
+            id: clockText
             objectName: "sddmClockText"
             anchors.horizontalCenter: parent.horizontalCenter
-            label: Qt.locale().toString(root.now, root.clockFormatSetting)
-            pointSize: clockColumn.clockPointSize
-            fontWeight: Font.Bold
-            padY: 14
-            refractPx: 5.5
-            bevelGain: 3.0
-            dispersion: 0.05
-            frostMix: 0.22
-            saturation: 1.28
-            lift: 0.08
-            rimStrength: 0.42
-            rimBlur: 0.20
-            rimBlurMax: 12
-            shadowOpacity: 0.24
-            shadowOffsetY: 3
+            text: Qt.locale().toString(root.now, root.clockFormatSetting)
+            font.family: root.clockFamily
+            font.weight: Font.Bold
+            font.pixelSize: clockColumn.clockPixelSize
+            font.letterSpacing: -clockColumn.clockPixelSize * 0.025
+            color: Qt.rgba(1, 1, 1, 0.76)
+            renderType: Text.CurveRendering
+            style: Text.Raised
+            styleColor: Qt.rgba(0, 0, 0, 0.14)
         }
     }
 
-    // ── Bottom-Center macOS Login Window Stack (User, Pills, Power Row) ──────
-    Column {
-        id: loginColumn
-        objectName: "sddmLoginColumn"
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.max(22, root.height * 0.044)
-        spacing: 10
-        opacity: root.loginSucceeded ? 0.0 : 1.0
+    // ── Vertical macOS Account Selector (inspired by @0LostConnection PR #231)
+    TransitionPanel {
+        id: accountPickerPanel
+        objectName: "sddmAccountPicker"
+        shown: root.choosingAccount
+        width: Math.min(root.width - 24, 212)
+        height: Math.min(accountListView.count * 54 + (otherUserBtn.visible ? 40 : 0), Math.round(root.height * 0.44))
 
-        Behavior on opacity { NumberAnimation { duration: 360; easing.type: Easing.OutQuint } }
+        ListView {
+            id: accountListView
+            objectName: "sddmUserList"
+            activeFocusOnTab: true
+            width: parent.width
+            height: parent.height - (otherUserBtn.visible ? otherUserBtn.height : 0)
+            clip: true
+            model: root.activeUserModel
+            boundsBehavior: Flickable.StopAtBounds
+            keyNavigationWraps: true
+            property bool navigating: false
 
-        transform: Translate { id: shakeTranslate }
-
-        SequentialAnimation {
-            id: rejectShake
-            loops: 2
-            NumberAnimation { target: shakeTranslate; property: "x"; to: -10; duration: 48; easing.type: Easing.InOutQuad }
-            NumberAnimation { target: shakeTranslate; property: "x"; to: 10; duration: 92; easing.type: Easing.InOutQuad }
-            NumberAnimation { target: shakeTranslate; property: "x"; to: 0; duration: 48; easing.type: Easing.InOutQuad }
-        }
-
-        // macOS-style horizontal user switcher when multiple users exist, or
-        // clean centered single avatar.
-        Row {
-            id: userSwitcherRow
-            objectName: "sddmUserSwitcher"
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 18
-            visible: root.showUserList
-
-            Repeater {
-                model: root.activeUserModel
-                delegate: Item {
-                    id: userTile
-                    required property int index
-                    required property var model
-                    readonly property var rec: model && model.modelData !== undefined ? model.modelData : model
-                    readonly property bool isSelected: index === root.currentUserIndex
-                    readonly property string tileUserName: rec && rec.name !== undefined
-                        ? String(rec.name) : ""
-                    readonly property string tileRealName: rec && rec.realName !== undefined && String(rec.realName).length > 0
-                        ? String(rec.realName) : tileUserName
-                    readonly property string tileIconRaw: rec && rec.icon !== undefined
-                        ? String(rec.icon) : ""
-                    readonly property url tileAvatarUrl: {
-                        if (tileIconRaw.length === 0) return "";
-                        if (tileIconRaw.indexOf("://") >= 0) return tileIconRaw;
-                        if (tileIconRaw.startsWith("/")) {
-                            return "file://" + tileIconRaw.split("/").map(encodeURIComponent).join("/");
-                        }
-                        return Qt.resolvedUrl(tileIconRaw);
-                    }
-                    readonly property real avatarDiam: isSelected ? 64 : 48
-
-                    width: root.userCount > 1 ? 78 : 68
-                    height: root.userCount > 1 ? 88 : 68
-                    opacity: isSelected ? 1.0 : (tileMouse.containsMouse ? 0.92 : 0.68)
-
-                    Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-
-                    Item {
-                        id: avatarBox
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: Math.round((64 - height) / 2)
-                        width: userTile.avatarDiam
-                        height: userTile.avatarDiam
-                        scale: tileMouse.containsMouse && !userTile.isSelected ? 1.06 : 1.0
-
-                        Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
-                        Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
-                        Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
-
-                        Rectangle {
-                            id: tileAvatarMask
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: "white"
-                            visible: false
-                            layer.enabled: !root.softwareRendering
-                            layer.smooth: true
-                            layer.samples: 4
-                            layer.textureSize: Qt.size(
-                                Math.max(1, Math.round(width * root.dpr)),
-                                Math.max(1, Math.round(height * root.dpr))
-                            )
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: Qt.rgba(0.14, 0.16, 0.21, 0.56)
-                            visible: tileAvatarImage.status !== Image.Ready
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-                            visible: tileAvatarImage.status !== Image.Ready
-                            text: userTile.tileRealName.length > 0 ? userTile.tileRealName.charAt(0).toUpperCase() : "U"
-                            color: "white"
-                            font.family: root.displayFamily
-                            font.pixelSize: Math.round(parent.width * 0.42)
-                            font.weight: Font.DemiBold
-                        }
-
-                        Image {
-                            id: tileAvatarImage
-                            anchors.fill: parent
-                            asynchronous: true
-                            cache: false
-                            fillMode: Image.PreserveAspectCrop
-                            source: userTile.tileAvatarUrl
-                            sourceSize: Qt.size(Math.ceil(128 * root.dpr), Math.ceil(128 * root.dpr))
-                            visible: status === Image.Ready
-                            layer.enabled: status === Image.Ready && !root.softwareRendering
-                            layer.smooth: true
-                            layer.effect: MultiEffect {
-                                autoPaddingEnabled: false
-                                maskEnabled: true
-                                maskSource: tileAvatarMask
-                                maskThresholdMin: 0.5
-                                maskSpreadAtMin: 1.0
-                            }
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: "transparent"
-                            border.width: userTile.isSelected ? 1.5 : 1
-                            border.color: Qt.rgba(1, 1, 1, userTile.isSelected ? 0.58 : 0.28)
-                        }
-
-                        MouseArea {
-                            id: tileMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.selectUser(userTile.index)
-                        }
-                    }
-
-                    Text {
-                        visible: root.userCount > 1
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        width: parent.width + 8
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        text: userTile.tileRealName
-                        color: userTile.isSelected ? "white" : Qt.rgba(1, 1, 1, 0.72)
-                        font.family: root.textFamily
-                        font.pixelSize: userTile.isSelected ? 13 : 12
-                        font.weight: userTile.isSelected ? Font.DemiBold : Font.Medium
-                    }
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+                    navigating = true;
                 }
+                event.accepted = false;
             }
-        }
+            Keys.onReturnPressed: root.selectAccount(currentIndex)
+            Keys.onEnterPressed: root.selectAccount(currentIndex)
+            Keys.onSpacePressed: root.selectAccount(currentIndex)
+            Keys.onEscapePressed: root.selectAccount(Math.max(0, Math.min(count - 1, root.currentUserIndex)))
 
-        // Fallback generic user avatar in manual "Other..." prompt mode.
-        Item {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 64
-            height: 64
-            visible: !root.showUserList
+            QQC.ScrollBar.vertical: QQC.ScrollBar { policy: QQC.ScrollBar.AsNeeded }
 
-            Rectangle {
-                anchors.fill: parent
-                radius: width / 2
-                color: Qt.rgba(0.14, 0.16, 0.21, 0.56)
-                border.width: 1.5
-                border.color: Qt.rgba(1, 1, 1, 0.45)
-            }
-
-            TahoeGlyph {
-                anchors.centerIn: parent
-                width: 30
-                height: 30
-                glyphName: "user"
-                opacity: 0.90
-            }
-        }
-
-        // Active user's display name (shown for single user or manual "Other..." mode;
-        // multi-user tiles render each user's name centered directly below their avatar).
-        Text {
-            id: userDisplayName
-            objectName: "sddmUserName"
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: !root.showUserList || root.userCount <= 1
-            text: root.showUserList ? root.selectedRealName : root.sddmText("Other User")
-            color: "white"
-            font.family: root.textFamily
-            font.pixelSize: 15
-            font.weight: Font.DemiBold
-        }
-
-        // Manual username Liquid Glass pill (shown only in "Other..." mode or
-        // when userModel has no enumerable users).
-        Item {
-            id: usernamePill
-            objectName: "sddmUsernamePill"
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 236
-            height: 38
-            visible: !root.showUserList
-
-            GlassSurface {
-                anchors.fill: parent
-                cornerRadius: height / 2
-                tintOpacity: usernameField.activeFocus ? 0.25 : 0.20
-                refractionBand: 16
-                refractionStrength: 14
-                chromaticDrift: 0.08
-                rimStrength: 0.54
-                shadowStrength: 0.46
-                focusedRing: usernameField.activeFocus
-            }
-
-            Text {
-                anchors.left: parent.left
-                anchors.leftMargin: 16
-                anchors.right: parent.right
-                anchors.rightMargin: 16
-                anchors.verticalCenter: parent.verticalCenter
-                visible: usernameField.text.length === 0
-                text: root.sddmText("Username")
-                color: Qt.rgba(1, 1, 1, 0.58)
-                font.family: root.textFamily
-                font.pixelSize: 13
-                elide: Text.ElideRight
-            }
-
-            TextInput {
-                id: usernameField
-                objectName: "sddmUsernameField"
-                anchors.left: parent.left
-                anchors.leftMargin: 16
-                anchors.right: parent.right
-                anchors.rightMargin: 16
-                anchors.verticalCenter: parent.verticalCenter
-                color: "white"
-                selectionColor: Qt.rgba(1, 1, 1, 0.28)
-                selectedTextColor: "white"
-                horizontalAlignment: TextInput.AlignLeft
-                font.family: root.textFamily
-                font.pixelSize: 13
-                clip: true
-                enabled: !root.authBusy
-                cursorVisible: (activeFocus || (focus && root.manualUserMode)) && enabled
-                cursorDelegate: Item { width: 0; height: 0 }
-                KeyNavigation.tab: passwordField
-                Keys.onReturnPressed: passwordField.forceActiveFocus()
-                Keys.onEnterPressed: passwordField.forceActiveFocus()
-                Keys.onEscapePressed: root.resetToIdle()
-                onTextChanged: {
-                    if (text.length > 0 && !root.promptEngaged) {
-                        root.engagePrompt();
+            delegate: QQC.AbstractButton {
+                id: userRow
+                required property int index
+                required property var model
+                readonly property var rec: model && model.modelData !== undefined ? model.modelData : model
+                readonly property string tileUserName: rec && rec.name !== undefined ? String(rec.name) : ""
+                readonly property string tileRealName: rec && rec.realName !== undefined && String(rec.realName).length > 0
+                    ? String(rec.realName) : tileUserName
+                readonly property string tileIconRaw: rec && rec.icon !== undefined ? String(rec.icon) : ""
+                readonly property url tileAvatarUrl: {
+                    if (tileIconRaw.length === 0) return "";
+                    if (tileIconRaw.indexOf("://") >= 0) return tileIconRaw;
+                    if (tileIconRaw.startsWith("/")) {
+                        return "file://" + tileIconRaw.split("/").map(encodeURIComponent).join("/");
                     }
-                }
-                onTextEdited: {
-                    root.statusMessage = "";
-                    root.statusIsError = false;
-                    usernameCaretBlinkTimer.restart();
-                    usernameCaretBar.blinkOn = true;
+                    return Qt.resolvedUrl(tileIconRaw);
                 }
 
-                Rectangle {
-                    id: usernameCaretBar
-                    objectName: "sddmUsernameCaretBar"
-                    property bool blinkOn: true
-                    x: Math.max(0, Math.min(usernameField.width - width, Math.round(usernameField.cursorRectangle.x)))
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 2
-                    height: 17
-                    radius: 1
-                    color: "white"
-                    visible: (usernameField.activeFocus || (usernameField.focus && root.manualUserMode)) && usernameField.enabled
-                    opacity: blinkOn ? 0.96 : 0.0
-
-                    Behavior on opacity { NumberAnimation { duration: 110 } }
-
-                    Timer {
-                        id: usernameCaretBlinkTimer
-                        interval: 540
-                        repeat: true
-                        running: usernameCaretBar.visible
-                        onTriggered: usernameCaretBar.blinkOn = !usernameCaretBar.blinkOn
-                    }
-                }
-            }
-        }
-
-        // Liquid Glass Password Pill with crisp blinking white caret.
-        Item {
-            id: passwordPill
-            objectName: "sddmPasswordPill"
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 236
-            height: 38
-
-            GlassSurface {
-                anchors.fill: parent
-                cornerRadius: height / 2
-                tintOpacity: passwordField.activeFocus ? 0.25 : 0.20
-                refractionBand: 16
-                refractionStrength: 14
-                chromaticDrift: 0.08
-                rimStrength: 0.56
-                shadowStrength: 0.48
-                focusedRing: passwordField.activeFocus
-            }
-
-            Text {
-                id: passwordPlaceholder
-                objectName: "sddmPasswordPlaceholder"
-                anchors.left: parent.left
-                anchors.leftMargin: 18
-                anchors.right: submitBtn.left
-                anchors.rightMargin: 8
-                anchors.verticalCenter: parent.verticalCenter
-                visible: passwordField.text.length === 0
-                text: root.sddmText("Enter Password")
-                color: Qt.rgba(1, 1, 1, 0.58)
-                font.family: root.textFamily
-                font.pixelSize: 13
-                elide: Text.ElideRight
-            }
-
-            TextInput {
-                id: passwordField
-                objectName: "sddmPasswordField"
-                anchors.left: parent.left
-                anchors.leftMargin: 16
-                anchors.right: submitBtn.left
-                anchors.rightMargin: 8
-                anchors.verticalCenter: parent.verticalCenter
-                echoMode: TextInput.Password
-                passwordCharacter: "\u2022"
-                color: "white"
-                selectionColor: Qt.rgba(1, 1, 1, 0.28)
-                selectedTextColor: "white"
-                horizontalAlignment: TextInput.AlignLeft
-                font.family: root.textFamily
-                font.pixelSize: text.length > 0 ? 16 : 14
-                font.letterSpacing: text.length > 0 ? 1.5 : 0
-                clip: true
-                enabled: !root.authBusy
-                cursorVisible: (activeFocus || (focus && !root.manualUserMode)) && enabled
-                cursorDelegate: Item { width: 0; height: 0 }
-
-                onActiveFocusChanged: {
-                    if (activeFocus) {
-                        caretBlinkTimer.restart();
-                        caretBar.blinkOn = true;
-                    }
-                }
-                onTextChanged: {
-                    if (text.length > 0 && !root.promptEngaged) {
-                        root.engagePrompt();
-                    }
-                }
-                onTextEdited: {
-                    root.statusMessage = "";
-                    root.statusIsError = false;
-                    root.engagePrompt();
-                    caretBlinkTimer.restart();
-                    caretBar.blinkOn = true;
-                }
-                onAccepted: root.submitLogin()
-                Keys.onEscapePressed: root.resetToIdle()
-                Keys.onLeftPressed: function(event) {
-                    if (text.length === 0 && root.showUserList && root.userCount > 1) {
-                        root.stepUser(-1);
-                        event.accepted = true;
-                    } else {
-                        event.accepted = false;
-                    }
-                }
-                Keys.onRightPressed: function(event) {
-                    if (text.length === 0 && root.showUserList && root.userCount > 1) {
-                        root.stepUser(1);
-                        event.accepted = true;
-                    } else {
-                        event.accepted = false;
-                    }
-                }
-
-                Rectangle {
-                    id: caretBar
-                    objectName: "sddmPasswordCaretBar"
-                    property bool blinkOn: true
-                    x: Math.max(0, Math.min(passwordField.width - width, Math.round(passwordField.cursorRectangle.x)))
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 2
-                    height: 18
-                    radius: 1
-                    color: "white"
-                    visible: (passwordField.activeFocus || (passwordField.focus && !root.manualUserMode)) && passwordField.enabled
-                    opacity: blinkOn ? 0.96 : 0.0
-
-                    Behavior on opacity {
-                        NumberAnimation { duration: 110 }
-                    }
-
-                    Timer {
-                        id: caretBlinkTimer
-                        interval: 540
-                        repeat: true
-                        running: caretBar.visible
-                        onTriggered: caretBar.blinkOn = !caretBar.blinkOn
-                    }
-                }
-            }
-
-            QQC.AbstractButton {
-                id: submitBtn
-                objectName: "sddmSubmitButton"
-                anchors.right: parent.right
-                anchors.rightMargin: 6
-                anchors.verticalCenter: parent.verticalCenter
-                width: 26
-                height: 26
-                visible: passwordField.text.length > 0 || root.authBusy
-                enabled: !root.authBusy && passwordField.text.length > 0
-                hoverEnabled: true
+                width: accountListView.width
+                height: 54
                 focusPolicy: Qt.NoFocus
-                Accessible.name: root.sddmText("Log In")
-                onClicked: root.submitLogin()
+                hoverEnabled: true
+                Accessible.name: tileRealName
+                onClicked: root.selectAccount(index)
 
                 background: Rectangle {
-                    radius: width / 2
-                    color: submitBtn.down
-                        ? Qt.rgba(1, 1, 1, 0.36)
-                        : (submitBtn.hovered ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.20))
-                    border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.34)
+                    radius: 18
+                    color: userRow.down
+                        ? Qt.rgba(1, 1, 1, 0.30)
+                        : (userRow.hovered || (accountListView.activeFocus && accountListView.navigating && userRow.ListView.isCurrentItem)
+                            ? Qt.rgba(1, 1, 1, 0.16) : "transparent")
+                    Behavior on color { ColorAnimation { duration: 120 } }
                 }
 
-                contentItem: Item {
-                    TahoeGlyph {
-                        anchors.centerIn: parent
-                        width: 14
-                        height: 14
-                        glyphName: LayoutMirroring.enabled ? "arrow-left" : "arrow-right"
-                        opacity: submitBtn.enabled ? 0.96 : 0.45
-                    }
-                }
-            }
-        }
-
-        // Caps Lock warning pill (matches LockScreen style).
-        Rectangle {
-            id: capsLockBadge
-            objectName: "sddmCapsLockBadge"
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: root.capsLockActive
-            width: capsLockLabel.implicitWidth + 20
-            height: 24
-            radius: height / 2
-            color: Qt.rgba(0.95, 0.65, 0.14, 0.26)
-            border.width: 1
-            border.color: Qt.rgba(1.0, 0.80, 0.34, 0.56)
-
-            Text {
-                id: capsLockLabel
-                anchors.centerIn: parent
-                text: root.sddmText("Caps Lock is on")
-                color: Qt.rgba(1.0, 0.93, 0.72, 0.96)
-                font.family: root.textFamily
-                font.pixelSize: 11
-                font.weight: Font.Medium
-            }
-        }
-
-        // Status / Error message or subtle unlock hint.
-        Text {
-            id: statusLabel
-            objectName: "sddmStatusMessage"
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: root.statusMessage.length > 0
-                || root.authBusy
-                || (!root.capsLockActive && passwordField.text.length === 0)
-            text: root.statusMessage.length > 0
-                ? root.statusMessage
-                : (root.authBusy
-                    ? root.sddmText("Signing in…")
-                    : root.sddmText("Enter your password to sign in"))
-            color: root.statusIsError ? Qt.rgba(1.0, 0.64, 0.64, 0.98) : Qt.rgba(1, 1, 1, 0.66)
-            font.family: root.textFamily
-            font.pixelSize: 11
-            font.weight: root.statusIsError ? Font.DemiBold : Font.Normal
-        }
-
-        // ── Bottom-Center macOS Login Window Power Actions ───────────────────
-        Item {
-            width: 1
-            height: 6
-            visible: powerActionsRow.visible
-        }
-
-        Row {
-            id: powerActionsRow
-            objectName: "sddmPowerActionsRow"
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 28
-            visible: root.anyPowerAction || (root.showOtherUserSetting && root.userCount > 0)
-
-            component PowerButton: Column {
-                id: powerBtn
-                property string glyphName: ""
-                property string label: ""
-                property bool actionEnabled: true
-                property string buttonObjectName: ""
-                signal triggered()
-
-                spacing: 6
-                visible: actionEnabled
-
-                QQC.AbstractButton {
-                    id: circleBtn
-                    objectName: powerBtn.buttonObjectName
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 38
-                    height: 38
-                    hoverEnabled: true
-                    focusPolicy: Qt.TabFocus
-                    Accessible.name: powerBtn.label
-                    onClicked: powerBtn.triggered()
-
-                    background: GlassSurface {
-                        cornerRadius: height / 2
-                        tintOpacity: circleBtn.down ? 0.34 : (circleBtn.hovered ? 0.28 : 0.20)
-                        refractionBand: 16
-                        refractionStrength: 14
-                        chromaticDrift: 0.08
-                        rimStrength: 0.56
-                        shadowStrength: 0.44
-                        focusedRing: circleBtn.activeFocus
-                    }
-
-                    contentItem: Item {
-                        TahoeGlyph {
-                            anchors.centerIn: parent
-                            width: 17
-                            height: 17
-                            glyphName: powerBtn.glyphName
-                            opacity: circleBtn.hovered ? 1.0 : 0.92
-                        }
-                    }
+                AvatarCircle {
+                    x: 14
+                    width: 40
+                    anchors.verticalCenter: parent.verticalCenter
+                    title: userRow.tileRealName
+                    pictureUrl: userRow.tileAvatarUrl
                 }
 
                 Text {
+                    x: 66
+                    width: parent.width - x - 12
+                    height: parent.height
+                    text: userRow.tileRealName
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                    horizontalAlignment: Text.AlignLeft
+                    color: "white"
+                    font.family: root.textFamily
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                    style: Text.Raised
+                    styleColor: "#66000000"
+                }
+            }
+        }
+
+        QQC.AbstractButton {
+            id: otherUserBtn
+            objectName: "sddmOtherUserButton"
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 36
+            visible: root.showOtherUserSetting
+            hoverEnabled: true
+            text: root.sddmText("Other…")
+            onClicked: root.enterManualUserMode()
+            Keys.onReturnPressed: click()
+            Keys.onEnterPressed: click()
+
+            background: Rectangle {
+                radius: 14
+                color: otherUserBtn.down
+                    ? Qt.rgba(1, 1, 1, 0.24)
+                    : (otherUserBtn.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent")
+                Behavior on color { ColorAnimation { duration: 120 } }
+            }
+
+            contentItem: Text {
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: otherUserBtn.text
+                color: "white"
+                opacity: otherUserBtn.hovered || otherUserBtn.visualFocus ? 1.0 : 0.84
+                font.family: root.textFamily
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                style: Text.Raised
+                styleColor: "#66000000"
+            }
+        }
+    }
+
+    // ── Bottom-Center macOS Sign-In Panel (clean arrow-less Liquid Glass pill)
+    TransitionPanel {
+        id: loginPanel
+        objectName: "sddmLoginColumn"
+        shown: !root.choosingAccount
+        width: Math.min(root.width, 320)
+        height: loginStack.implicitHeight
+
+        Column {
+            id: loginStack
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 10
+            transform: Translate { id: shakeTranslate }
+
+            SequentialAnimation {
+                id: rejectShake
+                loops: 2
+                NumberAnimation { target: shakeTranslate; property: "x"; to: -10; duration: 48; easing.type: Easing.InOutQuad }
+                NumberAnimation { target: shakeTranslate; property: "x"; to: 10; duration: 92; easing.type: Easing.InOutQuad }
+                NumberAnimation { target: shakeTranslate; property: "x"; to: 0; duration: 48; easing.type: Easing.InOutQuad }
+            }
+
+            // Clickable Avatar + Account Name with chevron to return to vertical user list.
+            QQC.AbstractButton {
+                id: accountToggle
+                objectName: "sddmAccountToggle"
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.max(180, userDisplayName.implicitWidth + 36)
+                height: accountAvatar.height + 10 + userDisplayName.implicitHeight
+                enabled: root.canChooseAccount && !root.authBusy
+                hoverEnabled: true
+                Accessible.name: root.sddmText("Switch User")
+                onClicked: root.showAccounts()
+                Keys.onReturnPressed: click()
+                background: Item {}
+
+                AvatarCircle {
+                    id: accountAvatar
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: powerBtn.label
-                    color: Qt.rgba(1, 1, 1, circleBtn.hovered ? 0.96 : 0.78)
+                    anchors.top: parent.top
+                    width: 52
+                    title: root.showUserList ? root.selectedRealName : "?"
+                    pictureUrl: root.showUserList ? root.selectedAvatarUrl : ""
+                    showGenericUserIcon: !root.showUserList
+                    scale: accountToggle.enabled && accountToggle.down
+                        ? 0.96
+                        : (accountToggle.enabled && (accountToggle.hovered || accountToggle.visualFocus) ? 1.06 : 1.0)
+                    Behavior on scale { NumberAnimation { duration: 175; easing.type: Easing.OutCubic } }
+                }
+
+                Text {
+                    id: userDisplayName
+                    objectName: "sddmUserName"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    text: root.showUserList ? root.selectedRealName : root.sddmText("Other…")
+                    color: "white"
+                    font.family: root.textFamily
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                    style: Text.Raised
+                    styleColor: "#66000000"
+                }
+
+                TahoeGlyph {
+                    visible: accountToggle.enabled
+                    anchors.left: userDisplayName.right
+                    anchors.leftMargin: 5
+                    anchors.verticalCenter: userDisplayName.verticalCenter
+                    anchors.verticalCenterOffset: 1
+                    width: 11
+                    height: 11
+                    glyphName: "chevron-down"
+                    color: "white"
+                    opacity: accountToggle.hovered || accountToggle.visualFocus ? 1.0 : 0.82
+                }
+            }
+
+            // Manual username Liquid Glass pill (shown only in "Other..." mode or
+            // when userModel has no enumerable users).
+            Item {
+                id: usernamePill
+                objectName: "sddmUsernamePill"
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 192
+                height: 31
+                visible: !root.showUserList
+
+                GlassSurface {
+                    anchors.fill: parent
+                    cornerRadius: height / 2
+                    tintOpacity: usernameField.activeFocus ? 0.25 : 0.20
+                    refractionBand: 14
+                    refractionStrength: 18
+                    chromaticDrift: 0.09
+                    rimStrength: 0.54
+                    shadowStrength: 0.42
+                    focusedRing: usernameField.activeFocus
+                }
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 19
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: usernameField.text.length === 0
+                    text: root.sddmText("Username")
+                    color: Qt.rgba(1, 1, 1, 0.58)
+                    font.family: root.textFamily
+                    font.pixelSize: 13
+                    elide: Text.ElideRight
+                }
+
+                TextInput {
+                    id: usernameField
+                    objectName: "sddmUsernameField"
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "white"
+                    selectionColor: Qt.rgba(1, 1, 1, 0.30)
+                    selectedTextColor: "white"
+                    horizontalAlignment: TextInput.AlignLeft
+                    font.family: root.textFamily
+                    font.pixelSize: 13
+                    clip: true
+                    enabled: !root.authBusy
+                    cursorVisible: (activeFocus || (focus && root.manualUserMode)) && enabled
+                    cursorDelegate: Item { width: 0; height: 0 }
+                    KeyNavigation.tab: passwordField
+                    Keys.onReturnPressed: passwordField.forceActiveFocus()
+                    Keys.onEnterPressed: passwordField.forceActiveFocus()
+                    Keys.onEscapePressed: {
+                        if (text.length > 0) {
+                            text = "";
+                        } else if (root.canChooseAccount) {
+                            root.showAccounts();
+                        } else {
+                            root.resetToIdle();
+                        }
+                    }
+                    onTextChanged: {
+                        if (text.length > 0 && !root.promptEngaged) {
+                            root.engagePrompt();
+                        }
+                    }
+                    onTextEdited: {
+                        root.statusMessage = "";
+                        root.statusIsError = false;
+                        usernameCaretBlinkTimer.restart();
+                        usernameCaretBar.blinkOn = true;
+                    }
+
+                    Rectangle {
+                        id: usernameCaretBar
+                        objectName: "sddmUsernameCaretBar"
+                        property bool blinkOn: true
+                        x: Math.max(0, Math.min(usernameField.width - width, Math.round(usernameField.cursorRectangle.x)))
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 1.8
+                        height: 17
+                        radius: 0.9
+                        color: "white"
+                        visible: (usernameField.activeFocus || (usernameField.focus && root.manualUserMode)) && usernameField.enabled
+                        opacity: blinkOn ? 0.96 : 0.0
+
+                        Behavior on opacity { NumberAnimation { duration: 110 } }
+
+                        Timer {
+                            id: usernameCaretBlinkTimer
+                            interval: 540
+                            repeat: true
+                            running: usernameCaretBar.visible
+                            onTriggered: usernameCaretBar.blinkOn = !usernameCaretBar.blinkOn
+                        }
+                    }
+                }
+            }
+
+            // Clean arrow-less macOS Liquid Glass Password Pill (submit with Enter).
+            Item {
+                id: passwordPill
+                objectName: "sddmPasswordPill"
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 192
+                height: 31
+
+                GlassSurface {
+                    anchors.fill: parent
+                    cornerRadius: height / 2
+                    tintOpacity: passwordField.activeFocus ? 0.25 : 0.20
+                    refractionBand: 14
+                    refractionStrength: 18
+                    chromaticDrift: 0.09
+                    rimStrength: 0.54
+                    shadowStrength: 0.42
+                    focusedRing: passwordField.activeFocus
+                }
+
+                Text {
+                    id: passwordPlaceholder
+                    objectName: "sddmPasswordPlaceholder"
+                    anchors.left: parent.left
+                    anchors.leftMargin: 19
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: passwordField.text.length === 0
+                    text: root.sddmText("Enter Password")
+                    color: Qt.rgba(1, 1, 1, passwordField.activeFocus ? 0.56 : 0.72)
+                    font.family: root.textFamily
+                    font.pixelSize: 13
+                    elide: Text.ElideRight
+                }
+
+                TextInput {
+                    id: passwordField
+                    objectName: "sddmPasswordField"
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    echoMode: TextInput.Password
+                    passwordCharacter: "●"
+                    color: "white"
+                    selectionColor: Qt.rgba(1, 1, 1, 0.30)
+                    selectedTextColor: "white"
+                    horizontalAlignment: TextInput.AlignLeft
+                    font.family: root.textFamily
+                    font.pixelSize: text.length > 0 ? 15 : 13
+                    font.letterSpacing: text.length > 0 ? 1.4 : 0
+                    clip: true
+                    enabled: !root.authBusy
+                    cursorVisible: (activeFocus || (focus && !root.manualUserMode)) && enabled
+                    cursorDelegate: Item { width: 0; height: 0 }
+
+                    onActiveFocusChanged: {
+                        if (activeFocus) {
+                            caretBlinkTimer.restart();
+                            caretBar.blinkOn = true;
+                        }
+                    }
+                    onTextChanged: {
+                        if (text.length > 0 && !root.promptEngaged) {
+                            root.engagePrompt();
+                        }
+                    }
+                    onTextEdited: {
+                        root.statusMessage = "";
+                        root.statusIsError = false;
+                        root.engagePrompt();
+                        if (text.length > 0) {
+                            secretClearTimer.restart();
+                        } else {
+                            secretClearTimer.stop();
+                        }
+                        caretBlinkTimer.restart();
+                        caretBar.blinkOn = true;
+                    }
+                    onAccepted: root.submitLogin()
+                    Keys.onEscapePressed: {
+                        if (text.length > 0) {
+                            root.resetToIdle();
+                        } else if (root.canChooseAccount) {
+                            root.showAccounts();
+                        } else {
+                            root.resetToIdle();
+                        }
+                    }
+
+                    Rectangle {
+                        id: caretBar
+                        objectName: "sddmPasswordCaretBar"
+                        property bool blinkOn: true
+                        x: Math.max(0, Math.min(passwordField.width - width, Math.round(passwordField.cursorRectangle.x)))
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 1.8
+                        height: 17
+                        radius: 0.9
+                        color: "white"
+                        visible: (passwordField.activeFocus || (passwordField.focus && !root.manualUserMode)) && passwordField.enabled
+                        opacity: blinkOn ? 0.96 : 0.0
+
+                        Behavior on opacity { NumberAnimation { duration: 110 } }
+
+                        Timer {
+                            id: caretBlinkTimer
+                            interval: 540
+                            repeat: true
+                            running: caretBar.visible
+                            onTriggered: caretBar.blinkOn = !caretBar.blinkOn
+                        }
+                    }
+                }
+            }
+
+            // Caps Lock frosted warning badge.
+            Rectangle {
+                id: capsLockBadge
+                objectName: "sddmCapsLockBadge"
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.capsLockActive
+                width: capsLockLabel.implicitWidth + 22
+                height: 22
+                radius: height / 2
+                color: Qt.rgba(0.65, 0.45, 0.06, 0.56)
+                border.width: 1
+                border.color: Qt.rgba(1.0, 0.85, 0.45, 0.58)
+
+                Text {
+                    id: capsLockLabel
+                    anchors.centerIn: parent
+                    text: root.sddmText("Caps Lock is on")
+                    color: "white"
                     font.family: root.textFamily
                     font.pixelSize: 11
                     font.weight: Font.Medium
                 }
             }
 
-            PowerButton {
-                buttonObjectName: "sddmSleepButton"
-                glyphName: "sleep"
-                label: root.sddmText("Sleep")
-                actionEnabled: root.canSuspend
-                onTriggered: {
-                    if (root.activeSddm && typeof root.activeSddm.suspend === "function") {
-                        root.activeSddm.suspend();
-                    }
-                }
-            }
-
-            PowerButton {
-                buttonObjectName: "sddmRestartButton"
-                glyphName: "restart"
-                label: root.sddmText("Restart")
-                actionEnabled: root.canReboot
-                onTriggered: {
-                    if (root.activeSddm && typeof root.activeSddm.reboot === "function") {
-                        root.activeSddm.reboot();
-                    }
-                }
-            }
-
-            PowerButton {
-                buttonObjectName: "sddmShutdownButton"
-                glyphName: "shutdown"
-                label: root.sddmText("Shut Down")
-                actionEnabled: root.canPowerOff
-                onTriggered: {
-                    if (root.activeSddm && typeof root.activeSddm.powerOff === "function") {
-                        root.activeSddm.powerOff();
-                    }
-                }
-            }
-
-            PowerButton {
-                buttonObjectName: "sddmOtherUserButton"
-                glyphName: root.manualUserMode ? "user" : "other-user"
-                label: root.manualUserMode ? root.sddmText("Users") : root.sddmText("Other…")
-                actionEnabled: root.showOtherUserSetting && root.userCount > 0
-                onTriggered: {
-                    if (root.manualUserMode) {
-                        root.manualUserMode = false;
-                        root.focusPrimaryInput();
-                    } else {
-                        root.enterManualUserMode();
-                    }
-                }
+            // Status / Error message or subtle unlock hint.
+            Text {
+                id: statusLabel
+                objectName: "sddmStatusMessage"
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.statusMessage.length > 0
+                    || root.authBusy
+                    || (!root.capsLockActive && passwordField.text.length === 0)
+                text: root.statusMessage.length > 0
+                    ? root.statusMessage
+                    : (root.authBusy
+                        ? root.sddmText("Signing in…")
+                        : root.sddmText("Enter your password to sign in"))
+                color: root.statusIsError ? Qt.rgba(1.0, 0.64, 0.64, 0.98) : Qt.rgba(1, 1, 1, 0.66)
+                font.family: root.textFamily
+                font.pixelSize: 11
+                font.weight: root.statusIsError ? Font.DemiBold : Font.Normal
             }
         }
     }

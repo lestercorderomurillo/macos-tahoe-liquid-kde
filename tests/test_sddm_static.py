@@ -21,8 +21,6 @@ PROVENANCE_CANONICAL = "https://github.com/lestercorderomurillo/macos-tahoe-liqu
 REQUIRED_SHADERS = (
     "tahoe-glass-surface.frag",
     "tahoe-glass-surface.frag.qsb",
-    "tahoe-glass-glyph.frag",
-    "tahoe-glass-glyph.frag.qsb",
 )
 
 
@@ -81,25 +79,33 @@ def test_sddm_qml_qt6_purity_and_liquid_glass_contracts(repo: Path) -> None:
     assert "Text.CurveRendering" in text
     assert "layer.samples: 4" in text
 
-    # Reusable compiled Liquid Glass shaders + software fallback.
+    # Reusable compiled Liquid Glass surface shader + software fallback.
     assert "shaders/tahoe-glass-surface.frag.qsb" in text
-    assert "shaders/tahoe-glass-glyph.frag.qsb" in text
     assert "GraphicsInfo.Software" in text
 
-    # Core SDDM APIs, multi-user + Other... + Session + Keyboard + Power actions.
+    # Clean macOS UX contracts: vertical account selector, arrow-less pill,
+    # top-right Liquid Glass Keyboard / Wi-Fi / Battery ONLY (no Plasma session pill,
+    # no bottom power action buttons).
+    assert "sddmSessionButton" not in text
+    assert "sddmSessionPopup" not in text
+    assert "sddmPowerActionsRow" not in text
+    assert "sddmSubmitButton" not in text
+
     for symbol in (
         "activeSddm",
         ".login(",
         "onLoginFailed",
         "onLoginSucceeded",
-        "suspend()",
-        "reboot()",
-        "powerOff()",
         "capsLock",
         "currentLayout",
+        "sddmAccountPicker",
+        "sddmAccountToggle",
         "sddmPasswordCaretBar",
-        "sddmSessionPopup",
+        "sddmTopStatusRow",
+        "sddmKeyboardButton",
         "sddmKeyboardPopup",
+        "sddmWifiPill",
+        "sddmBatteryPill",
         "sddmOtherUserButton",
     ):
         assert symbol in text, f"Missing expected SDDM contract token: {symbol}"

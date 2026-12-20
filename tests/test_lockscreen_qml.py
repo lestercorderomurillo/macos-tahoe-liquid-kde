@@ -100,7 +100,7 @@ def _run_lockscreen_probe(
         "pam_info_error_and_caps_lock_status",
         "mpris_now_playing_card_visibility_and_controls",
         "video_wallpaper_fallback_without_multimedia",
-        "session_actions_visibility_and_dispatch",
+        "top_status_bar_and_promptless_unlock",
         "dual_view_wallpaper_non_destructive",
     ],
 )

@@ -121,7 +121,6 @@ def test_sddm_install_and_uninstall_wayland_and_permissions(sandbox: Path, tmp_p
 
     # Compiled .frag.qsb shipped, .frag source omitted from runtime install.
     assert (installed_theme / "shaders/tahoe-glass-surface.frag.qsb").is_file()
-    assert (installed_theme / "shaders/tahoe-glass-glyph.frag.qsb").is_file()
     assert list((installed_theme / "shaders").glob("*.frag")) == []
 
     # Safe 0755/0644 permissions (never world-writable 1777).

@@ -85,9 +85,8 @@ int main(int argc, char **argv) {
         "idle_to_typing_progressive_blur_and_zoom",
         "password_caret_and_caps_lock",
         "login_submit_failure_shake_and_success",
-        "multi_user_switcher_and_other_user_prompt",
-        "session_and_keyboard_selectors",
-        "power_actions_visibility_and_dispatch",
+        "vertical_account_picker_and_other_user_prompt",
+        "top_status_bar_keyboard_wifi_battery_clean_edges",
     ],
 )
 def test_sddm_offscreen_qml_probe(
