@@ -2053,5 +2053,11 @@
   "Sound Settings…": "Ses ayarları…",
   "Text and icon color": "Metin ve simge rengi",
   "Include or skip the optional Tahoe Terminal profile for Kitty.": "Kitty için isteğe bağlı Tahoe Terminal profilini ekleyin veya atlayın.",
-  "Terminal options require the installation wizard": "Uçbirim seçenekleri için kurulum sihirbazı gerekir"
+  "Terminal options require the installation wizard": "Uçbirim seçenekleri için kurulum sihirbazı gerekir",
+  "Login screen source files are missing.": "Giriş ekranı kaynak dosyaları eksik.",
+  "No writable SDDM or Plasma Login directory found; skipped.": "Yazılabilir SDDM veya Plasma Login dizini bulunamadı; atlandı.",
+  "Login screen theme": "Giriş ekranı teması",
+  "Login screen config": "Giriş ekranı yapılandırması",
+  "Login screen wallpaper": "Giriş ekranı duvar kağıdı",
+  "Login screen config has changed since install. Kept the existing file.": "Giriş ekranı yapılandırması kurulumdan bu yana değişmiş. Mevcut dosya korundu."
 }

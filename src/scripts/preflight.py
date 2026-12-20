@@ -114,8 +114,10 @@ def _allowed_roots() -> tuple[re.Pattern, ...]:
         *user_patterns,
         *qt_patterns,
         re.compile(r"^/etc/sddm\.conf\.d(/|$)"),
+        re.compile(r"^/etc/plasmalogin\.conf\.d(/|$)"),
         re.compile(r"^/etc/plymouth(/|$)"),
-        re.compile(r"^/usr/share/(kwin|licenses|locale|sounds|plasma|plymouth|wallpapers|mac-tahoe-liquid-kde)(/|$)"),
+        re.compile(r"^/usr/share/(kwin|licenses|locale|sounds|plasma|plymouth|sddm|wallpapers|mac-tahoe-liquid-kde)(/|$)"),
+        re.compile(r"^/var/lib/plasmalogin(/|$)"),
     )
 
 

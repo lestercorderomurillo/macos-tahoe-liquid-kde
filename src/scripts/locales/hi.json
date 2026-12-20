@@ -2053,5 +2053,11 @@
   "Sound Settings…": "ध्वनि सेटिंग्स…",
   "Text and icon color": "टेक्स्ट और आइकन का रंग",
   "Include or skip the optional Tahoe Terminal profile for Kitty.": "Kitty के लिए वैकल्पिक Tahoe Terminal प्रोफ़ाइल शामिल करें या छोड़ दें।",
-  "Terminal options require the installation wizard": "टर्मिनल के विकल्पों के लिए इंस्टॉलेशन विज़ार्ड ज़रूरी है"
+  "Terminal options require the installation wizard": "टर्मिनल के विकल्पों के लिए इंस्टॉलेशन विज़ार्ड ज़रूरी है",
+  "Login screen source files are missing.": "लॉगिन स्क्रीन की स्रोत फ़ाइलें गायब हैं।",
+  "No writable SDDM or Plasma Login directory found; skipped.": "कोई लिखने योग्य SDDM या Plasma Login निर्देशिका नहीं मिली; छोड़ दिया गया।",
+  "Login screen theme": "लॉगिन स्क्रीन थीम",
+  "Login screen config": "लॉगिन स्क्रीन कॉन्फ़िगरेशन",
+  "Login screen wallpaper": "लॉगिन स्क्रीन वॉलपेपर",
+  "Login screen config has changed since install. Kept the existing file.": "इंस्टॉल के बाद से लॉगिन स्क्रीन कॉन्फ़िगरेशन बदल गया है। मौजूदा फ़ाइल रखी गई है।"
 }

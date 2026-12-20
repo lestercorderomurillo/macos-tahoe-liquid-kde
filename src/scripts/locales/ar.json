@@ -2053,5 +2053,11 @@
   "Sound Settings…": "إعدادات الصوت…",
   "Text and icon color": "لون النص والأيقونات",
   "Include or skip the optional Tahoe Terminal profile for Kitty.": "تضمين ملف تعريف Tahoe Terminal الاختياري لبرنامج Kitty أو تخطّيه.",
-  "Terminal options require the installation wizard": "تتطلب خيارات الطرفية معالج التثبيت"
+  "Terminal options require the installation wizard": "تتطلب خيارات الطرفية معالج التثبيت",
+  "Login screen source files are missing.": "ملفات مصدر شاشة تسجيل الدخول مفقودة.",
+  "No writable SDDM or Plasma Login directory found; skipped.": "لم يتم العثور على دليل SDDM أو Plasma Login قابل للكتابة؛ تم التخطي.",
+  "Login screen theme": "سمة شاشة تسجيل الدخول",
+  "Login screen config": "إعدادات شاشة تسجيل الدخول",
+  "Login screen wallpaper": "خلفية شاشة تسجيل الدخول",
+  "Login screen config has changed since install. Kept the existing file.": "تغيّرت إعدادات شاشة تسجيل الدخول منذ التثبيت. تم الإبقاء على الملف الحالي."
 }

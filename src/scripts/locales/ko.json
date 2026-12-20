@@ -2053,5 +2053,11 @@
   "Sound Settings…": "소리 설정…",
   "Text and icon color": "텍스트 및 아이콘 색상",
   "Include or skip the optional Tahoe Terminal profile for Kitty.": "Kitty용 선택 사항인 Tahoe Terminal 프로필을 포함하거나 건너뜁니다.",
-  "Terminal options require the installation wizard": "터미널 옵션을 사용하려면 설치 마법사가 필요합니다"
+  "Terminal options require the installation wizard": "터미널 옵션을 사용하려면 설치 마법사가 필요합니다",
+  "Login screen source files are missing.": "로그인 화면 소스 파일이 없습니다.",
+  "No writable SDDM or Plasma Login directory found; skipped.": "쓰기 가능한 SDDM 또는 Plasma Login 디렉터리를 찾을 수 없어 건너뛰었습니다.",
+  "Login screen theme": "로그인 화면 테마",
+  "Login screen config": "로그인 화면 설정",
+  "Login screen wallpaper": "로그인 화면 배경화면",
+  "Login screen config has changed since install. Kept the existing file.": "설치 이후 로그인 화면 설정이 변경되었습니다. 기존 파일을 유지했습니다."
 }

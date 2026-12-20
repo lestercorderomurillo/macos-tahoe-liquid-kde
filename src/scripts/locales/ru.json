@@ -2053,5 +2053,11 @@
   "Sound Settings…": "Настройки звука…",
   "Text and icon color": "Цвет текста и значков",
   "Include or skip the optional Tahoe Terminal profile for Kitty.": "Включить или пропустить необязательный профиль Tahoe Terminal для Kitty.",
-  "Terminal options require the installation wizard": "Для параметров терминала требуется мастер установки"
+  "Terminal options require the installation wizard": "Для параметров терминала требуется мастер установки",
+  "Login screen source files are missing.": "Отсутствуют исходные файлы экрана входа.",
+  "No writable SDDM or Plasma Login directory found; skipped.": "Не найден доступный для записи каталог SDDM или Plasma Login; пропущено.",
+  "Login screen theme": "Тема экрана входа",
+  "Login screen config": "Конфигурация экрана входа",
+  "Login screen wallpaper": "Обои экрана входа",
+  "Login screen config has changed since install. Kept the existing file.": "Конфигурация экрана входа изменилась после установки. Существующий файл сохранён."
 }

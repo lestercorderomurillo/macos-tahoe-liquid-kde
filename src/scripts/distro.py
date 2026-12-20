@@ -106,6 +106,73 @@ def native_firefox_roots() -> tuple[Path, ...]:
                  for name in ("firefox", "firefox-esr"))
 
 
+def sddm_themes_dir() -> Path:
+    """System SDDM theme directory."""
+    return Path("/usr/share/sddm/themes")
+
+
+def sddm_conf_dir() -> Path:
+    """System SDDM configuration drop-in directory."""
+    return Path("/etc/sddm.conf.d")
+
+
+def plasmalogin_conf_dir() -> Path:
+    """System Plasma Login Manager (plasmalogin) drop-in directory."""
+    return Path("/etc/plasmalogin.conf.d")
+
+
+def plasmalogin_data_dir() -> Path:
+    """System Plasma Login Manager (plasmalogin) state/wallpaper directory."""
+    return Path("/var/lib/plasmalogin")
+
+
+def detect_display_manager() -> str:
+    """Detect active or installed Plasma display manager ('plasmalogin', 'sddm', or 'unknown')."""
+    dm_link = Path("/etc/systemd/system/display-manager.service")
+    try:
+        if dm_link.is_symlink() or dm_link.exists():
+            target = os.path.basename(os.path.realpath(dm_link)).lower()
+            if "plasmalogin" in target or "plasma-login" in target:
+                return "plasmalogin"
+            if "sddm" in target:
+                return "sddm"
+    except OSError:
+        pass
+
+    has_plasmalogin = bool(shutil.which("plasmalogin")) or Path("/usr/lib/systemd/system/plasmalogin.service").is_file()
+    has_sddm = bool(shutil.which("sddm")) or Path("/usr/lib/systemd/system/sddm.service").is_file()
+    if has_plasmalogin and not has_sddm:
+        return "plasmalogin"
+    if has_sddm:
+        return "sddm"
+    if has_plasmalogin:
+        return "plasmalogin"
+    return "unknown"
+
+
+def sddm_wayland_capable() -> bool:
+    """True when SDDM 0.21+ Wayland greeter with kwin_wayland is supported safely."""
+    if not shutil.which("kwin_wayland"):
+        return False
+    session_type = os.environ.get("XDG_SESSION_TYPE", "").lower()
+    if session_type and session_type != "wayland" and not os.environ.get("WAYLAND_DISPLAY"):
+        return False
+    # sddm-greeter-qt6 is shipped by SDDM 0.21+ (Qt 6 / Wayland layer-shell capable).
+    if shutil.which("sddm-greeter-qt6"):
+        return True
+    sddm_bin = shutil.which("sddm")
+    if not sddm_bin:
+        return False
+    try:
+        out = subprocess.run([sddm_bin, "--version"], capture_output=True, text=True, timeout=5)
+        match = re.search(r"(\d+)\.(\d+)", out.stdout + " " + out.stderr)
+        if match:
+            return (int(match.group(1)), int(match.group(2))) >= (0, 21)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return False
+    return False
+
+
 def plymouth_use_simpledrm() -> bool:
     """Whether this distro should keep Plymouth on ``simpledrm``.
 

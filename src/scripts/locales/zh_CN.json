@@ -2053,5 +2053,11 @@
   "Sound Settings…": "声音设置…",
   "Text and icon color": "文字与图标颜色",
   "Include or skip the optional Tahoe Terminal profile for Kitty.": "包含或跳过适用于 Kitty 的可选 Tahoe Terminal 配置。",
-  "Terminal options require the installation wizard": "终端选项需要使用安装向导"
+  "Terminal options require the installation wizard": "终端选项需要使用安装向导",
+  "Login screen source files are missing.": "登录屏幕源文件缺失。",
+  "No writable SDDM or Plasma Login directory found; skipped.": "未找到可写的 SDDM 或 Plasma Login 目录；已跳过。",
+  "Login screen theme": "登录屏幕主题",
+  "Login screen config": "登录屏幕配置",
+  "Login screen wallpaper": "登录屏幕壁纸",
+  "Login screen config has changed since install. Kept the existing file.": "自安装以来登录屏幕配置已更改。已保留现有文件。"
 }

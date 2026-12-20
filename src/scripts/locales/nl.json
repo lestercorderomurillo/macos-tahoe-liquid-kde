@@ -2053,5 +2053,11 @@
   "Sound Settings…": "Geluidsinstellingen…",
   "Text and icon color": "Tekst- en pictogramkleur",
   "Include or skip the optional Tahoe Terminal profile for Kitty.": "Het optionele Tahoe Terminal-profiel voor Kitty opnemen of overslaan.",
-  "Terminal options require the installation wizard": "Voor de terminalopties is de installatiewizard vereist"
+  "Terminal options require the installation wizard": "Voor de terminalopties is de installatiewizard vereist",
+  "Login screen source files are missing.": "Bronbestanden voor het aanmeldscherm ontbreken.",
+  "No writable SDDM or Plasma Login directory found; skipped.": "Geen schrijfbare map voor SDDM of Plasma Login gevonden; overgeslagen.",
+  "Login screen theme": "Aanmeldschermthema",
+  "Login screen config": "Aanmeldschermconfiguratie",
+  "Login screen wallpaper": "Achtergrond van aanmeldscherm",
+  "Login screen config has changed since install. Kept the existing file.": "De configuratie van het aanmeldscherm is sinds de installatie gewijzigd. Het bestaande bestand is behouden."
 }

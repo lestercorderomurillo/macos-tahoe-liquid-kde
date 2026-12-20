@@ -5732,6 +5732,8 @@ class InstallerWindow(OpaqueSurface):
                 QTimer.singleShot(0, lambda target=button: strip.ensureWidgetVisible(target, 4, 0)
                                   if not sip.isdeleted(target) else None)
         strip.setFixedHeight(button.height() + strip.horizontalScrollBar().sizeHint().height())
+        self.separator()
+        self.settings_switch("sddm", "Login screen")
 
     def page_oled(self):
         if self.settings_mode:
@@ -5799,7 +5801,7 @@ class InstallerWindow(OpaqueSurface):
                 "dock_apps": "Dock apps", "dock_appearance": "Dock appearance",
                 "dock_apps_source": "Dock apps", "dock_add_flathub": "Allow adding Flathub for my user if it is missing",
                 "desktop_widget_selection": "Widgets to install",
-                "boot_icon": "Boot icon", "oled_care": "OLED protection",
+                "boot_icon": "Boot icon", "sddm": "Login screen", "oled_care": "OLED protection",
                 "oled_interval": "Interval (minutes)", "oled_max_shift": "Maximum shift (pixels)",
                 "nautilus_bookmarks": "Add folder shortcuts to the sidebar",
                 "firefox_swipe": "Animate two-finger history swipes",
@@ -5911,7 +5913,7 @@ class InstallerWindow(OpaqueSurface):
             ("firefox", "Firefox", self.t("Theme and swipe animation") if c["firefox_swipe"] else enabled("firefox"), "firefox"),
             ("files", "Files", self.t("Keep my file manager") if c["files"] == "keep" else value("files"), "files"),
             ("glass_style", "Glass", glass_label, "glass_style"),
-            ("plymouth", "Boot icon", self.t(BOOT_ICONS[selected_icon(c)]), "boot"),
+            ("plymouth", "Boot icon", self.t(BOOT_ICONS[selected_icon(c)]) + (" · " + self.t("Login screen") if c["sddm"] else ""), "boot"),
             ("oled_care", "OLED", enabled("oled_care"), "oled"),
         )
         card = self.option_card()
