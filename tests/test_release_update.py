@@ -153,6 +153,78 @@ def test_menu_badge_follows_installed_version_and_successful_checks(sandbox, mon
     assert not badge.exists()
 
 
+@pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
+def test_completed_install_supersedes_stale_update_offer(sandbox, monkeypatch, edition):
+    import json
+    import launcher_defaults
+    import release_updates
+    import settings_launcher
+    import state
+
+    source = sandbox / "edition"
+    source.mkdir()
+    (source / "installer").touch()
+    if edition == "MacGoldenGate":
+        (source / ".golden-gate-ready").touch()
+    monkeypatch.setattr(release_updates, "REPO_ROOT", source)
+    monkeypatch.setattr(launcher_defaults, "edition_name", lambda: edition)
+    settings_launcher.install(source)
+    settings_launcher.record_installed_version(source, "0.112.0")
+    badge = state.state_dir() / "menu-update-recommended"
+    status = dict(current="0.116.0", latest="0.116.0", reachable=True,
+                  versions=["0.113.3", "0.116.0"])
+    monkeypatch.setattr(release_updates.subprocess, "run", lambda *args, **kwargs:
+                        subprocess.CompletedProcess(args, 0, stdout=json.dumps(status)))
+
+    # A downloaded checkout and an unfinished installation must still offer Apply.
+    assert release_updates.installed_status()["update_count"] == 2
+    run = state.RunTracker("install", [])
+    run.install_context = dict(edition=edition, source_version="0.116.0")
+    run.start()
+    assert release_updates.installed_status()["available"]
+    run.mark_completed()
+    run.finalize(0)
+    result = release_updates.installed_status()
+    assert result["current"] == "0.116.0"
+    assert not result["available"] and not result["missing_releases"]
+    assert not badge.exists()
+    assert (state.state_dir() / "installed-version").read_text().strip() == "0.116.0"
+
+    status.update(latest="0.117.0", versions=[*status["versions"], "0.117.0"])
+    assert release_updates.installed_status()["update_count"] == 1
+    assert badge.read_text().splitlines() == [str(source), "0.116.0", "1"]
+
+    # A subsequent installation takes precedence over an older diagnostic log.
+    import os
+    os.utime(state.last_run_file(), (1, 1))
+    settings_launcher.record_installed_version(source, "0.113.3")
+    assert release_updates.installed_status()["current"] == "0.113.3"
+
+
+@pytest.mark.parametrize("changes", [
+    {"script": "uninstall"}, {"status": "failed"}, {"exit_code": 1},
+    {"install": {"edition": "MacGoldenGate", "source_version": "0.116.0"}},
+    {"install": None}, {"install": {"edition": "MacTahoe", "source_version": []}},
+])
+def test_unconfirmed_install_cannot_hide_update(sandbox, monkeypatch, changes):
+    import json
+    import launcher_defaults
+    import release_updates
+    import settings_launcher
+    import state
+
+    monkeypatch.setattr(launcher_defaults, "edition_name", lambda: "MacTahoe")
+    settings_launcher.install(release_updates.REPO_ROOT)
+    settings_launcher.record_installed_version(release_updates.REPO_ROOT, "0.112.0")
+    run = dict(script="install", status="completed", exit_code=0,
+               install=dict(edition="MacTahoe", source_version="0.116.0"))
+    state.last_run_file().write_text(json.dumps(run | changes))
+    status = dict(current="0.116.0", latest="0.116.0", reachable=True)
+    monkeypatch.setattr(release_updates.subprocess, "run", lambda *args, **kwargs:
+                        subprocess.CompletedProcess(args, 0, stdout=json.dumps(status)))
+    assert release_updates.installed_status()["available"]
+
+
 @pytest.mark.parametrize("project", ["Tahoe", "Golden Gate"])
 def test_save_local_update_changes_preserves_files_and_index(tmp_path, monkeypatch, project):
     import release_updates

@@ -7,6 +7,55 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Experimental v0.116.1 update
+
+On 2026-12-21 [workflow 50739583599](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50739583599)
+published [Tahoe v0.116.1](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.116.1)
+as an Experimental prerelease at `4f01b242d1aa7efc60f191b3f67ec8b14ddf9a19`.
+
+In an isolated v0.116.0 checkout, anonymous public checks kept Recommended
+at v0.116.0 and offered v0.116.1 with its summary on Experimental.
+Running `./installer --update` reached the tagged commit with VERSION
+0.116.1, a clean tree and Experimental still selected. A second check
+offered no further update. The upgraded checkout passed release evidence
+verification. This exercised the source updater only.
+
+## Experimental v0.116.1 candidate
+
+On 2026-12-20 the shared fixes for Golden Gate [#31](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/issues/31)
+and [#35](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/issues/35)
+passed focused checks against v0.116.0.
+
+- In a disposable KDE neon 24.04 Wayland guest with Plasma 6.8.1 and Qt 6.11.1
+  at 1920×1080 and 100% display scale, Golden Gate's 68 px bottom Dock reproduced
+  the height-dependent menu offset. The candidate's Finder and Photos menus
+  both ended 10 px above the Dock at 130% and 150% magnification. At 100% the
+  captures matched v0.116.0. The comparison image had SHA-256 prefix
+  `0a6b71eeb45b`. The installed task manager plugin had prefix `9b51bfe9ea27`.
+  QEMU crashed during teardown after capture verification. The guest stopped
+  and the disposable overlay was removed.
+- The native task manager built with Qt 6.11.2. Its embedded QML loaded
+  and 11 focused Dock checks passed, including position, mirroring and
+  unchanged popup, vertical and unmagnified paths.
+- 176 installer, update, launcher, release evidence and offscreen wizard
+  checks passed across the selected runs. They covered an open Settings
+  window, partial and complete upgrades, stale version recovery, incomplete
+  installations and a failed version write. The reporter's installer version
+  alone could not establish which stale state was present on CachyOS.
+- The Golden Gate wrapper staged the shared candidate in isolation. With
+  local release metadata its Settings check cleared a stale offer after a
+  completed install, kept a newer Experimental offer and cleared both badges
+  when current. The temporary launcher was removed. The component manifest
+  verified after regeneration.
+- A clean v0.116.0 checkout used local release responses and Git transport.
+  Recommended stayed on v0.116.0. Experimental offered v0.116.1 and
+  `./installer --update` advanced to `4bf6106a0677`. The next check found
+  no further update and the checkout stayed clean on Experimental.
+
+The VM exercise replaced the Dock components only. The upgrade rehearsal
+updated the installer source. Neither test performed a full desktop upgrade
+on the reported Fedora or CachyOS systems.
+
 ## Published Recommended v0.116.0 update
 
 On 2026-12-18 [workflow 50261086789](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50261086789) published [v0.116.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.116.0) as Recommended at `7a8d814a02e6f098e70480507740f808b7031b5f`.

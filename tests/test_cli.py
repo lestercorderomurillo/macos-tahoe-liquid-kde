@@ -1010,7 +1010,10 @@ def test_initial_layout_choice_tracks_existing_profile(cli_module, sandbox, layo
 
 
 def test_project_qml_load_failure_overrides_successful_install(monkeypatch, sandbox, cli_module):
+    import settings_launcher
     import state
+    settings_launcher.install(cli_module.REPO_ROOT)
+    settings_launcher.record_installed_version(cli_module.REPO_ROOT, "0.112.0")
     monkeypatch.setattr(cli_module, "_require_root_and_drop_to_user", lambda *_: True)
     monkeypatch.setattr(cli_module, "load_features", lambda: dict(cli_module.DEFAULT_FEATURES))
     monkeypatch.setattr(cli_module, "confirm", lambda *_: True)
@@ -1024,6 +1027,34 @@ def test_project_qml_load_failure_overrides_successful_install(monkeypatch, sand
     record = json.loads(state.last_run_file().read_text())
     assert record["status"] == "failed"
     assert message in record["install"]["desktop_load_errors"]
+    assert (state.state_dir() / "installed-version").read_text().strip() == "0.112.0"
+
+
+@pytest.mark.parametrize("write_fails", [False, True])
+def test_install_records_the_verified_version_before_reporting_success(
+        monkeypatch, sandbox, cli_module, write_fails):
+    import json
+    import settings_launcher
+    import state
+
+    settings_launcher.install(cli_module.REPO_ROOT)
+    marker = state.state_dir() / "installed-version"
+    if write_fails:
+        marker.symlink_to(sandbox / "unrelated")
+    monkeypatch.setattr(cli_module, "_require_root_and_drop_to_user", lambda *_: True)
+    monkeypatch.setattr(cli_module, "confirm", lambda *_: True)
+    monkeypatch.setattr(cli_module, "check_for_updates", lambda **_: False)
+    monkeypatch.setattr(cli_module, "_run_install_body", lambda _: 0)
+    done = []
+    monkeypatch.setattr(cli_module, "progress_done", done.append)
+    assert cli_module.run_install(["--no-apply-theme"]) == int(write_fails)
+    assert done == [int(write_fails)]
+    record = json.loads(state.last_run_file().read_text())
+    if write_fails:
+        assert record["status"] == "failed" and not marker.exists()
+    else:
+        assert record["status"] == "completed"
+        assert marker.read_text().strip() == record["install"]["source_version"]
 
 
 def test_layout_default_uses_the_applied_edition(cli_module, sandbox, monkeypatch):

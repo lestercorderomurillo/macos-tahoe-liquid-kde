@@ -1,0 +1,1 @@
+Right-click menus stay close to the Dock when icons magnify. Software Update clears installed releases from the update list and keeps any newer releases available.

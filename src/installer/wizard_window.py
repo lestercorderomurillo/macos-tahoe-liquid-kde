@@ -2390,6 +2390,7 @@ class InstallerWindow(OpaqueSurface):
             self.config_timer.timeout.connect(self.refresh_desktop_scheme)
             self.config_timer.timeout.connect(self.refresh_settings_appearance)
             if self.settings_mode:
+                self.config_timer.timeout.connect(self.refresh_installed_update)
                 self.config_timer.timeout.connect(self.refresh_sidebar_material)
                 self.config_timer.timeout.connect(self.refresh_material_choice)
                 self.config_timer.timeout.connect(self.refresh_panel_contrast)
@@ -3049,6 +3050,26 @@ class InstallerWindow(OpaqueSurface):
         if event.type() in (QEvent.Type.ActivationChange, QEvent.Type.WindowStateChange) and hasattr(self, "header"):
             self.refresh_window_controls()
 
+    def refresh_installed_update(self):
+        # A second installer can finish while this Settings window is open.
+        # The existing directory watcher also sees atomic version replacements.
+        if not self.update_available or self.checking_updates or self.updating or self.cleaning_update:
+            return
+        from cli import parse_semver
+        try:
+            installed = parse_semver(self.appearance_state.with_name("installed-version").read_text())
+        except (OSError, UnicodeError):
+            return
+        if installed >= parse_semver(self.update_available):
+            self.blocked_update_project = ""
+            self.update_checked({"reachable": True, "available": False, "missing_releases": []})
+        else:
+            missing = [release for release in self.missing_releases
+                       if parse_semver(release["version"]) > installed]
+            if len(missing) != len(self.missing_releases):
+                self.update_checked({"reachable": True, "available": True, "latest": self.update_available,
+                                     "missing_releases": missing, "update_count": len(missing)})
+
     def update_checked(self, status):
         self.update_details = status.get("error", "")
         self.update_count = status.get("update_count", int(bool(status.get("available"))))
@@ -3057,6 +3078,11 @@ class InstallerWindow(OpaqueSurface):
         ])
         self.update_available = status.get("latest", "") if status.get("available") else ""
         self.checking_updates = False
+        if self.settings_mode and self.update_available and hasattr(self, "config_watcher"):
+            # The first check can create the state directory when saving its badge.
+            state = self.appearance_state.parent
+            if str(state) not in self.config_watcher.directories() and state.is_dir():
+                self.config_watcher.addPath(str(state))
         self.update_message = ("This copy is updated by its package or fork maintainer." if status.get("managed_externally")
                                else "Could not check for updates." if not status.get("reachable")
                                else "Up to date" if not self.update_available else "")
