@@ -1134,7 +1134,7 @@ Item {
                 focusPolicy: Qt.TabFocus
                 Accessible.name: root.sddmText("Keyboard Layout")
                 onClicked: {
-                    if (root.keyboardLayouts.length > 1) {
+                    if (root.keyboardLayouts.length >= 1) {
                         root.keyboardMenuOpen = !root.keyboardMenuOpen;
                     }
                 }
@@ -1233,7 +1233,7 @@ Item {
         width: 210
         height: keyboardPopupCol.implicitHeight + 16
         visible: opacity > 0.01
-        opacity: root.keyboardMenuOpen && root.keyboardLayouts.length > 1 ? 1.0 : 0.0
+        opacity: root.keyboardMenuOpen && root.keyboardLayouts.length >= 1 ? 1.0 : 0.0
         scale: root.keyboardMenuOpen ? 1.0 : 0.95
         transformOrigin: Item.TopRight
         z: 30
@@ -1585,14 +1585,14 @@ Item {
                     anchors.fill: parent
                     cornerRadius: height / 2
                     glassTone: 1.0
-                    tintOpacity: usernameField.activeFocus ? 0.30 : 0.26
+                    tintOpacity: 0.26
                     refractionBand: 11
                     refractionStrength: 10
                     chromaticDrift: 0.04
                     saturation: 1.18
                     rimStrength: 0.24
                     shadowStrength: 0.20
-                    focusedRing: usernameField.activeFocus
+                    focusedRing: false
                 }
 
                 Text {
@@ -1603,7 +1603,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: usernameField.text.length === 0
                     text: root.sddmText("Username")
-                    color: Qt.rgba(1, 1, 1, 0.80)
+                    color: Qt.rgba(1, 1, 1, 0.84)
                     font.family: root.textFamily
                     font.pixelSize: 12
                     font.weight: Font.Medium
@@ -1693,14 +1693,14 @@ Item {
                     anchors.fill: parent
                     cornerRadius: height / 2
                     glassTone: 1.0
-                    tintOpacity: passwordField.activeFocus ? 0.30 : 0.26
+                    tintOpacity: 0.26
                     refractionBand: 11
                     refractionStrength: 10
                     chromaticDrift: 0.04
                     saturation: 1.18
                     rimStrength: 0.24
                     shadowStrength: 0.20
-                    focusedRing: passwordField.activeFocus
+                    focusedRing: false
                 }
 
                 Text {
@@ -1713,7 +1713,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: passwordField.text.length === 0
                     text: root.sddmText("Enter Password")
-                    color: Qt.rgba(1, 1, 1, passwordField.activeFocus ? 0.80 : 0.88)
+                    color: Qt.rgba(1, 1, 1, 0.84)
                     font.family: root.textFamily
                     font.pixelSize: 12
                     font.weight: Font.Medium

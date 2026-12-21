@@ -383,6 +383,7 @@ Item {
             // and fall back to the companion browser MPRIS player when
             // plasma-browser-integration drops canGoPrevious/canGoNext.
             const mutedLoopPlayer = probeRoot.makeMockPlayer();
+            mutedLoopPlayer.playbackStatus = 3; // Paused on hijacked Canvas <video>
             mutedLoopPlayer.length = 8011666;
             mutedLoopPlayer.position = 2450899;
             mutedLoopPlayer.volume = 0.0;
@@ -397,6 +398,13 @@ Item {
 
             const companionCalls = [];
             lockScreen.mediaCompanionOverride = {
+                serviceName: "org.mpris.MediaPlayer2.chromium.instance3420",
+                playbackStatus: "Playing",
+                title: "Midnight City",
+                artist: "M83",
+                artUrl: "",
+                canPlay: true,
+                canPause: true,
                 canGoPrevious: true,
                 canGoNext: true,
                 canSeek: true,
@@ -406,6 +414,8 @@ Item {
                 refreshPosition: function() { companionCalls.push("RefreshPosition"); },
                 seek: function(offsetUs) { companionCalls.push("Seek:" + offsetUs); return true; }
             };
+            if (!assertTrue(lockScreen.mediaPlaying === true,
+                            "Companion Playing status must override hijacked Paused Canvas playbackStatus")) return;
             if (!assertTrue(prevBtn.enabled && nextBtn.enabled,
                             "Previous/Next must enable via companion browser MPRIS bridge when primary drops them")) return;
             if (!assertTrue(lockScreen.useCompanionTiming === true && progressRow.visible === true,
@@ -413,9 +423,15 @@ Item {
             if (!assertTrue(elapsed.text === "0:42" && remaining.text === "-1:28",
                             "Expected companion timestamps 0:42 / -1:28, got " + elapsed.text + " / " + remaining.text)) return;
             prevBtn.clicked();
+            playBtn.clicked();
             nextBtn.clicked();
-            if (!assertTrue(companionCalls.indexOf("Previous") >= 0 && companionCalls.indexOf("Next") >= 0,
-                            "Expected companion Previous/Next dispatch, got: " + JSON.stringify(companionCalls))) return;
+            if (!assertTrue(companionCalls.indexOf("Previous") >= 0
+                            && companionCalls.indexOf("PlayPause") >= 0
+                            && companionCalls.indexOf("Next") >= 0,
+                            "Expected companion Previous/PlayPause/Next dispatch, got: " + JSON.stringify(companionCalls))) return;
+            if (!assertTrue(lockScreen.mediaSkipHold === true && lockScreen.mediaVisible === true,
+                            "Expected mediaSkipHold to keep Now Playing visible across track-skip gaps")) return;
+            lockScreen.mediaSkipHold = false;
             lockScreen.mediaCompanionOverride = null;
 
             // Browser fallback title ("Track • Artist") with empty artist splits cleanly.

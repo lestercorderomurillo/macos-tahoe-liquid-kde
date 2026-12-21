@@ -175,6 +175,20 @@ Item {
     readonly property var activeMediaCompanion: mediaCompanionOverride !== null
         ? mediaCompanionOverride
         : mediaCompanionHost.bridge
+    readonly property bool companionAvailable: Boolean(
+        activeMediaCompanion
+        && activeMediaCompanion.serviceName
+        && String(activeMediaCompanion.serviceName).length > 0
+    )
+    readonly property bool companionHasTrack: Boolean(
+        companionAvailable
+        && activeMediaCompanion.title
+        && String(activeMediaCompanion.title).length > 0
+        && activeMediaCompanion.playbackStatus !== "Stopped"
+    )
+    readonly property bool companionIsPlaying: Boolean(
+        companionAvailable && activeMediaCompanion.playbackStatus === "Playing"
+    )
     readonly property bool mediaCanGoPrevious: Boolean(
         (activeMediaPlayer && activeMediaPlayer.canGoPrevious)
         || (activeMediaCompanion && activeMediaCompanion.canGoPrevious)
@@ -183,23 +197,56 @@ Item {
         (activeMediaPlayer && activeMediaPlayer.canGoNext)
         || (activeMediaCompanion && activeMediaCompanion.canGoNext)
     )
+    property bool mediaSkipHold: false
+    property string cachedHighResArtUrl: ""
+    property string cachedArtTrackKey: ""
     readonly property bool activeMediaHasTrack: Boolean(
-        activeMediaPlayer
-        && activeMediaPlayer.track
-        && String(activeMediaPlayer.track).length > 0
-        && (activeMediaPlayer.playbackStatus === undefined
-            || activeMediaPlayer.playbackStatus !== Mpris.PlaybackStatus.Stopped)
+        (activeMediaPlayer
+            && activeMediaPlayer.track
+            && String(activeMediaPlayer.track).length > 0
+            && (activeMediaPlayer.playbackStatus === undefined
+                || activeMediaPlayer.playbackStatus !== Mpris.PlaybackStatus.Stopped))
+        || companionHasTrack
+        || mediaSkipHold
     )
     readonly property bool mediaVisible: showMediaControls && activeMediaHasTrack
-    readonly property bool mediaPlaying: Boolean(
-        activeMediaPlayer && activeMediaPlayer.playbackStatus === Mpris.PlaybackStatus.Playing
+    // Guard against muted looping short video clips (e.g. Spotify Web 7-8s Canvas
+    // <video> hijacking plasma-browser-integration with volume=0 & LoopStatus=Track).
+    readonly property bool mediaShortMutedLoop: Boolean(
+        activeMediaPlayer
+        && activeMediaPlayer.length > 0
+        && Number(activeMediaPlayer.length) <= 15000000
+        && activeMediaPlayer.volume !== undefined
+        && Number(activeMediaPlayer.volume) === 0
+        && activeMediaPlayer.loopStatus === Mpris.LoopStatus.Track
     )
-    readonly property string activeMediaArtUrl: activeMediaPlayer && activeMediaPlayer.artUrl
-        ? String(activeMediaPlayer.artUrl) : ""
-    readonly property string rawMediaTrack: activeMediaPlayer && activeMediaPlayer.track
-        ? String(activeMediaPlayer.track).trim() : ""
-    readonly property string rawMediaArtist: activeMediaPlayer && activeMediaPlayer.artist
-        ? String(activeMediaPlayer.artist).trim() : ""
+    // Prefer the browser's native MPRIS companion when plasma-browser-integration
+    // is hijacked by a muted Canvas <video> or reports Paused/Stopped while the
+    // browser's own MPRIS stream is actively Playing.
+    readonly property bool useCompanionPlayback: Boolean(
+        companionAvailable
+        && (mediaShortMutedLoop
+            || companionIsPlaying
+            || !(activeMediaPlayer && activeMediaPlayer.canGoNext)
+            || !activeMediaPlayer)
+    )
+    readonly property bool mediaPlaying: useCompanionPlayback
+        ? (activeMediaCompanion.playbackStatus === "Playing")
+        : Boolean(activeMediaPlayer && activeMediaPlayer.playbackStatus === Mpris.PlaybackStatus.Playing)
+    readonly property string rawMediaTrack: {
+        const pTrack = activeMediaPlayer && activeMediaPlayer.track
+            ? String(activeMediaPlayer.track).trim() : "";
+        if (pTrack.length > 0) return pTrack;
+        return companionAvailable && activeMediaCompanion.title
+            ? String(activeMediaCompanion.title).trim() : "";
+    }
+    readonly property string rawMediaArtist: {
+        const pArtist = activeMediaPlayer && activeMediaPlayer.artist
+            ? String(activeMediaPlayer.artist).trim() : "";
+        if (pArtist.length > 0) return pArtist;
+        return companionAvailable && activeMediaCompanion.artist
+            ? String(activeMediaCompanion.artist).trim() : "";
+    }
     // When plasma-browser-integration drops MediaSession metadata after a DOM
     // swap, web players like Spotify fall back to document.title ("Track • Artist")
     // with an empty artist; split cleanly instead of repeating the browser name.
@@ -212,16 +259,22 @@ Item {
         : (mediaBulletSep > 0
             ? rawMediaTrack.slice(mediaBulletSep + 3).trim()
             : (activeMediaPlayer && activeMediaPlayer.identity ? String(activeMediaPlayer.identity) : ""))
-    // Guard against muted looping short video clips (e.g. Spotify Web 7-8s Canvas
-    // <video> hijacking plasma-browser-integration with volume=0 & LoopStatus=Track).
-    readonly property bool mediaShortMutedLoop: Boolean(
-        activeMediaPlayer
-        && activeMediaPlayer.length > 0
-        && Number(activeMediaPlayer.length) <= 15000000
-        && activeMediaPlayer.volume !== undefined
-        && Number(activeMediaPlayer.volume) === 0
-        && activeMediaPlayer.loopStatus === Mpris.LoopStatus.Track
-    )
+    readonly property string rawCandidateArtUrl: {
+        const pArt = activeMediaPlayer && activeMediaPlayer.artUrl
+            ? String(activeMediaPlayer.artUrl) : "";
+        if (pArt.length > 0) return pArt;
+        return companionAvailable && activeMediaCompanion.artUrl
+            ? String(activeMediaCompanion.artUrl) : "";
+    }
+    readonly property bool probeArtworkHighRes: artworkLoaderImage.status === Image.Ready
+        && artworkLoaderImage.implicitWidth >= 64
+        && artworkLoaderImage.implicitHeight >= 64
+    readonly property bool cachedArtworkValidForTrack: cachedHighResArtUrl.length > 0
+        && cachedArtTrackKey.length > 0
+        && cachedArtTrackKey === mediaDisplayTitle
+    readonly property string activeMediaArtUrl: probeArtworkHighRes
+        ? rawCandidateArtUrl
+        : (cachedArtworkValidForTrack ? cachedHighResArtUrl : rawCandidateArtUrl)
     readonly property bool useCompanionTiming: Boolean(
         (mediaShortMutedLoop || !(activeMediaPlayer && activeMediaPlayer.length > 0))
         && activeMediaCompanion
@@ -241,12 +294,10 @@ Item {
         : Boolean(activeMediaPlayer && activeMediaPlayer.canSeek)
     readonly property real mediaProgress: mediaDurationUs > 0
         ? Math.max(0.0, Math.min(1.0, mediaPositionUs / mediaDurationUs)) : 0.0
-    // Reject tiny website favicons (< 96px, e.g. 32x32 Spotify tab icon emitted
+    // Reject tiny website favicons (< 64px, e.g. 32x32 Spotify tab icon emitted
     // when plasma-browser-integration loses MediaSession artwork) so we display
-    // the crisp glass music glyph instead of a blurry upscaled favicon.
-    readonly property bool mediaHasHighResArtwork: artworkLoaderImage.status === Image.Ready
-        && artworkLoaderImage.implicitWidth >= 96
-        && artworkLoaderImage.implicitHeight >= 96
+    // either the cached high-res cover for the same track or the crisp glass music glyph.
+    readonly property bool mediaHasHighResArtwork: probeArtworkHighRes || cachedArtworkValidForTrack
     readonly property bool mediaHasArtwork: mediaHasHighResArtwork
     readonly property bool expandedArtworkActive: mediaExpanded && mediaVisible && mediaHasArtwork
 
@@ -266,6 +317,8 @@ Item {
     }
 
     function triggerMediaPrevious() {
+        root.mediaSkipHold = true;
+        mediaSkipHoldTimer.restart();
         const player = root.activeMediaPlayer;
         if (player && player.canGoPrevious && typeof player.Previous === "function") {
             player.Previous();
@@ -280,6 +333,8 @@ Item {
     }
 
     function triggerMediaNext() {
+        root.mediaSkipHold = true;
+        mediaSkipHoldTimer.restart();
         const player = root.activeMediaPlayer;
         if (player && player.canGoNext && typeof player.Next === "function") {
             player.Next();
@@ -290,6 +345,32 @@ Item {
         if (companion && companion.canGoNext && typeof companion.callPlayer === "function") {
             companion.callPlayer("Next");
             root.refreshMediaPosition();
+        }
+    }
+
+    function triggerMediaPlayPause() {
+        const companion = root.activeMediaCompanion;
+        if (root.useCompanionPlayback && companion && typeof companion.callPlayer === "function") {
+            companion.callPlayer("PlayPause");
+            root.refreshMediaPosition();
+            return;
+        }
+        const player = root.activeMediaPlayer;
+        if (!player) return;
+        if (typeof player.PlayPause === "function") {
+            player.PlayPause();
+        } else if (root.mediaPlaying && typeof player.Pause === "function") {
+            player.Pause();
+        } else if (!root.mediaPlaying && typeof player.Play === "function") {
+            player.Play();
+        }
+        root.refreshMediaPosition();
+    }
+
+    onMediaDisplayTitleChanged: {
+        if (mediaDisplayTitle.length > 0 && cachedArtTrackKey !== mediaDisplayTitle) {
+            cachedHighResArtUrl = "";
+            cachedArtTrackKey = "";
         }
     }
 
@@ -535,25 +616,48 @@ Item {
                 + "    property int targetPid: 0\n"
                 + "    property int requestSeq: 0\n"
                 + "    property string serviceName: ''\n"
+                + "    property string playbackStatus: ''\n"
+                + "    property bool canPlay: false\n"
+                + "    property bool canPause: false\n"
                 + "    property bool canGoPrevious: false\n"
                 + "    property bool canGoNext: false\n"
                 + "    property bool canSeek: false\n"
+                + "    property string title: ''\n"
+                + "    property string artist: ''\n"
+                + "    property string artUrl: ''\n"
                 + "    property double durationUs: 0\n"
                 + "    property double positionUs: 0\n"
                 + "    function clear() {\n"
                 + "        requestSeq += 1;\n"
                 + "        targetPid = 0;\n"
                 + "        serviceName = '';\n"
+                + "        playbackStatus = '';\n"
+                + "        canPlay = false;\n"
+                + "        canPause = false;\n"
                 + "        canGoPrevious = false;\n"
                 + "        canGoNext = false;\n"
                 + "        canSeek = false;\n"
+                + "        title = '';\n"
+                + "        artist = '';\n"
+                + "        artUrl = '';\n"
                 + "        durationUs = 0;\n"
                 + "        positionUs = 0;\n"
                 + "    }\n"
                 + "    function applyMetadata(meta) {\n"
-                + "        if (meta && meta['mpris:length'] !== undefined) {\n"
+                + "        if (!meta) return;\n"
+                + "        if (meta['mpris:length'] !== undefined) {\n"
                 + "            const len = Number(meta['mpris:length']);\n"
                 + "            durationUs = len > 0 ? len : 0;\n"
+                + "        }\n"
+                + "        if (meta['xesam:title'] !== undefined) {\n"
+                + "            title = String(meta['xesam:title'] || '').trim();\n"
+                + "        }\n"
+                + "        if (meta['xesam:artist'] !== undefined) {\n"
+                + "            const a = meta['xesam:artist'];\n"
+                + "            artist = Array.isArray(a) ? a.filter(Boolean).join(', ') : String(a || '').trim();\n"
+                + "        }\n"
+                + "        if (meta['mpris:artUrl'] !== undefined) {\n"
+                + "            artUrl = String(meta['mpris:artUrl'] || '');\n"
                 + "        }\n"
                 + "    }\n"
                 + "    function discoverForPid(pid) {\n"
@@ -599,6 +703,10 @@ Item {
                 + "                }\n"
                 + "            }\n"
                 + "            companionBridge.serviceName = matched;\n"
+                + "            if (matched.length > 0) {\n"
+                + "                playerProps.updateAll();\n"
+                + "                companionBridge.refreshPosition();\n"
+                + "            }\n"
                 + "        });\n"
                 + "    }\n"
                 + "    function refreshPosition() {\n"
@@ -640,19 +748,28 @@ Item {
                 + "            iface: 'org.mpris.MediaPlayer2.Player',\n"
                 + "            member: methodName\n"
                 + "        });\n"
+                + "        postCallRefresh.restart();\n"
+                + "        postCallRefreshLate.restart();\n"
                 + "        return true;\n"
+                + "    }\n"
+                + "    property var postCallRefresh: Timer {\n"
+                + "        id: postCallRefresh\n"
+                + "        interval: 350\n"
+                + "        repeat: false\n"
+                + "        onTriggered: { playerProps.updateAll(); companionBridge.refreshPosition(); }\n"
+                + "    }\n"
+                + "    property var postCallRefreshLate: Timer {\n"
+                + "        id: postCallRefreshLate\n"
+                + "        interval: 1200\n"
+                + "        repeat: false\n"
+                + "        onTriggered: { playerProps.updateAll(); companionBridge.refreshPosition(); }\n"
                 + "    }\n"
                 + "    property var serviceWatcher: DBus.DBusServiceWatcher {\n"
                 + "        busType: DBus.BusType.Session\n"
                 + "        watchedService: companionBridge.serviceName\n"
                 + "        onRegisteredChanged: {\n"
                 + "            if (!registered && companionBridge.serviceName.length > 0) {\n"
-                + "                companionBridge.serviceName = '';\n"
-                + "                companionBridge.canGoPrevious = false;\n"
-                + "                companionBridge.canGoNext = false;\n"
-                + "                companionBridge.canSeek = false;\n"
-                + "                companionBridge.durationUs = 0;\n"
-                + "                companionBridge.positionUs = 0;\n"
+                + "                companionBridge.clear();\n"
                 + "            }\n"
                 + "        }\n"
                 + "    }\n"
@@ -663,6 +780,11 @@ Item {
                 + "        path: '/org/mpris/MediaPlayer2'\n"
                 + "        iface: 'org.mpris.MediaPlayer2.Player'\n"
                 + "        onRefreshed: {\n"
+                + "            if (properties.PlaybackStatus !== undefined) {\n"
+                + "                companionBridge.playbackStatus = String(properties.PlaybackStatus || '');\n"
+                + "            }\n"
+                + "            companionBridge.canPlay = Boolean(properties.CanPlay);\n"
+                + "            companionBridge.canPause = Boolean(properties.CanPause);\n"
                 + "            companionBridge.canGoPrevious = Boolean(properties.CanGoPrevious);\n"
                 + "            companionBridge.canGoNext = Boolean(properties.CanGoNext);\n"
                 + "            companionBridge.canSeek = Boolean(properties.CanSeek);\n"
@@ -674,6 +796,15 @@ Item {
                 + "        }\n"
                 + "        onPropertiesChanged: function(interfaceName, changedProperties) {\n"
                 + "            if (interfaceName !== 'org.mpris.MediaPlayer2.Player' || !changedProperties) return;\n"
+                + "            if (changedProperties.PlaybackStatus !== undefined) {\n"
+                + "                companionBridge.playbackStatus = String(changedProperties.PlaybackStatus || '');\n"
+                + "            }\n"
+                + "            if (changedProperties.CanPlay !== undefined) {\n"
+                + "                companionBridge.canPlay = Boolean(changedProperties.CanPlay);\n"
+                + "            }\n"
+                + "            if (changedProperties.CanPause !== undefined) {\n"
+                + "                companionBridge.canPause = Boolean(changedProperties.CanPause);\n"
+                + "            }\n"
                 + "            if (changedProperties.CanGoPrevious !== undefined) {\n"
                 + "                companionBridge.canGoPrevious = Boolean(changedProperties.CanGoPrevious);\n"
                 + "            }\n"
@@ -709,7 +840,10 @@ Item {
             const player = root.activeMediaPlayer;
             const pid = player && player.kdePid ? Number(player.kdePid) : 0;
             if (pid <= 0) {
-                if (bridge) bridge.clear();
+                if (bridge && !(bridge.serviceName.length > 0
+                        && (bridge.playbackStatus === "Playing" || root.mediaSkipHold))) {
+                    bridge.clear();
+                }
                 return;
             }
             ensureBridge();
@@ -722,6 +856,14 @@ Item {
         Component.onDestruction: teardown()
     }
 
+    // Keep Now Playing visible across brief player track-transition gaps.
+    Timer {
+        id: mediaSkipHoldTimer
+        interval: 3200
+        repeat: false
+        onTriggered: root.mediaSkipHold = false
+    }
+
     // Persistent fixed-size artwork probe decoupled from collapsible coverBox
     // layout so expanding artwork never reloads coverArt at width=0 or cancels expansion.
     Image {
@@ -731,8 +873,15 @@ Item {
         opacity: 0
         asynchronous: true
         cache: false
-        source: root.activeMediaArtUrl
+        source: root.rawCandidateArtUrl
         sourceSize: Qt.size(Math.ceil(256 * root.dpr), Math.ceil(256 * root.dpr))
+        onStatusChanged: {
+            if (status === Image.Ready && implicitWidth >= 64 && implicitHeight >= 64
+                    && root.rawCandidateArtUrl.length > 0 && root.mediaDisplayTitle.length > 0) {
+                root.cachedHighResArtUrl = root.rawCandidateArtUrl;
+                root.cachedArtTrackKey = root.mediaDisplayTitle;
+            }
+        }
     }
 
     Timer {
@@ -1499,7 +1648,7 @@ Item {
                 focusPolicy: Qt.TabFocus
                 Accessible.name: root.lockText("Keyboard Layout")
                 onClicked: {
-                    if (root.keyboardLayouts.length > 1) {
+                    if (root.keyboardLayouts.length >= 1) {
                         root.keyboardMenuOpen = !root.keyboardMenuOpen;
                     }
                 }
@@ -1598,7 +1747,7 @@ Item {
         width: 210
         height: keyboardPopupCol.implicitHeight + 16
         visible: opacity > 0.01
-        opacity: root.keyboardMenuOpen && root.keyboardLayouts.length > 1 ? 1.0 : 0.0
+        opacity: root.keyboardMenuOpen && root.keyboardLayouts.length >= 1 ? 1.0 : 0.0
         scale: root.keyboardMenuOpen ? 1.0 : 0.95
         transformOrigin: Item.TopRight
         z: 30
@@ -2161,21 +2310,16 @@ Item {
                     objectName: "lockMediaPlayPause"
                     iconSize: 20
                     glyphName: root.mediaPlaying ? "pause" : "play"
-                    enabled: Boolean(root.activeMediaPlayer
-                        && (root.activeMediaPlayer.canPlay || root.activeMediaPlayer.canPause))
+                    enabled: Boolean(
+                        (root.activeMediaPlayer
+                            && (root.activeMediaPlayer.canPlay || root.activeMediaPlayer.canPause))
+                        || (root.activeMediaCompanion
+                            && (root.activeMediaCompanion.canPlay || root.activeMediaCompanion.canPause))
+                    )
                     Accessible.name: root.plasmaText("@action:button Accessible only", "Play or Pause media")
                     onClicked: {
                         root.engagePrompt();
-                        const player = root.activeMediaPlayer;
-                        if (!player) return;
-                        if (typeof player.PlayPause === "function") {
-                            player.PlayPause();
-                        } else if (root.mediaPlaying && typeof player.Pause === "function") {
-                            player.Pause();
-                        } else if (!root.mediaPlaying && typeof player.Play === "function") {
-                            player.Play();
-                        }
-                        root.refreshMediaPosition();
+                        root.triggerMediaPlayPause();
                     }
                 }
 
@@ -2362,14 +2506,14 @@ Item {
                 anchors.fill: parent
                 cornerRadius: height / 2
                 glassTone: 1.0
-                tintOpacity: passwordField.activeFocus ? 0.30 : 0.26
+                tintOpacity: 0.26
                 refractionBand: 11
                 refractionStrength: 10
                 chromaticDrift: 0.04
                 saturation: 1.18
                 rimStrength: 0.24
                 shadowStrength: 0.20
-                focusedRing: passwordField.activeFocus
+                focusedRing: false
             }
 
             // Left-aligned macOS Tahoe placeholder positioned right after the caret slot.
@@ -2379,7 +2523,7 @@ Item {
                 anchors.leftMargin: 15
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.lockText("Enter Password")
-                color: Qt.rgba(1, 1, 1, passwordField.activeFocus ? 0.80 : 0.88)
+                color: Qt.rgba(1, 1, 1, 0.84)
                 font.family: root.textFamily
                 font.pixelSize: 12
                 font.weight: Font.Medium
