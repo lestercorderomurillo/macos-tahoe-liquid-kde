@@ -42,6 +42,9 @@
     shadow the synced wallpaper. *(Note: the **Lock Screen** (`Super+L`, `kscreenlocker_greet`)
     delivers the full macOS Tahoe Liquid Glass UI on both SDDM and `plasmalogin` systems.)*
 
+- **macOS Login Splash Screen (`ksplashqml`, universal across all Plasma 6 distros):**
+  both `MacTahoeLiquidKde-Dark` and `MacTahoeLiquidKde-Light` Look-and-Feel packages ship `contents/splash/Splash.qml` (pure OLED black backdrop, centered white boot logo matching your chosen `boot_icon`, and a sleek macOS pill-capped progress bar driven by Plasma startup stages), replacing KDE's default Plasma splash after signing in on both SDDM and `plasmalogin` systems while respecting explicit `Engine=none` opt-outs.
+
 ### Switching from Plasma Login (`plasmalogin`) to SDDM for the full Liquid Glass UI
 
 Tahoe intentionally does **not** swap your display manager automatically during installation.
