@@ -7,6 +7,19 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Experimental v0.116.1 update
+
+On 2026-12-21 [workflow 50739583599](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50739583599)
+published [Tahoe v0.116.1](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.116.1)
+as an Experimental prerelease at `4f01b242d1aa7efc60f191b3f67ec8b14ddf9a19`.
+
+In an isolated v0.116.0 checkout, anonymous public checks kept Recommended
+at v0.116.0 and offered v0.116.1 with its summary on Experimental.
+Running `./installer --update` reached the tagged commit with VERSION
+0.116.1, a clean tree and Experimental still selected. A second check
+offered no further update. The upgraded checkout passed release evidence
+verification. This exercised the source updater only.
+
 ## Experimental v0.116.1 candidate
 
 On 2026-12-20 the shared fixes for Golden Gate [#31](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde/issues/31)
