@@ -23,6 +23,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -188,28 +189,63 @@ def _write_lockscreen_wallpaper(config_home: Path, image_uri: str) -> bool:
     """Update kscreenlockerrc wallpaper as the desktop user via kwriteconfig6."""
     lock_rc = config_home / "kscreenlockerrc"
     if have("kwriteconfig6"):
-        if image_uri:
-            r1 = run_user([
-                "kwriteconfig6", "--file", str(lock_rc),
-                "--group", "Greeter", "--key", "WallpaperPlugin", "org.kde.image",
-            ])
-            r2 = run_user([
-                "kwriteconfig6", "--file", str(lock_rc),
-                "--group", "Greeter", "--group", "Wallpaper",
-                "--group", "org.kde.image", "--group", "General",
-                "--key", "Image", image_uri,
-            ])
-            return r1.returncode == 0 and r2.returncode == 0
-        r = run_user([
-            "kwriteconfig6", "--file", str(lock_rc),
-            "--group", "Greeter", "--group", "Wallpaper",
-            "--group", "org.kde.image", "--group", "General",
-            "--key", "Image", "--delete",
-        ])
-        return r.returncode == 0
+        try:
+            if image_uri:
+                r1 = run_user(
+                    [
+                        "kwriteconfig6", "--file", str(lock_rc),
+                        "--group", "Greeter", "--key", "WallpaperPlugin", "org.kde.image",
+                    ],
+                    check=False,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                )
+                r2 = run_user(
+                    [
+                        "kwriteconfig6", "--file", str(lock_rc),
+                        "--group", "Greeter", "--group", "Wallpaper",
+                        "--group", "org.kde.image", "--group", "General",
+                        "--key", "Image", image_uri,
+                    ],
+                    check=False,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                )
+                return r1.returncode == 0 and r2.returncode == 0
+            r = run_user(
+                [
+                    "kwriteconfig6", "--file", str(lock_rc),
+                    "--group", "Greeter", "--group", "Wallpaper",
+                    "--group", "org.kde.image", "--group", "General",
+                    "--key", "Image", "--delete",
+                ],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+            )
+            return r.returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            return False
 
+    # Never plant a root-owned kscreenlockerrc inside another user's config dir
+    # when elevated without having dropped effective privileges.
     if os.geteuid() == 0:
-        return False
+        if (
+            os.environ.get("SUDO_UID") not in (None, "", "0")
+            or os.environ.get("PKEXEC_UID") not in (None, "", "0")
+        ):
+            return False
+        try:
+            probe = config_home
+            while not probe.exists() and probe != probe.parent:
+                probe = probe.parent
+            if probe.exists() and probe.stat().st_uid != 0:
+                return False
+        except OSError:
+            return False
     config_home.mkdir(parents=True, exist_ok=True)
     parser = configparser.ConfigParser(interpolation=None)
     parser.optionxform = str
@@ -228,6 +264,7 @@ def _write_lockscreen_wallpaper(config_home: Path, image_uri: str) -> bool:
         parser.set(sec, "Image", image_uri)
     elif parser.has_section(sec):
         parser.remove_option(sec, "Image")
+    tmp: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(mode="w", dir=config_home, delete=False, encoding="utf-8") as fh:
             parser.write(fh, space_around_delimiters=False)
@@ -235,6 +272,8 @@ def _write_lockscreen_wallpaper(config_home: Path, image_uri: str) -> bool:
         os.replace(tmp, lock_rc)
         return True
     except OSError:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
         return False
 
 

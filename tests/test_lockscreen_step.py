@@ -245,3 +245,52 @@ def test_lockscreen_install_syncs_desktop_wallpaper_and_uninstall_restores(
 
     lockstep.uninstall()
     assert lockstep._read_lockscreen_wallpaper(cfg) == ""
+
+
+def test_lockscreen_fallback_refuses_root_write_into_sudo_user_config(
+    monkeypatch: pytest.MonkeyPatch,
+    repo: Path,
+    tmp_path: Path,
+) -> None:
+    lockstep, _sys_lock_dir, _state, _data = _setup_fake_lockscreen_env(monkeypatch, repo, tmp_path)
+    cfg = tmp_path / "home/.config"
+    cfg.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(lockstep, "have", lambda name: False)
+    monkeypatch.setattr(lockstep.os, "geteuid", lambda: 0)
+    monkeypatch.setenv("SUDO_UID", "1000")
+
+    assert lockstep._write_lockscreen_wallpaper(cfg, "file:///tmp/wall.jpg") is False
+    assert not (cfg / "kscreenlockerrc").exists()
+
+
+def test_lockscreen_fallback_allows_root_container_own_config(
+    monkeypatch: pytest.MonkeyPatch,
+    repo: Path,
+    tmp_path: Path,
+) -> None:
+    lockstep, _sys_lock_dir, _state, _data = _setup_fake_lockscreen_env(monkeypatch, repo, tmp_path)
+    cfg = tmp_path / "home/.config"
+    cfg.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(lockstep, "have", lambda name: False)
+    monkeypatch.setattr(lockstep.os, "geteuid", lambda: 0)
+    monkeypatch.delenv("SUDO_UID", raising=False)
+    monkeypatch.delenv("PKEXEC_UID", raising=False)
+
+    orig_stat = Path.stat
+
+    def fake_stat(self: Path, *args, **kwargs):
+        real = orig_stat(self, *args, **kwargs)
+        if self == cfg:
+            class _RootOwnedStat:
+                st_uid = 0
+
+                def __getattr__(self, name: str):
+                    return getattr(real, name)
+
+            return _RootOwnedStat()
+        return real
+
+    monkeypatch.setattr(Path, "stat", fake_stat)
+    wp = "file:///root/.local/share/wallpapers/MacTahoe-Landscape-Evening/"
+    assert lockstep._write_lockscreen_wallpaper(cfg, wp) is True
+    assert lockstep._read_lockscreen_wallpaper(cfg) == wp
