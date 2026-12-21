@@ -29,7 +29,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested an Experimental release for #31 and #35. Visual approval of the Dock comparison 0a6b71eeb45b is pending. Do not publish until approved.",
+  "approval": "On 2026-12-21 the maintainer approved the Golden Gate Wayland comparison 0a6b71eeb45b showing 10 px of clearance for both menu heights and explicitly approved Experimental publication of both editions.",
   "coverage_limits": "The isolated KDE neon Wayland guest exercised the Golden Gate Dock components. QEMU crashed during teardown after the verified captures. Settings used offscreen Qt and isolated installation records. The report did not include the installed-version file. The upgrade rehearsal used local release data and updated the source checkout only. No full Fedora or CachyOS desktop installation was performed.",
   "source_sha256": "0fd3bc715c6cfd44d09ff82439e5d2f312a349df278022aab5050fae9bd99d0e"
 }
