@@ -253,3 +253,51 @@ def test_save_local_update_changes_preserves_files_and_index(tmp_path, monkeypat
     assert git("show", ":draft") == "staged"
     assert (target / "draft").read_text() == "unstaged"
     assert (target / "notes").read_text() == "untracked"
+
+
+@pytest.mark.parametrize("change", ["upgrade", "uninstall", "unmanaged"])
+def test_update_watcher_follows_installed_launcher(sandbox, repo, tmp_path, change):
+    import time
+    from pathlib import Path
+    import settings_launcher
+
+    original = tmp_path / "user's checkout"
+    original.mkdir()
+    (original / "installer").touch()
+    (original / "src").symlink_to(repo / "src", target_is_directory=True)
+    settings_launcher.install(original)
+    binary, _ = settings_launcher._paths()
+    watcher = subprocess.Popen([binary, "--watch-updates"], stdout=subprocess.PIPE, text=True)
+    fds = Path(f"/proc/{watcher.pid}/fdinfo")
+
+    def armed():
+        try:
+            return any("inotify wd:" in fd.read_text() for fd in fds.iterdir())
+        except OSError:
+            return False
+
+    try:
+        deadline = time.monotonic() + 10
+        while not armed() and watcher.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert armed() and watcher.poll() is None
+        if change == "upgrade":
+            upgraded = tmp_path / "upgraded"
+            (upgraded / "src/scripts").mkdir(parents=True)
+            (upgraded / "installer").touch()
+            (upgraded / "src/scripts/release_updates.py").write_text(
+                "import os, sys\nprint(os.getpid(), sys.argv[1:])\n")
+            settings_launcher.install(upgraded)
+        elif change == "uninstall":
+            settings_launcher.uninstall()
+        else:
+            replacement = tmp_path / "unmanaged"
+            replacement.write_text("#!/bin/sh\necho unowned\n")
+            replacement.chmod(0o755)
+            replacement.replace(binary)
+        stdout, _ = watcher.communicate(timeout=10)
+        assert watcher.returncode == 0
+        assert stdout.strip() == (f"{watcher.pid} ['--watch']" if change == "upgrade" else "")
+    finally:
+        watcher.kill()
+        watcher.wait()
