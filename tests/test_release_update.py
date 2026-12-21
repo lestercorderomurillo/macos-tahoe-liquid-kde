@@ -254,35 +254,50 @@ def test_save_local_update_changes_preserves_files_and_index(tmp_path, monkeypat
     assert (target / "draft").read_text() == "unstaged"
     assert (target / "notes").read_text() == "untracked"
 
-def test_update_watcher_hands_over_when_an_upgrade_moves_the_launcher(sandbox, repo, tmp_path):
-    import os
+
+@pytest.mark.parametrize("change", ["upgrade", "uninstall", "unmanaged"])
+def test_update_watcher_follows_installed_launcher(sandbox, repo, tmp_path, change):
     import time
+    from pathlib import Path
     import settings_launcher
-    marker = tmp_path / "handover"
-    upgraded = tmp_path / "upgraded"
-    (upgraded / "src/scripts").mkdir(parents=True)
-    (upgraded / "installer").touch()
-    (upgraded / "src/scripts/release_updates.py").write_text(
-        "import os, sys\nopen(os.environ['WATCHER_MARKER'], 'w').write(f'{os.getpid()} {sys.argv[1:]}')\n")
-    settings_launcher.install(repo)
+
+    original = tmp_path / "user's checkout"
+    original.mkdir()
+    (original / "installer").touch()
+    (original / "src").symlink_to(repo / "src", target_is_directory=True)
+    settings_launcher.install(original)
     binary, _ = settings_launcher._paths()
-    watcher = subprocess.Popen(["sh", str(binary), "--watch-updates"], env={**os.environ, "WATCHER_MARKER": str(marker)})
-    fds = os.path.join("/proc", str(watcher.pid), "fd")
+    watcher = subprocess.Popen([binary, "--watch-updates"], stdout=subprocess.PIPE, text=True)
+    fds = Path(f"/proc/{watcher.pid}/fdinfo")
+
     def armed():
         try:
-            return any(os.readlink(os.path.join(fds, fd)) == "anon_inode:inotify" for fd in os.listdir(fds))
+            return any("inotify wd:" in fd.read_text() for fd in fds.iterdir())
         except OSError:
             return False
+
     try:
         deadline = time.monotonic() + 10
-        while not armed() and time.monotonic() < deadline:
+        while not armed() and watcher.poll() is None and time.monotonic() < deadline:
             time.sleep(0.05)
         assert armed() and watcher.poll() is None
-        settings_launcher.install(upgraded)
-        deadline = time.monotonic() + 10
-        while not marker.exists() and time.monotonic() < deadline:
-            time.sleep(0.05)
-        assert marker.read_text() == f"{watcher.pid} ['--watch']"
+        if change == "upgrade":
+            upgraded = tmp_path / "upgraded"
+            (upgraded / "src/scripts").mkdir(parents=True)
+            (upgraded / "installer").touch()
+            (upgraded / "src/scripts/release_updates.py").write_text(
+                "import os, sys\nprint(os.getpid(), sys.argv[1:])\n")
+            settings_launcher.install(upgraded)
+        elif change == "uninstall":
+            settings_launcher.uninstall()
+        else:
+            replacement = tmp_path / "unmanaged"
+            replacement.write_text("#!/bin/sh\necho unowned\n")
+            replacement.chmod(0o755)
+            replacement.replace(binary)
+        stdout, _ = watcher.communicate(timeout=10)
+        assert watcher.returncode == 0
+        assert stdout.strip() == (f"{watcher.pid} ['--watch']" if change == "upgrade" else "")
     finally:
         watcher.kill()
         watcher.wait()

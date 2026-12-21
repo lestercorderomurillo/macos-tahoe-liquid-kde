@@ -167,25 +167,39 @@ def notify_updates():
 
 
 if __name__ == "__main__":
-    from settings_launcher import _paths
+    from settings_launcher import BINARY_MARKER, _paths
     binary, _ = _paths()
     if sys.argv[1:] == ["--watch"]:
+        import shlex
         from PyQt6.QtCore import QCoreApplication, QFileSystemWatcher, QProcess, QTimer
         app = QCoreApplication([])
         worker = QProcess()
+        # settings_launcher.install quotes each argument, including checkout paths.
+        target = " " + shlex.quote(os.path.abspath(__file__)) + " --watch;"
+
+        def follow_launcher():
+            try:
+                if binary.is_file() and not binary.is_symlink():
+                    script = binary.read_text(encoding="utf-8", errors="replace")
+                    if BINARY_MARKER in script and "--watch-updates)" in script:
+                        if target in script:
+                            return True
+                        # Replace this process so the upgraded checkout owns the timer.
+                        os.execv(binary, [str(binary), "--watch-updates"])
+            except OSError:
+                # The launcher can disappear between the directory event and exec.
+                pass
+            app.quit()
+            return False
+
         def check():
-            if not binary.is_file():
-                app.quit()
-            elif worker.state() == QProcess.ProcessState.NotRunning:
+            if follow_launcher() and worker.state() == QProcess.ProcessState.NotRunning:
                 worker.start(str(binary), ["--notify-updates"])
-        def follow_launcher(_):
-            if not binary.is_file():
-                app.quit()
-            elif str(Path(__file__).resolve()) not in binary.read_text(encoding="utf-8", errors="replace"):
-                # An upgrade pointed the launcher at another checkout: hand over to its watcher.
-                os.execv("/bin/sh", ["sh", str(binary), "--watch-updates"])
+
         watcher = QFileSystemWatcher([str(binary.parent)])
         watcher.directoryChanged.connect(follow_launcher)
+        # Catch a replacement between invoking this script and arming the watch.
+        QTimer.singleShot(0, follow_launcher)
         timer = QTimer()
         timer.timeout.connect(check)
         timer.start(12 * 60 * 60 * 1000)
