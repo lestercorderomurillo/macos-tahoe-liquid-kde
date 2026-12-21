@@ -26,18 +26,48 @@
   - Slim arrow-less luminous frosted Liquid Glass password pill (`168×26`) with high-contrast blinking caret, Caps Lock badge, 60s secret auto-clear, and reject shake feedback on `sddm.loginFailed()`.
   - Floating top-right macOS **Keyboard Layout** (with Liquid Glass dropdown), **Battery icon** (auto-hides on desktops without an internal battery), and **Wi-Fi** status indicators with a clean macOS bottom edge.
 - **Universal Display Manager Support (`src/scripts/steps/sddm.py`):**
-  - **SDDM (Arch, CachyOS, EndeavourOS, Garuda, Manjaro, Fedora, Nobara, openSUSE, Debian, Kubuntu, Artix):**
-    installs `/usr/share/sddm/themes/MacTahoeLiquidKde/`, syncs the active Tahoe
+  - **SDDM (full Liquid Glass UI — Arch, CachyOS, EndeavourOS, Garuda, Manjaro, Fedora ≤43, Nobara, openSUSE, Debian, Kubuntu, Artix):**
+    installs `/usr/share/sddm/themes/MacTahoeLiquidKde/`, syncs the active desktop
     wallpaper and user avatar(s) with safe `0755`/`0644` permissions (never `1777`),
     and writes a reversible drop-in `/etc/sddm.conf.d/90-mac-tahoe.conf` enabling
     Wayland (`kwin_wayland` + `layer-shell`) on SDDM 0.21+ when supported.
-  - **Plasma Login (`plasmalogin`, e.g. KDE neon Plasma 6.8+):**
-    because `plasma-login-greeter` embeds its QML directly inside the binary
-    (`qrc:/qt/qml/org/kde/plasma/login/Main.qml`) with no external QML theme hook,
-    `sddm.py` stages the active Tahoe wallpaper in `/var/lib/plasmalogin/wallpapers/MacTahoeLiquidKde/`
-    and installs a reversible drop-in `/etc/plasmalogin.conf.d/90-mac-tahoe.conf`
-    coordinating wallpaper, SF Pro font, and Tahoe cursor theme (while also installing
-    the SDDM theme directory if `/usr/share/sddm/themes` exists).
+  - **Plasma Login (`plasmalogin`, KDE neon 6.8+ / Fedora 44+ — stock KDE UI only):**
+    because KDE's `plasma-login-greeter` embeds its Breeze QML UI directly inside the
+    compiled binary (`qrc:/qt/qml/org/kde/plasma/login/Main.qml`) with **no third-party
+    QML theme support**, systems running `plasmalogin` will display KDE's standard
+    built-in login screen rather than the Liquid Glass layout. On these systems, `sddm.py`
+    stages the active desktop wallpaper, installs a reversible `/etc/plasmalogin.conf.d/90-mac-tahoe.conf`
+    coordinating wallpaper, SF Pro font, and Tahoe cursor theme, and reversibly updates any
+    existing `Image=` override in `/etc/plasmalogin.conf` so KConfig precedence does not
+    shadow the synced wallpaper. *(Note: the **Lock Screen** (`Super+L`, `kscreenlocker_greet`)
+    delivers the full macOS Tahoe Liquid Glass UI on both SDDM and `plasmalogin` systems.)*
+
+### Switching from Plasma Login (`plasmalogin`) to SDDM for the full Liquid Glass UI
+
+Tahoe intentionally does **not** swap your display manager automatically during installation.
+If your distribution defaults to `plasmalogin` (such as KDE neon 6.8+ or Fedora 44+) and you
+want the full macOS Tahoe Liquid Glass first-login screen at boot:
+
+```sh
+# 1. Install Qt 6 SDDM 0.21+ (coexists cleanly with plasmalogin):
+sudo apt install sddm              # KDE neon / Debian / Kubuntu
+# sudo dnf install sddm            # Fedora 44+
+# sudo pacman -S sddm              # Arch-based
+
+# 2. Switch systemd's display manager symlink from plasmalogin to sddm:
+sudo systemctl disable plasmalogin.service
+sudo systemctl enable sddm.service
+
+# 3. Apply Tahoe's SDDM theme, synced wallpaper, avatar, and Wayland drop-in:
+sudo ./src/scripts/installer_backend.py install --only --sddm --no-apply-theme
+```
+
+Reboot to see the full Liquid Glass SDDM login screen. To revert to `plasmalogin` at any time:
+
+```sh
+sudo systemctl disable sddm.service
+sudo systemctl enable plasmalogin.service
+```
 
 ### Installer integration
 

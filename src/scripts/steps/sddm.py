@@ -30,6 +30,7 @@ from urllib.parse import unquote, urlparse
 from distro import (
     detect_display_manager,
     plasmalogin_conf_dir,
+    plasmalogin_conf_file,
     plasmalogin_data_dir,
     sddm_conf_dir,
     sddm_themes_dir,
@@ -283,6 +284,37 @@ def _render_sddm_dropin(theme_dest: Path, *, enable_wayland: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
+PLASMALOGIN_WALLPAPER_SECTION = "Greeter][Wallpaper][org.kde.image][General"
+
+
+def _replace_ini_key(text: str, section: str, key: str, new_value: str) -> tuple[str, str | None]:
+    """Replace ``key=...`` inside ``[section]`` while preserving comments and unrelated keys.
+
+    Returns ``(updated_text, previous_value)`` where ``previous_value`` is ``None``
+    when the key did not exist inside ``section``.
+    """
+    lines = text.splitlines(keepends=True)
+    header = f"[{section}]"
+    in_section = False
+    previous: str | None = None
+    out: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            in_section = stripped == header
+            out.append(line)
+            continue
+        if in_section and previous is None and not stripped.startswith(("#", ";")) and "=" in line:
+            lhs, rhs = line.split("=", 1)
+            if lhs.strip() == key:
+                eol = "\n" if line.endswith("\n") else ""
+                previous = rhs.rstrip("\r\n").strip()
+                out.append(f"{lhs.rstrip()}={new_value}{eol}")
+                continue
+        out.append(line)
+    return "".join(out), previous
+
+
 def _render_plasmalogin_dropin(wallpaper_path: Path | None) -> str:
     lines = [
         "# Managed by macos-tahoe-liquid-kde (sddm step). Safe to remove on uninstall.",
@@ -293,7 +325,7 @@ def _render_plasmalogin_dropin(wallpaper_path: Path | None) -> str:
     if wallpaper_path is not None:
         lines.extend([
             "",
-            "[Greeter][Wallpaper][org.kde.image][General]",
+            f"[{PLASMALOGIN_WALLPAPER_SECTION}]",
             f"Image=file://{wallpaper_path}",
         ])
     return "\n".join(lines) + "\n"
@@ -339,6 +371,7 @@ def install() -> None:
 
     wallpaper = _resolve_login_wallpaper()
     avatar = _resolve_user_avatar()
+    prev_receipt = _read_receipt() or {}
     receipt: dict[str, object] = {"display_manager": dm}
     any_installed = False
 
@@ -378,6 +411,18 @@ def install() -> None:
                 sddm_bg = Path(str(receipt["sddm_theme"])) / "background.jpg"
                 if sddm_bg.is_file():
                     staged_wp_dest = sddm_bg
+            elif wallpaper is not None:
+                fallback_root = Path("/usr/share/mac-tahoe-liquid-kde")
+                if _safe_writable_root(fallback_root):
+                    fallback_bg = fallback_root / "login-background.jpg"
+                    if sudo_install_file(
+                        wallpaper,
+                        fallback_bg,
+                        "Login screen wallpaper",
+                        directory_root=fallback_root,
+                    ):
+                        staged_wp_dest = fallback_bg
+                        receipt["plasmalogin_fallback_wallpaper"] = str(fallback_bg)
 
             pl_dropin_src = tmp / "plasmalogin-dropin.conf"
             pl_dropin_src.write_text(_render_plasmalogin_dropin(staged_wp_dest), encoding="utf-8")
@@ -386,6 +431,44 @@ def install() -> None:
                 receipt["plasmalogin_dropin"] = str(pl_dropin_dest)
                 receipt["plasmalogin_dropin_sha256"] = _digest(pl_dropin_src)
                 any_installed = True
+
+            # KConfig gives /etc/plasmalogin.conf higher precedence than
+            # /etc/plasmalogin.conf.d/*.conf. When an earlier System Settings
+            # edit already pinned Image= in /etc/plasmalogin.conf, update that
+            # key in place (preserving all other sections and recording the
+            # original value + SHA-256 for safe rollback on uninstall).
+            pl_main = plasmalogin_conf_file()
+            if (
+                staged_wp_dest is not None
+                and pl_main.is_file()
+                and not pl_main.is_symlink()
+                and _safe_writable_root(pl_main.parent)
+            ):
+                try:
+                    original_text = pl_main.read_text(encoding="utf-8")
+                except OSError:
+                    original_text = ""
+                if original_text:
+                    updated_text, prev_image = _replace_ini_key(
+                        original_text,
+                        PLASMALOGIN_WALLPAPER_SECTION,
+                        "Image",
+                        f"file://{staged_wp_dest}",
+                    )
+                    if prev_image is not None:
+                        recorded_prev = prev_receipt.get("plasmalogin_main_prev_image")
+                        preserve_prev = (
+                            recorded_prev
+                            if isinstance(recorded_prev, str)
+                            and prev_receipt.get("plasmalogin_main_conf") == str(pl_main)
+                            else prev_image
+                        )
+                        pl_main_src = tmp / "plasmalogin-main.conf"
+                        pl_main_src.write_text(updated_text, encoding="utf-8")
+                        if sudo_install_file(pl_main_src, pl_main, "Login screen config"):
+                            receipt["plasmalogin_main_conf"] = str(pl_main)
+                            receipt["plasmalogin_main_sha256"] = _digest(pl_main_src)
+                            receipt["plasmalogin_main_prev_image"] = preserve_prev
 
     if not any_installed:
         warn(tr("No writable SDDM or Plasma Login directory found; skipped."))
@@ -427,6 +510,39 @@ def uninstall() -> None:
         plasmalogin_conf_dir(),
     )
 
+    pl_main_recorded = receipt.get("plasmalogin_main_conf")
+    pl_main_sha = receipt.get("plasmalogin_main_sha256")
+    pl_main_prev = receipt.get("plasmalogin_main_prev_image")
+    expected_pl_main = plasmalogin_conf_file()
+    if (
+        isinstance(pl_main_recorded, str)
+        and isinstance(pl_main_sha, str)
+        and isinstance(pl_main_prev, str)
+        and Path(pl_main_recorded) == expected_pl_main
+        and expected_pl_main.is_file()
+        and not expected_pl_main.is_symlink()
+        and _safe_writable_root(expected_pl_main.parent)
+    ):
+        if _digest(expected_pl_main) == pl_main_sha:
+            try:
+                cur_text = expected_pl_main.read_text(encoding="utf-8")
+            except OSError:
+                cur_text = ""
+            if cur_text:
+                restored_text, matched = _replace_ini_key(
+                    cur_text,
+                    PLASMALOGIN_WALLPAPER_SECTION,
+                    "Image",
+                    pl_main_prev,
+                )
+                if matched is not None:
+                    with temp_dir("mttkde-sddm-restore") as tmp:
+                        restored_src = tmp / "plasmalogin-main.conf"
+                        restored_src.write_text(restored_text, encoding="utf-8")
+                        sudo_install_file(restored_src, expected_pl_main, "Login screen config")
+        else:
+            warn(tr("Login screen config has changed since install. Kept the existing file."))
+
     theme_recorded = receipt.get("sddm_theme")
     expected_theme = sddm_themes_dir() / THEME_NAME
     if isinstance(theme_recorded, str) and Path(theme_recorded) == expected_theme:
@@ -438,5 +554,11 @@ def uninstall() -> None:
     if isinstance(pl_wp_recorded, str) and Path(pl_wp_recorded) == expected_pl_wp:
         if expected_pl_wp.exists() and not expected_pl_wp.is_symlink() and _safe_writable_root(plasmalogin_data_dir()):
             sudo_remove(expected_pl_wp, "Login screen wallpaper")
+
+    pl_fallback_recorded = receipt.get("plasmalogin_fallback_wallpaper")
+    expected_fallback = Path("/usr/share/mac-tahoe-liquid-kde/login-background.jpg")
+    if isinstance(pl_fallback_recorded, str) and Path(pl_fallback_recorded) == expected_fallback:
+        if expected_fallback.is_file() and not expected_fallback.is_symlink() and _safe_writable_root(expected_fallback.parent):
+            sudo_remove(expected_fallback, "Login screen wallpaper")
 
     _receipt_path().unlink(missing_ok=True)

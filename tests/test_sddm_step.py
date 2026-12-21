@@ -211,6 +211,7 @@ def test_plasmalogin_install_and_uninstall(sandbox: Path, tmp_path: Path, monkey
     monkeypatch.setattr(sddm_step, "sddm_themes_dir", lambda: tmp_path / "no-sddm")
     monkeypatch.setattr(sddm_step, "sddm_conf_dir", lambda: tmp_path / "no-sddm-conf")
     monkeypatch.setattr(sddm_step, "plasmalogin_conf_dir", lambda: pl_conf)
+    monkeypatch.setattr(sddm_step, "plasmalogin_conf_file", lambda: tmp_path / "etc/plasmalogin.conf")
     monkeypatch.setattr(sddm_step, "plasmalogin_data_dir", lambda: pl_data)
     _fake_sudo_helpers(monkeypatch, sddm_step)
 
@@ -252,10 +253,13 @@ def test_preflight_allows_sddm_and_plasmalogin_destinations() -> None:
     for path in (
         "/usr/share/sddm/themes/MacTahoeLiquidKde",
         "/etc/sddm.conf.d/90-mac-tahoe.conf",
+        "/etc/plasmalogin.conf",
         "/etc/plasmalogin.conf.d/90-mac-tahoe.conf",
         "/var/lib/plasmalogin/wallpapers/MacTahoeLiquidKde/background.jpg",
+        "/usr/share/mac-tahoe-liquid-kde/login-background.jpg",
     ):
         assert preflight._validate_path(path) is None, path
+    assert preflight._validate_path("/etc/plasmalogin.conf.evil") is not None
 
 
 def test_cli_and_choices_wire_sddm() -> None:
@@ -375,6 +379,7 @@ def test_sddm_syncs_desktop_wallpaper_and_plasmalogin_falls_back_to_sddm_bg(
     monkeypatch.setattr(sddm_step, "sddm_themes_dir", lambda: themes_root)
     monkeypatch.setattr(sddm_step, "sddm_conf_dir", lambda: tmp_path / "no-sddm-conf")
     monkeypatch.setattr(sddm_step, "plasmalogin_conf_dir", lambda: pl_conf)
+    monkeypatch.setattr(sddm_step, "plasmalogin_conf_file", lambda: tmp_path / "etc/plasmalogin.conf")
     monkeypatch.setattr(sddm_step, "plasmalogin_data_dir", lambda: pl_data)
     _fake_sudo_helpers(monkeypatch, sddm_step)
     # Simulate KDE Neon where /var/lib/plasmalogin is owned by plasmalogin (not root).
@@ -393,3 +398,66 @@ def test_sddm_syncs_desktop_wallpaper_and_plasmalogin_falls_back_to_sddm_bg(
     # Light mode color scheme prefers contents/images over contents/images_dark.
     (sandbox / ".config/kdeglobals").write_text("[General]\nColorScheme=MacTahoeLight\n", encoding="utf-8")
     assert sddm_step._resolve_login_wallpaper() == pkg / "contents/images/3840x2160.jpg"
+
+
+def test_plasmalogin_updates_primary_conf_override_and_restores_on_uninstall(
+    sandbox: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import steps.sddm as sddm_step
+
+    themes_root = tmp_path / "usr/share/sddm/themes"
+    pl_conf_dir = tmp_path / "etc/plasmalogin.conf.d"
+    pl_main = tmp_path / "etc/plasmalogin.conf"
+    pl_data = tmp_path / "var/lib/plasmalogin"
+    themes_root.mkdir(parents=True)
+    pl_conf_dir.mkdir(parents=True)
+    pl_data.mkdir(parents=True)
+
+    orig_image = "file:///var/lib/plasmalogin/wallpapers/MacTahoe-Beach-Day"
+    pl_main.write_text(
+        "[Autologin]\n"
+        "Session=/usr/share/wayland-sessions/plasma.desktop\n"
+        "\n"
+        "[Greeter][Wallpaper][org.kde.image][General]\n"
+        f"Image={orig_image}\n",
+        encoding="utf-8",
+    )
+
+    desktop_wp = sandbox / "MacTahoe-Evening.jpg"
+    desktop_wp.write_bytes(b"\xff\xd8\xff\xe0evening-jpg")
+    (sandbox / ".config").mkdir(parents=True, exist_ok=True)
+    (sandbox / ".config/plasma-org.kde.plasma.desktop-appletsrc").write_text(
+        f"[Containments][1][Wallpaper][org.kde.image][General]\nImage=file://{desktop_wp}\n",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(sddm_step, "HOME", sandbox)
+    monkeypatch.setattr(sddm_step, "detect_display_manager", lambda: "plasmalogin")
+    monkeypatch.setattr(sddm_step, "sddm_themes_dir", lambda: themes_root)
+    monkeypatch.setattr(sddm_step, "sddm_conf_dir", lambda: tmp_path / "no-sddm-conf")
+    monkeypatch.setattr(sddm_step, "plasmalogin_conf_dir", lambda: pl_conf_dir)
+    monkeypatch.setattr(sddm_step, "plasmalogin_conf_file", lambda: pl_main)
+    monkeypatch.setattr(sddm_step, "plasmalogin_data_dir", lambda: pl_data)
+    _fake_sudo_helpers(monkeypatch, sddm_step)
+    monkeypatch.setattr(sddm_step, "_safe_writable_root", lambda path: Path(path) != pl_data)
+
+    # First install updates /etc/plasmalogin.conf so it stops shadowing conf.d.
+    sddm_step.install()
+    expected_bg = f"file://{themes_root / 'MacTahoeLiquidKde/background.jpg'}"
+    updated = pl_main.read_text(encoding="utf-8")
+    assert "Session=/usr/share/wayland-sessions/plasma.desktop" in updated
+    assert f"Image={expected_bg}" in updated
+    assert orig_image not in updated
+
+    # Reinstall keeps the original pre-Tahoe image in the receipt.
+    sddm_step.install()
+    receipt = json.loads((sandbox / ".local/state/mac-tahoe-liquid-kde/sddm-state.json").read_text(encoding="utf-8"))
+    assert receipt["plasmalogin_main_prev_image"] == orig_image
+
+    # Uninstall restores the original Image= in /etc/plasmalogin.conf.
+    sddm_step.uninstall()
+    restored = pl_main.read_text(encoding="utf-8")
+    assert f"Image={orig_image}" in restored
+    assert "Session=/usr/share/wayland-sessions/plasma.desktop" in restored

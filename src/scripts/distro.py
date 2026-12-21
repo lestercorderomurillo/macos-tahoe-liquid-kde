@@ -126,6 +126,11 @@ def plasmalogin_conf_dir() -> Path:
     return Path("/etc/plasmalogin.conf.d")
 
 
+def plasmalogin_conf_file() -> Path:
+    """Primary Plasma Login Manager configuration file (overrides conf.d drop-ins)."""
+    return Path("/etc/plasmalogin.conf")
+
+
 def plasmalogin_data_dir() -> Path:
     """System Plasma Login Manager (plasmalogin) state/wallpaper directory."""
     return Path("/var/lib/plasmalogin")
