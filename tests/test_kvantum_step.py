@@ -63,8 +63,11 @@ def test_bundled_archive_extracts_only_after_digest_check(monkeypatch, tmp_path)
     monkeypatch.setattr(kvantum, "ENGINE_ARCHIVE", corrupt)
     failures = []
     monkeypatch.setattr(kvantum, "fail", failures.append)
+    monkeypatch.setattr(kvantum, "_bundled_engine_required", lambda: True)
+    monkeypatch.setattr(kvantum, "cmake_build", lambda *a, **kw: pytest.fail("unverified engine"))
 
-    assert kvantum._extract_bundled_engine() is False
+    # A prior extraction with a valid CMakeLists.txt cannot vouch for this archive.
+    kvantum.build()
     assert any("checksum mismatch" in message for message in failures)
 
 
@@ -85,6 +88,9 @@ def test_build_compiles_only_the_qt6_style_target(monkeypatch, tmp_path):
     kvantum.build()
 
     assert calls[0][1]["targets"] == ("kvantum",)
+    assert calls[1][1]["extra_sources"] == (
+        kvantum.MENU_SOURCE.parent / "plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher/glassink.h",
+    )
 
 
 def test_marker_is_prepared_before_any_system_install(monkeypatch, tmp_path):

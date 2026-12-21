@@ -356,6 +356,20 @@ def kde_libexec_binary(name: str) -> Path | None:
     return None
 
 
+def qt6_version() -> str | None:
+    """Query Qt as the desktop user, including on systems without qmake."""
+    for command in (
+        ["qmake6", "-query", "QT_VERSION"],
+        ["qmake-qt6", "-query", "QT_VERSION"],
+        ["qtpaths6", "--query", "QT_VERSION"],
+        ["pkg-config", "--modversion", "Qt6Core"],
+    ):
+        version = _run_query(command)
+        if version and re.fullmatch(r"6\.\d+\.\d+", version):
+            return version
+    return None
+
+
 def _qt6_plugins_query() -> str | None:
     for cmd in (
         ["qmake6", "-query", "QT_INSTALL_PLUGINS"],

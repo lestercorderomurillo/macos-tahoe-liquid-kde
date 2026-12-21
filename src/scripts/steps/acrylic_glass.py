@@ -136,7 +136,7 @@ def deps():
 
 
 def build_artifacts() -> list[Path]:
-    artifacts = [BUILD / "src/kcm/kwin_liquidglass_config.so"]
+    artifacts = [BUILD / "src/kcm/kwin_liquidglass_config.so", BUILD / "src/build_identity.h"]
     backends = [
         artifact for artifact in (
             BUILD / "src/liquidglass.so",
@@ -162,8 +162,12 @@ def build() -> None:
     if not (SRC / "CMakeLists.txt").is_file():
         return
     launcher = offline("plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher")
-    cmake_build(SRC, BUILD, "Acrylic Glass", extra_sources=(
-        launcher / "contrastpreset.h", launcher / "glassink.h", *kwin_sdk_headers()))
+    cmake_build(
+        SRC, BUILD, "Acrylic Glass",
+        extra_sources=(launcher / "contrastpreset.h", launcher / "glassink.h", *kwin_sdk_headers()),
+        # CMake discovers optional SDKs. Record all backends after the first build.
+        expected_artifacts=build_artifacts,
+    )
 
 
 # Exact plugin IDs only; unrelated effects (including Rounded Corners) stay enabled.

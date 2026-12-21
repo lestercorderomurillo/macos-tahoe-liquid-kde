@@ -22,21 +22,27 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from distro import user_service_manager_command
-from steps._helpers import DATA_HOME, HOME, build_dir, fail, install_tree, ok, offline, remove_tree, warn
+from steps._helpers import (
+    DATA_HOME, HOME, build_dir, fail, install_tree, ok, offline, remove_tree, temp_dir, warn,
+)
+from steps._native_build import _build_child_setup
 from utils import have, run_user
 
 SRC = offline("spotlight")
 BUILD = build_dir("spotlight")
 APP_DIR = DATA_HOME / "mac-tahoe-liquid-kde/spotlight"
 BLUR_SO_BUILD = BUILD / "libtahoe_blur.so"
-BLUR_SO_DEST = APP_DIR / "libtahoe_blur.so"
 DESKTOP_DEST = DATA_HOME / "applications/tahoe-spotlight.desktop"
 SYSTEMD_DEST = HOME / ".config/systemd/user/tahoe-spotlight.service"
 
 SERVICE_UNIT = "tahoe-spotlight.service"
+
+# Only the helper built for this install may be staged without recompiling.
+_prepared_blur: tuple[bytes, bytes] | None = None
 
 
 def deps() -> list[str]:
@@ -57,27 +63,42 @@ def _build_blur_helper(output_path: Path) -> bool:
     qt_inc = Path("/usr/include/x86_64-linux-gnu/qt6")
     if not qt_inc.is_dir():
         qt_inc = Path("/usr/include/qt6")
-    cmd = [
-        "g++", "-O2", "-shared", "-fPIC",
-        str(SRC / "tahoe_blur.cpp"),
-        "-o", str(output_path),
-        f"-I{qt_inc}",
-        f"-I{qt_inc / 'QtGui'}",
-        f"-I{qt_inc / 'QtCore'}",
-        "-I/usr/include/KF6/KWindowSystem",
-        "-lPlasmaQuick", "-lKF6WindowSystem", "-lQt6Gui", "-lQt6Core",
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if res.returncode != 0:
-        fail(f"Spotlight blur helper build failed: {res.stderr.strip()}")
-        return False
-    return output_path.is_file()
+    ccache = shutil.which("ccache")
+    compiler = [ccache, "g++"] if ccache else ["g++"]
+    with tempfile.TemporaryDirectory(dir=output_path.parent) as work:
+        obj = Path(work) / "tahoe_blur.o"
+        helper = Path(work) / output_path.name
+        # ccache handles compilation only. Always link against the current libraries.
+        for cmd in (
+            [*compiler, "-O2", "-fPIC", "-c", str(SRC / "tahoe_blur.cpp"), "-o", str(obj),
+             f"-I{qt_inc}", f"-I{qt_inc / 'QtGui'}", f"-I{qt_inc / 'QtCore'}",
+             "-I/usr/include/KF6/KWindowSystem"],
+            ["g++", "-shared", str(obj), "-o", str(helper),
+             "-lPlasmaQuick", "-lKF6WindowSystem", "-lQt6Gui", "-lQt6Core"],
+        ):
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False,
+                                 preexec_fn=_build_child_setup)
+            if res.returncode != 0:
+                fail(f"Spotlight blur helper build failed: {res.stderr.strip()}")
+                return False
+        if helper.is_symlink() or not helper.is_file() or not helper.stat().st_size:
+            fail("Spotlight blur helper build produced no usable library")
+            return False
+        helper.replace(output_path)
+    return True
 
 
 def build() -> bool:
-    if not (SRC / "tahoe_blur.cpp").is_file():
+    global _prepared_blur
+    _prepared_blur = None
+    source = SRC / "tahoe_blur.cpp"
+    if not source.is_file():
         return True
-    return _build_blur_helper(BLUR_SO_BUILD)
+    inputs = source.read_bytes()
+    if not _build_blur_helper(BLUR_SO_BUILD):
+        return False
+    _prepared_blur = inputs, BLUR_SO_BUILD.read_bytes()
+    return True
 
 
 def _user_service(*args: str) -> None:
@@ -87,15 +108,23 @@ def _user_service(*args: str) -> None:
 
 
 def install() -> bool:
+    global _prepared_blur
+    prepared, _prepared_blur = _prepared_blur, None
     if not SRC.is_dir():
         fail("Spotlight source directory missing")
         return False
-    if not install_tree(SRC, APP_DIR, "Spotlight Search"):
-        return False
-    if BLUR_SO_BUILD.is_file():
-        shutil.copy2(BLUR_SO_BUILD, BLUR_SO_DEST)
-    elif not BLUR_SO_DEST.is_file():
-        _build_blur_helper(BLUR_SO_DEST)
+    with temp_dir("mttkde-spotlight") as work:
+        staged = work / "spotlight"
+        shutil.copytree(SRC, staged, ignore=shutil.ignore_patterns("libtahoe_blur.so"))
+        source = staged / "tahoe_blur.cpp"
+        helper = staged / "libtahoe_blur.so"
+        if source.is_file():
+            if prepared and prepared[0] == source.read_bytes():
+                helper.write_bytes(prepared[1])
+            elif not _build_blur_helper(helper):
+                return False
+        if not install_tree(staged, APP_DIR, "Spotlight Search"):
+            return False
 
     DESKTOP_DEST.parent.mkdir(parents=True, exist_ok=True)
     DESKTOP_DEST.write_text(

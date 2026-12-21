@@ -7,6 +7,25 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Native installer cache review
+
+On 2026-12-21 the follow-up to [PR #229](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/229)
+passed 462 focused tests and the separate native Rounded Corners build test
+with the verified v0.11.0 archive.
+
+- The Dock and Global Menu built with Unix Makefiles, Plasma 6.7.4, Qt 6.11.2
+  and KF6 WindowSystem 6.29.0. Both reused their outputs after object cleanup.
+  In isolated CMake fixtures, changing only LibTaskManager from 6.7.4 to 6.7.5
+  forced both to rebuild. Independent PlasmaActivities and Qt changes also
+  invalidated the cache. The fixtures simulated package changes on disk.
+- With both KWin 6.7.4 SDKs present, Acrylic Glass built both plugins.
+  Switching the session type reused both after object cleanup. Removing
+  the inactive X11 plugin triggered a rebuild that restored it.
+- Plymouth tests used isolated files and simulated boot commands. They covered
+  retries after interrupted staging, activation failure and rollback. No live
+  boot image or desktop was changed. These checks did not measure installation
+  times or exercise a running Plasma session.
+
 ## Published Experimental v0.116.1 update
 
 On 2026-12-21 [workflow 50739583599](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50739583599)

@@ -100,7 +100,10 @@ def deps():
 def build() -> None:
     if not (DAEMON_SRC / "CMakeLists.txt").is_file():
         return
-    if not cmake_build(DAEMON_SRC, BUILD, "Clipboard service"):
+    if not cmake_build(
+        DAEMON_SRC, BUILD, "Clipboard service",
+        expected_artifacts=(BUILD / "mac-tahoe-clipd",),
+    ):
         raise RuntimeError("Clipboard service build failed")
 
 

@@ -19,7 +19,7 @@ import owned_assets
 from installer_choices import selected
 from utils import qdbus_cmd, run_user
 from launcher_defaults import LAUNCHER_ID, apply_launcher_default, remember_installed_edition
-from steps._native_build import cmake_build
+from steps._native_build import PLASMA_APPLET_SDK, cmake_build
 from steps._helpers import (
     DATA_HOME, HOME, build_dir, fail, feat_enabled, info, install_tree, ok, offline,
     remove_tree, qdbus_call, warn,
@@ -131,7 +131,8 @@ def build_artifacts() -> list[Path]:
         TASKMANAGER_BUILD / "bin/plasma/applet/org/kde/mac/tahoe/liquid/taskmanager",
     ]
     if not feat_enabled("GLOBALMENU", False):
-        artifacts.append(TASKMANAGER_BUILD / "bin" / _LAUNCHER_QML_RELPATH / "libmactahoelauncher.so")
+        launcher = TASKMANAGER_BUILD / "bin" / _LAUNCHER_QML_RELPATH
+        artifacts.extend((launcher, launcher / "libmactahoelauncher.so", launcher / "qmldir"))
     return artifacts
 
 
@@ -140,7 +141,12 @@ def build() -> None:
         # Global Menu installs its own build of the shared launcher module
         # after this step. Only compile it here for a standalone Dock.
         targets = ("org.kde.mac.tahoe.liquid.taskmanager",) if feat_enabled("GLOBALMENU", False) else ()
-        cmake_build(TASKMANAGER_SRC, TASKMANAGER_BUILD, "Dock Task Manager", targets=targets)
+        cmake_build(
+            TASKMANAGER_SRC, TASKMANAGER_BUILD, "Dock Task Manager",
+            targets=targets,
+            sdk_packages=(*PLASMA_APPLET_SDK, "KSysGuard"),
+            expected_artifacts=tuple(build_artifacts()),
+        )
 
 
 def _migrate_appletsrc() -> None:

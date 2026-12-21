@@ -212,10 +212,16 @@ def build() -> None:
             return
         if not cmake_build(
             ENGINE_SOURCE / "Kvantum", ENGINE_BUILD,
-            tr("Kvantum Qt 6 engine v{version}", version=ENGINE_VERSION), targets=("kvantum",),
+            tr("Kvantum Qt 6 engine v{version}", version=ENGINE_VERSION),
+            targets=("kvantum",),
+            expected_artifacts=(ENGINE_BUILD / "style/libkvantum.so",),
         ):
             return
-    cmake_build(MENU_SOURCE, MENU_BUILD, tr("Continuous menu corners"))
+    cmake_build(
+        MENU_SOURCE, MENU_BUILD, tr("Continuous menu corners"),
+        extra_sources=(offline("plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher/glassink.h"),),
+        expected_artifacts=(MENU_BUILD / "libmactahoestyle.so",),
+    )
 
 
 def _install_bundled_engine() -> bool:

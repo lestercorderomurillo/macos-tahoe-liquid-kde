@@ -146,7 +146,8 @@ def test_effect_builds_follow_the_kwin_sdk_version(tmp_path, monkeypatch):
     import steps._native_build as native
     if not all(shutil.which(tool) for tool in ("cmake", "make", "c++")):
         pytest.skip("Native build tools are unavailable")
-    monkeypatch.setattr(native.shutil, "which", lambda tool: None if tool == "ccache" else shutil.which(tool))
+    find_tool = shutil.which
+    monkeypatch.setattr(native.shutil, "which", lambda tool: None if tool == "ccache" else find_tool(tool))
     root = tmp_path / "include"
     header = root / "kwin/config-kwin.h"
     header.parent.mkdir(parents=True)

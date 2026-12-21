@@ -26,6 +26,7 @@ Two flavours:
 
 import configparser
 import re
+import shutil
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -42,6 +43,11 @@ THEME_SRC = REPO / "src/offline/plymouth/MacTahoeLiquidKde"
 def _isolate_plymouthd_conf(tmp_path, monkeypatch):
     """Never let an install-flow unit test read or write the host config."""
     monkeypatch.setattr(plymouth, "PLYMOUTHD_CONF", tmp_path / "plymouthd.conf")
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "user-state"))
+    monkeypatch.setattr(plymouth, "MKINITCPIO_CONF", tmp_path / "mkinitcpio.conf")
+    plugin = tmp_path / "script.so"
+    plugin.write_bytes(b"test plugin")
+    monkeypatch.setattr(plymouth, "_script_plugin_path", lambda: plugin)
     import distro
     monkeypatch.setattr(distro, "current_distro", lambda: "arch")
     monkeypatch.setattr(distro, "distro_id_like", lambda: ())
@@ -424,6 +430,101 @@ def test_install_does_not_overwrite_snapshot_with_own_name(tmp_path, monkeypatch
     plymouth.install()
 
     assert prev_file.read_text().strip() == "breeze"
+
+
+@pytest.fixture
+def active_splash(tmp_path, monkeypatch):
+    state_dir = tmp_path / "state"
+    prev_file = state_dir / "plymouth-previous-theme"
+    state_dir.mkdir(parents=True)
+    prev_file.write_text("breeze\n")
+    dest = tmp_path / "dest/MacTahoeLiquidKde"
+    monkeypatch.setattr(plymouth, "HOME", tmp_path)
+    monkeypatch.setattr(plymouth, "STATE_DIR", state_dir)
+    monkeypatch.setattr(plymouth, "PREV_THEME_FILE", prev_file)
+    monkeypatch.setattr(plymouth, "DEST", dest)
+
+    calls = _stub(monkeypatch, current_theme=plymouth.THEME_NAME)
+
+    def real_copy(src, dst, label=None):
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+        return True
+
+    monkeypatch.setattr(plymouth, "sudo_install_tree", real_copy)
+    plymouth.install()
+    assert len(_activation_calls(calls)) == 1
+    calls["subprocess"].clear()
+    return calls
+
+
+def test_install_skips_only_completed_unchanged_rebuilds(active_splash):
+    plymouth.install()
+    plymouth.install()
+    assert not _activation_calls(active_splash)
+
+
+@pytest.mark.parametrize("changed", ["theme", "policy", "plugin", "hooks", "receipt"])
+def test_rebuild_when_activation_inputs_or_evidence_change(active_splash, changed):
+    if changed == "theme":
+        (plymouth.DEST / "boot.png").write_bytes(b"damaged")
+    elif changed == "policy":
+        plymouth.PLYMOUTHD_CONF.write_text("[Daemon]\nUseSimpledrm=other\n")
+    elif changed == "plugin":
+        plymouth._script_plugin_path().write_bytes(b"updated plugin")
+    elif changed == "hooks":
+        plymouth.MKINITCPIO_CONF.write_text("HOOKS=(base plymouth filesystems)\n")
+    else:
+        plymouth.Receipt("plymouth-initramfs", "").path.write_text("{broken")
+    plymouth.install()
+    assert _activation_calls(active_splash) == [[plymouth.PLYMOUTH_BIN, "-R", plymouth.THEME_NAME]]
+
+
+def test_rebuild_retries_after_interruption_following_payload_repair(active_splash, monkeypatch):
+    # A repaired tree once again matches the old receipt, even if the previous
+    # attempt never got as far as rebuilding the boot image.
+    (plymouth.DEST / "boot.png").write_bytes(b"damaged")
+    with monkeypatch.context() as patch:
+        patch.setattr(plymouth, "_ensure_script_plugin", lambda: False)
+        plymouth.install()
+    assert not _activation_calls(active_splash)
+    assert (plymouth.DEST / "boot.png").read_bytes() == (THEME_SRC / "boot.png").read_bytes()
+    plymouth.install()
+    assert _activation_calls(active_splash) == [[plymouth.PLYMOUTH_BIN, "-R", plymouth.THEME_NAME]]
+
+
+def test_unreadable_installed_payload_can_be_repaired(active_splash, monkeypatch):
+    import component_cache
+
+    original = component_cache.fingerprint
+
+    def inaccessible(path, **kwargs):
+        if path == plymouth.DEST:
+            raise PermissionError(path)
+        return original(path, **kwargs)
+
+    monkeypatch.setattr(component_cache, "fingerprint", inaccessible)
+    plymouth.install()
+    assert _activation_calls(active_splash) == [[plymouth.PLYMOUTH_BIN, "-R", plymouth.THEME_NAME]]
+    assert not plymouth.Receipt("plymouth-initramfs", "").path.exists()
+
+
+def test_failed_rebuild_and_rollback_cannot_authorize_reuse(active_splash, monkeypatch):
+    # Selection can succeed before a separate initramfs command fails.
+    calls = []
+    monkeypatch.setattr(plymouth, "plymouth_activation_commands",
+                        lambda theme: [["select", theme], ["rebuild"]])
+
+    def run(command, timeout):
+        calls.append(command)
+        return _FakeProc(returncode=int(command == ["rebuild"] and len(calls) <= 4))
+
+    monkeypatch.setattr(plymouth, "_run_as_root", run)
+    plymouth.install()
+    assert calls == [["select", plymouth.THEME_NAME], ["rebuild"], ["select", "breeze"], ["rebuild"]]
+    plymouth.install()
+    assert calls[4:] == [["select", plymouth.THEME_NAME], ["rebuild"]]
+    plymouth.install()
+    assert len(calls) == 6
 
 
 def test_install_aborts_on_invalid_metadata(tmp_path, monkeypatch):
@@ -1365,7 +1466,7 @@ def test_alternatives_install_and_restore_exact_previous_path(tmp_path, monkeypa
     monkeypatch.setattr(plymouth, 'DEST', tmp_path / 'theme')
     calls = _stub(monkeypatch)
     monkeypatch.setattr(plymouth, 'have', lambda command: command != plymouth.PLYMOUTH_BIN)
-    previous = '/opt/custom-splash/custom.plymouth'
+    previous = '/opt/custom-splash/MacTahoeLiquidKde.plymouth'
     def run(command, **kwargs):
         calls['subprocess'].append((command, kwargs))
         return _FakeProc(stdout='Value: ' + previous + '\n')

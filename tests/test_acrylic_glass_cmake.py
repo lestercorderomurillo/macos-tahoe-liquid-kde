@@ -88,18 +88,44 @@ def test_acrylic_glass_reports_the_optional_x11_artifact(monkeypatch, tmp_path):
     wayland = build / "src/liquidglass.so"
     x11 = build / "src/liquidglass_x11.so"
     config = build / "src/kcm/kwin_liquidglass_config.so"
+    identity = build / "src/build_identity.h"
     wayland.parent.mkdir(parents=True)
     wayland.touch()
     config.parent.mkdir(parents=True)
     config.touch()
+    identity.touch()
 
-    assert acrylic_glass.build_artifacts() == [config, wayland]
+    assert acrylic_glass.build_artifacts() == [config, identity, wayland]
     x11.touch()
-    assert acrylic_glass.build_artifacts() == [config, wayland, x11]
+    assert acrylic_glass.build_artifacts() == [config, identity, wayland, x11]
     wayland.unlink()
-    assert acrylic_glass.build_artifacts() == [config, x11]
+    assert acrylic_glass.build_artifacts() == [config, identity, x11]
     x11.unlink()
     assert any(not path.exists() for path in acrylic_glass.build_artifacts())
+
+
+@pytest.mark.parametrize("session", ["wayland", "x11"])
+def test_acrylic_glass_tracks_both_backends_discovered_on_first_build(monkeypatch, tmp_path, session):
+    from steps import acrylic_glass
+
+    monkeypatch.setenv("XDG_SESSION_TYPE", session)
+    monkeypatch.setattr(acrylic_glass, "BUILD", tmp_path)
+    recorded = []
+
+    def build(source, destination, label, *, extra_sources, expected_artifacts, cmake_args=()):
+        assert not any(arg.startswith(("-DGLASS_X11=", "-DGLASS_WAYLAND=")) for arg in cmake_args)
+        # Neither plugin exists when the installer invokes CMake for the first time.
+        (destination / "src").mkdir()
+        for name in ("liquidglass.so", "liquidglass_x11.so"):
+            (destination / "src" / name).touch()
+        recorded.extend(expected_artifacts())
+        return True
+
+    monkeypatch.setattr(acrylic_glass, "cmake_build", build)
+    acrylic_glass.build()
+    assert {path.name for path in recorded} == {
+        "kwin_liquidglass_config.so", "build_identity.h", "liquidglass.so", "liquidglass_x11.so",
+    }
 
 
 def test_acrylic_glass_version_floor_matches_preflight():
