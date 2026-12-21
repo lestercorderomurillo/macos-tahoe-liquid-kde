@@ -42,6 +42,7 @@ Item {
     property bool choosingAccount: false
     property bool manualUserMode: false
     property bool keyboardMenuOpen: false
+    property int fallbackKeyboardIndex: 0
     property int currentUserIndex: 0
     property int currentSessionIndex: 0
     property string statusMessage: ""
@@ -137,9 +138,7 @@ Item {
 
     readonly property bool capsLockActive: capsLockOverride !== null
         ? Boolean(capsLockOverride)
-        : (activeKeyboard && activeKeyboard.capsLock !== undefined
-            ? Boolean(activeKeyboard.capsLock)
-            : (capsLockHost.locked))
+        : (Boolean(activeKeyboard && activeKeyboard.capsLock) || Boolean(capsLockHost.locked))
 
     readonly property int userCount: userRepeater.count
     readonly property bool enumerableUsers: {
@@ -181,11 +180,115 @@ Item {
     readonly property int sessionCount: sessionRepeater.count
 
     // Top-right Liquid Glass status bar derived state (Keyboard, Wi-Fi, Battery).
-    readonly property var keyboardLayouts: activeKeyboard && activeKeyboard.layouts
-        ? activeKeyboard.layouts : []
-    readonly property int keyboardLayoutIndex: activeKeyboard && activeKeyboard.currentLayout !== undefined
-        ? Math.max(0, Math.min(Math.max(0, keyboardLayouts.length - 1), Number(activeKeyboard.currentLayout)))
-        : 0
+    // SDDM 0.21's WaylandKeyboardBackend returns an empty layouts list on Wayland,
+    // so fall back through live KWin/Plasma KeyboardLayout D-Bus -> theme.conf
+    // keyboardLayouts (synced from kxkbrc / /etc/default/keyboard) -> locale.
+    function layoutLongNameForCode(code) {
+        const key = String(code || "").trim().toLowerCase().split("(")[0].split(":")[0];
+        const names = {
+            "br": "Portuguese (Brazil)",
+            "pt": "Portuguese",
+            "us": "English (US)",
+            "gb": "English (UK)",
+            "es": "Spanish",
+            "latam": "Spanish (Latin America)",
+            "fr": "French",
+            "de": "German",
+            "it": "Italian",
+            "ru": "Russian",
+            "ua": "Ukrainian",
+            "uk": "Ukrainian",
+            "jp": "Japanese",
+            "kr": "Korean",
+            "pl": "Polish",
+            "nl": "Dutch",
+            "tr": "Turkish",
+            "cn": "Chinese",
+            "in": "Indian",
+            "ara": "Arabic",
+            "ca": "Canadian",
+            "ch": "Swiss",
+            "se": "Swedish",
+            "no": "Norwegian",
+            "dk": "Danish",
+            "fi": "Finnish",
+            "cz": "Czech",
+            "hu": "Hungarian",
+            "ro": "Romanian",
+            "gr": "Greek",
+            "il": "Hebrew"
+        };
+        if (names[key]) return names[key];
+        return key.length > 0 ? key.toUpperCase() : "US";
+    }
+
+    readonly property var configuredKeyboardLayouts: {
+        const raw = cfgString("keyboardLayouts", "");
+        if (raw.length === 0) return [];
+        const parts = raw.split(",");
+        const list = [];
+        for (let i = 0; i < parts.length; ++i) {
+            const token = parts[i].trim();
+            if (token.length === 0) continue;
+            const code = token.split("(")[0].split(":")[0].trim();
+            if (code.length === 0) continue;
+            list.push({
+                shortName: code.toLowerCase(),
+                displayName: code.toUpperCase(),
+                longName: layoutLongNameForCode(code)
+            });
+        }
+        return list;
+    }
+
+    readonly property bool usingSddmKeyboard: activeKeyboard
+        && activeKeyboard.layouts
+        && activeKeyboard.layouts.length > 0
+    readonly property bool usingPlasmaKeyboard: keyboardOverride === null
+        && !usingSddmKeyboard
+        && plasmaKeyboardHost.bridge !== null
+        && plasmaKeyboardHost.bridge.layoutsList
+        && plasmaKeyboardHost.bridge.layoutsList.length > 0
+
+    readonly property var keyboardLayouts: {
+        if (keyboardOverride !== null) {
+            return activeKeyboard && activeKeyboard.layouts ? activeKeyboard.layouts : [];
+        }
+        if (usingSddmKeyboard) {
+            return activeKeyboard.layouts;
+        }
+        if (usingPlasmaKeyboard) {
+            return plasmaKeyboardHost.bridge.layoutsList;
+        }
+        if (configuredKeyboardLayouts.length > 0) {
+            return configuredKeyboardLayouts;
+        }
+        const loc = Qt.locale().name || "";
+        const parts = loc.split("_");
+        const code = (parts.length > 1 ? parts[1] : (parts[0] || "US")).toUpperCase();
+        return [{
+            shortName: code.toLowerCase(),
+            displayName: code,
+            longName: layoutLongNameForCode(code)
+        }];
+    }
+    readonly property int keyboardLayoutIndex: {
+        const count = keyboardLayouts.length;
+        if (count === 0) return 0;
+        let idx = 0;
+        if (keyboardOverride !== null || usingSddmKeyboard) {
+            idx = activeKeyboard && activeKeyboard.currentLayout !== undefined
+                ? Number(activeKeyboard.currentLayout)
+                : 0;
+        } else if (usingPlasmaKeyboard) {
+            idx = plasmaKeyboardHost.bridge.layout !== undefined
+                ? Number(plasmaKeyboardHost.bridge.layout)
+                : 0;
+        } else {
+            idx = fallbackKeyboardIndex;
+        }
+        return Math.max(0, Math.min(count - 1, idx));
+    }
     readonly property string activeKeyboardShortName: {
         if (keyboardLayouts.length > 0) {
             const entry = keyboardLayouts[keyboardLayoutIndex];
@@ -355,8 +458,14 @@ Item {
     }
 
     function selectKeyboardLayout(index) {
-        if (!activeKeyboard || index < 0 || index >= keyboardLayouts.length) return;
-        activeKeyboard.currentLayout = index;
+        if (index < 0 || index >= keyboardLayouts.length) return;
+        if ((keyboardOverride !== null || usingSddmKeyboard) && activeKeyboard) {
+            activeKeyboard.currentLayout = index;
+        } else if (usingPlasmaKeyboard && plasmaKeyboardHost.bridge) {
+            plasmaKeyboardHost.bridge.layout = index;
+        } else {
+            fallbackKeyboardIndex = index;
+        }
         keyboardMenuOpen = false;
         focusPrimaryInput();
     }
@@ -412,7 +521,6 @@ Item {
 
         Component.onCompleted: {
             if (root.capsLockOverride !== null) return;
-            if (root.activeKeyboard && root.activeKeyboard.capsLock !== undefined) return;
             try {
                 const obj = Qt.createQmlObject(
                     "import QtQuick\n"
@@ -431,6 +539,35 @@ Item {
             if (dynamicState) {
                 dynamicState.destroy();
                 dynamicState = null;
+            }
+        }
+    }
+
+    // Dynamic Plasma 6 Wayland keyboard layout bridge (used when SDDM 0.21's
+    // WaylandKeyboardBackend leaves keyboard.layouts empty under kwin_wayland).
+    Item {
+        id: plasmaKeyboardHost
+        visible: false
+        property var bridge: null
+
+        Component.onCompleted: {
+            if (root.keyboardOverride !== null) return;
+            try {
+                bridge = Qt.createQmlObject(
+                    "import QtQuick\n"
+                    + "import org.kde.plasma.workspace.keyboardlayout as KL\n"
+                    + "KL.KeyboardLayout {}\n",
+                    plasmaKeyboardHost,
+                    "TahoeSddmKeyboardLayout"
+                );
+            } catch (err) {
+                bridge = null;
+            }
+        }
+        Component.onDestruction: {
+            if (bridge) {
+                bridge.destroy();
+                bridge = null;
             }
         }
     }

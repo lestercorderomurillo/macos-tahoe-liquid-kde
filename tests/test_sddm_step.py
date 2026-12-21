@@ -461,3 +461,29 @@ def test_plasmalogin_updates_primary_conf_override_and_restores_on_uninstall(
     restored = pl_main.read_text(encoding="utf-8")
     assert f"Image={orig_image}" in restored
     assert "Session=/usr/share/wayland-sessions/plasma.desktop" in restored
+
+
+def test_sddm_stages_keyboard_layouts_into_theme_conf(
+    sandbox: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import steps.sddm as sddm_step
+
+    themes_root = tmp_path / "usr/share/sddm/themes"
+    conf_dir = tmp_path / "etc/sddm.conf.d"
+    themes_root.mkdir(parents=True)
+    conf_dir.mkdir(parents=True)
+    (sandbox / ".config").mkdir(parents=True, exist_ok=True)
+    (sandbox / ".config/kxkbrc").write_text("[Layout]\nLayoutList=br,us\nUse=true\n", encoding="utf-8")
+
+    monkeypatch.setattr(sddm_step, "HOME", sandbox)
+    monkeypatch.setattr(sddm_step, "detect_display_manager", lambda: "sddm")
+    monkeypatch.setattr(sddm_step, "sddm_themes_dir", lambda: themes_root)
+    monkeypatch.setattr(sddm_step, "sddm_conf_dir", lambda: conf_dir)
+    monkeypatch.setattr(sddm_step, "sddm_wayland_capable", lambda: False)
+    _fake_sudo_helpers(monkeypatch, sddm_step)
+
+    sddm_step.install()
+    theme_conf = (themes_root / "MacTahoeLiquidKde/theme.conf").read_text(encoding="utf-8")
+    assert "keyboardLayouts=br,us" in theme_conf

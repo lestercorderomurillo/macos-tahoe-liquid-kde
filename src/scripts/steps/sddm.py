@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import pwd
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -331,7 +332,69 @@ def _render_plasmalogin_dropin(wallpaper_path: Path | None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _stage_theme(staging_dir: Path, src_theme: Path, wallpaper: Path | None, avatar: tuple[str, Path] | None) -> None:
+def _parse_layout_csv(raw: str) -> list[str]:
+    out: list[str] = []
+    for part in raw.split(","):
+        token = part.strip().strip('"').strip("'").split("(")[0].split(":")[0].strip()
+        if re.fullmatch(r"[A-Za-z0-9_-]{1,16}", token) and token.lower() not in [x.lower() for x in out]:
+            out.append(token.lower())
+    return out
+
+
+def _resolve_keyboard_layouts() -> list[str]:
+    """Resolve user/system XKB keyboard layouts for SDDM Wayland fallback."""
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+    kxkbrc = config_home / "kxkbrc"
+    if kxkbrc.is_file():
+        parser = configparser.ConfigParser(interpolation=None)
+        try:
+            parser.read(kxkbrc, encoding="utf-8")
+            if parser.has_option("Layout", "LayoutList"):
+                layouts = _parse_layout_csv(parser.get("Layout", "LayoutList"))
+                if layouts:
+                    return layouts
+        except (OSError, configparser.Error):
+            pass
+
+    for path in (Path("/etc/default/keyboard"), Path("/etc/vconsole.conf")):
+        if not path.is_file():
+            continue
+        try:
+            for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                stripped = line.strip()
+                if stripped.startswith("#") or "=" not in stripped:
+                    continue
+                key, value = stripped.split("=", 1)
+                if key.strip() == "XKBLAYOUT":
+                    layouts = _parse_layout_csv(value)
+                    if layouts:
+                        return layouts
+        except OSError:
+            continue
+
+    xorg_kbd = Path("/etc/X11/xorg.conf.d/00-keyboard.conf")
+    if xorg_kbd.is_file():
+        try:
+            match = re.search(
+                r'Option\s+"XkbLayout"\s+"([^"]+)"',
+                xorg_kbd.read_text(encoding="utf-8", errors="ignore"),
+            )
+            if match:
+                layouts = _parse_layout_csv(match.group(1))
+                if layouts:
+                    return layouts
+        except OSError:
+            pass
+    return []
+
+
+def _stage_theme(
+    staging_dir: Path,
+    src_theme: Path,
+    wallpaper: Path | None,
+    avatar: tuple[str, Path] | None,
+    keyboard_layouts: list[str] | None = None,
+) -> None:
     shutil.copytree(src_theme, staging_dir, symlinks=False)
     # Ship only compiled .frag.qsb shaders at runtime (keep .frag source in repo).
     shaders_dir = staging_dir / "shaders"
@@ -340,6 +403,16 @@ def _stage_theme(staging_dir: Path, src_theme: Path, wallpaper: Path | None, ava
             frag.unlink()
     if wallpaper is not None:
         shutil.copy2(wallpaper, staging_dir / "background.jpg")
+    if keyboard_layouts:
+        theme_conf = staging_dir / "theme.conf"
+        if theme_conf.is_file():
+            text = theme_conf.read_text(encoding="utf-8")
+            updated, prev = _replace_ini_key(text, "General", "keyboardLayouts", ",".join(keyboard_layouts))
+            if prev is None:
+                if not updated.endswith("\n"):
+                    updated += "\n"
+                updated += f"keyboardLayouts={','.join(keyboard_layouts)}\n"
+            theme_conf.write_text(updated, encoding="utf-8")
     faces_dir = staging_dir / "faces"
     faces_dir.mkdir(parents=True, exist_ok=True)
     if avatar is not None:
@@ -371,13 +444,14 @@ def install() -> None:
 
     wallpaper = _resolve_login_wallpaper()
     avatar = _resolve_user_avatar()
+    keyboard_layouts = _resolve_keyboard_layouts()
     prev_receipt = _read_receipt() or {}
     receipt: dict[str, object] = {"display_manager": dm}
     any_installed = False
 
     with temp_dir("mttkde-sddm") as tmp:
         staged_theme = tmp / THEME_NAME
-        _stage_theme(staged_theme, src_theme, wallpaper, avatar)
+        _stage_theme(staged_theme, src_theme, wallpaper, avatar, keyboard_layouts)
 
         if wants_sddm_theme and _safe_writable_root(themes_root):
             theme_dest = themes_root / THEME_NAME
