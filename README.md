@@ -269,8 +269,8 @@ macOS Tahoe Liquid Glass first-login screen for SDDM 0.21+ (Qt 6 Wayland and X11
 - **Plasma Login (`plasmalogin`):** stages your active wallpaper and writes a reversible drop-in under `/etc/plasmalogin.conf.d/90-mac-tahoe.conf` for matching wallpaper, SF Pro typography and cursor theme.
 
 ```bash
-sudo ./install --only --sddm
-sudo ./uninstall --sddm
+sudo ./src/scripts/installer_backend.py install --only --sddm
+sudo ./src/scripts/installer_backend.py uninstall --only --sddm
 ```
 
 Full documentation and safe preview instructions live in [src/offline/sddm/README.md](src/offline/sddm/README.md).
@@ -307,8 +307,8 @@ Enabled by default in the graphical wizard (**Startup & Display → Lock screen*
 **Standalone CLI controls**
 
 ```bash
-sudo ./install --only --lockscreen
-sudo ./uninstall --only --lockscreen
+sudo ./src/scripts/installer_backend.py install --only --lockscreen
+sudo ./src/scripts/installer_backend.py uninstall --only --lockscreen
 ```
 
 Full documentation, shader rebuild commands, and safe `--testing` preview instructions live in [src/offline/lockscreen/README.md](src/offline/lockscreen/README.md).

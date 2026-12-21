@@ -159,7 +159,7 @@ def _image_from_url_or_path(raw: str) -> Path | None:
 
 
 def _resolve_login_wallpaper() -> Path | None:
-    """Pick the user's configured wallpaper if readable, else Tahoe Iridescence."""
+    """Pick the user's configured lock/desktop wallpaper if readable, else Tahoe Iridescence."""
     config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
     lock_rc = config_home / "kscreenlockerrc"
     if lock_rc.is_file():
@@ -172,6 +172,21 @@ def _resolve_login_wallpaper() -> Path | None:
                 if found is not None:
                     return found
         except (OSError, configparser.Error):
+            pass
+
+    applets_rc = config_home / "plasma-org.kde.plasma.desktop-appletsrc"
+    if applets_rc.is_file():
+        try:
+            in_image_section = False
+            for line in applets_rc.read_text(encoding="utf-8", errors="ignore").splitlines():
+                stripped = line.strip()
+                if stripped.startswith("[") and stripped.endswith("]"):
+                    in_image_section = "[Wallpaper][org.kde.image][General]" in stripped
+                elif in_image_section and stripped.startswith("Image="):
+                    found = _image_from_url_or_path(stripped.split("=", 1)[1])
+                    if found is not None:
+                        return found
+        except OSError:
             pass
 
     wallpapers_root = offline("wallpapers")
@@ -328,6 +343,10 @@ def install() -> None:
                 if sudo_install_tree(wp_staging, wp_dest_dir, "Login screen wallpaper", directory_root=pl_data):
                     staged_wp_dest = wp_dest_dir / "background.jpg"
                     receipt["plasmalogin_wallpaper_dir"] = str(wp_dest_dir)
+            elif wallpaper is not None and "sddm_theme" in receipt:
+                sddm_bg = Path(str(receipt["sddm_theme"])) / "background.jpg"
+                if sddm_bg.is_file():
+                    staged_wp_dest = sddm_bg
 
             pl_dropin_src = tmp / "plasmalogin-dropin.conf"
             pl_dropin_src.write_text(_render_plasmalogin_dropin(staged_wp_dest), encoding="utf-8")

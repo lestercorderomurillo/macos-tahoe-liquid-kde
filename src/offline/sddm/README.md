@@ -45,8 +45,8 @@ Enabled by default in `./install` and the graphical wizard (**Startup & Display 
 with SHA-256 receipts for safe reversible removal:
 
 ```sh
-sudo ./install --only --sddm
-sudo ./uninstall --sddm
+sudo ./src/scripts/installer_backend.py install --only --sddm
+sudo ./src/scripts/installer_backend.py uninstall --only --sddm
 ```
 
 ### Safe preview without logging out

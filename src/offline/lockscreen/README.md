@@ -65,8 +65,8 @@ it, and removes the staged shaders and user catalog.
 You can also target it standalone via CLI:
 
 ```sh
-sudo ./install --only --lockscreen
-sudo ./uninstall --only --lockscreen
+sudo ./src/scripts/installer_backend.py install --only --lockscreen
+sudo ./src/scripts/installer_backend.py uninstall --only --lockscreen
 ```
 
 Manual install (keeps the original):
