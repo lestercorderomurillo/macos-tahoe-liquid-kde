@@ -1975,7 +1975,8 @@ Item {
             source: root.activeMediaArtUrl
             sourceSize: Qt.size(Math.ceil(256 * root.dpr), Math.ceil(256 * root.dpr))
             visible: status === Image.Ready
-            layer.enabled: status === Image.Ready && !root.softwareRendering
+            // Keep layer.enabled invariant across DPR reloads (avoids Qt 6.12 physicalDpiChanged UAF).
+            layer.enabled: !root.softwareRendering
             layer.smooth: true
             layer.effect: MultiEffect {
                 autoPaddingEnabled: false
@@ -2102,7 +2103,8 @@ Item {
                         source: root.activeMediaArtUrl
                         sourceSize: Qt.size(Math.ceil(96 * root.dpr), Math.ceil(96 * root.dpr))
                         visible: root.mediaHasHighResArtwork && status === Image.Ready
-                        layer.enabled: visible && !root.softwareRendering
+                        // Keep layer.enabled invariant across DPR reloads (avoids Qt 6.12 physicalDpiChanged UAF).
+                        layer.enabled: !root.softwareRendering
                         layer.smooth: true
                         layer.effect: MultiEffect {
                             autoPaddingEnabled: false

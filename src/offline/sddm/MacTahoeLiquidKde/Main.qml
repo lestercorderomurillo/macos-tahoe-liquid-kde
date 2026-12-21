@@ -1045,7 +1045,10 @@ Item {
             source: av.pictureUrl
             sourceSize: Qt.size(Math.ceil(128 * root.dpr), Math.ceil(128 * root.dpr))
             visible: root.softwareRendering && status === Image.Ready
-            layer.enabled: status === Image.Ready && !root.softwareRendering
+            // Keep layer.enabled invariant across sourceSize/DPR reloads: toggling
+            // layer.enabled from Image.status during Wayland fractional scale changes
+            // triggers a Qt 6.12 QQuickWindow::physicalDpiChanged() use-after-free.
+            layer.enabled: !root.softwareRendering
             layer.smooth: true
         }
 
