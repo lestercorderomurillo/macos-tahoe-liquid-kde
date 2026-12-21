@@ -19,7 +19,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from component_cache import fingerprint
+from component_cache import Receipt, identity
 from distro import (
     package_for, plymouth_activation_commands, plymouth_use_simpledrm, system_lib_dir,
     plymouth_cleanup_commands, plymouth_query_command, plymouth_tools, plymouth_uses_alternatives,
@@ -198,7 +198,7 @@ def _current_default_theme() -> str | None:
         name = next((line.removeprefix("Value: ") for line in name.splitlines()
                      if line.startswith("Value: ")), "")
         # Preserve the exact registered path, including custom locations.
-        if Path(name).stem == THEME_NAME:
+        if Path(name) == SYSTEM_THEMES_DIR / THEME_NAME / f"{THEME_NAME}.plymouth":
             return THEME_NAME
     return name or None
 
@@ -416,6 +416,23 @@ def _read_previous() -> str:
     return text
 
 
+def _rebuild_files():
+    yield DEST
+    yield PLYMOUTHD_CONF
+    yield _script_plugin_path().resolve()
+    if MKINITCPIO_CONF.is_file():
+        yield MKINITCPIO_CONF.resolve()
+
+
+def _invalidate_rebuild(receipt: Receipt) -> bool:
+    try:
+        receipt.invalidate()
+        return True
+    except OSError as exc:
+        fail(f"{receipt.path}: {exc}")
+        return False
+
+
 def install() -> None:
     missing = [tool for tool in plymouth_tools() if not have(tool)]
     if missing:
@@ -432,7 +449,7 @@ def install() -> None:
         if not _save_previous(previous):
             return
 
-    theme_unchanged = False
+    use_simpledrm = plymouth_use_simpledrm()
     with temp_dir("mttkde-plymouth") as temporary:
         staged = temporary / THEME_NAME
         shutil.copytree(offline("plymouth", THEME_NAME), staged)
@@ -447,10 +464,17 @@ def install() -> None:
         prompt = json.dumps(tr("Password:"), ensure_ascii=False)
         script.write_text(script.read_text(encoding="utf-8").replace(
             'prompt = "Password:";', f'prompt = {prompt};'), encoding="utf-8")
-        theme_unchanged = (
-            DEST.is_dir()
-            and fingerprint(staged, portable=True) == fingerprint(DEST, portable=True)
-        )
+        # A previous run might have copied the new icon or selected the theme
+        # before its initramfs rebuild failed. Only reuse a completed rebuild.
+        key = identity([("theme", staged)], {
+            "commands": plymouth_activation_commands(THEME_NAME),
+            "simpledrm": use_simpledrm,
+            "kernel": os.uname().release,
+        }, portable=True)
+        receipt = Receipt("plymouth-initramfs", key)
+        reuse = previous == THEME_NAME and receipt.current(_rebuild_files())
+        if not _invalidate_rebuild(receipt):
+            return
         if not sudo_install_tree(staged, DEST, tr('Boot splash files')):
             return
 
@@ -460,10 +484,6 @@ def install() -> None:
         info(tr('Theme files left on disk but NOT activated — previous splash still active'))
         return
 
-    try:
-        had_script_plugin = _script_plugin_path().is_file()
-    except Exception:
-        had_script_plugin = False
     if not _ensure_script_plugin():
         info(tr('Theme files left on disk but NOT activated — previous splash still active'))
         return
@@ -473,21 +493,17 @@ def install() -> None:
     if not _save_previous_simpledrm(legacy_override=previous == THEME_NAME):
         info(tr('Theme files left on disk but NOT activated — previous Plymouth renderer policy could not be saved'))
         return
-    use_simpledrm = plymouth_use_simpledrm()
-    expected_simpledrm = "true" if use_simpledrm else "0"
-    existing_cp = _read_plymouthd_config()
-    simpledrm_unchanged = (
-        existing_cp is not None
-        and existing_cp.has_option("Daemon", "UseSimpledrm")
-        and existing_cp.get("Daemon", "UseSimpledrm").strip() == expected_simpledrm
-    )
-    if not _set_plymouthd_simpledrm(use_simpledrm):
-        info(tr('Theme files left on disk but NOT activated — Plymouth renderer policy could not be applied'))
-        return
-
-    if previous == THEME_NAME and theme_unchanged and had_script_plugin and simpledrm_unchanged:
+    if reuse:
+        config = _read_plymouthd_config()
+        reuse = config is not None and config.get(
+            "Daemon", "UseSimpledrm", raw=True, fallback=None
+        ) == ("true" if use_simpledrm else "0")
+    if reuse:
         ok(tr("{label} (unchanged)", label=tr('Boot splash files')))
     else:
+        if not _set_plymouthd_simpledrm(use_simpledrm):
+            info(tr('Theme files left on disk but NOT activated — Plymouth renderer policy could not be applied'))
+            return
         if not _activate(THEME_NAME):
             # Roll back so the next boot has a working splash; with no snapshot
             # the fallback is the universal bgrt.
@@ -497,6 +513,10 @@ def install() -> None:
             _activate(snapshot)
             return
         ok(tr('Boot splash activated'))
+    try:
+        receipt.save(_rebuild_files())
+    except (OSError, ValueError) as exc:
+        warn(f"{receipt.path}: {exc}")
     if use_simpledrm:
         ok(tr('Forced UseSimpledrm=true (keeps the shutdown splash full-size)'))
     else:
@@ -538,6 +558,8 @@ def install() -> None:
 
 
 def uninstall() -> None:
+    if not _invalidate_rebuild(Receipt("plymouth-initramfs", "")):
+        return
     if not any(path.exists() for path in (DEST, PREV_THEME_FILE, _previous_simpledrm_file())):
         return
     previous = _read_previous()

@@ -251,7 +251,7 @@ def build() -> None:
     cmake_build(
         SOURCE, BUILD, "KDE Rounded Corners",
         extra_sources=kwin_sdk_headers(),
-        expected_artifacts=tuple(build_artifacts()),
+        expected_artifacts=lambda: [*build_artifacts(), *(src for src, _ in _locale_artifacts())],
     )
 
 

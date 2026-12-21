@@ -89,10 +89,11 @@ def component_inputs(root):
             else:
                 recipe = dependencies(scripts / 'steps' / (step + '.py'), scripts, imports=imports)
                 inputs.extend((str(p.relative_to(root)), p) for p in recipe)
-            if name == 'kwin-effects/acrylic-glass':
+            if name in ('kwin-effects/acrylic-glass', 'menu-style'):
                 launcher = offline / 'plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher'
-                for header in ('glassink.h', 'contrastpreset.h'):
-                    inputs.append(('adaptive-contrast/' + header, launcher / header))
+                inputs.append(('adaptive-contrast/glassink.h', launcher / 'glassink.h'))
+                if name == 'kwin-effects/acrylic-glass':
+                    inputs.append(('adaptive-contrast/contrastpreset.h', launcher / 'contrastpreset.h'))
             if path.name == 'plymouth':
                 inputs.append(('boot-icons', offline / 'plasmoids/org.kde.mac.tahoe.liquid.globalmenu/qml/menu-icons'))
             if path.name == 'desktop-widgets':

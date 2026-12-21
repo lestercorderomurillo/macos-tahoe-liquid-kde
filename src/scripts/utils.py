@@ -804,8 +804,8 @@ def qdbus_cmd() -> str | None:
 
 
 def qdbus_call(*args: str) -> bool:
-    """Fire-and-forget qdbus, bounded at 30s so a degraded plasmashell/kwin
-    DBus endpoint can't hang the installer while still tolerating heavy CPU load."""
+    """Fire-and-forget qdbus, bounded at 15s so a degraded plasmashell/kwin
+    DBus endpoint can't hang the installer (longest legit response ~3s)."""
     q = qdbus_cmd()
     if not q:
         return False
@@ -813,7 +813,7 @@ def qdbus_call(*args: str) -> bool:
         return subprocess.run(
             [q, *args], check=False,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            timeout=30,
+            timeout=15,
             preexec_fn=drop_privs_in_child,
         ).returncode == 0
     except subprocess.TimeoutExpired:
@@ -861,7 +861,7 @@ def kw_write(*args: str) -> bool:
         return subprocess.run(
             cmd, check=False,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            timeout=15,
+            timeout=5,
             preexec_fn=drop_privs_in_child,
         ).returncode == 0
     except subprocess.TimeoutExpired:
@@ -875,7 +875,7 @@ def kw_read(file: str, group: str, key: str) -> str:
         return subprocess.run(
             ["kreadconfig6", "--file", file, "--group", group, "--key", key],
             check=False, capture_output=True, text=True,
-            timeout=15,
+            timeout=5,
             preexec_fn=drop_privs_in_child,
         ).stdout.strip()
     except subprocess.TimeoutExpired:

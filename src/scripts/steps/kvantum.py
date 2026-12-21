@@ -208,9 +208,8 @@ def build_artifacts() -> list[Path]:
 
 def build() -> None:
     if _bundled_engine_required():
-        if not (ENGINE_SOURCE / "Kvantum/CMakeLists.txt").is_file():
-            if not _extract_bundled_engine():
-                return
+        if not _extract_bundled_engine():
+            return
         if not cmake_build(
             ENGINE_SOURCE / "Kvantum", ENGINE_BUILD,
             tr("Kvantum Qt 6 engine v{version}", version=ENGINE_VERSION),
@@ -220,6 +219,7 @@ def build() -> None:
             return
     cmake_build(
         MENU_SOURCE, MENU_BUILD, tr("Continuous menu corners"),
+        extra_sources=(offline("plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher/glassink.h"),),
         expected_artifacts=(MENU_BUILD / "libmactahoestyle.so",),
     )
 
