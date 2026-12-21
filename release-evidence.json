@@ -1,14 +1,18 @@
 {
-  "version": "0.116.0",
+  "version": "0.116.1",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Lossless offline icon packaging and Apply-only fullscreen timing. Promote the previously tested performance and Settings changes.",
+  "scope": "Keep magnified Dock menus at a stable distance and remove applied updates from Settings. Golden Gate issues #31 and #35.",
   "checks": [
     {
-      "command": "72 focused tests covering installer progress, offscreen Qt navigation, translations, icon installation and corruption, component cache, release evidence and updates",
+      "command": "Build the task manager with Qt 6.11.2, load embedded QML and run 11 focused Dock checks",
       "result": "passed"
     },
     {
-      "command": "Compare extracted content and links for all 94,238 entries against v0.115.0 and verify the rebuilt public ZIP metadata",
+      "command": "Reproduce #31 in an isolated Golden Gate Wayland guest and compare tall and short menus at 100%, 130% and 150% magnification with v0.116.0",
+      "result": "passed"
+    },
+    {
+      "command": "176 focused installer, update, launcher, offscreen wizard and release evidence tests across selected runs",
       "result": "passed"
     },
     {
@@ -16,12 +20,16 @@
       "result": "passed"
     },
     {
-      "command": "Isolated v0.115.0 installer upgrade with a local Recommended release response and fetched candidate commit",
+      "command": "Run Settings from a staged Golden Gate copy with stale, completed and newer release states",
+      "result": "passed"
+    },
+    {
+      "command": "Rehearse ./installer --update from v0.116.0 with local release responses and Git transport on Experimental, keeping Recommended at v0.116.0",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-18 the maintainer requested Recommended publication with the size and fullscreen timing fixes and explicitly approved promotion of v0.114.0 and v0.115.0.",
-  "coverage_limits": "The rehearsal used local release metadata and Git transport. Qt navigation used offscreen phase events. Existing v0.114.0 and v0.115.0 evidence covers the promoted changes. No fresh Plasma VM install, physical monitor test or performance benchmark was run for this packaging and timing fix.",
-  "source_sha256": "67b6cfb90ad147678c60968edfec3874477cd71579ff786ad4dde350489610a1"
+  "approval": "The maintainer requested an Experimental release for #31 and #35. Visual approval of the Dock comparison 0a6b71eeb45b is pending. Do not publish until approved.",
+  "coverage_limits": "The isolated KDE neon Wayland guest exercised the Golden Gate Dock components. QEMU crashed during teardown after the verified captures. Settings used offscreen Qt and isolated installation records. The report did not include the installed-version file. The upgrade rehearsal used local release data and updated the source checkout only. No full Fedora or CachyOS desktop installation was performed.",
+  "source_sha256": "0fd3bc715c6cfd44d09ff82439e5d2f312a349df278022aab5050fae9bd99d0e"
 }
