@@ -7,6 +7,36 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Recommended v0.116.2 checks
+
+On 2026-12-21, 486 focused tests passed on CachyOS with Python 3.14.7.
+The run used isolated homes and offscreen Qt. All reported GitHub checks
+passed on the individual heads of PRs #229, #239, #240 and #242.
+
+- [TejasLamba2006](https://github.com/TejasLamba2006) reported and fixed
+  [the two-screen Dock movement](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/239)
+  and [the stale update watcher](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/242).
+  The alternating resize test failed on the old effect and passed after the
+  change. A single Dock still slides on a real screen change in the simulated
+  KWin environment. The watcher kept its PID across an upgrade from a quoted
+  path and exited on removal or unmanaged replacement. A watcher already
+  running the old code needs a new login to pick up this fix.
+- [RoxasYTB](https://github.com/RoxasYTB) contributed
+  [native build reuse and scheduling](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/229).
+  [The follow-up](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/240)
+  addresses TejasLamba2006's Plasma compatibility report. The combined tree
+  passed SDK change, damaged output, Plymouth retry and Spotlight link tests.
+  Boot commands were simulated. No battery or installation speed measurements
+  were made.
+- The run also covered Fedora Qt Quick dependencies, Settings fallback,
+  independent top bar and Settings choices, recent apps and Firefox swipes.
+  The component manifest was regenerated and checked.
+- In separate checkouts at v0.116.0 Recommended and v0.116.1 Experimental,
+  `./installer --check-update` offered v0.116.2 and its summary.
+  `./installer --update` reached `f25fb037b960`, kept both channels and
+  left clean trees with no further update. The rehearsal used local release
+  data and Git transport. It did not install a desktop or drive live displays.
+
 ## Native installer cache review
 
 On 2026-12-21 the follow-up to [PR #229](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/229)

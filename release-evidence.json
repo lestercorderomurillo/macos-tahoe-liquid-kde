@@ -1,35 +1,31 @@
 {
-  "version": "0.116.1",
+  "version": "0.116.2",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Keep magnified Dock menus at a stable distance and remove applied updates from Settings. Golden Gate issues #31 and #35.",
+  "scope": "Keep each Dock on its screen, hand update notifications over to the new checkout and validate installer build reuse. Integrate #229, #239, #240 and #242.",
   "checks": [
     {
-      "command": "Build the task manager with Qt 6.11.2, load embedded QML and run 11 focused Dock checks",
+      "command": "GitHub PR checks on 7bcc2923, 1961b253, cd7c5883 and a8073010 including distro jobs and the Dock checks on #239",
       "result": "passed"
     },
     {
-      "command": "Reproduce #31 in an isolated Golden Gate Wayland guest and compare tall and short menus at 100%, 130% and 150% magnification with v0.116.0",
+      "command": "486 focused tests on the combined tree covering native builds, Plasma SDK changes, activation retries, Dock events, watcher handoff and installer settings",
       "result": "passed"
     },
     {
-      "command": "176 focused installer, update, launcher, offscreen wizard and release evidence tests across selected runs",
+      "command": "Reproduce #238 with the old KWin script, verify alternating resizes and movement with the revised script in Node",
       "result": "passed"
     },
     {
-      "command": "Regenerate and verify the component manifest",
+      "command": "Regenerate and verify component-hashes.json",
       "result": "passed"
     },
     {
-      "command": "Run Settings from a staged Golden Gate copy with stale, completed and newer release states",
-      "result": "passed"
-    },
-    {
-      "command": "Rehearse ./installer --update from v0.116.0 with local release responses and Git transport on Experimental, keeping Recommended at v0.116.0",
+      "command": "Rehearse ./installer --check-update and --update from v0.116.0 Recommended and v0.116.1 Experimental with local release data and Git transport",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-21 the maintainer approved the Golden Gate Wayland comparison 0a6b71eeb45b showing 10 px of clearance for both menu heights and explicitly approved Experimental publication of both editions.",
-  "coverage_limits": "The isolated KDE neon Wayland guest exercised the Golden Gate Dock components. QEMU crashed during teardown after the verified captures. Settings used offscreen Qt and isolated installation records. The report did not include the installed-version file. The upgrade rehearsal used local release data and updated the source checkout only. No full Fedora or CachyOS desktop installation was performed.",
-  "source_sha256": "0fd3bc715c6cfd44d09ff82439e5d2f312a349df278022aab5050fae9bd99d0e"
+  "approval": "The maintainer requested integration of verified fixes in both editions. This release addresses behavior and installation, with no new design changes. The v0.116.1 appearance review remains recorded in its tagged evidence.",
+  "coverage_limits": "CachyOS with isolated homes, offscreen Qt, simulated KWin events and boot commands. No live display, boot image, battery benchmark or full desktop upgrade. A pre-fix watcher must start again once to pick up handoff support.",
+  "source_sha256": "43d6bea1fcf4547bc5a6ca05787f33d06651406598324f281334fd9931555c0f"
 }
