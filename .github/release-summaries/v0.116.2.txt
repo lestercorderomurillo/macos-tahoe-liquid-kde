@@ -1,0 +1,1 @@
+Docks on separate displays stay put when apps open or close. Update notifications follow the upgraded installation. The installer reuses verified builds and rebuilds the Dock and Global Menu after Plasma upgrades.
