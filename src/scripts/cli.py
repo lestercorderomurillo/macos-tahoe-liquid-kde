@@ -1344,8 +1344,6 @@ def _run_install_body(feat: dict[str, object]) -> int:
     with installation_build_cleanup() as cleanup, preserve_button_layout(button_position() == "keep"):
         result = _run_install_steps(feat)
         if result == 0:
-            from settings_launcher import record_installed_version
-            record_installed_version(REPO_ROOT, read_version())
             reclaimed = cleanup()
             if reclaimed:
                 note(tr("Removed {size} MiB of temporary compiler objects.",
@@ -1821,6 +1819,15 @@ def run_install(argv: list[str],
 
         check_cancelled()
         if rc == 0:
+            # Settings can observe this change immediately. Wait until Plasma
+            # has also passed the final applet load checks.
+            from settings_launcher import record_installed_version
+            try:
+                record_installed_version(REPO_ROOT, tracker.install_context["source_version"])
+            except (OSError, ValueError) as exc:
+                fail(str(exc))
+                rc = 1
+                return rc
             _print_done("installed")
             tracker.mark_completed()
         return rc

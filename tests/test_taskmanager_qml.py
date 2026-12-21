@@ -32,6 +32,86 @@ def test_taskmanager_does_not_use_removed_window_thumbnail():
     assert offenders == []
 
 
+def test_dock_menu_uses_the_resting_task_cell(tmp_path, launcher_popup_module):
+    """Exercise the real menu factory with Qt transforms and Plasma's relative offsets."""
+    main = (UI / "main.qml").read_text()
+    start = main.index("            Item {\n                id: contextMenuAnchor")
+    anchor = main[start:main.index("            TaskList {", start)]
+    start = main.index("    function createContextMenu(")
+    factory = main[start:main.index("\n    }", start) + 6]
+    probe = tmp_path / "DockMenu.qml"
+    probe.write_text("""
+import QtQuick
+import org.kde.plasma.core as PlasmaCore
+
+Item {
+    id: tasks
+    property bool vertical: false
+    Item {
+        id: tmf
+""" + anchor + """
+        Item {
+            id: taskList
+            x: 45; y: 20
+            LayoutMirroring.enabled: true
+            Item {
+                id: task
+                x: 100; y: 5; width: 52; height: 68
+                property bool inPopup: false
+                property real configuredDockScale: 1.3
+                transformOrigin: Item.Bottom
+                scale: 1.42
+                transform: Translate { x: -18 }
+            }
+        }
+    }
+    function fail(message) {
+        console.error(message);
+        Qt.exit(1);
+    }
+    Timer {
+        running: true
+        interval: 1
+        onTriggered: {
+            const Plasmoid = {location: PlasmaCore.Types.BottomEdge};
+            const backend = null, mpris2Source = null;
+            const contextMenuComponent = {createObject: (owner, props) => props};
+""" + factory + """
+            const left = taskList.x + task.x;
+            const top = taskList.y + task.y;
+            const menu = createContextMenu(task, 3, {showAllPlaces: true});
+            const anchor = menu.visualParent;
+            if (menu.taskItem !== task || !menu.showAllPlaces || menu.modelIndex !== 3
+                    || !anchor.LayoutMirroring.enabled || anchor.width !== task.width)
+                return fail("Lost the action target, options or mirrored cell width");
+            for (const height of [80, 360]) {
+                const pos = anchor.mapToItem(tasks, 0, -height);
+                if (pos.x !== left || pos.y + height !== top - 10)
+                    return fail("Incorrect bottom Dock menu position " + pos);
+            }
+            Plasmoid.location = PlasmaCore.Types.TopEdge;
+            task.transformOrigin = Item.Top;
+            const below = createContextMenu(task, 3).visualParent;
+            if (below.mapToItem(tasks, 0, below.height).y !== top + task.height + 10)
+                return fail("Incorrect top Dock menu position");
+            for (const [vertical, popup, scale] of [[true, false, 1.3], [false, true, 1.3], [false, false, 1]]) {
+                tasks.vertical = vertical;
+                task.inPopup = popup;
+                task.configuredDockScale = scale;
+                if (createContextMenu(task, 3).visualParent !== task)
+                    return fail("Unexpected anchor outside the magnifying Dock");
+            }
+            Qt.exit(0);
+        }
+    }
+}
+""")
+    result = subprocess.run([launcher_popup_module.parent / "dockgeometryprobe", probe],
+                            env=dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software"),
+                            capture_output=True, text=True, timeout=35)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_dock_themed_icons_follow_both_modes_and_preserve_custom_pixmaps(tmp_path):
     if not shutil.which('c++') or not shutil.which('pkg-config'):
         pytest.skip('C++ and Qt6 development files required')

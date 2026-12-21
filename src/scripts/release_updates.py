@@ -78,6 +78,37 @@ def save_local_changes(project):
         raise ValueError("The update checkout still contains local changes.")
 
 
+def _installed_version(record, fallback):
+    """Recover a stale version only from a completed install of this edition."""
+    from cli import parse_semver
+    from launcher_defaults import edition_name
+    from settings_launcher import record_installed_version
+    from state import last_run_file
+
+    try:
+        current = record.read_text().strip()
+    except FileNotFoundError:
+        current = ""
+    # The launcher can already be on the new tag while the desktop is still
+    # awaiting confirmation. Its checkout alone cannot supersede this record.
+    try:
+        last = last_run_file()
+        if current and last.stat().st_mtime_ns < record.stat().st_mtime_ns:
+            return current
+        run = json.loads(last.read_text())
+    except (OSError, ValueError):
+        run = None
+    if (isinstance(run, dict) and run.get("script") == "install"
+            and run.get("status") == "completed" and run.get("exit_code") == 0):
+        install = run.get("install")
+        if isinstance(install, dict) and install.get("edition") == edition_name():
+            version = install.get("source_version")
+            if (isinstance(version, str) and parse_semver(version) > parse_semver(current)
+                    and record_installed_version(REPO_ROOT, version)):
+                current = version
+    return current or fallback
+
+
 def installed_status():
     from cli import parse_semver
     from settings_launcher import _installed_source_record
@@ -90,10 +121,7 @@ def installed_status():
         raise ValueError(f"Local update launcher: {reason}")
     status = json.loads(result.stdout)
     record = _installed_source_record().with_name("installed-version")
-    try:
-        current = record.read_text().strip()
-    except FileNotFoundError:
-        current = status["current"]
+    current = _installed_version(record, status["current"])
     status["current"] = current
     status["available"] = bool(status["latest"] and parse_semver(status["latest"]) > parse_semver(current))
     versions = status.pop("versions", [status["latest"]])

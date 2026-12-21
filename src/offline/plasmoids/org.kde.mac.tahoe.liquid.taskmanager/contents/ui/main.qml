@@ -635,6 +635,13 @@ PlasmoidItem {
             height: taskList.height
             width: taskList.width
 
+            // Keep the menu anchor out of the grid and the delegate's transforms.
+            Item {
+                id: contextMenuAnchor
+                visible: false
+                LayoutMirroring.enabled: taskList.LayoutMirroring.enabled
+            }
+
             TaskList {
                 id: taskList
 
@@ -748,8 +755,21 @@ PlasmoidItem {
     }
 
     function createContextMenu(rootTask, modelIndex, args = {}) {
-        const initialArgs = Object.assign(args, {
-            visualParent: rootTask,
+        let visualParent = rootTask;
+        if (!tasks.vertical && !rootTask.inPopup && rootTask.configuredDockScale > 1) {
+            // openRelative() maps the menu height through its visual parent.
+            // Use the resting cell because the wave collapses on popup focus.
+            const cell = taskList.mapToItem(tmf, rootTask.x, rootTask.y);
+            const menuGap = 10;
+            contextMenuAnchor.x = cell.x;
+            contextMenuAnchor.y = cell.y + (Plasmoid.location === PlasmaCore.Types.TopEdge ? menuGap : -menuGap);
+            contextMenuAnchor.width = rootTask.width;
+            contextMenuAnchor.height = rootTask.height;
+            visualParent = contextMenuAnchor;
+        }
+        const initialArgs = Object.assign({}, args, {
+            visualParent,
+            taskItem: rootTask,
             modelIndex,
             mpris2Source,
             backend,

@@ -81,6 +81,8 @@ def record_installed_version(source, version):
     record = _installed_source_record()
     if record.is_file() and record.read_text().strip() == str(source.resolve()):
         atomic_write(record.with_name("installed-version"), (version + "\n").encode())
+        return True
+    return False
 
 
 def uninstall():

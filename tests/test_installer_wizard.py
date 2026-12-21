@@ -1357,6 +1357,24 @@ next(button for button in window.content.findChildren(QPushButton)
 QTest.qWait(20)
 assert window.page == 'updates' and window.settings_title.text() == window.t('Software Update')
 
+# A separate installer can finish while this Settings instance stays open.
+from settings_launcher import _installed_source_record
+from glass_surface_settings import atomic_write
+marker = _installed_source_record().with_name('installed-version')
+atomic_write(marker, b'0.89.0\n')
+bridge.updateChecked.emit({'reachable': True, 'available': True, 'latest': '0.99.0',
+                           'current': '0.89.0', 'missing_releases': releases, 'update_count': len(releases)})
+assert window.update_action.isVisible()
+atomic_write(marker, b'0.98.0\n')
+QTest.qWait(400)
+assert window.update_action.isVisible() and window.update_count == 1
+assert window.missing_releases == releases[:1]
+atomic_write(marker, b'0.99.0\n')
+QTest.qWait(400)
+assert window.update_action.isHidden() and window.update_note.isHidden()
+assert window.update_status_label.text() == window.t('Up to date')
+assert not window.update_count and not window.missing_releases
+
 # The offscreen platform has no window manager to restore popup focus.
 window.activateWindow(); app.processEvents()
 window.navigate_settings('desktop')

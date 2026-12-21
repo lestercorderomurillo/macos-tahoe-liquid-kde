@@ -29,6 +29,7 @@ PlasmaExtras.Menu {
     required property TaskManagerApplet.Backend backend
     required property Mpris.Mpris2Model mpris2Source
     required property /*QModelIndex*/var modelIndex
+    required property Task taskItem
 
     readonly property var atm: TaskManager.AbstractTasksModel
 
@@ -67,7 +68,7 @@ PlasmaExtras.Menu {
     }
 
     function showContextMenuWithAllPlaces(): void {
-        (visualParent as Task).showContextMenu({showAllPlaces: true});
+        menu.taskItem.showContextMenu({showAllPlaces: true});
     }
 
     function get(modelProp: int): var {
@@ -222,7 +223,7 @@ PlasmaExtras.Menu {
 
             // Technically media controls and audio streams are separate but for the user they're
             // semantically related, don't add a separator in between.
-            if (!(menu.visualParent as Task).hasAudioStream) {
+            if (!menu.taskItem.hasAudioStream) {
                 menu.addMenuItem(newSeparator(menu), startNewInstanceItem);
             }
 
@@ -261,14 +262,14 @@ PlasmaExtras.Menu {
         // is actually playing sound.
         // This way you can unmute, e.g. a telephony app, even after the conversation has ended,
         // so you still have it ringing later on.
-        if ((menu.visualParent as Task).hasAudioStream) {
+        if (menu.taskItem.hasAudioStream) {
             const muteItem = menu.newMenuItem(menu);
             muteItem.checkable = true;
             muteItem.checked = Qt.binding(() => {
-                return menu.visualParent && menu.visualParent.muted;
+                return menu.taskItem && menu.taskItem.muted;
             });
             muteItem.clicked.connect(() => {
-                menu.visualParent.toggleMuted();
+                menu.taskItem.toggleMuted();
             });
             muteItem.text = i18ndc("plasma_applet_org.kde.plasma.taskmanager", "@option:check inmenu, no separate unmute action", "Mute");
             muteItem.icon = "audio-volume-muted" + (Application.layoutDirection === Qt.RightToLeft ? "-rtl" : "");
@@ -756,7 +757,7 @@ PlasmaExtras.Menu {
     PlasmaExtras.MenuItem { separator: true }
 
     PlasmaExtras.MenuItem {
-        property PlasmaCore.Action configureAction: menu.visualParent?.appsButton && tasks.launcherCell
+        property PlasmaCore.Action configureAction: menu.taskItem?.appsButton && tasks.launcherCell
             ? tasks.launcherCell.applet.dockConfigureAction
             : tasks.dockSettingsAction
 
@@ -796,7 +797,7 @@ PlasmaExtras.Menu {
         icon: "window-close"
 
         onClicked: {
-            if (tasks.groupDialog !== null && tasks.groupDialog.visualParent === menu.visualParent) {
+            if (tasks.groupDialog !== null && tasks.groupDialog.visualParent === menu.taskItem) {
                 tasks.groupDialog.visible = false;
             }
 
