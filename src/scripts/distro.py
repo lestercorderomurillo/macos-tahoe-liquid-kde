@@ -116,6 +116,11 @@ def sddm_themes_dir() -> Path:
     return Path("/usr/share/sddm/themes")
 
 
+def system_icons_dir() -> Path:
+    """System XDG icon and cursor theme directory."""
+    return Path("/usr/share/icons")
+
+
 def sddm_conf_dir() -> Path:
     """System SDDM configuration drop-in directory."""
     return Path("/etc/sddm.conf.d")

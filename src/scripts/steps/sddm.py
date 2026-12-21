@@ -24,6 +24,7 @@ import os
 import pwd
 import re
 import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -36,6 +37,7 @@ from distro import (
     sddm_conf_dir,
     sddm_themes_dir,
     sddm_wayland_capable,
+    system_icons_dir,
 )
 from localization import tr
 from state import state_dir
@@ -59,6 +61,9 @@ REQUIRED_SHADERS = (
 IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")
 MAX_AVATAR_BYTES = 10 * 1024 * 1024
 CURSOR_THEME = "MacTahoeLiquidKde-Dark"
+CURSOR_THEME_LIGHT = "MacTahoeLiquidKde"
+BUNDLED_CURSOR_THEMES = (CURSOR_THEME_LIGHT, CURSOR_THEME)
+DEFAULT_CURSOR_SIZE = 24
 FONT_SPEC = "SF Pro Text,10,-1,5,400,0,0,0,0,0"
 
 
@@ -263,21 +268,194 @@ def _resolve_user_avatar() -> tuple[str, Path] | None:
     return None
 
 
-def _render_sddm_dropin(theme_dest: Path, *, enable_wayland: bool) -> str:
+def _read_kcminput_mouse(path: Path) -> dict[str, str]:
+    """Read key=value pairs from the [Mouse] section of a kcminputrc file."""
+    if not path.is_file() or path.is_symlink():
+        return {}
+    out: dict[str, str] = {}
+    in_mouse = False
+    try:
+        for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith(("#", ";")):
+                continue
+            if stripped.startswith("[") and stripped.endswith("]"):
+                in_mouse = stripped == "[Mouse]"
+                continue
+            if in_mouse and "=" in stripped:
+                key, value = stripped.split("=", 1)
+                out[key.strip()] = value.strip()
+    except OSError:
+        return {}
+    return out
+
+
+def _valid_cursor_theme_name(name: str) -> bool:
+    return bool(name) and name not in (".", "..") and bool(re.fullmatch(r"[A-Za-z0-9._-]{1,128}", name))
+
+
+def _default_tahoe_cursor_theme(config_home: Path) -> str:
+    return CURSOR_THEME_LIGHT if _prefer_light_wallpaper(config_home) else CURSOR_THEME
+
+
+def _resolve_cursor_settings() -> tuple[str, int]:
+    """Resolve the active desktop cursor theme and size (respecting explicit
+    user kcminputrc entries before consulting kdedefaults/kcminputrc)."""
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+    user_mouse = _read_kcminput_mouse(config_home / "kcminputrc")
+    defaults_mouse = _read_kcminput_mouse(config_home / "kdedefaults/kcminputrc")
+
+    if "cursorTheme" in user_mouse:
+        raw_theme = user_mouse["cursorTheme"]
+    else:
+        raw_theme = defaults_mouse.get("cursorTheme", "")
+    theme = raw_theme if _valid_cursor_theme_name(raw_theme) else _default_tahoe_cursor_theme(config_home)
+
+    if "cursorSize" in user_mouse:
+        raw_size = user_mouse["cursorSize"]
+    else:
+        raw_size = defaults_mouse.get("cursorSize", "")
+    size = DEFAULT_CURSOR_SIZE
+    try:
+        parsed = int(raw_size)
+        if 12 <= parsed <= 128:
+            size = parsed
+    except ValueError:
+        pass
+    return theme, size
+
+
+def _locate_cursor_theme_source(theme_name: str, tmp: Path) -> Path | None:
+    """Find an installable cursor theme directory in user icon dirs or the
+    bundled MacTahoe cursor tarball."""
+    if not _valid_cursor_theme_name(theme_name):
+        return None
+
+    user_roots: list[Path] = []
+    xdg_data = os.environ.get("XDG_DATA_HOME")
+    if xdg_data:
+        user_roots.append(Path(xdg_data) / "icons")
+    user_roots.append(HOME / ".local/share/icons")
+    user_roots.append(HOME / ".icons")
+
+    for root in dict.fromkeys(user_roots):
+        candidate = root / theme_name
+        if (
+            candidate.is_dir()
+            and not candidate.is_symlink()
+            and (candidate / "index.theme").is_file()
+            and (candidate / "cursors").is_dir()
+        ):
+            return candidate
+
+    if theme_name in BUNDLED_CURSOR_THEMES:
+        tarball = offline("cursors", "MacTahoeLiquidKde-Cursors.tar.zst")
+        if tarball.is_file():
+            extract_dir = tmp / "cursors-extract"
+            if not (extract_dir / theme_name / "cursors").is_dir():
+                extract_dir.mkdir(parents=True, exist_ok=True)
+                try:
+                    res = subprocess.run(
+                        ["tar", "--zstd", "-xf", str(tarball), "-C", str(extract_dir)],
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    )
+                except (OSError, subprocess.TimeoutExpired):
+                    return None
+                if res.returncode != 0:
+                    return None
+            extracted = extract_dir / theme_name
+            if (extracted / "index.theme").is_file() and (extracted / "cursors").is_dir():
+                return extracted
+    return None
+
+
+def _remove_stale_managed_cursor(prev_managed: object, icons_root: Path, keep_dest: Path | None = None) -> None:
+    if not isinstance(prev_managed, str):
+        return
+    prev_path = Path(prev_managed)
+    if keep_dest is not None and prev_path == keep_dest:
+        return
+    if (
+        prev_path.parent == icons_root
+        and prev_path.name
+        and prev_path.exists()
+        and not prev_path.is_symlink()
+        and _safe_writable_root(icons_root)
+    ):
+        sudo_remove(prev_path, "Login screen cursor theme")
+
+
+def _ensure_system_cursor_theme(
+    cursor_theme: str,
+    icons_root: Path,
+    tmp: Path,
+    prev_receipt: dict,
+    receipt: dict[str, object],
+) -> str:
+    """Ensure the selected cursor theme is readable system-wide under
+    /usr/share/icons so the unprivileged sddm/plasmalogin user does not fall
+    back to breeze_cursors."""
+    prev_managed = prev_receipt.get("sddm_cursor_theme")
+    dest = icons_root / cursor_theme
+    if dest.is_dir() and not dest.is_symlink() and str(dest) != prev_managed:
+        _remove_stale_managed_cursor(prev_managed, icons_root)
+        return cursor_theme
+
+    src = _locate_cursor_theme_source(cursor_theme, tmp)
+    if src is None and cursor_theme not in BUNDLED_CURSOR_THEMES:
+        config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+        fallback = _default_tahoe_cursor_theme(config_home)
+        fallback_dest = icons_root / fallback
+        if fallback_dest.is_dir() and not fallback_dest.is_symlink() and str(fallback_dest) != prev_managed:
+            _remove_stale_managed_cursor(prev_managed, icons_root)
+            return fallback
+        src = _locate_cursor_theme_source(fallback, tmp)
+        if src is not None:
+            cursor_theme = fallback
+            dest = fallback_dest
+
+    if src is not None and _safe_writable_root(icons_root):
+        if sudo_install_tree(src, dest, "Login screen cursor theme", directory_root=icons_root):
+            receipt["sddm_cursor_theme"] = str(dest)
+            _remove_stale_managed_cursor(prev_managed, icons_root, keep_dest=dest)
+    elif isinstance(prev_managed, str) and Path(prev_managed).exists():
+        receipt["sddm_cursor_theme"] = prev_managed
+    return cursor_theme
+
+
+def _render_sddm_dropin(
+    theme_dest: Path,
+    *,
+    enable_wayland: bool,
+    cursor_theme: str = CURSOR_THEME,
+    cursor_size: int = DEFAULT_CURSOR_SIZE,
+) -> str:
     lines = [
         "# Managed by macos-tahoe-liquid-kde (sddm step). Safe to remove on uninstall.",
         "[Theme]",
         f"Current={THEME_NAME}",
-        f"CursorTheme={CURSOR_THEME}",
+        f"CursorTheme={cursor_theme}",
+        f"CursorSize={cursor_size}",
         f"Font={FONT_SPEC}",
         f"FacesDir={theme_dest / 'faces'}",
     ]
     if enable_wayland:
+        # KWin's Cursor::loadThemeSettings() requires BOTH XCURSOR_THEME and a
+        # valid integer XCURSOR_SIZE in the environment; otherwise it falls
+        # through to kcminputrc and defaults to breeze_cursors.
+        greeter_env = (
+            "QT_WAYLAND_SHELL_INTEGRATION=layer-shell,"
+            f"XCURSOR_THEME={cursor_theme},"
+            f"XCURSOR_SIZE={cursor_size}"
+        )
         lines.extend([
             "",
             "[General]",
             "DisplayServer=wayland",
-            "GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell",
+            f"GreeterEnvironment={greeter_env}",
             "",
             "[Wayland]",
             "CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1",
@@ -316,11 +494,17 @@ def _replace_ini_key(text: str, section: str, key: str, new_value: str) -> tuple
     return "".join(out), previous
 
 
-def _render_plasmalogin_dropin(wallpaper_path: Path | None) -> str:
+def _render_plasmalogin_dropin(
+    wallpaper_path: Path | None,
+    *,
+    cursor_theme: str = CURSOR_THEME,
+    cursor_size: int = DEFAULT_CURSOR_SIZE,
+) -> str:
     lines = [
         "# Managed by macos-tahoe-liquid-kde (sddm step). Safe to remove on uninstall.",
         "[Theme]",
-        f"CursorTheme={CURSOR_THEME}",
+        f"CursorTheme={cursor_theme}",
+        f"CursorSize={cursor_size}",
         f"Font={FONT_SPEC}",
     ]
     if wallpaper_path is not None:
@@ -445,9 +629,12 @@ def install() -> None:
     wallpaper = _resolve_login_wallpaper()
     avatar = _resolve_user_avatar()
     keyboard_layouts = _resolve_keyboard_layouts()
+    cursor_theme, cursor_size = _resolve_cursor_settings()
+    icons_root = system_icons_dir()
     prev_receipt = _read_receipt() or {}
     receipt: dict[str, object] = {"display_manager": dm}
     any_installed = False
+    cursor_synced = False
 
     with temp_dir("mttkde-sddm") as tmp:
         staged_theme = tmp / THEME_NAME
@@ -460,10 +647,20 @@ def install() -> None:
                 any_installed = True
 
                 if wants_sddm_conf and _safe_writable_root(sddm_conf):
+                    if not cursor_synced:
+                        cursor_theme = _ensure_system_cursor_theme(
+                            cursor_theme, icons_root, tmp, prev_receipt, receipt,
+                        )
+                        cursor_synced = True
                     enable_wayland = sddm_wayland_capable() and not _existing_display_server_override(sddm_conf)
                     dropin_src = tmp / "sddm-dropin.conf"
                     dropin_src.write_text(
-                        _render_sddm_dropin(theme_dest, enable_wayland=enable_wayland),
+                        _render_sddm_dropin(
+                            theme_dest,
+                            enable_wayland=enable_wayland,
+                            cursor_theme=cursor_theme,
+                            cursor_size=cursor_size,
+                        ),
                         encoding="utf-8",
                     )
                     dropin_dest = sddm_conf / DROPIN_NAME
@@ -472,6 +669,11 @@ def install() -> None:
                         receipt["sddm_dropin_sha256"] = _digest(dropin_src)
 
         if wants_plasmalogin and _safe_writable_root(pl_conf):
+            if not cursor_synced:
+                cursor_theme = _ensure_system_cursor_theme(
+                    cursor_theme, icons_root, tmp, prev_receipt, receipt,
+                )
+                cursor_synced = True
             staged_wp_dest: Path | None = None
             if wallpaper is not None and pl_data.is_dir() and _safe_writable_root(pl_data):
                 wp_staging = tmp / "pl-wallpaper"
@@ -499,7 +701,14 @@ def install() -> None:
                         receipt["plasmalogin_fallback_wallpaper"] = str(fallback_bg)
 
             pl_dropin_src = tmp / "plasmalogin-dropin.conf"
-            pl_dropin_src.write_text(_render_plasmalogin_dropin(staged_wp_dest), encoding="utf-8")
+            pl_dropin_src.write_text(
+                _render_plasmalogin_dropin(
+                    staged_wp_dest,
+                    cursor_theme=cursor_theme,
+                    cursor_size=cursor_size,
+                ),
+                encoding="utf-8",
+            )
             pl_dropin_dest = pl_conf / DROPIN_NAME
             if sudo_install_file(pl_dropin_src, pl_dropin_dest, "Login screen config", directory_root=pl_conf):
                 receipt["plasmalogin_dropin"] = str(pl_dropin_dest)
@@ -634,5 +843,7 @@ def uninstall() -> None:
     if isinstance(pl_fallback_recorded, str) and Path(pl_fallback_recorded) == expected_fallback:
         if expected_fallback.is_file() and not expected_fallback.is_symlink() and _safe_writable_root(expected_fallback.parent):
             sudo_remove(expected_fallback, "Login screen wallpaper")
+
+    _remove_stale_managed_cursor(receipt.get("sddm_cursor_theme"), system_icons_dir())
 
     _receipt_path().unlink(missing_ok=True)
