@@ -1454,6 +1454,10 @@ Item {
         readonly property real pad: 12
 
         function resolveOrigin() {
+            const _vis = surface.visible;
+            const _rw = root.width;
+            const _rh = root.height;
+            void _vis; void _rw; void _rh;
             let px = 0;
             let py = 0;
             let cur = surface;

@@ -739,9 +739,8 @@ Item {
         visible: false
         autoPaddingEnabled: false
         blurEnabled: true
-        blurMax: 40
-        blur: 0.62
-        saturation: 0.14
+        blurMax: 32
+        blur: 0.35
     }
 
     ShaderEffectSource {
@@ -884,6 +883,10 @@ Item {
         readonly property real pad: 12
 
         function resolveOrigin() {
+            const _vis = surface.visible;
+            const _rw = root.width;
+            const _rh = root.height;
+            void _vis; void _rw; void _rh;
             let px = 0;
             let py = 0;
             let cur = surface;
@@ -1828,23 +1831,30 @@ Item {
                 }
             }
 
-            // Status / Error message or subtle unlock hint.
-            Text {
-                id: statusLabel
-                objectName: "sddmStatusMessage"
+            // Status / Error message or subtle unlock hint (fixed height prevents
+            // pills from jumping vertically when the hint hides during typing).
+            Item {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: root.statusMessage.length > 0
-                    || root.authBusy
-                    || (!root.capsLockActive && passwordField.text.length === 0)
-                text: root.statusMessage.length > 0
-                    ? root.statusMessage
-                    : (root.authBusy
-                        ? root.sddmText("Signing in…")
-                        : root.sddmText("Enter your password to sign in"))
-                color: root.statusIsError ? Qt.rgba(1.0, 0.64, 0.64, 0.98) : Qt.rgba(1, 1, 1, 0.66)
-                font.family: root.textFamily
-                font.pixelSize: 11
-                font.weight: root.statusIsError ? Font.DemiBold : Font.Normal
+                width: Math.max(statusLabel.implicitWidth, 168)
+                height: 16
+
+                Text {
+                    id: statusLabel
+                    objectName: "sddmStatusMessage"
+                    anchors.centerIn: parent
+                    visible: root.statusMessage.length > 0
+                        || root.authBusy
+                        || (!root.capsLockActive && passwordField.text.length === 0)
+                    text: root.statusMessage.length > 0
+                        ? root.statusMessage
+                        : (root.authBusy
+                            ? root.sddmText("Signing in…")
+                            : root.sddmText("Enter your password to sign in"))
+                    color: root.statusIsError ? Qt.rgba(1.0, 0.64, 0.64, 0.98) : Qt.rgba(1, 1, 1, 0.66)
+                    font.family: root.textFamily
+                    font.pixelSize: 11
+                    font.weight: root.statusIsError ? Font.DemiBold : Font.Normal
+                }
             }
         }
     }
