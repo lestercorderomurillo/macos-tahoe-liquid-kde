@@ -178,8 +178,14 @@ if __name__ == "__main__":
                 app.quit()
             elif worker.state() == QProcess.ProcessState.NotRunning:
                 worker.start(str(binary), ["--notify-updates"])
+        def follow_launcher(_):
+            if not binary.is_file():
+                app.quit()
+            elif str(Path(__file__).resolve()) not in binary.read_text(encoding="utf-8", errors="replace"):
+                # An upgrade pointed the launcher at another checkout: hand over to its watcher.
+                os.execv("/bin/sh", ["sh", str(binary), "--watch-updates"])
         watcher = QFileSystemWatcher([str(binary.parent)])
-        watcher.directoryChanged.connect(lambda _: app.quit() if not binary.is_file() else None)
+        watcher.directoryChanged.connect(follow_launcher)
         timer = QTimer()
         timer.timeout.connect(check)
         timer.start(12 * 60 * 60 * 1000)

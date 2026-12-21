@@ -253,3 +253,36 @@ def test_save_local_update_changes_preserves_files_and_index(tmp_path, monkeypat
     assert git("show", ":draft") == "staged"
     assert (target / "draft").read_text() == "unstaged"
     assert (target / "notes").read_text() == "untracked"
+
+def test_update_watcher_hands_over_when_an_upgrade_moves_the_launcher(sandbox, repo, tmp_path):
+    import os
+    import time
+    import settings_launcher
+    marker = tmp_path / "handover"
+    upgraded = tmp_path / "upgraded"
+    (upgraded / "src/scripts").mkdir(parents=True)
+    (upgraded / "installer").touch()
+    (upgraded / "src/scripts/release_updates.py").write_text(
+        "import os, sys\nopen(os.environ['WATCHER_MARKER'], 'w').write(f'{os.getpid()} {sys.argv[1:]}')\n")
+    settings_launcher.install(repo)
+    binary, _ = settings_launcher._paths()
+    watcher = subprocess.Popen(["sh", str(binary), "--watch-updates"], env={**os.environ, "WATCHER_MARKER": str(marker)})
+    fds = os.path.join("/proc", str(watcher.pid), "fd")
+    def armed():
+        try:
+            return any(os.readlink(os.path.join(fds, fd)) == "anon_inode:inotify" for fd in os.listdir(fds))
+        except OSError:
+            return False
+    try:
+        deadline = time.monotonic() + 10
+        while not armed() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert armed() and watcher.poll() is None
+        settings_launcher.install(upgraded)
+        deadline = time.monotonic() + 10
+        while not marker.exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert marker.read_text() == f"{watcher.pid} ['--watch']"
+    finally:
+        watcher.kill()
+        watcher.wait()
