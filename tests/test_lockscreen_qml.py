@@ -93,7 +93,7 @@ def _run_lockscreen_probe(
 @pytest.mark.parametrize(
     "scenario",
     [
-        "idle_to_typing_progressive_blur_and_zoom",
+        "idle_to_typing_crisp_backdrop_and_glass_pill",
         "password_caret_visible_on_focus_and_click",
         "pam_authentication_failure_shake_and_retry",
         "pam_prompt_gating_and_timeout_queue",

@@ -82,7 +82,7 @@ int main(int argc, char **argv) {
 @pytest.mark.parametrize(
     "scenario",
     [
-        "idle_to_typing_progressive_blur_and_zoom",
+        "idle_to_typing_crisp_backdrop_and_glass_pill",
         "password_caret_and_caps_lock",
         "login_submit_failure_shake_and_success",
         "vertical_account_picker_and_other_user_prompt",

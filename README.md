@@ -203,7 +203,7 @@ Thanks to everyone who contributed code or reported issues across Tahoe and Gold
 14. **Languages.** Choose the installer language in Settings. Plasma widgets follow the desktop language.
 15. **Compatibility.** Supports Plasma 6.6–6.8 on Arch- and Fedora-based systems, openSUSE, Debian and KDE neon. NixOS and Home Manager support is experimental.
 16. **OLED care.** Enable periodic pixel shifting for the Dock and panels and choose how often they move.
-17. **Lock screen and login screen.** Unified macOS Tahoe Liquid Glass lock screen (`kscreenlocker_greet`) and first-login screen (SDDM 0.21+ Wayland/X11 and Plasma Login `plasmalogin`) featuring clean `CurveRendering` macOS clock/date typography, Liquid Glass `.frag.qsb` top-right Keyboard/Wi-Fi/Battery status bar and arrow-less password pill, vertical SDDM account picker (`Other…`), progressive backdrop blur and `OutQuint` zoom while typing, 3-row MPRIS Now Playing card with expandable album artwork on the lock screen, and reversible SHA-256 backup/rollback in the installer. Clock/account/pill UX inspired by `@0LostConnection` (#231). See the [lock screen guide](src/offline/lockscreen/README.md) and [login screen guide](src/offline/sddm/README.md).
+17. **Lock screen and login screen.** Unified macOS Tahoe Liquid Glass lock screen (`kscreenlocker_greet`) and first-login screen (SDDM 0.21+ Wayland/X11 and Plasma Login `plasmalogin`) featuring clean `CurveRendering` macOS clock/date typography, crisp unblurred/unzoomed wallpaper while typing, floating top-right Keyboard/Battery/Wi-Fi indicators (with Liquid Glass keyboard dropdown), slim arrow-less frosted Liquid Glass password pill (`168×26`), vertical SDDM account picker (`Other…`), 3-row MPRIS Now Playing card with expandable blurred album artwork on the lock screen, and reversible SHA-256 backup/rollback in the installer. Clock/account/pill UX inspired by `@0LostConnection` (#231). See the [lock screen guide](src/offline/lockscreen/README.md) and [login screen guide](src/offline/sddm/README.md).
 
 <br>
 
@@ -265,7 +265,7 @@ sudo dinitctl --system enable cronie
 
 macOS Tahoe Liquid Glass first-login screen for SDDM 0.21+ (Qt 6 Wayland and X11) and Plasma Login (`plasmalogin`) on Plasma 6.8+.
 
-- **SDDM:** installs the `MacTahoeLiquidKde` Qt 6 Liquid Glass theme (clean macOS `CurveRendering` clock/date, Liquid Glass top-right Keyboard/Wi-Fi/Battery status pills, vertical account picker with `Other…`, arrow-less password pill with blinking caret, progressive blur on typing, and Caps Lock badge — UX inspired by `@0LostConnection` #231), syncs your active wallpaper and user avatar with safe root-owned permissions, and enables `kwin_wayland` on Wayland-capable SDDM unless you already configured `DisplayServer=`.
+- **SDDM:** installs the `MacTahoeLiquidKde` Qt 6 Liquid Glass theme (clean macOS `CurveRendering` clock/date, floating top-right Keyboard/Battery/Wi-Fi indicators with Liquid Glass layout dropdown, vertical account picker with `Other…`, slim frosted arrow-less password pill with blinking caret, crisp unzoomed wallpaper while typing, and Caps Lock badge — UX inspired by `@0LostConnection` #231), syncs your active wallpaper and user avatar with safe root-owned permissions, and enables `kwin_wayland` on Wayland-capable SDDM unless you already configured `DisplayServer=`.
 - **Plasma Login (`plasmalogin`):** stages your active wallpaper and writes a reversible drop-in under `/etc/plasmalogin.conf.d/90-mac-tahoe.conf` for matching wallpaper, SF Pro typography and cursor theme.
 
 ```bash
@@ -300,8 +300,8 @@ mac-tahoe-oled-care status
 
 Enabled by default in the graphical wizard (**Startup & Display → Lock screen**) and `./install`; backs up Plasma's stock `LockScreen.qml` by SHA-256 and restores it cleanly on uninstall (preserving Plasma package upgrades and skipping read-only `/usr` systems gracefully).
 
-- **Liquid Glass surfaces & clean macOS typography:** precompiled Qt 6 `.frag.qsb` refraction shader (`tahoe-glass-surface.frag.qsb`) with automatic `MultiEffect` / software fallback, paired with flat translucent `CurveRendering` clock/date typography and a Liquid Glass top-right Keyboard/Wi-Fi/Battery status bar (UX inspired by `@0LostConnection` #231).
-- **Interactive password entry:** arrow-less macOS password pill with blinking caret, progressive backdrop blur + `OutQuint` zoom as you type, Caps Lock indicator, 60s secret auto-clear, and hardened PAM prompt gating (including promptless biometric `Unlock` confirmation).
+- **Liquid Glass surfaces & clean macOS typography:** precompiled Qt 6 `.frag.qsb` refraction shader (`tahoe-glass-surface.frag.qsb`) with automatic `MultiEffect` / software fallback, paired with flat translucent `CurveRendering` clock/date typography and floating top-right Keyboard/Battery/Wi-Fi indicators (UX inspired by `@0LostConnection` #231).
+- **Interactive password entry:** slim arrow-less luminous frosted Liquid Glass password pill (`168×26`) with blinking caret, crisp unblurred/unzoomed wallpaper while typing, Caps Lock indicator, 60s secret auto-clear, and hardened PAM prompt gating (including promptless biometric `Unlock` confirmation).
 - **Now Playing (MPRIS):** 3-row glass media card with clickable expandable album artwork, live progress bar + seeking, favicon filter, and browser MPRIS companion bridge for Chrome/Chromium/Firefox.
 
 **Standalone CLI controls**

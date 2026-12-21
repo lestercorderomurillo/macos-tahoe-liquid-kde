@@ -125,13 +125,11 @@ Item {
         && wallpaperImage.status === Image.Ready
     readonly property bool hasBackdrop: true
 
+    // Real macOS (Sonoma/Sequoia/Tahoe) keeps the login screen wallpaper crisp
+    // and unzoomed while typing — no full-screen typing blur or zoom.
     readonly property real typingProgress: Math.min(1.0, passwordField.text.length / 6.0)
-    readonly property real targetBlur: passwordField.text.length > 0
-        ? (0.32 + 0.46 * typingProgress)
-        : (promptEngaged || manualUserMode ? 0.18 : 0.0)
-    readonly property real targetBackdropScale: passwordField.text.length > 0
-        ? (1.02 + 0.04 * typingProgress)
-        : (promptEngaged || manualUserMode ? 1.015 : 1.0)
+    readonly property real targetBlur: 0.0
+    readonly property real targetBackdropScale: 1.0
     readonly property real effectiveBlur: backdropBlur.blur
     readonly property real effectiveBackdropScale: backdropScaleTransform.xScale
     readonly property bool backdropBlurActive: backdropBlur.blur > 0.001
@@ -882,6 +880,7 @@ Item {
         property real rimStrength: 0.56
         property real shadowStrength: 0.48
         property bool focusedRing: false
+        property real glassTone: 0.0
         readonly property real pad: 12
 
         function resolveOrigin() {
@@ -924,7 +923,8 @@ Item {
             property real saturation: surface.saturation
             property real rimStrength: surface.rimStrength
             property real shadowStrength: surface.shadowStrength
-            property real focusBoost: surface.focusedRing ? 0.22 : 0.0
+            property real focusBoost: surface.focusedRing ? (surface.glassTone > 0.5 ? 0.05 : 0.22) : 0.0
+            property real glassTone: surface.glassTone
         }
 
         // Software / missing-shader fallback (never combines maskEnabled + shadowEnabled).
@@ -970,9 +970,13 @@ Item {
             anchors.fill: parent
             visible: !surface.useShader
             radius: surface.cornerRadius
-            color: Qt.rgba(0.09, 0.095, 0.105, root.softwareRendering ? Math.min(0.58, surface.tintOpacity + 0.26) : surface.tintOpacity)
+            color: surface.glassTone > 0.5
+                ? Qt.rgba(1, 1, 1, root.softwareRendering ? 0.34 : surface.tintOpacity)
+                : Qt.rgba(0.09, 0.095, 0.105, root.softwareRendering ? Math.min(0.58, surface.tintOpacity + 0.26) : surface.tintOpacity)
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, surface.focusedRing ? 0.48 : 0.24)
+            border.color: surface.glassTone > 0.5
+                ? Qt.rgba(1, 1, 1, surface.focusedRing ? 0.28 : 0.18)
+                : Qt.rgba(1, 1, 1, surface.focusedRing ? 0.48 : 0.24)
         }
     }
 
@@ -1089,43 +1093,42 @@ Item {
         }
     }
 
-    // ── Top-Right macOS Liquid Glass Status Capsule (Keyboard · Battery · Wi-Fi)
+    // ── Top-Right macOS Floating Status Indicators (Keyboard · Battery · Wi-Fi)
+    //    Float directly over the wallpaper without an outer pill, matching real macOS.
     Item {
         id: topStatusRow
         objectName: "sddmTopStatusRow"
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: 14
+        anchors.topMargin: 12
         anchors.rightMargin: 18
-        width: statusContentRow.implicitWidth + 22
-        height: 28
+        width: statusContentRow.implicitWidth
+        height: 24
         z: 25
         opacity: root.loginSucceeded ? 0.0 : 1.0
 
         Behavior on opacity { NumberAnimation { duration: 280; easing.type: Easing.OutQuint } }
 
-        GlassSurface {
-            anchors.fill: parent
-            cornerRadius: height / 2
-            tintOpacity: root.keyboardMenuOpen ? 0.24 : 0.16
-            refractionBand: 14
-            refractionStrength: 14
-            chromaticDrift: 0.07
-            rimStrength: 0.48
-            shadowStrength: 0.34
-        }
-
         Row {
             id: statusContentRow
             anchors.centerIn: parent
-            spacing: 12
+            spacing: 14
+            layer.enabled: !root.softwareRendering
+            layer.smooth: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "#70000000"
+                shadowBlur: 0.36
+                shadowHorizontalOffset: 0
+                shadowVerticalOffset: 1
+            }
 
             // 1. Keyboard Input Source (macOS style: label + tiny keyboard badge on right)
             QQC.AbstractButton {
                 id: keyboardButton
                 objectName: "sddmKeyboardButton"
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: keyboardRow.implicitWidth + 6
+                implicitWidth: keyboardRow.implicitWidth + 8
                 implicitHeight: 22
                 hoverEnabled: true
                 focusPolicy: Qt.TabFocus
@@ -1137,7 +1140,7 @@ Item {
                 }
 
                 background: Rectangle {
-                    radius: height / 2
+                    radius: 6
                     color: root.keyboardMenuOpen
                         ? Qt.rgba(1, 1, 1, 0.22)
                         : (keyboardButton.hovered ? Qt.rgba(1, 1, 1, 0.14) : "transparent")
@@ -1156,6 +1159,8 @@ Item {
                         font.family: root.textFamily
                         font.pixelSize: 12
                         font.weight: Font.Medium
+                        style: root.softwareRendering ? Text.Raised : Text.Normal
+                        styleColor: "#66000000"
                     }
 
                     TahoeGlyph {
@@ -1163,39 +1168,26 @@ Item {
                         width: 15
                         height: 15
                         glyphName: "keyboard"
-                        opacity: 0.92
+                        opacity: 0.94
                     }
                 }
             }
 
-            // 2. Battery (macOS style: percentage + filled rounded battery capsule; auto-hides on desktops)
+            // 2. Battery (macOS style: icon only, no percentage text; auto-hides on desktops)
             Item {
                 id: batteryPill
                 objectName: "sddmBatteryPill"
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.batteryVisible
-                width: batteryRow.implicitWidth
+                width: batteryGlyphIcon.implicitWidth
                 height: 22
+                Accessible.name: root.batteryPercent + "%"
 
-                Row {
-                    id: batteryRow
+                BatteryGlyph {
+                    id: batteryGlyphIcon
                     anchors.centerIn: parent
-                    spacing: 5
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.batteryPercent + "%"
-                        color: "white"
-                        font.family: root.textFamily
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                    }
-
-                    BatteryGlyph {
-                        anchors.verticalCenter: parent.verticalCenter
-                        percent: root.batteryPercent
-                        charging: root.batteryCharging
-                    }
+                    percent: root.batteryPercent
+                    charging: root.batteryCharging
                 }
             }
 
@@ -1334,8 +1326,8 @@ Item {
         spacing: -Math.round(clockPixelSize * 0.14)
         transformOrigin: Item.Top
         visible: root.showClockSetting
-        opacity: root.loginSucceeded ? 0.0 : (1.0 - 0.12 * root.typingProgress)
-        scale: 1.0 - 0.03 * root.typingProgress
+        opacity: root.loginSucceeded ? 0.0 : 1.0
+        scale: 1.0
 
         Behavior on opacity { NumberAnimation { duration: 420; easing.type: Easing.OutQuint } }
         Behavior on scale { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
@@ -1585,33 +1577,38 @@ Item {
                 id: usernamePill
                 objectName: "sddmUsernamePill"
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 192
-                height: 31
+                width: 168
+                height: 26
                 visible: !root.showUserList
 
                 GlassSurface {
                     anchors.fill: parent
                     cornerRadius: height / 2
-                    tintOpacity: usernameField.activeFocus ? 0.25 : 0.20
-                    refractionBand: 14
-                    refractionStrength: 18
-                    chromaticDrift: 0.09
-                    rimStrength: 0.54
-                    shadowStrength: 0.42
+                    glassTone: 1.0
+                    tintOpacity: usernameField.activeFocus ? 0.30 : 0.26
+                    refractionBand: 11
+                    refractionStrength: 10
+                    chromaticDrift: 0.04
+                    saturation: 1.18
+                    rimStrength: 0.24
+                    shadowStrength: 0.20
                     focusedRing: usernameField.activeFocus
                 }
 
                 Text {
                     anchors.left: parent.left
-                    anchors.leftMargin: 19
+                    anchors.leftMargin: 15
                     anchors.right: parent.right
-                    anchors.rightMargin: 14
+                    anchors.rightMargin: 11
                     anchors.verticalCenter: parent.verticalCenter
                     visible: usernameField.text.length === 0
                     text: root.sddmText("Username")
-                    color: Qt.rgba(1, 1, 1, 0.58)
+                    color: Qt.rgba(1, 1, 1, 0.80)
                     font.family: root.textFamily
-                    font.pixelSize: 13
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    style: Text.Raised
+                    styleColor: Qt.rgba(0, 0, 0, 0.16)
                     elide: Text.ElideRight
                 }
 
@@ -1619,16 +1616,17 @@ Item {
                     id: usernameField
                     objectName: "sddmUsernameField"
                     anchors.left: parent.left
-                    anchors.leftMargin: 14
+                    anchors.leftMargin: 11
                     anchors.right: parent.right
-                    anchors.rightMargin: 14
+                    anchors.rightMargin: 11
                     anchors.verticalCenter: parent.verticalCenter
                     color: "white"
                     selectionColor: Qt.rgba(1, 1, 1, 0.30)
                     selectedTextColor: "white"
                     horizontalAlignment: TextInput.AlignLeft
                     font.family: root.textFamily
-                    font.pixelSize: 13
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
                     clip: true
                     enabled: !root.authBusy
                     cursorVisible: (activeFocus || (focus && root.manualUserMode)) && enabled
@@ -1663,9 +1661,9 @@ Item {
                         property bool blinkOn: true
                         x: Math.max(0, Math.min(usernameField.width - width, Math.round(usernameField.cursorRectangle.x)))
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 1.8
-                        height: 17
-                        radius: 0.9
+                        width: 1.5
+                        height: 14
+                        radius: 0.75
                         color: "white"
                         visible: (usernameField.activeFocus || (usernameField.focus && root.manualUserMode)) && usernameField.enabled
                         opacity: blinkOn ? 0.96 : 0.0
@@ -1688,18 +1686,20 @@ Item {
                 id: passwordPill
                 objectName: "sddmPasswordPill"
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 192
-                height: 31
+                width: 168
+                height: 26
 
                 GlassSurface {
                     anchors.fill: parent
                     cornerRadius: height / 2
-                    tintOpacity: passwordField.activeFocus ? 0.25 : 0.20
-                    refractionBand: 14
-                    refractionStrength: 18
-                    chromaticDrift: 0.09
-                    rimStrength: 0.54
-                    shadowStrength: 0.42
+                    glassTone: 1.0
+                    tintOpacity: passwordField.activeFocus ? 0.30 : 0.26
+                    refractionBand: 11
+                    refractionStrength: 10
+                    chromaticDrift: 0.04
+                    saturation: 1.18
+                    rimStrength: 0.24
+                    shadowStrength: 0.20
                     focusedRing: passwordField.activeFocus
                 }
 
@@ -1707,15 +1707,18 @@ Item {
                     id: passwordPlaceholder
                     objectName: "sddmPasswordPlaceholder"
                     anchors.left: parent.left
-                    anchors.leftMargin: 19
+                    anchors.leftMargin: 15
                     anchors.right: parent.right
-                    anchors.rightMargin: 14
+                    anchors.rightMargin: 11
                     anchors.verticalCenter: parent.verticalCenter
                     visible: passwordField.text.length === 0
                     text: root.sddmText("Enter Password")
-                    color: Qt.rgba(1, 1, 1, passwordField.activeFocus ? 0.56 : 0.72)
+                    color: Qt.rgba(1, 1, 1, passwordField.activeFocus ? 0.80 : 0.88)
                     font.family: root.textFamily
-                    font.pixelSize: 13
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    style: Text.Raised
+                    styleColor: Qt.rgba(0, 0, 0, 0.16)
                     elide: Text.ElideRight
                 }
 
@@ -1723,9 +1726,9 @@ Item {
                     id: passwordField
                     objectName: "sddmPasswordField"
                     anchors.left: parent.left
-                    anchors.leftMargin: 14
+                    anchors.leftMargin: 11
                     anchors.right: parent.right
-                    anchors.rightMargin: 14
+                    anchors.rightMargin: 11
                     anchors.verticalCenter: parent.verticalCenter
                     echoMode: TextInput.Password
                     passwordCharacter: "●"
@@ -1734,8 +1737,8 @@ Item {
                     selectedTextColor: "white"
                     horizontalAlignment: TextInput.AlignLeft
                     font.family: root.textFamily
-                    font.pixelSize: text.length > 0 ? 15 : 13
-                    font.letterSpacing: text.length > 0 ? 1.4 : 0
+                    font.pixelSize: text.length > 0 ? 11 : 12
+                    font.letterSpacing: text.length > 0 ? 1.8 : 0
                     clip: true
                     enabled: !root.authBusy
                     cursorVisible: (activeFocus || (focus && !root.manualUserMode)) && enabled
@@ -1781,9 +1784,9 @@ Item {
                         property bool blinkOn: true
                         x: Math.max(0, Math.min(passwordField.width - width, Math.round(passwordField.cursorRectangle.x)))
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 1.8
-                        height: 17
-                        radius: 0.9
+                        width: 1.5
+                        height: 14
+                        radius: 0.75
                         color: "white"
                         visible: (passwordField.activeFocus || (passwordField.focus && !root.manualUserMode)) && passwordField.enabled
                         opacity: blinkOn ? 0.96 : 0.0

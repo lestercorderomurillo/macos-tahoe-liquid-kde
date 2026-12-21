@@ -131,13 +131,15 @@ Item {
     }
 
     function runScenario(sc) {
-        if (sc === "idle_to_typing_progressive_blur_and_zoom") {
+        if (sc === "idle_to_typing_crisp_backdrop_and_glass_pill") {
             const blur = findByName(sddmView, "sddmBackdropBlur");
             const clockCol = findByName(sddmView, "sddmClockColumn");
             const pwField = findByName(sddmView, "sddmPasswordField");
+            const pwPill = findByName(sddmView, "sddmPasswordPill");
             assertTrue(!!blur, "Missing sddmBackdropBlur");
             assertTrue(!!clockCol, "Missing sddmClockColumn");
             assertTrue(!!pwField, "Missing sddmPasswordField");
+            assertTrue(!!pwPill && pwPill.width === 168 && pwPill.height === 26, "Expected slim 168x26 Apple password pill");
             assertTrue(clockCol.spacing <= -10, "Clock spacing too loose: " + clockCol.spacing);
 
             sddmView.selectAccount(0);
@@ -148,13 +150,13 @@ Item {
 
             pwField.text = "secret";
             assertTrue(sddmView.promptEngaged, "Typing should engage prompt");
-            assertTrue(sddmView.targetBlur > 0.5, "Typing blur target too low: " + sddmView.targetBlur);
-            assertTrue(sddmView.targetBackdropScale > 1.03, "Typing zoom target too low: " + sddmView.targetBackdropScale);
+            assertTrue(sddmView.targetBlur === 0.0, "Typing blur should stay 0 like real macOS, got " + sddmView.targetBlur);
+            assertTrue(sddmView.targetBackdropScale === 1.0, "Typing zoom should stay 1.0 like real macOS, got " + sddmView.targetBackdropScale);
 
             sddmView.resetToIdle();
             assertTrue(!sddmView.promptEngaged, "resetToIdle should disengage prompt");
             assertTrue(pwField.text === "", "resetToIdle should clear password");
-            assertTrue(sddmView.targetBlur === 0.0, "Idle blur should return to 0");
+            assertTrue(sddmView.targetBlur === 0.0, "Idle blur should stay 0");
             console.info("SDDM_PROBE_OK: " + sc);
             Qt.exit(0);
             return;

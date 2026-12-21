@@ -35,6 +35,7 @@ layout(std140, binding = 0) uniform buf {
     float rimStrength;
     float shadowStrength;
     float focusBoost;
+    float glassTone;
 };
 
 layout(binding = 1) uniform sampler2D backdropTex;
@@ -126,18 +127,24 @@ void main()
 
     vec3 col = sampleRefracted(screenP, disp, chromaticDrift * slope, spread);
 
-    // Neutral crystal color grading (vibrancy + light neutral smoked tint).
+    // Neutral crystal color grading: dark smoked glass (glassTone=0) for cards/popups,
+    // or luminous Apple frosted Liquid Glass (glassTone=1) for password/input pills.
+    float tone = clamp(glassTone, 0.0, 1.0);
     float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col = mix(vec3(luma), col, saturation);
-    vec3 neutralTint = vec3(0.09, 0.095, 0.105);
-    col = mix(col, neutralTint, clamp(tintOpacity, 0.0, 0.85));
-    col += vec3(0.022);
+    vec3 darkTint = vec3(0.09, 0.095, 0.105);
+    float brightGuard = smoothstep(0.55, 0.88, luma);
+    vec3 lightTint = mix(vec3(0.92, 0.95, 1.0), vec3(0.46, 0.50, 0.56), brightGuard * 0.65);
+    vec3 targetTint = mix(darkTint, lightTint, tone);
+    col = mix(col, targetTint, clamp(tintOpacity, 0.0, 0.85));
+    col += mix(vec3(0.022), vec3(0.014), tone);
 
     // Subtle upper internal sheen and edge glass depth absorption.
     float ty = clamp((q.y + halfSize.y) / max(glassSize.y, 1.0), 0.0, 1.0);
-    col += (1.0 - ty) * 0.032;
-    col *= 1.0 - 0.09 * exp(-inside / max(band * 0.45, 1.0));
-    col *= 1.0 - 0.08 * exp(-inside / 5.5) * clamp(outNorm.y, 0.0, 1.0);
+    col += (1.0 - ty) * mix(0.032, 0.018, tone);
+    float absorb = mix(1.0, 0.22, tone);
+    col *= 1.0 - 0.09 * absorb * exp(-inside / max(band * 0.45, 1.0));
+    col *= 1.0 - 0.08 * absorb * exp(-inside / 5.5) * clamp(outNorm.y, 0.0, 1.0);
 
     // Directional top-left specular rim + subtle inner liquid meniscus.
     vec2 lightDir = normalize(vec2(-0.52, -0.85));

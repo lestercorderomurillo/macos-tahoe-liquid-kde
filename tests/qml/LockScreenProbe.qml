@@ -190,44 +190,32 @@ Item {
         if (!assertTrue(pw !== null, "Missing lockPasswordField objectName")) return;
         if (!assertTrue(msg !== null, "Missing lockStatusMessage objectName")) return;
 
-        if (name === "idle_to_typing_progressive_blur_and_zoom") {
+        if (name === "idle_to_typing_crisp_backdrop_and_glass_pill") {
             const placeholder = findByObjectName(lockScreen, "lockPasswordPlaceholder");
+            const pill = findByObjectName(lockScreen, "lockPasswordPill");
             const surfaceShader = findByObjectName(lockScreen, "lockGlassSurfaceShader");
             if (!assertTrue(placeholder !== null && placeholder.visible, "Expected Enter Password placeholder visible while empty")) return;
+            if (!assertTrue(pill !== null && pill.width === 168 && pill.height === 26, "Expected slim 168x26 Apple password pill")) return;
             if (!assertTrue(surfaceShader !== null, "Expected Liquid Glass Surface ShaderEffect node to instantiate")) return;
             if (!assertTrue(Math.abs(lockScreen.targetBlur) < 0.001, "Expected 0 idle targetBlur, got " + lockScreen.targetBlur)) return;
             if (!assertTrue(Math.abs(lockScreen.targetBackdropScale - 1.0) < 0.001, "Expected 1.0 idle scale, got " + lockScreen.targetBackdropScale)) return;
 
             lockScreen.promptEngaged = true;
-            const engagedBlur = lockScreen.targetBlur;
-            const engagedScale = lockScreen.targetBackdropScale;
-            if (!assertTrue(engagedBlur > 0.05 && engagedBlur < 0.3, "Expected gentle engaged blur, got " + engagedBlur)) return;
-            if (!assertTrue(engagedScale > 1.005 && engagedScale < 1.03, "Expected gentle engaged scale, got " + engagedScale)) return;
-
-            pw.text = "a";
-            const oneCharBlur = lockScreen.targetBlur;
-            const oneCharScale = lockScreen.targetBackdropScale;
-            if (!assertTrue(oneCharBlur > engagedBlur, "Expected typing blur > engaged blur")) return;
-            if (!assertTrue(oneCharScale > engagedScale, "Expected typing scale > engaged scale")) return;
-
             pw.text = "abcdef";
-            const sixCharBlur = lockScreen.targetBlur;
-            const sixCharScale = lockScreen.targetBackdropScale;
-            if (!assertTrue(sixCharBlur > oneCharBlur, "Expected 6-char blur > 1-char blur")) return;
-            if (!assertTrue(sixCharScale > oneCharScale, "Expected 6-char scale > 1-char scale")) return;
+            if (!assertTrue(Math.abs(lockScreen.targetBlur) < 0.001, "Expected crisp 0 targetBlur while typing, got " + lockScreen.targetBlur)) return;
+            if (!assertTrue(Math.abs(lockScreen.targetBackdropScale - 1.0) < 0.001, "Expected unzoomed 1.0 scale while typing, got " + lockScreen.targetBackdropScale)) return;
 
-            // Let OutQuint animation advance, then verify Escape returns to sharp idle.
-            phaseTimer.after(650, function() {
-                if (!assertTrue(lockScreen.effectiveBlur > 0.5, "Expected effectiveBlur to animate > 0.5, got " + lockScreen.effectiveBlur)) return;
-                if (!assertTrue(lockScreen.effectiveBackdropScale > 1.03, "Expected effectiveBackdropScale > 1.03, got " + lockScreen.effectiveBackdropScale)) return;
-                if (!assertTrue(lockScreen.backdropBlurActive === true, "Expected backdropBlurActive=true while blurred")) return;
+            // Verify wallpaper stays crisp/unzoomed while typing and Escape resets cleanly.
+            phaseTimer.after(200, function() {
+                if (!assertTrue(Math.abs(lockScreen.effectiveBlur) < 0.001, "Expected effectiveBlur=0 while typing, got " + lockScreen.effectiveBlur)) return;
+                if (!assertTrue(Math.abs(lockScreen.effectiveBackdropScale - 1.0) < 0.001, "Expected effectiveBackdropScale=1.0 while typing, got " + lockScreen.effectiveBackdropScale)) return;
+                if (!assertTrue(lockScreen.backdropBlurActive === false, "Expected backdropBlurActive=false while typing")) return;
                 if (!assertTrue(!placeholder.visible, "Expected placeholder hidden while typing")) return;
 
                 lockScreen.resetToIdle();
                 if (!assertTrue(pw.text === "", "Expected resetToIdle to clear password")) return;
                 if (!assertTrue(placeholder.visible, "Expected placeholder restored after resetToIdle")) return;
-                if (!assertTrue(Math.abs(lockScreen.targetBlur) < 0.001, "Expected targetBlur=0 after resetToIdle")) return;
-                if (!assertTrue(Math.abs(lockScreen.targetBackdropScale - 1.0) < 0.001, "Expected targetBackdropScale=1.0 after resetToIdle")) return;
+                if (!assertTrue(!lockScreen.promptEngaged, "Expected promptEngaged=false after resetToIdle")) return;
                 pass(name);
             });
             return;
@@ -528,8 +516,10 @@ Item {
                 if (!assertTrue(pwA !== null && pwB !== null, "Both views must have password fields")) return;
 
                 pwA.text = "secret";
-                if (!assertTrue(lockScreen.targetBlur > 0.6, "View A should blur while typing")) return;
-                if (!assertTrue(Math.abs(second.targetBlur) < 0.001, "View B should stay independent and unblurred")) return;
+                if (!assertTrue(lockScreen.promptEngaged === true, "View A should engage prompt while typing")) return;
+                if (!assertTrue(second.promptEngaged === false, "View B should stay independent")) return;
+                if (!assertTrue(Math.abs(lockScreen.targetBlur) < 0.001 && Math.abs(second.targetBlur) < 0.001,
+                                "Both views must keep wallpaper crisp while typing")) return;
                 if (!assertTrue(fakeWallpaperA.visible && fakeWallpaperB.visible, "LockScreen must never hide Plasma wallpaper items")) return;
                 pass(name);
             });

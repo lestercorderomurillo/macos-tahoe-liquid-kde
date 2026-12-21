@@ -15,15 +15,16 @@
 
 - **Qt 6 Liquid Glass (`ShaderEffect` `.frag.qsb` + `QtQuick.Effects.MultiEffect`):**
   uses Tahoe's precompiled 6-target Liquid Glass refraction shader
-  (`shaders/tahoe-glass-surface.frag.qsb`) on top-right status pills, layout
-  dropdowns, and login input pills, paired with clean macOS flat translucent
-  `CurveRendering` clock/date typography, with automatic degradation to
-  `MultiEffect` / software rendering when GPU shaders are unavailable.
+  (`shaders/tahoe-glass-surface.frag.qsb` with luminous frosted Liquid Glass for
+  the slim `168×26` login pills and dark smoked Liquid Glass for the keyboard
+  layout dropdown), paired with clean macOS flat translucent `CurveRendering`
+  clock/date typography and automatic degradation to `MultiEffect` / software
+  rendering when GPU shaders are unavailable.
 - **macOS Login Window UX (clock, vertical account picker & pill inspired by `@0LostConnection` PR #231):**
-  - Clean macOS translucent date & clock with tight vertical typography matching Tahoe's Lock Screen.
+  - Clean macOS translucent date & clock with tight vertical typography matching Tahoe's Lock Screen, keeping the wallpaper crisp and unzoomed while typing.
   - Smooth vertical account picker (`Avatar + Name ⌄` toggle → vertical account list + **Other…** manual username entry; `Escape` returns to accounts when empty).
-  - Clean arrow-less Liquid Glass password pill with high-contrast blinking caret, progressive backdrop blur + `OutQuint` zoom while typing, Caps Lock badge, 60s secret auto-clear, and reject shake feedback on `sddm.loginFailed()`.
-  - Top-right Liquid Glass **Keyboard Layout**, **Wi-Fi**, and **Battery** status bar (battery auto-hides on desktops without an internal battery) and a clean macOS bottom edge.
+  - Slim arrow-less luminous frosted Liquid Glass password pill (`168×26`) with high-contrast blinking caret, Caps Lock badge, 60s secret auto-clear, and reject shake feedback on `sddm.loginFailed()`.
+  - Floating top-right macOS **Keyboard Layout** (with Liquid Glass dropdown), **Battery icon** (auto-hides on desktops without an internal battery), and **Wi-Fi** status indicators with a clean macOS bottom edge.
 - **Universal Display Manager Support (`src/scripts/steps/sddm.py`):**
   - **SDDM (Arch, CachyOS, EndeavourOS, Garuda, Manjaro, Fedora, Nobara, openSUSE, Debian, Kubuntu, Artix):**
     installs `/usr/share/sddm/themes/MacTahoeLiquidKde/`, syncs the active Tahoe

@@ -149,13 +149,11 @@ Item {
     readonly property Item backdropItem: videoHost.videoReady ? videoHost : activeWallpaper
     readonly property bool videoActive: videoHost.videoReady
 
+    // Real macOS (Sonoma/Sequoia/Tahoe) keeps the lock screen wallpaper crisp
+    // and unzoomed while typing — no full-screen typing blur or zoom.
     readonly property real typingProgress: Math.min(1.0, passwordField.text.length / 6.0)
-    readonly property real targetBlur: passwordField.text.length > 0
-        ? (0.32 + 0.46 * typingProgress)
-        : (promptEngaged ? 0.18 : 0.0)
-    readonly property real targetBackdropScale: passwordField.text.length > 0
-        ? (1.02 + 0.04 * typingProgress)
-        : (promptEngaged ? 1.015 : 1.0)
+    readonly property real targetBlur: 0.0
+    readonly property real targetBackdropScale: 1.0
     readonly property real effectiveBlur: backdropBlur.blur
     readonly property real effectiveBackdropScale: backdropScaleTransform.xScale
     readonly property bool backdropBlurActive: hasBackdrop
@@ -1303,6 +1301,7 @@ Item {
         property real rimStrength: 0.56
         property real shadowStrength: 0.48
         property bool focusedRing: false
+        property real glassTone: 0.0
         readonly property real pad: 12
 
         function resolveOrigin() {
@@ -1348,7 +1347,8 @@ Item {
             property real saturation: surface.saturation
             property real rimStrength: surface.rimStrength
             property real shadowStrength: surface.shadowStrength
-            property real focusBoost: surface.focusedRing ? 0.22 : 0.0
+            property real focusBoost: surface.focusedRing ? (surface.glassTone > 0.5 ? 0.05 : 0.22) : 0.0
+            property real glassTone: surface.glassTone
         }
 
         // Graceful fallback when running on software backend or if .frag.qsb is absent.
@@ -1396,9 +1396,13 @@ Item {
             anchors.fill: parent
             visible: !surface.useShader
             radius: surface.cornerRadius
-            color: Qt.rgba(0.09, 0.095, 0.105, root.softwareRendering ? Math.min(0.56, surface.tintOpacity + 0.26) : surface.tintOpacity)
+            color: surface.glassTone > 0.5
+                ? Qt.rgba(1, 1, 1, root.softwareRendering ? 0.34 : surface.tintOpacity)
+                : Qt.rgba(0.09, 0.095, 0.105, root.softwareRendering ? Math.min(0.56, surface.tintOpacity + 0.26) : surface.tintOpacity)
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, surface.focusedRing ? 0.46 : 0.24)
+            border.color: surface.glassTone > 0.5
+                ? Qt.rgba(1, 1, 1, surface.focusedRing ? 0.28 : 0.18)
+                : Qt.rgba(1, 1, 1, surface.focusedRing ? 0.46 : 0.24)
         }
     }
 
@@ -1454,43 +1458,42 @@ Item {
         }
     }
 
-    // ── Top-Right macOS Liquid Glass Status Capsule (Keyboard · Battery · Wi-Fi)
+    // ── Top-Right macOS Floating Status Indicators (Keyboard · Battery · Wi-Fi)
+    //    Float directly over the wallpaper without an outer pill, matching real macOS.
     Item {
         id: topStatusRow
         objectName: "lockTopStatusRow"
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: 14
+        anchors.topMargin: 12
         anchors.rightMargin: 18
-        width: statusContentRow.implicitWidth + 22
-        height: 28
+        width: statusContentRow.implicitWidth
+        height: 24
         z: 25
         opacity: root.unlockSucceeded ? 0.0 : 1.0
 
         Behavior on opacity { NumberAnimation { duration: 280; easing.type: Easing.OutQuint } }
 
-        GlassSurface {
-            anchors.fill: parent
-            cornerRadius: height / 2
-            tintOpacity: root.keyboardMenuOpen ? 0.24 : 0.16
-            refractionBand: 14
-            refractionStrength: 14
-            chromaticDrift: 0.07
-            rimStrength: 0.48
-            shadowStrength: 0.34
-        }
-
         Row {
             id: statusContentRow
             anchors.centerIn: parent
-            spacing: 12
+            spacing: 14
+            layer.enabled: !root.softwareRendering
+            layer.smooth: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "#70000000"
+                shadowBlur: 0.36
+                shadowHorizontalOffset: 0
+                shadowVerticalOffset: 1
+            }
 
             // 1. Keyboard Input Source (macOS style: label + tiny keyboard badge on right)
             QQC.AbstractButton {
                 id: keyboardButton
                 objectName: "lockKeyboardButton"
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: keyboardPillRow.implicitWidth + 6
+                implicitWidth: keyboardPillRow.implicitWidth + 8
                 implicitHeight: 22
                 hoverEnabled: true
                 focusPolicy: Qt.TabFocus
@@ -1502,7 +1505,7 @@ Item {
                 }
 
                 background: Rectangle {
-                    radius: height / 2
+                    radius: 6
                     color: root.keyboardMenuOpen
                         ? Qt.rgba(1, 1, 1, 0.22)
                         : (keyboardButton.hovered ? Qt.rgba(1, 1, 1, 0.14) : "transparent")
@@ -1521,6 +1524,8 @@ Item {
                         font.family: root.textFamily
                         font.pixelSize: 12
                         font.weight: Font.Medium
+                        style: root.softwareRendering ? Text.Raised : Text.Normal
+                        styleColor: "#66000000"
                     }
 
                     TahoeGlyph {
@@ -1528,39 +1533,26 @@ Item {
                         width: 15
                         height: 15
                         glyphName: "keyboard"
-                        opacity: 0.92
+                        opacity: 0.94
                     }
                 }
             }
 
-            // 2. Battery (macOS style: percentage + filled rounded battery capsule; auto-hides on desktops)
+            // 2. Battery (macOS style: icon only, no percentage text; auto-hides on desktops)
             Item {
                 id: batteryPill
                 objectName: "lockBatteryPill"
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.batteryVisible
-                width: batteryPillRow.implicitWidth
+                width: batteryGlyphIcon.implicitWidth
                 height: 22
+                Accessible.name: root.batteryPercent + "%"
 
-                Row {
-                    id: batteryPillRow
+                BatteryGlyph {
+                    id: batteryGlyphIcon
                     anchors.centerIn: parent
-                    spacing: 5
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.batteryPercent + "%"
-                        color: "white"
-                        font.family: root.textFamily
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                    }
-
-                    BatteryGlyph {
-                        anchors.verticalCenter: parent.verticalCenter
-                        percent: root.batteryPercent
-                        charging: root.batteryCharging
-                    }
+                    percent: root.batteryPercent
+                    charging: root.batteryCharging
                 }
             }
 
@@ -1699,8 +1691,8 @@ Item {
         spacing: -Math.round(clockPixelSize * 0.14)
         transformOrigin: Item.Top
         visible: root.showClockSetting && (!root.hideClockWhenIdleSetting || root.promptEngaged)
-        opacity: visible ? (1.0 - 0.12 * root.typingProgress) : 0.0
-        scale: root.expandedArtworkActive ? 0.64 : (1.0 - 0.03 * root.typingProgress)
+        opacity: visible ? 1.0 : 0.0
+        scale: root.expandedArtworkActive ? 0.64 : 1.0
 
         Behavior on anchors.topMargin {
             NumberAnimation { duration: 420; easing.type: Easing.OutQuint }
@@ -2363,18 +2355,20 @@ Item {
             objectName: "lockPasswordPill"
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !root.confirmUnlock
-            width: 192
-            height: 31
+            width: 168
+            height: 26
 
             GlassSurface {
                 anchors.fill: parent
                 cornerRadius: height / 2
-                tintOpacity: passwordField.activeFocus ? 0.22 : 0.18
-                refractionBand: 14
-                refractionStrength: 18
-                chromaticDrift: 0.09
-                rimStrength: 0.54
-                shadowStrength: 0.42
+                glassTone: 1.0
+                tintOpacity: passwordField.activeFocus ? 0.30 : 0.26
+                refractionBand: 11
+                refractionStrength: 10
+                chromaticDrift: 0.04
+                saturation: 1.18
+                rimStrength: 0.24
+                shadowStrength: 0.20
                 focusedRing: passwordField.activeFocus
             }
 
@@ -2382,12 +2376,15 @@ Item {
             Text {
                 objectName: "lockPasswordPlaceholder"
                 anchors.left: parent.left
-                anchors.leftMargin: 19
+                anchors.leftMargin: 15
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.lockText("Enter Password")
-                color: Qt.rgba(1, 1, 1, passwordField.activeFocus ? 0.56 : 0.72)
+                color: Qt.rgba(1, 1, 1, passwordField.activeFocus ? 0.80 : 0.88)
                 font.family: root.textFamily
-                font.pixelSize: 13
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                style: Text.Raised
+                styleColor: Qt.rgba(0, 0, 0, 0.16)
                 visible: passwordField.text.length === 0 && passwordField.preeditText.length === 0
             }
 
@@ -2395,8 +2392,8 @@ Item {
                 id: passwordField
                 objectName: "lockPasswordField"
                 anchors.fill: parent
-                leftPadding: 14
-                rightPadding: 14
+                leftPadding: 11
+                rightPadding: 11
                 echoMode: TextInput.Password
                 passwordCharacter: "●"
                 horizontalAlignment: TextInput.AlignLeft
@@ -2407,8 +2404,8 @@ Item {
                 selectionColor: Qt.rgba(1, 1, 1, 0.32)
                 selectedTextColor: "white"
                 font.family: root.textFamily
-                font.pixelSize: text.length > 0 ? 15 : 13
-                font.letterSpacing: text.length > 0 ? 1.4 : 0
+                font.pixelSize: text.length > 0 ? 11 : 12
+                font.letterSpacing: text.length > 0 ? 1.8 : 0
                 focus: true
                 enabled: !root.authBusy
                 background: Item {}
@@ -2467,9 +2464,9 @@ Item {
                     )
                 )
                 anchors.verticalCenter: parent.verticalCenter
-                width: 1.8
-                height: 17
-                radius: 0.9
+                width: 1.5
+                height: 14
+                radius: 0.75
                 color: "white"
                 visible: (passwordField.activeFocus || passwordField.focus) && !root.authBusy && !root.confirmUnlock
 

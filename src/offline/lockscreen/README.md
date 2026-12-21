@@ -22,15 +22,17 @@
 - **Qt 6 Liquid Glass (`ShaderEffect` `.frag.qsb` + `QtQuick.Effects.MultiEffect`):**
   replaces legacy `Qt5Compat.GraphicalEffects` with Tahoe's optical edge
   refraction, subtle RGB dispersion, and directional specular highlights
-  (`shaders/tahoe-glass-surface.frag.qsb` for status pills, popups, password
-  pill, and Now Playing card) paired with clean macOS flat translucent
-  `CurveRendering` clock/date typography, plus progressive backdrop blur +
-  `OutQuint` zoom as you type your password. Degrades gracefully to
+  (`shaders/tahoe-glass-surface.frag.qsb` with dark smoked Liquid Glass for the
+  Now Playing card and keyboard dropdown, and luminous frosted Liquid Glass for
+  the slim `168×26` macOS password pill), paired with clean flat translucent
+  `CurveRendering` clock/date typography and a crisp, unzoomed wallpaper while
+  typing (matching real macOS Sonoma/Sequoia/Tahoe). Degrades gracefully to
   `MultiEffect` / software rendering if `.frag.qsb` shaders or GPU acceleration
   are unavailable.
-- **Top-right Liquid Glass status bar:** live Keyboard layout switcher,
-  read-only Wi-Fi/network indicator, and Battery indicator (auto-hides on
-  desktops without an internal battery) via dynamic Plasma 6 modules.
+- **Top-right macOS floating status indicators:** clean floating Keyboard layout
+  switcher (with Liquid Glass dropdown), Battery icon (auto-hides on desktops
+  without an internal battery), and read-only Wi-Fi/network icon directly over
+  the wallpaper via dynamic Plasma 6 modules.
 - **Now Playing (MPRIS):** 3-row Liquid Glass media card (`radius: 28`) with
   rounded album artwork (click to expand with blurred cover backdrop),
   track/artist metadata, live elapsed/remaining progress bar with seeking, and
