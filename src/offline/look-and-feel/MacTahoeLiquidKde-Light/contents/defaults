@@ -26,3 +26,7 @@ theme=__aurorae__svg__MacTahoeLiquidKde-Light
 
 [plasmarc][Theme]
 name=MacTahoeLiquidKde-Light
+
+[ksplashrc][KSplash]
+Engine=KSplashQML
+Theme=org.kde.mac-tahoe-liquid-kde.light

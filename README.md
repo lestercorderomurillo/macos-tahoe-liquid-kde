@@ -197,12 +197,13 @@ Thanks to everyone who contributed code or reported issues across Tahoe and Gold
 8. **Clipboard history.** Find copied text and images, reuse an earlier item or pin something you want to keep.
 9. **Files and apps.** Finder (Nautilus) and Settings use a rounded sidebar inset from the window edge. Use supported GTK app menus in the menu bar and apply the Firefox theme with a backup of your profile.
 10. **Tahoe Terminal.** Open Tahoe Terminal from Applications for bytedump’s glass Kitty profile, Finder folder glyphs and a Bash title that follows the current directory. Run `./installer --terminal` to include this optional profile and its dependencies. Upgrades remember your choice. Use `./installer --no-terminal` to skip it.
-11. **System information and startup.** View hardware and system details in About This Computer and choose an optional matching boot splash.
+11. **System information and startup.** View hardware and system details in About This Computer, enable the Liquid Glass login screen (full QML UI on SDDM; wallpaper, font and cursor sync on Plasma Login) and choose an optional matching boot splash.
 12. **Installation and recovery.** Choose components in the graphical installer, keep your existing panel layout and restore backed-up settings on uninstall.
 13. **Software updates.** Settings checks for recommended releases by default. Turn on experimental updates to check both channels. See the edition, version and release summary, then update or check again. If local changes block an update, you can save them in a Git stash from the same panel.
 14. **Languages.** Choose the installer language in Settings. Plasma widgets follow the desktop language.
 15. **Compatibility.** Supports Plasma 6.6–6.8 on Arch- and Fedora-based systems, openSUSE, Debian and KDE neon. NixOS and Home Manager support is experimental.
 16. **OLED care.** Enable periodic pixel shifting for the Dock and panels and choose how often they move.
+17. **Lock screen, login screen and login splash.** Unified macOS Tahoe Liquid Glass lock screen (`kscreenlocker_greet`, works on all Plasma 6.6–6.8 systems), first-login screen (full Liquid Glass QML theme requires **SDDM**; systems using KDE Plasma 6.8+'s **`plasmalogin`** load KDE's built-in stock greeter UI with synced wallpaper, font and cursor — see the **Login screen** section below for how to switch to SDDM), and a universal macOS post-login splash screen (`ksplashqml` bundled in the Look-and-Feel packages — pure black backdrop, centered boot logo, slim white progress bar, replacing KDE's default splash on every Plasma 6 distro). Features clean `CurveRendering` macOS clock/date typography, crisp unblurred/unzoomed wallpaper while typing, floating top-right Keyboard/Battery/Wi-Fi indicators (with Liquid Glass keyboard dropdown), slim arrow-less frosted Liquid Glass password pill (`168×26`), vertical SDDM account picker (`Other…`), 3-row MPRIS Now Playing card with expandable blurred album artwork on the lock screen, and reversible SHA-256 backup/rollback in the installer. Clock/account/pill UX inspired by `@0LostConnection` (#231). See the [lock screen guide](src/offline/lockscreen/README.md) and [login screen guide](src/offline/sddm/README.md).
 
 <br>
 
@@ -260,6 +261,39 @@ sudo dinitctl --system enable cronie
 </details>
 
 <details>
+<summary><b>Login screen</b></summary>
+
+macOS Tahoe Liquid Glass first-login screen for **SDDM 0.21+ (Qt 6 Wayland and X11)**, with wallpaper/font/cursor coordination for **Plasma Login (`plasmalogin`)**.
+
+> **Display manager requirement:** The full macOS Tahoe Liquid Glass first-login UI **only loads on systems using SDDM** (Arch, CachyOS, EndeavourOS, Garuda, Manjaro, Fedora ≤43, Nobara, openSUSE, Debian, Kubuntu, Artix). Distributions that default to KDE Plasma 6.8+'s new **`plasmalogin`** (`plasma-login-manager`, such as KDE neon 6.8+ and Fedora 44+) **will display KDE's built-in stock login screen**, because `plasma-login-greeter` compiles its Breeze QML UI directly into the binary (`qrc:/qt/qml/org/kde/plasma/login/Main.qml`) and does not support third-party QML themes. The **Lock Screen (`Super+L`)** uses `kscreenlocker_greet` and delivers the full Liquid Glass UI on **both** SDDM and `plasmalogin` systems.
+
+- **SDDM (full Liquid Glass UI):** installs the `MacTahoeLiquidKde` Qt 6 Liquid Glass theme (clean macOS `CurveRendering` clock/date, floating top-right Keyboard/Battery/Wi-Fi indicators with Liquid Glass layout dropdown, vertical account picker with `Other…`, slim frosted arrow-less password pill with blinking caret, crisp unzoomed wallpaper while typing, and Caps Lock badge — UX inspired by `@0LostConnection` #231), syncs your active desktop wallpaper and user avatar with safe root-owned permissions, and enables `kwin_wayland` on Wayland-capable SDDM unless you already configured `DisplayServer=`.
+- **Plasma Login (`plasmalogin`, stock KDE UI only):** keeps KDE's built-in login interface, syncs your active desktop wallpaper (updating `/etc/plasmalogin.conf` when an existing `Image=` key would otherwise override drop-ins), and writes a reversible `/etc/plasmalogin.conf.d/90-mac-tahoe.conf` for matching SF Pro typography and Tahoe cursor theme.
+- **Want the full Liquid Glass login screen on a `plasmalogin` distro (e.g. KDE neon 6.8+ or Fedora 44+)?** Install Qt 6 SDDM, switch `display-manager.service` from `plasmalogin` to `sddm`, and re-run the login screen step (reversible back to `plasmalogin` at any time):
+
+```bash
+# KDE neon / Debian-based:
+sudo apt install sddm
+# Fedora 44+:
+# sudo dnf install sddm
+
+sudo systemctl disable plasmalogin.service
+sudo systemctl enable sddm.service
+sudo ./src/scripts/installer_backend.py install --only --sddm --no-apply-theme
+```
+
+Standalone install and uninstall:
+
+```bash
+sudo ./src/scripts/installer_backend.py install --only --sddm
+sudo ./src/scripts/installer_backend.py uninstall --only --sddm
+```
+
+Full documentation, switching/reverting details, and safe preview instructions live in [src/offline/sddm/README.md](src/offline/sddm/README.md).
+
+</details>
+
+<details>
 <summary><b>OLED care</b></summary>
 
 Optional panel shifts; disabled by default.
@@ -274,6 +308,26 @@ mac-tahoe-oled-care shift
 mac-tahoe-oled-care restore
 mac-tahoe-oled-care status
 ```
+
+</details>
+
+<details>
+<summary><b>Lock screen</b></summary>
+
+Enabled by default in the graphical wizard (**Startup & Display → Lock screen**) and `./install`; backs up Plasma's stock `LockScreen.qml` by SHA-256 and restores it cleanly on uninstall (preserving Plasma package upgrades and skipping read-only `/usr` systems gracefully).
+
+- **Liquid Glass surfaces & clean macOS typography:** precompiled Qt 6 `.frag.qsb` refraction shader (`tahoe-glass-surface.frag.qsb`) with automatic `MultiEffect` / software fallback, paired with flat translucent `CurveRendering` clock/date typography and floating top-right Keyboard/Battery/Wi-Fi indicators (UX inspired by `@0LostConnection` #231).
+- **Interactive password entry:** slim arrow-less luminous frosted Liquid Glass password pill (`168×26`) with blinking caret, crisp unblurred/unzoomed wallpaper while typing, Caps Lock indicator, 60s secret auto-clear, and hardened PAM prompt gating (including promptless biometric `Unlock` confirmation).
+- **Now Playing (MPRIS):** 3-row glass media card with clickable expandable album artwork, live progress bar + seeking, favicon filter, and browser MPRIS companion bridge for Chrome/Chromium/Firefox.
+
+**Standalone CLI controls**
+
+```bash
+sudo ./src/scripts/installer_backend.py install --only --lockscreen
+sudo ./src/scripts/installer_backend.py uninstall --only --lockscreen
+```
+
+Full documentation, shader rebuild commands, and safe `--testing` preview instructions live in [src/offline/lockscreen/README.md](src/offline/lockscreen/README.md).
 
 </details>
 

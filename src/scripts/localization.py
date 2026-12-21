@@ -52,7 +52,7 @@ _FEATURE_LABELS = {
     "layout": "Layout", "plasmoids": "Plasmoids", "globalmenu": "Global Menu",
     "acrylic_glass": "Acrylic Glass", "rounded_corners": "Rounded Corners",
     "sounds": "Sounds", "gtk": "GTK Theme", "firefox": "Firefox Theme",
-    "sddm": "SDDM Login", "plymouth": "Plymouth", "apps": "Apps",
+    "sddm": "SDDM Login", "lockscreen": "Lock screen", "plymouth": "Plymouth", "apps": "Apps",
     "nautilus": "Nautilus", "nautilus_bookmarks": "Nautilus Bookmarks",
     "terminal": "Tahoe Terminal for Kitty",
     "portals": "Portals", "oled_care": "OLED Care",
