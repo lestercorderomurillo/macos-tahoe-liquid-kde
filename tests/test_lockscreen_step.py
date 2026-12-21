@@ -33,9 +33,11 @@ def _setup_fake_lockscreen_env(
     stock_qml.write_text(stock_content, encoding="utf-8")
 
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
     monkeypatch.setenv("XDG_STATE_HOME", str(state))
     monkeypatch.setenv("XDG_DATA_HOME", str(data))
     monkeypatch.setenv("OFFLINE", str(repo / "src/offline"))
+    monkeypatch.setattr(lockstep, "HOME", home)
     monkeypatch.setattr(lockstep, "plasma_lockscreen_dir", lambda: sys_lock_dir)
     monkeypatch.setattr(lockstep, "_safe_writable_dir", lambda d: writable and d.is_dir())
 
@@ -220,3 +222,26 @@ sip.delete(app)
         timeout=30,
     )
     assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_lockscreen_install_syncs_desktop_wallpaper_and_uninstall_restores(
+    monkeypatch: pytest.MonkeyPatch,
+    repo: Path,
+    tmp_path: Path,
+) -> None:
+    lockstep, _sys_lock_dir, _state, _data = _setup_fake_lockscreen_env(monkeypatch, repo, tmp_path)
+    cfg = tmp_path / "home/.config"
+    cfg.mkdir(parents=True, exist_ok=True)
+    desktop_wp = "file:///home/user/.local/share/wallpapers/MacTahoe-Landscape-Evening/"
+    (cfg / "plasma-org.kde.plasma.desktop-appletsrc").write_text(
+        "[Containments][1][Wallpaper][org.kde.image][General]\n"
+        f"Image={desktop_wp}\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(lockstep, "have", lambda name: False)
+
+    lockstep.install()
+    assert lockstep._read_lockscreen_wallpaper(cfg) == desktop_wp
+
+    lockstep.uninstall()
+    assert lockstep._read_lockscreen_wallpaper(cfg) == ""

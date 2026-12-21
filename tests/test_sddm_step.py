@@ -340,3 +340,56 @@ print('WIZARD_SDDM_OK')
     )
     assert res.returncode == 0, res.stdout + "\n" + res.stderr
     assert "WIZARD_SDDM_OK" in res.stdout
+
+
+def test_sddm_syncs_desktop_wallpaper_and_plasmalogin_falls_back_to_sddm_bg(
+    sandbox: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import steps.sddm as sddm_step
+
+    themes_root = tmp_path / "usr/share/sddm/themes"
+    pl_conf = tmp_path / "etc/plasmalogin.conf.d"
+    pl_data = tmp_path / "var/lib/plasmalogin"
+    themes_root.mkdir(parents=True)
+    pl_conf.mkdir(parents=True)
+    pl_data.mkdir(parents=True)
+
+    pkg = sandbox / "MacTahoe-Landscape-Evening"
+    (pkg / "contents/images").mkdir(parents=True)
+    (pkg / "contents/images_dark").mkdir(parents=True)
+    light_bytes = b"\xff\xd8\xff\xe0light-tahoe-wallpaper"
+    dark_bytes = b"\xff\xd8\xff\xe0dark-tahoe-wallpaper"
+    (pkg / "contents/images/3840x2160.jpg").write_bytes(light_bytes)
+    (pkg / "contents/images_dark/3840x2160.jpg").write_bytes(dark_bytes)
+    (sandbox / ".config").mkdir(parents=True, exist_ok=True)
+    (sandbox / ".config/plasma-org.kde.plasma.desktop-appletsrc").write_text(
+        "[Containments][1][Wallpaper][org.kde.image][General]\n"
+        f"Image=file://{pkg}/\n",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(sddm_step, "HOME", sandbox)
+    monkeypatch.setattr(sddm_step, "detect_display_manager", lambda: "plasmalogin")
+    monkeypatch.setattr(sddm_step, "sddm_themes_dir", lambda: themes_root)
+    monkeypatch.setattr(sddm_step, "sddm_conf_dir", lambda: tmp_path / "no-sddm-conf")
+    monkeypatch.setattr(sddm_step, "plasmalogin_conf_dir", lambda: pl_conf)
+    monkeypatch.setattr(sddm_step, "plasmalogin_data_dir", lambda: pl_data)
+    _fake_sudo_helpers(monkeypatch, sddm_step)
+    # Simulate KDE Neon where /var/lib/plasmalogin is owned by plasmalogin (not root).
+    monkeypatch.setattr(
+        sddm_step,
+        "_safe_writable_root",
+        lambda path: Path(path) != pl_data,
+    )
+
+    sddm_step.install()
+    staged_bg = themes_root / "MacTahoeLiquidKde/background.jpg"
+    assert staged_bg.read_bytes() == dark_bytes
+    dropin = (pl_conf / "90-mac-tahoe.conf").read_text(encoding="utf-8")
+    assert f"Image=file://{staged_bg}" in dropin
+
+    # Light mode color scheme prefers contents/images over contents/images_dark.
+    (sandbox / ".config/kdeglobals").write_text("[General]\nColorScheme=MacTahoeLight\n", encoding="utf-8")
+    assert sddm_step._resolve_login_wallpaper() == pkg / "contents/images/3840x2160.jpg"

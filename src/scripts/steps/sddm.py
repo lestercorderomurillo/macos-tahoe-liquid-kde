@@ -135,7 +135,25 @@ def _existing_display_server_override(conf_dir: Path) -> bool:
     return False
 
 
-def _image_from_url_or_path(raw: str) -> Path | None:
+def _prefer_light_wallpaper(config_home: Path) -> bool:
+    kdeglobals = config_home / "kdeglobals"
+    if not kdeglobals.is_file():
+        return False
+    try:
+        in_general = False
+        for line in kdeglobals.read_text(encoding="utf-8", errors="ignore").splitlines():
+            stripped = line.strip()
+            if stripped.startswith("[") and stripped.endswith("]"):
+                in_general = stripped == "[General]"
+            elif in_general and stripped.startswith("ColorScheme="):
+                scheme = stripped.split("=", 1)[1].strip().lower()
+                return "light" in scheme and "dark" not in scheme
+    except OSError:
+        return False
+    return False
+
+
+def _image_from_url_or_path(raw: str, *, prefer_light: bool = False) -> Path | None:
     raw = raw.strip()
     if not raw:
         return None
@@ -145,7 +163,8 @@ def _image_from_url_or_path(raw: str) -> Path | None:
     if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES:
         return p
     if p.is_dir():
-        for sub in ("contents/images_dark", "contents/images"):
+        order = ("contents/images", "contents/images_dark") if prefer_light else ("contents/images_dark", "contents/images")
+        for sub in order:
             d = p / sub
             if d.is_dir():
                 imgs = sorted(
@@ -159,20 +178,9 @@ def _image_from_url_or_path(raw: str) -> Path | None:
 
 
 def _resolve_login_wallpaper() -> Path | None:
-    """Pick the user's configured lock/desktop wallpaper if readable, else Tahoe Iridescence."""
+    """Sync login wallpaper with the active desktop wallpaper, falling back to lock screen or Tahoe Iridescence."""
     config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
-    lock_rc = config_home / "kscreenlockerrc"
-    if lock_rc.is_file():
-        parser = configparser.ConfigParser(interpolation=None)
-        try:
-            parser.read(lock_rc, encoding="utf-8")
-            section = "Greeter][Wallpaper][org.kde.image][General"
-            if parser.has_option(section, "Image"):
-                found = _image_from_url_or_path(parser.get(section, "Image"))
-                if found is not None:
-                    return found
-        except (OSError, configparser.Error):
-            pass
+    prefer_light = _prefer_light_wallpaper(config_home)
 
     applets_rc = config_home / "plasma-org.kde.plasma.desktop-appletsrc"
     if applets_rc.is_file():
@@ -183,19 +191,42 @@ def _resolve_login_wallpaper() -> Path | None:
                 if stripped.startswith("[") and stripped.endswith("]"):
                     in_image_section = "[Wallpaper][org.kde.image][General]" in stripped
                 elif in_image_section and stripped.startswith("Image="):
-                    found = _image_from_url_or_path(stripped.split("=", 1)[1])
+                    found = _image_from_url_or_path(stripped.split("=", 1)[1], prefer_light=prefer_light)
                     if found is not None:
                         return found
         except OSError:
             pass
 
+    lock_rc = config_home / "kscreenlockerrc"
+    if lock_rc.is_file():
+        parser = configparser.ConfigParser(interpolation=None)
+        try:
+            parser.read(lock_rc, encoding="utf-8")
+            section = "Greeter][Wallpaper][org.kde.image][General"
+            if parser.has_option(section, "Image"):
+                found = _image_from_url_or_path(parser.get(section, "Image"), prefer_light=prefer_light)
+                if found is not None:
+                    return found
+        except (OSError, configparser.Error):
+            pass
+
     wallpapers_root = offline("wallpapers")
-    for candidate in (
-        wallpapers_root / "MacTahoe-Iridescence/contents/images_dark/3840x2160.jpg",
-        wallpapers_root / "MacTahoe-Iridescence/contents/images/3840x2160.jpg",
-        wallpapers_root / "MacTahoe-Beach/contents/images_dark/3840x2160.jpg",
-        wallpapers_root / "MacTahoe-Beach/contents/images/3840x2160.jpg",
-    ):
+    candidates = (
+        (
+            wallpapers_root / "MacTahoe-Iridescence/contents/images/3840x2160.jpg",
+            wallpapers_root / "MacTahoe-Iridescence/contents/images_dark/3840x2160.jpg",
+            wallpapers_root / "MacTahoe-Beach/contents/images/3840x2160.jpg",
+            wallpapers_root / "MacTahoe-Beach/contents/images_dark/3840x2160.jpg",
+        )
+        if prefer_light else
+        (
+            wallpapers_root / "MacTahoe-Iridescence/contents/images_dark/3840x2160.jpg",
+            wallpapers_root / "MacTahoe-Iridescence/contents/images/3840x2160.jpg",
+            wallpapers_root / "MacTahoe-Beach/contents/images_dark/3840x2160.jpg",
+            wallpapers_root / "MacTahoe-Beach/contents/images/3840x2160.jpg",
+        )
+    )
+    for candidate in candidates:
         if candidate.is_file():
             return candidate
     if wallpapers_root.is_dir():

@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 
+import configparser
 import hashlib
 import json
 import os
@@ -30,7 +31,7 @@ from distro import plasma_lockscreen_dir
 from localization import tr
 from state import state_dir
 from steps._helpers import (
-    DATA_HOME, fail, offline, sudo_install_file, sudo_remove, warn,
+    DATA_HOME, HOME, fail, have, offline, run_user, sudo_install_file, sudo_remove, warn,
 )
 
 SHADERS = (
@@ -124,6 +125,119 @@ def _data_home() -> Path:
     return Path(os.environ.get("XDG_DATA_HOME") or DATA_HOME)
 
 
+def _config_home() -> Path:
+    return Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+
+
+def _normalize_wallpaper_uri(raw: str) -> str:
+    value = raw.strip()
+    if not value:
+        return ""
+    if value.startswith("file://"):
+        return value
+    return f"file://{value}" if value.startswith("/") else value
+
+
+def _resolve_desktop_wallpaper(config_home: Path) -> str:
+    """Return the active desktop wallpaper URI from plasma-org.kde.plasma.desktop-appletsrc."""
+    applets_rc = config_home / "plasma-org.kde.plasma.desktop-appletsrc"
+    if not applets_rc.is_file():
+        return ""
+    try:
+        in_image_section = False
+        for line in applets_rc.read_text(encoding="utf-8", errors="ignore").splitlines():
+            stripped = line.strip()
+            if stripped.startswith("[") and stripped.endswith("]"):
+                in_image_section = "[Wallpaper][org.kde.image][General]" in stripped
+            elif in_image_section and stripped.startswith("Image="):
+                uri = _normalize_wallpaper_uri(stripped.split("=", 1)[1])
+                if uri:
+                    return uri
+    except OSError:
+        return ""
+    return ""
+
+
+def _read_lockscreen_wallpaper(config_home: Path) -> str:
+    lock_rc = config_home / "kscreenlockerrc"
+    if not lock_rc.is_file():
+        return ""
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read(lock_rc, encoding="utf-8")
+        section = "Greeter][Wallpaper][org.kde.image][General"
+        if parser.has_option(section, "Image"):
+            return _normalize_wallpaper_uri(parser.get(section, "Image"))
+    except (OSError, configparser.Error):
+        return ""
+    return ""
+
+
+def _is_replaceable_lock_wallpaper(current: str, previous_synced: str | None) -> bool:
+    if not current:
+        return True
+    if previous_synced and current.rstrip("/") == previous_synced.rstrip("/"):
+        return True
+    stripped = current[7:] if current.startswith("file://") else current
+    if stripped.startswith("/usr/share/wallpapers/"):
+        return True
+    return "/MacTahoe-" in stripped or "/MacGoldenGate-" in stripped
+
+
+def _write_lockscreen_wallpaper(config_home: Path, image_uri: str) -> bool:
+    """Update kscreenlockerrc wallpaper as the desktop user via kwriteconfig6."""
+    lock_rc = config_home / "kscreenlockerrc"
+    if have("kwriteconfig6"):
+        if image_uri:
+            r1 = run_user([
+                "kwriteconfig6", "--file", str(lock_rc),
+                "--group", "Greeter", "--key", "WallpaperPlugin", "org.kde.image",
+            ])
+            r2 = run_user([
+                "kwriteconfig6", "--file", str(lock_rc),
+                "--group", "Greeter", "--group", "Wallpaper",
+                "--group", "org.kde.image", "--group", "General",
+                "--key", "Image", image_uri,
+            ])
+            return r1.returncode == 0 and r2.returncode == 0
+        r = run_user([
+            "kwriteconfig6", "--file", str(lock_rc),
+            "--group", "Greeter", "--group", "Wallpaper",
+            "--group", "org.kde.image", "--group", "General",
+            "--key", "Image", "--delete",
+        ])
+        return r.returncode == 0
+
+    if os.geteuid() == 0:
+        return False
+    config_home.mkdir(parents=True, exist_ok=True)
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.optionxform = str
+    if lock_rc.is_file():
+        try:
+            parser.read(lock_rc, encoding="utf-8")
+        except (OSError, configparser.Error):
+            pass
+    sec = "Greeter][Wallpaper][org.kde.image][General"
+    if image_uri:
+        if not parser.has_section("Greeter"):
+            parser.add_section("Greeter")
+        parser.set("Greeter", "WallpaperPlugin", "org.kde.image")
+        if not parser.has_section(sec):
+            parser.add_section(sec)
+        parser.set(sec, "Image", image_uri)
+    elif parser.has_section(sec):
+        parser.remove_option(sec, "Image")
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=config_home, delete=False, encoding="utf-8") as fh:
+            parser.write(fh, space_around_delimiters=False)
+            tmp = Path(fh.name)
+        os.replace(tmp, lock_rc)
+        return True
+    except OSError:
+        return False
+
+
 def install() -> None:
     src_dir = offline("lockscreen")
     src_qml = src_dir / "LockScreen.qml"
@@ -167,12 +281,30 @@ def install() -> None:
     if not sudo_install_file(src_qml, dest_qml, "Lock screen", directory_root=dest_dir):
         return
 
-    _write_receipt({
+    config_home = _config_home()
+    desktop_wp = _resolve_desktop_wallpaper(config_home)
+    current_lock_wp = _read_lockscreen_wallpaper(config_home)
+    prev_synced = receipt.get("synced_wallpaper") if isinstance(receipt, dict) else None
+    synced_wallpaper: str | None = prev_synced if isinstance(prev_synced, str) else None
+    previous_wallpaper: str = (
+        receipt.get("previous_wallpaper", "")
+        if isinstance(receipt, dict) and isinstance(receipt.get("previous_wallpaper"), str)
+        else current_lock_wp
+    )
+    if desktop_wp and _is_replaceable_lock_wallpaper(current_lock_wp, synced_wallpaper):
+        if _write_lockscreen_wallpaper(config_home, desktop_wp):
+            synced_wallpaper = desktop_wp
+
+    receipt_data: dict[str, object] = {
         "target": str(dest_qml),
         "installed_sha256": _digest(src_qml),
         "original_sha256": original_sha,
         "shaders": shader_hashes,
-    })
+    }
+    if synced_wallpaper:
+        receipt_data["synced_wallpaper"] = synced_wallpaper
+        receipt_data["previous_wallpaper"] = previous_wallpaper
+    _write_receipt(receipt_data)
 
     src_mo = src_dir / "locale" / LOCALE_REL
     if src_mo.is_file():
@@ -227,6 +359,14 @@ def uninstall() -> None:
                     sudo_remove(shaders_dest, "Lock screen shaders")
             except OSError:
                 pass
+
+    synced_wp = receipt.get("synced_wallpaper")
+    if isinstance(synced_wp, str) and synced_wp:
+        config_home = _config_home()
+        current_lock_wp = _read_lockscreen_wallpaper(config_home)
+        if current_lock_wp.rstrip("/") == synced_wp.rstrip("/"):
+            prev_wp = receipt.get("previous_wallpaper")
+            _write_lockscreen_wallpaper(config_home, prev_wp if isinstance(prev_wp, str) else "")
 
     if restored_or_skipped:
         _receipt_path().unlink(missing_ok=True)

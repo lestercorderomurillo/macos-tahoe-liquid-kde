@@ -1132,6 +1132,54 @@ def _apply_theme_wallpaper(mode: str) -> tuple[bool, Path | None]:
         return (False, wp)
 
 
+def _sync_lockscreen_wallpaper(image: str, previous_images: set[str]) -> None:
+    """Keep kscreenlockerrc in sync with desktop wallpaper switches when Tahoe's
+    lock screen is installed, without overwriting unrelated user lock overrides."""
+    if not image:
+        return
+    receipt_path = _wallpaper_state_file().with_name("lockscreen-state.json")
+    if receipt_path.is_symlink() or not receipt_path.is_file():
+        return
+    try:
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeError):
+        return
+    if not isinstance(receipt, dict):
+        return
+    lock_rc = _xdg_config() / "kscreenlockerrc"
+    existing = ""
+    if lock_rc.is_file():
+        sections = _parse_ini(lock_rc)
+        existing = sections.get("Greeter][Wallpaper][org.kde.image][General", {}).get("Image", "").strip()
+    synced_prev = receipt.get("synced_wallpaper")
+    norm_existing = existing.rstrip("/")
+    allowed_prev = {p.rstrip("/") for p in previous_images if p}
+    if isinstance(synced_prev, str) and synced_prev:
+        allowed_prev.add(synced_prev.rstrip("/"))
+    stripped = norm_existing[7:] if norm_existing.startswith("file://") else norm_existing
+    replaceable = (
+        not norm_existing
+        or norm_existing in allowed_prev
+        or _wallpaper_image_is_theme_managed(norm_existing)
+        or stripped.startswith("/usr/share/wallpapers/")
+    )
+    if not replaceable or norm_existing == image.rstrip("/"):
+        return
+    r1 = _kwrite("--file", "kscreenlockerrc", "--group", "Greeter",
+                 "--key", "WallpaperPlugin", "org.kde.image")
+    r2 = _kwrite("--file", "kscreenlockerrc", "--group", "Greeter",
+                 "--group", "Wallpaper", "--group", "org.kde.image",
+                 "--group", "General", "--key", "Image", image)
+    if r1 and r2:
+        receipt["synced_wallpaper"] = image
+        tmp = receipt_path.with_name(f".{receipt_path.name}.{os.getpid()}.tmp")
+        try:
+            tmp.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            os.replace(tmp, receipt_path)
+        except OSError:
+            tmp.unlink(missing_ok=True)
+
+
 def _apply_wallpaper(
         mode: str, context: str = "user",
         current_snapshot: list[dict[str, object]] | None = None) -> bool:
@@ -1237,6 +1285,11 @@ def _apply_wallpaper(
         if choice == "custom":
             state.pop("choice", None)
             state["user_screens"] = sorted(user_screens.union(item["screen"] for item in applied))
+        if applied:
+            _sync_lockscreen_wallpaper(
+                str(applied[0]["image"]),
+                set(current_by_screen.values()) | set(last_by_screen.values()),
+            )
     return success and _save_wallpaper_state(state)
 
 
