@@ -1150,6 +1150,7 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         }
     }
     // Commit (or evict).
+    const QRect previousBounds = m_windows.contains(w) ? QRect(blurRegion(w).boundingRect()) : QRect();
     const auto &material = materialFor(w);
     const bool dark = w->window()->palette().color(QPalette::Window).lightnessF() < 0.5;
     if (!hasSiriBar(w) && (dark ? material.opaqueDark : material.opaqueLight)) {
@@ -1206,6 +1207,18 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         if (auto it = m_windows.find(w); it != m_windows.end()) {
             effects->makeOpenGLContextCurrent();
             m_windows.erase(it);
+        }
+    }
+    // Damage the union of the previous and new blur bounds so shrinking a
+    // dock/popup blur mask clears the stale backdrop immediately instead of
+    // waiting for a hover or unrelated repaint.
+    const QRect nextBounds = m_windows.contains(w) ? QRect(blurRegion(w).boundingRect()) : QRect();
+    if (previousBounds != nextBounds) {
+        QRect dirty = previousBounds.isEmpty() ? nextBounds
+            : (nextBounds.isEmpty() ? previousBounds : (previousBounds | nextBounds));
+        if (!dirty.isEmpty()) {
+            const int expand = materialExpansion(w);
+            effects->addRepaint(Rect(dirty.translated(w->pos().toPoint()).adjusted(-expand, -expand, expand, expand)));
         }
     }
 }

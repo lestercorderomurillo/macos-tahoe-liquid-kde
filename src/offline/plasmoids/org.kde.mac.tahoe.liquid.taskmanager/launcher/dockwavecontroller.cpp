@@ -868,6 +868,7 @@ void DockWaveController::discoverPanelPill(WindowState &state)
         connect(state.window, &QWindow::widthChanged, this, resync);
         connect(state.window, &QWindow::heightChanged, this, resync);
         connect(foundRoot, &QQuickItem::widthChanged, this, resync);
+        connect(foundRoot, &QQuickItem::heightChanged, this, resync);
         const QMetaObject *rootMo = foundRoot->metaObject();
         const int slotIdx = metaObject()->indexOfSlot("onPanelLayoutChanged()");
         if (slotIdx >= 0) {
@@ -881,6 +882,57 @@ void DockWaveController::discoverPanelPill(WindowState &state)
                     }
                 }
             }
+        }
+        // Wayland blur regions are double-buffered and only take effect on the
+        // next wl_surface.commit. When a task closes without pointer hover,
+        // PanelView may update KWindowEffects::enableBlurBehind after the
+        // resize frame has already committed; schedule one repaint so KWin
+        // applies the shrunk mask immediately.
+        const int maskSlotIdx = metaObject()->indexOfSlot("onPanelMaskChanged()");
+        if (maskSlotIdx >= 0) {
+            const QMetaMethod maskSlot = metaObject()->method(maskSlotIdx);
+            const QMetaObject *pillMo = bestPill->metaObject();
+            if (const int idx = pillMo->indexOfProperty("mask"); idx >= 0 && pillMo->property(idx).hasNotifySignal()) {
+                connect(bestPill, pillMo->property(idx).notifySignal(), this, maskSlot);
+            }
+            for (const char *prop : {"panelMask", "floatingTranslucentItemOffset"}) {
+                if (const int idx = rootMo->indexOfProperty(prop); idx >= 0 && rootMo->property(idx).hasNotifySignal()) {
+                    connect(foundRoot, rootMo->property(idx).notifySignal(), this, maskSlot);
+                }
+            }
+        }
+    }
+}
+
+void DockWaveController::scheduleMaskCommit(QQuickWindow *window)
+{
+    auto it = m_windows.find(window);
+    if (it == m_windows.end() || it->maskCommitScheduled) {
+        return;
+    }
+    it->maskCommitScheduled = true;
+    QPointer<QQuickWindow> guarded(window);
+    QTimer::singleShot(0, this, [this, guarded] {
+        if (!guarded) {
+            return;
+        }
+        auto winIt = m_windows.find(guarded);
+        if (winIt == m_windows.end()) {
+            return;
+        }
+        winIt->maskCommitScheduled = false;
+        if (guarded->isVisible()) {
+            guarded->update();
+        }
+    });
+}
+
+void DockWaveController::onPanelMaskChanged()
+{
+    QObject *src = sender();
+    for (auto it = m_windows.begin(); it != m_windows.end(); ++it) {
+        if (it->window && (!src || it->panelPillItem == src || it->panelRoot == src)) {
+            scheduleMaskCommit(it->window);
         }
     }
 }
@@ -982,6 +1034,10 @@ void DockWaveController::syncPanelGlassPill(WindowState &state, bool waveActive,
 
     const qreal targetX = leftPad - half;
     const qreal targetW = baseWidth + 2.0 * half;
+    const bool pillChanged = !qFuzzyCompare(state.lastPillX + 1.0, targetX + 1.0)
+        || !qFuzzyCompare(state.lastPillW + 1.0, targetW + 1.0);
+    state.lastPillX = targetX;
+    state.lastPillW = targetW;
     if (!state.pillXBinding) {
         state.pillXBinding = createRestorableBinding(state.panelPillItem, "x", targetX);
     } else {
@@ -993,6 +1049,9 @@ void DockWaveController::syncPanelGlassPill(WindowState &state, bool waveActive,
     } else {
         state.pillWidthBinding->setProperty("when", true);
         setBindingValue(state.pillWidthBinding, targetW);
+    }
+    if (pillChanged && !waveActive) {
+        scheduleMaskCommit(state.window);
     }
     // Plasma's PanelView derives its blur region and mask from Panel.qml's
     // panelMask (the pill's own FrameSvg mask), so the acrylic-glass region

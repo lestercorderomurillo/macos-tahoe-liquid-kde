@@ -148,6 +148,7 @@ Q_SIGNALS:
 
 private Q_SLOTS:
     void onPanelLayoutChanged();
+    void onPanelMaskChanged();
     void onTooltipVisibleChanged(bool visible);
     void onTooltipVisualParentChanged();
     void onTooltipGeometryChanged();
@@ -190,6 +191,9 @@ private:
         QVector<DividerSlot> dividerSlots;
         bool geometryDirty = true;
         bool polishScheduled = false;
+        bool maskCommitScheduled = false;
+        qreal lastPillX = -1.0;
+        qreal lastPillW = -1.0;
         bool topEdge = false;
         bool pointerActive = false;
         qreal pointerX = -1.0;
@@ -218,6 +222,7 @@ private:
     qreal effectiveMaxScale(const WindowState &state) const;
     void discoverPanelPill(WindowState &state);
     void syncPanelGlassPill(WindowState &state, bool waveActive, qreal totalExtra);
+    void scheduleMaskCommit(QQuickWindow *window);
     void refreshGeometry(WindowState &state);
     void scheduleGeometryRefresh(QQuickWindow *window);
     void handleDockPointerMove(QQuickWindow *window, const QPointF &scenePos);
