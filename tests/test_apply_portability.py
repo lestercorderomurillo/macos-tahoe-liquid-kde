@@ -162,6 +162,21 @@ def test_restart_uses_one_managed_restart_when_available(monkeypatch, job_result
     assert [kind for kind, _ in calls] == ["ok"]
 
 
+@pytest.mark.parametrize("env_var", ["MTTKDE_SKIP_LAYOUT_SETTLE", "MTTKDE_PRESERVE_LAYOUT"])
+def test_restart_skips_layout_settle_sleep_when_not_needed(monkeypatch, env_var):
+    _restart_env(monkeypatch)
+    sleeps = []
+    monkeypatch.setattr(apply.time, "sleep", sleeps.append)
+    monkeypatch.setattr(apply, "feat_enabled", lambda name: name == "LAYOUT")
+    monkeypatch.setenv(env_var, "1")
+    monkeypatch.setattr(apply, "_wait_for_old_plasma_exit", lambda pids, attempts=12: True)
+    monkeypatch.setattr(apply, "_run_quick", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0))
+
+    apply.restart_plasma()
+
+    assert 6 not in sleeps
+
+
 @pytest.mark.parametrize("result,exited,started", [
     (0, False, True), (124, False, True), (1, True, False), (0, True, False),
 ])

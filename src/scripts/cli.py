@@ -1480,7 +1480,13 @@ def _finish_install(feat, keep_layout, options, previous) -> int:
         _flush_icon_cache_signal()
         step('Restarting Plasma')
         note(tr('Restarts Plasma shell to load all changes'))
-        if not run_phase("apply", "restart_plasma"):
+        # Layout scripts have not created panels yet at this pre-layout restart.
+        os.environ["MTTKDE_SKIP_LAYOUT_SETTLE"] = "1"
+        try:
+            restarted = run_phase("apply", "restart_plasma")
+        finally:
+            os.environ.pop("MTTKDE_SKIP_LAYOUT_SETTLE", None)
+        if not restarted:
             progress_event("phase", id="apply", state="failed")
             return 1
 
