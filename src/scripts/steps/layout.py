@@ -278,7 +278,10 @@ def _restore_reserved_dock_space():
             if (panel.location !== "bottom" || !panel.widgets().some(
                     w => w.type === "org.kde.mac.tahoe.liquid.icontasks")) continue;
             const view = ConfigFile(ConfigFile("plasmashellrc", "PlasmaViews"), "Panel " + panel.id);
-            if (Number(view.readEntry("panelVisibility", 0)) === 3) panel.hiding = "none";
+            if (Number(view.readEntry("panelVisibility", 0)) !== 3) continue;
+            // Plasma crashes on view properties of a disconnected screen's panel.
+            if (panel.screen < screenCount) panel.hiding = "none";
+            else view.writeEntry("panelVisibility", 0);
         }
     """):
         fail(tr("Dock preset update failed"))
@@ -369,7 +372,11 @@ def apply_component_scales(choices):
                 w.type === "org.kde.mac.tahoe.liquid.icontasks" || w.type === "org.kde.mac.tahoe.liquid.taskmanager")) {
                 container.currentConfigGroup = ["General"];
                 container.writeConfig("automaticDockScale", sizes.dock_scale === "auto");
-                container.height = Math.round(68 * (sizes.dock_scale === "auto" ? automatic : Number(sizes.dock_scale)));
+                const height = Math.round(68 * (sizes.dock_scale === "auto" ? automatic : Number(sizes.dock_scale)));
+                // Plasma crashes on view properties of a disconnected screen's panel.
+                if (container.screen < screenCount) container.height = height;
+                else ConfigFile(ConfigFile(ConfigFile("plasmashellrc", "PlasmaViews"), "Panel " + container.id),
+                                "Defaults").writeEntry("thickness", height);
             }
             for (const widget of widgets) {
                 if (sizes.launcher_scale && widget.type === "org.kde.mac-tahoe-liquid-kde.launcher") {
@@ -917,7 +924,8 @@ def finish_reset() -> None:
         // A retired panel can have been selected to reserve this screen edge.
         // Reapply normal visibility so Plasma updates the surviving bar's strut.
         for (const bar of panels()) {
-            if (bar.location === "top" && bar.hiding === "none" &&
+            // Plasma crashes on view properties of a disconnected screen's panel.
+            if (bar.screen < screenCount && bar.location === "top" && bar.hiding === "none" &&
                     bar.widgets().some(w => w.type === "org.kde.mac.tahoe.liquid.globalmenu")) {
                 bar.hiding = "windowsgobelow";
                 bar.hiding = "none";

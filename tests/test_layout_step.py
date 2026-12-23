@@ -522,9 +522,10 @@ def test_finish_reset_only_removes_panels_retired_by_this_install(monkeypatch, t
 
     def evaluate(script):
         program = '''
+        const screenCount = 1;
         let live = [[10, []], [11, []], [20, [30]], [21, []]]
             .map(([id, widgetIds]) => ({
-                id, widgetIds, location: "top", hiding: "none",
+                id, screen: 0, widgetIds, location: "top", hiding: "none",
                 widgets: () => widgetIds.map(() => ({type: "org.kde.mac.tahoe.liquid.globalmenu"})),
                 remove() { live = live.filter(p => p.id !== id); }
             }));
@@ -534,10 +535,14 @@ def test_finish_reset_only_removes_panels_retired_by_this_install(monkeypatch, t
                 widgets: () => types.map(type => ({type})),
                 remove() { live = live.filter(p => p.id !== id); }});
         }
+        // Reading a disconnected panel's visibility crashes Plasma.
+        live.push({id: 23, screen: 1, location: "top", widgetIds: [31],
+            get hiding() { throw Error("Plasma crashed"); },
+            widgets: () => [{type: "org.kde.mac.tahoe.liquid.globalmenu"}]});
         const panels = () => [...live];
         ''' + script + "\nconsole.log(JSON.stringify(panels().map(p => p.id)));"
         result = subprocess.run([node, "-e", program], check=True, text=True, capture_output=True)
-        assert json.loads(result.stdout) == [20, 21, 22]
+        assert json.loads(result.stdout) == [20, 21, 22, 23]
         (tmp_path / ".config/plasma-org.kde.plasma.desktop-appletsrc").write_text(
             "[Containments][20]\nplugin=org.kde.panel\n"
             "[Containments][21]\nplugin=org.kde.panel\n"
