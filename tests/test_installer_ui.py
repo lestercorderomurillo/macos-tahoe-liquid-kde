@@ -177,6 +177,25 @@ def test_escalated_command_carries_proxy_settings(
         i for i, word in enumerate(words) if word.endswith("installer_backend.py"))
 
 
+@pytest.mark.parametrize("pkexec", (True, False))
+def test_escalated_command_carries_prebuilt_settings(
+        installer_ui_module, monkeypatch, pkexec):
+    """Prebuilt override/opt-out env vars must survive pkexec/sudo env_reset."""
+    ui = installer_ui_module
+    for name in ui._PREBUILT_ENV:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("MTTKDE_PREBUILT_URL", "https://example.invalid/prebuilts.json")
+    monkeypatch.setattr(ui.shutil, "which",
+                        lambda name: "/usr/bin/pkexec" if pkexec else None)
+    words = shlex.split(ui.escalated_command_for_action(
+        "install", headless=True, progress_file="/tmp/progress",
+        cancel_file="/tmp/cancel"))
+    assert "MTTKDE_PREBUILT_URL=https://example.invalid/prebuilts.json" in words
+    assert not any(word.startswith("MTTKDE_NO_PREBUILT=") for word in words)
+    assert words.index("MTTKDE_PREBUILT_URL=https://example.invalid/prebuilts.json") < next(
+        i for i, word in enumerate(words) if word.endswith("installer_backend.py"))
+
+
 @pytest.mark.parametrize("kwargs", [
     {},
     {"progress_file": "/tmp/progress"},

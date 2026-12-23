@@ -308,11 +308,16 @@ def hydrate_prebuilt_builds(
         return set()
 
     abi = host_abi()
+    explicit_url = os.environ.get("MTTKDE_PREBUILT_URL", "").strip()
     manifest = fetch_manifest(version)
     if not manifest:
+        if explicit_url:
+            warn(f"Prebuilt manifest unavailable at {explicit_url} — building locally")
         return set()
     entry = match_manifest_entry(manifest, abi)
     if not entry:
+        if explicit_url:
+            info(f"No prebuilt bundle matching ABI ({abi['distro']}, Qt {abi['qt']}, KWin {abi['kwin']}) — building locally")
         return set()
 
     bundle_hashes = entry.get("component_hashes")
@@ -325,6 +330,8 @@ def hydrate_prebuilt_builds(
         if f in bundle_components and _feature_matches_bundle_hashes(f, bundle_hashes, local_hashes)
     ]
     if not eligible:
+        if explicit_url:
+            info("Local sources differ from prebuilt bundle hashes — building locally")
         return set()
 
     archive_name = f"prebuilts-{entry['distro']}-{entry['arch']}-{entry['sha256'][:12]}.tar.gz"
