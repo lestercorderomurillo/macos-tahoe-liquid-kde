@@ -794,6 +794,34 @@ def discard_unmutated_transition() -> bool:
         return False
 
 
+# Plasma 6.8 crashes when a script reads or writes the geometry of a panel whose
+# screen is disconnected: there is no view and no screen to find its config with.
+# JavaScript cannot catch that, so undo our delta in the saved config instead.
+# Plasma loads it from there when the screen returns.
+_DISCONNECTED_PANEL_JS = """
+function disconnected(p) { return p.screen >= screenCount; }
+function settleSaved(p, base, offsets, heights) {
+    var view = ConfigFile(ConfigFile("plasmashellrc", "PlasmaViews"), "Panel " + p.id);
+    var fill = Number(view.readEntry("panelLengthMode")) == 0;
+    var key = fill ? "thickness" : "offset";
+    var resting = fill ? base.height : base.offset;
+    var deltas = fill ? heights : offsets;
+    var groups = view.groupList;
+    for (var i = 0; i < groups.length; i++) {
+        var group = ConfigFile(view, groups[i]);
+        var saved = group.readEntry(key);
+        if (saved == null || saved === "") continue;
+        for (var j = 0; j < deltas.length; j++) {
+            if (Number(saved) == resting + deltas[j]) {
+                group.writeEntry(key, resting);
+                break;
+            }
+        }
+    }
+}
+"""
+
+
 def build_shift_script(panels: dict, last_off: int, last_h: int,
                        next_off: int, next_h: int) -> str:
     """Rebase safely, or apply the next delta, in one Plasma event-loop pass.
@@ -804,8 +832,11 @@ def build_shift_script(panels: dict, last_off: int, last_h: int,
     the rebased panels on this fire. The next fire can then journal all bases
     before it mutates them. This avoids an un-restorable crash window between
     Plasma changing an unknown base and Python receiving the reply.
+
+    A panel on a disconnected screen returns to its base and leaves the map, so
+    it is captured afresh when the screen comes back.
     """
-    return f"""
+    return _DISCONNECTED_PANEL_JS + f"""
 var bases = {json.dumps(panels)};
 var lastOff = {last_off}, nextOff = {next_off};
 var lastH = {last_h}, nextH = {next_h};
@@ -816,6 +847,10 @@ var all = panels();
 for (var i = 0; i < all.length; i++) {{
     var p = all[i];
     var key = String(p.id);
+    if (disconnected(p)) {{
+        if (bases[key]) settleSaved(p, bases[key], [lastOff], [lastH]);
+        continue;
+    }}
     var fill = false;
     try {{ fill = (p.lengthMode == "fill"); }} catch (e) {{}}
     var base = bases[key];
@@ -861,7 +896,7 @@ print(normalize ? "normalized" : "shifted");
 def build_restore_script(panels: dict, last_off: int, last_h: int) -> str:
     """Undo exactly the delta we applied. A panel whose geometry no
     longer matches base + delta was changed by the user — leave it."""
-    return f"""
+    return _DISCONNECTED_PANEL_JS + f"""
 var bases = {json.dumps(panels)};
 var lastOff = {last_off};
 var lastH = {last_h};
@@ -870,6 +905,10 @@ for (var i = 0; i < all.length; i++) {{
     var p = all[i];
     var base = bases[String(p.id)];
     if (!base) continue;
+    if (disconnected(p)) {{
+        settleSaved(p, base, [lastOff], [lastH]);
+        continue;
+    }}
     var fill = false;
     try {{ fill = (p.lengthMode == "fill"); }} catch (e) {{}}
     if (fill) {{
@@ -891,7 +930,7 @@ def build_uncertain_restore_script(panels: dict, prior_off: int, prior_h: int,
     normalize other tracked panels to delta zero, so prior, target, and zero
     are the complete set of possible project-owned geometries.
     """
-    return f"""
+    return _DISCONNECTED_PANEL_JS + f"""
 var bases = {json.dumps(panels)};
 var priorOff = {prior_off}, targetOff = {target_off};
 var priorH = {prior_h}, targetH = {target_h};
@@ -902,6 +941,10 @@ for (var i = 0; i < all.length; i++) {{
     var base = bases[String(p.id)];
     // A panel absent from the journal was never mutated by this transition.
     if (!base) continue;
+    if (disconnected(p)) {{
+        settleSaved(p, base, [priorOff, targetOff], [priorH, targetH]);
+        continue;
+    }}
     var fill = false;
     try {{ fill = (p.lengthMode == "fill"); }} catch (e) {{}}
     if (fill) {{

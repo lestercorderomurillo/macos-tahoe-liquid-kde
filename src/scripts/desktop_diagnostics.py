@@ -25,7 +25,7 @@ def panel_inventory(qdbus, runner=subprocess.run):
     if not qdbus:
         return {"error": "qdbus unavailable"}
     script = """print(JSON.stringify(panels().map(p => ({id:p.id,screen:p.screen,
-      edge:p.location,hiding:p.hiding,widgets:p.widgets().map(w => ({
+      edge:p.location,hiding:p.screen < screenCount ? p.hiding : null,widgets:p.widgets().map(w => ({
       type:w.type,registered:knownWidgetTypes.includes(w.type)}))}))))"""
     reply = probe([qdbus, "org.kde.plasmashell", "/PlasmaShell",
                    "org.kde.PlasmaShell.evaluateScript", script], runner)
