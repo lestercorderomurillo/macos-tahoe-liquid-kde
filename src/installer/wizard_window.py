@@ -2038,6 +2038,9 @@ class InstallerWindow(OpaqueSurface):
         self.defaults["appearance_explicit"] = False
         if existing_install:
             switching = default_layout_reset(existing_install)
+            # Preserve the user's Dock and panel layout by default on same-edition
+            # reinstalls/updates; only reset automatically when switching editions.
+            self.defaults["reset_layout"] = switching
             from installer_choices import installed_choices, launcher_preference
             saved = installed_choices()
             if saved:

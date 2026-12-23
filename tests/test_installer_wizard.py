@@ -262,7 +262,7 @@ for key in ("wallpaper", "launcher", "icons", "color", "panel", "install_setting
 for key in ("acrylic_glass", "rounded_corners", "backdrop_blur_mix"):
     assert window.choices[key] is True
 changed = sys.argv[1] == "MacGoldenGate" and sys.argv[2] == "MacTahoe"
-assert window.choices["reset_layout"]
+assert window.choices["reset_layout"] == (sys.argv[1] != sys.argv[2])
 assert window.choices["glass_style"] == "normal"
 assert window.choices["window_controls"] == ("flat" if changed else "glassy")
 """

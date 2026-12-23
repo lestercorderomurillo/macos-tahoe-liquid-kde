@@ -10,14 +10,15 @@ pragma ComponentBehavior: Bound
 
 
 import QtQuick
-import org.kde.layershell as LayerShell
+import org.kde.mac.tahoe.launcher as NativeLauncher
 
 QtObject {
     id: area
     property Item panelBackground
     readonly property var panelWindow: panelBackground?.Window.window ?? null
-    readonly property var layer: panelWindow ? panelWindow.LayerShell.Window : null
+    readonly property var layer: panelWindow ? NativeLauncher.DockWaveController.layerShellWindow(panelWindow) : null
     readonly property int bottomMargin: panelBackground?.fixedBottomFloatingPadding ?? 0
+    readonly property int topGap: 3
     property int reserved: 0
 
     // Plasma reserves the thickness alone, even after its frame moves up.
@@ -28,7 +29,7 @@ QtObject {
         const nativeZone = panelWindow.thickness;
         if (layer.exclusionZone !== nativeZone && layer.exclusionZone !== reserved)
             return;
-        reserved = nativeZone + bottomMargin;
+        reserved = nativeZone + bottomMargin + topGap;
         if (layer.exclusionZone !== reserved)
             layer.exclusionZone = reserved;
     }
@@ -37,6 +38,11 @@ QtObject {
     readonly property Connections zoneChanges: Connections {
         target: area.layer
         function onExclusionZoneChanged() { Qt.callLater(area.sync); }
+    }
+    readonly property Connections windowChanges: Connections {
+        target: area.panelWindow
+        function onThicknessChanged() { Qt.callLater(area.sync); }
+        function onFloatingChanged() { Qt.callLater(area.sync); }
     }
     Component.onDestruction: {
         if (layer && reserved > 0 && layer.exclusionZone === reserved)
