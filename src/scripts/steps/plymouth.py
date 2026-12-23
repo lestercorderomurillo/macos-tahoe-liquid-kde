@@ -299,12 +299,19 @@ def _read_plymouthd_config() -> configparser.ConfigParser | None:
     # plymouthd keys are case-sensitive — preserve existing casing and write
     # UseSimpledrm capitalized.
     cp.optionxform = str
-    if PLYMOUTHD_CONF.is_file():
-        try:
-            cp.read(str(PLYMOUTHD_CONF), encoding="utf-8")
-        except configparser.Error as exc:
-            warn(tr('plymouthd.conf unparseable ({value1}) — leaving UseSimpledrm setting unchanged', value1=exc.__class__.__name__))
-            return None
+    try:
+        with _as_root():
+            if not PLYMOUTHD_CONF.is_file():
+                return cp
+            text = PLYMOUTHD_CONF.read_text(encoding="utf-8")
+    except OSError as exc:
+        warn(tr('plymouthd.conf unparseable ({value1}) — leaving UseSimpledrm setting unchanged', value1=exc.__class__.__name__))
+        return None
+    try:
+        cp.read_string(text)
+    except configparser.Error as exc:
+        warn(tr('plymouthd.conf unparseable ({value1}) — leaving UseSimpledrm setting unchanged', value1=exc.__class__.__name__))
+        return None
     return cp
 
 
@@ -339,6 +346,9 @@ def _set_plymouthd_simpledrm(value: bool | str | None) -> bool:
                 # shell parser leaves trailing space on keys ("Theme ") and
                 # then falls back to the distro default (bgrt) at shutdown.
                 cp.write(fh, space_around_delimiters=False)
+            # Keep world-readable so the unprivileged receipt fingerprint can
+            # verify plymouthd.conf instead of forcing a full initramfs rebuild.
+            os.chmod(tmp, 0o644)
             tmp.replace(PLYMOUTHD_CONF)
     except OSError as exc:
         warn(tr('could not update {PLYMOUTHD_CONF} ({exc})', PLYMOUTHD_CONF=PLYMOUTHD_CONF, exc=exc))
