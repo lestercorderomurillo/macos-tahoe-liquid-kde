@@ -1522,3 +1522,23 @@ def test_uninstall_completed_retry_preserves_active_splash(tmp_path, monkeypatch
     plymouth.uninstall()
     assert not calls["subprocess"]
     assert not calls["remove"]
+
+
+def test_plymouthd_conf_written_world_readable_and_read_as_root(tmp_path, monkeypatch):
+    conf = tmp_path / "plymouthd.conf"
+    monkeypatch.setattr(plymouth, "PLYMOUTHD_CONF", conf)
+    root_entries = []
+
+    @contextmanager
+    def _track_root():
+        root_entries.append(True)
+        yield
+
+    monkeypatch.setattr(plymouth, "_as_root", _track_root)
+    assert plymouth._set_plymouthd_simpledrm(True) is True
+    assert (conf.stat().st_mode & 0o777) == 0o644
+    root_entries.clear()
+    cp = plymouth._read_plymouthd_config()
+    assert cp is not None
+    assert cp.get("Daemon", "UseSimpledrm") == "true"
+    assert root_entries, "_read_plymouthd_config must read plymouthd.conf under _as_root()"
