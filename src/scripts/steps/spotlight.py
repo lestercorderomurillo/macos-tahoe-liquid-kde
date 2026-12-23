@@ -88,6 +88,10 @@ def _build_blur_helper(output_path: Path) -> bool:
     return True
 
 
+def build_artifacts() -> list[Path]:
+    return [BLUR_SO_BUILD] if (SRC / "tahoe_blur.cpp").is_file() else []
+
+
 def build() -> bool:
     global _prepared_blur
     _prepared_blur = None

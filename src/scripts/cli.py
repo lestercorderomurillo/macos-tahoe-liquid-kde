@@ -1161,10 +1161,23 @@ def _run_builds_or_abort(feat: dict[str, object]) -> bool:
         ok(tr('no compiled components selected — skipping build phase'))
         return True
 
+    prebuilt_ready: set[str] = set()
+    try:
+        from prebuilt_native import hydrate_prebuilt_builds
+        prebuilt_ready = hydrate_prebuilt_builds(builds, read_version())
+    except Exception:
+        prebuilt_ready = set()
+
     failed: list[str] = []
     for feature in builds:
         check_cancelled()
         label = feature_label(feature)
+        mod = step_module(feature)
+        artifacts = getattr(mod, "build_artifacts", None) if mod else None
+        if feature in prebuilt_ready and callable(artifacts) and all(p.exists() for p in artifacts()):
+            progress_event("build", id=feature, state="done")
+            ok(tr("{label} (unchanged)", label=label))
+            continue
         info(tr('Building {label}', label=label))
         progress_event("build", id=feature, state="running")
         if not run_phase(feature, "build"):
@@ -1172,8 +1185,6 @@ def _run_builds_or_abort(feat: dict[str, object]) -> bool:
             failed.append(feature)
             continue
 
-        mod = step_module(feature)
-        artifacts = getattr(mod, "build_artifacts", None) if mod else None
         if not callable(artifacts):
             progress_event("build", id=feature, state="done")
             continue
