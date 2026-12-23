@@ -471,50 +471,71 @@ def install() -> None:
                                                         language=destination.parts[-3]), user_owned=True):
             return
 
-    # Disable discovery while switching versions. Qt can retain the old
-    # library even after the effect instance has been unloaded.
-    if not kw_write("--file", "kwinrc", "--group", "Plugins",
-                    "--key", "liquidglassEnabled", "false"):
-        fail(tr('Acrylic Glass could not be disabled in kwinrc'))
-        return
-    qdbus_call("org.kde.KWin", "/Effects",
-               "org.kde.kwin.Effects.unloadEffect", "liquidglass")
-    qdbus_call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
-    time.sleep(2)
-    loaded = _loaded_effects()
-    if loaded is not None and "liquidglass" in loaded:
-        kw_write("--file", "kwinrc", "--group", "Plugins", "--key", "liquidglassEnabled", "true")
-        fail(tr('Acrylic Glass is still loaded; log out before upgrading'))
-        return
+    from component_cache import identical
+    legacy_leftovers = (
+        LEGACY_USER_PLUGIN_DIR / "kwin/effects/plugins/liquidglass.so",
+        LEGACY_USER_PLUGIN_DIR / "kwin/effects/configs/kwin_liquidglass_config.so",
+    )
+    binaries_current = (
+        not any(so.is_file() for so in legacy_leftovers)
+        and all(
+            dest_effect.is_file()
+            and identical(source, dest_effect)
+            and (effect_dir / "liquidglass.so").is_symlink()
+            and (effect_dir / "liquidglass.so").resolve() == dest_effect.resolve()
+            and dest_config.is_file()
+            and identical(config_so, dest_config)
+            and not any(p.parent != effect_dir and p != dest_effect for p in _owned_effect_paths(effect_dir))
+            for source, effect_dir, dest_effect, dest_config in dest_effects
+        )
+    )
 
-    # Drop user-path leftovers from old sudoless installs.
-    for so in (LEGACY_USER_PLUGIN_DIR / "kwin/effects/plugins/liquidglass.so",
-               LEGACY_USER_PLUGIN_DIR / "kwin/effects/configs/kwin_liquidglass_config.so"):
-        if so.is_file():
-            try:
-                so.unlink()
-                ok(tr('{value1} (removed user-path leftover)', value1=so.name))
-            except OSError:
-                pass
+    if binaries_current:
+        ok(tr('Acrylic Glass already installed'))
+    else:
+        # Disable discovery while switching versions. Qt can retain the old
+        # library even after the effect instance has been unloaded.
+        if not kw_write("--file", "kwinrc", "--group", "Plugins",
+                        "--key", "liquidglassEnabled", "false"):
+            fail(tr('Acrylic Glass could not be disabled in kwinrc'))
+            return
+        qdbus_call("org.kde.KWin", "/Effects",
+                   "org.kde.kwin.Effects.unloadEffect", "liquidglass")
+        qdbus_call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
+        time.sleep(2)
+        loaded = _loaded_effects()
+        if loaded is not None and "liquidglass" in loaded:
+            kw_write("--file", "kwinrc", "--group", "Plugins", "--key", "liquidglassEnabled", "true")
+            fail(tr('Acrylic Glass is still loaded; log out before upgrading'))
+            return
 
-    for source, effect_dir, dest_effect, dest_config in dest_effects:
-        if not _install_effect_binary(source, dest_effect):
-            return
-        if not sudo_install_file(config_so, dest_config, tr('Acrylic Glass KCM installed')):
-            warn(tr('Acrylic Glass KCM install failed'))
-        if not _activate_effect_binary(dest_effect, effect_dir / "liquidglass.so"):
-            return
-        # Retire only our versioned files. The discovery link stays in place.
-        for previous in _owned_effect_paths(effect_dir):
-            if previous.parent != effect_dir and previous != dest_effect:
-                if not sudo_remove(previous, tr('Previous Acrylic Glass binary removed')):
-                    fail(tr('Could not retire the previous Acrylic Glass plugin'))
-                    return
-                with _as_root():
-                    try:
-                        previous.parent.rmdir()
-                    except OSError:
-                        pass
+        # Drop user-path leftovers from old sudoless installs.
+        for so in legacy_leftovers:
+            if so.is_file():
+                try:
+                    so.unlink()
+                    ok(tr('{value1} (removed user-path leftover)', value1=so.name))
+                except OSError:
+                    pass
+
+        for source, effect_dir, dest_effect, dest_config in dest_effects:
+            if not _install_effect_binary(source, dest_effect):
+                return
+            if not sudo_install_file(config_so, dest_config, tr('Acrylic Glass KCM installed')):
+                warn(tr('Acrylic Glass KCM install failed'))
+            if not _activate_effect_binary(dest_effect, effect_dir / "liquidglass.so"):
+                return
+            # Retire only our versioned files. The discovery link stays in place.
+            for previous in _owned_effect_paths(effect_dir):
+                if previous.parent != effect_dir and previous != dest_effect:
+                    if not sudo_remove(previous, tr('Previous Acrylic Glass binary removed')):
+                        fail(tr('Could not retire the previous Acrylic Glass plugin'))
+                        return
+                    with _as_root():
+                        try:
+                            previous.parent.rmdir()
+                        except OSError:
+                            pass
 
     helper = HOME / ".local/bin/mac-tahoe-glass-surfaces"
     helper.parent.mkdir(parents=True, exist_ok=True)

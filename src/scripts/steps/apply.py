@@ -466,7 +466,9 @@ def restart_plasma() -> None:
 
     print(tr('  …  Restarting Plasma'), end="\r", flush=True)
     # Only newly created panels need time to save their initial state.
-    if feat_enabled("LAYOUT"):
+    if (feat_enabled("LAYOUT")
+            and os.environ.get("MTTKDE_PRESERVE_LAYOUT") != "1"
+            and os.environ.get("MTTKDE_SKIP_LAYOUT_SETTLE") != "1"):
         time.sleep(6)
 
     restart_command = user_service_manager_command(

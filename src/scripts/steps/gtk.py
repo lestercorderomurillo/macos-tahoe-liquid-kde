@@ -64,6 +64,42 @@ def install() -> None:
         fail(tr('GTK theme source not found at {src}', src=src))
         return
 
+    from component_cache import Receipt, identity
+    from installer_choices import selected
+    from log import errors
+    from theme_switch import gtk_button_layout
+
+    outputs = [DEST_DIR / v for v in VARIANTS]
+    receipt = None
+    try:
+        key = identity(
+            [("gtk", src)],
+            {
+                "edition": edition_name(),
+                "options": selected(),
+                "button_layout": gtk_button_layout(),
+            },
+            portable=True,
+        )
+        receipt = Receipt("gtk", key)
+        if receipt.current(outputs):
+            for v in VARIANTS:
+                ok(tr("{label} (unchanged)", label=v))
+            qdbus_call("org.kde.kded6", "/kded", "org.kde.kded6.loadModule", "gtkconfig")
+            if have("gsettings") and gtk_button_layout():
+                run_user(
+                    ["gsettings", "set", "org.gnome.desktop.wm.preferences",
+                     "button-layout", gtk_button_layout()],
+                    check=False,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+            info(tr('GTK themes installed or reinstalled: {n}', n=len(VARIANTS)))
+            return
+        receipt.invalidate()
+    except (OSError, ValueError):
+        receipt = None
+
+    before = len(errors)
     _retain_gtk4_css_ownership(src)
     DEST_DIR.mkdir(parents=True, exist_ok=True)
     sidebar_css = (src / "finder-flat.css").read_text() if edition_name() == "MacGoldenGate" else ""
@@ -89,7 +125,6 @@ def install() -> None:
     # A minimal Plasma session may have started before deps installed this
     # module. Load it now so the final theme switch also reaches GTK settings.
     qdbus_call("org.kde.kded6", "/kded", "org.kde.kded6.loadModule", "gtkconfig")
-    from theme_switch import gtk_button_layout
     if have("gsettings") and gtk_button_layout():
         run_user(
             ["gsettings", "set", "org.gnome.desktop.wm.preferences",
@@ -97,6 +132,11 @@ def install() -> None:
             check=False,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
+    if receipt is not None and n == len(VARIANTS) and len(errors) == before:
+        try:
+            receipt.save(outputs)
+        except (OSError, ValueError):
+            pass
     info(tr('GTK themes installed or reinstalled: {n}', n=n))
 
 

@@ -11,7 +11,7 @@ import shutil
 from glass_surfaces import apply_plasma_surface_defaults
 
 from steps._helpers import (
-    DATA_HOME, fail, info, install_tree, kw_write, offline, remove_tree, temp_dir, warn,
+    DATA_HOME, fail, info, install_tree, kw_write, ok, offline, remove_tree, temp_dir, warn,
 )
 
 DEST_DIR = DATA_HOME / "plasma/desktoptheme"
@@ -29,6 +29,25 @@ def install() -> None:
     for stale in LEGACY:
         shutil.rmtree(DEST_DIR / stale, ignore_errors=True)
 
+    from component_cache import Receipt, identity
+    from installer_choices import selected
+    from log import errors
+
+    outputs = [DEST_DIR / v for v in VARIANTS]
+    receipt = None
+    try:
+        key = identity([("plasma-theme", src)], {"options": selected()}, portable=True)
+        receipt = Receipt("plasma-theme", key)
+        if receipt.current(outputs):
+            for v in VARIANTS:
+                ok(tr("{label} (unchanged)", label=v))
+            info(tr('{n} Plasma themes installed/reinstalled', n=len(VARIANTS)))
+            return
+        receipt.invalidate()
+    except (OSError, ValueError):
+        receipt = None
+
+    before = len(errors)
     n = 0
     for v in VARIANTS:
         if not (src / v).is_dir():
@@ -42,6 +61,11 @@ def install() -> None:
             apply_accent(source, component="plasma_theme", relative=Path(v))
             if install_tree(source, DEST_DIR / v, v):
                 n += 1
+    if receipt is not None and n == len(VARIANTS) and len(errors) == before:
+        try:
+            receipt.save(outputs)
+        except (OSError, ValueError):
+            pass
     info(tr('{n} Plasma themes installed/reinstalled', n=n))
 
 
