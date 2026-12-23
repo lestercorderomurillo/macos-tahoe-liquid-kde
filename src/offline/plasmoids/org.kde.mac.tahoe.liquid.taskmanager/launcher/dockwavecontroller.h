@@ -136,6 +136,7 @@ public:
     Q_INVOKABLE qreal panelPitch(QWindow *window) const;
     Q_INVOKABLE QRectF expandedPillRect(QWindow *window) const;
     Q_INVOKABLE int tooltipMargin(QWindow *popupWindow) const;
+    Q_INVOKABLE QObject *layerShellWindow(QWindow *window) const;
 
     void attachAgent(QQuickWindow *window, DockWaveAgent *agent);
     void detachAgent(QQuickWindow *window, DockWaveAgent *agent);

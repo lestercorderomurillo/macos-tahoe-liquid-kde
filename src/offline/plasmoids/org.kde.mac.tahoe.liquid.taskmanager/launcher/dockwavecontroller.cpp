@@ -545,6 +545,22 @@ QRectF DockWaveController::expandedPillRect(QWindow *window) const
                   (it->baseRight - it->baseLeft) + 2.0 * half, it->baseHeight);
 }
 
+QObject *DockWaveController::layerShellWindow(QWindow *window) const
+{
+    if (!window) {
+        return nullptr;
+    }
+    // PanelView attaches a LayerShellQt::Window QObject child to its QWindow
+    // with the ``exclusionZone`` property. Looking it up directly avoids
+    // requiring the optional ``org.kde.layershell`` QML plugin package.
+    for (QObject *child : window->children()) {
+        if (child && child->metaObject()->indexOfProperty("exclusionZone") >= 0) {
+            return child;
+        }
+    }
+    return nullptr;
+}
+
 int DockWaveController::tooltipMargin(QWindow *popupWindow) const
 {
     if (!popupWindow) {
