@@ -97,6 +97,10 @@ def deps():
     ]
 
 
+def build_artifacts() -> list[Path]:
+    return [BUILD / "mac-tahoe-clipd"]
+
+
 def build() -> None:
     if not (DAEMON_SRC / "CMakeLists.txt").is_file():
         return

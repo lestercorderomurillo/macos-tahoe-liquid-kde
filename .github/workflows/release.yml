@@ -109,3 +109,67 @@ jobs:
           if (( ${#missing[@]} )); then
             gh release upload "$tag" "${missing[@]}"
           fi
+
+  prebuilts:
+    needs: publish
+    if: github.repository == 'lestercorderomurillo/macos-tahoe-liquid-kde'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [arch, fedora, debian, kubuntu, opensuse, neon]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/sdk
+        id: sdk
+        with:
+          distro: ${{ matrix.distro }}
+      - name: Build and pack prebuilt native binaries (${{ matrix.distro }})
+        run: |
+          mkdir -p build/prebuilts-out
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            '${{ steps.sdk.outputs.image }}' \
+            python3 /repo/.github/scripts/build_prebuilts.py pack \
+              --distro "${{ matrix.distro }}" \
+              --out-dir /repo/build/prebuilts-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prebuilts-${{ matrix.distro }}
+          path: build/prebuilts-out/*
+
+  publish-prebuilts:
+    needs: [publish, prebuilts]
+    if: always() && needs.publish.result == 'success' && github.repository == 'lestercorderomurillo/macos-tahoe-liquid-kde'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: prebuilts-*
+          path: build/prebuilts-all
+          merge-multiple: true
+        continue-on-error: true
+      - name: Merge manifest and upload prebuilt assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=(build/prebuilts-all/prebuilts-*.tar.gz)
+          if (( ${#archives[@]} == 0 )); then
+            echo "No prebuilt bundles produced — skipping upload."
+            exit 0
+          fi
+          tag="v$(cat VERSION)"
+          python3 .github/scripts/build_prebuilts.py merge \
+            --tag "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --in-dir build/prebuilts-all \
+            --out build/prebuilts-all/prebuilts.json
+          gh release upload "$tag" "${archives[@]}" build/prebuilts-all/prebuilts.json --clobber
