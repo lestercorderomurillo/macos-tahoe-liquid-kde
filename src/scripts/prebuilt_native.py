@@ -32,6 +32,7 @@ from typing import Sequence
 from distro import qt6_version
 from log import info, ok, warn
 from paths import BUILD_DIR, REPO_ROOT
+from utils import run_user
 
 SCHEMA_VERSION = 1
 DEFAULT_RELEASE_BASE = (
@@ -62,7 +63,7 @@ def _parse_version_output(cmd: list[str]) -> str:
     if not binary:
         return ""
     try:
-        res = subprocess.run(
+        res = run_user(
             [binary, *cmd[1:]],
             check=False, capture_output=True, text=True, timeout=5,
         )
@@ -72,6 +73,30 @@ def _parse_version_output(cmd: list[str]) -> str:
         return ""
     match = _VERSION_RE.search((res.stdout or "") + "\n" + (res.stderr or ""))
     return match.group(1) if match else ""
+
+
+_CMAKE_VERSION_RE = re.compile(r'set\s*\(\s*PACKAGE_VERSION\s+"([^"]+)"\s*\)')
+
+
+def _cmake_package_version(package: str) -> str:
+    """Read PACKAGE_VERSION from installed CMake config files as a Qt-free fallback."""
+    candidates: list[Path] = []
+    for base in (Path("/usr/lib"), Path("/usr/lib64")):
+        direct = base / "cmake" / package / f"{package}ConfigVersion.cmake"
+        if direct.is_file():
+            candidates.append(direct)
+        if base.is_dir():
+            candidates.extend(sorted(base.glob(f"*/cmake/{package}/{package}ConfigVersion.cmake")))
+    for path in candidates:
+        try:
+            match = _CMAKE_VERSION_RE.search(path.read_text(encoding="utf-8", errors="ignore"))
+        except OSError:
+            continue
+        if match:
+            ver = _VERSION_RE.search(match.group(1))
+            if ver:
+                return ver.group(1)
+    return ""
 
 
 def distro_abi_id(os_release_path: Path = Path("/etc/os-release")) -> str:
@@ -98,12 +123,16 @@ def distro_abi_id(os_release_path: Path = Path("/etc/os-release")) -> str:
 
 def host_abi() -> dict[str, str]:
     """Collect the host's strict binary ABI tuple."""
-    kwin = _parse_version_output(["kwin_wayland", "--version"]) or _parse_version_output(["kwin_x11", "--version"])
+    kwin = (
+        _parse_version_output(["kwin_wayland", "--version"])
+        or _parse_version_output(["kwin_x11", "--version"])
+        or _cmake_package_version("KWin")
+    )
     plasma = _parse_version_output(["plasmashell", "--version"])
     return {
         "arch": platform.machine().lower(),
         "distro": distro_abi_id(),
-        "qt": qt6_version(),
+        "qt": qt6_version() or "",
         "kwin": kwin,
         "plasma": plasma,
     }
