@@ -409,6 +409,89 @@ assert request["items"][4].startswith("#") and len(request["items"]) == 5
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.parametrize("installed", ["org.kde.CalendarEventsPlugin", "org.kde.plasma.PimCalendars", None])
+def test_calendar_choices_work_with_either_pim_module_name(tmp_path, installed):
+    """kdepim-addons renamed the QML module behind the calendar picker and its Plasma sync."""
+    # Shadow both names so the result does not depend on the host's kdepim-addons.
+    # Qt skips a qmldir that declares no types, so the missing one declares another.
+    for module in ("org.kde.CalendarEventsPlugin", "org.kde.plasma.PimCalendars"):
+        directory = tmp_path / "modules" / module.replace(".", "/")
+        directory.mkdir(parents=True)
+        (directory / "qmldir").write_text(
+            f"module {module}\n{'PimCalendarsModel' if module == installed else 'Unrelated'} 1.0 PimCalendarsModel.qml\n")
+        (directory / "PimCalendarsModel.qml").write_text("""import QtQuick
+ListModel {
+    property var checks: []
+    property int saves: 0
+    function setChecked(id, on) { checks = checks.concat([id + ":" + on]) }
+    function saveConfig() { ++saves }
+}
+""")
+    archive = ROOT / "src/offline/desktop-widgets/liquidglass-kde-widgets.tar.zst"
+    subprocess.run(["tar", "--zstd", "-xf", str(archive), "-C", str(tmp_path),
+                    "./com.jaxparrow07.macoswidgets.calendar/contents/ui/config/ConfigPimEvents.qml"], check=True)
+    script = r"""
+import sys, time
+from pathlib import Path
+from PyQt6.QtCore import QMetaObject, QObject, QUrl, pyqtSlot
+from PyQt6.QtQml import QQmlComponent, QQmlEngine
+from PyQt6.QtQuickWidgets import QQuickWidget
+from PyQt6.QtWidgets import QApplication
+
+class Translations(QObject):
+    @pyqtSlot(str, result=str)
+    def i18n(self, text):
+        return text
+
+root, installed = Path(sys.argv[1]), sys.argv[2]
+app = QApplication([])
+engine = QQmlEngine()
+engine.addImportPath(str(root / "modules"))
+translations = Translations()
+engine.rootContext().setContextObject(translations)
+
+def load(path):
+    component = QQmlComponent(engine, QUrl.fromLocalFile(str(path)))
+    item = component.create()
+    assert item is not None, component.errorString()
+    return component, item
+
+_, sync = load(Path("src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/PimCalendarSync.qml").resolve())
+sync.setProperty("request", ["47", "-8", f"#{int(time.time() * 1000)}"])
+model = sync.property("calendars")
+if installed:
+    assert model.property("checks").toVariant() == ["47:true", "8:false"]
+    assert model.property("saves") == 1
+else:
+    assert model is None
+
+# Load the picker as Settings does. A bare engine can deadlock importing Kirigami.
+view = QQuickWidget()
+view.engine().addImportPath(str(root / "modules"))
+view.rootContext().setContextObject(translations)
+view.setSource(QUrl.fromLocalFile(
+    str(root / "com.jaxparrow07.macoswidgets.calendar/contents/ui/config/ConfigPimEvents.qml")))
+errors = "\n".join(error.toString() for error in view.errors())
+if any(f'module "{name}" is not installed' in errors
+       for name in ("org.kde.kitemmodels", "org.kde.kirigami", "org.kde.kcmutils")):
+    print("picker skipped:", errors)
+    sys.exit()
+picker = view.rootObject()
+assert view.status() == QQuickWidget.Status.Ready and picker is not None, errors
+QMetaObject.invokeMethod(picker, "saveConfig")
+model = picker.property("calendarModel")
+assert model.property("saves") == 1 if installed else model is None
+if installed:
+    # Settings finds the picker's model by class name.
+    assert any(child.metaObject().className().startswith("PimCalendarsModel") for child in picker.findChildren(QObject))
+print("picker checked")
+"""
+    result = subprocess.run([sys.executable, "-c", script, str(tmp_path), installed or ""], cwd=ROOT,
+                            env=os.environ | {"QT_QPA_PLATFORM": "offscreen"},
+                            text=True, capture_output=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_widget_placement_declares_dbus_with_preserved_layout(monkeypatch):
     from steps import plasmoids
     monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", '{"reset_layout":false,"desktop_widgets":true}')
