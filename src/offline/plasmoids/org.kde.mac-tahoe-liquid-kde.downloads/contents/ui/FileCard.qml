@@ -135,7 +135,7 @@ Controls.AbstractButton {
             if (active) {
                 card.dragging = true;
                 card.dragBegan();
-                card.grabToImage(result => {
+                NativeLauncher.ItemSnapshots.grab(card, result => {
                     if (!gesture.active) {
                         card.dragging = false;
                         card.dragEnded();

@@ -54,3 +54,11 @@ add_executable(controlglassprobe controlglassprobe.cpp
 set_target_properties(controlglassprobe PROPERTIES AUTOMOC ON)
 target_include_directories(controlglassprobe PRIVATE "${LAUNCHER_NATIVE_SOURCE}/launcher")
 target_link_libraries(controlglassprobe PRIVATE Plasma::PlasmaQuick Qt6::Quick Qt6::DBus KF6::WindowSystem)
+
+add_executable(grablifetimeprobe grablifetimeprobe.cpp
+    "${LAUNCHER_NATIVE_SOURCE}/launcher/itemgrab.h"
+    "${LAUNCHER_NATIVE_SOURCE}/launcher/materialsample.cpp"
+    "${LAUNCHER_NATIVE_SOURCE}/launcher/materialsample.h")
+set_target_properties(grablifetimeprobe PROPERTIES AUTOMOC ON)
+target_include_directories(grablifetimeprobe PRIVATE "${LAUNCHER_NATIVE_SOURCE}/launcher")
+target_link_libraries(grablifetimeprobe PRIVATE Qt6::Quick)

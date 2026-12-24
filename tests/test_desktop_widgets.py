@@ -93,6 +93,12 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         assert ", settingsEntry]" in updated
         assert "plasmoid.configuration.appearance" not in updated
         assert "blurRadius: contrastSettings.applicationBlurStrength" in updated
+        fade = package / "contents/ui/components/StyleFade.qml"
+        if fade.is_file():
+            staged = fade.read_text()
+            assert ".grabToImage(" not in staged
+            assert "NativeSnapshot.ItemSnapshots.grab(target, function (result) {" in staged
+            assert staged.count("import org.kde.mac.tahoe.launcher as NativeSnapshot") == 1
         palette = (package / "contents/ui/components/MacOSColors.qml").read_text()
         assert "color labelPrimary:    effectiveLight ?" in palette
         glass_file = "TextGlass.qml" if variant == "clock-glass-text" else "LiquidGlass.qml"

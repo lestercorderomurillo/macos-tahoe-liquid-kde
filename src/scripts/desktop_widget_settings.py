@@ -450,12 +450,26 @@ def stage_glass_text(package):
             file.write_text("import org.kde.mac.tahoe.launcher as NativeInk\n" + adapted)
 
 
+def stage_style_fade(package):
+    """Take the fade's snapshot without Qt's unlocked script memory accounting."""
+    fade = package / "contents/ui/components/StyleFade.qml"
+    if not fade.is_file():
+        return
+    text = fade.read_text(encoding="utf-8")
+    call = "target.grabToImage(function (result) {"
+    if text.count(call) == 1:
+        text = text.replace(call, "NativeSnapshot.ItemSnapshots.grab(target, function (result) {")
+        text = text.replace("import QtQuick\n", "import QtQuick\nimport org.kde.mac.tahoe.launcher as NativeSnapshot\n", 1)
+        fade.write_text(text, encoding="utf-8")
+
+
 def stage_configuration_route(package):
     variant = package.name.removeprefix(PREFIX)
     if not package.name.startswith(PREFIX) or variant not in NAMES:
         return
     stage_appearance(package, variant)
     stage_glass_text(package)
+    stage_style_fade(package)
     main = package / "contents/ui/main.qml"
     if not main.is_file():
         return
