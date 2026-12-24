@@ -1007,9 +1007,12 @@ def test_every_dock_item_forwards_its_press(repo):
             ("downloads/contents/ui/main.qml", "pressed: pointer.containsPress"),
             ("trashcan/contents/ui/main.qml", "pressed: mouseArea.containsPress"),
             ("dockseparator/contents/ui/main.qml", "pressed: tap.pressed")):
-        assert binding in (widgets / f"org.kde.mac-tahoe-liquid-kde.{widget}").read_text()
+        source = (widgets / f"org.kde.mac-tahoe-liquid-kde.{widget}").read_text()
+        assert binding in source
+        assert "applet: Plasmoid\n" in source, "the icon needs its applet to notice the context menu"
     task = (widgets / "org.kde.mac.tahoe.liquid.taskmanager/contents/ui/Task.qml").read_text()
-    assert "dockPressed: leftTapHandler.pressed && !inPopup && tasksRoot.iconsOnly" in task
+    assert "dockPressed: !inPopup && tasksRoot.iconsOnly" in task
+    assert "(leftTapHandler.pressed || task.contextMenu?.status === PlasmaExtras.Menu.Open)" in task
     assert "pressed: task.dockPressed" in task
 
 
@@ -1096,6 +1099,79 @@ Rectangle {
                                  or "Failed to initialize graphics backend" in output):
         pytest.skip("offscreen OpenGL is unavailable")
     assert result.returncode == 0 and "DOCK_PRESS_OK" in output, output
+
+
+def test_dock_icon_stays_dark_while_its_own_menu_is_open(tmp_path, launcher_popup_module):
+    probe = tmp_path / "Menu.qml"
+    probe.write_text("""import QtQuick
+import org.kde.mac.tahoe.launcher as Native
+import LauncherInteraction 1.0
+Item {
+    id: scene
+    width: 300; height: 100
+    component Applet: QtObject { signal contextualActionsAboutToShow() }
+    component MenuIcon: Native.DockIcon {
+        width: 80; height: 80
+        source: "folder"
+        hovered: hover.hovered
+        HoverHandler { id: hover }
+    }
+    Applet { id: recentApps }
+    Applet { id: trash }
+    MenuIcon { id: first; applet: recentApps }
+    MenuIcon { id: second; x: 100; applet: recentApps }
+    MenuIcon { id: third; x: 200; applet: trash }
+    // Plasma reuses one menu for every applet of the panel.
+    Window {
+        id: menu
+        flags: Qt.Popup
+        transientParent: scene.Window.window
+        x: 400; width: 40; height: 40
+    }
+    function openMenu(applet, icon) {
+        LauncherInteraction.movePointer(scene.Window.window, icon.x + 40, 40);
+        menu.close();
+        applet.contextualActionsAboutToShow();
+        menu.show();
+    }
+    function check(expected, message) {
+        LauncherInteraction.pauseForEvents(50);
+        const dark = [first, second, third].filter(icon => icon.iconItem.pressed);
+        if (dark.length !== (expected ? 1 : 0) || (expected && dark[0] !== expected))
+            throw new Error(message);
+    }
+    Timer {
+        interval: 100; running: true
+        onTriggered: {
+            try {
+                check(null, "resting");
+                openMenu(recentApps, first);
+                check(first, "only the icon under the pointer darkens");
+                LauncherInteraction.movePointer(scene.Window.window, 140, 95);
+                check(first, "it stays dark while the menu is used");
+                menu.close();
+                check(null, "closing the menu restores");
+                openMenu(trash, third);
+                check(third, "the reused menu leaves the first icon alone");
+                openMenu(recentApps, second);
+                check(second, "the open menu moves to another icon");
+                menu.close();
+                check(null, "closing it again restores");
+                recentApps.contextualActionsAboutToShow();
+                check(null, "an announcement without a menu changes nothing");
+                console.info("DOCK_MENU_OK");
+                Qt.exit(0);
+            } catch (error) { console.error("DOCK_MENU_FAILED", error.message); Qt.exit(1); }
+        }
+    }
+}
+""")
+    env = dict(os.environ, QML_IMPORT_PATH=str(launcher_popup_module), QT_QPA_PLATFORM="offscreen",
+               QT_QUICK_BACKEND="software", QT_QPA_PLATFORMTHEME="generic", QT_FORCE_STDERR_LOGGING="1")
+    result = subprocess.run([str(launcher_popup_module.parent / "dockgeometryprobe"), str(probe)],
+                            env=env, capture_output=True, text=True, timeout=30)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0 and "DOCK_MENU_OK" in output, output
 
 
 @pytest.mark.parametrize("delegate", ["AppGridViewDelegate.qml", "AppListViewDelegate.qml"])

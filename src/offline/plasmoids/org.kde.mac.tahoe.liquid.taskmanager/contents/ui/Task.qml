@@ -127,7 +127,8 @@ PlasmaCore.ToolTipArea {
         || (!!tasksRoot.groupDialog && tasksRoot.groupDialog.visualParent === task)
     readonly property bool dockMagnified: !inPopup && !tasksRoot.vertical && containsMouse
     readonly property bool dockWaveEligible: !inPopup && tasksRoot.parabolicMagnificationEnabled
-    readonly property bool dockPressed: leftTapHandler.pressed && !inPopup && tasksRoot.iconsOnly
+    readonly property bool dockPressed: !inPopup && tasksRoot.iconsOnly
+        && (leftTapHandler.pressed || task.contextMenu?.status === PlasmaExtras.Menu.Open)
     readonly property real dockWaveFactor: dockWaveEligible
         ? tasksRoot.magnificationFactorForIndex(index) : 0.0
     readonly property real configuredDockScale: Math.max(

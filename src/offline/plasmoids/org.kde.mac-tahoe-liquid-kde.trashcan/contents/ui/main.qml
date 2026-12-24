@@ -256,6 +256,7 @@ PlasmoidItem {
             active: mouseArea.containsMouse || root.containsAcceptableDrag
             hovered: mouseArea.containsMouse
             pressed: mouseArea.containsPress
+            applet: Plasmoid
         }
 
         PlasmaExtras.ShadowedLabel {

@@ -81,6 +81,7 @@ PlasmoidItem {
         inPanel: dockCell.active
         hovered: pointer.containsMouse
         pressed: pointer.containsPress
+        applet: Plasmoid
         source: Plasmoid.icon
         active: pointer.containsMouse || popup.visible
         activeFocusOnTab: true

@@ -9,7 +9,7 @@ import QtQuick
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 
-// Dock artwork that darkens while its button is held, like the macOS Dock.
+// Dock artwork that darkens while it is held or its menu is open, like the macOS Dock.
 Kirigami.Icon {
     id: artwork
     property bool pressed: false

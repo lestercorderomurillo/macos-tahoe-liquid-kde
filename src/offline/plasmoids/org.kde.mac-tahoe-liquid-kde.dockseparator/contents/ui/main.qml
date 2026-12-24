@@ -153,6 +153,7 @@ PlasmoidItem {
                     }
                     hovered: hover.hovered
                     pressed: tap.pressed
+                    applet: Plasmoid
                     HoverHandler { id: hover }
                     TapHandler { id: tap; onTapped: recent.activate() }
                 }
