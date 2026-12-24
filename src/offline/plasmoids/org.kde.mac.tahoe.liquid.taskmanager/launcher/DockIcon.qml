@@ -17,6 +17,15 @@ Item {
     property bool active: false
     property bool inPanel: true
     property bool hovered: false
+    property bool pressed: false
+    // The applet whose context menu keeps the icon dark, as in the macOS Dock.
+    property QtObject applet: null
+    Connections {
+        target: root.applet
+        // One applet can hold several icons. The menu belongs to the one under the pointer.
+        function onContextualActionsAboutToShow() { if (root.hovered) menu.follow(root); }
+    }
+    DockMenu { id: menu }
     DockWaveAgent {
         id: wave
         item: root
@@ -85,8 +94,9 @@ Item {
         width: Math.max(0, root.inPanel && root.vertical ? root.width - leftInset - rightInset : Math.min(root.width, root.height))
         height: Math.max(0, root.height - anchors.topMargin - bottomInset)
 
-        Kirigami.Icon {
+        DockArtwork {
             id: icon
+            pressed: (root.pressed || menu.open) && root.inPanel
             // Real macOS Dock icons magnify without KDE's hover-brightness highlight.
             active: root.active && (!root.inPanel || root.vertical)
             // Let Kirigami fit the artwork inside the same rectangular box

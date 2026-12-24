@@ -34,8 +34,8 @@ qt_add_qml_module(mactahoelauncher
     VERSION 1.0
     PLUGIN_TARGET mactahoelauncher
     OUTPUT_DIRECTORY "${launcher_module_dir}"
-    QML_FILES InkGradient.qml AdaptiveWidgetText.qml AdaptiveContrast.qml DockIcon.qml DockToolTip.qml DockCell.qml DockMetrics.qml PresentationWidgets.qml WallpaperInk.qml
-    SOURCES shelldialog.h shelldialog.cpp desktopwidgetsettings.cpp desktopwidgetsettings.h focussettings.cpp focussettings.h settingsroute.cpp settingsroute.h inkcolorramp.h materialsample.cpp materialsample.h appearancecontrol.h launcherapplications.h spotlightmodel.cpp spotlightmodel.h filepreview.cpp filepreview.h notificationbanner.cpp notificationbanner.h stocknotificationfrontend.cpp stocknotificationfrontend.h launchersearchpopup.cpp launchersearchpopup.h iconthemewatcher.h clipboardmodel.h trashmonitor.h controlglass.cpp controlglass.h glasssettings.cpp glasssettings.h panelwallpaper.cpp panelwallpaper.h dockwavecontroller.h dockwavecontroller.cpp
+    QML_FILES InkGradient.qml AdaptiveWidgetText.qml AdaptiveContrast.qml DockIcon.qml DockArtwork.qml DockToolTip.qml DockCell.qml DockMetrics.qml PresentationWidgets.qml WallpaperInk.qml
+    SOURCES shelldialog.h shelldialog.cpp desktopwidgetsettings.cpp desktopwidgetsettings.h focussettings.cpp focussettings.h settingsroute.cpp settingsroute.h inkcolorramp.h materialsample.cpp materialsample.h appearancecontrol.h launcherapplications.h spotlightmodel.cpp spotlightmodel.h filepreview.cpp filepreview.h notificationbanner.cpp notificationbanner.h stocknotificationfrontend.cpp stocknotificationfrontend.h launchersearchpopup.cpp launchersearchpopup.h iconthemewatcher.h clipboardmodel.h trashmonitor.h dockmenu.h controlglass.cpp controlglass.h glasssettings.cpp glasssettings.h panelwallpaper.cpp panelwallpaper.h dockwavecontroller.h dockwavecontroller.cpp
 )
 qt_add_resources(mactahoelauncher "ink_gradient" PREFIX "/org/kde/mac/tahoe/ink" FILES inkgradient.frag.qsb)
 target_compile_definitions(mactahoelauncher PRIVATE QT_NO_CAST_FROM_ASCII QT_NO_CAST_TO_ASCII)
