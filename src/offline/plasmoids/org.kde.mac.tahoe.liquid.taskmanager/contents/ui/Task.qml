@@ -127,6 +127,7 @@ PlasmaCore.ToolTipArea {
         || (!!tasksRoot.groupDialog && tasksRoot.groupDialog.visualParent === task)
     readonly property bool dockMagnified: !inPopup && !tasksRoot.vertical && containsMouse
     readonly property bool dockWaveEligible: !inPopup && tasksRoot.parabolicMagnificationEnabled
+    readonly property bool dockPressed: leftTapHandler.pressed && !inPopup && tasksRoot.iconsOnly
     readonly property real dockWaveFactor: dockWaveEligible
         ? tasksRoot.magnificationFactorForIndex(index) : 0.0
     readonly property real configuredDockScale: Math.max(
@@ -704,8 +705,9 @@ PlasmaCore.ToolTipArea {
             // Allocate once for the largest wave instead of stretching the
             // resting texture or reloading the icon on every pointer move.
             // Keep the drag image, bounce and layout at their original size.
-            Kirigami.Icon {
+            NativeLauncher.DockArtwork {
                 id: artwork
+                pressed: task.dockPressed
                 readonly property bool highResolution: task.dockWaveEligible && task.configuredDockScale > 1 && extent > 24
                 readonly property real extent: Kirigami.Units.iconSizes.roundedIconSize(Math.min(icon.width, icon.height))
                 anchors.centerIn: parent

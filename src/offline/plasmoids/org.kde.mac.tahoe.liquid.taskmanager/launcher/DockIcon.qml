@@ -17,6 +17,7 @@ Item {
     property bool active: false
     property bool inPanel: true
     property bool hovered: false
+    property bool pressed: false
     DockWaveAgent {
         id: wave
         item: root
@@ -85,8 +86,9 @@ Item {
         width: Math.max(0, root.inPanel && root.vertical ? root.width - leftInset - rightInset : Math.min(root.width, root.height))
         height: Math.max(0, root.height - anchors.topMargin - bottomInset)
 
-        Kirigami.Icon {
+        DockArtwork {
             id: icon
+            pressed: root.pressed && root.inPanel
             // Real macOS Dock icons magnify without KDE's hover-brightness highlight.
             active: root.active && (!root.inPanel || root.vertical)
             // Let Kirigami fit the artwork inside the same rectangular box

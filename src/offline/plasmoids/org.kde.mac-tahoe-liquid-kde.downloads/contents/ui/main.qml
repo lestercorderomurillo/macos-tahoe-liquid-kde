@@ -80,6 +80,7 @@ PlasmoidItem {
         location: Plasmoid.location
         inPanel: dockCell.active
         hovered: pointer.containsMouse
+        pressed: pointer.containsPress
         source: Plasmoid.icon
         active: pointer.containsMouse || popup.visible
         activeFocusOnTab: true

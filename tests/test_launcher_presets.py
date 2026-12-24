@@ -550,6 +550,7 @@ Item {
     property alias artworkItem: artwork
     readonly property bool dockWaveEligible: !vertical
     readonly property real configuredDockScale: 1.5
+    property bool dockPressed: false
     readonly property string dockIconSource: "folder"
     property int location: PlasmaCore.Types.BottomEdge
     property bool inPopup: false
@@ -997,6 +998,104 @@ Item {
         capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'DOCK_ZOOM_OK' in result.stdout + result.stderr
+
+
+def test_every_dock_item_forwards_its_press(repo):
+    widgets = repo / "src/offline/plasmoids"
+    for widget, binding in (
+            ("launcher/contents/ui/CompactRepresentation.qml", "pressed: mouseArea.containsPress"),
+            ("downloads/contents/ui/main.qml", "pressed: pointer.containsPress"),
+            ("trashcan/contents/ui/main.qml", "pressed: mouseArea.containsPress"),
+            ("dockseparator/contents/ui/main.qml", "pressed: tap.pressed")):
+        assert binding in (widgets / f"org.kde.mac-tahoe-liquid-kde.{widget}").read_text()
+    task = (widgets / "org.kde.mac.tahoe.liquid.taskmanager/contents/ui/Task.qml").read_text()
+    assert "dockPressed: leftTapHandler.pressed && !inPopup && tasksRoot.iconsOnly" in task
+    assert "pressed: task.dockPressed" in task
+
+
+@pytest.mark.parametrize("renderer", ["software", "opengl"])
+def test_dock_icons_darken_only_while_pressed(tmp_path, launcher_popup_module, renderer):
+    (tmp_path / "icon.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
+        '<rect width="64" height="64" fill="#c8a064"/></svg>')
+    probe = tmp_path / "Press.qml"
+    probe.write_text("""import QtQuick
+import org.kde.mac.tahoe.launcher as Native
+import LauncherInteraction 1.0
+Rectangle {
+    id: scene
+    width: 300; height: 100
+    color: "white"
+    readonly property bool effects: GraphicsInfo.api !== GraphicsInfo.Software
+    Native.DockIcon {
+        id: button
+        width: 80; height: 80
+        source: Qt.resolvedUrl("icon.svg")
+        pressed: area.containsPress
+        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true }
+    }
+    Native.DockIcon {
+        id: draggable
+        x: 100; width: 80; height: 80
+        source: Qt.resolvedUrl("icon.svg")
+        pressed: tap.pressed
+        TapHandler { id: tap }
+        DragHandler { target: null }
+    }
+    function verify(condition, message) { if (!condition) throw new Error(message); }
+    function check(icon, dark, message) {
+        LauncherInteraction.pauseForEvents(120);
+        const c = LauncherInteraction.pixel(icon.iconItem);
+        const k = dark && effects ? 0.6 : 1;
+        const near = (value, rest) => Math.abs(value * 255 - rest * k) <= 4;
+        verify(near(c.r, 200) && near(c.g, 160) && near(c.b, 100), message + ": " + c);
+    }
+    Timer {
+        interval: 300; running: true
+        onTriggered: {
+            try {
+                if (LauncherInteraction.env("DOCK_PRESS_RENDERER") === "opengl" && !scene.effects) {
+                    console.info("DOCK_PRESS_NO_GPU"); Qt.exit(0); return;
+                }
+                check(button, false, "resting");
+                LauncherInteraction.movePointer(scene.Window.window, 40, 40);
+                check(button, false, "hovering leaves the artwork alone");
+                LauncherInteraction.press(button);
+                check(button, true, "holding darkens");
+                LauncherInteraction.dragTo(button, 40, 250);
+                check(button, false, "sliding off restores");
+                LauncherInteraction.dragTo(button, 40, 40);
+                check(button, true, "sliding back darkens");
+                LauncherInteraction.release(button);
+                check(button, false, "releasing restores");
+                LauncherInteraction.press(draggable);
+                check(draggable, true, "holding a draggable icon darkens");
+                LauncherInteraction.dragTo(draggable, 70, 40);
+                check(draggable, false, "dragging restores the artwork");
+                LauncherInteraction.release(draggable);
+                console.info("DOCK_PRESS_OK");
+                Qt.exit(0);
+            } catch (error) { console.error("DOCK_PRESS_FAILED", error.message); Qt.exit(1); }
+        }
+    }
+}
+""")
+    # Qt's offscreen platform may lack OpenGL. Point this at a nested compositor to check the pixels.
+    platform = os.environ.get("MTTKDE_TEST_GPU_PLATFORM", "offscreen") if renderer == "opengl" else "offscreen"
+    env = dict(os.environ, QML_IMPORT_PATH=str(launcher_popup_module), QT_QPA_PLATFORM=platform,
+               QT_QPA_PLATFORMTHEME="generic", QT_FORCE_STDERR_LOGGING="1", DOCK_PRESS_RENDERER=renderer)
+    env.pop("QT_QUICK_BACKEND", None)
+    if renderer == "software":
+        env["QT_QUICK_BACKEND"] = "software"
+    else:
+        env["QSG_RHI_BACKEND"] = "opengl"
+    result = subprocess.run([str(launcher_popup_module.parent / "dockgeometryprobe"), str(probe)],
+                            env=env, capture_output=True, text=True, timeout=30)
+    output = result.stdout + result.stderr
+    if renderer == "opengl" and ("DOCK_PRESS_NO_GPU" in output or "Failed to create" in output
+                                 or "Failed to initialize graphics backend" in output):
+        pytest.skip("offscreen OpenGL is unavailable")
+    assert result.returncode == 0 and "DOCK_PRESS_OK" in output, output
 
 
 @pytest.mark.parametrize("delegate", ["AppGridViewDelegate.qml", "AppListViewDelegate.qml"])

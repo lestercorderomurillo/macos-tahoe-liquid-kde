@@ -152,8 +152,9 @@ PlasmoidItem {
                         source = Qt.binding(() => currentSource());
                     }
                     hovered: hover.hovered
+                    pressed: tap.pressed
                     HoverHandler { id: hover }
-                    TapHandler { onTapped: recent.activate() }
+                    TapHandler { id: tap; onTapped: recent.activate() }
                 }
             }
         }

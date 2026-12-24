@@ -28,6 +28,7 @@ NativeLauncher.DockIcon {
     location: Plasmoid.location
     active: mouseArea.containsMouse
     hovered: mouseArea.containsMouse
+    pressed: mouseArea.containsPress
 
     PlasmaCore.ToolTipArea {
         anchors.fill: parent

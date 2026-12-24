@@ -79,6 +79,17 @@ public:
         QTest::mouseClick(item->window(), Qt::LeftButton, Qt::NoModifier, pos);
         QTest::qWait(30);
     }
+    Q_INVOKABLE void press(QQuickItem *item) { mouse(QTest::MousePress, item, QPointF(item->width()/2, item->height()/2)); }
+    Q_INVOKABLE void release(QQuickItem *item) { mouse(QTest::MouseRelease, item, QPointF(item->width()/2, item->height()/2)); }
+    // Moves with the left button still held.
+    Q_INVOKABLE void dragTo(QQuickItem *item, qreal x, qreal y) {
+        const auto pos = item->mapToScene(QPointF(x, y));
+        QMouseEvent move(QEvent::MouseMove, pos, item->window()->mapToGlobal(pos), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(item->window(), &move);
+    }
+    static void mouse(QTest::MouseAction action, QQuickItem *item, const QPointF &local) {
+        QTest::mouseEvent(action, item->window(), Qt::LeftButton, Qt::NoModifier, item->mapToScene(local).toPoint());
+    }
     Q_INVOKABLE void pointer(int x, int y) {
         QCursor::setPos(x, y);
         if (auto *menu = menuWindow())
