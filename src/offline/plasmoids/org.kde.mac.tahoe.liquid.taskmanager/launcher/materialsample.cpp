@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "materialsample.h"
 #include "glassink.h"
+#include "itemgrab.h"
 #include <QCache>
 #include <QGlyphRun>
 #include <QPainterPath>
@@ -26,7 +27,7 @@ void MaterialSample::setSource(QQuickItem *item)
     if (m_source) disconnect(m_source, nullptr, this, nullptr);
     m_source = item;
     m_pixels = {};
-    m_pending.clear();
+    ItemGrab::abandon(m_pending, this);
     if (item) {
         if (item->metaObject()->indexOfSignal("repaintNeeded()") >= 0)
             connect(item, SIGNAL(repaintNeeded()), this, SLOT(invalidate()));
@@ -78,7 +79,7 @@ void MaterialSample::capture()
         || m_source->size().isEmpty()) return;
     m_dirty = false;
     // Qt scales the requested logical size with the render window's DPR.
-    m_pending = m_source->grabToImage();
+    m_pending = ItemGrab::start(m_source);
     if (!m_pending) return;
     connect(m_pending.data(), &QQuickItemGrabResult::ready, this, [this] {
         const auto image = m_pending->image();

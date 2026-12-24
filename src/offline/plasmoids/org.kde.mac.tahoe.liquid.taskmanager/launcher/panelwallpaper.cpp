@@ -10,6 +10,7 @@
 #include "contrastpreset.h"
 #include "inktransition.h"
 #include "materialsample.h"
+#include "itemgrab.h"
 #include "glasssettings.h"
 
 #include <KConfigGroup>
@@ -355,7 +356,7 @@ private:
         auto *item = qobject_cast<QQuickItem *>(m_wallpaper.data());
         if (!item || !m_requested || m_videoFrame || !item->window() || !item->window()->isExposed()
             || item->width() <= 0 || item->height() <= 0 || item->property("loading").toBool()) return;
-        m_videoFrame = item->grabToImage(QSize(160, 90));
+        m_videoFrame = ItemGrab::start(item, QSize(160, 90));
         if (!m_videoFrame) return;
         connect(m_videoFrame.data(), &QQuickItemGrabResult::ready, this, [this] {
             const auto frame = std::exchange(m_videoFrame, {});
@@ -407,7 +408,7 @@ private:
         m_confirmation.stop();
         m_stillTimer.stop();
         m_videoTimer.stop();
-        m_videoFrame.reset();
+        ItemGrab::abandon(m_videoFrame, this);
         m_pixels.locate({}, {});
         m_liveColors.clear();
         ++m_revision;
@@ -504,7 +505,7 @@ private:
         m_confirmation.stop();
         m_stillTimer.stop();
         m_videoTimer.stop();
-        m_videoFrame.reset();
+        ItemGrab::abandon(m_videoFrame, this);
         const bool videoPlugin = !video.isEmpty() || plugin.contains(u"video", Qt::CaseInsensitive);
         if (!panel) {
             QImageReader imageReader(url.isLocalFile() ? url.toLocalFile() : source);

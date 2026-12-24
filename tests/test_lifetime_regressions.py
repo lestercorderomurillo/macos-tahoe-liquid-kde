@@ -14,6 +14,9 @@ compiling successfully.
 
 from __future__ import annotations
 
+import os
+import subprocess
+
 
 def test_acrylic_decoration_region_is_not_overwritten(repo):
     source = (repo / (
@@ -76,3 +79,16 @@ def test_smartlauncher_count_is_assigned_once_after_full_range_check(repo):
     assert "newCount >= std::numeric_limits<int>::min()" in update
     assert "newCount <= std::numeric_limits<int>::max()" in update
     assert 'updateLauncherProperty(\n        storageId, properties, QStringLiteral("count")' not in update
+
+
+def test_item_grabs_outlive_the_render_thread(repo, launcher_popup_module):
+    """A superseded grab was freed mid-render and left Plasma on a stale mutex."""
+    result = subprocess.run(
+        [str(launcher_popup_module.parent / "grablifetimeprobe")],
+        env=dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software"),
+        capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    launcher = repo / "src/offline/plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher"
+    for path in launcher.glob("*.cpp"):
+        assert "->grabToImage(" not in path.read_text(), f"{path.name}: use ItemGrab::start"
