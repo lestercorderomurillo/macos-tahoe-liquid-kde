@@ -624,9 +624,9 @@ PlasmaCore.ToolTipArea {
 
             onActiveChanged: {
                 if (active) {
-                    icon.grabToImage(result => {
+                    NativeLauncher.ItemSnapshots.grab(icon, result => {
                         if (!dragHandler.active) {
-                            // BUG 466675 grabToImage is async, so avoid updating dragSource when active is false
+                            // BUG 466675 the grab is async, so avoid updating dragSource when active is false
                             return;
                         }
                         setRequestedInhibitDnd(true);

@@ -92,3 +92,9 @@ def test_item_grabs_outlive_the_render_thread(repo, launcher_popup_module):
     launcher = repo / "src/offline/plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher"
     for path in launcher.glob("*.cpp"):
         assert "->grabToImage(" not in path.read_text(), f"{path.name}: use ItemGrab::start"
+
+
+def test_qml_grabs_bypass_the_unlocked_engine_accounting(repo):
+    """A lost update left the engine collecting garbage on every allocation."""
+    for path in (repo / "src/offline/plasmoids").rglob("*.qml"):
+        assert ".grabToImage(" not in path.read_text(), f"{path.name}: use ItemSnapshots.grab"
