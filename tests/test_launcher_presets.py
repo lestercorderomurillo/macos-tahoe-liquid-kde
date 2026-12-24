@@ -1070,6 +1070,169 @@ Item {
     assert result.returncode == 0 and "ICON_REPAINT_OK" in result.stderr, result.stdout + result.stderr
 
 
+def test_grid_search_selects_and_opens_first_result(repo, tmp_path, launcher_popup_module):
+    """Typing selects the first grid result, and Enter opens it from the search field."""
+    contents = tmp_path / "contents"
+    shutil.copytree(repo / "src/offline/plasmoids" / launcher_defaults.LAUNCHER_ID / "contents", contents)
+    ui = contents / "ui"
+    search = ui / "SearchList.qml"
+    source = search.read_text()
+    model = "Native.SpotlightModel { id: matches }"
+    assert model in source
+    # Keep host applications out of the results and record activations.
+    search.write_text(source.replace(model, "ProbeModel { id: matches }\n    readonly property var testModel: matches"))
+    (ui / "ProbeModel.qml").write_text("""import QtQuick
+ListModel {
+    property bool searchPending: false
+    property int opened: -1
+    signal resultsChanged()
+    function search(text, scope) { show([]); }
+    function show(names) {
+        clear();
+        for (const name of names) append({ display: name, decoration: "", url: "", favoriteId: "" });
+        resultsChanged();
+    }
+    function rename(prefix) {
+        for (let i = 0; i < count; ++i) setProperty(i, "display", prefix + i);
+        resultsChanged();
+    }
+    function activate(row) { opened = row; return true; }
+}
+""")
+    (ui / "ResultTags.qml").write_text("""import QtQuick
+Item {
+    property var results
+    property int scope
+    property string selectedTag
+    readonly property var viewModel: results
+    signal refocus()
+}
+""")
+    (ui / "SearchEmptyState.qml").write_text("import QtQuick\nItem {}\n")
+    # SearchList resolves these ids from the launcher that creates it.
+    probe = ui / "MainView.qml"
+    probe.write_text("""import QtQuick
+import QtQuick.Controls
+import LauncherInteraction 1.0
+Item {
+    id: main
+    width: 480; height: 400
+    enum Category { Applications, Files, Actions, Clipboard }
+    property int category: MainView.Applications
+    property bool clipboardMode: false
+    property bool scopedResults: false
+    property bool tahoeStyle: true
+    property bool detachedSearch: false
+    property string searchText: ""
+    property string textFont: "Sans"
+    property real appTextSize: 10
+    property color textColor: "white"
+    property color contrastBgColor: "gray"
+    property QtObject iconThemeWatcher: QtObject { signal changed() }
+    function labelRuns() { return null; }
+    function labelPaint() { return null; }
+    function labelColor() { return textColor; }
+    function useTextRuns() { return false; }
+    function focusSearch() {}
+    QtObject {
+        id: root
+        property bool browserVisible: true
+        property int columns: 4
+        property int cellSizeWidth: 120
+        property int cellSizeHeight: 100
+        property int iconSize: 48
+        property int configuredIconSize: 48
+        property real gridIconTop: 4
+        property real gridCaptionGap: 3
+        property real gridCaptionBottom: 4
+        function toggle() {}
+    }
+    QtObject {
+        id: kicker
+        property real categorySpacing: 0
+        function useContentList(applications) { return !applications; }
+    }
+    QtObject { id: appBackdrop; function forgetForeground() {} }
+    QtObject { id: globalFavorites }
+    QtObject { id: searchBar; readonly property var textField: input }
+    TextField {
+        id: input
+        width: parent.width; height: 40
+        Keys.priority: Keys.AfterItem
+        Keys.forwardTo: searchList.currentView
+    }
+    SearchList { id: searchList; anchors.fill: parent; anchors.topMargin: 40 }
+
+    function verify(condition, message) { if (!condition) throw new Error(message); }
+    function settle() { LauncherInteraction.pauseForEvents(300); }
+    function verifySelected(row, message) {
+        const view = searchList.currentView;
+        verify(view.currentIndex === row, message + ": index " + view.currentIndex);
+        for (let i = 0; i < view.count; ++i)
+            verify(view.itemAtIndex(i).state === (i === row ? "highlight" : "default"),
+                   message + ": tile " + i + " is " + view.itemAtIndex(i).state);
+    }
+    function type(text, names) {
+        main.searchText = text;
+        searchList.testModel.show(names);
+        settle();
+    }
+    function pressEnter(key, message) {
+        searchList.testModel.opened = -1;
+        LauncherInteraction.keyToView(input, key);
+        verify(searchList.testModel.opened === 0, message + ": opened " + searchList.testModel.opened);
+    }
+    Timer {
+        interval: 200; running: true
+        onTriggered: {
+            try {
+                const view = searchList.currentView;
+                verify(view instanceof GridView, "Applications results use the grid");
+                type("only", ["Only"]);
+                verifySelected(0, "a single result is selected");
+                pressEnter(Qt.Key_Return, "Return opens a single result");
+                pressEnter(Qt.Key_Enter, "Enter opens a single result");
+
+                type("many", ["A", "B", "C"]);
+                verifySelected(0, "the first of several results is selected");
+                pressEnter(Qt.Key_Return, "Return opens the first result");
+
+                view.currentIndex = 2;
+                searchList.testModel.rename("Other");
+                settle();
+                verifySelected(0, "a new result set of the same size selects its first result");
+
+                const tile = view.itemAtIndex(2).mapToItem(null, 60, 50);
+                LauncherInteraction.movePointer(main.Window.window, tile.x, tile.y);
+                settle();
+                verifySelected(2, "the pointer selects a result");
+                type("fewer", ["D"]);
+                type("again", ["D", "E", "F"]);
+                verifySelected(0, "results appearing under a resting pointer keep the first selected");
+                pressEnter(Qt.Key_Return, "Return ignores a resting pointer");
+                settle();
+                LauncherInteraction.movePointer(main.Window.window, tile.x + 5, tile.y + 5);
+                settle();
+                LauncherInteraction.movePointer(main.Window.window, tile.x + 8, tile.y + 8);
+                settle();
+                verifySelected(2, "moving the pointer selects again");
+                console.info("GRID_SEARCH_OK");
+                Qt.exit(0);
+            } catch (error) {
+                console.error("GRID_SEARCH_FAILED", error.message);
+                Qt.exit(1);
+            }
+        }
+    }
+}
+""")
+    result = subprocess.run([str(launcher_popup_module.parent / "dockgeometryprobe"), str(probe)],
+        env=dict(os.environ, QML_IMPORT_PATH=str(launcher_popup_module), QT_QPA_PLATFORM="offscreen",
+                 QT_QPA_PLATFORMTHEME="generic", QT_QUICK_BACKEND="software", QT_FORCE_STDERR_LOGGING="1"),
+        capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0 and "GRID_SEARCH_OK" in result.stderr, result.stdout + result.stderr
+
+
 @pytest.fixture(scope="session")
 def clipboard_launcher_daemon(repo, tmp_path_factory):
     build = tmp_path_factory.mktemp("clipboard-launcher-daemon")

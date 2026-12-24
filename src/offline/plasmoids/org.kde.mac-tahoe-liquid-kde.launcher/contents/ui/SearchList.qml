@@ -31,7 +31,7 @@ FocusScope {
         focus: visible
         model: visible ? tags.viewModel : null
         section.property: main.scopedResults ? "" : "group"
-        onCountChanged: currentIndex = count ? 0 : -1
+        onCountChanged: searchList.selectFirst()
     }
     AppGridView {
         id: tiles
@@ -42,6 +42,19 @@ FocusScope {
         visible: !searchList.listMode
         focus: visible
         model: visible ? tags.viewModel : null
+        onCountChanged: searchList.selectFirst()
+    }
+    function selectFirst() {
+        currentView.currentIndex = currentView.count ? 0 : -1;
+    }
+    Connections {
+        // A different result set can have the same count.
+        target: matches
+        function onResultsChanged() { searchList.selectFirst(); }
+    }
+    Connections {
+        target: tags
+        function onSelectedTagChanged() { Qt.callLater(searchList.selectFirst); }
     }
     function updateResults() {
         const active = root.browserVisible && !main.clipboardMode;
@@ -50,7 +63,7 @@ FocusScope {
             : active && main.category === MainView.Actions ? Native.SpotlightModel.Actions
             : text ? Native.SpotlightModel.Applications : Native.SpotlightModel.Everywhere;
         matches.search(text, scope);
-        rows.deferHoverAtCurrentPosition();
+        currentView.deferHoverAtCurrentPosition();
     }
     Connections {
         target: main

@@ -28,6 +28,10 @@ Item {
 	property bool dragStarted: false
 	property bool highlighted: false
 	property bool pooled: false
+	// Search results always show which tile Enter will open.
+	readonly property bool selected: view?.searchResults ? GridView.isCurrentItem
+		: main.tahoeStyle ? highlighted || (activeFocus && view.movedWithKeyboard)
+		: view.canMoveWithKeyboard ? activeFocus : highlighted
 
 	GridView.onPooled: {
 		pooled = true;
@@ -140,11 +144,11 @@ Item {
 	state: "default"
 	states: [
 		State {
-			name: "highlight"; when: main.tahoeStyle ? (highlighted || (activeFocus && view.movedWithKeyboard)) : (view.canMoveWithKeyboard ? activeFocus : highlighted)
+			name: "highlight"; when: gridDelegate.selected
 			PropertyChanges { target: appiconHighlight;  opacity: main.tahoeStyle ? 1 : 0.4}
 		},
 		State {
-			name: "default"; when: main.tahoeStyle ? (!highlighted && !(activeFocus && view.movedWithKeyboard)) : (view.canMoveWithKeyboard ? !activeFocus : !highlighted)
+			name: "default"; when: !gridDelegate.selected
 			PropertyChanges { target: appiconHighlight;  opacity: 0}
 		}
 	]
@@ -156,7 +160,7 @@ Item {
 		z: parent.z + 1
 		acceptedButtons: Qt.LeftButton | Qt.RightButton
 		cursorShape: Qt.PointingHandCursor
-		hoverEnabled: !view.movedWithWheel
+		hoverEnabled: !view.movedWithWheel && !view.blockingHoverFocus
 		onClicked: function(mouse) {
 			if (mouse.button == Qt.RightButton ) {
 				if (gridDelegate.hasActionList) {
