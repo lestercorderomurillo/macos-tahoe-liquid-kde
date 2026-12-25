@@ -102,6 +102,7 @@ def _run_lockscreen_probe(
         "video_wallpaper_fallback_without_multimedia",
         "top_status_bar_and_promptless_unlock",
         "dual_view_wallpaper_non_destructive",
+        "each_view_keeps_its_own_wallpaper",
     ],
 )
 def test_lockscreen_offscreen_qml_probe(

@@ -37,6 +37,21 @@ Item {
         color: "#2b2d42"
     }
 
+    // Stands in for the "wallpaper" context property the greeter shares between screens.
+    property Item wallpaper: fakeWallpaperA
+
+    Loader {
+        id: contextWallpaperLoader
+        anchors.fill: parent
+        active: false
+        sourceComponent: TahoeLock.LockScreen {
+            authenticatorOverride: mockAuth
+            configOverride: mockConfig
+            sessionManagementOverride: mockSession
+            suppressQuitForTest: true
+        }
+    }
+
     // Mock PAM authenticator mirroring kscreenlocker_greet's API surface.
     QtObject {
         id: mockAuth
@@ -539,6 +554,16 @@ Item {
                 if (!assertTrue(fakeWallpaperA.visible && fakeWallpaperB.visible, "LockScreen must never hide Plasma wallpaper items")) return;
                 pass(name);
             });
+            return;
+        }
+
+        if (name === "each_view_keeps_its_own_wallpaper") {
+            contextWallpaperLoader.active = true;
+            const first = contextWallpaperLoader.item;
+            if (!assertTrue(first.activeWallpaper === fakeWallpaperA, "View must use the wallpaper set for it")) return;
+            probeRoot.wallpaper = fakeWallpaperB;
+            if (!assertTrue(first.activeWallpaper === fakeWallpaperA, "View must not switch to another screen's wallpaper")) return;
+            pass(name);
             return;
         }
 

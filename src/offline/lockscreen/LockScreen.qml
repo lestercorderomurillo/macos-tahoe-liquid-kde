@@ -91,7 +91,11 @@ Item {
         : ""
     readonly property Item activeWallpaper: wallpaperOverride !== null
         ? wallpaperOverride
-        : (typeof wallpaper !== "undefined" ? wallpaper : null)
+        : viewWallpaper
+    // All screens share one QML context, so "wallpaper" ends up naming the last
+    // screen's item. Keep this view's own: sampling another window's item crashes
+    // the greeter on unlock, and KWin then locks the session again.
+    property Item viewWallpaper: null
     readonly property var activeConfig: configOverride !== null
         ? configOverride
         : (typeof config !== "undefined" ? config : null)
@@ -1142,6 +1146,7 @@ Item {
     }
 
     Component.onCompleted: {
+        if (typeof wallpaper !== "undefined") viewWallpaper = wallpaper;
         if (root.activeAuthenticator && typeof root.activeAuthenticator.startAuthenticating === "function") {
             root.activeAuthenticator.startAuthenticating();
         }
