@@ -149,7 +149,7 @@ def test_widget_ink_keeps_sampling_live_wallpapers(repo, tmp_path):
         pytest.skip("Qt6Gui development files required")
     launcher = repo / "src/offline/plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher"
     code = (launcher / "panelwallpaper.cpp").read_text()
-    start = code.index("m_videoFrame.reset();", code.index("void refresh()"))
+    start = code.index("const bool renderedWallpaper")
     choose = code[start:code.index("auto *job =", start)]
     source = tmp_path / "live.cpp"
     source.write_text(r"""
@@ -161,7 +161,7 @@ struct Timer { bool active = false; void start() { active = true; } };
 struct Resettable { void reset() {} };
 struct Probe {
     Timer m_videoTimer, m_stillTimer;
-    Resettable m_videoFrame, m_wallpaperPixels;
+    Resettable m_wallpaperPixels;
     void sampleWallpaperFrame() {}
     void refresh(const QString &plugin, const QString &video, bool panel) {
         const QString source = video;
