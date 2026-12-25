@@ -1150,6 +1150,8 @@ def _sync_lockscreen_wallpaper(image: str, previous_images: set[str]) -> None:
     existing = ""
     if lock_rc.is_file():
         sections = _parse_ini(lock_rc)
+        if sections.get("Greeter", {}).get("WallpaperPlugin", "").strip() not in ("", "org.kde.image"):
+            return
         existing = sections.get("Greeter][Wallpaper][org.kde.image][General", {}).get("Image", "").strip()
     synced_prev = receipt.get("synced_wallpaper")
     norm_existing = existing.rstrip("/")

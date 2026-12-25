@@ -174,6 +174,16 @@ def _read_lockscreen_wallpaper(config_home: Path) -> str:
     return ""
 
 
+def _uses_image_wallpaper(config_home: Path) -> bool:
+    """False when the user picked another lock screen wallpaper type, such as a video."""
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read(config_home / "kscreenlockerrc", encoding="utf-8")
+        return parser.get("Greeter", "WallpaperPlugin", fallback="") in ("", "org.kde.image")
+    except (OSError, configparser.Error):
+        return False
+
+
 def _is_replaceable_lock_wallpaper(current: str, previous_synced: str | None) -> bool:
     if not current:
         return True
@@ -187,6 +197,8 @@ def _is_replaceable_lock_wallpaper(current: str, previous_synced: str | None) ->
 
 def _write_lockscreen_wallpaper(config_home: Path, image_uri: str) -> bool:
     """Update kscreenlockerrc wallpaper as the desktop user via kwriteconfig6."""
+    if not _uses_image_wallpaper(config_home):
+        return False
     lock_rc = config_home / "kscreenlockerrc"
     if have("kwriteconfig6"):
         try:

@@ -106,6 +106,10 @@ def test_lockscreen_uses_qtquick_effects_without_qt5compat_or_static_multimedia(
         "Password field must supply an explicit high-contrast blinking caret "
         "so clicking into the empty pill always shows the typing cursor"
     )
+    assert "Animation.Infinite" not in qml, (
+        "An endless animation makes the threaded render loop draw every frame "
+        "for as long as the screen stays locked; blink the caret with a Timer"
+    )
     assert "ShaderEffectSource.NoMirroring" not in qml, (
         "ShaderEffectSource must keep Qt6 RHI default textureMirroring so "
         "blurred backdrops are never flipped vertically on OpenGL"

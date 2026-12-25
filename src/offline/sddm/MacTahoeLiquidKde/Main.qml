@@ -400,7 +400,11 @@ Item {
         } else {
             idleTimer.stop();
         }
-        focusPrimaryInput();
+        // Without a username yet, refocusing would send the rest of a password
+        // being typed into the unmasked username field.
+        if (!passwordField.activeFocus) {
+            focusPrimaryInput();
+        }
     }
 
     function resetToIdle() {

@@ -86,6 +86,7 @@ int main(int argc, char **argv) {
         "password_caret_and_caps_lock",
         "login_submit_failure_shake_and_success",
         "vertical_account_picker_and_other_user_prompt",
+        "password_typed_before_username_stays_masked",
         "top_status_bar_keyboard_wifi_battery_clean_edges",
     ],
 )

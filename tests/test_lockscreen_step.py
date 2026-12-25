@@ -247,6 +247,44 @@ def test_lockscreen_install_syncs_desktop_wallpaper_and_uninstall_restores(
     assert lockstep._read_lockscreen_wallpaper(cfg) == ""
 
 
+def test_lockscreen_keeps_a_non_image_wallpaper_plugin(
+    monkeypatch: pytest.MonkeyPatch,
+    repo: Path,
+    tmp_path: Path,
+) -> None:
+    """A video or solid color lock screen has no Image entry to compare, so
+    neither install, uninstall nor a light/dark switch may replace its plugin."""
+    import theme_switch
+
+    lockstep, _sys_lock_dir, state, _data = _setup_fake_lockscreen_env(monkeypatch, repo, tmp_path)
+    cfg = tmp_path / "home/.config"
+    cfg.mkdir(parents=True, exist_ok=True)
+    (cfg / "plasma-org.kde.plasma.desktop-appletsrc").write_text(
+        "[Containments][1][Wallpaper][org.kde.image][General]\n"
+        "Image=file:///home/user/.local/share/wallpapers/MacTahoe-Beach/\n",
+        encoding="utf-8",
+    )
+    lock_rc = cfg / "kscreenlockerrc"
+    original = "[Greeter]\nWallpaperPlugin=org.example.video\n"
+    lock_rc.write_text(original, encoding="utf-8")
+    monkeypatch.setattr(lockstep, "have", lambda name: False)
+
+    lockstep.install()
+    assert lock_rc.read_text(encoding="utf-8") == original
+
+    writes: list[tuple[str, ...]] = []
+    receipt_dir = state / "mac-tahoe-liquid-kde"
+    monkeypatch.setattr(theme_switch, "_wallpaper_state_file", lambda: receipt_dir / "wallpapers.json")
+    monkeypatch.setattr(theme_switch, "_xdg_config", lambda: cfg)
+    monkeypatch.setattr(theme_switch, "_kwrite", lambda *args: writes.append(args) or True)
+    assert (receipt_dir / lockstep.RECEIPT_NAME).is_file()
+    theme_switch._sync_lockscreen_wallpaper("file:///usr/share/wallpapers/Next/", set())
+    assert writes == []
+
+    lockstep.uninstall()
+    assert lock_rc.read_text(encoding="utf-8") == original
+
+
 def test_lockscreen_fallback_refuses_root_write_into_sudo_user_config(
     monkeypatch: pytest.MonkeyPatch,
     repo: Path,

@@ -2620,22 +2620,26 @@ Item {
                 color: "white"
                 visible: (passwordField.activeFocus || passwordField.focus) && !root.authBusy && !root.confirmUnlock
 
-                SequentialAnimation on opacity {
-                    id: caretBlinkAnim
+                // A Timer rather than an endless animation, which would keep the
+                // render loop drawing every frame while the screen is locked.
+                property bool blinkOn: true
+                opacity: blinkOn ? 1.0 : 0.0
+                Behavior on opacity { NumberAnimation { duration: 80 } }
+
+                Timer {
+                    id: caretBlinkTimer
+                    interval: 540
+                    repeat: true
                     running: caretBar.visible
-                    loops: Animation.Infinite
-                    NumberAnimation { from: 1.0; to: 1.0; duration: 540 }
-                    NumberAnimation { from: 1.0; to: 0.0; duration: 80 }
-                    NumberAnimation { from: 0.0; to: 0.0; duration: 400 }
-                    NumberAnimation { from: 0.0; to: 1.0; duration: 80 }
+                    onTriggered: caretBar.blinkOn = !caretBar.blinkOn
                 }
 
                 Connections {
                     target: passwordField
                     function onCaretResetSeqChanged() {
-                        caretBar.opacity = 1.0;
+                        caretBar.blinkOn = true;
                         if (caretBar.visible) {
-                            caretBlinkAnim.restart();
+                            caretBlinkTimer.restart();
                         }
                     }
                 }

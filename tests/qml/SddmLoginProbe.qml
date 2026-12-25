@@ -256,6 +256,21 @@ Item {
             return;
         }
 
+        if (sc === "password_typed_before_username_stays_masked") {
+            const userField = findByName(sddmView, "sddmUsernameField");
+            const pwField = findByName(sddmView, "sddmPasswordField");
+            sddmView.enterManualUserMode();
+            pwField.forceActiveFocus();
+            pwField.text = "h";
+            pwField.textEdited();
+            assertTrue(pwField.activeFocus && !userField.activeFocus,
+                "Typing a password with no username moved focus to the visible username field");
+
+            console.info("SDDM_PROBE_OK: " + sc);
+            Qt.exit(0);
+            return;
+        }
+
         if (sc === "top_status_bar_keyboard_wifi_battery_clean_edges") {
             const statusRow = findByName(sddmView, "sddmTopStatusRow");
             const kbBtn = findByName(sddmView, "sddmKeyboardButton");
