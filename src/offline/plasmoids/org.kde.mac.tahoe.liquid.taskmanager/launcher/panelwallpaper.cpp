@@ -505,22 +505,20 @@ private:
         m_stillTimer.stop();
         m_videoTimer.stop();
         m_videoFrame.reset();
-        const bool videoPlugin = !video.isEmpty() || plugin.contains(u"video", Qt::CaseInsensitive);
+        // A shader or third-party wallpaper may expose neither Image nor Video.
+        // Sample the wallpaper item itself, never windows or the panel's own text.
+        const bool renderedWallpaper = !video.isEmpty()
+            || (plugin != u"org.kde.image" && plugin != u"org.kde.slideshow" && plugin != u"org.kde.color");
         if (!panel) {
             QImageReader imageReader(url.isLocalFile() ? url.toLocalFile() : source);
-            const bool animated = videoPlugin || plugin == u"org.kde.haenau" || plugin == u"org.kde.hunyango"
-                || plugin.contains(u"animated", Qt::CaseInsensitive) || plugin.contains(u"shader", Qt::CaseInsensitive)
-                || plugin.contains(u"wallpaperengine", Qt::CaseInsensitive)
+            const bool animated = renderedWallpaper
                 || (imageReader.supportsAnimation() && imageReader.imageCount() > 1);
             if (animated) m_videoTimer.start();
             m_stillTimer.start();
             return;
         }
-        // A shader or third-party wallpaper may expose neither Image nor Video.
-        // Sample the wallpaper item itself, never windows or the panel's own text.
-        const bool fileWallpaper = plugin == u"org.kde.image" || plugin == u"org.kde.slideshow";
         m_wallpaperPixels.reset();
-        if (videoPlugin || (!fileWallpaper && plugin != u"org.kde.color")) {
+        if (renderedWallpaper) {
             m_videoTimer.start();
             sampleWallpaperFrame();
             return;
