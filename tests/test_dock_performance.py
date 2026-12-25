@@ -138,3 +138,55 @@ int main() {
     subprocess.run(["c++", "-std=c++20", "-fPIC", "-I", str(launcher), str(source), "-o", str(binary),
                     *shlex.split(flags.stdout)], check=True, timeout=60)
     subprocess.run([str(binary)], check=True, timeout=10)
+
+def test_widget_ink_keeps_sampling_live_wallpapers(repo, tmp_path):
+    """Any plugin that draws its own frames needs periodic widget samples."""
+    if not shutil.which("c++") or not shutil.which("pkg-config"):
+        pytest.skip("Qt development files and a compiler required")
+    flags = subprocess.run(["pkg-config", "--cflags", "--libs", "Qt6Gui"],
+                           capture_output=True, text=True, timeout=10)
+    if flags.returncode:
+        pytest.skip("Qt6Gui development files required")
+    launcher = repo / "src/offline/plasmoids/org.kde.mac.tahoe.liquid.taskmanager/launcher"
+    code = (launcher / "panelwallpaper.cpp").read_text()
+    start = code.index("m_videoFrame.reset();", code.index("void refresh()"))
+    choose = code[start:code.index("auto *job =", start)]
+    source = tmp_path / "live.cpp"
+    source.write_text(r"""
+#include <QImageReader>
+#include <QUrl>
+#include <cassert>
+using namespace Qt::StringLiterals;
+struct Timer { bool active = false; void start() { active = true; } };
+struct Resettable { void reset() {} };
+struct Probe {
+    Timer m_videoTimer, m_stillTimer;
+    Resettable m_videoFrame, m_wallpaperPixels;
+    void sampleWallpaperFrame() {}
+    void refresh(const QString &plugin, const QString &video, bool panel) {
+        const QString source = video;
+        const QUrl url(source);
+        """ + choose + r"""
+    }
+};
+bool live(const QString &plugin, bool panel, const QString &video = {})
+{
+    Probe probe;
+    probe.refresh(plugin, video, panel);
+    return probe.m_videoTimer.active;
+}
+int main() {
+    for (const bool panel : {false, true}) {
+        for (const auto &plugin : {u"io.github.birkneralex.aerial"_s, u"org.kde.haenau"_s,
+                                   u"online.knowmad.shaderwallpaper"_s})
+            assert(live(plugin, panel));
+        assert(live(u"org.kde.image"_s, panel, u"/clip.mp4"_s));
+        for (const auto &plugin : {u"org.kde.image"_s, u"org.kde.slideshow"_s, u"org.kde.color"_s})
+            assert(!live(plugin, panel));
+    }
+}
+""")
+    binary = tmp_path / "live"
+    subprocess.run(["c++", "-std=c++20", "-fPIC", str(source), "-o", str(binary),
+                    *shlex.split(flags.stdout)], check=True, timeout=60)
+    subprocess.run([str(binary)], check=True, timeout=10)
