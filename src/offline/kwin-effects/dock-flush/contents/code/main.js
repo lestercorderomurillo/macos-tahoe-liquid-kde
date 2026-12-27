@@ -191,11 +191,15 @@ effect.animationEnded.connect(function (w) {
     if (d && pending && edgeScreen(edgeOutput(effects.cursorPos), d) === pending) slideOut(d);
 });
 
+// Each Dock window remembers its own screen. With a Dock on every screen, a
+// resize (a new task) must not read as a move to another Dock's screen.
 function geometryChanged(w) {
     if (isDock(w)) {
         const key = keyOf(w.screen);
-        if (dockScreen !== null && key !== dockScreen) { dockScreen = key; slideIn(w); return; }
-        dockScreen = key;
+        const prev = w.mttkdeDockScreen;
+        w.mttkdeDockScreen = key;
+        if (theDock() === w) dockScreen = key;
+        if (prev !== undefined && key !== prev) { slideIn(w); return; }
     }
     refresh();
 }
@@ -218,8 +222,10 @@ effects.windowAdded.connect(function (w) {
     watch(w);
     if (isDock(w)) {
         const key = keyOf(w.screen);
-        const moved = dockScreen !== null && key !== dockScreen;
-        dockScreen = key;
+        w.mttkdeDockScreen = key;
+        // Only the single movable Dock travels; a Dock per screen never moves.
+        const moved = theDock() === w && dockScreen !== null && key !== dockScreen;
+        if (theDock() === w) dockScreen = key;
         if (moved) { slideIn(w); return; }
     }
     refresh();
@@ -235,4 +241,5 @@ effects.desktopChanged.connect(refresh);
 effects.mouseChanged.connect(function (pos) { pointerMoved(pos); });
 effects.stackingOrder.forEach(watch);
 { const d = theDock(); if (d) dockScreen = keyOf(d.screen); }
+effects.stackingOrder.filter(isDock).forEach(function (d) { d.mttkdeDockScreen = keyOf(d.screen); });
 refresh();

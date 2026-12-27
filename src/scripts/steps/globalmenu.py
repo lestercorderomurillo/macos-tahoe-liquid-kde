@@ -14,7 +14,7 @@ from distro import global_menu_exporter_deps, gtk3_appmenu_module, qt6_plugins_d
 from log import note
 from paths import read_version
 import about_info
-from steps._native_build import cmake_build
+from steps._native_build import PLASMA_APPLET_SDK, cmake_build
 from steps._helpers import (
     DATA_HOME, HOME, build_dir, fail, ok, offline,
     sudo_install_file, sudo_install_tree, sudo_remove, temp_dir, warn, qdbus_call,
@@ -106,16 +106,21 @@ def deps():
 
 
 def build_artifacts() -> list[Path]:
+    launcher = BUILD / "bin" / _GLASS_QML_RELPATH
     return [
         BUILD / "bin/plasma/applets/org.kde.mac.tahoe.liquid.globalmenu.so",
         BUILD / "bin/plasma/applet/org/kde/mac/tahoe/liquid/globalmenu",
-        BUILD / "bin" / _GLASS_QML_RELPATH / "libmactahoelauncher.so",
+        launcher, launcher / "libmactahoelauncher.so", launcher / "qmldir",
     ]
 
 
 def build() -> None:
-    cmake_build(SRC, BUILD, "Global Menu", extra_sources=(
-        SRC.parent / "org.kde.mac.tahoe.liquid.taskmanager/launcher",))
+    cmake_build(
+        SRC, BUILD, "Global Menu",
+        extra_sources=(SRC.parent / "org.kde.mac.tahoe.liquid.taskmanager/launcher",),
+        sdk_packages=PLASMA_APPLET_SDK,
+        expected_artifacts=tuple(build_artifacts()),
+    )
 
 
 def _drop_legacy() -> None:

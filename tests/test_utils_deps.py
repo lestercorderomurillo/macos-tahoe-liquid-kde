@@ -366,6 +366,14 @@ def test_qdbus_cmd_none_when_no_variant_present(monkeypatch):
     assert utils.qdbus_cmd() is None
 
 
+def test_qdbus_call_bounds_desktop_requests(monkeypatch, _record_run):
+    _force_qdbus_binaries(monkeypatch, {"qdbus6"})
+    assert utils.qdbus_call("org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
+    _, options = _record_run[0]
+    assert options["preexec_fn"] is utils.drop_privs_in_child
+    assert options["timeout"] == 15
+
+
 # ── kw_write / kw_read: privilege drop + bounded hang ─────────────────
 
 

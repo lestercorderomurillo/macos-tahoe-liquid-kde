@@ -243,7 +243,7 @@ def test_uninstall_preserves_user_overrides_of_upstream_plasmoid_ids(
 
 def test_dock_builds_shared_launcher_only_without_globalmenu(monkeypatch):
     calls = []
-    monkeypatch.setattr(plasmoids, "cmake_build", lambda *args, targets: calls.append(targets))
+    monkeypatch.setattr(plasmoids, "cmake_build", lambda *args, targets=(), **kwargs: calls.append(targets))
     launcher = plasmoids.TASKMANAGER_BUILD / "bin" / plasmoids._LAUNCHER_QML_RELPATH / "libmactahoelauncher.so"
     for enabled in (True, False):
         monkeypatch.setenv("FEAT_GLOBALMENU", str(enabled).lower())

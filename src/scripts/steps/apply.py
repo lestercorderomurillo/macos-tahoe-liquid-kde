@@ -73,7 +73,9 @@ _FONTS_RESET = {
 }
 
 # Timeout for the fire-and-forget live-apply calls; run_user has none.
-_LIVE_APPLY_TIMEOUT = 15
+# Generous enough for kbuildsycoca6 / update-desktop-database on slow disks or
+# CPU-saturated hosts.
+_LIVE_APPLY_TIMEOUT = 45
 _BREEZE_LOOK_AND_FEEL = "org.kde.breeze.desktop"
 _WALLPAPER_IMAGE_SUFFIXES = {
     ".avif", ".bmp", ".gif", ".heif", ".heic", ".jpeg", ".jpg",
@@ -380,7 +382,7 @@ def install() -> None:
 
 def _run_quick(cmd: list[str], *, capture_output: bool = False):
     try:
-        kwargs = {"check": False, "timeout": 8}
+        kwargs = {"check": False, "timeout": 20}
         if capture_output:
             kwargs["capture_output"] = True
             kwargs["text"] = True
@@ -407,7 +409,7 @@ def _plasma_pids() -> set[int]:
     return pids
 
 
-def _wait_for_old_plasma_exit(pids: set[int], attempts: int = 12) -> bool:
+def _wait_for_old_plasma_exit(pids: set[int], attempts: int = 40) -> bool:
     for _ in range(attempts):
         if not (_plasma_pids() & pids):
             return True
@@ -415,7 +417,7 @@ def _wait_for_old_plasma_exit(pids: set[int], attempts: int = 12) -> bool:
     return not (_plasma_pids() & pids)
 
 
-def _wait_for_plasma_start(attempts: int = 30) -> bool:
+def _wait_for_plasma_start(attempts: int = 60) -> bool:
     for _ in range(attempts):
         if _plasma_pids():
             return True

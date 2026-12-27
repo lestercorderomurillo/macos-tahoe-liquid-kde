@@ -250,8 +250,75 @@ def test_native_blur_helper_compiles(tmp_path: Path) -> None:
     from steps import spotlight as spotlight_step
 
     out_so = tmp_path / "libtahoe_blur.so"
+    previous = tmp_path / "previous"
+    previous.write_bytes(b"old library")
+    out_so.symlink_to(previous)
     assert spotlight_step._build_blur_helper(out_so) is True
+    assert not out_so.is_symlink()
+    assert previous.read_bytes() == b"old library"
     assert out_so.is_file() and out_so.stat().st_size > 4096
+
+
+@pytest.mark.parametrize("case", ["prepared", "source-changed", "standalone", "failed", "symlink"])
+def test_spotlight_install_only_uses_complete_current_build(tmp_path, monkeypatch, case):
+    from steps import spotlight
+
+    src = tmp_path / "source"
+    src.mkdir()
+    code = src / "tahoe_blur.cpp"
+    code.write_bytes(b"first")
+    app = tmp_path / "app"
+    app.mkdir()
+    target = app / "libtahoe_blur.so"
+    target.write_bytes(b"installed")
+    build = tmp_path / "libtahoe_blur.so"
+    build.symlink_to(target)
+    monkeypatch.setattr(spotlight, "SRC", src)
+    monkeypatch.setattr(spotlight, "APP_DIR", app)
+    monkeypatch.setattr(spotlight, "BLUR_SO_BUILD", build)
+    monkeypatch.setattr(spotlight, "DESKTOP_DEST", tmp_path / "spotlight.desktop")
+    monkeypatch.setattr(spotlight, "SYSTEMD_DEST", tmp_path / "spotlight.service")
+    monkeypatch.setattr(spotlight, "_prepared_blur", None)
+    monkeypatch.setattr(spotlight, "have", lambda _: True)
+    monkeypatch.setattr(spotlight.shutil, "which", lambda tool: "ccache" if tool == "ccache" else None)
+    monkeypatch.setattr(spotlight, "_user_service", lambda *a: None)
+    failures = []
+    monkeypatch.setattr(spotlight, "fail", failures.append)
+    compiled = []
+
+    def compiler(cmd, **kwargs):
+        output = Path(cmd[cmd.index("-o") + 1])
+        if "-c" in cmd:
+            assert cmd[:2] == ["ccache", "g++"]
+            compiled.append(code.read_bytes())
+            output.write_bytes(compiled[-1])
+            return subprocess.CompletedProcess(cmd, 0)
+        assert cmd[:2] == ["g++", "-shared"]
+        if case == "failed":
+            output.write_bytes(b"partial")
+            return subprocess.CompletedProcess(cmd, 1, stderr="link failed")
+        if case == "symlink":
+            output.symlink_to(target)
+        else:
+            output.write_bytes(Path(cmd[2]).read_bytes())
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(spotlight.subprocess, "run", compiler)
+    if case in ("prepared", "source-changed"):
+        assert spotlight.build()
+        build.write_bytes(b"partial")
+    if case == "source-changed":
+        code.write_bytes(b"second")
+    if case in ("failed", "symlink"):
+        assert not spotlight.install()
+        assert failures and target.read_bytes() == b"installed"
+        assert not spotlight.SYSTEMD_DEST.exists()
+        return
+
+    assert spotlight.install()
+    assert not target.is_symlink()
+    assert target.read_bytes() == code.read_bytes()
+    assert compiled == ([b"first", b"second"] if case == "source-changed" else [b"first"])
 
 
 def test_spotlight_ukrainian_session_and_fallback(monkeypatch):
