@@ -48,13 +48,14 @@ owning file for values and procedures that change.
 - Limit edits to the request. Check both working trees before editing and preserve
   other contributors’ changes. Review an external contribution’s complete diff,
   including build scripts, dependencies and assets, before executing it.
-- Keep temporary files in a unique, Git-ignored directory under the **starting**
-  checkout’s `build/`. Use ignored `temporal/` if `build` is an executable.
-  Resolve paths and symlinks first. Direct test homes, `TMPDIR`, caches, logs,
-  worktrees and VM overlays there. Clean up on exit, including failure or
-  cancellation. Remove worktrees with `git worktree remove`.
-- Read prepared tools and VM images in place. Writes outside the paired
-  checkouts require explicit permission for the destination.
+- Work in any other directly related repository or project as needed. Ask before
+  writing outside related projects unless the user already authorized the location.
+  Read prepared tools and VM images in place.
+- Resolve paths and symlinks first. Keep each checkout's temporary files in its
+  own isolated, Git-ignored `build/<task>/<run>/` or `TEMP/<task>/<run>/`.
+  Direct test homes, `TMPDIR`, caches, logs, worktrees and VM overlays there.
+  Clean up that run automatically on exit, failure or cancellation. Remove
+  task-owned worktrees with `git worktree remove`.
 - Follow the [communication guide](skills/lester-skills/communication-autonomy/SKILL.md)
   and [skill directory conventions](skills/lester-skills/other-skills.md).
   Select task-specific procedures from the [skill catalog](skills/catalog.md).
