@@ -61,6 +61,7 @@
 </p>
 
 This project customizes the look and feel of your KDE desktop on Linux. It does not include or connect to Apple services. If you need Apple services, [shop directly with Apple](https://www.apple.com/store).
+We're on vacation celebrating and will be back after the 30th.
 
 > [!CAUTION]
 > **Rolling Release Philosophy**
