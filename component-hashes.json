@@ -1,7 +1,7 @@
 {
   "components": {
     "aurorae": "31ce307788bc6c5499fad6e631f54e2e2dd89a1e05b8a486384aef13deb0f511",
-    "clipboard": "e1d09df1f3c94dfd83879c0fafe5b4de9ec8fd2a73cf751eaa60f4bdc3d132d5",
+    "clipboard": "4e89147ff7bf9a9a1ff1f8276baeca18db82758c61a7815793a04a3c8524f2dd",
     "color-schemes": "9ff7c9c263e388f94e14014c33fecd640de386ce6bb261898aeb6ab959d583ce",
     "cursors": "9a28c7460f42af69d5a887431b73ada0df6586d360c691860961c7e9377cb4c7",
     "desktop-widgets": "5290185628508f6214b29fea25dce6a12ab6ebce2312c8d61d363970dc7f8e7e",
@@ -46,7 +46,7 @@
     "recipe/acrylic_glass": "9ef5f2d6982d2ec31f70d0da62facaa4d2c96f58e12554bb4998445ce64e41d7",
     "recipe/apply": "5064c1a20ba39f59a8dc509d949b8018b13d5f155c6027677c624c4990b0a937",
     "recipe/apps": "a658784b9be9c1cfab1d59b5ebdfbbb06ca7d64cd3fc01e638e9e75022d0bd27",
-    "recipe/clipboard": "a58c3f881115f24391287732cf1c7caf8762ee985bf0ef139c92e737b50a6122",
+    "recipe/clipboard": "4257d5482cc697726bcae5f108cb2cb5c0196c2796433ed8d764a79d5f1b79a7",
     "recipe/color_schemes": "d36caaca16e6e478654436786cb74809769de0e9dacdda3f9b9f12d64d336451",
     "recipe/cursors": "72cfee641bba0a57253be51afe641e7c68b342b1f97a131eba3beaeab7781d05",
     "recipe/firefox": "dcbbea84d90cbba205bef3f893d79ac82a45fd3e3eae01659879e2a032ccbe0f",
@@ -67,13 +67,13 @@
     "recipe/rounded_corners": "a92594e87c3ad35459346aea34a8f903b62ff39a782f76319eccc34f2c3f56d2",
     "recipe/sddm": "254fd63d0595ba1689995a9abfe54c8f219dbe52e88648fc10471bb285e8c82f",
     "recipe/sounds": "55080fe5b2c5121c23e3ab86ed4e377e294027224e333aa3e051e1bed7e9fbe7",
-    "recipe/spotlight": "2ecadfa331ce1e78b6835913d72114d7d1ac7a68697d3956c3da422351f0065a",
+    "recipe/spotlight": "9044e8ca93d0913c118969a2e535439672451111eadaca807f71d34452d04d98",
     "recipe/terminal": "a770d12a570cec5c271023fbab12e2f6b1e19447b6d50b4905644fd04874ac9c",
     "recipe/theme_switch": "8e468aa59038d7d7001b32f5c8ccf8f5e12b9b2f958d29df85c80967efccb355",
     "recipe/wallpapers": "ec02f0632aa482800c05e7dc0fb33fa944760c44440e5eaa79b86dd10064108a",
     "recipe/window_decorations": "c9805559a33af2d739743c11941de1e4b801c969b98daf4330178a05bb100aa1",
     "sounds": "58b206f3269917144b5568b4ecb69edd89e3316a2c622d2d711d31ccf33b8ff7",
-    "spotlight": "326bf1ac78120310992b20cee4279af820aee4f498fa67ee34291c0b6e8679ec",
+    "spotlight": "5e7667232e43e4de6857262faf9611d77b4412b9ae3ee7c65e98ef7f27e4c2d0",
     "terminal": "c8a6b1854f4883862196273db07577d87e0b925788978699e30b66a82388712d",
     "wallpapers": "ed92cc5e326b2e612a06f27ab1341d92b2a05856eab01a2bd38098895b3d089a"
   },

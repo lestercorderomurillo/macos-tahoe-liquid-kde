@@ -57,6 +57,8 @@ _PROXY_ENV = tuple(name for base in ("http_proxy", "https_proxy", "ftp_proxy",
                                      "all_proxy", "no_proxy")
                    for name in (base, base.upper()))
 
+_PREBUILT_ENV = ("MTTKDE_PREBUILT_URL", "MTTKDE_NO_PREBUILT")
+
 _SUPERVISOR_POLL_SECONDS = 0.05
 
 
@@ -258,7 +260,7 @@ def escalated_command_for_action(
 
     headless_pairs = [f"MTTKDE_LANGUAGE={shlex.quote(effective_language(get_language()))}"]
     headless_pairs += [f"{name}={shlex.quote(os.environ[name])}"
-                       for name in _PROXY_ENV if os.environ.get(name)]
+                       for name in (*_PROXY_ENV, *_PREBUILT_ENV) if os.environ.get(name)]
     if headless:
         if progress_file is None or cancel_file is None:
             raise ValueError(
