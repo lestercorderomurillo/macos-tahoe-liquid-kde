@@ -37,6 +37,7 @@ from steps._helpers import (
 
 SHADERS = (
     "tahoe-glass-surface.frag.qsb",
+    "tahoe-cover-art.frag.qsb",
 )
 LOCALE_REL = Path("uk/LC_MESSAGES/golden_gate_lockscreen.mo")
 RECEIPT_NAME = "lockscreen-state.json"
@@ -179,7 +180,7 @@ def _uses_image_wallpaper(config_home: Path) -> bool:
     parser = configparser.ConfigParser(interpolation=None)
     try:
         parser.read(config_home / "kscreenlockerrc", encoding="utf-8")
-        return parser.get("Greeter", "WallpaperPlugin", fallback="") in ("", "org.kde.image")
+        return parser.get("Greeter", "WallpaperPlugin", fallback="").strip() in ("", "org.kde.image")
     except (OSError, configparser.Error):
         return False
 

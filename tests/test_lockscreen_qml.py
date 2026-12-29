@@ -14,10 +14,62 @@ from __future__ import annotations
 import os
 import shlex
 import shutil
+import struct
 import subprocess
+import zlib
 from pathlib import Path
 
 import pytest
+
+
+def _write_solid_png(path: Path, width: int, height: int) -> Path:
+    """Write a minimal valid RGB PNG of the requested dimensions (stdlib only)."""
+    raw_row = b"\x00" + (b"\x40\x80\xc0" * width)
+    compressed = zlib.compress(raw_row * height, level=1)
+
+    def _chunk(tag: bytes, payload: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(payload))
+            + tag
+            + payload
+            + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+        )
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    data = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", compressed) + _chunk(b"IEND", b"")
+    path.write_bytes(data)
+    return path
+
+
+def _write_circular_logo_png(path: Path, width: int, height: int) -> Path:
+    """Write a minimal valid RGBA PNG with transparent corners and an opaque
+    centered circle (mirrors Chromium's 256x256 app logo placeholder)."""
+    cx = (width - 1) / 2.0
+    cy = (height - 1) / 2.0
+    radius_sq = (min(width, height) * 0.42) ** 2
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)
+        dy_sq = (y - cy) ** 2
+        for x in range(width):
+            if (x - cx) ** 2 + dy_sq <= radius_sq:
+                rows.extend(b"\x42\x85\xf4\xff")
+            else:
+                rows.extend(b"\x00\x00\x00\x00")
+    compressed = zlib.compress(bytes(rows), level=1)
+
+    def _chunk(tag: bytes, payload: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(payload))
+            + tag
+            + payload
+            + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+        )
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    data = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", compressed) + _chunk(b"IEND", b"")
+    path.write_bytes(data)
+    return path
 
 
 @pytest.fixture(scope="module")
@@ -58,12 +110,28 @@ def _run_lockscreen_probe(
     probe_dir = repo / "tests/qml"
     assert (probe_dir / "LockScreenProbe.qml").is_file()
 
+    extra_props = ""
+    if scenario == "mpris_artwork_prefers_highest_resolution_and_mipmap":
+        art_dir = tmp_path / "art"
+        art_dir.mkdir(parents=True, exist_ok=True)
+        fav = _write_solid_png(art_dir / "favicon_32.png", 32, 32)
+        low = _write_solid_png(art_dir / "cover_96.png", 96, 96)
+        high = _write_solid_png(art_dir / "cover_320.png", 320, 320)
+        chrome_logo = _write_circular_logo_png(art_dir / "chrome_logo_256.png", 256, 256)
+        extra_props = (
+            f'    faviconArtUrl: "{fav.as_uri()}"\n'
+            f'    lowResArtUrl: "{low.as_uri()}"\n'
+            f'    highResArtUrl: "{high.as_uri()}"\n'
+            f'    chromeLogoArtUrl: "{chrome_logo.as_uri()}"\n'
+        )
+
     wrapper = tmp_path / f"run_{scenario}.qml"
     wrapper.write_text(
         f'import QtQuick\n'
         f'import "{probe_dir.as_uri()}" as Probes\n'
         f'Probes.LockScreenProbe {{\n'
         f'    probeScenarioEnv: "{scenario}"\n'
+        f'{extra_props}'
         f'}}\n',
         encoding="utf-8",
     )
@@ -99,10 +167,13 @@ def _run_lockscreen_probe(
         "pam_prompt_gating_and_timeout_queue",
         "pam_info_error_and_caps_lock_status",
         "mpris_now_playing_card_visibility_and_controls",
+        "mpris_artwork_prefers_highest_resolution_and_mipmap",
         "video_wallpaper_fallback_without_multimedia",
         "top_status_bar_and_promptless_unlock",
         "dual_view_wallpaper_non_destructive",
         "each_view_keeps_its_own_wallpaper",
+        "unlock_spinner_and_rolling_clock_digits",
+        "clock_12h_24h_auto_and_length_transitions",
     ],
 )
 def test_lockscreen_offscreen_qml_probe(

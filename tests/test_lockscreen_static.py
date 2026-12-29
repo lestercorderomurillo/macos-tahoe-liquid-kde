@@ -24,7 +24,7 @@ FORBIDDEN_TAG = "TAHOE" + "DBG"
 
 
 def _find_qmllint() -> str | None:
-    for candidate in ("qmllint6", "/usr/lib/qt6/bin/qmllint", "qmllint"):
+    for candidate in ("qmllint6", "/usr/lib64/qt6/bin/qmllint", "/usr/lib/qt6/bin/qmllint", "qmllint"):
         found = shutil.which(candidate)
         if found:
             return found
@@ -115,7 +115,7 @@ def test_lockscreen_uses_qtquick_effects_without_qt5compat_or_static_multimedia(
         "blurred backdrops are never flipped vertically on OpenGL"
     )
     shader_dir = repo / "src/offline/lockscreen/shaders"
-    for base in ("tahoe-glass-surface.frag",):
+    for base in ("tahoe-glass-surface.frag", "tahoe-cover-art.frag"):
         src_path = shader_dir / base
         qsb_path = shader_dir / f"{base}.qsb"
         assert src_path.is_file(), f"Missing GLSL shader source: {src_path}"
@@ -125,12 +125,21 @@ def test_lockscreen_uses_qtquick_effects_without_qt5compat_or_static_multimedia(
         assert f'Qt.resolvedUrl("shaders/{base}.qsb")' in qml, (
             f"LockScreen.qml must load shaders/{base}.qsb via Qt.resolvedUrl"
         )
-    # Clean macOS UX contracts: arrow-less password pill, clean bottom edge,
-    # and top-right Liquid Glass Keyboard / Wi-Fi / Battery status bar.
-    assert "lockSubmitButton" not in qml
+    # Authentic Tahoe UX contracts: inline submit arrow, inline Caps Lock
+    # icon, fade-to-spinner unlock indicator, rolling clock digits, clean bottom
+    # edge, and top-right Liquid Glass Keyboard / Wi-Fi / Battery status bar.
     assert "lockSessionActionsRow" not in qml
-    for token in ("lockTopStatusRow", "lockKeyboardButton", "lockWifiPill", "lockBatteryPill"):
-        assert token in qml, f"Missing expected LockScreen status bar token: {token}"
+    for token in (
+        "lockSubmitButton",
+        "lockCapsLockBadge",
+        "lockAuthSpinner",
+        "RollingClockChar",
+        "lockTopStatusRow",
+        "lockKeyboardButton",
+        "lockWifiPill",
+        "lockBatteryPill",
+    ):
+        assert token in qml, f"Missing expected LockScreen contract token: {token}"
 
 
 def test_lockscreen_preserves_kscreenlocker_and_golden_gate_contract(repo: Path) -> None:
@@ -201,6 +210,31 @@ def test_lockscreen_sources_carry_copyright_and_provenance_notice(repo: Path) ->
         "Missing upstream COPYRIGHT AND PROVENANCE NOTICE header:\n  "
         + "\n  ".join(missing)
     )
+
+
+def test_lockscreen_cover_art_shader_and_firefox_companion_contract(repo: Path) -> None:
+    """Cover art shader uses pure 4x4 Gaussian downscale + 9-tap Catmull-Rom
+    bicubic (zero CAS/sharpenAmt) and the MPRIS companion bridge resolves
+    Firefox unique D-Bus names via Unix PID."""
+    frag = (repo / "src/offline/lockscreen/shaders/tahoe-cover-art.frag").read_text(encoding="utf-8")
+    qml = (repo / "src/offline/lockscreen/LockScreen.qml").read_text(encoding="utf-8")
+
+    assert "sampleCatmullRom" in frag and "sampleDownscale" in frag, (
+        "tahoe-cover-art.frag must provide both 4x4 Gaussian downscale and 9-tap Catmull-Rom resampling"
+    )
+    assert "sampleBicubicCAS" not in frag and "sharpenAmt" not in frag, (
+        "tahoe-cover-art.frag must stay free of CAS sharpening and unused sharpenAmt uniforms"
+    )
+    assert "sharpenAmt" not in qml, (
+        "LockScreen.qml cover shaders must not declare unused sharpenAmt uniforms"
+    )
+    assert "GetConnectionUnixProcessID" in qml, (
+        "mediaCompanionHost must fall back to org.freedesktop.DBus.GetConnectionUnixProcessID "
+        "for browsers like Firefox whose MPRIS bus name uses a D-Bus unique name instead of a PID"
+    )
+    assert "signature: '(s)'" in qml
+    assert "seq !== companionBridge.requestSeq || companionBridge.serviceName.length > 0" in qml
+    assert "org.mpris.MediaPlayer2.plasma-browser-integration-" in qml
 
 
 def test_lockscreen_component_manifest_is_up_to_date(repo: Path) -> None:

@@ -5,13 +5,16 @@
 // A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-// macOS Tahoe Liquid Glass login screen for SDDM 0.21+ (Qt 6 / Wayland & X11):
-// Clean macOS CurveRendering clock/date typography, Liquid Glass (.frag.qsb +
-// MultiEffect fallback) top-right Keyboard/Wi-Fi/Battery status bar & arrow-less
-// password pill, progressive backdrop blur + OutQuint zoom while typing, and
-// smooth vertical account selection with manual "Other..." sign-in.
+// Tahoe Liquid Glass login screen for SDDM 0.21+ (Qt 6 / Wayland & X11):
+// Clean CurveRendering clock/date typography with per-digit rolling minute
+// transitions and automatic locale-aware 12h/24h formatting, Liquid Glass
+// (.frag.qsb + MultiEffect fallback) top-right Keyboard/Wi-Fi/Battery status
+// bar, password pill with inline Caps Lock indicator, inline submit arrow and
+// fade-to-spinner sign-in transition, and smooth vertical account selection
+// with manual "Other..." sign-in.
 // Clock typography, vertical account picker transitions, compact password pill
-// proportions, and secret auto-clear UX inspired by @0LostConnection (PR #231).
+// proportions, inline pill controls, rolling clock digits, and secret
+// auto-clear UX inspired by @0LostConnection (PR #231 & PR #236 review).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -33,6 +36,8 @@ Item {
     property var configOverride: null
     property var capsLockOverride: null
     property url backgroundOverride: ""
+    property string clockLocaleOverride: ""
+    property bool freezeClockForTest: false
     property bool suppressFocusTimerForTest: false
 
     // Observable runtime state.
@@ -60,6 +65,7 @@ Item {
     readonly property var availableFonts: Qt.fontFamilies()
 
     // Resolve SDDM context properties safely without shadowing them.
+    // qmllint disable unqualified
     readonly property var activeSddm: sddmOverride !== null
         ? sddmOverride
         : (typeof sddm !== "undefined" ? sddm : null)
@@ -75,12 +81,28 @@ Item {
     readonly property var activeConfig: configOverride !== null
         ? configOverride
         : (typeof config !== "undefined" ? config : null)
+    // qmllint enable unqualified
 
     function cfgString(key, fallback) {
         if (!activeConfig || activeConfig[key] === undefined || activeConfig[key] === null) {
             return fallback;
         }
-        const value = String(activeConfig[key]).trim();
+        const raw = activeConfig[key];
+        // SDDM's QSettings-backed ThemeConfig splits unquoted comma-containing
+        // values (such as dateFormat=dddd, d MMMM) into a C++ QStringList
+        // sequence (where Array.isArray is false in Qt 6 QML), stripping the
+        // space after the comma when coerced with String(raw).
+        let value = "";
+        if (Array.isArray(raw) || (typeof raw === "object" && typeof raw.length === "number")) {
+            const parts = [];
+            for (let i = 0; i < raw.length; ++i) {
+                const part = String(raw[i]).trim();
+                if (part.length > 0) parts.push(part);
+            }
+            value = parts.join(", ");
+        } else {
+            value = String(raw).trim();
+        }
         return value.length > 0 ? value : fallback;
     }
 
@@ -103,8 +125,40 @@ Item {
     readonly property string textFamily: availableFonts.indexOf(configuredText) >= 0 ? configuredText : displayFamily
 
     readonly property bool showClockSetting: cfgBool("showClock", true)
-    readonly property string clockFormatSetting: cfgString("clockFormat", "HH:mm")
+    readonly property string clockFormatSetting: cfgString("clockFormat", "auto")
     readonly property string dateFormatSetting: cfgString("dateFormat", "dddd, d MMMM")
+    readonly property var activeClockLocale: clockLocaleOverride.length > 0
+        ? Qt.locale(clockLocaleOverride)
+        : Qt.locale()
+    readonly property bool clockTwelveHour: /ap/i.test(activeClockLocale.timeFormat(Locale.ShortFormat))
+
+    function formatClockTime(date, locale, explicitFormat, twelveHour) {
+        const fmt = String(explicitFormat || "").trim();
+        if (fmt.length > 0 && fmt.toLowerCase() !== "auto") {
+            return locale.toString(date, fmt);
+        }
+        if (!twelveHour) {
+            return locale.toString(date, "HH:mm");
+        }
+        // Qt's "h" only uses 1-12 when an AM/PM token is present in the format;
+        // normalize the hour on a DST-safe reference date so 12h locales display
+        // "12:05" / "1:05" cleanly without a large AM/PM suffix.
+        const h12 = (date.getHours() % 12) || 12;
+        return locale.toString(new Date(2000, 0, 1, h12, date.getMinutes(), 0), "h:mm");
+    }
+
+    function clockCharSlots(text) {
+        const str = String(text || "");
+        const colonIdx = str.indexOf(":");
+        const out = [];
+        if (colonIdx === 1) {
+            out.push("");
+        }
+        for (let i = 0; i < str.length; ++i) {
+            out.push(str.charAt(i));
+        }
+        return out;
+    }
     readonly property bool showOtherUserSetting: cfgBool("showOtherUser", true)
     readonly property string backgroundType: cfgString("type", "image")
     readonly property color fallbackBackgroundColor: cfgString("color", "#101520")
@@ -154,7 +208,7 @@ Item {
     readonly property bool showUserList: !manualUserMode && enumerableUsers
     readonly property bool canChooseAccount: enumerableUsers && (userCount > 1 || showOtherUserSetting)
 
-    readonly property Item activeUserEntry: showUserList && currentUserIndex >= 0 && currentUserIndex < userRepeater.count
+    readonly property var activeUserEntry: showUserList && currentUserIndex >= 0 && currentUserIndex < userRepeater.count
         ? userRepeater.itemAt(currentUserIndex)
         : null
     readonly property string selectedUsername: showUserList
@@ -168,14 +222,26 @@ Item {
     readonly property string selectedUserIcon: showUserList && activeUserEntry
         ? String(activeUserEntry.iconPath || "")
         : ""
-    readonly property url selectedAvatarUrl: {
-        if (selectedUserIcon.length === 0) return "";
-        if (selectedUserIcon.indexOf("://") >= 0) return selectedUserIcon;
-        if (selectedUserIcon.startsWith("/")) {
-            return "file://" + selectedUserIcon.split("/").map(encodeURIComponent).join("/");
+    function resolveAvatarUrl(rawIcon) {
+        const icon = String(rawIcon || "").trim();
+        if (icon.length === 0) return "";
+        // SDDM's UserModel supplies /usr/share/sddm/faces/.face.icon (or
+        // root.face.icon) when a user has no personal avatar; treat those
+        // generic stock silhouettes as empty so AvatarCircle shows the same
+        // unified macOS monogram fallback as LockScreen.qml.
+        const lower = icon.toLowerCase();
+        if (lower.indexOf("/sddm/faces/.face.icon") >= 0
+                || lower.indexOf("/sddm/faces/root.face.icon") >= 0) {
+            return "";
         }
-        return Qt.resolvedUrl(selectedUserIcon);
+        if (icon.indexOf("://") >= 0) return icon;
+        if (icon.startsWith("/")) {
+            return "file://" + icon.split("/").map(encodeURIComponent).join("/");
+        }
+        return Qt.resolvedUrl(icon);
     }
+
+    readonly property url selectedAvatarUrl: resolveAvatarUrl(selectedUserIcon)
 
     readonly property int sessionCount: sessionRepeater.count
 
@@ -322,11 +388,12 @@ Item {
     property date now: new Date()
     Timer {
         interval: 1000
-        running: true
+        running: !root.freezeClockForTest
         repeat: true
         onTriggered: root.now = new Date()
     }
 
+    // qmllint disable unqualified
     function sddmText(text) {
         if (typeof textConstants !== "undefined" && textConstants) {
             if (text === "Enter Password" && textConstants.password) return String(textConstants.password);
@@ -337,6 +404,7 @@ Item {
         }
         return text;
     }
+    // qmllint enable unqualified
 
     function glyphFillPath(name) {
         if (name === "user") {
@@ -348,6 +416,9 @@ Item {
         if (name === "bolt") {
             return "M13.3 3.2L6.8 13h4.5l-.9 7.8L17.2 11h-4.5l.6-7.8Z";
         }
+        if (name === "capslock") {
+            return "M12 3.8L4.2 12.0h4.3v4.0h7.0v-4.0h4.3Z M8.5 18.0h7.0v2.6H8.5Z";
+        }
         return "";
     }
 
@@ -357,6 +428,9 @@ Item {
         }
         if (name === "check") {
             return "M5 12.5L9.8 17.2L19 7.8";
+        }
+        if (name === "arrow-right") {
+            return "M6.2 12H17.8 M12.8 7.0L17.8 12L12.8 17.0";
         }
         if (name === "wifi") {
             return "M2.4 9.0a13.6 13.6 0 0 1 19.2 0 M5.8 12.4a8.9 8.9 0 0 1 12.4 0 M9.1 15.7a4.2 4.2 0 0 1 5.8 0";
@@ -400,9 +474,10 @@ Item {
         } else {
             idleTimer.stop();
         }
-        // Without a username yet, refocusing would send the rest of a password
-        // being typed into the unmasked username field.
-        if (!passwordField.activeFocus) {
+        // Preserve focus if the user is already typing in either input field so
+        // typing a password before a username (or typing a username after idle)
+        // never bounces focus into the other field.
+        if (!passwordField.activeFocus && !usernameField.activeFocus) {
             focusPrimaryInput();
         }
     }
@@ -948,11 +1023,187 @@ Item {
             ShapePath {
                 fillColor: "transparent"
                 strokeColor: glyph.strokeData.length > 0 ? glyph.color : "transparent"
-                strokeWidth: 2.0
+                strokeWidth: glyph.glyphName === "arrow-right" ? 2.1 : 2.0
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.RoundJoin
                 PathSvg { path: glyph.strokeData }
             }
+        }
+    }
+
+    // ── Circular Sign-In Progress Spinner ────────────────────────────────────
+    component TahoeSpinner: Item {
+        id: spinner
+        property bool running: true
+        property int step: 0
+        width: 24
+        height: 24
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: Qt.rgba(0.08, 0.09, 0.11, 0.64)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.16)
+        }
+
+        Item {
+            anchors.centerIn: parent
+            width: 18
+            height: 18
+
+            Repeater {
+                model: 8
+                delegate: Item {
+                    id: spokeHost
+                    required property int index
+                    anchors.fill: parent
+                    rotation: index * 45
+
+                    Rectangle {
+                        readonly property int trail: (spinner.step - spokeHost.index + 8) % 8
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.top: parent.top
+                        anchors.topMargin: 1.5
+                        width: 1.8
+                        height: 4.8
+                        radius: 0.9
+                        color: "white"
+                        opacity: Math.max(0.18, 1.0 - trail * 0.115)
+                    }
+                }
+            }
+        }
+
+        Timer {
+            interval: 85
+            repeat: true
+            running: spinner.running && spinner.visible
+            onTriggered: spinner.step = (spinner.step + 1) % 8
+        }
+    }
+
+    // ── Per-Digit Upward Rolling Clock Character ─────────────────────────────
+    component RollingClockChar: Item {
+        id: slot
+        property string targetChar: ""
+        property string fontFamily: root.clockFamily
+        property real pixelSize: 96
+        property color textColor: Qt.rgba(1, 1, 1, 0.76)
+        property color shadowColor: Qt.rgba(0, 0, 0, 0.14)
+        property real slideDistance: Math.round(pixelSize * 0.22)
+        property int transitionDuration: 480
+
+        property string currentChar: ""
+        property string outgoingChar: ""
+        property bool initialized: false
+        property bool animating: false
+        property real progress: 1.0
+
+        readonly property bool hasVisibleGlyph: currentChar.length > 0 || (animating && outgoingChar.length > 0)
+        readonly property real activeMetricWidth: metricsText.text.length > 0 ? Math.max(1, metricsText.implicitWidth) : 0
+        readonly property real animatedWidth: {
+            if (!hasVisibleGlyph) return 0;
+            if (currentChar.length > 0 && outgoingChar.length === 0 && animating) {
+                return Math.max(1, Math.round(activeMetricWidth * progress));
+            }
+            if (currentChar.length === 0 && outgoingChar.length > 0 && animating) {
+                return Math.max(0, Math.round(activeMetricWidth * (1.0 - progress)));
+            }
+            return activeMetricWidth;
+        }
+
+        visible: hasVisibleGlyph
+        implicitWidth: animatedWidth
+        implicitHeight: hasVisibleGlyph ? Math.max(1, metricsText.implicitHeight) : 0
+        width: implicitWidth
+        height: implicitHeight
+        clip: true
+
+        onTargetCharChanged: {
+            if (!initialized) {
+                currentChar = targetChar;
+                outgoingChar = "";
+                progress = 1.0;
+                animating = false;
+                initialized = true;
+                return;
+            }
+            if (targetChar === currentChar) {
+                return;
+            }
+            outgoingChar = currentChar;
+            currentChar = targetChar;
+            rollAnim.stop();
+            progress = 0.0;
+            animating = true;
+            rollAnim.start();
+        }
+
+        Component.onCompleted: {
+            if (!initialized) {
+                currentChar = targetChar;
+                initialized = true;
+            }
+        }
+
+        NumberAnimation {
+            id: rollAnim
+            target: slot
+            property: "progress"
+            from: 0.0
+            to: 1.0
+            duration: slot.transitionDuration
+            easing.type: Easing.InOutCubic
+            onStopped: {
+                if (slot.progress >= 0.999) {
+                    slot.animating = false;
+                    slot.outgoingChar = "";
+                }
+            }
+        }
+
+        Text {
+            id: metricsText
+            visible: false
+            text: slot.currentChar.length > 0 ? slot.currentChar : slot.outgoingChar
+            font.family: slot.fontFamily
+            font.weight: Font.Bold
+            font.pixelSize: slot.pixelSize
+            renderType: Text.CurveRendering
+            style: Text.Raised
+        }
+
+        Text {
+            id: outgoingText
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: -slot.slideDistance * slot.progress
+            visible: slot.animating && slot.outgoingChar.length > 0
+            opacity: Math.max(0.0, 1.0 - slot.progress * 1.20)
+            text: slot.outgoingChar
+            font.family: slot.fontFamily
+            font.weight: Font.Bold
+            font.pixelSize: slot.pixelSize
+            color: slot.textColor
+            renderType: Text.CurveRendering
+            style: Text.Raised
+            styleColor: slot.shadowColor
+        }
+
+        Text {
+            id: incomingText
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: slot.animating ? slot.slideDistance * (1.0 - slot.progress) : 0
+            visible: slot.currentChar.length > 0
+            opacity: slot.animating ? Math.min(1.0, Math.max(0.0, (slot.progress - 0.10) / 0.85)) : 1.0
+            text: slot.currentChar
+            font.family: slot.fontFamily
+            font.weight: Font.Bold
+            font.pixelSize: slot.pixelSize
+            color: slot.textColor
+            renderType: Text.CurveRendering
+            style: Text.Raised
+            styleColor: slot.shadowColor
         }
     }
 
@@ -1153,8 +1404,8 @@ Item {
             radius: width / 2
             visible: avImage.status !== Image.Ready
             gradient: Gradient {
-                GradientStop { position: 0.0; color: "#7aa6e0" }
-                GradientStop { position: 1.0; color: "#3b5680" }
+                GradientStop { position: 0.0; color: "#9ea6b2" }
+                GradientStop { position: 1.0; color: "#6b7380" }
             }
         }
 
@@ -1182,6 +1433,8 @@ Item {
             anchors.fill: parent
             asynchronous: true
             cache: false
+            smooth: true
+            mipmap: true
             fillMode: Image.PreserveAspectCrop
             source: av.pictureUrl
             sourceSize: Qt.size(Math.ceil(128 * root.dpr), Math.ceil(128 * root.dpr))
@@ -1209,7 +1462,7 @@ Item {
             radius: width / 2
             color: "transparent"
             border.width: 1.25
-            border.color: Qt.rgba(1, 1, 1, 0.46)
+            border.color: Qt.rgba(1, 1, 1, 0.48)
         }
     }
 
@@ -1218,12 +1471,13 @@ Item {
     component TransitionPanel: FocusScope {
         id: panel
         required property bool shown
+        property bool keepVisibleOnSuccess: false
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Math.max(32, Math.round(root.height * 0.068))
         enabled: shown && !root.loginSucceeded
-        visible: shown || opacity > 0.01
-        opacity: shown && !root.loginSucceeded ? 1.0 : 0.0
+        visible: (shown && (keepVisibleOnSuccess || !root.loginSucceeded)) || opacity > 0.01
+        opacity: shown && (keepVisibleOnSuccess || !root.loginSucceeded) ? 1.0 : 0.0
         scale: shown ? 1.0 : 0.975
         transformOrigin: Item.Bottom
 
@@ -1275,7 +1529,11 @@ Item {
                 id: keyboardButton
                 objectName: "sddmKeyboardButton"
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: keyboardRow.implicitWidth + 8
+                leftPadding: 8
+                rightPadding: 8
+                topPadding: 0
+                bottomPadding: 0
+                implicitWidth: keyboardRow.implicitWidth + leftPadding + rightPadding
                 implicitHeight: 22
                 hoverEnabled: true
                 focusPolicy: Qt.TabFocus
@@ -1294,28 +1552,33 @@ Item {
                     Behavior on color { ColorAnimation { duration: 120 } }
                 }
 
-                contentItem: Row {
-                    id: keyboardRow
-                    anchors.centerIn: parent
-                    spacing: 5
+                contentItem: Item {
+                    implicitWidth: keyboardRow.implicitWidth
+                    implicitHeight: keyboardRow.implicitHeight
 
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.activeKeyboardShortName
-                        color: "white"
-                        font.family: root.textFamily
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                        style: root.softwareRendering ? Text.Raised : Text.Normal
-                        styleColor: "#66000000"
-                    }
+                    Row {
+                        id: keyboardRow
+                        anchors.centerIn: parent
+                        spacing: 5
 
-                    TahoeGlyph {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 15
-                        height: 15
-                        glyphName: "keyboard"
-                        opacity: 0.94
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: root.activeKeyboardShortName
+                            color: "white"
+                            font.family: root.textFamily
+                            font.pixelSize: 12
+                            font.weight: Font.Medium
+                            style: root.softwareRendering ? Text.Raised : Text.Normal
+                            styleColor: "#66000000"
+                        }
+
+                        TahoeGlyph {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 15
+                            height: 15
+                            glyphName: "keyboard"
+                            opacity: 0.94
+                        }
                     }
                 }
             }
@@ -1473,7 +1736,7 @@ Item {
         spacing: -Math.round(clockPixelSize * 0.14)
         transformOrigin: Item.Top
         visible: root.showClockSetting
-        opacity: root.loginSucceeded ? 0.0 : 1.0
+        opacity: 1.0
         scale: 1.0
 
         Behavior on opacity { NumberAnimation { duration: 420; easing.type: Easing.OutQuint } }
@@ -1483,30 +1746,45 @@ Item {
             id: dateText
             objectName: "sddmDateText"
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.locale().toString(root.now, root.dateFormatSetting)
+            text: root.activeClockLocale.toString(root.now, root.dateFormatSetting)
             font.capitalization: Font.Capitalize
             color: "#e6ffffff"
             font.family: root.displayFamily
             font.pixelSize: clockColumn.datePixelSize
             font.weight: Font.DemiBold
+            font.letterSpacing: 0.45
+            font.wordSpacing: 1.5
             renderType: Text.CurveRendering
             style: Text.Raised
             styleColor: "#28000000"
         }
 
-        Text {
+        Row {
             id: clockText
             objectName: "sddmClockText"
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.locale().toString(root.now, root.clockFormatSetting)
-            font.family: root.clockFamily
-            font.weight: Font.Bold
-            font.pixelSize: clockColumn.clockPixelSize
-            font.letterSpacing: -clockColumn.clockPixelSize * 0.025
-            color: Qt.rgba(1, 1, 1, 0.76)
-            renderType: Text.CurveRendering
-            style: Text.Raised
-            styleColor: Qt.rgba(0, 0, 0, 0.14)
+            readonly property string text: root.formatClockTime(
+                root.now,
+                root.activeClockLocale,
+                root.clockFormatSetting,
+                root.clockTwelveHour
+            )
+            readonly property var slots: root.clockCharSlots(text)
+            spacing: -Math.round(clockColumn.clockPixelSize * 0.025)
+
+            Repeater {
+                id: clockDigitRepeater
+                model: clockText.slots.length
+                delegate: RollingClockChar {
+                    required property int index
+                    objectName: "sddmClockDigit_" + index
+                    targetChar: index < clockText.slots.length ? clockText.slots[index] : ""
+                    fontFamily: root.clockFamily
+                    pixelSize: clockColumn.clockPixelSize
+                    textColor: Qt.rgba(1, 1, 1, 0.76)
+                    shadowColor: Qt.rgba(0, 0, 0, 0.14)
+                }
+            }
         }
     }
 
@@ -1552,14 +1830,7 @@ Item {
                 readonly property string tileRealName: rec && rec.realName !== undefined && String(rec.realName).length > 0
                     ? String(rec.realName) : tileUserName
                 readonly property string tileIconRaw: rec && rec.icon !== undefined ? String(rec.icon) : ""
-                readonly property url tileAvatarUrl: {
-                    if (tileIconRaw.length === 0) return "";
-                    if (tileIconRaw.indexOf("://") >= 0) return tileIconRaw;
-                    if (tileIconRaw.startsWith("/")) {
-                        return "file://" + tileIconRaw.split("/").map(encodeURIComponent).join("/");
-                    }
-                    return Qt.resolvedUrl(tileIconRaw);
-                }
+                readonly property url tileAvatarUrl: root.resolveAvatarUrl(tileIconRaw)
 
                 width: accountListView.width
                 height: 54
@@ -1640,11 +1911,12 @@ Item {
         }
     }
 
-    // ── Bottom-Center macOS Sign-In Panel (clean arrow-less Liquid Glass pill)
+    // ── Bottom-Center Sign-In Panel (Liquid Glass pill + spinner handoff) ──
     TransitionPanel {
         id: loginPanel
         objectName: "sddmLoginColumn"
         shown: !root.choosingAccount
+        keepVisibleOnSuccess: true
         width: Math.min(root.width, 320)
         height: loginStack.implicitHeight
 
@@ -1678,9 +1950,10 @@ Item {
 
                 AvatarCircle {
                     id: accountAvatar
+                    objectName: "sddmAccountAvatar"
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
-                    width: 52
+                    width: 56
                     title: root.showUserList ? root.selectedRealName : "?"
                     pictureUrl: root.showUserList ? root.selectedAvatarUrl : ""
                     showGenericUserIcon: !root.showUserList
@@ -1727,6 +2000,8 @@ Item {
                 width: 168
                 height: 26
                 visible: !root.showUserList
+                opacity: (root.authBusy || root.loginSucceeded) ? 0.0 : 1.0
+                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
                 GlassSurface {
                     anchors.fill: parent
@@ -1828,155 +2103,232 @@ Item {
                 }
             }
 
-            // Clean arrow-less macOS Liquid Glass Password Pill (submit with Enter).
+            // Liquid Glass Password Pill with inline Caps Lock icon, inline
+            // right-aligned submit arrow, and fade-to-spinner sign-in slot.
             Item {
-                id: passwordPill
-                objectName: "sddmPasswordPill"
+                id: passwordSlot
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 168
                 height: 26
+                readonly property bool showSpinner: root.authBusy || root.loginSucceeded
 
-                GlassSurface {
+                Item {
+                    id: passwordPill
+                    objectName: "sddmPasswordPill"
                     anchors.fill: parent
-                    cornerRadius: height / 2
-                    glassTone: 1.0
-                    tintOpacity: 0.26
-                    refractionBand: 11
-                    refractionStrength: 10
-                    chromaticDrift: 0.04
-                    saturation: 1.18
-                    rimStrength: 0.24
-                    shadowStrength: 0.20
-                    focusedRing: false
-                }
+                    readonly property bool submitVisible: passwordField.text.length > 0 && !passwordSlot.showSpinner
+                    readonly property real trailingInset: (submitVisible ? 22 : 0)
+                        + (root.capsLockActive ? 20 : 0)
+                        + ((submitVisible || root.capsLockActive) ? 6 : 11)
+                    opacity: passwordSlot.showSpinner ? 0.0 : 1.0
+                    scale: passwordSlot.showSpinner ? 0.96 : 1.0
+                    visible: opacity > 0.01
+                    enabled: !passwordSlot.showSpinner
 
-                Text {
-                    id: passwordPlaceholder
-                    objectName: "sddmPasswordPlaceholder"
-                    anchors.left: parent.left
-                    anchors.leftMargin: 15
-                    anchors.right: parent.right
-                    anchors.rightMargin: 11
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: passwordField.text.length === 0
-                    text: root.sddmText("Enter Password")
-                    color: Qt.rgba(1, 1, 1, 0.84)
-                    font.family: root.textFamily
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                    style: Text.Raised
-                    styleColor: Qt.rgba(0, 0, 0, 0.16)
-                    elide: Text.ElideRight
-                }
+                    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
-                TextInput {
-                    id: passwordField
-                    objectName: "sddmPasswordField"
-                    anchors.left: parent.left
-                    anchors.leftMargin: 11
-                    anchors.right: parent.right
-                    anchors.rightMargin: 11
-                    anchors.verticalCenter: parent.verticalCenter
-                    echoMode: TextInput.Password
-                    passwordCharacter: "●"
-                    color: "white"
-                    selectionColor: Qt.rgba(1, 1, 1, 0.30)
-                    selectedTextColor: "white"
-                    horizontalAlignment: TextInput.AlignLeft
-                    font.family: root.textFamily
-                    font.pixelSize: text.length > 0 ? 11 : 12
-                    font.letterSpacing: text.length > 0 ? 1.8 : 0
-                    clip: true
-                    enabled: !root.authBusy
-                    cursorVisible: (activeFocus || (focus && !root.manualUserMode)) && enabled
-                    cursorDelegate: Item { width: 0; height: 0 }
+                    GlassSurface {
+                        anchors.fill: parent
+                        cornerRadius: height / 2
+                        glassTone: 1.0
+                        tintOpacity: 0.26
+                        refractionBand: 11
+                        refractionStrength: 10
+                        chromaticDrift: 0.04
+                        saturation: 1.18
+                        rimStrength: 0.24
+                        shadowStrength: 0.20
+                        focusedRing: false
+                    }
 
-                    onActiveFocusChanged: {
-                        if (activeFocus) {
+                    Text {
+                        id: passwordPlaceholder
+                        objectName: "sddmPasswordPlaceholder"
+                        anchors.left: parent.left
+                        anchors.leftMargin: 15
+                        anchors.right: parent.right
+                        anchors.rightMargin: passwordPill.trailingInset
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: passwordField.text.length === 0
+                        text: root.sddmText("Enter Password")
+                        color: Qt.rgba(1, 1, 1, 0.84)
+                        font.family: root.textFamily
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                        style: Text.Raised
+                        styleColor: Qt.rgba(0, 0, 0, 0.16)
+                        elide: Text.ElideRight
+                    }
+
+                    TextInput {
+                        id: passwordField
+                        objectName: "sddmPasswordField"
+                        anchors.left: parent.left
+                        anchors.leftMargin: 11
+                        anchors.right: parent.right
+                        anchors.rightMargin: passwordPill.trailingInset
+                        anchors.verticalCenter: parent.verticalCenter
+                        echoMode: TextInput.Password
+                        passwordCharacter: "●"
+                        color: "white"
+                        selectionColor: Qt.rgba(1, 1, 1, 0.30)
+                        selectedTextColor: "white"
+                        horizontalAlignment: TextInput.AlignLeft
+                        font.family: root.textFamily
+                        font.pixelSize: text.length > 0 ? 11 : 12
+                        font.letterSpacing: text.length > 0 ? 1.8 : 0
+                        clip: true
+                        enabled: !passwordSlot.showSpinner
+                        cursorVisible: (activeFocus || (focus && !root.manualUserMode)) && enabled
+                        cursorDelegate: Item { width: 0; height: 0 }
+
+                        onActiveFocusChanged: {
+                            if (activeFocus) {
+                                caretBlinkTimer.restart();
+                                caretBar.blinkOn = true;
+                            }
+                        }
+                        onTextChanged: {
+                            if (text.length > 0 && !root.promptEngaged) {
+                                root.engagePrompt();
+                            }
+                        }
+                        onTextEdited: {
+                            root.statusMessage = "";
+                            root.statusIsError = false;
+                            root.engagePrompt();
+                            if (text.length > 0) {
+                                secretClearTimer.restart();
+                            } else {
+                                secretClearTimer.stop();
+                            }
                             caretBlinkTimer.restart();
                             caretBar.blinkOn = true;
                         }
-                    }
-                    onTextChanged: {
-                        if (text.length > 0 && !root.promptEngaged) {
-                            root.engagePrompt();
+                        onAccepted: root.submitLogin()
+                        Keys.onEscapePressed: {
+                            if (text.length > 0) {
+                                root.resetToIdle();
+                            } else if (root.canChooseAccount) {
+                                root.showAccounts();
+                            } else {
+                                root.resetToIdle();
+                            }
                         }
-                    }
-                    onTextEdited: {
-                        root.statusMessage = "";
-                        root.statusIsError = false;
-                        root.engagePrompt();
-                        if (text.length > 0) {
-                            secretClearTimer.restart();
-                        } else {
-                            secretClearTimer.stop();
-                        }
-                        caretBlinkTimer.restart();
-                        caretBar.blinkOn = true;
-                    }
-                    onAccepted: root.submitLogin()
-                    Keys.onEscapePressed: {
-                        if (text.length > 0) {
-                            root.resetToIdle();
-                        } else if (root.canChooseAccount) {
-                            root.showAccounts();
-                        } else {
-                            root.resetToIdle();
+
+                        Rectangle {
+                            id: caretBar
+                            objectName: "sddmPasswordCaretBar"
+                            property bool blinkOn: true
+                            x: Math.max(0, Math.min(passwordField.width - width, Math.round(passwordField.cursorRectangle.x)))
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 1.5
+                            height: 14
+                            radius: 0.75
+                            color: "white"
+                            visible: (passwordField.activeFocus || (passwordField.focus && !root.manualUserMode)) && passwordField.enabled
+                            opacity: blinkOn ? 0.96 : 0.0
+
+                            Behavior on opacity { NumberAnimation { duration: 110 } }
+
+                            Timer {
+                                id: caretBlinkTimer
+                                interval: 540
+                                repeat: true
+                                running: caretBar.visible
+                                onTriggered: caretBar.blinkOn = !caretBar.blinkOn
+                            }
                         }
                     }
 
-                    Rectangle {
-                        id: caretBar
-                        objectName: "sddmPasswordCaretBar"
-                        property bool blinkOn: true
-                        x: Math.max(0, Math.min(passwordField.width - width, Math.round(passwordField.cursorRectangle.x)))
+                    // Inline Caps Lock indicator (keycap glyph inside pill,
+                    // immediately left of the submit arrow when text is present).
+                    Item {
+                        id: capsLockBadge
+                        objectName: "sddmCapsLockBadge"
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 1.5
-                        height: 14
-                        radius: 0.75
-                        color: "white"
-                        visible: (passwordField.activeFocus || (passwordField.focus && !root.manualUserMode)) && passwordField.enabled
-                        opacity: blinkOn ? 0.96 : 0.0
+                        anchors.right: parent.right
+                        anchors.rightMargin: passwordPill.submitVisible ? 26 : 6
+                        width: 16
+                        height: 16
+                        visible: root.capsLockActive && !passwordSlot.showSpinner
+                        Accessible.role: Accessible.Indicator
+                        Accessible.name: root.sddmText("Caps Lock is on")
 
-                        Behavior on opacity { NumberAnimation { duration: 110 } }
+                        Behavior on anchors.rightMargin {
+                            NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                        }
 
-                        Timer {
-                            id: caretBlinkTimer
-                            interval: 540
-                            repeat: true
-                            running: caretBar.visible
-                            onTriggered: caretBar.blinkOn = !caretBar.blinkOn
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 4
+                            color: Qt.rgba(1, 1, 1, 0.48)
+                        }
+
+                        TahoeGlyph {
+                            anchors.centerIn: parent
+                            width: 12
+                            height: 12
+                            glyphName: "capslock"
+                            color: Qt.rgba(0.14, 0.16, 0.20, 0.92)
+                        }
+                    }
+
+                    // Inline right-aligned submit arrow (appears while typing).
+                    QQC.AbstractButton {
+                        id: submitButton
+                        objectName: "sddmSubmitButton"
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        width: 18
+                        height: 18
+                        visible: passwordPill.submitVisible
+                        hoverEnabled: true
+                        focusPolicy: Qt.NoFocus
+                        Accessible.name: root.sddmText("Sign In")
+                        onClicked: root.submitLogin()
+
+                        background: Rectangle {
+                            radius: height / 2
+                            color: submitButton.down
+                                ? Qt.rgba(1, 1, 1, 0.24)
+                                : (submitButton.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent")
+                            border.width: 1.25
+                            border.color: Qt.rgba(1, 1, 1, submitButton.down ? 0.96 : (submitButton.hovered ? 0.90 : 0.72))
+                            Behavior on color { ColorAnimation { duration: 110 } }
+                        }
+
+                        contentItem: Item {
+                            TahoeGlyph {
+                                anchors.centerIn: parent
+                                width: 11
+                                height: 11
+                                glyphName: "arrow-right"
+                                color: Qt.rgba(1, 1, 1, 0.92)
+                            }
                         }
                     }
                 }
-            }
 
-            // Caps Lock frosted warning badge.
-            Rectangle {
-                id: capsLockBadge
-                objectName: "sddmCapsLockBadge"
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: root.capsLockActive
-                width: capsLockLabel.implicitWidth + 22
-                height: 22
-                radius: height / 2
-                color: Qt.rgba(0.65, 0.45, 0.06, 0.56)
-                border.width: 1
-                border.color: Qt.rgba(1.0, 0.85, 0.45, 0.58)
-
-                Text {
-                    id: capsLockLabel
+                // Circular progress spinner replacing the password pill during sign-in.
+                TahoeSpinner {
+                    id: authSpinner
+                    objectName: "sddmAuthSpinner"
                     anchors.centerIn: parent
-                    text: root.sddmText("Caps Lock is on")
-                    color: "white"
-                    font.family: root.textFamily
-                    font.pixelSize: 11
-                    font.weight: Font.Medium
+                    running: passwordSlot.showSpinner
+                    opacity: passwordSlot.showSpinner ? 1.0 : 0.0
+                    scale: passwordSlot.showSpinner ? 1.0 : 0.84
+                    visible: passwordSlot.showSpinner || opacity > 0.01
+
+                    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                 }
             }
 
-            // Status / Error message or subtle unlock hint (fixed height prevents
-            // pills from jumping vertically when the hint hides during typing).
+            // Status / Error message or subtle sign-in hint (fixed height prevents
+            // pills from jumping vertically; hidden while spinner is active).
             Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.max(statusLabel.implicitWidth, 168)
@@ -1986,14 +2338,10 @@ Item {
                     id: statusLabel
                     objectName: "sddmStatusMessage"
                     anchors.centerIn: parent
-                    visible: root.statusMessage.length > 0
-                        || root.authBusy
-                        || (!root.capsLockActive && passwordField.text.length === 0)
+                    visible: !passwordSlot.showSpinner && (root.statusMessage.length > 0 || passwordField.text.length === 0)
                     text: root.statusMessage.length > 0
                         ? root.statusMessage
-                        : (root.authBusy
-                            ? root.sddmText("Signing in…")
-                            : root.sddmText("Enter your password to sign in"))
+                        : root.sddmText("Enter your password to sign in")
                     color: root.statusIsError ? Qt.rgba(1.0, 0.64, 0.64, 0.98) : Qt.rgba(1, 1, 1, 0.66)
                     font.family: root.textFamily
                     font.pixelSize: 11

@@ -20,10 +20,10 @@
   layout dropdown), paired with clean macOS flat translucent `CurveRendering`
   clock/date typography and automatic degradation to `MultiEffect` / software
   rendering when GPU shaders are unavailable.
-- **macOS Login Window UX (clock, vertical account picker & pill inspired by `@0LostConnection` PR #231):**
-  - Clean macOS translucent date & clock with tight vertical typography matching Tahoe's Lock Screen, keeping the wallpaper crisp and unzoomed while typing.
+- **macOS Login Window UX (clock, vertical account picker, inline pill controls & rolling digits inspired by `@0LostConnection` PR #231 & PR #236 review; manual-login focus guard by `@TejasLamba2006`):**
+  - Clean macOS translucent date & clock with per-digit upward rolling transitions, automatic locale-aware 12h/24h formatting (`clockFormat=auto`, with explicit override support in `theme.conf`), and tight vertical typography matching Tahoe's Lock Screen while keeping the wallpaper crisp and unzoomed.
   - Smooth vertical account picker (`Avatar + Name ⌄` toggle → vertical account list + **Other…** manual username entry; `Escape` returns to accounts when empty).
-  - Slim arrow-less luminous frosted Liquid Glass password pill (`168×26`) with high-contrast blinking caret, Caps Lock badge, 60s secret auto-clear, and reject shake feedback on `sddm.loginFailed()`.
+  - Slim luminous frosted Liquid Glass password pill (`168×26`) with high-contrast blinking caret, inline Caps Lock keycap indicator, inline right-aligned submit arrow while typing, fade-to-spinner sign-in transition, 60s secret auto-clear, and reject shake feedback on `sddm.loginFailed()`.
   - Floating top-right macOS **Keyboard Layout** (with Liquid Glass dropdown), **Battery icon** (auto-hides on desktops without an internal battery), and **Wi-Fi** status indicators with a clean macOS bottom edge.
 - **Universal Display Manager Support (`src/scripts/steps/sddm.py`):**
   - **SDDM (full Liquid Glass UI — Arch, CachyOS, EndeavourOS, Garuda, Manjaro, Fedora ≤43, Nobara, openSUSE, Debian, Kubuntu, Artix):**

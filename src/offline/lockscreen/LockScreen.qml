@@ -6,13 +6,16 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 // macOS Tahoe Liquid Glass lock screen for KDE Plasma 6 (kscreenlocker_greet):
-// Clean macOS CurveRendering clock/date typography, Liquid Glass (.frag.qsb +
-// MultiEffect fallback) top-right Keyboard/Wi-Fi/Battery status bar & arrow-less
-// password pill, progressive blur + OutQuint zoom on password entry, 3-row MPRIS
-// Now Playing glass card with live progress bar and expandable album artwork,
-// optional QtMultimedia video backdrop, and hardened PAM prompt handling.
-// Clock typography, compact password pill proportions, and promptless PAM /
-// secret auto-clear UX inspired by @0LostConnection (PR #231).
+// Clean CurveRendering clock/date typography with per-digit rolling minute
+// transitions and automatic locale-aware 12h/24h formatting, Liquid Glass
+// (.frag.qsb + MultiEffect fallback) top-right Keyboard/Wi-Fi/Battery status
+// bar, password pill with inline Caps Lock indicator, inline submit arrow and
+// fade-to-spinner unlock transition, 3-row MPRIS Now Playing glass card with
+// live progress bar and expandable album artwork, optional QtMultimedia video
+// backdrop, and hardened PAM prompt handling.
+// Clock typography, compact password pill proportions, inline pill controls,
+// rolling clock digits, and promptless PAM / secret auto-clear UX inspired by
+// @0LostConnection (PR #231 & PR #236 review).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -50,6 +53,8 @@ Item {
     property var keyboardOverride: null
     property var wifiOverride: null
     property var batteryOverride: null
+    property string clockLocaleOverride: ""
+    property bool freezeClockForTest: false
     property bool suppressQuitForTest: false
 
     // Observable runtime state.
@@ -73,8 +78,37 @@ Item {
     readonly property string displayFamily: availableFonts.indexOf("SF Pro Display") >= 0 ? "SF Pro Display" : "sans-serif"
     readonly property string clockFamily: availableFonts.indexOf("SF Pro Rounded") >= 0 ? "SF Pro Rounded" : displayFamily
     readonly property string textFamily: availableFonts.indexOf("SF Pro Text") >= 0 ? "SF Pro Text" : displayFamily
+    readonly property var activeClockLocale: clockLocaleOverride.length > 0
+        ? Qt.locale(clockLocaleOverride)
+        : Qt.locale()
+    readonly property bool clockTwelveHour: /ap/i.test(activeClockLocale.timeFormat(Locale.ShortFormat))
+
+    function formatClockTime(date, locale, twelveHour) {
+        if (!twelveHour) {
+            return locale.toString(date, "HH:mm");
+        }
+        // Qt's "h" only uses 1-12 when an AM/PM token is present in the format;
+        // normalize the hour on a DST-safe reference date so 12h locales display
+        // "12:05" / "1:05" cleanly without a large AM/PM suffix.
+        const h12 = (date.getHours() % 12) || 12;
+        return locale.toString(new Date(2000, 0, 1, h12, date.getMinutes(), 0), "h:mm");
+    }
+
+    function clockCharSlots(text) {
+        const str = String(text || "");
+        const colonIdx = str.indexOf(":");
+        const out = [];
+        if (colonIdx === 1) {
+            out.push("");
+        }
+        for (let i = 0; i < str.length; ++i) {
+            out.push(str.charAt(i));
+        }
+        return out;
+    }
 
     // Resolve kscreenlocker context properties once without shadowing them.
+    // qmllint disable unqualified
     readonly property var activeAuthenticator: authenticatorOverride !== null
         ? authenticatorOverride
         : (typeof authenticator !== "undefined" ? authenticator : null)
@@ -99,6 +133,7 @@ Item {
     readonly property var activeConfig: configOverride !== null
         ? configOverride
         : (typeof config !== "undefined" ? config : null)
+    // qmllint enable unqualified
 
     readonly property bool showClockSetting: activeConfig && activeConfig.alwaysShowClock !== undefined
         ? Boolean(activeConfig.alwaysShowClock) : true
@@ -163,9 +198,11 @@ Item {
     readonly property bool backdropBlurActive: hasBackdrop
         && (backdropBlur.blur > 0.001 || backdropScaleTransform.xScale > 1.0005)
 
+    // qmllint disable missing-property
     readonly property bool capsLockActive: capsLockOverride !== null
         ? Boolean(capsLockOverride)
         : (capsLockLoader.item ? Boolean(capsLockLoader.item.locked) : false)
+    // qmllint enable missing-property
 
     readonly property var activeSession: sessionManagementOverride !== null
         ? sessionManagementOverride
@@ -173,9 +210,11 @@ Item {
     readonly property bool canSuspend: Boolean(activeSession && activeSession.canSuspend)
     readonly property bool canSwitchUser: Boolean(activeSession && activeSession.canSwitchUser)
 
+    // qmllint disable missing-property
     readonly property var activeMediaPlayer: mediaPlayerOverride !== null
         ? mediaPlayerOverride
         : (mprisLoader.item ? mprisLoader.item.currentPlayer : null)
+    // qmllint enable missing-property
     readonly property var activeMediaCompanion: mediaCompanionOverride !== null
         ? mediaCompanionOverride
         : mediaCompanionHost.bridge
@@ -204,6 +243,8 @@ Item {
     property bool mediaSkipHold: false
     property string cachedHighResArtUrl: ""
     property string cachedArtTrackKey: ""
+    property var artCornerVerdict: ({})
+    property int artVerdictRevision: 0
     readonly property bool activeMediaHasTrack: Boolean(
         (activeMediaPlayer
             && activeMediaPlayer.track
@@ -263,22 +304,112 @@ Item {
         : (mediaBulletSep > 0
             ? rawMediaTrack.slice(mediaBulletSep + 3).trim()
             : (activeMediaPlayer && activeMediaPlayer.identity ? String(activeMediaPlayer.identity) : ""))
-    readonly property string rawCandidateArtUrl: {
-        const pArt = activeMediaPlayer && activeMediaPlayer.artUrl
-            ? String(activeMediaPlayer.artUrl) : "";
-        if (pArt.length > 0) return pArt;
-        return companionAvailable && activeMediaCompanion.artUrl
-            ? String(activeMediaCompanion.artUrl) : "";
+    function isGenericBrowserIconUrl(url) {
+        const lower = String(url || "").toLowerCase();
+        if (lower.length === 0) return false;
+        if (lower.indexOf("/icons/") >= 0 || lower.indexOf("/pixmaps/") >= 0) {
+            return /(?:google-chrome|chromium|firefox|brave|vivaldi|opera|microsoft-edge|web-browser)/.test(lower);
+        }
+        return false;
     }
-    readonly property bool probeArtworkHighRes: artworkLoaderImage.status === Image.Ready
+
+    // Chromium-family MPRIS services emit a temporary PNG under /tmp/ containing
+    // their circular transparent-corner app logo (e.g. 256x256 Chrome icon) for
+    // ~0.5-1s while the tab fetches the next track's real album art. Detect those
+    // browser temp artwork URLs so artAlphaProbe verifies opaque corners before display.
+    function needsOpaqueCornerCheck(url) {
+        const lower = String(url || "").toLowerCase();
+        if (!lower.startsWith("file://")) return false;
+        if (/\/tmp\/(?:\.com\.google\.chrome\.|\.org\.chromium\.|\.com\.brave\.|\.com\.vivaldi\.|\.com\.microsoft\.edge\.|\.com\.opera\.)/.test(lower)) {
+            return true;
+        }
+        const idStr = String(
+            (activeMediaPlayer && activeMediaPlayer.identity ? activeMediaPlayer.identity : "")
+            + " "
+            + (companionAvailable && activeMediaCompanion.serviceName ? activeMediaCompanion.serviceName : "")
+        ).toLowerCase();
+        return /(?:chrome|chromium|brave|vivaldi|opera|edge|plasma-browser-integration)/.test(idStr);
+    }
+
+    function artUrlPassesOpaqueCheck(url, revision) {
+        void revision;
+        const s = String(url || "");
+        if (s.length === 0) return false;
+        if (!needsOpaqueCornerCheck(s)) return true;
+        return artCornerVerdict[s] === "opaque";
+    }
+
+    function requestArtCornerProbe(url, imgItem) {
+        const s = String(url || "");
+        if (s.length === 0 || !imgItem || imgItem.status !== Image.Ready) return;
+        if (imgItem.implicitWidth < 64 || imgItem.implicitHeight < 64) return;
+        if (!needsOpaqueCornerCheck(s)) {
+            updateCachedArtwork();
+            return;
+        }
+        if (artCornerVerdict[s] !== undefined) {
+            updateCachedArtwork();
+            return;
+        }
+        artAlphaProbe.inspect(s);
+    }
+
+    readonly property string primaryArtUrl: {
+        const raw = activeMediaPlayer && activeMediaPlayer.artUrl
+            ? String(activeMediaPlayer.artUrl) : "";
+        return isGenericBrowserIconUrl(raw) ? "" : raw;
+    }
+    readonly property string companionArtUrl: {
+        const raw = companionAvailable && activeMediaCompanion.artUrl
+            ? String(activeMediaCompanion.artUrl) : "";
+        return isGenericBrowserIconUrl(raw) ? "" : raw;
+    }
+    readonly property bool primaryArtworkHighRes: artworkLoaderImage.status === Image.Ready
+        && primaryArtUrl.length > 0
         && artworkLoaderImage.implicitWidth >= 64
         && artworkLoaderImage.implicitHeight >= 64
+        && artUrlPassesOpaqueCheck(primaryArtUrl, artVerdictRevision)
+    readonly property int primaryArtworkPixels: primaryArtworkHighRes
+        ? (artworkLoaderImage.implicitWidth * artworkLoaderImage.implicitHeight) : 0
+    readonly property int primaryArtworkMaxDim: primaryArtworkHighRes
+        ? Math.max(artworkLoaderImage.implicitWidth, artworkLoaderImage.implicitHeight) : 0
+    readonly property bool companionArtworkHighRes: companionArtworkLoaderImage.status === Image.Ready
+        && companionArtUrl.length > 0
+        && companionArtUrl !== primaryArtUrl
+        && companionArtworkLoaderImage.implicitWidth >= 64
+        && companionArtworkLoaderImage.implicitHeight >= 64
+        && artUrlPassesOpaqueCheck(companionArtUrl, artVerdictRevision)
+    readonly property int companionArtworkPixels: companionArtworkHighRes
+        ? (companionArtworkLoaderImage.implicitWidth * companionArtworkLoaderImage.implicitHeight) : 0
+    readonly property int companionArtworkMaxDim: companionArtworkHighRes
+        ? Math.max(companionArtworkLoaderImage.implicitWidth, companionArtworkLoaderImage.implicitHeight) : 0
+    readonly property bool probeArtworkHighRes: primaryArtworkHighRes || companionArtworkHighRes
+    readonly property string bestLoadedArtUrl: {
+        if (primaryArtworkHighRes && companionArtworkHighRes) {
+            return companionArtworkPixels > primaryArtworkPixels ? companionArtUrl : primaryArtUrl;
+        }
+        if (primaryArtworkHighRes) return primaryArtUrl;
+        if (companionArtworkHighRes) return companionArtUrl;
+        return "";
+    }
+    readonly property int bestLoadedArtMaxDim: {
+        if (primaryArtworkHighRes && companionArtworkHighRes) {
+            return companionArtworkPixels > primaryArtworkPixels ? companionArtworkMaxDim : primaryArtworkMaxDim;
+        }
+        if (primaryArtworkHighRes) return primaryArtworkMaxDim;
+        if (companionArtworkHighRes) return companionArtworkMaxDim;
+        return 0;
+    }
     readonly property bool cachedArtworkValidForTrack: cachedHighResArtUrl.length > 0
         && cachedArtTrackKey.length > 0
         && cachedArtTrackKey === mediaDisplayTitle
+    // Always adopt a newly-loaded verified (>=64px, opaque-corner) cover
+    // immediately so rejected browser app logos or tiny favicons can never flash
+    // in compact or expanded views. Keep the per-track cache strictly as fallback
+    // when artwork drops or shrinks to a tiny (<64px) website favicon.
     readonly property string activeMediaArtUrl: probeArtworkHighRes
-        ? rawCandidateArtUrl
-        : (cachedArtworkValidForTrack ? cachedHighResArtUrl : rawCandidateArtUrl)
+        ? bestLoadedArtUrl
+        : (cachedArtworkValidForTrack ? cachedHighResArtUrl : "")
     readonly property bool useCompanionTiming: Boolean(
         (mediaShortMutedLoop || !(activeMediaPlayer && activeMediaPlayer.length > 0))
         && activeMediaCompanion
@@ -303,7 +434,7 @@ Item {
     // either the cached high-res cover for the same track or the crisp glass music glyph.
     readonly property bool mediaHasHighResArtwork: probeArtworkHighRes || cachedArtworkValidForTrack
     readonly property bool mediaHasArtwork: mediaHasHighResArtwork
-    readonly property bool expandedArtworkActive: mediaExpanded && mediaVisible && mediaHasArtwork
+    readonly property bool expandedArtworkActive: mediaExpanded && mediaVisible && (mediaHasArtwork || mediaSkipHold)
 
     readonly property string displayedStatus: statusMessage.length > 0
         ? statusMessage
@@ -371,6 +502,16 @@ Item {
         root.refreshMediaPosition();
     }
 
+    function updateCachedArtwork() {
+        if (!probeArtworkHighRes || bestLoadedArtUrl.length === 0 || mediaDisplayTitle.length === 0) {
+            return;
+        }
+        cachedHighResArtUrl = bestLoadedArtUrl;
+        cachedArtTrackKey = mediaDisplayTitle;
+    }
+
+    onBestLoadedArtUrlChanged: updateCachedArtwork()
+
     onMediaDisplayTitleChanged: {
         if (mediaDisplayTitle.length > 0 && cachedArtTrackKey !== mediaDisplayTitle) {
             cachedHighResArtUrl = "";
@@ -389,13 +530,16 @@ Item {
         running: true
         repeat: true
         onTriggered: {
-            root.now = new Date();
+            if (!root.freezeClockForTest) {
+                root.now = new Date();
+            }
             if (root.mediaVisible && root.mediaPlaying) {
                 root.refreshMediaPosition();
             }
         }
     }
 
+    // qmllint disable unqualified
     function lockText(text) {
         if (typeof i18nd !== "function") return text;
         const localized = i18nd("golden_gate_lockscreen", text);
@@ -406,6 +550,7 @@ Item {
         if (typeof i18ndc !== "function") return text;
         return i18ndc("plasma_shell_org.kde.plasma.desktop", context, text);
     }
+    // qmllint enable unqualified
 
     function formatDurationUs(microseconds) {
         const totalSeconds = Math.max(0, Math.floor(Number(microseconds) / 1000000));
@@ -449,6 +594,9 @@ Item {
         if (name === "bolt") {
             return "M13.3 3.2L6.8 13h4.5l-.9 7.8L17.2 11h-4.5l.6-7.8Z";
         }
+        if (name === "capslock") {
+            return "M12 3.8L4.2 12.0h4.3v4.0h7.0v-4.0h4.3Z M8.5 18.0h7.0v2.6H8.5Z";
+        }
         return "";
     }
 
@@ -458,6 +606,9 @@ Item {
         }
         if (name === "check") {
             return "M5 12.5L9.8 17.2L19 7.8";
+        }
+        if (name === "arrow-right") {
+            return "M6.2 12H17.8 M12.8 7.0L17.8 12L12.8 17.0";
         }
         if (name === "wifi") {
             return "M2.4 9.0a13.6 13.6 0 0 1 19.2 0 M5.8 12.4a8.9 8.9 0 0 1 12.4 0 M9.1 15.7a4.2 4.2 0 0 1 5.8 0";
@@ -664,6 +815,30 @@ Item {
                 + "            artUrl = String(meta['mpris:artUrl'] || '');\n"
                 + "        }\n"
                 + "    }\n"
+                + "    function bindService(name) {\n"
+                + "        if (!name || name.length === 0) return;\n"
+                + "        companionBridge.serviceName = name;\n"
+                + "        playerProps.updateAll();\n"
+                + "        companionBridge.refreshPosition();\n"
+                + "    }\n"
+                + "    function probeServicePid(candidate, expectedPid, seq) {\n"
+                + "        const pidReply = DBus.SessionBus.asyncCall({\n"
+                + "            service: 'org.freedesktop.DBus',\n"
+                + "            path: '/org/freedesktop/DBus',\n"
+                + "            iface: 'org.freedesktop.DBus',\n"
+                + "            member: 'GetConnectionUnixProcessID',\n"
+                + "            arguments: [candidate],\n"
+                + "            signature: '(s)'\n"
+                + "        });\n"
+                + "        if (!pidReply) return;\n"
+                + "        pidReply.finished.connect(function() {\n"
+                + "            if (seq !== companionBridge.requestSeq || companionBridge.serviceName.length > 0) return;\n"
+                + "            if (pidReply.isError || !pidReply.isValid) return;\n"
+                + "            if (Number(pidReply.value) === expectedPid) {\n"
+                + "                companionBridge.bindService(candidate);\n"
+                + "            }\n"
+                + "        });\n"
+                + "    }\n"
                 + "    function discoverForPid(pid) {\n"
                 + "        const numericPid = Number(pid) || 0;\n"
                 + "        if (numericPid <= 0) {\n"
@@ -697,19 +872,23 @@ Item {
                 + "            const names = reply.value || [];\n"
                 + "            const pidStr = String(numericPid);\n"
                 + "            let matched = '';\n"
+                + "            const candidates = [];\n"
                 + "            for (let i = 0; i < names.length; ++i) {\n"
                 + "                const n = String(names[i]);\n"
                 + "                if (!n.startsWith('org.mpris.MediaPlayer2.')) continue;\n"
-                + "                if (n === 'org.mpris.MediaPlayer2.plasma-browser-integration') continue;\n"
+                + "                if (n === 'org.mpris.MediaPlayer2.plasma-browser-integration' || n.startsWith('org.mpris.MediaPlayer2.plasma-browser-integration-')) continue;\n"
                 + "                if (n.endsWith('.instance' + pidStr) || n.endsWith('.instance_' + pidStr) || n.endsWith('.' + pidStr)) {\n"
                 + "                    matched = n;\n"
                 + "                    break;\n"
                 + "                }\n"
+                + "                candidates.push(n);\n"
                 + "            }\n"
-                + "            companionBridge.serviceName = matched;\n"
                 + "            if (matched.length > 0) {\n"
-                + "                playerProps.updateAll();\n"
-                + "                companionBridge.refreshPosition();\n"
+                + "                companionBridge.bindService(matched);\n"
+                + "                return;\n"
+                + "            }\n"
+                + "            for (let i = 0; i < candidates.length; ++i) {\n"
+                + "                companionBridge.probeServicePid(candidates[i], numericPid, seq);\n"
                 + "            }\n"
                 + "        });\n"
                 + "    }\n"
@@ -868,8 +1047,10 @@ Item {
         onTriggered: root.mediaSkipHold = false
     }
 
-    // Persistent fixed-size artwork probe decoupled from collapsible coverBox
-    // layout so expanding artwork never reloads coverArt at width=0 or cancels expansion.
+    // Persistent native-size artwork probes decoupled from collapsible coverBox
+    // layout: omitting sourceSize guarantees implicitWidth/implicitHeight report
+    // the true native pixel dimensions (never upscaling 32px favicons past the
+    // >=64px guard) and lets us pick the highest-res simultaneous MPRIS source.
     Image {
         id: artworkLoaderImage
         width: 1
@@ -877,14 +1058,96 @@ Item {
         opacity: 0
         asynchronous: true
         cache: false
-        source: root.rawCandidateArtUrl
-        sourceSize: Qt.size(Math.ceil(256 * root.dpr), Math.ceil(256 * root.dpr))
-        onStatusChanged: {
-            if (status === Image.Ready && implicitWidth >= 64 && implicitHeight >= 64
-                    && root.rawCandidateArtUrl.length > 0 && root.mediaDisplayTitle.length > 0) {
-                root.cachedHighResArtUrl = root.rawCandidateArtUrl;
-                root.cachedArtTrackKey = root.mediaDisplayTitle;
+        source: root.primaryArtUrl
+        onStatusChanged: root.requestArtCornerProbe(root.primaryArtUrl, artworkLoaderImage)
+    }
+
+    Image {
+        id: companionArtworkLoaderImage
+        width: 1
+        height: 1
+        opacity: 0
+        asynchronous: true
+        cache: false
+        source: root.companionArtUrl !== root.primaryArtUrl ? root.companionArtUrl : ""
+        onStatusChanged: root.requestArtCornerProbe(root.companionArtUrl, companionArtworkLoaderImage)
+    }
+
+    // Lightweight one-shot 16x16 corner-alpha probe for browser temp MPRIS files:
+    // rejects circular transparent-corner app logos (Chrome/Chromium/Brave/Edge)
+    // before they ever reach coverArt or expandedCoverImage, then unloads the
+    // pixmap immediately to avoid leaking memory across long lock sessions.
+    Canvas {
+        id: artAlphaProbe
+        width: 16
+        height: 16
+        x: -32
+        y: -32
+        opacity: 0.001
+        visible: pendingUrls.length > 0
+        renderTarget: Canvas.Image
+        renderStrategy: Canvas.Immediate
+        property var pendingUrls: []
+
+        function inspect(url) {
+            const s = String(url || "");
+            if (s.length === 0) return;
+            if (pendingUrls.indexOf(s) >= 0) return;
+            const next = pendingUrls.slice();
+            next.push(s);
+            pendingUrls = next;
+            loadImage(s);
+        }
+
+        function recordVerdict(url, verdict) {
+            const existing = root.artCornerVerdict;
+            const keys = Object.keys(existing);
+            const nextMap = keys.length > 32 ? {} : Object.assign({}, existing);
+            nextMap[url] = verdict;
+            root.artCornerVerdict = nextMap;
+            root.artVerdictRevision += 1;
+            root.updateCachedArtwork();
+        }
+
+        onImageLoaded: {
+            if (pendingUrls.length > 0) {
+                requestPaint();
             }
+        }
+
+        onPaint: {
+            if (pendingUrls.length === 0) return;
+            const ctx = getContext("2d");
+            if (!ctx) return;
+            const pw = Math.max(1, Math.round(width * root.dpr));
+            const ph = Math.max(1, Math.round(height * root.dpr));
+            const remaining = [];
+            for (let i = 0; i < pendingUrls.length; ++i) {
+                const u = pendingUrls[i];
+                if (isImageError(u)) {
+                    unloadImage(u);
+                    continue;
+                }
+                if (!isImageLoaded(u)) {
+                    remaining.push(u);
+                    continue;
+                }
+                ctx.clearRect(0, 0, width, height);
+                ctx.drawImage(u, 0, 0, width, height);
+                const imgData = ctx.getImageData(0, 0, pw, ph);
+                const w = imgData.width;
+                const h = imgData.height;
+                const d = imgData.data;
+                const aTL = d[3];
+                const aTR = d[(w - 1) * 4 + 3];
+                const aBL = d[((h - 1) * w) * 4 + 3];
+                const aBR = d[(h * w - 1) * 4 + 3];
+                const centerA = d[(Math.floor(h / 2) * w + Math.floor(w / 2)) * 4 + 3];
+                const transparentCorners = (aTL < 32 && aTR < 32 && aBL < 32 && aBR < 32) || centerA < 16;
+                unloadImage(u);
+                recordVerdict(u, transparentCorners ? "transparent" : "opaque");
+            }
+            pendingUrls = remaining;
         }
     }
 
@@ -1113,7 +1376,7 @@ Item {
             }
             root.unlockSucceeded = true;
             if (!root.suppressQuitForTest) {
-                Qt.quit();
+                unlockQuitTimer.restart();
             }
         }
 
@@ -1145,8 +1408,17 @@ Item {
         }
     }
 
+    Timer {
+        id: unlockQuitTimer
+        interval: 220
+        repeat: false
+        onTriggered: Qt.quit()
+    }
+
     Component.onCompleted: {
+        // qmllint disable unqualified
         if (typeof wallpaper !== "undefined") viewWallpaper = wallpaper;
+        // qmllint enable unqualified
         if (root.activeAuthenticator && typeof root.activeAuthenticator.startAuthenticating === "function") {
             root.activeAuthenticator.startAuthenticating();
         }
@@ -1211,6 +1483,7 @@ Item {
                 + "    Component.onCompleted: { if (shouldPlay) player.play(); }\n"
                 + "}\n";
             try {
+                // qmllint disable missing-property
                 const obj = Qt.createQmlObject(qml, videoHost, "TahoeVideoWallpaper");
                 obj.mediaSource = sourceUrl;
                 obj.shouldPlay = Qt.binding(function() {
@@ -1223,6 +1496,7 @@ Item {
                     videoHost.teardown();
                 });
                 dynamicVideoItem = obj;
+                // qmllint enable missing-property
             } catch (err) {
                 teardown();
             }
@@ -1420,6 +1694,10 @@ Item {
             layer.enabled: !root.softwareRendering
             layer.smooth: true
             layer.samples: 4
+            layer.textureSize: Qt.size(
+                Math.max(1, Math.round(glyph.width * root.dpr)),
+                Math.max(1, Math.round(glyph.height * root.dpr))
+            )
             transform: Scale {
                 xScale: glyph.width / 24.0
                 yScale: glyph.height / 24.0
@@ -1435,11 +1713,187 @@ Item {
             ShapePath {
                 fillColor: "transparent"
                 strokeColor: glyph.strokeData.length > 0 ? glyph.color : "transparent"
-                strokeWidth: glyph.glyphName === "switch-user" ? 1.8 : 2.2
+                strokeWidth: glyph.glyphName === "switch-user" ? 1.8 : (glyph.glyphName === "arrow-right" ? 2.1 : 2.2)
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.RoundJoin
                 PathSvg { path: glyph.strokeData }
             }
+        }
+    }
+
+    // ── Circular Sign-In / Unlock Progress Spinner ───────────────────────────
+    component TahoeSpinner: Item {
+        id: spinner
+        property bool running: true
+        property int step: 0
+        width: 24
+        height: 24
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: Qt.rgba(0.08, 0.09, 0.11, 0.64)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.16)
+        }
+
+        Item {
+            anchors.centerIn: parent
+            width: 18
+            height: 18
+
+            Repeater {
+                model: 8
+                delegate: Item {
+                    id: spokeHost
+                    required property int index
+                    anchors.fill: parent
+                    rotation: index * 45
+
+                    Rectangle {
+                        readonly property int trail: (spinner.step - spokeHost.index + 8) % 8
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.top: parent.top
+                        anchors.topMargin: 1.5
+                        width: 1.8
+                        height: 4.8
+                        radius: 0.9
+                        color: "white"
+                        opacity: Math.max(0.18, 1.0 - trail * 0.115)
+                    }
+                }
+            }
+        }
+
+        Timer {
+            interval: 85
+            repeat: true
+            running: spinner.running && spinner.visible
+            onTriggered: spinner.step = (spinner.step + 1) % 8
+        }
+    }
+
+    // ── Per-Digit Upward Rolling Clock Character ─────────────────────────────
+    component RollingClockChar: Item {
+        id: slot
+        property string targetChar: ""
+        property string fontFamily: root.clockFamily
+        property real pixelSize: 96
+        property color textColor: Qt.rgba(1, 1, 1, 0.76)
+        property color shadowColor: Qt.rgba(0, 0, 0, 0.14)
+        property real slideDistance: Math.round(pixelSize * 0.22)
+        property int transitionDuration: 480
+
+        property string currentChar: ""
+        property string outgoingChar: ""
+        property bool initialized: false
+        property bool animating: false
+        property real progress: 1.0
+
+        readonly property bool hasVisibleGlyph: currentChar.length > 0 || (animating && outgoingChar.length > 0)
+        readonly property real activeMetricWidth: metricsText.text.length > 0 ? Math.max(1, metricsText.implicitWidth) : 0
+        readonly property real animatedWidth: {
+            if (!hasVisibleGlyph) return 0;
+            if (currentChar.length > 0 && outgoingChar.length === 0 && animating) {
+                return Math.max(1, Math.round(activeMetricWidth * progress));
+            }
+            if (currentChar.length === 0 && outgoingChar.length > 0 && animating) {
+                return Math.max(0, Math.round(activeMetricWidth * (1.0 - progress)));
+            }
+            return activeMetricWidth;
+        }
+
+        visible: hasVisibleGlyph
+        implicitWidth: animatedWidth
+        implicitHeight: hasVisibleGlyph ? Math.max(1, metricsText.implicitHeight) : 0
+        width: implicitWidth
+        height: implicitHeight
+        clip: true
+
+        onTargetCharChanged: {
+            if (!initialized) {
+                currentChar = targetChar;
+                outgoingChar = "";
+                progress = 1.0;
+                animating = false;
+                initialized = true;
+                return;
+            }
+            if (targetChar === currentChar) {
+                return;
+            }
+            outgoingChar = currentChar;
+            currentChar = targetChar;
+            rollAnim.stop();
+            progress = 0.0;
+            animating = true;
+            rollAnim.start();
+        }
+
+        Component.onCompleted: {
+            if (!initialized) {
+                currentChar = targetChar;
+                initialized = true;
+            }
+        }
+
+        NumberAnimation {
+            id: rollAnim
+            target: slot
+            property: "progress"
+            from: 0.0
+            to: 1.0
+            duration: slot.transitionDuration
+            easing.type: Easing.InOutCubic
+            onStopped: {
+                if (slot.progress >= 0.999) {
+                    slot.animating = false;
+                    slot.outgoingChar = "";
+                }
+            }
+        }
+
+        Text {
+            id: metricsText
+            visible: false
+            text: slot.currentChar.length > 0 ? slot.currentChar : slot.outgoingChar
+            font.family: slot.fontFamily
+            font.weight: Font.Bold
+            font.pixelSize: slot.pixelSize
+            renderType: Text.CurveRendering
+            style: Text.Raised
+        }
+
+        Text {
+            id: outgoingText
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: -slot.slideDistance * slot.progress
+            visible: slot.animating && slot.outgoingChar.length > 0
+            opacity: Math.max(0.0, 1.0 - slot.progress * 1.20)
+            text: slot.outgoingChar
+            font.family: slot.fontFamily
+            font.weight: Font.Bold
+            font.pixelSize: slot.pixelSize
+            color: slot.textColor
+            renderType: Text.CurveRendering
+            style: Text.Raised
+            styleColor: slot.shadowColor
+        }
+
+        Text {
+            id: incomingText
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: slot.animating ? slot.slideDistance * (1.0 - slot.progress) : 0
+            visible: slot.currentChar.length > 0
+            opacity: slot.animating ? Math.min(1.0, Math.max(0.0, (slot.progress - 0.10) / 0.85)) : 1.0
+            text: slot.currentChar
+            font.family: slot.fontFamily
+            font.weight: Font.Bold
+            font.pixelSize: slot.pixelSize
+            color: slot.textColor
+            renderType: Text.CurveRendering
+            style: Text.Raised
+            styleColor: slot.shadowColor
         }
     }
 
@@ -1651,7 +2105,11 @@ Item {
                 id: keyboardButton
                 objectName: "lockKeyboardButton"
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: keyboardPillRow.implicitWidth + 8
+                leftPadding: 8
+                rightPadding: 8
+                topPadding: 0
+                bottomPadding: 0
+                implicitWidth: keyboardPillRow.implicitWidth + leftPadding + rightPadding
                 implicitHeight: 22
                 hoverEnabled: true
                 focusPolicy: Qt.TabFocus
@@ -1670,28 +2128,33 @@ Item {
                     Behavior on color { ColorAnimation { duration: 120 } }
                 }
 
-                contentItem: Row {
-                    id: keyboardPillRow
-                    anchors.centerIn: parent
-                    spacing: 5
+                contentItem: Item {
+                    implicitWidth: keyboardPillRow.implicitWidth
+                    implicitHeight: keyboardPillRow.implicitHeight
 
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.activeKeyboardShortName
-                        color: "white"
-                        font.family: root.textFamily
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                        style: root.softwareRendering ? Text.Raised : Text.Normal
-                        styleColor: "#66000000"
-                    }
+                    Row {
+                        id: keyboardPillRow
+                        anchors.centerIn: parent
+                        spacing: 5
 
-                    TahoeGlyph {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 15
-                        height: 15
-                        glyphName: "keyboard"
-                        opacity: 0.94
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: root.activeKeyboardShortName
+                            color: "white"
+                            font.family: root.textFamily
+                            font.pixelSize: 12
+                            font.weight: Font.Medium
+                            style: root.softwareRendering ? Text.Raised : Text.Normal
+                            styleColor: "#66000000"
+                        }
+
+                        TahoeGlyph {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 15
+                            height: 15
+                            glyphName: "keyboard"
+                            opacity: 0.94
+                        }
                     }
                 }
             }
@@ -1869,30 +2332,40 @@ Item {
             id: dateText
             objectName: "lockDateText"
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.locale().toString(root.now, "dddd, d MMMM")
+            text: root.activeClockLocale.toString(root.now, "dddd, d MMMM")
             font.capitalization: Font.Capitalize
             color: "#e6ffffff"
             font.family: root.displayFamily
             font.pixelSize: clockColumn.datePixelSize
             font.weight: Font.DemiBold
+            font.letterSpacing: 0.45
+            font.wordSpacing: 1.5
             renderType: Text.CurveRendering
             style: Text.Raised
             styleColor: "#28000000"
         }
 
-        Text {
+        Row {
             id: clockText
             objectName: "lockClockText"
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.locale().toString(root.now, "HH:mm")
-            font.family: root.clockFamily
-            font.weight: Font.Bold
-            font.pixelSize: clockColumn.clockPixelSize
-            font.letterSpacing: -clockColumn.clockPixelSize * 0.025
-            color: Qt.rgba(1, 1, 1, 0.76)
-            renderType: Text.CurveRendering
-            style: Text.Raised
-            styleColor: Qt.rgba(0, 0, 0, 0.14)
+            readonly property string text: root.formatClockTime(root.now, root.activeClockLocale, root.clockTwelveHour)
+            readonly property var slots: root.clockCharSlots(text)
+            spacing: -Math.round(clockColumn.clockPixelSize * 0.025)
+
+            Repeater {
+                id: clockDigitRepeater
+                model: clockText.slots.length
+                delegate: RollingClockChar {
+                    required property int index
+                    objectName: "lockClockDigit_" + index
+                    targetChar: index < clockText.slots.length ? clockText.slots[index] : ""
+                    fontFamily: root.clockFamily
+                    pixelSize: clockColumn.clockPixelSize
+                    textColor: Qt.rgba(1, 1, 1, 0.76)
+                    shadowColor: Qt.rgba(0, 0, 0, 0.14)
+                }
+            }
         }
     }
 
@@ -1903,8 +2376,8 @@ Item {
         readonly property real topLimit: clockColumn.visible ? (clockColumn.expandedVisualBottomY + 14) : 24
         readonly property real bottomLimit: mediaCard.y - 14
         readonly property real availableHeight: Math.max(0, bottomLimit - topLimit)
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: topLimit + Math.max(0, (availableHeight - height) / 2)
+        x: Math.round(((root.width - width) / 2) * root.dpr) / root.dpr
+        y: Math.round((topLimit + Math.max(0, (availableHeight - height) / 2)) * root.dpr) / root.dpr
         width: Math.min(228, availableHeight)
         height: width
         opacity: root.expandedArtworkActive ? 1.0 : 0.0
@@ -1919,12 +2392,12 @@ Item {
         }
 
         // Dedicated padded drop shadow rendered behind the cover so shadow
-        // padding never collides with MultiEffect's rounded corner mask.
+        // padding never collides with rounded-corner clipping.
         Item {
             anchors.centerIn: parent
             width: expandedCoverHost.width + 72
             height: expandedCoverHost.height + 72
-            visible: !root.softwareRendering && expandedCoverImage.status === Image.Ready
+            visible: !root.softwareRendering && expandedCoverImage.artReady
 
             Item {
                 id: expandedShadowCanvas
@@ -1956,40 +2429,57 @@ Item {
         }
 
         Rectangle {
-            id: expandedCoverMask
             anchors.fill: parent
             radius: 22
-            color: "white"
-            visible: false
-            layer.enabled: !root.softwareRendering
-            layer.smooth: true
-            layer.samples: 4
-            layer.textureSize: Qt.size(
-                Math.max(1, Math.round(width * root.dpr)),
-                Math.max(1, Math.round(height * root.dpr))
-            )
+            color: Qt.rgba(0.10, 0.12, 0.16, 0.56)
+            visible: !expandedCoverImage.artReady
+
+            TahoeGlyph {
+                anchors.centerIn: parent
+                width: 56
+                height: 56
+                glyphName: "music"
+                opacity: 0.76
+            }
         }
 
+        // Direct native-texture provider (zero layer FBO or MultiEffect pass):
+        // caps oversized art at 4x physical pixels (exact Nyquist for the 4x4
+        // shader downscale) while leaving <=4x covers (e.g. 150px browser art)
+        // completely untouched for single-pass Catmull-Rom bicubic resampling.
         Image {
             id: expandedCoverImage
             objectName: "lockExpandedCoverImage"
+            readonly property int targetTextureDim: Math.max(1, Math.ceil(228 * root.dpr * 4))
+            readonly property bool artReady: root.mediaHasHighResArtwork && status === Image.Ready
             anchors.fill: parent
             asynchronous: true
             cache: false
+            smooth: true
+            mipmap: false
             fillMode: Image.PreserveAspectCrop
             source: root.activeMediaArtUrl
-            sourceSize: Qt.size(Math.ceil(256 * root.dpr), Math.ceil(256 * root.dpr))
-            visible: status === Image.Ready
-            // Keep layer.enabled invariant across DPR reloads (avoids Qt 6.12 physicalDpiChanged UAF).
-            layer.enabled: !root.softwareRendering
-            layer.smooth: true
-            layer.effect: MultiEffect {
-                autoPaddingEnabled: false
-                maskEnabled: true
-                maskSource: expandedCoverMask
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1.0
-            }
+            sourceSize: root.bestLoadedArtMaxDim > targetTextureDim
+                ? Qt.size(targetTextureDim, targetTextureDim)
+                : undefined
+            visible: artReady && !expandedCoverShader.useShader
+        }
+
+        ShaderEffect {
+            id: expandedCoverShader
+            objectName: "lockExpandedCoverShader"
+            readonly property bool useShader: !root.softwareRendering && status !== ShaderEffect.Error
+            anchors.fill: parent
+            visible: expandedCoverImage.artReady && useShader
+            fragmentShader: Qt.resolvedUrl("shaders/tahoe-cover-art.frag.qsb")
+            property variant srcTex: expandedCoverImage
+            property vector2d itemSize: Qt.vector2d(width, height)
+            property vector2d texSize: Qt.vector2d(
+                Math.max(1, expandedCoverImage.implicitWidth),
+                Math.max(1, expandedCoverImage.implicitHeight)
+            )
+            property real dpr: root.dpr
+            property real cornerRadius: 22
         }
 
         Rectangle {
@@ -2077,47 +2567,46 @@ Item {
                         height: 22
                         glyphName: "music"
                         opacity: 0.85
-                        visible: !coverArt.visible
+                        visible: !coverArt.artReady
                     }
 
-                    Rectangle {
-                        id: coverMask
-                        anchors.fill: parent
-                        radius: 11
-                        color: "white"
-                        visible: false
-                        layer.enabled: !root.softwareRendering
-                        layer.smooth: true
-                        layer.samples: 4
-                        layer.textureSize: Qt.size(
-                            Math.max(1, Math.round(width * root.dpr)),
-                            Math.max(1, Math.round(height * root.dpr))
-                        )
-                    }
-
-                    // Fixed sourceSize + cache:false prevents reload loops when
-                    // coverBox collapses on expand and ensures new track artwork
-                    // always repaints immediately after skipping tracks.
+                    // Never bind sourceSize to coverBox.width (which collapses
+                    // to 0 on expand). Cap only above 4x physical pixels so 150px
+                    // browser art stays raw for single-pass GPU 4x4 downscale +
+                    // analytical SDF rounded clipping (zero intermediate FBO).
                     Image {
                         id: coverArt
                         objectName: "lockMediaCoverArt"
+                        readonly property int targetTextureDim: Math.max(1, Math.ceil(48 * root.dpr * 4))
+                        readonly property bool artReady: root.mediaHasHighResArtwork && status === Image.Ready
                         anchors.fill: parent
                         asynchronous: true
                         cache: false
+                        smooth: true
+                        mipmap: false
                         fillMode: Image.PreserveAspectCrop
                         source: root.activeMediaArtUrl
-                        sourceSize: Qt.size(Math.ceil(96 * root.dpr), Math.ceil(96 * root.dpr))
-                        visible: root.mediaHasHighResArtwork && status === Image.Ready
-                        // Keep layer.enabled invariant across DPR reloads (avoids Qt 6.12 physicalDpiChanged UAF).
-                        layer.enabled: !root.softwareRendering
-                        layer.smooth: true
-                        layer.effect: MultiEffect {
-                            autoPaddingEnabled: false
-                            maskEnabled: true
-                            maskSource: coverMask
-                            maskThresholdMin: 0.5
-                            maskSpreadAtMin: 1.0
-                        }
+                        sourceSize: root.bestLoadedArtMaxDim > targetTextureDim
+                            ? Qt.size(targetTextureDim, targetTextureDim)
+                            : undefined
+                        visible: artReady && !coverArtShader.useShader
+                    }
+
+                    ShaderEffect {
+                        id: coverArtShader
+                        objectName: "lockMediaCoverShader"
+                        readonly property bool useShader: !root.softwareRendering && status !== ShaderEffect.Error
+                        anchors.fill: parent
+                        visible: coverArt.artReady && useShader
+                        fragmentShader: Qt.resolvedUrl("shaders/tahoe-cover-art.frag.qsb")
+                        property variant srcTex: coverArt
+                        property vector2d itemSize: Qt.vector2d(48, 48)
+                        property vector2d texSize: Qt.vector2d(
+                            Math.max(1, coverArt.implicitWidth),
+                            Math.max(1, coverArt.implicitHeight)
+                        )
+                        property real dpr: root.dpr
+                        property real cornerRadius: 11
                     }
 
                     MouseArea {
@@ -2391,6 +2880,8 @@ Item {
                 id: avatarImage
                 anchors.fill: parent
                 asynchronous: true
+                smooth: true
+                mipmap: true
                 source: root.activeUserAvatarUrl
                 sourceSize.width: Math.ceil(width * root.dpr * 2)
                 sourceSize.height: Math.ceil(height * root.dpr * 2)
@@ -2412,16 +2903,21 @@ Item {
             }
 
             Rectangle {
+                id: avatarFallback
+                objectName: "lockAvatarFallback"
                 anchors.fill: parent
                 radius: width / 2
                 visible: avatarImage.status !== Image.Ready
-                color: Qt.rgba(0.08, 0.10, 0.15, 0.44)
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#9ea6b2" }
+                    GradientStop { position: 1.0; color: "#6b7380" }
+                }
                 Text {
                     anchors.centerIn: parent
                     text: root.activeUserName.length > 0 ? root.activeUserName.charAt(0).toUpperCase() : "?"
                     color: "white"
                     font.family: root.displayFamily
-                    font.pixelSize: 24
+                    font.pixelSize: Math.round(parent.width * 0.44)
                     font.weight: Font.DemiBold
                 }
             }
@@ -2476,7 +2972,7 @@ Item {
             onClicked: {
                 root.unlockSucceeded = true;
                 if (!root.suppressQuitForTest) {
-                    Qt.quit();
+                    unlockQuitTimer.restart();
                 }
             }
             Keys.onReturnPressed: click()
@@ -2504,178 +3000,256 @@ Item {
             }
         }
 
-        // Clean arrow-less macOS Liquid Glass Password Pill (submit with Enter).
+        // Liquid Glass Password Pill with inline Caps Lock icon, inline
+        // right-aligned submit arrow, and fade-to-spinner unlock slot.
         Item {
-            id: passwordPill
-            objectName: "lockPasswordPill"
+            id: passwordSlot
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !root.confirmUnlock
             width: 168
             height: 26
+            readonly property bool showSpinner: (root.authBusy || root.unlockSucceeded) && !root.confirmUnlock
 
-            GlassSurface {
+            Item {
+                id: passwordPill
+                objectName: "lockPasswordPill"
                 anchors.fill: parent
-                cornerRadius: height / 2
-                glassTone: 1.0
-                tintOpacity: 0.26
-                refractionBand: 11
-                refractionStrength: 10
-                chromaticDrift: 0.04
-                saturation: 1.18
-                rimStrength: 0.24
-                shadowStrength: 0.20
-                focusedRing: false
-            }
+                readonly property bool submitVisible: passwordField.text.length > 0 && !passwordSlot.showSpinner
+                readonly property real trailingInset: (submitVisible ? 22 : 0)
+                    + (root.capsLockActive ? 20 : 0)
+                    + ((submitVisible || root.capsLockActive) ? 6 : 11)
+                opacity: passwordSlot.showSpinner ? 0.0 : 1.0
+                scale: passwordSlot.showSpinner ? 0.96 : 1.0
+                visible: opacity > 0.01
+                enabled: !passwordSlot.showSpinner
 
-            // Left-aligned macOS Tahoe placeholder positioned right after the caret slot.
-            Text {
-                objectName: "lockPasswordPlaceholder"
-                anchors.left: parent.left
-                anchors.leftMargin: 15
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.lockText("Enter Password")
-                color: Qt.rgba(1, 1, 1, 0.84)
-                font.family: root.textFamily
-                font.pixelSize: 12
-                font.weight: Font.Medium
-                style: Text.Raised
-                styleColor: Qt.rgba(0, 0, 0, 0.16)
-                visible: passwordField.text.length === 0 && passwordField.preeditText.length === 0
-            }
+                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
-            QQC.TextField {
-                id: passwordField
-                objectName: "lockPasswordField"
-                anchors.fill: parent
-                leftPadding: 11
-                rightPadding: 11
-                echoMode: TextInput.Password
-                passwordCharacter: "●"
-                horizontalAlignment: TextInput.AlignLeft
-                verticalAlignment: TextInput.AlignVCenter
-                cursorVisible: activeFocus || focus
-                activeFocusOnPress: true
-                color: "white"
-                selectionColor: Qt.rgba(1, 1, 1, 0.32)
-                selectedTextColor: "white"
-                font.family: root.textFamily
-                font.pixelSize: text.length > 0 ? 11 : 12
-                font.letterSpacing: text.length > 0 ? 1.8 : 0
-                focus: true
-                enabled: !root.authBusy
-                background: Item {}
+                GlassSurface {
+                    anchors.fill: parent
+                    cornerRadius: height / 2
+                    glassTone: 1.0
+                    tintOpacity: 0.26
+                    refractionBand: 11
+                    refractionStrength: 10
+                    chromaticDrift: 0.04
+                    saturation: 1.18
+                    rimStrength: 0.24
+                    shadowStrength: 0.20
+                    focusedRing: false
+                }
 
-                // Suppress QQuickTextInput's style-dependent native cursor so the
-                // explicit cursorRectangle-tracked caretBar below is the sole,
-                // guaranteed-visible blinking caret on Wayland and offscreen.
-                cursorDelegate: Item { width: 0; height: 0 }
+                // Left-aligned placeholder positioned right after the caret slot.
+                Text {
+                    objectName: "lockPasswordPlaceholder"
+                    anchors.left: parent.left
+                    anchors.leftMargin: 15
+                    anchors.right: parent.right
+                    anchors.rightMargin: passwordPill.trailingInset
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.lockText("Enter Password")
+                    color: Qt.rgba(1, 1, 1, 0.84)
+                    font.family: root.textFamily
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    style: Text.Raised
+                    styleColor: Qt.rgba(0, 0, 0, 0.16)
+                    elide: Text.ElideRight
+                    visible: passwordField.text.length === 0 && passwordField.preeditText.length === 0
+                }
 
-                property int caretResetSeq: 0
+                QQC.TextField {
+                    id: passwordField
+                    objectName: "lockPasswordField"
+                    anchors.fill: parent
+                    leftPadding: 11
+                    rightPadding: passwordPill.trailingInset
+                    echoMode: TextInput.Password
+                    passwordCharacter: "●"
+                    horizontalAlignment: TextInput.AlignLeft
+                    verticalAlignment: TextInput.AlignVCenter
+                    cursorVisible: activeFocus || focus
+                    activeFocusOnPress: true
+                    color: "white"
+                    selectionColor: Qt.rgba(1, 1, 1, 0.32)
+                    selectedTextColor: "white"
+                    font.family: root.textFamily
+                    font.pixelSize: text.length > 0 ? 11 : 12
+                    font.letterSpacing: text.length > 0 ? 1.8 : 0
+                    focus: true
+                    enabled: !passwordSlot.showSpinner
+                    background: Item {}
 
-                onActiveFocusChanged: {
-                    if (activeFocus) {
+                    // Suppress QQuickTextInput's style-dependent native cursor so the
+                    // explicit cursorRectangle-tracked caretBar below is the sole,
+                    // guaranteed-visible blinking caret on Wayland and offscreen.
+                    cursorDelegate: Item { width: 0; height: 0 }
+
+                    property int caretResetSeq: 0
+
+                    onActiveFocusChanged: {
+                        if (activeFocus) {
+                            caretResetSeq += 1;
+                        }
+                    }
+                    onCursorPositionChanged: caretResetSeq += 1
+                    onPressed: {
+                        forceActiveFocus();
                         caretResetSeq += 1;
+                        root.engagePrompt();
                     }
-                }
-                onCursorPositionChanged: caretResetSeq += 1
-                onPressed: {
-                    forceActiveFocus();
-                    caretResetSeq += 1;
-                    root.engagePrompt();
-                }
-                onTextChanged: {
-                    if (text.length > 0 && !root.promptEngaged) {
+                    onTextChanged: {
+                        if (text.length > 0 && !root.promptEngaged) {
+                            root.promptEngaged = true;
+                            idleTimer.stop();
+                        }
+                    }
+                    onTextEdited: {
+                        caretResetSeq += 1;
+                        root.statusMessage = "";
                         root.promptEngaged = true;
-                        idleTimer.stop();
+                        if (text.length === 0) {
+                            idleTimer.restart();
+                            secretClearTimer.stop();
+                        } else {
+                            idleTimer.stop();
+                            secretClearTimer.restart();
+                        }
                     }
+                    onAccepted: root.submitPassword()
+                    Keys.onEscapePressed: root.resetToIdle()
                 }
-                onTextEdited: {
-                    caretResetSeq += 1;
-                    root.statusMessage = "";
-                    root.promptEngaged = true;
-                    if (text.length === 0) {
-                        idleTimer.restart();
-                        secretClearTimer.stop();
-                    } else {
-                        idleTimer.stop();
-                        secretClearTimer.restart();
-                    }
-                }
-                onAccepted: root.submitPassword()
-                Keys.onEscapePressed: root.resetToIdle()
-            }
 
-            // Explicit high-contrast blinking caret tracked directly to
-            // passwordField.cursorRectangle so clicking into the empty pill
-            // immediately shows the vertical typing bar on every compositor.
-            Rectangle {
-                id: caretBar
-                objectName: "lockPasswordCaretBar"
-                x: Math.max(
-                    passwordField.leftPadding,
-                    Math.min(
-                        passwordPill.width - passwordField.rightPadding,
-                        Math.round(passwordField.cursorRectangle.x)
+                // Explicit high-contrast blinking caret tracked directly to
+                // passwordField.cursorRectangle so clicking into the empty pill
+                // immediately shows the vertical typing bar on every compositor.
+                Rectangle {
+                    id: caretBar
+                    objectName: "lockPasswordCaretBar"
+                    x: Math.max(
+                        passwordField.leftPadding,
+                        Math.min(
+                            passwordPill.width - passwordField.rightPadding,
+                            Math.round(passwordField.cursorRectangle.x)
+                        )
                     )
-                )
-                anchors.verticalCenter: parent.verticalCenter
-                width: 1.5
-                height: 14
-                radius: 0.75
-                color: "white"
-                visible: (passwordField.activeFocus || passwordField.focus) && !root.authBusy && !root.confirmUnlock
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1.5
+                    height: 14
+                    radius: 0.75
+                    color: "white"
+                    visible: (passwordField.activeFocus || passwordField.focus) && !passwordSlot.showSpinner && !root.confirmUnlock
 
-                // A Timer rather than an endless animation, which would keep the
-                // render loop drawing every frame while the screen is locked.
-                property bool blinkOn: true
-                opacity: blinkOn ? 1.0 : 0.0
-                Behavior on opacity { NumberAnimation { duration: 80 } }
+                    // A Timer rather than an endless animation, which would keep the
+                    // render loop drawing every frame while the screen is locked.
+                    // Pause while the view is hidden (e.g. DPMS off) to avoid idle wakeups.
+                    property bool blinkOn: true
+                    opacity: blinkOn ? 1.0 : 0.0
+                    Behavior on opacity { NumberAnimation { duration: 80 } }
 
-                Timer {
-                    id: caretBlinkTimer
-                    interval: 540
-                    repeat: true
-                    running: caretBar.visible
-                    onTriggered: caretBar.blinkOn = !caretBar.blinkOn
+                    Timer {
+                        id: caretBlinkTimer
+                        interval: 540
+                        repeat: true
+                        running: caretBar.visible && (root.viewVisible || root.debug || root.suppressQuitForTest)
+                        onRunningChanged: if (running) caretBar.blinkOn = true
+                        onTriggered: caretBar.blinkOn = !caretBar.blinkOn
+                    }
+
+                    Connections {
+                        target: passwordField
+                        function onCaretResetSeqChanged() {
+                            caretBar.blinkOn = true;
+                            if (caretBlinkTimer.running) {
+                                caretBlinkTimer.restart();
+                            }
+                        }
+                    }
                 }
 
-                Connections {
-                    target: passwordField
-                    function onCaretResetSeqChanged() {
-                        caretBar.blinkOn = true;
-                        if (caretBar.visible) {
-                            caretBlinkTimer.restart();
+                // Inline Caps Lock indicator (keycap glyph inside pill,
+                // immediately left of the submit arrow when text is present).
+                Item {
+                    id: capsLockBadge
+                    objectName: "lockCapsLockBadge"
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right
+                    anchors.rightMargin: passwordPill.submitVisible ? 26 : 6
+                    width: 16
+                    height: 16
+                    visible: root.capsLockActive && !passwordSlot.showSpinner
+                    Accessible.role: Accessible.Indicator
+                    Accessible.name: root.plasmaText("@info:status", "Caps Lock is on")
+
+                    Behavior on anchors.rightMargin {
+                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 4
+                        color: Qt.rgba(1, 1, 1, 0.48)
+                    }
+
+                    TahoeGlyph {
+                        anchors.centerIn: parent
+                        width: 12
+                        height: 12
+                        glyphName: "capslock"
+                        color: Qt.rgba(0.14, 0.16, 0.20, 0.92)
+                    }
+                }
+
+                // Inline right-aligned submit arrow (appears while typing).
+                QQC.AbstractButton {
+                    id: submitButton
+                    objectName: "lockSubmitButton"
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    width: 18
+                    height: 18
+                    visible: passwordPill.submitVisible
+                    hoverEnabled: true
+                    focusPolicy: Qt.NoFocus
+                    Accessible.name: root.plasmaText("@action:button accessible only", "Unlock")
+                    onClicked: root.submitPassword()
+
+                    background: Rectangle {
+                        radius: height / 2
+                        color: submitButton.down
+                            ? Qt.rgba(1, 1, 1, 0.24)
+                            : (submitButton.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent")
+                        border.width: 1.25
+                        border.color: Qt.rgba(1, 1, 1, submitButton.down ? 0.96 : (submitButton.hovered ? 0.90 : 0.72))
+                        Behavior on color { ColorAnimation { duration: 110 } }
+                    }
+
+                    contentItem: Item {
+                        TahoeGlyph {
+                            anchors.centerIn: parent
+                            width: 11
+                            height: 11
+                            glyphName: "arrow-right"
+                            color: Qt.rgba(1, 1, 1, 0.92)
                         }
                     }
                 }
             }
-        }
 
-        // Caps Lock frosted warning badge.
-        Item {
-            id: capsLockBadge
-            objectName: "lockCapsLockBadge"
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: root.capsLockActive
-            width: capsLockLabel.implicitWidth + 22
-            height: visible ? 22 : 0
-
-            Rectangle {
-                anchors.fill: parent
-                radius: height / 2
-                color: Qt.rgba(0.65, 0.45, 0.06, 0.56)
-                border.width: 1
-                border.color: Qt.rgba(1.0, 0.85, 0.45, 0.58)
-            }
-
-            Text {
-                id: capsLockLabel
+            // Circular progress spinner replacing the password pill during auth/unlock.
+            TahoeSpinner {
+                id: authSpinner
+                objectName: "lockAuthSpinner"
                 anchors.centerIn: parent
-                text: root.plasmaText("@info:status", "Caps Lock is on")
-                font.family: root.textFamily
-                font.pixelSize: 11
-                font.weight: Font.Medium
-                color: "white"
+                running: passwordSlot.showSpinner
+                opacity: passwordSlot.showSpinner ? 1.0 : 0.0
+                scale: passwordSlot.showSpinner ? 1.0 : 0.84
+                visible: passwordSlot.showSpinner || opacity > 0.01
+
+                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             }
         }
 
@@ -2695,7 +3269,7 @@ Item {
                 font.weight: Font.Medium
                 color: Qt.rgba(1, 1, 1, 0.94)
                 horizontalAlignment: Text.AlignHCenter
-                visible: text.length > 0
+                visible: text.length > 0 && !passwordSlot.showSpinner
             }
 
             Text {
@@ -2706,7 +3280,7 @@ Item {
                 font.pixelSize: 11
                 color: Qt.rgba(1, 1, 1, 0.62)
                 horizontalAlignment: Text.AlignHCenter
-                visible: statusLabel.text.length === 0 && !root.capsLockActive && passwordField.text.length === 0 && !root.confirmUnlock
+                visible: statusLabel.text.length === 0 && !passwordSlot.showSpinner && !root.confirmUnlock
             }
         }
     }

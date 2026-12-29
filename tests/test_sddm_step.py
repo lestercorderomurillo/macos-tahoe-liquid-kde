@@ -357,9 +357,15 @@ assert window.scroll.verticalScrollBar().maximum() == 0, (
     f"Summary overflowed at 14pt: max={{window.scroll.verticalScrollBar().maximum()}}"
 )
 print('WIZARD_SDDM_OK')
+window.close()
+from PyQt6 import sip
+sip.delete(window)
+sip.delete(app)
 """
+    env = dict(os.environ, MAC_TAHOE_NO_UPDATE_CHECK="true")
     res = subprocess.run(
         [sys.executable, "-c", code],
+        env=env,
         capture_output=True,
         text=True,
         timeout=30,

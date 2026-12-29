@@ -55,6 +55,7 @@ def test_sddm_theme_layout_and_metadata(repo: Path) -> None:
     assert general["background"] == "background.jpg"
     assert general["fontFamily"] == "SF Pro Text"
     assert general["displayFontFamily"] == "SF Pro Display"
+    assert general["clockFormat"] == "auto"
 
 
 def test_sddm_bundled_shaders_present_and_non_empty(repo: Path) -> None:
@@ -83,13 +84,13 @@ def test_sddm_qml_qt6_purity_and_liquid_glass_contracts(repo: Path) -> None:
     assert "shaders/tahoe-glass-surface.frag.qsb" in text
     assert "GraphicsInfo.Software" in text
 
-    # Clean macOS UX contracts: vertical account selector, arrow-less pill,
-    # top-right Liquid Glass Keyboard / Wi-Fi / Battery ONLY (no Plasma session pill,
-    # no bottom power action buttons).
+    # Authentic Tahoe UX contracts: vertical account selector, inline submit
+    # arrow & Caps Lock icon, fade-to-spinner sign-in, rolling clock digits,
+    # top-right Liquid Glass Keyboard / Wi-Fi / Battery ONLY (no Plasma session
+    # pill, no bottom power action buttons).
     assert "sddmSessionButton" not in text
     assert "sddmSessionPopup" not in text
     assert "sddmPowerActionsRow" not in text
-    assert "sddmSubmitButton" not in text
 
     for symbol in (
         "activeSddm",
@@ -101,6 +102,10 @@ def test_sddm_qml_qt6_purity_and_liquid_glass_contracts(repo: Path) -> None:
         "sddmAccountPicker",
         "sddmAccountToggle",
         "sddmPasswordCaretBar",
+        "sddmSubmitButton",
+        "sddmCapsLockBadge",
+        "sddmAuthSpinner",
+        "RollingClockChar",
         "sddmTopStatusRow",
         "sddmKeyboardButton",
         "sddmKeyboardPopup",
@@ -134,7 +139,15 @@ def test_sddm_provenance_headers(repo: Path) -> None:
 
 
 def test_sddm_qmllint6_clean(repo: Path) -> None:
-    qmllint = shutil.which("qmllint6") or shutil.which("qmllint")
+    qmllint = None
+    for candidate in ("qmllint6", "/usr/lib64/qt6/bin/qmllint", "/usr/lib/qt6/bin/qmllint", "qmllint"):
+        found = shutil.which(candidate)
+        if found:
+            qmllint = found
+            break
+        if Path(candidate).is_file():
+            qmllint = candidate
+            break
     if not qmllint:
         pytest.skip("qmllint6 not installed")
 

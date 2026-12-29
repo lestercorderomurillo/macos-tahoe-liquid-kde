@@ -87,6 +87,7 @@ int main(int argc, char **argv) {
         "login_submit_failure_shake_and_success",
         "vertical_account_picker_and_other_user_prompt",
         "password_typed_before_username_stays_masked",
+        "clock_12h_24h_auto_and_override",
         "top_status_bar_keyboard_wifi_battery_clean_edges",
     ],
 )

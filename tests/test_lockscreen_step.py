@@ -269,6 +269,13 @@ def test_lockscreen_keeps_a_non_image_wallpaper_plugin(
     lock_rc.write_text(original, encoding="utf-8")
     monkeypatch.setattr(lockstep, "have", lambda name: False)
 
+    assert lockstep._uses_image_wallpaper(cfg) is False
+    lock_rc.write_text("[Greeter]\nWallpaperPlugin=org.kde.image   \n", encoding="utf-8")
+    assert lockstep._uses_image_wallpaper(cfg) is True
+    lock_rc.write_text("[Greeter]\nWallpaperPlugin=org.example.video   \n", encoding="utf-8")
+    assert lockstep._uses_image_wallpaper(cfg) is False
+    lock_rc.write_text(original, encoding="utf-8")
+
     lockstep.install()
     assert lock_rc.read_text(encoding="utf-8") == original
 
