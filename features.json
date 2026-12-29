@@ -18,6 +18,7 @@
   "terminal":           false,
   "firefox":            true,
   "sddm":               true,
+  "lockscreen":         true,
   "plymouth":           true,
   "apps":               true,
   "nautilus":           true,

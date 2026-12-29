@@ -72,7 +72,7 @@ ALL_FEATURES = [
     "wallpapers", "fonts", "cursors", "plasma_theme", "window_decorations",
     "kvantum", "color_schemes", "icons", "plasmoids", "globalmenu", "acrylic_glass",
     "rounded_corners",
-    "global_theme", "layout", "sounds", "gtk", "terminal", "firefox", "sddm", "plymouth", "apps",
+    "global_theme", "layout", "sounds", "gtk", "terminal", "firefox", "sddm", "lockscreen", "plymouth", "apps",
     "nautilus", "nautilus_bookmarks", "portals", "oled_care", "clipboard", "apply_theme",
     "kconf_update",
 ]
@@ -85,7 +85,7 @@ INSTALL_ORDER = [
     "sounds",
     "kconf_update",
     "plasmoids", "globalmenu", "acrylic_glass", "rounded_corners",
-    "layout", "nautilus", "apps", "portals", "plymouth", "clipboard",
+    "layout", "nautilus", "apps", "portals", "sddm", "lockscreen", "plymouth", "clipboard",
 ]
 
 FEATURE_DESC = {
@@ -108,6 +108,7 @@ FEATURE_DESC = {
     "terminal": "Tahoe Terminal for Kitty",
     "firefox": "Browser theme",
     "sddm": "Login screen",
+    "lockscreen": "Lock screen",
     "plymouth": "Boot icon",
     "apps": "Application settings",
     "nautilus": "File manager",
@@ -154,6 +155,7 @@ Options:
     --firefox-swipe    Animate history swipes in native Firefox using system AutoConfig
     --no-firefox-swipe Remove our AutoConfig and keep the Firefox CSS
     --sddm             Login screen theme
+    --lockscreen       macOS Liquid Glass lock screen
     --plymouth         Boot splash screen (Plymouth)
     --apps             App configuration tweaks
     --nautilus         Install Nautilus and set as default file manager
@@ -219,6 +221,7 @@ Options:
     --terminal         Remove the Tahoe Terminal profile and restore replaced files
     --firefox          Restore every themed browser profile (backups retained)
     --sddm             Remove login screen theme
+    --lockscreen       Restore original lock screen
     --plymouth         Restore previous boot splash and rebuild initramfs
     --apps             Reset app configuration
 
@@ -1412,6 +1415,10 @@ def _run_install_steps(feat: dict[str, object]) -> int:
     previous = installed_choices() if keep_layout and options else None
     if not keep_layout and selected().get("launcher") == "keep" and not run_phase("clipboard", "uninstall"):
         return 1
+    if options and options.get("lockscreen") is False and step_exists("lockscreen"):
+        run_phase("lockscreen", "uninstall")
+    if options and options.get("sddm") is False and step_exists("sddm"):
+        run_phase("sddm", "uninstall")
     if keep_layout and should_process("plasmoids", feat):
         if not run_phase("layout", "refresh_installed_packages"):
             return 1
