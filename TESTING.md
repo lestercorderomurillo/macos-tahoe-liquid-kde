@@ -7,6 +7,68 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Recommended v0.116.2 update
+
+On 2026-12-21 [workflow 50887120428](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50887120428)
+published [Tahoe v0.116.2](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.116.2) on Recommended at
+`5d0480479afa212e5fe2cf54d0fd65d439ce0503`.
+
+An isolated v0.116.0 checkout used the public channel anonymously.
+`./installer --check-update` displayed the expected version and summary.
+`./installer --update` reached the tagged commit with VERSION 0.116.2,
+a clean tree and Recommended still selected. The next check offered no
+further update. The upgraded checkout passed release evidence verification.
+This check exercised the source updater without changing a live desktop.
+
+## Recommended v0.116.2 checks
+
+On 2026-12-21, 486 focused tests passed on CachyOS with Python 3.14.7.
+The run used isolated homes and offscreen Qt. All reported GitHub checks
+passed on the individual heads of PRs #229, #239, #240 and #242.
+
+- [TejasLamba2006](https://github.com/TejasLamba2006) reported and fixed
+  [the two-screen Dock movement](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/239)
+  and [the stale update watcher](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/242).
+  The alternating resize test failed on the old effect and passed after the
+  change. A single Dock still slides on a real screen change in the simulated
+  KWin environment. The watcher kept its PID across an upgrade from a quoted
+  path and exited on removal or unmanaged replacement. A watcher already
+  running the old code needs a new login to pick up this fix.
+- [RoxasYTB](https://github.com/RoxasYTB) contributed
+  [native build reuse and scheduling](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/229).
+  [The follow-up](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/240)
+  addresses TejasLamba2006's Plasma compatibility report. The combined tree
+  passed SDK change, damaged output, Plymouth retry and Spotlight link tests.
+  Boot commands were simulated. No battery or installation speed measurements
+  were made.
+- The run also covered Fedora Qt Quick dependencies, Settings fallback,
+  independent top bar and Settings choices, recent apps and Firefox swipes.
+  The component manifest was regenerated and checked.
+- In separate checkouts at v0.116.0 Recommended and v0.116.1 Experimental,
+  `./installer --check-update` offered v0.116.2 and its summary.
+  `./installer --update` reached `f25fb037b960`, kept both channels and
+  left clean trees with no further update. The rehearsal used local release
+  data and Git transport. It did not install a desktop or drive live displays.
+
+## Native installer cache review
+
+On 2026-12-21 the follow-up to [PR #229](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/229)
+passed 462 focused tests and the separate native Rounded Corners build test
+with the verified v0.11.0 archive.
+
+- The Dock and Global Menu built with Unix Makefiles, Plasma 6.7.4, Qt 6.11.2
+  and KF6 WindowSystem 6.29.0. Both reused their outputs after object cleanup.
+  In isolated CMake fixtures, changing only LibTaskManager from 6.7.4 to 6.7.5
+  forced both to rebuild. Independent PlasmaActivities and Qt changes also
+  invalidated the cache. The fixtures simulated package changes on disk.
+- With both KWin 6.7.4 SDKs present, Acrylic Glass built both plugins.
+  Switching the session type reused both after object cleanup. Removing
+  the inactive X11 plugin triggered a rebuild that restored it.
+- Plymouth tests used isolated files and simulated boot commands. They covered
+  retries after interrupted staging, activation failure and rollback. No live
+  boot image or desktop was changed. These checks did not measure installation
+  times or exercise a running Plasma session.
+
 ## Published Experimental v0.116.1 update
 
 On 2026-12-21 [workflow 50739583599](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50739583599)

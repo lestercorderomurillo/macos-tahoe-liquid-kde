@@ -248,7 +248,11 @@ def build() -> None:
     except (OSError, ValueError) as exc:
         fail(tr('KDE Rounded Corners compatibility patch failed ({exc})', exc=exc))
         return
-    cmake_build(SOURCE, BUILD, "KDE Rounded Corners", extra_sources=kwin_sdk_headers())
+    cmake_build(
+        SOURCE, BUILD, "KDE Rounded Corners",
+        extra_sources=kwin_sdk_headers(),
+        expected_artifacts=lambda: [*build_artifacts(), *(src for src, _ in _locale_artifacts())],
+    )
 
 
 def _effect_active() -> bool | None:

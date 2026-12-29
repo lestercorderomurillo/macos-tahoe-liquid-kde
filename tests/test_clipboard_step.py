@@ -207,7 +207,7 @@ def test_uninstall_preserves_shortcut_changed_after_install(step, monkeypatch):
 def test_failed_build_stops_install(step, monkeypatch):
     (step.SRC / "CMakeLists.txt").touch()
     monkeypatch.setattr(step, "DAEMON_SRC", step.SRC)
-    monkeypatch.setattr(step, "cmake_build", lambda *args: False)
+    monkeypatch.setattr(step, "cmake_build", lambda *args, **kwargs: False)
     with pytest.raises(RuntimeError, match="build failed"):
         step.build()
 

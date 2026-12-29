@@ -230,6 +230,139 @@ def test_native_build_reuses_objects_and_rebuilds_changed_source(tmp_path, monke
         assert not (tmp_path / 'auto.log').exists()
 
 
+def test_native_build_skips_unchanged_artifacts_even_after_object_cleanup(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+    from steps._native_build import cmake_build
+    import steps._native_build as native
+    if not all(shutil.which(tool) for tool in ('cmake', 'c++')) or not (shutil.which('ninja') or shutil.which('make')):
+        pytest.skip('Native build tools are unavailable')
+    monkeypatch.setattr(native, "qt6_version", lambda: "6.10.2")
+    monkeypatch.delenv("MTTKDE_EXPORT_COMPILE_COMMANDS", raising=False)
+    source = tmp_path / 'source'; source.mkdir()
+    (source / 'CMakeLists.txt').write_text('cmake_minimum_required(VERSION 3.16)\nproject(probe LANGUAGES CXX)\nadd_executable(probe main.cpp)\n')
+    code = source / 'main.cpp'
+    code.write_text('int main() { return 0; }\n')
+    build = tmp_path / 'build'
+    binary = build / 'probe'
+    def compile_probe(**kwargs):
+        assert cmake_build(source, build, 'probe', expected_artifacts=(binary,), **kwargs)
+
+    compile_probe()
+    assert binary.is_file()
+    original = binary.read_bytes()
+    # Simulate installation_build_cleanup() removing .o files after a successful install.
+    for obj in build.rglob('*.o'):
+        obj.unlink()
+    real_run = subprocess.run
+    invocations = []
+    def tracked_run(cmd, *args, **kwargs):
+        invocations.append(cmd)
+        return real_run(cmd, *args, **kwargs)
+    monkeypatch.setattr(native.subprocess, 'run', tracked_run)
+    # Unchanged source + existing artifact must skip cmake & build completely.
+    compile_probe()
+    assert invocations == []
+    binary.write_bytes(b'X')
+    compile_probe()
+    assert binary.read_bytes() == original
+    assert len(invocations) == 2
+    # Replacing a newer binary must also work when object files still exist.
+    binary.write_bytes(b'X')
+    compile_probe()
+    assert binary.read_bytes() == original
+    monkeypatch.setenv("MTTKDE_EXPORT_COMPILE_COMMANDS", "1")
+    compile_probe()
+    assert (build / 'compile_commands.json').is_file()
+    invocations.clear()
+    # Changing cmake_args or source must invalidate and rebuild.
+    compile_probe(cmake_args=('-DPROBE_FLAG=1',))
+    assert len(invocations) == 2
+
+
+@pytest.mark.parametrize("step_name", ["plasmoids", "globalmenu"])
+def test_applet_cache_tracks_plasma_point_releases_and_installed_qml(tmp_path, monkeypatch, step_name):
+    """Exercise each step's real cache inputs with a small substitute CMake project."""
+    import importlib
+    import os
+    from steps import _native_build as native
+
+    if not shutil.which("cmake") or not (shutil.which("ninja") or shutil.which("make")):
+        pytest.skip("CMake build tools are unavailable")
+    step = importlib.import_module("steps." + step_name)
+    dock = step_name == "plasmoids"
+    monkeypatch.setenv("FEAT_GLOBALMENU", "false")
+    monkeypatch.delenv("MTTKDE_EXPORT_COMPILE_COMMANDS", raising=False)
+    monkeypatch.setattr(native, "qt6_version", lambda: "6.10.2")
+    build = tmp_path / "build"
+    monkeypatch.setattr(step, "TASKMANAGER_BUILD" if dock else "BUILD", build)
+    source = tmp_path / "src"
+    source.mkdir()
+    launcher = build / "bin/org/kde/mac/tahoe/launcher"
+    assert launcher in step.build_artifacts()
+    sdk = tmp_path / "lib/x86_64-linux-gnu/cmake"
+    cmake = ["cmake_minimum_required(VERSION 3.16)", "project(applet NONE)"]
+    for name in (*native.PLASMA_APPLET_SDK, "KSysGuard", "Qt6Core"):
+        directory = sdk / name
+        directory.mkdir(parents=True)
+        config = directory / f"{name}ConfigVersion.cmake"
+        if name == "Qt6Core":
+            config.write_text('include("${CMAKE_CURRENT_LIST_DIR}/Qt6CoreConfigVersionImpl.cmake")\n')
+            qt_config = directory / "Qt6CoreConfigVersionImpl.cmake"
+            qt_config.write_text('set(PACKAGE_VERSION "6.10.2")\n')
+        else:
+            config.write_text('set(PACKAGE_VERSION "6.7.4")\n')
+        if (dock and name == "LibTaskManager") or (not dock and name == "KSysGuard"):
+            continue
+        cmake.append(f'set({name}_DIR "{directory}" CACHE PATH "")')
+    for path in step.build_artifacts():
+        output = path if path.suffix == ".so" or path.name == "qmldir" else path / "example.qml"
+        cmake.append(f'file(WRITE "{output}" "built")')
+    (source / "CMakeLists.txt").write_text("\n".join(cmake) + "\n")
+
+    def build_fixture(src, destination, label, **kwargs):
+        assert native.cmake_build(source, destination, label, **kwargs)
+
+    monkeypatch.setattr(step, "cmake_build", build_fixture)
+    step.build()
+    sentinel = build / "previous-graph"
+    sentinel.touch()
+    step.build()
+    assert sentinel.exists()
+    version = sdk / "LibTaskManager/LibTaskManagerConfigVersion.cmake"
+    activities = sdk / "PlasmaActivities/PlasmaActivitiesConfigVersion.cmake"
+    for config, value in ((version, "6.7.5"), (activities, "6.7.5"), (qt_config, "6.10.3")):
+        sentinel.touch()
+        config.write_text(f'set(PACKAGE_VERSION "{value}")\n')
+        os.utime(config, (1, 1))
+        step.build()
+        assert not sentinel.exists()
+    (launcher / "example.qml").unlink()
+    step.build()
+    assert (launcher / "example.qml").read_text() == "built"
+    # Missing or unparseable SDK versions must never become reusable keys.
+    version.write_text("# unknown version\n")
+    for _ in range(2):
+        sentinel.touch()
+        step.build()
+        assert not sentinel.exists()
+    version.write_text('set(PACKAGE_VERSION "6.7.5")\n')
+    monkeypatch.setattr(native, "qt6_version", lambda: None)
+    for _ in range(2):
+        sentinel.touch()
+        step.build()
+        assert not sentinel.exists()
+
+
+def test_build_jobs_leaves_desktop_headroom_on_multicore(monkeypatch):
+    from steps import _native_build as native
+    monkeypatch.setattr(native.os, 'sched_getaffinity', lambda _pid: set(range(8)))
+    monkeypatch.setattr(native.Path, 'read_text', lambda self: 'MemAvailable: 32000000 kB\n')
+    assert native._build_jobs() == 7
+    monkeypatch.setattr(native.os, 'sched_getaffinity', lambda _pid: {0, 1})
+    assert native._build_jobs() == 2
+
+
 def test_source_ledger_uses_git_modes_but_runtime_checks_real_permissions(tmp_path):
     source = tmp_path / 'source'; source.mkdir(mode=0o700)
     target = tmp_path / 'target'; target.mkdir(mode=0o755)

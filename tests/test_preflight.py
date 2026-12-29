@@ -269,6 +269,7 @@ def test_qt6_query_returns_none_when_no_tools_present(monkeypatch):
     import distro
     monkeypatch.setattr(distro.shutil, "which", lambda _: None)
     assert distro._qt6_plugins_query() is None
+    assert distro.qt6_version() is None
     assert distro._qt6_qml_query() is None
 
 
@@ -381,7 +382,7 @@ def test_qt6_query_drops_privs_in_child(monkeypatch):
         seen_runner.append(cmd)
         return SimpleNamespace(
             returncode=0,
-            stdout="/usr/lib/qt6/plugins\n",
+            stdout="6.10.2\n" if cmd[-1] == "QT_VERSION" else "/usr/lib/qt6/plugins\n",
             stderr="",
         )
 
@@ -396,7 +397,15 @@ def test_qt6_query_drops_privs_in_child(monkeypatch):
     monkeypatch.setattr(distro.subprocess, "run", boom)
 
     assert distro._qt6_plugins_query() == "/usr/lib/qt6/plugins"
-    assert seen_runner == [["qmake6", "-query", "QT_INSTALL_PLUGINS"]]
+    assert distro.qt6_version() == "6.10.2"
+    assert seen_runner == [["qmake6", "-query", "QT_INSTALL_PLUGINS"],
+                           ["qmake6", "-query", "QT_VERSION"]]
+
+
+def test_qt6_version_ignores_invalid_queries_and_falls_back_to_pkg_config(monkeypatch):
+    import distro
+    monkeypatch.setattr(distro, "_run_query", lambda cmd: "6.10.2" if cmd[0] == "pkg-config" else "unknown")
+    assert distro.qt6_version() == "6.10.2"
 
 
 # ── 4. KDE Plasma version ───────────────────────────────────────────

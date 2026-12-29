@@ -8,6 +8,7 @@
 
 SPDX-License-Identifier: GPL-3.0-or-later
 """
+from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 import os
@@ -16,8 +17,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from component_cache import identity
+from component_cache import Receipt, identity
 from component_manifest import dependencies
+from distro import qt6_version
 from localization import tr
 from log import fail, ok, warn
 from steps._helpers import _as_root, _drop_privs_in_child
@@ -157,15 +159,75 @@ def kwin_sdk_headers() -> tuple[Path, ...]:
                         for header in root.glob("kwin*/config-kwin.h") if header.is_file()))
 
 
+def _build_child_setup() -> None:
+    """Drop privileges and lower CPU scheduling priority so native builds
+    cannot starve plasmashell, KWin, or D-Bus on busy or older machines."""
+    _drop_privs_in_child()
+    try:
+        os.nice(10)
+    except OSError:
+        pass
+
+
+PLASMA_APPLET_SDK = (
+    "LibTaskManager", "LibNotificationManager", "Plasma", "PlasmaQuick",
+    "PlasmaActivities", "PlasmaActivitiesStats", "KF6WindowSystem",
+)
+
+
+def _sdk_versions(cache: Path, packages: tuple[str, ...]) -> dict[str, str] | None:
+    """Read the SDKs CMake actually selected, without executing package scripts."""
+    try:
+        directories = {}
+        for line in cache.read_text().splitlines():
+            match = re.fullmatch(r"(\w+)_DIR:\w+=(/.+)", line)
+            if match:
+                directories[match[1]] = Path(match[2])
+        # The standalone Dock finds LibNotificationManager directly. Its
+        # sibling LibTaskManager carries the plasma-workspace point release.
+        if "LibNotificationManager" in directories:
+            workspace = directories["LibNotificationManager"].parent
+            directories.setdefault("LibTaskManager", workspace / "LibTaskManager")
+        # A custom CMake prefix can select a different Qt than qmake on PATH.
+        if "Qt6Core" in directories:
+            packages = (*packages, "Qt6Core")
+        versions = {}
+        for package in packages:
+            path = directories[package] / f"{package}ConfigVersion.cmake"
+            text = path.read_text()
+            if package == "Qt6Core" and "Qt6CoreConfigVersionImpl.cmake" in text:
+                text = path.with_name("Qt6CoreConfigVersionImpl.cmake").read_text()
+            match = re.search(r'^\s*set\s*\(\s*PACKAGE_VERSION\s+("?)(\d+(?:\.\d+)+)\1\s*\)',
+                              text, re.MULTILINE | re.IGNORECASE)
+            if not match:
+                return None
+            versions[package] = match[2]
+        return versions
+    except (KeyError, OSError, UnicodeError):
+        return None
+
+
+def _artifact_ready(path: Path) -> bool:
+    try:
+        return not path.is_symlink() and (
+            (path.is_file() and path.stat().st_size > 0)
+            or (path.is_dir() and any(path.iterdir()))
+        )
+    except OSError:
+        return False
+
+
 def _build_jobs():
     # Qt/KWin translation units can each consume over a GiB. Leave memory
-    # for Plasma and the linker, even on a many-core machine without swap.
+    # and one core for Plasma/KWin on 4+ core hosts so the desktop stays
+    # responsive even under heavy load or without swap.
     cores = len(os.sched_getaffinity(0))
+    cpu_budget = cores - 1 if cores >= 4 else cores
     try:
         for line in Path("/proc/meminfo").read_text().splitlines():
             if line.startswith("MemAvailable:"):
                 available_kib = int(line.split()[1])
-                return max(1, min(cores, (available_kib - 512 * 1024) // (1536 * 1024)))
+                return max(1, min(cpu_budget, (available_kib - 512 * 1024) // (1536 * 1024)))
     except (OSError, ValueError, IndexError):
         pass
     return 1
@@ -178,29 +240,68 @@ def cmake_build(
     *,
     targets: tuple[str, ...] = (),
     extra_sources: tuple[Path, ...] = (),
+    cmake_args: tuple[str, ...] = (),
+    expected_artifacts: Sequence[Path] | Callable[[], Sequence[Path]] = (),
+    sdk_packages: tuple[str, ...] = (),
 ) -> bool:
     label = tr(label)
     if not (src_dir_ / "CMakeLists.txt").is_file():
         warn(tr('{label} source not found — skipping', label=label))
         return False
+    generator = "Ninja" if shutil.which("ninja") else "Unix Makefiles"
+    qt_version = qt6_version()
+    export_commands = os.environ.get("MTTKDE_EXPORT_COMPILE_COMMANDS") == "1"
     # Source identity, not checkout timestamps, decides whether this component
-    # may reuse its build graph. CMake and Make still check the current SDK.
+    # may reuse its build graph or skip an unchanged build completely.
     scripts = Path(__file__).resolve().parent.parent
     recipe = dependencies(Path(__file__), scripts)
     source_key = identity(
         [("source", src_dir_)] + [(f"shared-{i}", path) for i, path in enumerate(extra_sources)]
         + [(str(path.relative_to(scripts)), path) for path in recipe],
-        list(targets),
+        {
+            "targets": list(targets),
+            "cmake_args": list(cmake_args),
+            "generator": generator,
+            "qt_version": qt_version,
+            "export_commands": export_commands,
+            "prefix_path": os.environ.get("CMAKE_PREFIX_PATH"),
+        },
     )
     stamp = build_dir / ".mttkde-source-sha256"
     cache = build_dir / "CMakeCache.txt"
+
+    def artifacts():
+        paths = expected_artifacts() if callable(expected_artifacts) else expected_artifacts
+        return [*paths, build_dir / "compile_commands.json"] if export_commands else paths
+
+    def receipt():
+        # Package locations are known only after the first configure. Re-read
+        # their versions on every lookup, even when Qt and all sources match.
+        versions = _sdk_versions(cache, sdk_packages)
+        if not qt_version or versions is None:
+            return None
+        return Receipt("native-build", {"source": source_key, "sdk": versions}, root=build_dir)
+
     reusable = False
     try:
-        reusable = (stamp.read_text() == source_key and
-                    f"CMAKE_HOME_DIRECTORY:INTERNAL={src_dir_.resolve()}" in cache.read_text().splitlines()
-                    and os.access(build_dir, os.W_OK, effective_ids=True))
-    except OSError:
-        pass
+        cache_text = cache.read_text().splitlines()
+        reusable = (
+            stamp.read_text() == source_key
+            and f"CMAKE_HOME_DIRECTORY:INTERNAL={src_dir_.resolve()}" in cache_text
+            and f"CMAKE_GENERATOR:INTERNAL={generator}" in cache_text
+            and os.access(build_dir, os.W_OK, effective_ids=True)
+        )
+    except (OSError, UnicodeError):
+        cache_text = []
+    if reusable and expected_artifacts:
+        previous = receipt()
+        if previous and previous.current(artifacts()):
+            _record_build_objects(build_dir, source_key)
+            ok(tr("{label} (unchanged)", label=label))
+            return True
+        # A damaged output can be newer than its objects. An incremental
+        # link alone would accept it and certify the wrong bytes.
+        reusable = False
     if build_dir.exists() and not reusable:
         shutil.rmtree(build_dir, ignore_errors=True)
         if build_dir.exists():
@@ -211,10 +312,7 @@ def cmake_build(
     # Reuse compiler results even when an archive forces a fresh build graph.
     # Explicit environment or cached launchers (including an empty value) win.
     launchers = []
-    try:
-        cache_lines = cache.read_text().splitlines()
-    except OSError:
-        cache_lines = []
+    cache_lines = cache_text if reusable else []
     compiler_cache = shutil.which("ccache")
     if compiler_cache:
         for language in ("C", "CXX"):
@@ -223,27 +321,44 @@ def cmake_build(
                 line.startswith(variable + ":") for line in cache_lines
             ):
                 launchers.append(f"-D{variable}={compiler_cache}")
+    configure_cmd = [
+        "cmake", "-G", generator, "-S", str(src_dir_), "-B", str(build_dir),
+        "-DCMAKE_BUILD_TYPE=Release",
+        *cmake_args,
+        *launchers,
+    ]
+    if export_commands:
+        configure_cmd.append("-DCMAKE_EXPORT_COMPILE_COMMANDS=ON")
     cfg = subprocess.run(
-        ["cmake", "-S", str(src_dir_), "-B", str(build_dir),
-         "-DCMAKE_BUILD_TYPE=Release",
-         # compile_commands.json lets clangd resolve Qt AUTOMOC headers.
-         "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON", *launchers],
+        configure_cmd,
         check=False, capture_output=True, text=True,
-        preexec_fn=_drop_privs_in_child,
+        preexec_fn=_build_child_setup,
     )
     if cfg.returncode != 0:
         fail(tr('{label}: cmake configure failed', label=label))
         _emit_cmd_log(label, "cmake", cfg.stdout, cfg.stderr, build_dir / "cmake-configure.log")
         return False
+    build_cmd = ["cmake", "--build", str(build_dir), "--parallel", str(_build_jobs())]
+    for target in targets:
+        build_cmd.extend(["--target", target])
     mk = subprocess.run(
-        ["make", "-C", str(build_dir), f"-j{_build_jobs()}", *targets],
+        build_cmd,
         check=False, capture_output=True, text=True,
-        preexec_fn=_drop_privs_in_child,
+        preexec_fn=_build_child_setup,
     )
     if mk.returncode != 0:
         fail(tr('{label}: build failed', label=label))
-        _emit_cmd_log(label, "make", mk.stdout, mk.stderr, build_dir / "make-build.log")
+        _emit_cmd_log(label, "cmake --build", mk.stdout, mk.stderr, build_dir / "make-build.log")
         return False
+    if expected_artifacts:
+        outputs = artifacts()
+        for path in outputs:
+            if not _artifact_ready(path):
+                fail(tr('{label}: build artefact missing: {p}', label=label, p=path))
+                return False
+        completed = receipt()
+        if completed:
+            completed.save(outputs)
     stamp.write_text(source_key)
     _record_build_objects(build_dir, source_key)
     ok(tr('{label} built', label=label))
