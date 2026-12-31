@@ -33,7 +33,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved preparing the eight-PR Experimental candidate. Visual approval of the grid, Dock and calendar comparison is pending.",
+  "approval": "On 2026-12-31, after reviewing the comparison of the launcher, Dock and calendar recorded in TESTING.md, the maintainer directed publication of the eight pull requests on Experimental.",
   "coverage_limits": "CachyOS focused tests and a KDE neon 24.04 Plasma 6.8.1 Wayland guest. Virtual outputs, synthetic wallpaper and simulated PIM providers. No physical hotplug, boot splash after reboot, live Akonadi account or public update verification in this rehearsal. See TESTING.md for the baseline shell incident.",
   "source_sha256": "b237aa96d994a369a3a706652250afe736ab9210fe298bc2b8cc76df25d12e3d"
 }

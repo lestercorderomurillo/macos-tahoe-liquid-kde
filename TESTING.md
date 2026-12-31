@@ -14,6 +14,12 @@ On 2026-12-31 the eight reviewed heads were #243 `aa826da6`, #249
 `eb934854`, #247 `51fc0c9c` and #248 `119cf067`. Their 165 reported
 GitHub checks passed on the individual heads. #249 already included #243.
 
+[Tony-YYC](https://github.com/Tony-YYC) contributed the output, capture,
+launcher and calendar fixes. [RoxasYTB](https://github.com/RoxasYTB)
+contributed the Dock repaint and installer changes.
+[TejasLamba2006](https://github.com/TejasLamba2006) contributed support
+for additional live wallpaper plugins.
+
 ### Installer and desktop
 
 - On CachyOS, 834 focused tests passed across three selections (697, 14
