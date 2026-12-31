@@ -10,6 +10,7 @@
 #include "contrastpreset.h"
 #include "inktransition.h"
 #include "materialsample.h"
+#include "itemgrab.h"
 #include "glasssettings.h"
 
 #include <KConfigGroup>
@@ -126,6 +127,14 @@ struct WallpaperSpec {
     int mode;
     bool blur;
     bool dark;
+    bool hasVideo = false;
+
+    // A third-party renderer may expose neither Image nor Video. Only the
+    // built-in still providers can be sampled without observing their frames.
+    bool needsFrames() const
+    {
+        return hasVideo || (plugin != u"org.kde.image" && plugin != u"org.kde.slideshow" && plugin != u"org.kde.color");
+    }
     bool operator==(const WallpaperSpec &) const = default;
 };
 
@@ -133,7 +142,6 @@ std::optional<Wallpaper> panelWallpaper(const WallpaperSpec &spec)
 {
     QImage image;
     if (spec.plugin != u"org.kde.color") {
-        if (spec.plugin != u"org.kde.image" && spec.plugin != u"org.kde.slideshow") return {};
         image = loadWallpaper(spec.source, spec.screen, spec.dark, spec.mode);
         if (image.isNull()) return {};
     }
@@ -355,7 +363,7 @@ private:
         auto *item = qobject_cast<QQuickItem *>(m_wallpaper.data());
         if (!item || !m_requested || m_videoFrame || !item->window() || !item->window()->isExposed()
             || item->width() <= 0 || item->height() <= 0 || item->property("loading").toBool()) return;
-        m_videoFrame = item->grabToImage(QSize(160, 90));
+        m_videoFrame = ItemGrab::start(item, QSize(160, 90));
         if (!m_videoFrame) return;
         connect(m_videoFrame.data(), &QQuickItemGrabResult::ready, this, [this] {
             const auto frame = std::exchange(m_videoFrame, {});
@@ -407,7 +415,7 @@ private:
         m_confirmation.stop();
         m_stillTimer.stop();
         m_videoTimer.stop();
-        m_videoFrame.reset();
+        ItemGrab::abandon(m_videoFrame, this);
         m_pixels.locate({}, {});
         m_liveColors.clear();
         ++m_revision;
@@ -484,7 +492,8 @@ private:
         m_panelBounds = bounds;
         const WallpaperSpec spec{screen.size(), plugin,
             source, background, fillMode.isValid() ? fillMode.toInt() : 2,
-            setting("Blur").toBool(), automaticVariant && GlassInk::luminance(qGuiApp->palette().color(QPalette::Window)) < .179};
+            setting("Blur").toBool(), automaticVariant && GlassInk::luminance(qGuiApp->palette().color(QPalette::Window)) < .179,
+            !video.isEmpty()};
         if (!sourceChanged && m_requested == spec) {
             if (!moved) return;
             // Geometry changes only move the sampling band. A pending decode
@@ -504,23 +513,19 @@ private:
         m_confirmation.stop();
         m_stillTimer.stop();
         m_videoTimer.stop();
-        m_videoFrame.reset();
-        const bool videoPlugin = !video.isEmpty() || plugin.contains(u"video", Qt::CaseInsensitive);
+        ItemGrab::abandon(m_videoFrame, this);
         if (!panel) {
-            QImageReader imageReader(url.isLocalFile() ? url.toLocalFile() : source);
-            const bool animated = videoPlugin || plugin == u"org.kde.haenau" || plugin == u"org.kde.hunyango"
-                || plugin.contains(u"animated", Qt::CaseInsensitive) || plugin.contains(u"shader", Qt::CaseInsensitive)
-                || plugin.contains(u"wallpaperengine", Qt::CaseInsensitive)
-                || (imageReader.supportsAnimation() && imageReader.imageCount() > 1);
+            bool animated = spec.needsFrames();
+            if (!animated && !source.isEmpty() && plugin != u"org.kde.color") {
+                QImageReader reader(url.isLocalFile() ? url.toLocalFile() : source);
+                animated = reader.supportsAnimation() && reader.imageCount() > 1;
+            }
             if (animated) m_videoTimer.start();
             m_stillTimer.start();
             return;
         }
-        // A shader or third-party wallpaper may expose neither Image nor Video.
-        // Sample the wallpaper item itself, never windows or the panel's own text.
-        const bool fileWallpaper = plugin == u"org.kde.image" || plugin == u"org.kde.slideshow";
         m_wallpaperPixels.reset();
-        if (videoPlugin || (!fileWallpaper && plugin != u"org.kde.color")) {
+        if (spec.needsFrames()) {
             m_videoTimer.start();
             sampleWallpaperFrame();
             return;

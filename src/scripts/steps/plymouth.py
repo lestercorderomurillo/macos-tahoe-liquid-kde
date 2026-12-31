@@ -16,10 +16,12 @@ import os
 import re
 import shlex
 import shutil
+import stat
 import subprocess
+import tempfile
 from pathlib import Path
 
-from component_cache import Receipt, identity
+from component_cache import Receipt, fingerprint, identity
 from distro import (
     package_for, plymouth_activation_commands, plymouth_use_simpledrm, system_lib_dir,
     plymouth_cleanup_commands, plymouth_query_command, plymouth_tools, plymouth_uses_alternatives,
@@ -299,12 +301,15 @@ def _read_plymouthd_config() -> configparser.ConfigParser | None:
     # plymouthd keys are case-sensitive — preserve existing casing and write
     # UseSimpledrm capitalized.
     cp.optionxform = str
-    if PLYMOUTHD_CONF.is_file():
-        try:
-            cp.read(str(PLYMOUTHD_CONF), encoding="utf-8")
-        except configparser.Error as exc:
-            warn(tr('plymouthd.conf unparseable ({value1}) — leaving UseSimpledrm setting unchanged', value1=exc.__class__.__name__))
-            return None
+    try:
+        with _as_root():
+            text = PLYMOUTHD_CONF.read_text(encoding="utf-8")
+        cp.read_string(text)
+    except FileNotFoundError:
+        return cp
+    except (OSError, UnicodeError, configparser.Error) as exc:
+        warn(tr('plymouthd.conf unparseable ({value1}) — leaving UseSimpledrm setting unchanged', value1=exc.__class__.__name__))
+        return None
     return cp
 
 
@@ -333,13 +338,26 @@ def _set_plymouthd_simpledrm(value: bool | str | None) -> bool:
     try:
         with _as_root():
             PLYMOUTHD_CONF.parent.mkdir(parents=True, exist_ok=True)
-            tmp = PLYMOUTHD_CONF.with_name(PLYMOUTHD_CONF.name + ".mttkde-tmp")
-            with tmp.open("w", encoding="utf-8") as fh:
-                # space_around_delimiters=False is LOAD-BEARING: plymouth's
-                # shell parser leaves trailing space on keys ("Theme ") and
-                # then falls back to the distro default (bgrt) at shutdown.
-                cp.write(fh, space_around_delimiters=False)
-            tmp.replace(PLYMOUTHD_CONF)
+            try:
+                previous = PLYMOUTHD_CONF.lstat()
+            except FileNotFoundError:
+                previous = None
+            if previous and not stat.S_ISREG(previous.st_mode):
+                raise OSError(f"Not a regular file: {PLYMOUTHD_CONF}")
+            tmp = None
+            try:
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", delete=False,
+                                                 dir=PLYMOUTHD_CONF.parent) as fh:
+                    tmp = Path(fh.name)
+                    # Plymouth's shell parser treats spaces as part of the key.
+                    cp.write(fh, space_around_delimiters=False)
+                    if previous:
+                        os.fchown(fh.fileno(), previous.st_uid, previous.st_gid)
+                    os.fchmod(fh.fileno(), previous.st_mode & 0o777 if previous else 0o644)
+                tmp.replace(PLYMOUTHD_CONF)
+            finally:
+                if tmp is not None:
+                    tmp.unlink(missing_ok=True)
     except OSError as exc:
         warn(tr('could not update {PLYMOUTHD_CONF} ({exc})', PLYMOUTHD_CONF=PLYMOUTHD_CONF, exc=exc))
         return False
@@ -416,9 +434,20 @@ def _read_previous() -> str:
     return text
 
 
+class _RebuildReceipt(Receipt):
+    def record(self, outputs):
+        # The distribution may restrict plymouthd.conf to root. Never elevate
+        # access to the user's receipt or weaken the system file's permissions.
+        record = super().record(outputs)
+        with _as_root():
+            if not stat.S_ISREG(PLYMOUTHD_CONF.lstat().st_mode):
+                raise ValueError(f"Not a regular file: {PLYMOUTHD_CONF}")
+            record["outputs"][str(PLYMOUTHD_CONF)] = fingerprint(PLYMOUTHD_CONF)
+        return record
+
+
 def _rebuild_files():
     yield DEST
-    yield PLYMOUTHD_CONF
     yield _script_plugin_path().resolve()
     if MKINITCPIO_CONF.is_file():
         yield MKINITCPIO_CONF.resolve()
@@ -471,7 +500,7 @@ def install() -> None:
             "simpledrm": use_simpledrm,
             "kernel": os.uname().release,
         }, portable=True)
-        receipt = Receipt("plymouth-initramfs", key)
+        receipt = _RebuildReceipt("plymouth-initramfs", key)
         reuse = previous == THEME_NAME and receipt.current(_rebuild_files())
         if not _invalidate_rebuild(receipt):
             return

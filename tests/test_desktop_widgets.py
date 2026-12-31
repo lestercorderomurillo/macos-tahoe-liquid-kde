@@ -93,6 +93,12 @@ def test_migrated_desktop_widget_settings_retire_per_instance_optics(tmp_path):
         assert ", settingsEntry]" in updated
         assert "plasmoid.configuration.appearance" not in updated
         assert "blurRadius: contrastSettings.applicationBlurStrength" in updated
+        fade = package / "contents/ui/components/StyleFade.qml"
+        if fade.is_file():
+            staged = fade.read_text()
+            assert ".grabToImage(" not in staged
+            assert "NativeSnapshot.ItemSnapshots.grab(target, function (result) {" in staged
+            assert staged.count("import org.kde.mac.tahoe.launcher as NativeSnapshot") == 1
         palette = (package / "contents/ui/components/MacOSColors.qml").read_text()
         assert "color labelPrimary:    effectiveLight ?" in palette
         glass_file = "TextGlass.qml" if variant == "clock-glass-text" else "LiquidGlass.qml"
@@ -406,6 +412,102 @@ assert request["items"][4].startswith("#") and len(request["items"]) == 5
     result = subprocess.run([sys.executable, "-c", script], cwd=ROOT,
                             env=os.environ | {"QT_QPA_PLATFORM": "offscreen"},
                             text=True, capture_output=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("installed", ["org.kde.CalendarEventsPlugin", "org.kde.plasma.PimCalendars", "both", None])
+def test_calendar_choices_work_with_either_pim_module_name(tmp_path, installed):
+    """kdepim-addons renamed the QML module behind the calendar picker and its Plasma sync."""
+    # Shadow both names so the result does not depend on the host's kdepim-addons.
+    # Qt skips a qmldir that declares no types, so the missing one declares another.
+    for module in ("org.kde.CalendarEventsPlugin", "org.kde.plasma.PimCalendars"):
+        directory = tmp_path / "modules" / module.replace(".", "/")
+        directory.mkdir(parents=True)
+        available = installed in (module, "both")
+        (directory / "qmldir").write_text(
+            f"module {module}\n{'PimCalendarsModel' if available else 'Unrelated'} 1.0 PimCalendarsModel.qml\n")
+        (directory / "PimCalendarsModel.qml").write_text("""import QtQuick
+ListModel {
+    readonly property string provider: "MODULE"
+    property var checks: []
+    property int saves: 0
+    function setChecked(id, on) { checks = checks.concat([id + ":" + on]) }
+    function saveConfig() { ++saves }
+}
+""".replace("MODULE", module))
+    archive = ROOT / "src/offline/desktop-widgets/liquidglass-kde-widgets.tar.zst"
+    subprocess.run(["tar", "--zstd", "-xf", str(archive), "-C", str(tmp_path),
+                    "./com.jaxparrow07.macoswidgets.calendar/contents/ui/config/ConfigPimEvents.qml"], check=True)
+    script = r"""
+import sys, time
+from pathlib import Path
+from unittest.mock import patch
+from PyQt6.QtCore import QMetaObject, QObject, QUrl
+from PyQt6.QtQml import QQmlComponent, QQmlEngine
+from PyQt6.QtQuickWidgets import QQuickWidget
+from PyQt6.QtWidgets import QApplication, QWidget
+sys.path.insert(0, "src/installer")
+import calendar_provider_settings as settings
+
+root, installed = Path(sys.argv[1]), sys.argv[2]
+expected = "org.kde.CalendarEventsPlugin" if installed == "both" else installed
+app = QApplication([])
+engine = QQmlEngine()
+engine.addImportPath(str(root / "modules"))
+
+def load(path):
+    component = QQmlComponent(engine, QUrl.fromLocalFile(str(path)))
+    item = component.create()
+    assert item is not None, component.errorString()
+    return component, item
+
+_, sync = load(Path("src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/PimCalendarSync.qml").resolve())
+sync.setProperty("request", ["47", "-8", f"#{int(time.time() * 1000)}"])
+model = sync.property("calendars")
+if installed:
+    assert model.property("provider") == expected
+    assert model.property("checks").toVariant() == ["47:true", "8:false"]
+    assert model.property("saves") == 1
+else:
+    assert model is None
+
+# Exercise the real Settings provider, including which tabs it exposes.
+views = []
+class Picker(QQuickWidget):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.engine().addImportPath(str(root / "modules"))
+        views.append(self)
+
+parent = QWidget()
+with patch("PyQt6.QtQuickWidgets.QQuickWidget", Picker), \
+     patch.object(settings.QLibraryInfo, "path", return_value=str(root)), \
+     patch.object(settings, "read_pim_calendars", return_value=set()):
+    pages = settings.provider_settings(str, root / "com.jaxparrow07.macoswidgets.calendar", parent)
+view, = views
+errors = "\n".join(error.toString() for error in view.errors())
+if any(f'module "{name}" is not installed' in errors
+       for name in ("org.kde.kitemmodels", "org.kde.kirigami", "org.kde.kcmutils")):
+    print("picker skipped:", errors)
+    sys.exit(77)
+picker = view.rootObject()
+assert view.status() == QQuickWidget.Status.Ready and picker is not None, errors
+QMetaObject.invokeMethod(picker, "saveConfig")
+model = picker.property("calendarModel")
+assert model.property("saves") == 1 if installed else model is None
+if installed:
+    # Settings finds the picker's model by class name.
+    assert model.property("provider") == expected
+    assert pages["pimevents"].pim_selection.model is model
+    assert any(child.metaObject().className().startswith("PimCalendarsModel") for child in picker.findChildren(QObject))
+else:
+    assert "pimevents" not in pages
+"""
+    result = subprocess.run([sys.executable, "-c", script, str(tmp_path), installed or ""], cwd=ROOT,
+                            env=os.environ | {"QT_QPA_PLATFORM": "offscreen"},
+                            text=True, capture_output=True, timeout=30)
+    if result.returncode == 77:
+        pytest.skip(result.stdout)
     assert result.returncode == 0, result.stdout + result.stderr
 
 

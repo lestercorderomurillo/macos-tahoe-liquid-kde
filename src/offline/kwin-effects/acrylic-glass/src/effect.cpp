@@ -1150,6 +1150,9 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         }
     }
     // Commit (or evict).
+    const QRect previousDockBlur = w->isDock() && w->surface()
+        && (resourceClass == QStringLiteral("plasmashell") || resourceClass == QStringLiteral("org.kde.plasmashell"))
+        ? QRect(blurRegion(w).boundingRect()) : QRect();
     const auto &material = materialFor(w);
     const bool dark = w->window()->palette().color(QPalette::Window).lightnessF() < 0.5;
     if (!hasSiriBar(w) && (dark ? material.opaqueDark : material.opaqueLight)) {
@@ -1206,6 +1209,16 @@ void BlurEffect::updateBlurRegion(EffectWindow* w)
         if (auto it = m_windows.find(w); it != m_windows.end()) {
             effects->makeOpenGLContextCurrent();
             m_windows.erase(it);
+        }
+    }
+    // Only a shrinking or displaced mask leaves stale glass outside the new
+    // Dock. KWin already damages newly covered pixels when the mask grows.
+    if (!previousDockBlur.isEmpty()) {
+        const QRect nextBounds(blurRegion(w).boundingRect());
+        if (!nextBounds.contains(previousDockBlur)) {
+            const QRect dirty = previousDockBlur.united(nextBounds);
+            const int expand = material.expand;
+            effects->addRepaint(Rect(dirty.translated(w->pos().toPoint()).adjusted(-expand, -expand, expand, expand)));
         }
     }
 }

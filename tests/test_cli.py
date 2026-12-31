@@ -870,10 +870,11 @@ def test_wizard_update_preserves_layout_and_respects_file_manager(
     assert cli_module._run_install_body(features) == 0
     # A stale installation probe must never submit a second rebuild.
     assert phases.count(("layout", "install")) == (1 if layout_runs else 0)
-    assert phases.index(("plasmoids", "migrate_widget_spacing")) < phases.index(("apply", "restart_plasma"))
-    assert phases.index(("apply", "restart_plasma")) < phases.index(("plasmoids", "place_desktop_widgets"))
+    before_layout = phases.index(("apply", "restart_before_layout"))
+    assert phases.index(("plasmoids", "migrate_widget_spacing")) < before_layout
+    assert before_layout < phases.index(("plasmoids", "place_desktop_widgets"))
     if layout_runs:
-        assert phases.index(("apply", "restart_plasma")) < phases.index(("layout", "install"))
+        assert before_layout < phases.index(("layout", "install"))
     else:
         assert ("layout", "finish_reset") not in phases
     assert phases.count(("layout", "set_top_bar")) == int(not reset and old_bar != new_bar)
@@ -885,10 +886,11 @@ def test_wizard_update_preserves_layout_and_respects_file_manager(
     assert defaults == ([(nautilus.DOLPHIN_DESKTOP, mime)
                          for mime in (nautilus.MIME_FOLDER, nautilus.MIME_SEARCH)]
                         if file_manager == "dolphin" else [])
-    restarts = [i for i, phase in enumerate(phases) if phase == ("apply", "restart_plasma")]
-    assert len(restarts) == (2 if layout_runs and selected["panel"] else 1)
-    if len(restarts) == 2:
-        assert phases.index(("layout", "migrate_status_controls")) < restarts[-1] < phases.index(("layout", "finish_reset"))
+    assert phases.count(("apply", "restart_before_layout")) == 1
+    assert phases.count(("apply", "restart_plasma")) == int(layout_runs and selected["panel"])
+    if layout_runs and selected["panel"]:
+        after_layout = phases.index(("apply", "restart_plasma"))
+        assert phases.index(("layout", "migrate_status_controls")) < after_layout < phases.index(("layout", "finish_reset"))
 
 
 @pytest.mark.parametrize("file_manager", ["dolphin", "keep"])

@@ -48,6 +48,114 @@ def test_receipt_requires_matching_inputs_and_complete_output(tmp_path):
     assert not receipt.path.exists()
 
 
+def test_multi_tree_receipt_matches_serial_even_when_pool_unavailable(tmp_path, monkeypatch):
+    import component_cache
+    from accent_colors import ICON_PAINT_PREFIX, ICON_PAINT_IDS
+
+    paths = [tmp_path / name for name in
+             ("MacTahoeLiquidKde-Icons-Glass-Light", "a", "b", "c", "d")]
+    for path in paths:
+        (path / "apps/256").mkdir(parents=True)
+        (path / "apps/256/app.svg").write_bytes(ICON_PAINT_PREFIX + ICON_PAINT_IDS["red"] + b'"/>')
+        (path / "link").symlink_to("missing")
+    receipt = Receipt("icons", "one", tmp_path / "state")
+    serial = {str(path): fingerprint(path, icon_paint=True) for path in paths}
+    original = component_cache.ProcessPoolExecutor
+    workers = []
+
+    def bounded_pool(**kwargs):
+        workers.append(kwargs["max_workers"])
+        return original(**kwargs)
+
+    monkeypatch.setattr(component_cache.os, "sched_getaffinity", lambda _: set(range(32)))
+    monkeypatch.setattr(component_cache, "ProcessPoolExecutor", bounded_pool)
+    assert receipt.record(iter(paths))["outputs"] == serial
+    assert workers == [4]
+
+    def unavailable(**kwargs):
+        raise OSError("no process slots")
+
+    monkeypatch.setattr(component_cache, "ProcessPoolExecutor", unavailable)
+    assert receipt.record(iter(paths))["outputs"] == serial
+
+
+@pytest.mark.parametrize("name", ["gtk", "plasma_theme"])
+def test_theme_receipt_reuses_trees_and_repairs_accents(sandbox, monkeypatch, name):
+    import installer_choices
+    import theme_switch
+    from theme_accent import library
+    from steps import gtk, plasma_theme
+
+    step = gtk if name == "gtk" else plasma_theme
+    source = sandbox / "source"
+    for variant in step.VARIANTS:
+        (source / variant).mkdir(parents=True)
+        (source / variant / "paint.css").write_text("button { background: #007aff; }")
+    monkeypatch.setattr(step, "offline", lambda _: source)
+    monkeypatch.setattr(step, "DEST_DIR", sandbox / "themes")
+    monkeypatch.setattr(gtk, "GTK4_DEST", sandbox / "gtk4")
+    monkeypatch.setattr(gtk, "edition_name", lambda: "MacTahoe")
+    monkeypatch.setattr(plasma_theme, "apply_plasma_surface_defaults", lambda path: None)
+    monkeypatch.setattr(theme_switch, "_gtk4_version", lambda: (4, 20))
+    monkeypatch.setattr(gtk, "qdbus_call", lambda *args: True)
+    monkeypatch.setattr(gtk, "have", lambda _: True)
+    settings = []
+    monkeypatch.setattr(gtk, "run_user", lambda cmd, **kwargs: settings.append(cmd[-1]))
+    choices = installer_choices.defaults() | {"color": "red", "button_position": "left"}
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(choices))
+    installs = []
+    install = step._install_variants
+    monkeypatch.setattr(step, "_install_variants", lambda src: installs.append(src) or install(src))
+    step.install()
+    choices["button_position"] = "right"
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(choices))
+    step.install()
+    assert installs == [source]
+    if step is gtk:
+        assert settings == ["close,minimize,maximize:", ":minimize,maximize,close"]
+    sheet = step.DEST_DIR / step.VARIANTS[0] / "paint.css"
+    red = sheet.read_text()
+    alternate = library() / name / "blue" / step.VARIANTS[0] / "paint.css"
+    alternate.unlink()
+    step.install()
+    assert alternate.is_file() and len(installs) == 2
+    sheet.write_text("damaged")
+    step.install()
+    assert sheet.read_text() == red and len(installs) == 3
+    choices["color"] = "blue"
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(choices))
+    step.install()
+    assert sheet.read_text() == alternate.read_text() != red and len(installs) == 4
+
+
+def test_theme_receipt_invalidates_before_repair_and_on_recipe_change(sandbox):
+    import component_cache
+
+    source = sandbox / "source"
+    source.mkdir()
+    recipe = sandbox / "palette.py"
+    recipe.write_text("one")
+    output = sandbox / "themes/Light"
+    output.mkdir(parents=True)
+    calls = []
+
+    def install(src):
+        calls.append(src)
+        return 0 if len(calls) == 2 else 1
+
+    def update():
+        return component_cache.install_theme_variants(
+            "test-theme", source, output.parent, ("Light",), install,
+            recipes=(str(recipe),), options={})
+
+    assert update() == update() == 1
+    assert len(calls) == 1
+    recipe.write_text("two")
+    assert update() == 0
+    assert not Receipt("test-theme", "").path.exists()
+    assert update() == 1 and len(calls) == 3
+
+
 def test_component_changes_do_not_invalidate_other_payloads(tmp_path):
     launcher, dock = tmp_path / 'launcher', tmp_path / 'dock'
     launcher.write_text('one'); dock.write_text('one')

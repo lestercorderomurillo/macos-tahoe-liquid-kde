@@ -15,6 +15,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRectF>
+#include <QRegion>
 #include <QTest>
 #include <QVariantMap>
 
@@ -104,6 +105,9 @@ public:
     }
     Q_INVOKABLE void resizeWindow(QQuickWindow *window, int width, int height) {
         window->resize(width, height);
+    }
+    Q_INVOKABLE QRect maskBounds(QQuickItem *item) const {
+        return item->property("mask").value<QRegion>().boundingRect();
     }
     Q_INVOKABLE QSize bufferSize(QQuickWindow *window) {
         return window->grabWindow().size() / window->devicePixelRatio();

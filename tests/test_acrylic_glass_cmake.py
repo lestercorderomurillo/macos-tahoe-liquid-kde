@@ -236,6 +236,41 @@ def test_acrylic_glass_installs_the_effect_default_blur(monkeypatch, tmp_path, c
     assert not any(args[-2].endswith("CornerRadius") for args in writes)
 
 
+@pytest.mark.parametrize("running", [True, False, None])
+def test_unchanged_glass_reapplies_settings_and_verifies_runtime(sandbox, monkeypatch, running):
+    from steps import acrylic_glass as glass
+
+    build = sandbox / "build"
+    (build / "src/kcm").mkdir(parents=True)
+    (build / "src/liquidglass.so").write_bytes(b"plugin")
+    (build / "src/kcm/kwin_liquidglass_config.so").write_bytes(b"kcm")
+    monkeypatch.setattr(glass, "BUILD", build)
+    monkeypatch.setattr(glass, "HOME", sandbox)
+    monkeypatch.setattr(glass, "_plugin_dir", lambda: sandbox / "plugins")
+    monkeypatch.setattr(glass, "LEGACY_USER_PLUGIN_DIR", sandbox / "legacy")
+    monkeypatch.setattr(glass, "_backend_current", lambda *args: True)
+    monkeypatch.setattr(glass, "_translation_files", lambda: [])
+    monkeypatch.setattr(glass, "_install_rule_defaults", lambda: None)
+    monkeypatch.setattr(glass, "_disable_conflicting_blurs", lambda: True)
+    monkeypatch.setattr(glass, "_install_transition", lambda: None)
+    monkeypatch.setattr(glass, "_loaded_effects", lambda: {"liquidglass"})
+    monkeypatch.setattr(glass, "_running_plugin_matches", lambda path: None)
+    monkeypatch.setattr(glass, "_running_build_matches", lambda: running)
+    monkeypatch.setattr(glass, "_render_status", lambda: "ready")
+    monkeypatch.setattr(glass.time, "sleep", lambda _: pytest.fail("unnecessary unload wait"))
+    calls, writes = [], []
+    monkeypatch.setattr(glass, "kw_write", lambda *args: writes.append(args[-2:]) or True)
+    monkeypatch.setattr(glass, "qdbus_call", lambda *args: calls.append(args[-1]) or True)
+
+    glass.install()
+
+    assert ("liquidglassEnabled", "false") not in writes
+    assert ("liquidglassEnabled", "true") in writes
+    assert any(key == "BlurStrength" for key, _ in writes)
+    assert "org.kde.KWin.reconfigure" in calls
+    assert calls.count("liquidglass") == (0 if running else 2)
+
+
 def test_editions_install_their_visible_materials(monkeypatch):
     from steps import acrylic_glass as glass
     monkeypatch.setattr(glass, "default_wallpaper", lambda: "MacGoldenGate")
@@ -467,6 +502,25 @@ def test_versioned_plugin_upgrade_and_identical_reinstall(tmp_path, monkeypatch)
     link = directory / "liquidglass.so"
     assert glass._activate_effect_binary(first, link)
     assert link.resolve() == first
+    # CMake builds an executable library, installed with public read access.
+    source.chmod(0o755)
+    config = tmp_path / "config.so"
+    config.write_bytes(b"config")
+    config.chmod(0o644)
+    original = Path.lstat
+
+    def system_metadata(path):
+        result = original(path)
+        return os.stat_result((*result[:4], 0, *result[5:]))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "lstat", system_metadata)
+        assert glass._backend_current(directory, first, config, config)
+        first.chmod(0o600)
+        assert not glass._backend_current(directory, first, config, config)
+        first.chmod(0o644)
+        config.chmod(0o666)
+        assert not glass._backend_current(directory, first, config, config)
     inode = first.stat().st_ino
     assert glass._install_effect_binary(source, first)
     assert first.stat().st_ino == inode

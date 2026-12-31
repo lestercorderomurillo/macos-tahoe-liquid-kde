@@ -76,7 +76,7 @@ Item {
         onTriggered: {
             if (!sample.sampleWindow || !raw.valid || raw.width < 1 || raw.height < 1) return
             const revision = sample.revision
-            raw.grabToImage(result => {
+            Native.ItemSnapshots.grab(raw, result => {
                 if (sample.revision === revision) sample.grab = result
             }, Qt.size(Math.ceil(raw.width * 2), Math.ceil(raw.height * 2)))
         }

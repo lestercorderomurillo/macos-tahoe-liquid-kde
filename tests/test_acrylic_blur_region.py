@@ -26,6 +26,8 @@ def test_client_regions_only_move_for_server_decorations(repo, tmp_path):
                        text.index('    const bool appsPopup = launcherPopup')]
     implicit_logic = text[text.index('    const bool implicitClient ='):
                           text.index('    // Decoration-side blur:')]
+    before_mask = text[text.index('    const QRect previousDockBlur ='):].split('    const auto &material =', 1)[0]
+    after_mask = text[text.index('    if (!previousDockBlur.isEmpty())'):].split('\n}', 1)[0]
     alpha_helper = text[text.index('template<typename Surface>\nstatic bool clientHasAlpha'):
                         text.index('/// Compose the effective blur region')]
     source = tmp_path / 'regions.cpp'
@@ -51,13 +53,16 @@ struct Surface {
     const Surface *surfaceItem() const { return this; }
 };
 struct EffectWindow {
-    Surface surface;
+    Surface client;
+    bool wayland = true;
+    Surface *surface() { return wayland ? &client : nullptr; }
     bool decorated = false;
     bool isDialog() const { return false; }
     bool isDesktop() const { return false; }
-    QPointF pos() const { return {}; }
+    QPointF position;
+    QPointF pos() const { return position; }
     qreal opacity() const { return 1.0; }
-    const Surface *windowItem() const { return &surface; }
+    const Surface *windowItem() const { return &client; }
     QString identity = QStringLiteral("org.gnome.Nautilus");
     EffectWindow *window() { return this; }
     QString resourceClass() const { return identity; }
@@ -84,6 +89,8 @@ struct EffectWindow {
 constexpr int FullScreenArea = 0;
 struct Effects {
     QRectF output{0, 0, 1920, 1080};
+    QList<QRect> repaints;
+    void addRepaint(const QRect &rect) { repaints.append(rect); }
     QRectF clientArea(int, EffectWindow*) const { return output; }
 } handler;
 auto effects = &handler;
@@ -91,6 +98,14 @@ struct BlurEffectData { std::optional<Region> content, frame; bool implicitClien
 struct BlurEffect {
     std::unordered_map<EffectWindow*, BlurEffectData> m_windows;
     Region blurRegion(EffectWindow*) const;
+    void updateMask(EffectWindow *w, std::optional<Region> mask) {
+        const auto resourceClass = w->resourceClass();
+        const struct { int expand; } material{4};
+''' + before_mask + '''
+        if (mask) m_windows[w].content = mask;
+        else m_windows.erase(w);
+''' + after_mask + '''
+    }
     bool m_blurDecorations = true;
     bool decorationSupportsBlurBehind(EffectWindow*) const { return false; }
     Region decorationBlurRegion(EffectWindow*) const { return {}; }
@@ -156,9 +171,9 @@ int main() {
     window.identity = QStringLiteral("other-app");
     assert(effect.implicitContent(&window));
     const QRect client = window.contentsRect().toRect();
-    window.surface.opaquePixels = QRegion(QRect(30, 30, 10, 10));
-    assert(effect.blurRegion(&window) == Region(client) - window.surface.opaquePixels);
-    window.surface.alpha = false;
+    window.client.opaquePixels = QRegion(QRect(30, 30, 10, 10));
+    assert(effect.blurRegion(&window) == Region(client) - window.client.opaquePixels);
+    window.client.alpha = false;
     assert(effect.blurRegion(&window).isEmpty());
     window.identity = QStringLiteral("org.kde.plasmashell");
     assert(!effect.implicitContent(&window));
@@ -313,6 +328,29 @@ int main() {
     const auto square = clientBlurShape(QRegion(QRect(8, 12, 300, 32)));
     assert(square && square->radius == 0 && square->bounds == QRect(8, 12, 300, 32));
     assert(!square->integerEllipse && square->surfaceRect() == square->bounds);
+
+    // Closing a task at rest leaves pixels outside the new Wayland Dock
+    // mask. Include the blur expansion on the correct screen just once.
+    EffectWindow dock;
+    dock.position = {-1020, 920};
+    dock.identity = QStringLiteral("org.kde.plasmashell");
+    dock.type = EffectWindow::Dock;
+    const QRect wide(14, 24, 90, 64), narrow(22, 24, 74, 64);
+    effect.updateMask(&dock, Region(wide));
+    effect.updateMask(&dock, Region(narrow));
+    effect.updateMask(&dock, Region(narrow));
+    effect.updateMask(&dock, Region(wide));
+    assert(handler.repaints == QList<QRect>{wide.translated(-1020, 920).adjusted(-4, -4, 4, 4)});
+    effect.updateMask(&dock, std::nullopt);
+    assert(handler.repaints.size() == 2 && handler.repaints.first() == handler.repaints.last());
+    dock.wayland = false;
+    effect.updateMask(&dock, Region(wide));
+    effect.updateMask(&dock, Region(narrow));
+    dock.wayland = true;
+    dock.type = EffectWindow::Popup;
+    effect.updateMask(&dock, Region(wide));
+    effect.updateMask(&dock, Region(narrow));
+    assert(handler.repaints.size() == 2);
 }
 ''')
     binary = tmp_path / 'regions'

@@ -1,0 +1,1 @@
+Plasma handles monitor disconnects and widget transitions more reliably. Dock blur follows closing apps, Enter opens a single search result, calendars support the new PIM module, and widgets adapt to live wallpapers. Reinstalls skip redundant work.

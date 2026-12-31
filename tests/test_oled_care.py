@@ -86,7 +86,8 @@ def test_shift_reply_parses_when_plasma_concatenates_print_calls():
         script = """
 let reply = '';
 function print(value) { reply += String(value); }
-function panels() { return [{id: 5, offset: 0, height: 32, lengthMode: 'fill'}]; }
+const screenCount = 1;
+function panels() { return [{id: 5, screen: 0, offset: 0, height: 32, lengthMode: 'fill'}]; }
 """ + oled_care.build_shift_script(base if known else {}, 0, 0, 2, 2)
         script += "\nprocess.stdout.write(reply);"
         result = subprocess.run(
@@ -95,6 +96,46 @@ function panels() { return [{id: 5, offset: 0, height: 32, lengthMode: 'fill'}];
         )
         assert oled_care._parse_panel_map(result.stdout) == base
         assert oled_care._shift_was_normalized(result.stdout) is (not known)
+
+
+@pytest.mark.parametrize("screen", [-1, 1])
+@pytest.mark.parametrize("build", [
+    lambda bases: oled_care.build_shift_script(bases, 2, 2, 4, 4),
+    lambda bases: oled_care.build_restore_script(bases, 2, 2),
+    lambda bases: oled_care.build_uncertain_restore_script(bases, 2, 2, 0, 0),
+])
+@pytest.mark.parametrize(("length_mode", "saved", "expected"), [
+    ("", {"thickness": "34", "offset": "2"}, {"thickness": 32, "offset": "2"}),
+    ("1", {"thickness": "34", "offset": "2"}, {"thickness": "34", "offset": 0}),
+    ("", {"thickness": "50"}, {"thickness": "50"}),
+])
+def test_disconnected_panel_is_settled_in_saved_config(screen, build, length_mode, saved, expected):
+    """Reading such a panel's geometry crashes Plasma, so no script may do it."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node required for Plasma script execution")
+    script = """
+const screenCount = 1;
+const saved = SAVED;
+let reply = '';
+function print(value) { reply += String(value); }
+function ConfigFile(parent, name) {
+    return {groupList: ['Defaults'],
+            readEntry: key => key === 'panelLengthMode' ? MODE : saved[key] ?? '',
+            writeEntry: (key, value) => { saved[key] = value; }};
+}
+const crash = {get() { throw Error('Plasma crashed'); }, set() { throw Error('Plasma crashed'); }};
+const panel = {id: 5, screen: SCREEN};
+for (const key of ['offset', 'height', 'lengthMode']) Object.defineProperty(panel, key, crash);
+function panels() { return [panel]; }
+""".replace("SCREEN", str(screen)).replace("SAVED", json.dumps(saved)).replace("MODE", json.dumps(length_mode))
+    script += build({"5": {"offset": 0, "height": 32}})
+    script += "\nprocess.stdout.write(JSON.stringify({saved, reply}));"
+    result = subprocess.run([node, "-e", script], capture_output=True, text=True,
+                            check=True, timeout=10)
+    outcome = json.loads(result.stdout)
+    assert outcome["saved"] == expected
+    assert "unresolved" not in outcome["reply"]
 
 
 def test_restore_script_only_undoes_our_delta():
@@ -1581,8 +1622,10 @@ def test_scheduled_job_prefers_plasma_bus_over_runtime_socket(tmp_path, monkeypa
     (process / 'comm').write_text('plasmashell\n')
     (process / 'environ').write_bytes(b'DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/plasma-session\0WAYLAND_DISPLAY=wayland-1\0')
     monkeypatch.setattr(target, '_PROC_ROOT', proc)
+    # AF_UNIX addresses have a short length limit in deep checkout-local test homes.
+    monkeypatch.chdir(tmp_path)
     with socket.socket(socket.AF_UNIX) as bus:
-        bus.bind(str(tmp_path / 'bus'))
+        bus.bind('bus')
         target._sync_session_env()
     assert os.environ['DBUS_SESSION_BUS_ADDRESS'] == 'unix:path=/tmp/plasma-session'
     assert os.environ['WAYLAND_DISPLAY'] == 'wayland-1'

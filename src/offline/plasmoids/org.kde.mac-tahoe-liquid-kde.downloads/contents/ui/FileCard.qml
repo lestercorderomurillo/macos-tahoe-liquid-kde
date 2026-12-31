@@ -133,9 +133,7 @@ Controls.AbstractButton {
         acceptedButtons: Qt.LeftButton
         onActiveChanged: {
             if (active) {
-                card.dragging = true;
-                card.dragBegan();
-                card.grabToImage(result => {
+                const started = NativeLauncher.ItemSnapshots.grab(card, result => {
                     if (!gesture.active) {
                         card.dragging = false;
                         card.dragEnded();
@@ -144,6 +142,11 @@ Controls.AbstractButton {
                     card.Drag.imageSource = result.url;
                     card.Drag.active = true;
                 });
+                // A rejected snapshot never calls back to unfreeze the fan.
+                if (started) {
+                    card.dragging = true;
+                    card.dragBegan();
+                }
             }
         }
     }

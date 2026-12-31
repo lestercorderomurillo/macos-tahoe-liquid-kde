@@ -20,6 +20,13 @@ GridView {
 
     property int columns: root.columns
 
+    // New results must not hand the selection to a pointer that has not moved.
+    property var interceptedPosition: null
+    readonly property bool blockingHoverFocus: interceptedPosition !== null
+    function deferHoverAtCurrentPosition() {
+        interceptedPosition = pointer.hovered ? pointer.point.position : null;
+    }
+
     reuseItems: true
     focus: true
     clip: true
@@ -181,7 +188,9 @@ GridView {
         // at bottom of a given column, not necessarily in the last row
         let atBottom = currentIndex >= count - columns
         // Implements the keyboard navigation described in https://www.w3.org/TR/wai-aria-practices-1.2/#grid
-        if (count > 1) {
+        const singleSearchActivation = searchResults && count === 1
+            && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter);
+        if (count > 1 || singleSearchActivation) {
             switch (event.key) {
                 case Qt.Key_Left: if (!atLeft && !searchBar.textField.activeFocus) {
                     moveCurrentIndexLeft()
@@ -261,6 +270,18 @@ GridView {
         movedWithKeyboard = event.accepted
         if (movedWithKeyboard) {
             movedWithKeyboardTimer.restart()
+        }
+    }
+
+    HoverHandler {
+        id: pointer
+        enabled: grid.searchResults
+        blocking: false
+        onHoveredChanged: if (!hovered) grid.interceptedPosition = null
+        onPointChanged: {
+            const previous = grid.interceptedPosition;
+            if (previous && (point.position.x !== previous.x || point.position.y !== previous.y))
+                grid.interceptedPosition = null;
         }
     }
 }

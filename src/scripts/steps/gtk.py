@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 from steps._helpers import (
-    HOME, fail, have, info, install_tree, offline, ok, qdbus_call, remove_tree,
+    HOME, fail, have, info, install_tree, offline, qdbus_call, remove_tree,
 )
 from utils import run_user
 
@@ -64,7 +64,36 @@ def install() -> None:
         fail(tr('GTK theme source not found at {src}', src=src))
         return
 
+    from component_cache import install_theme_variants
+    from installer_choices import selected
+    from theme_accent import library
+    from theme_switch import _gtk4_version, gtk_button_layout, window_control_style
+
+    options = selected()
     _retain_gtk4_css_ownership(src)
+    n = install_theme_variants(
+        "gtk", src, DEST_DIR, VARIANTS, _install_variants,
+        recipes=("steps/gtk.py", "window_controls.py", "window_shadows.py", "theme_switch.py"),
+        options={"edition": edition_name(), "color": options.get("color"),
+                 "shadows": options.get("shadows"), "controls": window_control_style(),
+                 "gtk4": _gtk4_version()},
+        accents=library() / "gtk" if options else None,
+    )
+    # A minimal Plasma session may have started before deps installed this
+    # module. Load it now so the final theme switch also reaches GTK settings.
+    qdbus_call("org.kde.kded6", "/kded", "org.kde.kded6.loadModule", "gtkconfig")
+    layout = gtk_button_layout()
+    if have("gsettings") and layout:
+        run_user(
+            ["gsettings", "set", "org.gnome.desktop.wm.preferences",
+             "button-layout", layout],
+            check=False,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+    info(tr('GTK themes installed or reinstalled: {n}', n=n))
+
+
+def _install_variants(src: Path) -> int:
     DEST_DIR.mkdir(parents=True, exist_ok=True)
     sidebar_css = (src / "finder-flat.css").read_text() if edition_name() == "MacGoldenGate" else ""
     n = 0
@@ -86,18 +115,7 @@ def install() -> None:
             from theme_accent import apply as apply_accent
             apply_accent(DEST_DIR / v, component="gtk", relative=Path(v))
             n += 1
-    # A minimal Plasma session may have started before deps installed this
-    # module. Load it now so the final theme switch also reaches GTK settings.
-    qdbus_call("org.kde.kded6", "/kded", "org.kde.kded6.loadModule", "gtkconfig")
-    from theme_switch import gtk_button_layout
-    if have("gsettings") and gtk_button_layout():
-        run_user(
-            ["gsettings", "set", "org.gnome.desktop.wm.preferences",
-             "button-layout", gtk_button_layout()],
-            check=False,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
-    info(tr('GTK themes installed or reinstalled: {n}', n=n))
+    return n
 
 
 def uninstall() -> None:

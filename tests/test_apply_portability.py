@@ -162,6 +162,25 @@ def test_restart_uses_one_managed_restart_when_available(monkeypatch, job_result
     assert [kind for kind, _ in calls] == ["ok"]
 
 
+@pytest.mark.parametrize("preserve", [True, False])
+def test_restart_only_waits_for_new_panels(monkeypatch, preserve):
+    calls = _restart_env(monkeypatch)
+    pids = iter([{42}, {43}, {43}, {43}, {44}, {44}])
+    monkeypatch.setattr(apply, "_plasma_pids", lambda: next(pids))
+    sleeps = []
+    monkeypatch.setattr(apply.time, "sleep", sleeps.append)
+    monkeypatch.setattr(apply, "feat_enabled", lambda name: name == "LAYOUT")
+    monkeypatch.setenv("MTTKDE_PRESERVE_LAYOUT", "true" if preserve else "false")
+    monkeypatch.setattr(apply, "_wait_for_old_plasma_exit", lambda pids, attempts=12: True)
+    monkeypatch.setattr(apply, "_run_quick", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0))
+
+    apply.restart_before_layout()
+    assert 6 not in sleeps
+    apply.restart_plasma()
+    assert sleeps.count(6) == int(not preserve)
+    assert [kind for kind, _ in calls] == ["ok", "ok"]
+
+
 @pytest.mark.parametrize("result,exited,started", [
     (0, False, True), (124, False, True), (1, True, False), (0, True, False),
 ])

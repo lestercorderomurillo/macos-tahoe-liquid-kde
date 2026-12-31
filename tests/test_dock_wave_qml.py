@@ -74,6 +74,7 @@ def _run_wave_probe(
         "window_max_scale_sync_all_applets",
         "dock_window_never_treated_as_tooltip",
         "pointer_exit_to_other_app_collapses",
+        "idle_task_close",
         "pill_stable_across_floatingness",
         "no_invisible_sandbox_outside_pill",
         "extreme_edge_hover_no_tremor",

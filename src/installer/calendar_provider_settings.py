@@ -172,8 +172,14 @@ def provider_settings(translate, widget_package, parent):
         if view.status() != QQuickWidget.Status.Ready:
             view.deleteLater()
             continue
-        style_provider_text_menu(view)
         page = view.rootObject()
+        # Keep the tab hidden without PIM. Older pickers use a required import
+        # and have no calendarModel property, so their load status is enough.
+        if (key == "pimevents" and page.metaObject().indexOfProperty("calendarModel") >= 0
+                and page.property("calendarModel") is None):
+            view.deleteLater()
+            continue
+        style_provider_text_menu(view)
         view.calendar_changed = False
         view.pim_selection = pim_selection(page, view) if key == "pimevents" else None
         if hasattr(page, "configurationChanged"):

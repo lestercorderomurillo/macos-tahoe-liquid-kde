@@ -42,6 +42,21 @@ FocusScope {
         visible: !searchList.listMode
         focus: visible
         model: visible ? tags.viewModel : null
+        function selectFirst() {
+            // The pointer may have moved while the model was searching.
+            deferHoverAtCurrentPosition();
+            currentIndex = count ? 0 : -1;
+        }
+        onCountChanged: selectFirst()
+    }
+    Connections {
+        // A different result set can have the same count.
+        target: matches
+        function onResultsChanged() { if (tiles.visible) tiles.selectFirst(); }
+    }
+    Connections {
+        target: tags
+        function onSelectedTagChanged() { if (tiles.visible) Qt.callLater(tiles.selectFirst); }
     }
     function updateResults() {
         const active = root.browserVisible && !main.clipboardMode;
@@ -50,7 +65,7 @@ FocusScope {
             : active && main.category === MainView.Actions ? Native.SpotlightModel.Actions
             : text ? Native.SpotlightModel.Applications : Native.SpotlightModel.Everywhere;
         matches.search(text, scope);
-        rows.deferHoverAtCurrentPosition();
+        currentView.deferHoverAtCurrentPosition();
     }
     Connections {
         target: main

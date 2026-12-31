@@ -1522,3 +1522,66 @@ def test_uninstall_completed_retry_preserves_active_splash(tmp_path, monkeypatch
     plymouth.uninstall()
     assert not calls["subprocess"]
     assert not calls["remove"]
+
+
+@pytest.mark.parametrize("mode", [None, 0o640, 0o600])
+def test_plymouthd_conf_preserves_private_permissions_and_reads_as_root(tmp_path, monkeypatch, mode):
+    conf = tmp_path / "plymouthd.conf"
+    monkeypatch.setattr(plymouth, "PLYMOUTHD_CONF", conf)
+    if mode is not None:
+        conf.write_text("[Daemon]\nTheme=breeze\n")
+        conf.chmod(mode)
+    root_entries = []
+
+    @contextmanager
+    def _track_root():
+        root_entries.append(True)
+        yield
+
+    monkeypatch.setattr(plymouth, "_as_root", _track_root)
+    assert plymouth._set_plymouthd_simpledrm(True) is True
+    assert (conf.stat().st_mode & 0o777) == (mode if mode is not None else 0o644)
+    root_entries.clear()
+    cp = plymouth._read_plymouthd_config()
+    assert cp is not None
+    assert cp.get("Daemon", "UseSimpledrm") == "true"
+    assert root_entries, "_read_plymouthd_config must read plymouthd.conf under _as_root()"
+
+
+def test_restricted_plymouth_config_receipt_only_elevates_system_read(active_splash, monkeypatch):
+    conf = plymouth.PLYMOUTHD_CONF
+    conf.chmod(0o640)
+    elevated = False
+
+    @contextmanager
+    def as_root():
+        nonlocal elevated
+        elevated = True
+        try:
+            yield
+        finally:
+            elevated = False
+
+    original_open = Path.open
+
+    def checked_open(path, *args, **kwargs):
+        if path == conf:
+            assert elevated
+        if path.parent == plymouth.Receipt("plymouth-initramfs", "").path.parent:
+            assert not elevated
+        return original_open(path, *args, **kwargs)
+
+    real_fingerprint = plymouth.fingerprint
+
+    def system_fingerprint(path):
+        assert elevated and path == conf
+        return real_fingerprint(path)
+
+    monkeypatch.setattr(plymouth, "_as_root", as_root)
+    monkeypatch.setattr(Path, "open", checked_open)
+    monkeypatch.setattr(plymouth, "fingerprint", system_fingerprint)
+    # The permission change invalidates the old record once.
+    plymouth.install()
+    plymouth.install()
+    assert len(_activation_calls(active_splash)) == 1
+    assert conf.stat().st_mode & 0o777 == 0o640

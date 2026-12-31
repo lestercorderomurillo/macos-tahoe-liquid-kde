@@ -1480,7 +1480,7 @@ def _finish_install(feat, keep_layout, options, previous) -> int:
         _flush_icon_cache_signal()
         step('Restarting Plasma')
         note(tr('Restarts Plasma shell to load all changes'))
-        if not run_phase("apply", "restart_plasma"):
+        if not run_phase("apply", "restart_before_layout"):
             progress_event("phase", id="apply", state="failed")
             return 1
 

@@ -29,6 +29,21 @@ def install() -> None:
     for stale in LEGACY:
         shutil.rmtree(DEST_DIR / stale, ignore_errors=True)
 
+    from component_cache import install_theme_variants
+    from installer_choices import selected
+    from theme_accent import library
+
+    options = selected()
+    n = install_theme_variants(
+        "plasma-theme", src, DEST_DIR, VARIANTS, _install_variants,
+        recipes=("steps/plasma_theme.py", "glass_surfaces.py"),
+        options={"color": options.get("color")},
+        accents=library() / "plasma_theme" if options else None,
+    )
+    info(tr('{n} Plasma themes installed/reinstalled', n=n))
+
+
+def _install_variants(src: Path) -> int:
     n = 0
     for v in VARIANTS:
         if not (src / v).is_dir():
@@ -42,7 +57,7 @@ def install() -> None:
             apply_accent(source, component="plasma_theme", relative=Path(v))
             if install_tree(source, DEST_DIR / v, v):
                 n += 1
-    info(tr('{n} Plasma themes installed/reinstalled', n=n))
+    return n
 
 
 def uninstall() -> None:

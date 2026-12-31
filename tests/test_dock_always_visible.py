@@ -31,8 +31,9 @@ def test_reinstall_repairs_only_an_old_project_dock(monkeypatch):
 
     def evaluate(script):
         harness = f"""
+const screenCount = 1;
 const modes = {modes};
-const docks = modes.map((mode, id) => ({{id, location: "bottom", hiding: "unchanged",
+const docks = modes.map((mode, id) => ({{id, screen: 0, location: "bottom", hiding: "unchanged",
     widgets: () => [{{type: id < 3 ? "org.kde.mac.tahoe.liquid.icontasks" : "other"}}]}}));
 function panels() {{ return docks; }}
 function ConfigFile(file, group) {{ return {{readEntry: () => modes[Number(group.split(" ")[1])]}}; }}

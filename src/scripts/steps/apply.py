@@ -462,11 +462,15 @@ def restore_desktop() -> None:
             raise RuntimeError("Could not restart Plasma after desktop restoration")
 
 
-def restart_plasma() -> None:
+def restart_before_layout() -> None:
+    restart_plasma(settle_panels=False)
+
+
+def restart_plasma(*, settle_panels: bool = True) -> None:
 
     print(tr('  …  Restarting Plasma'), end="\r", flush=True)
     # Only newly created panels need time to save their initial state.
-    if feat_enabled("LAYOUT"):
+    if settle_panels and feat_enabled("LAYOUT") and os.environ.get("MTTKDE_PRESERVE_LAYOUT") != "true":
         time.sleep(6)
 
     restart_command = user_service_manager_command(

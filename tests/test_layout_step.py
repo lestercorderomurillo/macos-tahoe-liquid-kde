@@ -51,6 +51,57 @@ def _write_colorizer(path, version):
     )
 
 
+def test_disconnected_dock_geometry_is_only_accessed_in_saved_config(monkeypatch):
+    import desktop_diagnostics
+    import installer_choices
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node required for Plasma script execution")
+    setup = """
+const screenCount = 1;
+const knownWidgetTypes = ["org.kde.mac.tahoe.liquid.icontasks"];
+const print = console.log;
+const saved = {};
+const docks = [0, -1, 1].map((screen, id) => {
+    const dock = {id, screen, location: "bottom", writeConfig() {},
+                  widgets: () => [{type: knownWidgetTypes[0]}]};
+    if (screen === 0) dock.hiding = "none";
+    else for (const key of ["height", "hiding"])
+        Object.defineProperty(dock, key, {
+            get() { throw Error("unsafe panel read"); },
+            set() { throw Error("unsafe panel write"); }
+        });
+    return dock;
+});
+function panels() { return docks; }
+function desktops() { return []; }
+function ConfigFile(parent, group) {
+    const path = (parent.path || parent) + "/" + group;
+    return {path, readEntry: () => 3, writeEntry: (k, v) => { saved[path + "/" + k] = v; }};
+}
+"""
+    def run(command, **kwargs):
+        return subprocess.run([node, "-e", setup + command[-1]], **kwargs)
+
+    inventory = desktop_diagnostics.panel_inventory("qdbus6", run)
+    assert [p["hiding"] for p in inventory["panels"]] == ["none", None, None]
+    scripts = []
+    monkeypatch.setattr(installer_choices, "selected", lambda: {"dock": True})
+    monkeypatch.setattr(installer_choices, "dock_visibility", lambda: "none")
+    monkeypatch.setattr(layout, "kw_read", lambda *args: "true")
+    monkeypatch.setattr(layout, "kw_write", lambda *args: True)
+    monkeypatch.setattr(layout, "_evaluate_layout_script", lambda script: scripts.append(script) or True)
+    layout._restore_reserved_dock_space()
+    layout.apply_component_scales({"dock_scale": "1.0"})
+    program = ";\n".join(scripts + ["print(JSON.stringify([docks[0].height, saved]))"])
+    reply = run([program], check=True, text=True, capture_output=True, timeout=10)
+    height, saved = json.loads(reply.stdout)
+    assert height == 68
+    assert saved == {f"plasmashellrc/PlasmaViews/Panel {panel}/{key}": value
+                     for panel in (1, 2) for key, value in (("panelVisibility", 0), ("Defaults/thickness", 68))}
+
+
 def test_ensure_panel_colorizer_upgrades_stale_user_copy(monkeypatch, tmp_path):
     bundled = tmp_path / "bundled"
     user = tmp_path / "user"
@@ -522,9 +573,10 @@ def test_finish_reset_only_removes_panels_retired_by_this_install(monkeypatch, t
 
     def evaluate(script):
         program = '''
+        const screenCount = 1;
         let live = [[10, []], [11, []], [20, [30]], [21, []]]
             .map(([id, widgetIds]) => ({
-                id, widgetIds, location: "top", hiding: "none",
+                id, screen: 0, widgetIds, location: "top", hiding: "none",
                 widgets: () => widgetIds.map(() => ({type: "org.kde.mac.tahoe.liquid.globalmenu"})),
                 remove() { live = live.filter(p => p.id !== id); }
             }));
@@ -534,10 +586,14 @@ def test_finish_reset_only_removes_panels_retired_by_this_install(monkeypatch, t
                 widgets: () => types.map(type => ({type})),
                 remove() { live = live.filter(p => p.id !== id); }});
         }
+        // Reading a disconnected panel's visibility crashes Plasma.
+        live.push({id: 23, screen: 1, location: "top", widgetIds: [31],
+            get hiding() { throw Error("Plasma crashed"); },
+            widgets: () => [{type: "org.kde.mac.tahoe.liquid.globalmenu"}]});
         const panels = () => [...live];
         ''' + script + "\nconsole.log(JSON.stringify(panels().map(p => p.id)));"
         result = subprocess.run([node, "-e", program], check=True, text=True, capture_output=True)
-        assert json.loads(result.stdout) == [20, 21, 22]
+        assert json.loads(result.stdout) == [20, 21, 22, 23]
         (tmp_path / ".config/plasma-org.kde.plasma.desktop-appletsrc").write_text(
             "[Containments][20]\nplugin=org.kde.panel\n"
             "[Containments][21]\nplugin=org.kde.panel\n"

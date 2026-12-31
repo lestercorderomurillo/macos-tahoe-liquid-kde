@@ -700,6 +700,30 @@ Item {
         assertAllNeutral("pointer_exit_to_other_app_collapses:tooltip_closed");
     }
 
+    function scenarioIdleTaskClose(win) {
+        // Mirror Plasma's Fit Content resize without sending any hover events.
+        const fit = () => {
+            LauncherInteraction.pauseForEvents(60);
+            const width = Math.ceil(dockRow.implicitWidth);
+            root.width = width + root.fixedLeftFloatingPadding + root.fixedRightFloatingPadding;
+            LauncherInteraction.resizeWindow(win, root.width, root.height);
+            LauncherInteraction.pauseForEvents(120);
+            const mask = LauncherInteraction.maskBounds(floatingTranslucentItem);
+            if (Math.abs(mask.width - width) > 1 || Math.abs(floatingTranslucentItem.width - width) > 1)
+                throw new Error("Idle Dock mask and pill should fit " + width + " px, got "
+                    + mask.width + " and " + floatingTranslucentItem.width);
+            assertAllNeutral("idle_task_close");
+            return mask.width;
+        };
+        const initial = fit();
+        root.taskCount--;
+        if (fit() >= initial)
+            throw new Error("Closing a task without hovering left a wide mask");
+        root.taskCount++;
+        if (fit() !== initial)
+            throw new Error("Opening a task without hovering did not restore the mask");
+    }
+
     function scenarioPillStableAcrossFloatingness(win) {
         NativeLauncher.DockWaveController.setWindowMaxScale(win, 1.5);
         LauncherInteraction.pauseForEvents(80);
@@ -1002,6 +1026,8 @@ Item {
                     root.scenarioDockWindowNeverTreatedAsTooltip(win);
                 if (scenario === "pointer_exit_to_other_app_collapses" || scenario === "all")
                     root.scenarioPointerExitToOtherAppCollapses(win);
+                if (scenario === "idle_task_close" || scenario === "all")
+                    root.scenarioIdleTaskClose(win);
                 if (scenario === "pill_stable_across_floatingness" || scenario === "all")
                     root.scenarioPillStableAcrossFloatingness(win);
                 if (scenario === "no_invisible_sandbox_outside_pill" || scenario === "all")
