@@ -73,7 +73,7 @@ ALL_FEATURES = [
     "kvantum", "color_schemes", "icons", "plasmoids", "globalmenu", "acrylic_glass",
     "rounded_corners",
     "global_theme", "layout", "sounds", "gtk", "terminal", "firefox", "sddm", "plymouth", "apps",
-    "nautilus", "nautilus_bookmarks", "portals", "oled_care", "clipboard", "apply_theme",
+    "nautilus", "nautilus_bookmarks", "portals", "oled_care", "clipboard", "shutdown_dialog", "apply_theme",
     "kconf_update",
 ]
 
@@ -85,7 +85,7 @@ INSTALL_ORDER = [
     "sounds",
     "kconf_update",
     "plasmoids", "globalmenu", "acrylic_glass", "rounded_corners",
-    "layout", "nautilus", "apps", "portals", "plymouth", "clipboard",
+    "layout", "nautilus", "apps", "portals", "plymouth", "shutdown_dialog", "clipboard",
 ]
 
 FEATURE_DESC = {
@@ -115,6 +115,7 @@ FEATURE_DESC = {
     "portals": "KDE file dialogs",
     "oled_care": "Panel pixel shift",
     "clipboard": "Clipboard history (Meta+V)",
+    "shutdown_dialog": "Shut down, restart and log out dialog",
     "apply_theme": "Activate after install",
     "kconf_update": "Settings migrations",
 }
@@ -149,6 +150,7 @@ Options:
     --sounds           Notification and event sounds
     --gtk              GTK 2/3/4 theme
     --terminal         Tahoe Terminal profile and application entry for Kitty
+    --shutdown-dialog  Shut down, restart and log out dialog
     --firefox          Matching Firefox browser CSS (native, Flatpak,
                        and Snap; backs up every profile before changing it)
     --firefox-swipe    Animate history swipes in native Firefox using system AutoConfig
@@ -217,6 +219,7 @@ Options:
     --sounds           Remove notification sounds
     --gtk              Remove GTK theme
     --terminal         Remove the Tahoe Terminal profile and restore replaced files
+    --shutdown-dialog  Restore Plasma's own shut down screen
     --firefox          Restore every themed browser profile (backups retained)
     --sddm             Remove login screen theme
     --plymouth         Restore previous boot splash and rebuild initramfs
@@ -230,6 +233,7 @@ Examples:
 
 DEFAULT_FEATURES: dict[str, object] = {f: True for f in ALL_FEATURES}
 DEFAULT_FEATURES["terminal"] = False
+DEFAULT_FEATURES["shutdown_dialog"] = False
 # Opt-in: shifts panel geometry on a timer — only wanted on OLED monitors.
 DEFAULT_FEATURES["oled_care"] = False
 DEFAULT_FEATURES["oled_interval"] = 5   # minutes between shifts (1-59)
@@ -1862,6 +1866,8 @@ def run_uninstall(argv: list[str],
     if not feat["_partial_removal"]:
         # Full removal must also retire profiles from before Terminal was opt-in.
         feat["terminal"] = True
+        # Off by default, so the saved selection alone would leave it behind.
+        feat["shutdown_dialog"] = True
     if parsed.cli_overrides and all(parsed.cli_overrides.values()):
         for feature in INSTALL_ORDER:
             feat[feature] = feature in parsed.cli_overrides

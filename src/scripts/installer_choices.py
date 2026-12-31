@@ -164,7 +164,7 @@ def defaults() -> dict:
         finder_opaque=True, material_blend={}, always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
         wallpaper_explicit=True, wallpaper_path="", launcher="tahoe", panel=True, dock=True, reset_layout=True,
         backdrop_blur_mix=True, acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True,
-        firefox=True, firefox_swipe=False, terminal=False,
+        firefox=True, firefox_swipe=False, terminal=False, shutdown_dialog=False,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
         files="nautilus", nautilus_bookmarks=True, plymouth=True, boot_icon="apple", glass_style="normal",
         oled_care=False, oled_interval=5, oled_max_shift=8,
@@ -286,7 +286,7 @@ def features(choices: dict, baseline: dict, *, existing_install: bool = False) -
     """Start from source defaults, never another edition's saved selections."""
     choices = validate(choices)
     result = dict(baseline)
-    for key in ("acrylic_glass", "rounded_corners", "fonts", "terminal", "firefox", "firefox_swipe",
+    for key in ("acrylic_glass", "rounded_corners", "fonts", "terminal", "shutdown_dialog", "firefox", "firefox_swipe",
                 "plymouth", "oled_care", "oled_interval", "oled_max_shift"):
         result[key] = choices[key]
     result.update(
