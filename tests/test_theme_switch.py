@@ -210,7 +210,8 @@ def _prep_effect_warn_case(monkeypatch, tmp_path, kwinrc_body):
     (home / ".config").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(home / ".local/share"))
+    monkeypatch.setenv("XDG_DATA_DIRS", str(tmp_path / "share"))
     kwinrc = home / ".config/kwinrc"
     kwinrc.write_text(kwinrc_body)
     for fn in ("write_kde_theme_config", "_apply_wallpaper",
@@ -218,9 +219,76 @@ def _prep_effect_warn_case(monkeypatch, tmp_path, kwinrc_body):
         monkeypatch.setattr(theme_switch, fn, lambda *a, **k: True)
     monkeypatch.setattr(theme_switch, "_apply_local_extras", lambda m: None)
     monkeypatch.setattr(theme_switch, "_apply_lookandfeel_live", lambda laf: True)
+    monkeypatch.setattr(theme_switch, "_capture_wallpapers_with_retry", lambda: [])
+    monkeypatch.setattr(theme_switch, "_set_kvantum_theme", lambda mode: None)
+    monkeypatch.setattr(theme_switch, "_has_session_dbus", lambda: False)
     monkeypatch.setattr(theme_switch, "_qdbus", lambda *a: True)
     monkeypatch.setattr(theme_switch.time, "sleep", lambda _s: None)
     return theme_switch, kwinrc
+
+
+@pytest.mark.parametrize("custom_data_home", [False, True])
+def test_theme_switch_does_not_reload_kwin_scripts_as_effects(
+        monkeypatch, tmp_path, capsys, custom_data_home):
+    """#262: KWin's Plugins group also contains scripts absent from loadedEffects."""
+    ts, kwinrc = _prep_effect_warn_case(
+        monkeypatch, tmp_path, "[Plugins]\nmacsimize6Enabled=true\nworkspaceEnabled=true\n"
+        "minimizeallEnabled=true\nshapecornersEnabled=true\n")
+    before = kwinrc.read_bytes()
+    if custom_data_home:
+        data_home = tmp_path / "custom-data"
+        monkeypatch.setenv("XDG_DATA_HOME", str(data_home))
+    else:
+        monkeypatch.delenv("XDG_DATA_HOME")
+        data_home = Path.home() / ".local/share"
+    system = tmp_path / "system"
+    monkeypatch.setenv("XDG_DATA_DIRS", f"{tmp_path / 'empty'}:{system}")
+    for directory, plugin in ((data_home / "kwin/scripts/macsimize6", "macsimize6"),
+                              (system / "kwin-wayland/scripts/workspace-v2", "workspace"),
+                              (system / "kwin-x11/scripts/minimizeall", "minimizeall")):
+        directory.mkdir(parents=True)
+        (directory / "metadata.json").write_text(
+            '{"KPackageStructure":"KWin/Script","KPlugin":{"Id":"' + plugin + '"}}')
+    # A broken package must not hide a real effect failure or abort the switch.
+    broken = data_home / "kwin/scripts/shapecorners"
+    broken.mkdir(parents=True)
+    (broken / "metadata.json").write_text("{")
+    monkeypatch.setattr(ts, "_kwin_loaded_effects", lambda: {"blur"})
+    calls = []
+    monkeypatch.setattr(ts, "_qdbus", lambda *args: calls.append(args) or True)
+    assert ts.apply("dark")
+    assert [args[-1] for args in calls if args[-2].endswith(".loadEffect")] == ["shapecorners"]
+    warnings = capsys.readouterr().err
+    assert "shapecorners" in warnings
+    assert not any(name in warnings for name in ("macsimize6", "workspace", "minimizeall"))
+    assert kwinrc.read_bytes() == before
+
+
+def test_reconfigure_recognizes_runtime_scripts_without_a_visible_package(
+        monkeypatch, tmp_path, capsys):
+    ts, kwinrc = _prep_effect_warn_case(
+        monkeypatch, tmp_path, "[Plugins]\nruntimeEnabled=true\notherEnabled=true\n")
+    before = kwinrc.read_bytes()
+    calls = []
+
+    def bus(command, **kwargs):
+        calls.append(command)
+        if command[-1] == "org.kde.kwin.Effects.loadedEffects":
+            return subprocess.CompletedProcess(command, 0, "blur\n")
+        if command[-2] == "org.kde.kwin.Scripting.isScriptLoaded":
+            if command[-1] == "other":
+                raise subprocess.TimeoutExpired(command, 1)
+            return subprocess.CompletedProcess(command, 0, "true\n")
+        return subprocess.CompletedProcess(command, 0, "")
+
+    monkeypatch.setattr(ts, "_has_session_dbus", lambda: True)
+    monkeypatch.setattr(ts, "_have", lambda cmd: cmd == "qdbus6")
+    monkeypatch.setattr(ts, "_run_user", bus)
+    monkeypatch.setattr(ts, "_qdbus", lambda *args: calls.append(args) or True)
+    assert ts.reconfigure_kwin_preserving_foreign_effects() == ["other"]
+    assert [args[-1] for args in calls if args[-2].endswith(".loadEffect")] == ["other"]
+    assert "runtime" not in capsys.readouterr().err
+    assert kwinrc.read_bytes() == before
 
 
 def test_apply_warns_when_third_party_effect_fails_to_load(

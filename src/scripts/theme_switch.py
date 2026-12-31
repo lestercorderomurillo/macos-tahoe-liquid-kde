@@ -1734,9 +1734,7 @@ _LAF_APPLY_ATTEMPTS = 3
 _LAF_APPLY_FIRST_WAIT_SECONDS = 2
 _LAF_APPLY_RETRY_SLEEP_SECONDS = 6
 
-# Our own KWin effects: we manage these on purpose, so they're never treated
-# as user effects to watch over. Everything else the user enabled in [Plugins]
-# is a third-party effect we must not silently break.
+# The switcher manages these KWin plugin keys separately.
 _OWN_KWIN_EFFECT_KEYS = frozenset({
     "liquidglassEnabled", "glassEnabled", "blurEnabled",
     "mttkde-dock-follows-screenEnabled",  # KWin script sharing the Plugins group.
@@ -1755,6 +1753,32 @@ def _effect_id_for_key(key: str) -> str:
     return key[:-len("Enabled")] if key.endswith("Enabled") else key
 
 
+def _installed_kwin_scripts() -> set[str]:
+    """KWin stores scripts and effects in the same kwinrc [Plugins] group."""
+    home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    scripts = set()
+    for root in dict.fromkeys([home, *map(Path, dirs.split(os.pathsep))]):
+        if not root.is_absolute():
+            continue
+        for variant in ("kwin", "kwin-wayland", "kwin-x11"):
+            for path in (root / variant / "scripts").glob("*/metadata.json"):
+                try:
+                    if not path.is_file():
+                        continue
+                    metadata = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError, RecursionError):
+                    continue
+                if not isinstance(metadata, dict) or metadata.get("KPackageStructure") != "KWin/Script":
+                    continue
+                # A packaged script's ID can differ from its directory name.
+                plugin = metadata.get("KPlugin", {})
+                name = plugin.get("Id", path.parent.name) if isinstance(plugin, dict) else None
+                if isinstance(name, str) and name:
+                    scripts.add(name)
+    return scripts
+
+
 def _snapshot_foreign_effects() -> list[str]:
     """The effect ids the user has ENABLED in kwinrc [Plugins] that aren't ours.
     A theme switch fires org.kde.KWin.reconfigure, which makes KWin re-scan and
@@ -1768,31 +1792,37 @@ def _snapshot_foreign_effects() -> list[str]:
     # setting takes precedence, including when the user disables the effect.
     if "kwin4_effect_shapecornersEnabled" in plugins:
         plugins.pop("shapecornersEnabled", None)
-    return [
+    candidates = [
         _effect_id_for_key(key)
         for key, value in plugins.items()
         if key.endswith("Enabled") and key not in _OWN_KWIN_EFFECT_KEYS
         and value.strip().lower() == "true"
     ]
+    scripts = _installed_kwin_scripts() if candidates else set()
+    return [name for name in candidates if name not in scripts]
 
 
 CONTROL_CENTER_TRANSITION = "mttkde_controlcenter_transition"
 DOCK_FLUSH_ID = "mttkde_dock_flush"
 
 
-def _kwin_effects_query(method: str, *args: str) -> str | None:
+def _kwin_query(interface: str, method: str, *args: str, timeout: int = 10) -> str | None:
     if not _has_session_dbus():
         return None
     for q in ("qdbus6", "qdbus-qt6", "qdbus"):
         if _have(q):
             try:
-                reply = _run_user([q, "org.kde.KWin", "/Effects",
-                                   f"org.kde.kwin.Effects.{method}", *args],
-                                  timeout=10, capture=True)
+                reply = _run_user([q, "org.kde.KWin", f"/{interface}",
+                                   f"org.kde.kwin.{interface}.{method}", *args],
+                                  timeout=timeout, capture=True)
             except (OSError, subprocess.TimeoutExpired):
                 return None
             return reply.stdout.strip() if reply.returncode == 0 else None
     return None
+
+
+def _kwin_effects_query(method: str, *args: str) -> str | None:
+    return _kwin_query("Effects", method, *args)
 
 
 def _kwin_loaded_effects() -> set[str] | None:
@@ -1837,6 +1867,9 @@ def _restore_or_warn_foreign_effects(enabled_before: list[str]) -> list[str]:
     missing = [
         effect for effect in enabled_before
         if not _effect_is_loaded(effect, loaded)
+        # A script loaded at runtime may have no discoverable package.
+        # Only an affirmative answer should suppress the normal effect retry.
+        and _kwin_query("Scripting", "isScriptLoaded", effect, timeout=1) != "true"
     ]
     for effect in (CONTROL_CENTER_TRANSITION, DOCK_FLUSH_ID):
         if effect in missing and scripted_transition_unavailable(effect):
