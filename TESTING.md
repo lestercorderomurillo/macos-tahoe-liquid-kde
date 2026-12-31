@@ -7,6 +7,60 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.117.0 candidate checks
+
+On 2026-12-31 the eight reviewed heads were #243 `aa826da6`, #249
+`0c242ec2`, #244 `7ad37987`, #251 `a5ed454b`, #250 `0312e1df`, #254
+`eb934854`, #247 `51fc0c9c` and #248 `119cf067`. Their 165 reported
+GitHub checks passed on the individual heads. #249 already included #243.
+
+### Installer and desktop
+
+- On CachyOS, 834 focused tests passed across three selections (697, 14
+  and 123). The native Dock and both KWin targets built. Long socket paths
+  caused KIO and focus failures on both the baseline and the candidate.
+  Rerunning with a short, private temporary path resolved them.
+- A KDE neon 24.04 guest ran Plasma and KWin 6.8.1 on Wayland with Qt
+  6.11.1 at 1920 × 1080, scale 1. The original Plasma process opened a
+  crash reporter during the v0.116.2 baseline setup. Setup completed.
+  Upgrading with layout reset off preserved panels 635 and 678 and their
+  widgets. With a stationary pointer, Enter on the single KCalc grid
+  result did nothing on v0.116.2 and launched KCalc on the candidate.
+  The Dock shrank after closing KCalc with no visible blur left behind.
+  The old blur artifact was not independently reproduced.
+- A 25-second Qt Quick run on the guest requested the threaded render
+  loop and replaced 18,364 captures without a crash. In a nested KWin
+  session, OLED Care shifted the top panel from 32 to 34 pixels.
+  Disconnecting a second virtual output, restoring and reconnecting left
+  the panel at 32 pixels without replacing the shell process.
+- A test wallpaper plugin switched from light to dark. Calendar text
+  changed from black to white at the next sample, which can take up to
+  30 seconds. Calendar provider tests simulated old, renamed, concurrent
+  and absent PIM modules. No live Akonadi account was used.
+- The first repeat install exposed stale Plasma receipts after Acrylic
+  Glass generated theme surfaces. After fixing the receipts, 458 targeted
+  tests passed, overlapping the earlier selections. Two more guest installs
+  confirmed reuse of both Plasma and GTK variants, icons, Plymouth files
+  and Acrylic Glass. KWin loaded the effect again. Icon installation took
+  19.76 seconds then 0.53 seconds in that pair of runs. The launcher,
+  panel inventory and Dock checks still passed. No physical hotplug,
+  boot splash after reboot or cross-distribution desktop run was tested.
+
+The review sheet contains native-scale crops of the grid, Dock and
+calendar from this guest. Its SHA-256 is
+`3c693143b0d1b9a0b853042fbe93f3983d8f4fb1622a9b6c9a21f3c1805cc087`.
+No gallery captures changed.
+
+### Source upgrade rehearsal
+
+An isolated v0.116.2 checkout used local release metadata and a local Git
+remote. Recommended stayed on v0.116.2. Experimental displayed the candidate
+summary, and `./installer --update` reached the v0.117.0 test tag with a
+clean checkout. The channel was preserved and the next check found no
+further update. The rehearsal also passed after the receipt correction.
+All 101 tests in the release evidence, update and screenshot selections
+passed. Public channel verification requires the published tag.
+
 ## Published Recommended v0.116.2 update
 
 On 2026-12-21 [workflow 50887120428](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/50887120428)

@@ -1,31 +1,39 @@
 {
-  "version": "0.116.2",
+  "version": "0.117.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Keep each Dock on its screen, hand update notifications over to the new checkout and validate installer build reuse. Integrate #229, #239, #240 and #242.",
+  "scope": "Integrate #243, #249, #244, #251, #250, #254, #247 and #248 for Experimental. Preserve layout, handle disconnected outputs and failed captures, update Dock blur, grid selection, PIM compatibility, wallpaper sampling and installer reuse.",
   "checks": [
     {
-      "command": "GitHub PR checks on 7bcc2923, 1961b253, cd7c5883 and a8073010 including distro jobs and the Dock checks on #239",
+      "command": "165 individual GitHub checks on aa826da6, 0c242ec2, 7ad37987, a5ed454b, 0312e1df, eb934854, 51fc0c9c and 119cf067",
       "result": "passed"
     },
     {
-      "command": "486 focused tests on the combined tree covering native builds, Plasma SDK changes, activation retries, Dock events, watcher handoff and installer settings",
+      "command": "834 focused tests on the combined candidate, then 458 overlapping tests after updating Plasma receipts",
       "result": "passed"
     },
     {
-      "command": "Reproduce #238 with the old KWin script, verify alternating resizes and movement with the revised script in Node",
+      "command": "Build native Dock and Acrylic Glass for Wayland and X11, regenerate and verify component-hashes.json",
       "result": "passed"
     },
     {
-      "command": "Regenerate and verify component-hashes.json",
+      "command": "Upgrade KDE neon from v0.116.2 with layout preserved, exercise KCalc, Dock shrink, OLED Care hotplug, Qt Quick capture replacement and wallpaper contrast",
       "result": "passed"
     },
     {
-      "command": "Rehearse ./installer --check-update and --update from v0.116.0 Recommended and v0.116.1 Experimental with local release data and Git transport",
+      "command": "Repeat guest installation, verify Plasma, GTK, icon, Plymouth and Acrylic Glass reuse and recheck KWin activation and the launcher",
+      "result": "passed"
+    },
+    {
+      "command": "Rehearse ./installer --check-update and ./installer --update from v0.116.2 with local release metadata and Git transport on the Experimental channel",
+      "result": "passed"
+    },
+    {
+      "command": "pytest tests/test_release_evidence.py tests/test_release_update.py tests/test_release_screenshots.py (101 tests)",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer requested integration of verified fixes in both editions. This release addresses behavior and installation, with no new design changes. The v0.116.1 appearance review remains recorded in its tagged evidence.",
-  "coverage_limits": "CachyOS with isolated homes, offscreen Qt, simulated KWin events and boot commands. No live display, boot image, battery benchmark or full desktop upgrade. A pre-fix watcher must start again once to pick up handoff support.",
-  "source_sha256": "43d6bea1fcf4547bc5a6ca05787f33d06651406598324f281334fd9931555c0f"
+  "approval": "The maintainer approved preparing the eight-PR Experimental candidate. Visual approval of the grid, Dock and calendar comparison is pending.",
+  "coverage_limits": "CachyOS focused tests and a KDE neon 24.04 Plasma 6.8.1 Wayland guest. Virtual outputs, synthetic wallpaper and simulated PIM providers. No physical hotplug, boot splash after reboot, live Akonadi account or public update verification in this rehearsal. See TESTING.md for the baseline shell incident.",
+  "source_sha256": "b237aa96d994a369a3a706652250afe736ab9210fe298bc2b8cc76df25d12e3d"
 }
