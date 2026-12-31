@@ -7,6 +7,63 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.118.0 candidate checks
+
+On 2026-12-31 a disposable x86_64 KDE neon 24.04 guest running Plasma and
+KWin 6.8.1 on Wayland upgraded from v0.117.0 to the shared implementation
+at `36f6fc5e` with Golden Gate defaults. The installer kept the panel layout.
+The guest used a 1920 × 1080 display at 100% scaling.
+
+- Golden Gate #36. At 140% magnification, Photos stayed small on the left
+  in v0.117.0. On the candidate, the wave followed the pointer on both
+  edges and returned to rest on exit. Checked the first and last left
+  icons, the right context menu, reversed order, disabled magnification
+  at 100% and the existing bottom Dock.
+- Golden Gate #43. Switched and dismissed labels repeatedly. A virtual
+  touchscreen tapped Files with its label visible on the left and bottom.
+  Both taps opened Dolphin. Plasma kept PID 35554 throughout the exercises
+  and its journal showed no Dock tooltip or read-only border errors.
+  Tests also destroy the anchor before deferred work runs. The report
+  and reference patch came from @simonsundev. The reporter's ARM device
+  running Plasma 6.6.7 was unavailable for comparison.
+- Golden Gate #42. Ten Display to Desktop clicks returned in 97–113 ms.
+  The gallery resolved 181 paths to 180 distinct images. A corrupt file
+  and a broken link did not stop loading. Closing during a scan succeeded.
+  The reporter's precise trigger is unknown.
+- Tahoe #262. With `minimizeall` enabled, v0.117.0 reported a failed
+  effect. The candidate switched dark and light without the warning.
+  A user-installed test script also stayed enabled and loaded while
+  absent from KWin's effects. The guest did not use MACsimize6.
+
+A review of both repositories found no open pull request implementing
+these fixes. Tahoe PRs [#218](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/218)
+and [#220](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/pull/220)
+introduced the existing Dock magnification and controller.
+
+During baseline setup the original shell exited unexpectedly and an
+output probe used the wrong Wayland socket. Subsequent checks used the
+live socket. Neither incident occurred in the candidate interaction run.
+
+The review images came from guest screenshots. The Dock comparison
+used native crops. The GIF samples eleven pointer positions including
+rest and exit, so its timing does not measure animation speed.
+SHA-256 prefixes for the comparison, motion sample and Settings view
+were `3c15fd435d7b`, `dfc63f2cb391` and `2079b9372da2`.
+
+On CachyOS, the native launcher built and the component manifest
+matched. Focused runs passed 361 Dock and launcher tests, 201 theme
+switch tests, 117 installer, wallpaper and personalization tests and
+101 release tests. A further 42 overlapping tests passed after final
+adjustments. Offscreen navigation with 600 images survived 12 cycles
+and immediate close. Tests cover the missing Python 3.10 file digest
+helper, stale callbacks, duplicate images and preserved settings.
+
+Isolated local update rehearsals started at v0.117.0 and v0.116.2.
+Experimental showed the expected summary, advanced to the candidate
+commit and offered nothing on recheck. Recommended stayed at v0.116.2
+without downgrading existing Experimental users. These checks used local
+metadata and Git transport, without changing the host desktop.
+
 ## Published Experimental v0.117.0 update
 
 On 2026-12-31 [workflow 53046105904](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53046105904)

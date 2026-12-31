@@ -1,39 +1,35 @@
 {
-  "version": "0.117.0",
+  "version": "0.118.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Integrate #243, #249, #244, #251, #250, #254, #247 and #248 for Experimental. Preserve layout, handle disconnected outputs and failed captures, update Dock blur, grid selection, PIM compatibility, wallpaper sampling and installer reuse.",
+  "scope": "Fix side Dock magnification and tooltip lifetime (Golden Gate #36 and #43), Desktop wallpaper loading (Golden Gate #42) and incorrect KWin script warnings (Tahoe #262) on Experimental.",
   "checks": [
     {
-      "command": "165 individual GitHub checks on aa826da6, 0c242ec2, 7ad37987, a5ed454b, 0312e1df, eb934854, 51fc0c9c and 119cf067",
+      "command": "Build the native launcher, verify component-hashes.json and run 361 Dock and launcher tests, then 42 overlapping tests after the final guards and menu placement changes",
       "result": "passed"
     },
     {
-      "command": "834 focused tests on the combined candidate, then 458 overlapping tests after updating Plasma receipts",
+      "command": "Run 201 theme switch tests and 117 installer, wallpaper and personalization tests. Exercise repeated navigation and immediate close with 600 images offscreen.",
       "result": "passed"
     },
     {
-      "command": "Build native Dock and Acrylic Glass for Wayland and X11, regenerate and verify component-hashes.json",
+      "command": "Run 101 tests for release metadata, screenshots and updates",
       "result": "passed"
     },
     {
-      "command": "Upgrade KDE neon from v0.116.2 with layout preserved, exercise KCalc, Dock shrink, OLED Care hotplug, Qt Quick capture replacement and wallpaper contrast",
+      "command": "Upgrade an isolated KDE neon Wayland desktop from v0.117.0 with Golden Gate defaults and keep the layout. Exercise the left, right and bottom Dock, including reversed order, disabled magnification, menus and virtual touchscreen input.",
       "result": "passed"
     },
     {
-      "command": "Repeat guest installation, verify Plasma, GTK, icon, Plymouth and Acrylic Glass reuse and recheck KWin activation and the launcher",
+      "command": "Open Desktop from Display ten times with 180 distinct wallpapers and close Settings during a scan. Switch dark and light with both system and user KWin scripts enabled.",
       "result": "passed"
     },
     {
-      "command": "Rehearse ./installer --check-update and ./installer --update from v0.116.2 with local release metadata and Git transport on the Experimental channel",
-      "result": "passed"
-    },
-    {
-      "command": "pytest tests/test_release_evidence.py tests/test_release_update.py tests/test_release_screenshots.py (101 tests)",
+      "command": "Rehearse ./installer --check-update and ./installer --update from v0.117.0 and v0.116.2 with local release metadata and Git transport. Check Experimental advances once and Recommended stays at v0.116.2.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-31, after reviewing the comparison of the launcher, Dock and calendar recorded in TESTING.md, the maintainer directed publication of the eight pull requests on Experimental.",
-  "coverage_limits": "CachyOS focused tests and a KDE neon 24.04 Plasma 6.8.1 Wayland guest. Virtual outputs, synthetic wallpaper and simulated PIM providers. No physical hotplug, boot splash after reboot, live Akonadi account or public update verification in this rehearsal. See TESTING.md for the baseline shell incident.",
-  "source_sha256": "b237aa96d994a369a3a706652250afe736ab9210fe298bc2b8cc76df25d12e3d"
+  "approval": "The maintainer authorized implementation. The Plasma comparison and motion sample were submitted for visual review on 2026-12-31. Publication is pending.",
+  "coverage_limits": "KDE neon 24.04, Plasma and KWin 6.8.1, Wayland x86_64. Virtual touch, generated wallpapers and a test user script. No ARM hardware, Plasma 6.6.7, MACsimize6 installation or exact reproduction of the intermittent crash. Public update checks follow publication.",
+  "source_sha256": "34705df6daf61e14d074ddba69966c88ef14f0a33cd33b7c6afd045e7eb69f7e"
 }
