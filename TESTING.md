@@ -7,6 +7,24 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Experimental v0.117.0 update
+
+On 2026-12-31 [workflow 53046105904](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53046105904)
+published [Tahoe v0.117.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.117.0)
+at `2799736294dca2dad2fe96f41c32d1aa29f2c8e8`.
+
+In an isolated checkout of v0.116.2, an anonymous public update check
+kept Recommended at v0.116.2. Switching to Experimental offered v0.117.0
+with the expected summary. `./installer --update` reached the tagged commit
+and preserved the channel. The checkout was clean, the release evidence
+passed verification and the next check offered no further update.
+This exercised the source updater without changing the host desktop.
+
+The [separate neon CI job](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53046107354/job/164257033832)
+stopped during SDK setup before it could run tests. The primary package
+archive returned HTTP 502 and the fallback refused the connection.
+The live neon VM checks below used a prepared guest.
+
 ## Experimental v0.117.0 candidate checks
 
 On 2026-12-31 the eight reviewed heads were #243 `aa826da6`, #249
