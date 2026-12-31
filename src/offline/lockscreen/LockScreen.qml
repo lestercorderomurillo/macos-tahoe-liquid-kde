@@ -42,10 +42,15 @@ Item {
             shake.restart();
             authenticator.startAuthenticating();
         }
-        function onSucceeded() { Qt.quit(); }
+        function onSucceeded() { authenticator.stopAuthenticating(); Qt.quit(); }
+        // Fingerprint prompts and read errors arrive here.
+        function onNoninteractiveInfo(kind, source) { if (source.infoMessage) message.text = source.infoMessage; }
+        function onNoninteractiveError(kind, source) { if (source.errorMessage) message.text = source.errorMessage; }
         function onPromptForSecretChanged() { password.forceActiveFocus(); }
     }
     Component.onCompleted: { authenticator.startAuthenticating(); password.forceActiveFocus(); }
+    // The PAM worker may not be ready at load, so keep asking, as the stock screen does.
+    Timer { interval: 1000; running: !authenticator.unlocked; repeat: true; onTriggered: authenticator.startAuthenticating() }
 
     // Soft darkening at top and bottom so white text stays legible on any wallpaper.
     Rectangle {
