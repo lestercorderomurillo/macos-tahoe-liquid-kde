@@ -23,9 +23,11 @@ ui, mode, updates = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
 
 
 class I18n(QObject):
+    labels = {}
+
     @pyqtSlot(str, str, result=str)
     def i18nd(self, domain, text):
-        return text
+        return self.labels.get(text, text)
 
     @pyqtSlot(str, str, str, result=str)
     @pyqtSlot(str, str, str, QVariant, result=str)
@@ -114,6 +116,21 @@ if mode != "Default":
     fired.clear()
     root.setProperty("remainingTime", 0)
     assert fired == [default], fired
+
+# Headings: own translations, then Plasma's button text, then English.
+def heading(language):
+    root.setProperty("language", language)
+    return find(root, "heading").property("text")
+
+
+english = heading("en-GB")
+assert english.startswith("Are you sure") and heading("C") == heading("ca-ES") == english
+translated = {heading(code) for code in ("ar-EG", "de-DE", "es-ES", "fr-FR", "hi-IN", "it-IT", "ja-JP", "ko-KR",
+                                         "nl-NL", "pl-PL", "pt-BR", "ru-RU", "tr-TR", "uk-UA", "zh-CN")}
+assert len(translated) == 15 and english not in translated
+i18n.labels = {"&Shut Down": "Label(&S)", "&Restart": "&Label", "&Log Out": "La&bel"}
+assert {heading(code) for code in ("ca-ES", "pt-PT", "zh-TW", "zh-Hant-HK")} == {"Label"}
+i18n.labels = {}
 
 # A second screen shares the dialog, which moves there and reports to that screen.
 second = QQuickView(view.engine(), None)

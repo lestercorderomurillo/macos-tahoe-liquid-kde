@@ -31,5 +31,6 @@ Restore the original:
 sudo mv "$D/Logout.qml.orig" "$D/Logout.qml"
 ```
 
-Buttons, the countdown and notes use Plasma's own translations. The
-"Are you sure you want to..." headings are English only for now.
+Buttons, the countdown and notes use Plasma's own translations. The question at
+the top is translated in `Logout.qml` for the languages the installer supports.
+Other languages show Plasma's translated "Shut Down", "Restart" or "Log Out".

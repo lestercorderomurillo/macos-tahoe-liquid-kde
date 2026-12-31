@@ -58,6 +58,41 @@ Item {
     }
     function tr(text) { return i18nd("plasma_shell_org.kde.plasma.desktop", text) }
 
+    // Plasma has no translation of these questions: [shut down, restart, log out].
+    // Kept here so that the dialog stays a single file to install.
+    readonly property var questions: ({
+        en: ["Are you sure you want to shut down your computer now?", "Are you sure you want to restart your computer now?", "Are you sure you want to log out now?"],
+        ar: ["هل تريد بالتأكيد إيقاف تشغيل الحاسوب الآن؟", "هل تريد بالتأكيد إعادة تشغيل الحاسوب الآن؟", "هل تريد بالتأكيد تسجيل الخروج الآن؟"],
+        de: ["Möchtest du den Computer jetzt wirklich herunterfahren?", "Möchtest du den Computer jetzt wirklich neu starten?", "Möchtest du dich jetzt wirklich abmelden?"],
+        es: ["¿Seguro que quieres apagar el equipo ahora?", "¿Seguro que quieres reiniciar el equipo ahora?", "¿Seguro que quieres cerrar la sesión ahora?"],
+        fr: ["Voulez-vous vraiment éteindre l’ordinateur maintenant\u00a0?", "Voulez-vous vraiment redémarrer l’ordinateur maintenant\u00a0?", "Voulez-vous vraiment fermer la session maintenant\u00a0?"],
+        hi: ["क्या आप वाकई कंप्यूटर को अभी बंद करना चाहते हैं?", "क्या आप वाकई कंप्यूटर को अभी फिर से शुरू करना चाहते हैं?", "क्या आप वाकई अभी लॉग आउट करना चाहते हैं?"],
+        it: ["Vuoi davvero spegnere il computer adesso?", "Vuoi davvero riavviare il computer adesso?", "Vuoi davvero terminare la sessione adesso?"],
+        ja: ["今すぐコンピュータをシャットダウンしてもよろしいですか？", "今すぐコンピュータを再起動してもよろしいですか？", "今すぐログアウトしてもよろしいですか？"],
+        ko: ["지금 컴퓨터를 종료하시겠습니까?", "지금 컴퓨터를 다시 시작하시겠습니까?", "지금 로그아웃하시겠습니까?"],
+        nl: ["Weet je zeker dat je de computer nu wilt uitschakelen?", "Weet je zeker dat je de computer nu opnieuw wilt opstarten?", "Weet je zeker dat je nu wilt afmelden?"],
+        pl: ["Czy na pewno chcesz teraz wyłączyć komputer?", "Czy na pewno chcesz teraz uruchomić ponownie komputer?", "Czy na pewno chcesz się teraz wylogować?"],
+        pt: ["Tem certeza de que deseja desligar o computador agora?", "Tem certeza de que deseja reiniciar o computador agora?", "Tem certeza de que deseja encerrar a sessão agora?"],
+        ru: ["Вы действительно хотите выключить компьютер сейчас?", "Вы действительно хотите перезагрузить компьютер сейчас?", "Вы действительно хотите завершить сеанс сейчас?"],
+        tr: ["Bilgisayarı şimdi kapatmak istediğinizden emin misiniz?", "Bilgisayarı şimdi yeniden başlatmak istediğinizden emin misiniz?", "Oturumu şimdi kapatmak istediğinizden emin misiniz?"],
+        uk: ["Ви справді хочете вимкнути комп’ютер зараз?", "Ви справді хочете перезавантажити комп’ютер зараз?", "Ви справді хочете завершити сеанс зараз?"],
+        zh: ["确定要立即关闭计算机吗？", "确定要立即重新启动计算机吗？", "确定要立即注销吗？"]
+    })
+    property string language: String(Qt.locale().uiLanguages[0] || "en")
+    function question(index) {
+        // The Portuguese and Chinese texts are Brazilian and Simplified.
+        const known = /^pt-PT|^zh.*(Hant|TW|HK|MO)/.test(language) ? undefined : questions[language.split(/[-_]/)[0]];
+        if (known) return known[index];
+        // Otherwise use Plasma's translated button text, or English if there is none.
+        const label = ["&Shut Down", "&Restart", "&Log Out"][index];
+        return tr(label) === label ? questions.en[index] : plain(tr(label));
+    }
+    // Drop the "&" shortcut marker, and the "(&X)" form some languages use.
+    function plain(text) { return text.replace(/\s*\(&.\)|&/g, "") }
+
+    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+    LayoutMirroring.childrenInherit: true
+
     onRemainingTimeChanged: if (remainingTime <= 0) runDefaultAction()
 
     Timer {
@@ -114,8 +149,7 @@ Item {
 
         contentItem: Text {
             id: label
-            // Drop the "&" shortcut marker, and the "(&X)" form some languages use.
-            text: control.text.replace(/\s*\(&.\)|&/g, "")
+            text: root.plain(control.text)
             textFormat: Text.PlainText
             font { family: root.fontFamily; pixelSize: 14; weight: Font.Medium }
             color: control.primary || root.dark ? "white" : "#1d1d1f"
@@ -234,14 +268,13 @@ Item {
                     Layout.bottomMargin: 4
                 }
                 Text {
+                    objectName: "heading"
                     Layout.fillWidth: true
                     font { family: root.fontFamily; pixelSize: 16; weight: Font.Bold }
                     color: root.dark ? "white" : "#1d1d1f"
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
-                    text: dialog.forReboot ? root.tr("Are you sure you want to restart your computer now?")
-                        : dialog.offerHalt ? root.tr("Are you sure you want to shut down your computer now?")
-                        : root.tr("Are you sure you want to log out now?")
+                    text: root.question(dialog.forReboot ? 1 : (dialog.offerHalt ? 0 : 2))
                 }
                 Note {
                     // Opacity, so the dialog keeps its size when a key press stops the countdown.
