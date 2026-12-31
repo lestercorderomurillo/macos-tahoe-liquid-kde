@@ -73,8 +73,10 @@ PlasmoidItem {
 
     // The shell animates the frame, mask and margins from floatingnessTarget.
     // Its touchingWindow signal must still reach PanelView for Dodge Windows.
+    readonly property bool sideDock: iconsOnly && (Plasmoid.location === PlasmaCore.Types.LeftEdge
+        || Plasmoid.location === PlasmaCore.Types.RightEdge)
     readonly property Item dockPanelBackground: {
-        if (Plasmoid.location !== PlasmaCore.Types.BottomEdge)
+        if (Plasmoid.location !== PlasmaCore.Types.BottomEdge && !sideDock)
             return null;
         for (let item = tasks.parent; item; item = item.parent) {
             if ("floating" in item && "floatingnessTarget" in item)
@@ -87,7 +89,7 @@ PlasmoidItem {
         if (panel?.floating && panel.floatingnessTarget !== 1)
             panel.floatingnessTarget = 1;
     }
-    onDockPanelBackgroundChanged: keepDockFloating()
+    onDockPanelBackgroundChanged: Qt.callLater(keepDockFloating)
     Connections {
         target: tasks.dockPanelBackground
         function onFloatingChanged() { tasks.keepDockFloating(); }
@@ -95,21 +97,45 @@ PlasmoidItem {
     }
 
     // Plasma disables the screen-edge border on attached panels. Use the
-    // complete theme frame for the bottom Dock, including its glass mask.
+    // complete theme frame for the Dock, including its glass mask.
     Instantiator {
         model: tasks.dockPanelBackground?.children.filter(item =>
             item instanceof KSvg.FrameSvgItem && item.imagePath.endsWith("panel-background")) ?? []
         delegate: Binding {
+            id: frame
             required property var modelData
             target: modelData
             property: "enabledBorders"
             value: KSvg.FrameSvg.AllBorders
             when: tasks.dockPanelBackground?.floating === false
+
+            // Plasma rewrites each prefix on every edge change, even on a
+            // direct left-to-right move. Preserve its original fallback and
+            // leave the separate thick and floating sizing probes alone.
+            readonly property bool useDockGlass: tasks.sideDock
+                && tasks.iconThemeWatcher.plasmaThemeName.startsWith("MacTahoeLiquidKde-")
+            function syncPrefix() {
+                const parts = modelData?.prefix;
+                if (parts?.[0] === "west" || parts?.[0] === "east") {
+                    if (useDockGlass)
+                        modelData.prefix = ["south", ...parts];
+                } else if (!useDockGlass && parts?.[0] === "south"
+                           && (parts[1] === "west" || parts[1] === "east")) {
+                    modelData.prefix = parts.slice(1);
+                }
+            }
+            readonly property Connections prefixChanges: Connections {
+                target: frame.modelData
+                function onPrefixChanged() { frame.syncPrefix(); }
+            }
+            onUseDockGlassChanged: syncPrefix()
+            Component.onCompleted: syncPrefix()
         }
     }
 
     Loader {
-        active: Qt.platform.pluginName === "wayland" && tasks.dockPanelBackground?.floating === true
+        active: Plasmoid.location === PlasmaCore.Types.BottomEdge && Qt.platform.pluginName === "wayland"
+            && tasks.dockPanelBackground?.floating === true
             && tasks.Window.window?.visibilityMode === 0 // Plasma's Always Visible mode
         source: active ? "DockWorkArea.qml" : ""
         onLoaded: item.panelBackground = Qt.binding(() => tasks.dockPanelBackground)
