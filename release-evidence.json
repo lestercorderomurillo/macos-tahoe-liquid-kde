@@ -1,7 +1,7 @@
 {
   "version": "0.118.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Fix side Dock magnification and tooltip lifetime (Golden Gate #36 and #43), Desktop wallpaper loading (Golden Gate #42) and incorrect KWin script warnings (Tahoe #262) on Experimental.",
+  "scope": "Fix side Dock magnification, glass and tooltip lifetime (Golden Gate #36, #37 and #43), Desktop wallpaper loading (Golden Gate #42) and incorrect KWin script warnings (Tahoe #262) on Experimental.",
   "checks": [
     {
       "command": "Build the native launcher, verify component-hashes.json and run 361 Dock and launcher tests, then 42 overlapping tests after the final guards and menu placement changes",
@@ -26,10 +26,22 @@
     {
       "command": "Rehearse ./installer --check-update and ./installer --update from v0.117.0 and v0.116.2 with local release metadata and Git transport. Check Experimental advances once and Recommended stays at v0.116.2.",
       "result": "passed"
+    },
+    {
+      "command": "Regenerate and verify component hashes. Run 124 focused Dock, glass, menu and lifetime checks including live KSvg frame changes.",
+      "result": "passed"
+    },
+    {
+      "command": "Upgrade the shared applet on KDE neon, compare side and bottom Dock frames in light and dark modes, check the pointer sweep and dismissal, then switch back to light.",
+      "result": "passed"
+    },
+    {
+      "command": "Rehearse the revised Experimental summary and installer update from v0.117.0 to Tahoe 64bc39ff and Golden Gate 1a00e0f with local Git and metadata. Check the next query offers nothing.",
+      "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "The maintainer authorized implementation. The Plasma comparison and motion sample were submitted for visual review on 2026-12-31. Publication is pending.",
-  "coverage_limits": "KDE neon 24.04, Plasma and KWin 6.8.1, Wayland x86_64. Virtual touch, generated wallpapers and a test user script. No ARM hardware, Plasma 6.6.7, MACsimize6 installation or exact reproduction of the intermittent crash. Public update checks follow publication.",
-  "source_sha256": "34705df6daf61e14d074ddba69966c88ef14f0a33cd33b7c6afd045e7eb69f7e"
+  "approval": "The maintainer approved the first preview and requested matching glass on the sides. The revised comparison was supplied on 2026-12-31. Publication is pending visual review.",
+  "coverage_limits": "KDE neon 24.04, Plasma and KWin 6.8.1, Wayland x86_64. Virtual touch, generated wallpapers and a test user script. No ARM hardware, Plasma 6.6.7, MACsimize6 installation or exact reproduction of the intermittent crash. Public update checks follow publication. Clear icons still lose contrast where a maximized window overlaps an always-visible side Dock (Golden Gate #38).",
+  "source_sha256": "e852b0aec0f37063f5c16070571169f47dcf4ff6f3c7f98545b2daabeb8b1c78"
 }

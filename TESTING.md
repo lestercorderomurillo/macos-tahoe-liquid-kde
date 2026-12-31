@@ -9,6 +9,43 @@
 
 ## Experimental v0.118.0 candidate checks
 
+### Side Dock glass revision
+
+On 2026-12-31 the same test profile installed the first candidate and
+then the revised applet with Golden Gate defaults. The disposable x86_64
+KDE neon 24.04 desktop ran Plasma and KWin 6.8.1 on Wayland with Qt 6.11.1.
+The final guest's installed `main.qml` matched Tahoe `64bc39ff`
+(SHA-256 prefix `3c84d36cc2bf`). The component manifest matched
+`a2772c8fc508`. KWin reported Liquid Glass loaded. The guest ran for
+12 minutes 23 seconds. Its 2.9 GiB disposable disk was removed.
+
+- Golden Gate #37. In the original light profile the active side frame
+  fell back to the menu panel fill (59.37% white). Moving to either side
+  now selects the bottom Dock frame (1.5% white) and its mask. Checked
+  left to right and back, attached and floating modes, and both light
+  and dark appearances with Golden Gate, then switched to Iridescence.
+  The top bar and sizing frames kept their roles.
+- Compared the three Dock crops after a deferred initialization fix.
+  All three matched the review pixels. Moving down the dark Dock and
+  leaving restored the initial pixels. Escape closed the Photos menu.
+  The light to dark to light switch also restored the left Dock pixels.
+  The final shell kept PID 52863. A crash viewer appeared during initial
+  setup for a different shell process, before the revision was installed.
+- Golden Gate #38. Clear icons showed the wallpaper on the desktop.
+  Maximizing Settings exposed a separate 46 px overlap on either side
+  at 100% scaling. The always-visible panel reserved 68 px and its
+  floating frame ended 114 px from the edge. This remains open.
+- The review comparison, dark sides and sampled pointer GIF have SHA-256
+  prefixes `fd0b23fbf904`, `33684163cbb4` and `d6c439f124b7`.
+
+The revised Tahoe implementation passed 124 focused tests.
+The 101 release checks passed again after the summary change.
+The local updater showed the revised summary, advanced from v0.117.0
+to Tahoe `64bc39ff` and Golden Gate `1a00e0f`, then offered nothing.
+The new public Tahoe pin is a separate publication step.
+
+### Initial four fixes
+
 On 2026-12-31 a disposable x86_64 KDE neon 24.04 guest running Plasma and
 KWin 6.8.1 on Wayland upgraded from v0.117.0 to the shared implementation
 at `36f6fc5e` with Golden Gate defaults. The installer kept the panel layout.
