@@ -149,34 +149,53 @@ class Receipt:
                 temporary.unlink(missing_ok=True)
 
 
-def install_theme_variants(component, source, destination, variants, install, *,
-                           recipes, options, accents=None):
-    """Cache the generated trees only. Live settings are applied by the caller."""
-    from localization import tr
-    from log import errors, ok, warn
+class ThemeVariants:
+    """Track the generated trees only. Live settings are applied by the caller."""
 
-    scripts = Path(__file__).parent
-    inputs = [(component, source)]
-    inputs.extend((name, scripts / name) for name in
-                  (*recipes, "theme_accent.py", "accent_colors.py"))
-    outputs = [destination / variant for variant in variants]
-    if accents is not None:
-        outputs.append(accents)
-    try:
-        receipt = Receipt(component, identity(inputs, options, portable=True))
-        if receipt.current(outputs):
-            for name in variants:
-                ok(tr("{label} (unchanged)", label=name))
-            return len(variants)
-        receipt.invalidate()
-    except (OSError, ValueError):
-        receipt = None
-
-    before = len(errors)
-    count = install(source)
-    if receipt is not None and count == len(variants) and len(errors) == before:
+    def __init__(self, component, source, destination, variants, *, recipes, options, accents=None):
+        self.source = source
+        self.variants = variants
+        self.outputs = [destination / variant for variant in variants]
+        if accents is not None:
+            self.outputs.append(accents)
+        scripts = Path(__file__).parent
+        inputs = [(component, source)]
+        inputs.extend((name, scripts / name) for name in
+                      (*recipes, "theme_accent.py", "accent_colors.py"))
         try:
-            receipt.save(outputs)
-        except (OSError, ValueError) as exc:
-            warn(f"{receipt.path}: {exc}")
-    return count
+            self.receipt = Receipt(component, identity(inputs, options, portable=True))
+        except (OSError, ValueError):
+            self.receipt = None
+
+    def current(self):
+        return self.receipt is not None and self.receipt.current(self.outputs)
+
+    def invalidate(self):
+        if self.receipt is not None:
+            try:
+                self.receipt.invalidate()
+            except OSError:
+                self.receipt = None
+
+    def save(self):
+        from log import warn
+        if self.receipt is not None:
+            try:
+                self.receipt.save(self.outputs)
+            except (OSError, ValueError) as exc:
+                warn(f"{self.receipt.path}: {exc}")
+
+    def install(self, install):
+        from localization import tr
+        from log import errors, ok
+
+        if self.current():
+            for name in self.variants:
+                ok(tr("{label} (unchanged)", label=name))
+            return len(self.variants)
+        self.invalidate()
+        before = len(errors)
+        count = install(self.source)
+        if count == len(self.variants) and len(errors) == before:
+            self.save()
+        return count

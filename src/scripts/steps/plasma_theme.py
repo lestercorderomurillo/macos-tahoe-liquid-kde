@@ -8,15 +8,44 @@ from pathlib import Path
 from localization import tr
 import shutil
 
+from component_cache import ThemeVariants
 from glass_surfaces import apply_plasma_surface_defaults
 
 from steps._helpers import (
-    DATA_HOME, fail, info, install_tree, kw_write, offline, remove_tree, temp_dir, warn,
+    DATA_HOME, fail, feat_enabled, info, install_tree, kw_write, offline, remove_tree, temp_dir, warn,
 )
 
 DEST_DIR = DATA_HOME / "plasma/desktoptheme"
 LEGACY = ("MacTahoe-Dark", "MacTahoe-Light")
 VARIANTS = ("MacTahoeLiquidKde-Dark", "MacTahoeLiquidKde-Light")
+
+
+def _themes(src: Path) -> ThemeVariants:
+    from installer_choices import selected
+    from theme_accent import library
+
+    options = selected()
+    glass = feat_enabled("ACRYLIC_GLASS")
+    recipes = ("steps/plasma_theme.py", "glass_surfaces.py")
+    if glass:
+        recipes += ("glass_surface_settings.py",)
+    return ThemeVariants(
+        "plasma-theme", src, DEST_DIR, VARIANTS,
+        recipes=recipes,
+        options={"color": options.get("color"), "glass": glass},
+        accents=library() / "plasma_theme" if options else None,
+    )
+
+
+def verified_for_glass() -> ThemeVariants | None:
+    # Only a successfully installed, still intact pair may adopt the SVGs
+    # that the later Acrylic Glass step generates inside the two theme trees.
+    if feat_enabled("PLASMA_THEME") and feat_enabled("ACRYLIC_GLASS"):
+        themes = _themes(offline("plasma-theme"))
+        if themes.current():
+            return themes
+    return None
+
 
 def install() -> None:
     src = offline("plasma-theme")
@@ -29,17 +58,7 @@ def install() -> None:
     for stale in LEGACY:
         shutil.rmtree(DEST_DIR / stale, ignore_errors=True)
 
-    from component_cache import install_theme_variants
-    from installer_choices import selected
-    from theme_accent import library
-
-    options = selected()
-    n = install_theme_variants(
-        "plasma-theme", src, DEST_DIR, VARIANTS, _install_variants,
-        recipes=("steps/plasma_theme.py", "glass_surfaces.py"),
-        options={"color": options.get("color")},
-        accents=library() / "plasma_theme" if options else None,
-    )
+    n = _themes(src).install(_install_variants)
     info(tr('{n} Plasma themes installed/reinstalled', n=n))
 
 

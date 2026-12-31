@@ -64,21 +64,22 @@ def install() -> None:
         fail(tr('GTK theme source not found at {src}', src=src))
         return
 
-    from component_cache import install_theme_variants
+    from component_cache import ThemeVariants
     from installer_choices import selected
     from theme_accent import library
     from theme_switch import _gtk4_version, gtk_button_layout, window_control_style
 
     options = selected()
     _retain_gtk4_css_ownership(src)
-    n = install_theme_variants(
-        "gtk", src, DEST_DIR, VARIANTS, _install_variants,
+    themes = ThemeVariants(
+        "gtk", src, DEST_DIR, VARIANTS,
         recipes=("steps/gtk.py", "window_controls.py", "window_shadows.py", "theme_switch.py"),
         options={"edition": edition_name(), "color": options.get("color"),
                  "shadows": options.get("shadows"), "controls": window_control_style(),
                  "gtk4": _gtk4_version()},
         accents=library() / "gtk" if options else None,
     )
+    n = themes.install(_install_variants)
     # A minimal Plasma session may have started before deps installed this
     # module. Load it now so the final theme switch also reaches GTK settings.
     qdbus_call("org.kde.kded6", "/kded", "org.kde.kded6.loadModule", "gtkconfig")

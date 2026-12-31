@@ -144,9 +144,9 @@ def test_theme_receipt_invalidates_before_repair_and_on_recipe_change(sandbox):
         return 0 if len(calls) == 2 else 1
 
     def update():
-        return component_cache.install_theme_variants(
-            "test-theme", source, output.parent, ("Light",), install,
-            recipes=(str(recipe),), options={})
+        return component_cache.ThemeVariants(
+            "test-theme", source, output.parent, ("Light",),
+            recipes=(str(recipe),), options={}).install(install)
 
     assert update() == update() == 1
     assert len(calls) == 1

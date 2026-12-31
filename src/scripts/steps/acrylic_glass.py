@@ -477,6 +477,10 @@ def _render_status() -> str | None:
 
 
 def install() -> None:
+    from log import errors
+    from steps import plasma_theme
+
+    before = len(errors)
     system_dir = _plugin_dir()
     backends = [
         (BUILD / "src/liquidglass.so", system_dir / "kwin/effects/plugins",
@@ -571,15 +575,22 @@ def install() -> None:
     if not material_applied or not _install_backing_tint(blend):
         fail(tr('Acrylic Glass material settings could not be applied'))
         return
+    themes = plasma_theme.verified_for_glass()
     try:
         from glass_surface_settings import apply as apply_surfaces
-        apply_surfaces(json.loads(preset["ComponentMaterials"]),
-                       Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")),
-                       Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")),
-                       Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")), finder_opaque=opaque)
+        changed = apply_surfaces(
+            json.loads(preset["ComponentMaterials"]),
+            Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")),
+            Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")),
+            Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")), finder_opaque=opaque)
     except (OSError, ValueError) as error:
         fail(str(error))
         return
+    # Glass writes into the two Plasma themes. Refresh their receipt only
+    # for an actual change, after all settings and activation have succeeded.
+    changed_themes = themes is not None and any(path.is_relative_to(plasma_theme.DEST_DIR) for path in changed)
+    if changed_themes:
+        themes.invalidate()
     if not kw_write("--file", "kwinrc", "--group", "Effect-liquidglass", "--key",
                     TEMPLATE_REVISION_KEY, TEMPLATE_REVISION):
         fail(tr('Acrylic Glass material settings could not be applied'))
@@ -626,6 +637,8 @@ def install() -> None:
             warn(tr('Acrylic Glass installed, but KWin still has the previous plugin loaded. Log out and back in to use this update; reloading the effect or restarting Plasma is not enough.'))
         elif identity_matches is True and status == "ready":
             ok(tr('Acrylic Glass loaded'))
+            if changed_themes and len(errors) == before:
+                themes.save()
         elif identity_matches is True:
             warn(tr('Acrylic Glass build is loaded, but shader readiness could not be verified'))
         else:

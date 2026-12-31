@@ -236,8 +236,8 @@ def test_acrylic_glass_installs_the_effect_default_blur(monkeypatch, tmp_path, c
     assert not any(args[-2].endswith("CornerRadius") for args in writes)
 
 
-@pytest.mark.parametrize("running", [True, False, None])
-def test_unchanged_glass_reapplies_settings_and_verifies_runtime(sandbox, monkeypatch, running):
+@pytest.fixture
+def current_glass(sandbox, monkeypatch):
     from steps import acrylic_glass as glass
 
     build = sandbox / "build"
@@ -255,12 +255,19 @@ def test_unchanged_glass_reapplies_settings_and_verifies_runtime(sandbox, monkey
     monkeypatch.setattr(glass, "_install_transition", lambda: None)
     monkeypatch.setattr(glass, "_loaded_effects", lambda: {"liquidglass"})
     monkeypatch.setattr(glass, "_running_plugin_matches", lambda path: None)
-    monkeypatch.setattr(glass, "_running_build_matches", lambda: running)
+    monkeypatch.setattr(glass, "_running_build_matches", lambda: True)
     monkeypatch.setattr(glass, "_render_status", lambda: "ready")
     monkeypatch.setattr(glass.time, "sleep", lambda _: pytest.fail("unnecessary unload wait"))
     calls, writes = [], []
     monkeypatch.setattr(glass, "kw_write", lambda *args: writes.append(args[-2:]) or True)
     monkeypatch.setattr(glass, "qdbus_call", lambda *args: calls.append(args[-1]) or True)
+    return glass, calls, writes
+
+
+@pytest.mark.parametrize("running", [True, False, None])
+def test_unchanged_glass_reapplies_settings_and_verifies_runtime(current_glass, monkeypatch, running):
+    glass, calls, writes = current_glass
+    monkeypatch.setattr(glass, "_running_build_matches", lambda: running)
 
     glass.install()
 
@@ -269,6 +276,64 @@ def test_unchanged_glass_reapplies_settings_and_verifies_runtime(sandbox, monkey
     assert any(key == "BlurStrength" for key, _ in writes)
     assert "org.kde.KWin.reconfigure" in calls
     assert calls.count("liquidglass") == (0 if running else 2)
+
+
+def test_plasma_theme_reuse_after_material_application(current_glass, sandbox, monkeypatch):
+    from component_cache import Receipt
+    from installer_choices import defaults
+    from material_templates import initial
+    from steps import plasma_theme
+
+    glass, _, writes = current_glass
+    dest = sandbox / ".local/share/plasma/desktoptheme"
+    monkeypatch.setattr(plasma_theme, "DEST_DIR", dest)
+    monkeypatch.setenv("FEAT_PLASMA_THEME", "true")
+    monkeypatch.setenv("FEAT_ACRYLIC_GLASS", "true")
+    choices = defaults() | {"color": "blue"}
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(choices))
+    installs = []
+    install = plasma_theme._install_variants
+    monkeypatch.setattr(plasma_theme, "_install_variants", lambda src: installs.append(src) or install(src))
+    receipt = Receipt("plasma-theme", "").path
+    theme = dest / "MacTahoeLiquidKde-Light"
+    background = theme / "dialogs/background.svgz"
+    generated = theme / "widgets/glass-dock.svgz"
+    plasma_theme.install()
+    original = background.read_bytes()
+    glass.install()
+    assert generated.is_file() and background.read_bytes() != original
+    first = receipt.stat().st_ino
+    plasma_theme.install()
+    glass.install()
+    assert len(installs) == 1 and receipt.stat().st_ino == first
+    assert sum(key == "BlurStrength" for key, _ in writes) == 2
+
+    # New materials must still be applied to cached base trees.
+    previous = generated.read_bytes()
+    choices["material_blend"] = initial() | {"reduce_transparency": True}
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(choices))
+    plasma_theme.install()
+    glass.install()
+    assert len(installs) == 1 and generated.read_bytes() != previous
+    assert plasma_theme.verified_for_glass() is not None
+
+    generated.write_bytes(b"damaged")
+    assert plasma_theme.verified_for_glass() is None
+    plasma_theme.install()
+    assert len(installs) == 2 and not generated.exists()
+    glass.install()
+    assert generated.is_file()
+    monkeypatch.setenv("FEAT_ACRYLIC_GLASS", "false")
+    plasma_theme.install()
+    assert len(installs) == 3 and not generated.exists() and background.read_bytes() == original
+    plasma_theme.install()
+    assert len(installs) == 3
+
+    monkeypatch.setenv("FEAT_ACRYLIC_GLASS", "true")
+    plasma_theme.install()
+    monkeypatch.setattr(glass, "_disable_conflicting_blurs", lambda: False)
+    glass.install()
+    assert generated.exists() and not receipt.exists()
 
 
 def test_editions_install_their_visible_materials(monkeypatch):
