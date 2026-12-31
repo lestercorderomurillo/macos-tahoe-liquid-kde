@@ -24,6 +24,7 @@
   "nautilus_bookmarks": true,
   "portals":            true,
   "oled_care":          false,
+  "shutdown_dialog":    false,
   "apply_theme":        true,
   "kconf_update":       true,
   "oled_interval":      5,

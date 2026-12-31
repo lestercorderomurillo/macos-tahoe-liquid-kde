@@ -928,7 +928,8 @@ def _make_installer_bridge():
     return InstallerBridge()
 
 
-def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widget=None, firefox_swipe=None, terminal=None) -> int:
+def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widget=None, firefox_swipe=None, terminal=None,
+                         shutdown_dialog=None) -> int:
     try:
         from PyQt6.QtCore import QLoggingCategory, Qt, QTimer
         from PyQt6.QtGui import QIcon
@@ -971,6 +972,8 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widge
         window.choices.update(firefox=True, firefox_swipe=firefox_swipe)
     if terminal is not None:
         window.defaults["terminal"] = window.choices["terminal"] = terminal
+    if shutdown_dialog is not None:
+        window.defaults["shutdown_dialog"] = window.choices["shutdown_dialog"] = shutdown_dialog
     bridge.setParent(window)
     app._installer_bridge = bridge
     app._installer_window = window
@@ -1024,13 +1027,11 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widge
     return result
 
 
-def launch_preview(uninstall=False, *, mode="install", section=None, widget=None, firefox_swipe=None, terminal=None) -> int:
+def launch_preview(uninstall=False, *, mode="install", section=None, widget=None, **options) -> int:
     if mode == "settings":
         rc = _launch_preview_pyqt(mode=mode, section=section, widget=widget)
-    elif terminal is not None:
-        rc = _launch_preview_pyqt(terminal=terminal, firefox_swipe=firefox_swipe)
-    elif firefox_swipe is not None:
-        rc = _launch_preview_pyqt(firefox_swipe=firefox_swipe)
+    elif options:
+        rc = _launch_preview_pyqt(**options)
     else:
         rc = _launch_preview_pyqt(True) if uninstall else _launch_preview_pyqt()
     if rc >= 0:
@@ -1102,6 +1103,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--uninstall", action="store_true", help=text("Open the graphical uninstaller."))
     parser.add_argument("--terminal", action=argparse.BooleanOptionalAction,
                         help=text("Include or skip the optional Tahoe Terminal profile for Kitty."))
+    parser.add_argument("--shutdown-dialog", action=argparse.BooleanOptionalAction,
+                        help=text("Include or skip the optional shut down dialog."))
     parser.add_argument("--firefox-swipe", action=argparse.BooleanOptionalAction,
                         help=text("Preselect native Firefox history animations in the installation wizard."))
     parser.add_argument("--mode", choices=("install", "settings"), default="install",
@@ -1121,6 +1124,8 @@ def main(argv: list[str]) -> int:
     install_only = args.mode == "install" and not (args.uninstall or args.check_update or args.supervise)
     if args.terminal is not None and not install_only:
         parser.error(text("Terminal options require the installation wizard"))
+    if args.shutdown_dialog is not None and not install_only:
+        parser.error(text("Shut down dialog options require the installation wizard"))
     if args.firefox_swipe is not None and not install_only:
         parser.error(text("Firefox swipe options require the installation wizard"))
     if args.widget is not None and (args.mode != "settings" or args.section not in {"dock_bar", "weather_panel", "desktop_widget"}
@@ -1169,7 +1174,7 @@ def main(argv: list[str]) -> int:
 
     if not args.uninstall:
         from cli import auto_update_and_reexec
-        options = {key: getattr(args, key) for key in ("terminal", "firefox_swipe") if getattr(args, key) is not None}
+        options = {key: getattr(args, key) for key in ("terminal", "shutdown_dialog", "firefox_swipe") if getattr(args, key) is not None}
         auto_update_and_reexec(argv if options else [], prog="installer")
         return launch_preview(**options)
 
