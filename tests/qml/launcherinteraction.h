@@ -11,6 +11,7 @@
 #include <QEvent>
 #include <QIcon>
 #include <QGuiApplication>
+#include <QPointer>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -151,4 +152,28 @@ public:
         const QPointF bottomRight = item->mapToScene(QPointF(item->width(), item->height()));
         return QRectF(topLeft, bottomRight).normalized();
     }
+};
+
+// Plasma can keep this window alive after an icon disappears. Count reads
+// instead of exposing a dangling pointer when the delegate goes away.
+class TooltipWindowProbe : public QQuickWindow {
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(QQuickItem *visualParent READ visualParent NOTIFY visualParentChanged)
+public:
+    QQuickItem *visualParent() const { ++m_reads; return m_anchor; }
+    Q_INVOKABLE int parentReads() const { return m_reads; }
+    Q_INVOKABLE void attachTo(QQuickItem *icon) {
+        auto previous = m_anchor;
+        m_anchor = new QQuickItem(icon);
+        m_anchor->setSize(icon->size());
+        Q_EMIT visualParentChanged();
+        delete previous.data();
+    }
+    Q_INVOKABLE void retireAnchor() { delete m_anchor.data(); }
+Q_SIGNALS:
+    void visualParentChanged();
+private:
+    QPointer<QQuickItem> m_anchor;
+    mutable int m_reads = 0;
 };

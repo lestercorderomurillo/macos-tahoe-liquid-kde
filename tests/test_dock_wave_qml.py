@@ -26,7 +26,7 @@ def _run_wave_probe(
     scenario: str,
 ) -> subprocess.CompletedProcess[str]:
     runner = launcher_popup_module.parent / "dockgeometryprobe"
-    probe = repo / "tests/qml/DockWaveProbe.qml"
+    probe = repo / "tests/qml" / ("DockWaveSide.qml" if scenario.endswith("_column") else "DockWaveProbe.qml")
     assert runner.is_file(), f"Missing native probe executable: {runner}"
     assert probe.is_file(), f"Missing QML wave probe: {probe}"
 
@@ -64,6 +64,8 @@ def _run_wave_probe(
 @pytest.mark.parametrize(
     "scenario",
     [
+        "left_column",
+        "right_column",
         "tooltip_keeps_hover_alive",
         "slow_sweep_wave_propagation",
         "vertical_upper_half",

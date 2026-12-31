@@ -66,12 +66,15 @@ Item {
 
     // Plasma reapplies its nine-slice shadow when positioning the popup.
     // Its fixed corner tiles overlap inside a short tip.
+    // Older dialogs expose read-only borders. Leave those to the frame
+    // opacity binding below, including when the popup changes owners.
+    readonly property bool writableBorders: !!popup && DockWaveController.tooltipBordersWritable(popup)
     function hideFrameShadow() {
-        if (ownsVisibleFrame && popup?.borders)
+        if (ownsVisibleFrame && writableBorders && popup?.borders)
             popup.borders = 0;
     }
     Connections {
-        target: tip.popup
+        target: tip.writableBorders ? tip.popup : null
         enabled: tip.ownsVisibleFrame
         function onBordersChanged() {
             if (tip.popup?.borders)
@@ -79,9 +82,9 @@ Item {
         }
     }
     Binding {
-        target: tip.popup
+        target: tip.writableBorders ? tip.popup : null
         property: "borders"
-        when: tip.ownsVisibleFrame
+        when: tip.ownsVisibleFrame && tip.writableBorders
         value: 0
         delayed: true
     }
@@ -105,13 +108,15 @@ Item {
         function onWindowMaxScaleChanged() {
             tip.waveScaleRevision += 1;
         }
+        function onTooltipAnchorChanged(window) {
+            if (window === tip.popup)
+                tip.waveScaleRevision += 1;
+        }
     }
     readonly property int dockWaveTooltipMargin: {
         void tip.waveScaleRevision;
         if (!tip.popup || !tip.popup.visible)
             return 0;
-        // Re-evaluate when the shared ToolTipDialog switches visualParent.
-        void tip.popup.visualParent;
         return DockWaveController.tooltipMargin(tip.popup);
     }
     Binding {

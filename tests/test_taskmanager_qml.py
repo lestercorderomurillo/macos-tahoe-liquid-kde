@@ -47,6 +47,7 @@ import org.kde.plasma.core as PlasmaCore
 Item {
     id: tasks
     property bool vertical: false
+    property bool parabolicMagnificationEnabled: false
     Item {
         id: tmf
 """ + anchor + """
@@ -94,6 +95,23 @@ Item {
             const below = createContextMenu(task, 3).visualParent;
             if (below.mapToItem(tasks, 0, below.height).y !== top + task.height + 10)
                 return fail("Incorrect top Dock menu position");
+            tasks.vertical = true;
+            tasks.parabolicMagnificationEnabled = true;
+            for (const rotation of [0, 180]) {
+                tmf.rotation = task.rotation = rotation;
+                for (const side of [PlasmaCore.Types.LeftEdge, PlasmaCore.Types.RightEdge]) {
+                    Plasmoid.location = side;
+                    const anchor = createContextMenu(task, 3).visualParent;
+                    const center = anchor.mapToItem(tasks, anchor.width / 2, anchor.height / 2);
+                    const rest = tmf.mapToItem(tasks, left + task.width / 2, top + task.height / 2);
+                    const gap = side === PlasmaCore.Types.LeftEdge ? 10 : -10;
+                    if (anchor === task || Math.abs(center.x - rest.x - gap) > .01
+                            || Math.abs(center.y - rest.y) > .01 || anchor.rotation !== rotation)
+                        return fail("Incorrect side Dock menu position " + center);
+                }
+            }
+            tasks.parabolicMagnificationEnabled = false;
+            tmf.rotation = task.rotation = 0;
             for (const [vertical, popup, scale] of [[true, false, 1.3], [false, true, 1.3], [false, false, 1]]) {
                 tasks.vertical = vertical;
                 task.inPopup = popup;

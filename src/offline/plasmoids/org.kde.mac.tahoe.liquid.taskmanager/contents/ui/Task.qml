@@ -146,6 +146,7 @@ PlasmaCore.ToolTipArea {
         id: dockWave
         item: task
         enabled: task.dockWaveEligible
+        vertical: tasksRoot.vertical
         maxScale: 1.0 + (task.configuredDockScale - 1.0) * 1.4
     }
 
@@ -154,7 +155,8 @@ PlasmaCore.ToolTipArea {
     // Layout geometry remains unchanged, so neighbouring tasks do not jump.
     z: dockZ
     scale: dockScale
-    transformOrigin: !dockWave.active ? Item.Center
+    transformOrigin: !dockWave.active || task.rotation === 180 ? Item.Center
+        : dockWave.vertical ? (dockWave.topEdge ? Item.Left : Item.Right)
         : (dockWave.topEdge ? Item.Top : Item.Bottom)
     Binding {
         target: task
@@ -179,7 +181,7 @@ PlasmaCore.ToolTipArea {
     Binding {
         target: dockWave
         property: "topEdge"
-        value: Plasmoid.location === PlasmaCore.Types.TopEdge
+        value: Plasmoid.location === PlasmaCore.Types.TopEdge || Plasmoid.location === PlasmaCore.Types.LeftEdge
     }
     mainItem: !Plasmoid.configuration.showToolTips || !model.IsWindow ? pinnedAppToolTipDelegate : openWindowToolTipDelegate
 
@@ -248,8 +250,13 @@ PlasmaCore.ToolTipArea {
         },
         Translate {
             id: waveTranslate
-            x: dockWave.shiftX
-            y: (task.dockWaveEligible && !dockWave.active && !dockWave.suppressed)
+            // In reverse mode both parent and delegate are rotated. Keep
+            // their pivots centered and translate growth in parent space.
+            x: dockWave.vertical && task.rotation === 180
+                ? (dockWave.topEdge ? -1 : 1) * (dockWave.scale - 1) * task.width / 2
+                : dockWave.shiftX
+            y: dockWave.vertical ? (task.rotation === 180 ? -dockWave.shiftY : dockWave.shiftY)
+                : (task.dockWaveEligible && !dockWave.active && !dockWave.suppressed)
                 ? (Plasmoid.location === PlasmaCore.Types.TopEdge
                     ? task.dockHoverLift : -task.dockHoverLift)
                 : 0
@@ -307,7 +314,7 @@ PlasmaCore.ToolTipArea {
     // Map back to the unscaled row to keep the wave under the pointer.
     HoverHandler {
         id: dockPointer
-        enabled: task.dockWaveEligible && !task.tasksRoot.dragSource && !dockWave.suppressed
+        enabled: task.dockWaveEligible && !dockWave.vertical && !task.tasksRoot.dragSource && !dockWave.suppressed
         blocking: false
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onPointChanged: {

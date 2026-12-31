@@ -60,7 +60,7 @@ PlasmoidItem {
         0.0, Math.min(0.5, Number(Plasmoid.configuration.dockMagnification) / 100.0 - 1.0)) * 1.4
 
     function syncDockWaveScale(): void {
-        if (tasks.iconsOnly && !tasks.vertical && tasks.Window.window) {
+        if (tasks.iconsOnly && tasks.Window.window) {
             NativeLauncher.DockWaveController.setWindowMaxScale(
                 tasks.Window.window, tasks.parabolicMagnificationEnabled && !tasks.dragSource
                     ? tasks.configuredDockWaveScale : 1.0);
@@ -132,10 +132,9 @@ PlasmoidItem {
 
     property alias taskList: taskList
 
-    // Keep the wave inside the single horizontal Icons-Only Dock row. The
-    // regular task manager and multi-row layouts retain their existing hover.
-    readonly property bool parabolicMagnificationEnabled: iconsOnly && !vertical
-        && taskList && taskList.rows === 1
+    // Only a single row or column has an unambiguous wave direction.
+    readonly property bool parabolicMagnificationEnabled: iconsOnly && taskList
+        && (vertical ? taskList.columns === 1 : taskList.rows === 1)
     onParabolicMagnificationEnabledChanged: {
         syncDockWaveScale();
         if (!parabolicMagnificationEnabled) {
@@ -756,13 +755,16 @@ PlasmoidItem {
 
     function createContextMenu(rootTask, modelIndex, args = {}) {
         let visualParent = rootTask;
-        if (!tasks.vertical && !rootTask.inPopup && rootTask.configuredDockScale > 1) {
+        if ((!tasks.vertical || tasks.parabolicMagnificationEnabled) && !rootTask.inPopup && rootTask.configuredDockScale > 1) {
             // openRelative() maps the menu height through its visual parent.
             // Use the resting cell because the wave collapses on popup focus.
             const cell = taskList.mapToItem(tmf, rootTask.x, rootTask.y);
-            const menuGap = 10;
-            contextMenuAnchor.x = cell.x;
-            contextMenuAnchor.y = cell.y + (Plasmoid.location === PlasmaCore.Types.TopEdge ? menuGap : -menuGap);
+            contextMenuAnchor.rotation = rootTask.rotation;
+            const menuGap = rootTask.rotation === 180 ? -10 : 10;
+            contextMenuAnchor.x = cell.x + (tasks.vertical
+                ? (Plasmoid.location === PlasmaCore.Types.LeftEdge ? menuGap : -menuGap) : 0);
+            contextMenuAnchor.y = cell.y + (tasks.vertical ? 0
+                : (Plasmoid.location === PlasmaCore.Types.TopEdge ? menuGap : -menuGap));
             contextMenuAnchor.width = rootTask.width;
             contextMenuAnchor.height = rootTask.height;
             visualParent = contextMenuAnchor;

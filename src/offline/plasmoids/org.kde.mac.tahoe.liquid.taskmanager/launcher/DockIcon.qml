@@ -20,15 +20,18 @@ Item {
     DockWaveAgent {
         id: wave
         item: root
-        enabled: root.inPanel && !root.vertical
-        topEdge: root.location === PlasmaCore.Types.TopEdge
+        enabled: root.inPanel
+        vertical: root.vertical
+        topEdge: root.location === PlasmaCore.Types.TopEdge || root.location === PlasmaCore.Types.LeftEdge
     }
     z: wave.active ? wave.zOrder : 0
     scale: wave.active ? wave.scale : (inPanel && !vertical && hovered && !wave.suppressed ? 1.09 : 1.0)
     transformOrigin: !wave.active ? Item.Center
-        : (root.location === PlasmaCore.Types.TopEdge ? Item.Top : Item.Bottom)
+        : vertical ? (wave.topEdge ? Item.Left : Item.Right)
+        : (wave.topEdge ? Item.Top : Item.Bottom)
     transform: Translate {
         x: wave.shiftX
+        y: wave.shiftY
     }
     Behavior on scale {
         enabled: !wave.active
@@ -88,7 +91,7 @@ Item {
         Kirigami.Icon {
             id: icon
             // Real macOS Dock icons magnify without KDE's hover-brightness highlight.
-            active: root.active && (!root.inPanel || root.vertical)
+            active: root.active && !root.inPanel
             // Let Kirigami fit the artwork inside the same rectangular box
             // as Task.qml, including device-pixel rounding at fractional scales.
             // Preserve Kirigami's task-size rounding and small-icon selection;

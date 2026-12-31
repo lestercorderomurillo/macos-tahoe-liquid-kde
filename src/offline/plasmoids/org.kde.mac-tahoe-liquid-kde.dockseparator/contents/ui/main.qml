@@ -91,12 +91,14 @@ PlasmoidItem {
         NativeLauncher.DockWaveAgent {
             id: dividerWave
             item: dividerItem
-            enabled: !root.vertical && dividerItem.visible
+            enabled: dividerItem.visible
+            vertical: root.vertical
             divider: true
-            topEdge: Plasmoid.location === PlasmaCore.Types.TopEdge
+            topEdge: Plasmoid.location === PlasmaCore.Types.TopEdge || Plasmoid.location === PlasmaCore.Types.LeftEdge
         }
         transform: Translate {
             x: dividerWave.shiftX
+            y: dividerWave.shiftY
         }
         Rectangle {
             anchors.centerIn: parent

@@ -84,6 +84,94 @@ def test_smartlauncher_count_is_assigned_once_after_full_range_check(repo):
     assert 'updateLauncherProperty(\n        storageId, properties, QStringLiteral("count")' not in update
 
 
+@pytest.mark.parametrize("readonly", [True, False])
+def test_dock_tooltip_survives_icon_removal(tmp_path, launcher_popup_module, readonly):
+    """Exercise a single shared popup while its delegate changes or disappears."""
+    tile = tmp_path / "plasma/plasmoids/org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/ControlPopupTile.qml"
+    tile.parent.mkdir(parents=True)
+    tile.write_text("import QtQuick\nItem { property var backdrop; property real cornerRadius }\n")
+    probe = tmp_path / "Tooltip.qml"
+    probe.write_text("""import QtQuick
+import org.kde.ksvg as KSvg
+import org.kde.mac.tahoe.launcher as Native
+import LauncherInteraction 1.0
+Item {
+    id: dock
+    width: 360; height: 68
+    Native.DockIcon { id: first; x: 70; width: 52; height: 68; source: "folder" }
+    Native.DockIcon { id: second; x: 180; width: 52; height: 68; source: "folder" }
+    TooltipWindowProbe {
+        id: popup
+        flags: Qt.ToolTip | Qt.FramelessWindowHint
+        width: 110; height: 32
+        property Item mainItem: tip
+        property int margin: 0
+        READONLY property int borders: 15
+        Item {
+            anchors.fill: parent
+            KSvg.FrameSvgItem { id: frame; anchors.fill: parent; imagePath: "widgets/tooltip" }
+        }
+        Native.DockToolTip { id: tip; text: "Test"; anchors.centerIn: parent }
+    }
+    function verify(ok, message) { if (!ok) throw new Error(message); }
+    function settle() { LauncherInteraction.pauseForEvents(80); }
+    Timer {
+        interval: 150; running: true
+        onTriggered: {
+            try {
+                const controller = Native.DockWaveController;
+                controller.setWindowMaxScale(dock.Window.window, 1.5);
+                popup.attachTo(first);
+                popup.show();
+                settle();
+                verify(tip.ownsVisibleFrame && frame.opacity === 0, "missing custom frame");
+                verify(popup.borders === EXPECTED, "unexpected border override");
+                verify(popup.margin > 0, "missing initial margin");
+
+                // The resize queues a center request. Destroy the anchor before
+                // dispatching it, without another visualParentChanged signal.
+                popup.width += 12;
+                const reads = popup.parentReads();
+                popup.retireAnchor();
+                popup.x = 23;
+                settle();
+                verify(controller.tooltipMargin(popup) === 0 && popup.margin === 0, "orphan margin");
+                verify(popup.parentReads() === reads && popup.x === 23, "revisited a retired icon");
+
+                controller.registerTooltipWindow(popup);
+                popup.attachTo(first);
+                popup.attachTo(second);
+                controller.unregisterTooltipWindow(popup);
+                settle();
+                const expectedCenter = second.mapToGlobal(second.width / 2, 0).x;
+                verify(Math.abs(popup.x + popup.width / 2 - expectedCenter) <= 1, "stale icon position");
+                verify(popup.margin > 0, "lost shared registration");
+
+                popup.width += 8;
+                popup.mainItem = null;
+                popup.x = 37;
+                settle();
+                verify(popup.x === 37 && popup.margin === 0, "callback after unregister");
+                verify(popup.borders === 15 && frame.opacity === 1, "native frame not restored");
+                console.info("TOOLTIP_REUSE_OK");
+                Qt.exit(0);
+            } catch (error) {
+                console.error(error.message);
+                Qt.exit(1);
+            }
+        }
+    }
+}
+""".replace("READONLY", "readonly" if readonly else "").replace("EXPECTED", "15" if readonly else "0"))
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software",
+               QT_FORCE_STDERR_LOGGING="1", XDG_DATA_HOME=str(tmp_path), QML_IMPORT_PATH=str(launcher_popup_module))
+    result = subprocess.run([str(launcher_popup_module.parent / "dockgeometryprobe"), str(probe)],
+                            env=env, capture_output=True, text=True, timeout=30)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0 and "TOOLTIP_REUSE_OK" in output, output
+    assert "read-only" not in output and "TypeError" not in output, output
+
+
 def test_item_grabs_outlive_the_render_thread(repo, launcher_popup_module):
     """A superseded grab was freed mid-render and left Plasma on a stale mutex."""
     result = subprocess.run(

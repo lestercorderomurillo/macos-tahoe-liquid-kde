@@ -15,7 +15,6 @@
 #include <QQuickWindow>
 #include <QRectF>
 #include <QRegion>
-#include <QSet>
 #include <QTimer>
 #include <QVector>
 #include <QWindow>
@@ -35,12 +34,14 @@ class DockWaveAgent : public QObject
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(bool divider READ divider WRITE setDivider NOTIFY dividerChanged)
     Q_PROPERTY(qreal maxScale READ maxScale WRITE setMaxScale NOTIFY maxScaleChanged)
+    Q_PROPERTY(bool vertical READ vertical WRITE setVertical NOTIFY verticalChanged)
     Q_PROPERTY(bool topEdge READ topEdge WRITE setTopEdge NOTIFY topEdgeChanged)
 
     Q_PROPERTY(bool active READ active NOTIFY activeChanged)
     Q_PROPERTY(bool suppressed READ suppressed NOTIFY suppressedChanged)
     Q_PROPERTY(qreal scale READ scale NOTIFY scaleChanged)
     Q_PROPERTY(qreal shiftX READ shiftX NOTIFY shiftXChanged)
+    Q_PROPERTY(qreal shiftY READ shiftY NOTIFY shiftYChanged)
     Q_PROPERTY(int zOrder READ zOrder NOTIFY zOrderChanged)
 
 public:
@@ -59,17 +60,22 @@ public:
     qreal maxScale() const { return m_maxScale; }
     void setMaxScale(qreal maxScale);
 
+    bool vertical() const { return m_vertical; }
+    void setVertical(bool vertical);
+
+    // The near edge is top on a row and left on a column.
     bool topEdge() const { return m_topEdge; }
     void setTopEdge(bool topEdge);
 
     bool active() const { return m_active; }
     bool suppressed() const { return m_suppressed; }
     qreal scale() const { return m_scale; }
-    qreal shiftX() const { return m_shiftX; }
+    qreal shiftX() const { return m_vertical ? 0.0 : m_shift; }
+    qreal shiftY() const { return m_vertical ? m_shift : 0.0; }
     int zOrder() const { return m_zOrder; }
 
     QQuickWindow *trackedWindow() const { return m_window; }
-    void applyWaveState(bool active, qreal scale, qreal shiftX, int zOrder, bool suppressed = false);
+    void applyWaveState(bool active, qreal scale, qreal shift, int zOrder, bool suppressed = false);
     void resetWaveState(bool suppressed = false);
 
 Q_SIGNALS:
@@ -77,11 +83,13 @@ Q_SIGNALS:
     void enabledChanged();
     void dividerChanged();
     void maxScaleChanged();
+    void verticalChanged();
     void topEdgeChanged();
     void activeChanged();
     void suppressedChanged();
     void scaleChanged();
     void shiftXChanged();
+    void shiftYChanged();
     void zOrderChanged();
     void waveChanged();
 
@@ -96,13 +104,14 @@ private:
     QVector<QMetaObject::Connection> m_itemConnections;
     bool m_enabled = true;
     bool m_divider = false;
+    bool m_vertical = false;
     bool m_topEdge = false;
     qreal m_maxScale = 0.0; // <= 0 inherits DockWaveController window/default maxScale
 
     bool m_active = false;
     bool m_suppressed = false;
     qreal m_scale = 1.0;
-    qreal m_shiftX = 0.0;
+    qreal m_shift = 0.0;
     int m_zOrder = 0;
 };
 
@@ -136,6 +145,7 @@ public:
     Q_INVOKABLE qreal panelPitch(QWindow *window) const;
     Q_INVOKABLE QRectF expandedPillRect(QWindow *window) const;
     Q_INVOKABLE int tooltipMargin(QWindow *popupWindow) const;
+    Q_INVOKABLE bool tooltipBordersWritable(QWindow *popupWindow) const;
 
     void attachAgent(QQuickWindow *window, DockWaveAgent *agent);
     void detachAgent(QQuickWindow *window, DockWaveAgent *agent);
@@ -145,6 +155,7 @@ Q_SIGNALS:
     void defaultMaxScaleChanged();
     void windowMaxScaleChanged(QWindow *window, qreal maxScale);
     void capsuleExpansionChanged(QWindow *window, qreal expansion);
+    void tooltipAnchorChanged(QWindow *window);
 
 private Q_SLOTS:
     void onPanelLayoutChanged();
@@ -179,6 +190,7 @@ private:
         QPointer<QQuickItem> panelRoot;
         QPointer<QQuickItem> panelPillItem;
         bool panelPillBound = false;
+        bool pillVertical = false;
         // Restorable QML Binding objects (RestoreBindingOrValue) that override
         // Panel.qml geometry/borders without destroying its own bindings.
         QPointer<QObject> pillXBinding;
@@ -194,6 +206,11 @@ private:
         bool maskCommitScheduled = false;
         qreal lastPillX = -1.0;
         qreal lastPillW = -1.0;
+        // Work in Dock coordinates. X runs along the row or column, Y
+        // runs across it. Swapping axes is its own inverse.
+        bool vertical = false;
+        QPointF axes(QPointF p) const { return vertical ? QPointF(p.y(), p.x()) : p; }
+        QRectF axes(QRectF r) const { return vertical ? QRectF(r.y(), r.x(), r.height(), r.width()) : r; }
         bool topEdge = false;
         bool pointerActive = false;
         qreal pointerX = -1.0;
@@ -232,6 +249,7 @@ private:
     bool hasVisibleTooltipNear(QQuickWindow *dockWindow, const WindowState &state);
     bool tooltipHoldsPointer() const;
     const IconSlot *findTooltipSlot(const WindowState &state, const QQuickItem *vp) const;
+    void updateTooltipAnchor(QWindow *window);
     void centerTooltipHorizontally(QWindow *tipWin);
     void scheduleTooltipCenter(QWindow *tipWin);
     void syncTooltipPosition(const WindowState &state);
@@ -247,8 +265,14 @@ private:
 
     QHash<QQuickWindow *, WindowState> m_windows;
     QVector<QPointer<QWindow>> m_tooltipWindows;
-    QHash<QWindow *, int> m_tooltipRefCounts;
-    QSet<QWindow *> m_pendingTooltipCenters;
+    struct TooltipState {
+        int refs = 0;
+        QPointer<QQuickItem> anchor;
+        QMetaObject::Connection anchorDestroyed;
+        quint64 pendingCenter = 0;
+    };
+    QHash<QWindow *, TooltipState> m_tooltips;
+    quint64 m_nextTooltipCenter = 0;
     bool m_repositioningTooltip = false;
     QPointer<QWindow> m_hoveredTooltip;
     QTimer m_animTimer;
