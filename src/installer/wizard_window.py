@@ -20,8 +20,11 @@ import unicodedata
 import subprocess
 import sys
 import time
+import traceback
 
 from PyQt6 import sip
+from PyQt6.QtCore import QThreadPool, pyqtSignal
+from PyQt6.QtGui import QImageReader
 from PyQt6.QtCore import QObject, QPersistentModelIndex, QSignalBlocker, QVariantAnimation, QAbstractAnimation, QEasingCurve, QPropertyAnimation, QLibraryInfo, QLocale, QTranslator, Qt, QEvent, QFileSystemWatcher, QSettings, QStandardPaths, QPoint, QPointF, QProcess, QRectF, QSize, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QColor, QFont, QFontDatabase, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QLinearGradient, QPalette, QPen, QPixmap, QPolygonF, QRegion, QShortcut
 from PyQt6.QtWidgets import (
@@ -283,7 +286,10 @@ def picture(name, width, height, other=None, *, cover=False, crop=None):
     for index, filename in enumerate((name, other)):
         if not filename:
             continue
-        source = QPixmap(str(filename if isinstance(filename, Path) else ASSETS / ASSET_FILES[filename]["file"]))
+        if isinstance(filename, QPixmap):
+            source = filename
+        else:
+            source = QPixmap(str(filename if isinstance(filename, Path) else ASSETS / ASSET_FILES[filename]["file"]))
         if source.isNull():
             continue
         if crop is not None:
@@ -1761,6 +1767,125 @@ class PageScrollArea(QScrollArea):
         painter.fillRect(event.rect(), color)
 
 
+class WallpaperScan(QObject):
+    """Read local images off the GUI thread, one bounded batch at a time."""
+
+    ready = pyqtSignal(object, object)
+
+    def __init__(self, chosen):
+        super().__init__()
+        self.chosen = chosen
+        self.selected = None
+        self.cancelled = False
+        self.pending = None
+        self.seen = set()
+
+    def paths(self):
+        from steps.wallpapers import BUNDLED_NAMES, wallpaper_history
+        from theme_switch import _wallpapers_from_config
+        config = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.ConfigLocation))
+        registry = QSettings(str(config / "plasmarc"), QSettings.Format.IniFormat)
+        registered = registry.value("Wallpapers/usersWallpapers", [])
+        entries = registered if isinstance(registered, list) else [registered]
+        entries = [*entries, *wallpaper_history(), self.chosen]
+        entries.extend(screen["image"] for screen in _wallpapers_from_config())
+        root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation)) / "wallpapers"
+        bundled = set(BUNDLED_NAMES) | LEGACY_WALLPAPER_PACKAGES
+        pictures = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation))
+        for directory in (root, pictures / "Wallpapers", Path.home() / "Wallpapers"):
+            try:
+                if directory.is_dir():
+                    items = directory.iterdir() if directory == root else directory.rglob("*")
+                    for item in items:
+                        if self.cancelled:
+                            return []
+                        if directory == root or item.is_file():
+                            entries.append(item)
+            except OSError:
+                continue
+        paths = set()
+        for entry in filter(None, entries):
+            if self.cancelled:
+                return []
+            try:
+                url = QUrl(str(entry))
+                path = Path(url.toLocalFile() if url.isLocalFile() else str(entry)).expanduser()
+                if not path.is_absolute():
+                    continue
+                if (entry != self.chosen and path.is_relative_to(root)
+                        and next(iter(path.relative_to(root).parts), "") in bundled):
+                    continue
+                if path.is_dir():
+                    path = next((p for p in sorted((path / "contents/images").glob("*"))
+                                 if p.is_file() and QImageReader(str(p)).canRead()), path)
+                if path.is_file() and QImageReader(str(path)).canRead():
+                    resolved = path.resolve()
+                    paths.add(resolved)
+                    if entry == self.chosen:
+                        self.selected = resolved
+            except (OSError, ValueError, RuntimeError):
+                # Stale mounts, missing home directories and broken symlinks.
+                continue
+        return sorted(paths, key=lambda p: (p.name.casefold(), str(p)))
+
+    @staticmethod
+    def title(path):
+        if path.parent.name in ("images", "images_dark") and path.parent.parent.name == "contents":
+            package = path.parents[2].name
+            return None if package in LEGACY_WALLPAPER_PACKAGES else package
+        return path.name
+
+    def read(self, path):
+        visible = self.title(path) is not None
+        if not visible and path != self.selected:
+            return None
+        try:
+            digest = hashlib.sha256()
+            with path.open("rb") as stream:
+                while block := stream.read(256 * 1024):
+                    if self.cancelled:
+                        return None
+                    digest.update(block)
+            key = digest.hexdigest()
+            if key in self.seen and path != self.selected:
+                return path, key, None
+            if key in BUNDLED_WALLPAPER_HASHES and path != self.selected:
+                return None
+            reader = QImageReader(str(path))
+            reader.setAutoTransform(True)
+            size = reader.size()
+            if size.isValid():
+                bounds = QSize(400, 225) if path == self.selected else QSize(300, 168)
+                reader.setScaledSize(size.scaled(bounds, Qt.AspectRatioMode.KeepAspectRatio))
+            image = reader.read()
+            if image.isNull():
+                return None
+            if visible:
+                self.seen.add(key)
+            return path, key, image
+        except (OSError, ValueError, RuntimeError):
+            return None
+
+    def load_batch(self):
+        batch = []
+        try:
+            if self.pending is None:
+                self.pending = iter(self.paths())
+            for path in self.pending:
+                if self.cancelled:
+                    return
+                item = self.read(path)
+                if item is not None:
+                    batch.append(item)
+                if len(batch) == 8:
+                    break
+        except Exception:
+            # An exception escaping a PyQt worker aborts the entire application.
+            traceback.print_exc()
+        if not self.cancelled:
+            self.ready.emit(self, batch)
+
+
 class WallpaperStrip(QScrollArea):
     def __init__(self):
         super().__init__()
@@ -2077,6 +2202,7 @@ class InstallerWindow(OpaqueSurface):
         self.choices = dict(self.defaults)
         self.theme_icon_style = self.defaults["icons"]
         self.theme_wallpaper = self.defaults["wallpaper"] if self.defaults["wallpaper"] != "keep" else defaults()["wallpaper"]
+        self.wallpaper_scan = None
         self.edition = "Golden Gate" if bridge.editionName == "MacGoldenGate" else "Tahoe"
         self.flat_sidebar = bridge.editionName == "MacGoldenGate"
         self.asset_edition = "golden-gate" if self.edition == "Golden Gate" else "tahoe"
@@ -3481,6 +3607,7 @@ class InstallerWindow(OpaqueSurface):
             self.setUpdatesEnabled(updates_enabled)
 
     def _render(self):
+        self.stop_wallpaper_scan()
         self.scale_button.setAccessibleName(self.t("Scale"))
         self.scale_button.setVisible(
             (self.settings_mode and self.settings_baseline is not None and not self.inline_review)
@@ -3734,7 +3861,7 @@ class InstallerWindow(OpaqueSurface):
             _, offset = self.settings_history[self.settings_index]
 
             def position_settings_page():
-                if self.content is content:
+                if self.content is content and not sip.isdeleted(content):
                     if self.widget_settings_target is not None:
                         self.reveal_requested_widget()
                     else:
@@ -4967,9 +5094,35 @@ class InstallerWindow(OpaqueSurface):
         for card in group.buttons():
             card.setToolTip(card.accessibleName())
             card.installEventFilter(self.wallpaper_strip)
-        for path in self.user_wallpaper_paths():
-            self.add_user_wallpaper(path)
-        self.refresh_wallpaper_controls()
+        self.refresh_wallpaper_controls(defer_custom=True)
+        self.wallpaper_scan = WallpaperScan(self.choices["wallpaper_path"])
+        self.wallpaper_scan.ready.connect(self.show_wallpapers, Qt.ConnectionType.QueuedConnection)
+        QThreadPool.globalInstance().start(self.wallpaper_scan.load_batch)
+
+    def stop_wallpaper_scan(self):
+        if self.wallpaper_scan is not None:
+            self.wallpaper_scan.cancelled = True
+            self.wallpaper_scan = None
+
+    def show_wallpapers(self, scan, batch):
+        if scan is not self.wallpaper_scan:
+            return
+        for path, digest, image in batch:
+            self.add_user_wallpaper(path, digest, image)
+            if (path == scan.selected and self.choices["wallpaper_path"] == scan.chosen
+                    and self.choices["wallpaper"] == "custom"):
+                button = self.user_wallpaper_buttons.get(path)
+                if button is not None:
+                    button.setChecked(True)
+                preview = self.wallpaper_preview
+                preview.pixmap = picture(QPixmap.fromImage(image), preview.width(), preview.height(), cover=True)
+                preview.setAccessibleName(self.wallpaper_title.text())
+                preview.show()
+                preview.update()
+        if batch:
+            QThreadPool.globalInstance().start(scan.load_batch)
+        else:
+            self.wallpaper_scan = None
 
     def image_gallery(self, title):
         strip = WallpaperStrip()
@@ -4987,31 +5140,23 @@ class InstallerWindow(OpaqueSurface):
         strip.setFixedHeight(image_height + caption_height + inset + strip.horizontalScrollBar().sizeHint().height())
         return strip, layout
 
-    def add_user_wallpaper(self, path):
+    def add_user_wallpaper(self, path, digest=None, image=None):
         if path in self.user_wallpaper_buttons:
             return
-        package_image = path.parent.name in ("images", "images_dark") and path.parent.parent.name == "contents"
-        name = path.parents[2].name if package_image else path.name
-        if package_image and name in LEGACY_WALLPAPER_PACKAGES:
+        name = WallpaperScan.title(path)
+        if name is None:
             return
-        try:
-            with path.open("rb") as stream:
-                digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        except OSError:
-            return
+        if digest is None:
+            item = WallpaperScan("").read(path)
+            if item is None:
+                return
+            _, digest, image = item
         if digest in BUNDLED_WALLPAPER_HASHES:
             return
         if digest in self.user_wallpaper_images:
             self.user_wallpaper_buttons[path] = self.user_wallpaper_images[digest]
             return
-        from PyQt6.QtGui import QImageReader
-        reader = QImageReader(str(path))
-        reader.setAutoTransform(True)
-        size = reader.size()
-        if size.isValid():
-            reader.setScaledSize(size.scaled(300, 168, Qt.AspectRatioMode.KeepAspectRatio))
-        image = reader.read()
-        if image.isNull():
+        if image is None:
             return
         canvas = QPixmap(232, 130)
         canvas.fill(self.palette().mid().color())
@@ -5033,45 +5178,12 @@ class InstallerWindow(OpaqueSurface):
         self.user_wallpaper_images[digest] = button
         self.wallpaper_tiles.addWidget(button)
 
-    def user_wallpaper_paths(self):
-        from steps.wallpapers import BUNDLED_NAMES, wallpaper_history
-        from theme_switch import _wallpapers_from_config
-        from PyQt6.QtGui import QImageReader
-        config = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.ConfigLocation))
-        registry = QSettings(str(config / "plasmarc"), QSettings.Format.IniFormat)
-        registered = registry.value("Wallpapers/usersWallpapers", [])
-        entries = registered if isinstance(registered, list) else [registered]
-        entries = [*entries, *wallpaper_history(), self.choices["wallpaper_path"]]
-        entries.extend(screen["image"] for screen in _wallpapers_from_config())
-        root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation)) / "wallpapers"
-        bundled = set(BUNDLED_NAMES) | LEGACY_WALLPAPER_PACKAGES
-        if root.is_dir():
-            entries.extend(str(path) for path in root.iterdir() if path.name not in bundled)
-        pictures = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation))
-        for directory in (pictures / "Wallpapers", Path.home() / "Wallpapers"):
-            if directory.is_dir():
-                entries.extend(str(p) for p in directory.rglob("*") if p.is_file())
-        paths = set()
-        for entry in filter(None, entries):
-            url = QUrl(str(entry))
-            path = Path(url.toLocalFile() if url.isLocalFile() else str(entry)).expanduser()
-            if not path.is_absolute():
-                continue
-            if path.is_dir():
-                path = next((p for p in sorted((path / "contents/images").glob("*"))
-                             if p.is_file() and QImageReader(str(p)).canRead()), path)
-            if path.is_relative_to(root) and next(iter(path.relative_to(root).parts), "") in bundled:
-                continue
-            if path.is_file() and QImageReader(str(path)).canRead():
-                paths.add(path.resolve())
-        return sorted(paths, key=lambda p: (p.name.casefold(), str(p)))
-
     def wallpaper_items(self, keys, width, height):
         return [(key, WALLPAPER_TITLES[key], "",
                  picture(f"{key}.jpg", width, height, f"{key}-dark.jpg", cover=True))
                 for key in keys]
 
-    def refresh_wallpaper_controls(self):
+    def refresh_wallpaper_controls(self, *, defer_custom=False):
         selected = self.choices["wallpaper"]
         using_theme = selected != "keep"
         if self.settings_mode:
@@ -5088,18 +5200,25 @@ class InstallerWindow(OpaqueSurface):
         for _, card in self.choice_widgets["wallpaper"]:
             card.setEnabled(using_theme)
         path = Path(self.choices["wallpaper_path"])
-        if selected == "custom" and path.is_file():
-            self.add_user_wallpaper(path.resolve())
         dark = self.choices["appearance"] == "dark" or (
             self.choices["appearance"] == "auto" and not light_control_surface(self))
         shown = self.theme_wallpaper if not using_theme else selected
         source = None
+        selected_button = None
         if shown in WALLPAPER_TITLES:
             title = self.t(WALLPAPER_TITLES[shown])
             source = f"{shown}{'-dark' if dark else ''}.jpg"
         elif shown == "custom":
             title = path.name
-            source = path if path.is_file() else None
+            if not defer_custom:
+                try:
+                    if path.is_file():
+                        source = path.resolve()
+                        if selected == "custom":
+                            self.add_user_wallpaper(source)
+                            selected_button = self.user_wallpaper_buttons.get(source)
+                except (OSError, ValueError, RuntimeError):
+                    source = None
         else:
             title = self.t("Keep my wallpaper")
         preview = self.wallpaper_preview
@@ -5111,7 +5230,6 @@ class InstallerWindow(OpaqueSurface):
         self.wallpaper_title.setText(title if using_theme else self.t("Keep my wallpaper"))
         self.wallpaper_appearance.setText(self.t("Dark" if dark else "Light"))
         self.wallpaper_appearance.setVisible(shown in WALLPAPER_TITLES)
-        selected_button = self.user_wallpaper_buttons.get(path.resolve()) if selected == "custom" else None
         for button in self.user_wallpaper_images.values():
             button.setChecked(button is selected_button)
         self.wallpaper_file_button.setEnabled(using_theme)
@@ -6448,5 +6566,6 @@ class InstallerWindow(OpaqueSurface):
         elif self.settings_mode and not self.flush_settings_forms():
             event.ignore()
         else:
+            self.stop_wallpaper_scan()
             self.dismiss_transition()
             event.accept()

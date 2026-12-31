@@ -69,6 +69,91 @@ def test_component_scale_uses_each_active_mode(monkeypatch, width, height, scale
     assert layout.output_scales() == {"secondary": 1, "primary": float(scale)}
 
 
+def test_desktop_loads_user_wallpapers_without_blocking_or_changing_settings(repo, sandbox):
+    script = r"""
+import hashlib, json, threading, time
+from pathlib import Path
+from PyQt6 import sip
+from PyQt6.QtGui import QImage
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication
+from installer_ui import _make_installer_bridge
+from wizard_window import InstallerWindow
+import launcher_defaults
+
+launcher_defaults.DEFAULTS_FILE = Path.home() / "defaults.json"
+launcher_defaults.DEFAULTS_FILE.write_text(json.dumps({"wallpaper": "MacGoldenGate"}))
+app = QApplication([])
+window = InstallerWindow(_make_installer_bridge(), mode="settings", section="display")
+window.show()
+assert window.asset_edition == "golden-gate" and window.page == "display"
+folder = Path.home() / "Wallpapers"
+folder.mkdir()
+image = QImage(50, 30, QImage.Format.Format_RGB32)
+paths = [folder / f"wallpaper-{n:02}.png" for n in range(24)]
+for n, path in enumerate(paths):
+    image.fill(0x885500 + n)
+    assert image.save(str(path))
+duplicate = folder / "z-copy.png"
+duplicate.write_bytes(paths[0].read_bytes())
+legacy = folder / "MacVentura-Light/contents/images/aa-legacy.png"
+legacy.parent.mkdir(parents=True)
+legacy.write_bytes(paths[1].read_bytes())
+(folder / "corrupt.png").write_bytes(b"bad image")
+(folder / "missing.png").symlink_to(folder / "removed.png")
+(Path.home() / ".config/plasmarc").write_text(
+    "[Wallpapers]\nusersWallpapers=~missing-wallpaper-owner/file.png\n")
+window.choices.update(wallpaper="custom", wallpaper_path=str(duplicate))
+before = dict(window.choices)
+if hasattr(hashlib, "file_digest"):
+    del hashlib.file_digest  # supported Python 3.10
+
+def wait_for(done):
+    deadline = time.monotonic() + 4
+    while not done():
+        assert time.monotonic() < deadline
+        QTest.qWait(10)
+
+# Hold directory discovery open while the user leaves and revisits Desktop.
+entered, release = threading.Event(), threading.Event()
+threads = []
+original = Path.rglob
+def slow_scan(directory, *args, **kwargs):
+    if directory == folder and not entered.is_set():
+        threads.append(threading.current_thread())
+        entered.set()
+        release.wait(5)
+    return original(directory, *args, **kwargs)
+Path.rglob = slow_scan
+try:
+    window.section_buttons["desktop"].click()
+    wait_for(entered.is_set)
+    assert threads[0] is not threading.main_thread()
+    assert window.page == "desktop" and window.wallpaper_strip.isVisible()
+    window.section_buttons["display"].click()
+    assert window.page == "display"
+finally:
+    release.set()
+    Path.rglob = original
+window.section_buttons["desktop"].click()
+wait_for(lambda: duplicate in window.user_wallpaper_buttons)
+assert list(window.user_wallpaper_buttons) == paths + [duplicate]
+assert len(window.user_wallpaper_images) == len(paths)
+assert window.user_wallpaper_buttons[duplicate] is window.user_wallpaper_buttons[paths[0]]
+assert window.user_wallpaper_buttons[duplicate].isChecked()
+assert window.wallpaper_title.text() == duplicate.name and window.wallpaper_preview.isVisible()
+assert window.choices == before and not window.personalization_queue
+window.navigate_settings("display")
+window.section_buttons["desktop"].click()
+window.close()
+sip.delete(window)
+QTest.qWait(100)  # queued layout and gallery callbacks must tolerate destruction
+"""
+    env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "MAC_TAHOE_NO_UPDATE_CHECK": "true",
+                        "PYTHONPATH": os.pathsep.join(("src/installer", "src/scripts"))}
+    subprocess.run([sys.executable, "-c", script], cwd=repo, env=env, check=True, timeout=20)
+
+
 @pytest.mark.parametrize("edition, default", [("MacTahoe", False), ("MacGoldenGate", True)])
 def test_spotlight_ai_default_and_override(monkeypatch, edition, default):
     search = {"AlwaysShowSpotlight": str(not default).lower()}
@@ -933,7 +1018,8 @@ with tempfile.TemporaryDirectory() as directory:
     legacy = Path(os.environ['XDG_DATA_HOME']) / 'wallpapers/MacVentura-Light/contents/images/legacy.png'
     legacy.parent.mkdir(parents=True)
     pixmap.fill(QColor('blue')); pixmap.save(str(legacy))
-    assert legacy not in window.user_wallpaper_paths()
+    from wizard_window import WallpaperScan
+    assert legacy not in WallpaperScan("").paths()
     window.select('wallpaper', 'keep')
     assert not theme.isChecked() and window.wallpaper_title.text() == window.t('Keep my wallpaper')
     theme.click()
