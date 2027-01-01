@@ -55,6 +55,31 @@ Force Quit launchers, Force Quit payload and logout override were gone.
 The shutdown payload directory was empty. Both copies of the file and
 the image fixture remained intact.
 
+### Dock folder review
+
+An additional 201 focused stack, Quick Look and localization tests passed.
+These overlap the earlier runs. Offscreen Qt input at 100%, 125%, 150%
+and 200% covered changing branches, leaving a page, keyboard selection,
+preview focus, left-opening menus and a top Dock on an offset screen.
+
+A second disposable neon session used the same Plasma and Qt versions.
+Golden Gate `f55a6799` ran in dark mode with the shared applet QML from
+`1ecfe1e2` loaded directly into the installed widget. The light Tahoe
+backend install included the updated applet and its translated catalogs.
+Both installs used an explicit layout reset. At 1920 × 1080 and 100%,
+both editions switched among Fan, Grid and List. Backspace returned from
+the Projects grid. Hover and Right Arrow opened Projects → Notes. Space
+previewed Outline.txt and Escape returned to it. Left Arrow and Escape
+closed one menu at a time. Open in Finder opened Notes in Dolphin.
+
+At 200% scale on the same Tahoe display, both submenus opened to the
+left. The nested file remained selected after Quick Look. Back at 100%,
+clicking it opened Outline.txt in Kate. Full uninstall restarted Plasma
+and removed the Downloads applet and Settings launcher. All six Downloads
+fixtures retained their original SHA-256 hashes. The overlay grew to
+about 3.1 GiB in 15 minutes. The guest powered off before QEMU faulted
+during host teardown.
+
 ### Coverage limits
 
 The first older image was discarded after a Qt package mismatch. On the
