@@ -236,16 +236,34 @@ PlasmoidItem {
                     bounds.x + bounds.width - width)));
                 if (bounds.width > 0 && x !== left)
                     x = left;
+                // A delayed Wayland configure can restore the empty folder's
+                // position even after the file list has grown.
+                if (location === PlasmaCore.Types.BottomEdge && bounds.height > 0) {
+                    const top = Math.round(Math.max(bounds.y, center.y - visualParent.height / 2 - height - 4));
+                    if (y !== top) y = top;
+                }
             }
             const localX = fan.mapFromGlobal(center.x, center.y).x;
             fan.originX = horizontal ? localX
                 : Math.max(fan.iconSize / 2, Math.min(fan.width - fan.iconSize / 2, localX));
         }
+        function fitContent() {
+            if (!visible) return;
+            const w = Math.ceil(content.implicitWidth);
+            const h = Math.ceil(content.implicitHeight);
+            if (width !== w) width = w;
+            if (height !== h) height = h;
+            content.width = w;
+            content.height = h;
+            alignFan();
+        }
         onXChanged: if (visible) Qt.callLater(alignFan)
-        onWidthChanged: if (visible) Qt.callLater(alignFan)
+        onYChanged: if (visible) Qt.callLater(alignFan)
+        onWidthChanged: if (visible) Qt.callLater(fitContent)
+        onHeightChanged: if (visible) Qt.callLater(fitContent)
         onVisibleChanged: {
             if (visible) {
-                Qt.callLater(alignFan);
+                Qt.callLater(fitContent);
                 if (!stack.showBrowser) fan.showFan();
             } else if (!fan.dragging && !stack.dragging) {
                 stack.reset();
@@ -256,10 +274,8 @@ PlasmoidItem {
             readonly property string contrastProfile: "status.menu"
             implicitWidth: browser.item?.implicitWidth ?? fan.implicitWidth
             implicitHeight: browser.item?.implicitHeight ?? fan.implicitHeight
-            Layout.minimumWidth: Math.ceil(implicitWidth)
-            Layout.minimumHeight: Math.ceil(implicitHeight)
-            Layout.maximumWidth: Layout.minimumWidth
-            Layout.maximumHeight: Layout.minimumHeight
+            onImplicitWidthChanged: Qt.callLater(popup.fitContent)
+            onImplicitHeightChanged: Qt.callLater(popup.fitContent)
             width: implicitWidth
             height: implicitHeight
             Connections {
