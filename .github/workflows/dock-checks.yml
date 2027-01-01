@@ -15,6 +15,7 @@ on:
       - 'src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.downloads/**'
       - 'src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.trashcan/**'
       - 'tests/test_dock_*.py'
+      - 'tests/test_lifetime_regressions.py'
       - 'tests/test_taskmanager_qml.py'
       - 'tests/qml/**'
       - '.github/workflows/dock-checks.yml'
@@ -26,6 +27,7 @@ on:
       - 'src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.downloads/**'
       - 'src/offline/plasmoids/org.kde.mac-tahoe-liquid-kde.trashcan/**'
       - 'tests/test_dock_*.py'
+      - 'tests/test_lifetime_regressions.py'
       - 'tests/test_taskmanager_qml.py'
       - 'tests/qml/**'
       - '.github/workflows/dock-checks.yml'
@@ -103,6 +105,7 @@ jobs:
               set +e
               python3 -m pytest \
                 tests/test_dock_*.py \
+                tests/test_lifetime_regressions.py::test_dock_tooltip_survives_icon_removal \
                 tests/test_taskmanager_qml.py \
                 -v --tb=short \
                 --junitxml=build/ci/dock-checks.xml
@@ -110,6 +113,23 @@ jobs:
               ccache --show-stats
               exit "$result"
             '
+      - name: Require native Dock glass, wave and tooltip probes
+        shell: python
+        run: |
+          import xml.etree.ElementTree as ET
+
+          required = {
+              "test_side_dock_keeps_glass_across_live_panel_moves",
+              "test_dock_wave_offscreen_qml_probe[left_column]",
+              "test_dock_wave_offscreen_qml_probe[right_column]",
+              "test_dock_tooltip_survives_icon_removal[True]",
+              "test_dock_tooltip_survives_icon_removal[False]",
+          }
+          cases = ET.parse("build/ci/dock-checks.xml").iter("testcase")
+          passed = {case.get("name") for case in cases
+                    if not any(child.tag in {"skipped", "failure", "error"} for child in case)}
+          if missing := required - passed:
+              raise SystemExit("Missing or unsuccessful Dock probes: " + ", ".join(sorted(missing)))
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -42,3 +42,69 @@ def test_sdk_cache_does_not_skip_build_on_miss(repo, tmp_path, hit, event, push_
     (tmp_path / 'output').unlink()
     subprocess.run(['bash', str(script)], cwd=tmp_path, env=env, check=True)
     assert (tmp_path / 'output').read_text() != first
+
+
+@pytest.mark.parametrize('failure,previous_available,uses_previous', [
+    ('outage', True, True),
+    ('outage', False, False),
+    ('signature', True, False),
+    ('dependency', True, False),
+    ('other', True, False),
+])
+def test_neon_only_reuses_matching_sdk_for_archive_outage(
+        repo, tmp_path, failure, previous_available, uses_previous):
+    import hashlib
+
+    sources = tmp_path / 'tests/containers/neon'
+    sources.mkdir(parents=True)
+    recipe = sources.parent / 'Dockerfile.neon'
+    recipe.write_text('FROM ubuntu:24.04 AS sdk\n')
+    (sources / 'neon.sources').write_text('Suites: noble\n')
+    digest = hashlib.sha256(recipe.read_bytes() + (sources / 'neon.sources').read_bytes()).hexdigest()[:16]
+    previous = f'ghcr.io/owner/project/sdk-neon:2026-53-{digest}'
+    docker = tmp_path / 'docker'
+    docker.write_text("""#!/bin/sh
+echo "$*" >> "$CALLS"
+if [ "$1" = pull ]; then
+    [ "$2" = "$PREVIOUS" ] && [ "$AVAILABLE" = True ]
+    exit $?
+fi
+[ "$1" = build ] || exit 2
+echo 'Err:5 http://archive.neon.kde.org/user noble Release'
+echo '  502  Bad Gateway'
+echo 'Err:1 https://origin.archive.neon.kde.org/user noble InRelease'
+case "$FAILURE" in
+    outage) echo '  Could not connect to origin.archive.neon.kde.org (111: Connection refused)' >&2 ;;
+    signature) echo '  The following signatures were invalid' ;;
+    dependency) echo '  E: Unmet dependencies' ;;
+    other) echo 'Err:2 http://archive.ubuntu.com/ubuntu noble Release'; echo '  503  Service unavailable' ;;
+esac
+exit 1
+""")
+    docker.chmod(0o755)
+    date = tmp_path / 'date'
+    date.write_text("""#!/bin/sh
+case "$*" in
+    *"7 days ago"*) echo 2026-53 ;;
+    *) echo 2027-01 ;;
+esac
+""")
+    date.chmod(0o755)
+    output = tmp_path / 'output'
+    calls = tmp_path / 'calls'
+    env = os.environ | dict(PATH=f"{tmp_path}:{os.environ['PATH']}", TMPDIR=str(tmp_path),
+                            REPOSITORY='Owner/Project', DISTRO='neon', EVENT='push',
+                            GITHUB_OUTPUT=str(output), CALLS=str(calls), PREVIOUS=previous,
+                            AVAILABLE=str(previous_available), FAILURE=failure)
+    result = subprocess.run(['bash', str(repo / '.github/actions/sdk/cache.sh')],
+                            env=env, cwd=tmp_path, capture_output=True, text=True)
+    assert (result.returncode == 0) == uses_previous
+    commands = calls.read_text().splitlines()
+    assert commands[0] == f'pull ghcr.io/owner/project/sdk-neon:2027-01-{digest}'
+    assert commands[1].startswith('build ')
+    assert commands[2:] == ([f'pull {previous}'] if failure == 'outage' else [])
+    if uses_previous:
+        assert output.read_text() == f'image={previous}\n'
+        assert '::warning::' in result.stdout
+    else:
+        assert not output.exists()

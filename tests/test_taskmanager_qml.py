@@ -199,6 +199,8 @@ Item {
                 switch (step++) {
                 case 0:
                     panel.verify(["south", "west", ""]);
+                    if (panel.floatingnessTarget !== 1)
+                        throw Error("The side Dock did not float on startup");
                     panel.floatingnessTarget = 0;
                     panel.moveTo(PlasmaCore.Types.RightEdge, "east");
                     break;
@@ -241,8 +243,11 @@ Item {
                                      QML_IMPORT_PATH=str(launcher_popup_module), QT_FORCE_STDERR_LOGGING="1",
                                      XDG_CONFIG_HOME=str(config), XDG_DATA_HOME=str(data)),
                             capture_output=True, text=True, timeout=35)
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "Binding loop detected" not in result.stderr, result.stderr
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    for diagnostic in ("Binding loop detected", "ReferenceError:", "TypeError:",
+                       "Unable to assign", "Cannot assign to read-only property"):
+        assert diagnostic not in output, output
 
 
 def test_dock_themed_icons_follow_both_modes_and_preserve_custom_pixmaps(tmp_path):

@@ -38,10 +38,14 @@
     {
       "command": "Rehearse the revised Experimental summary and installer update from v0.117.0 to Tahoe 64bc39ff and Golden Gate 1a00e0f with local Git and metadata. Check the next query offers nothing.",
       "result": "passed"
+    },
+    {
+      "command": "Run 19 SDK cache, container recipe and CI selection tests. Replay the failed neon job 164257033832 and compare with successful job 157073548460.",
+      "result": "passed"
     }
   ],
   "captures": [],
   "approval": "The maintainer approved the first preview and requested matching glass on the sides. The revised comparison was supplied on 2026-12-31. Publication is pending visual review.",
-  "coverage_limits": "KDE neon 24.04, Plasma and KWin 6.8.1, Wayland x86_64. Virtual touch, generated wallpapers and a test user script. No ARM hardware, Plasma 6.6.7, MACsimize6 installation or exact reproduction of the intermittent crash. Public update checks follow publication. Clear icons still lose contrast where a maximized window overlaps an always-visible side Dock (Golden Gate #38).",
-  "source_sha256": "e852b0aec0f37063f5c16070571169f47dcf4ff6f3c7f98545b2daabeb8b1c78"
+  "coverage_limits": "KDE neon 24.04, Plasma and KWin 6.8.1, Wayland x86_64. Virtual touch, generated wallpapers and a test user script. No ARM hardware, Plasma 6.6.7, MACsimize6 installation or exact reproduction of the intermittent crash. Public update checks follow publication. Clear icons still lose contrast where a maximized window overlaps an always-visible side Dock (Golden Gate #38). A neon archive outage may select the preceding week's SDK with an identical recipe. Check the CI job for the image used.",
+  "source_sha256": "af6dda1d51efcec5aaeb0406fa076dc99c38dd0e5bea08db687815aec1e1ff51"
 }
