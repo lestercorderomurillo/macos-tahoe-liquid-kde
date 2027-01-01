@@ -1,63 +1,27 @@
 {
-  "version": "0.118.0",
+  "version": "0.119.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Fix side Dock magnification, glass and tooltip lifetime (Golden Gate #36, #37 and #43), Desktop wallpaper loading (Golden Gate #42) and incorrect KWin script warnings (Tahoe #262) on Experimental.",
+  "scope": "Offer Keep changes and update before Update now in Software Update. Open a verified separate copy when local changes block the update, protect existing files and explain how to retry.",
   "checks": [
     {
-      "command": "Build the native launcher, verify component-hashes.json and run 361 Dock and launcher tests, then 42 overlapping tests after the final guards and menu placement changes",
+      "command": "Run 157 focused updater, maintenance and localization tests on CachyOS and three wizard checks in KDE neon. Verify component-hashes.json with python3 src/scripts/component_manifest.py.",
       "result": "passed"
     },
     {
-      "command": "Run 201 theme switch tests and 117 installer, wallpaper and personalization tests. Exercise repeated navigation and immediate close with 600 images offscreen.",
+      "command": "Exercise Update now with divergent history and Keep changes and update with an occupied destination. Verify that the original work and occupied directory remain intact.",
       "result": "passed"
     },
     {
-      "command": "Run 101 tests for release metadata, screenshots and updates",
+      "command": "On KDE neon Wayland, exercise the Settings buttons, cancel, retry, reopen the verified copy, confirm installation with the isolated launcher probe and check the recorded version. Verify the layout in 16 languages at 700 logical pixels in light and dark appearances.",
       "result": "passed"
     },
     {
-      "command": "Upgrade an isolated KDE neon Wayland desktop from v0.117.0 with Golden Gate defaults and keep the layout. Exercise the left, right and bottom Dock, including reversed order, disabled magnification, menus and virtual touchscreen input.",
-      "result": "passed"
-    },
-    {
-      "command": "Open Desktop from Display ten times with 180 distinct wallpapers and close Settings during a scan. Switch dark and light with both system and user KWin scripts enabled.",
-      "result": "passed"
-    },
-    {
-      "command": "Rehearse ./installer --check-update and ./installer --update from v0.117.0 and v0.116.2 with local release metadata and Git transport. Check Experimental advances once and Recommended stays at v0.116.2.",
-      "result": "passed"
-    },
-    {
-      "command": "Regenerate and verify component hashes. Run 124 focused Dock, glass, menu and lifetime checks including live KSvg frame changes.",
-      "result": "passed"
-    },
-    {
-      "command": "Upgrade the shared applet on KDE neon, compare side and bottom Dock frames in light and dark modes, check the pointer sweep and dismissal, then switch back to light.",
-      "result": "passed"
-    },
-    {
-      "command": "Rehearse the revised Experimental summary and installer update from v0.117.0 to Tahoe 64bc39ff and Golden Gate 1a00e0f with local Git and metadata. Check the next query offers nothing.",
-      "result": "passed"
-    },
-    {
-      "command": "Run 19 SDK cache, container recipe and CI selection tests. Replay the failed neon job 164257033832 and compare with successful job 157073548460.",
-      "result": "passed"
-    },
-    {
-      "command": "Tahoe 902daa63 passed all 19 jobs in Actions run 53059020182. The six primary skips passed separately on CachyOS with virtual Wayland, KWin X11 and the verified Rounded Corners source.",
-      "result": "passed"
-    },
-    {
-      "command": "Actions run 53059023546 passed all 433 Dock tests. Check the five required probes against the downloaded report and 20 negative cases.",
-      "result": "passed"
-    },
-    {
-      "command": "Verify the candidate source archive and icon ZIP, rehearse both release workflows with isolated tags and check that both open the installer and Desktop settings offscreen.",
+      "command": "Rehearse ./installer --check-update and ./installer --update on a clean v0.118.0 checkout using local metadata and transport. Verify the summary, exact v0.119.0 candidate c8605a6c, clean working tree and repeat check. Switch to Recommended v0.116.2 and confirm there is no downgrade.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-31 the maintainer approved the revised side Dock glass comparison (SHA-256 prefix fd0b23fbf904) and authorized the v0.118.0 Experimental release for both editions.",
-  "coverage_limits": "KDE neon 24.04, Plasma and KWin 6.8.1, Wayland x86_64. Virtual touch, generated wallpapers and a test user script. No ARM hardware, Plasma 6.6.7, MACsimize6 installation or exact reproduction of the intermittent crash. Public update checks follow publication. Clear icons still lose contrast where a maximized window overlaps an always-visible side Dock (Golden Gate #38). Both neon archives were down. Job 164299148738 used the previous week's SDK with the same recipe. Release rehearsal used local tags and simulated publication.",
-  "source_sha256": "af6dda1d51efcec5aaeb0406fa076dc99c38dd0e5bea08db687815aec1e1ff51"
+  "approval": "On 2026-12-31 the maintainer authorized publication of the Software Update feature after reviewing the Tahoe and Golden Gate previews (SHA-256 prefixes 99a41a804e9d, 59413c62cddd, 939a3e69c8dd and efacd2627478). The release is Experimental.",
+  "coverage_limits": "The upgrade rehearsal used local metadata and transport. The wizard exercised 0.117.0 and 0.118.0 fixtures with candidate code. The guest ran KDE neon 24.04, Plasma 6.8.1 and Qt 6.11.1 on Wayland. The probe installed the Settings launcher and recorded the version in a test home. It skipped the privileged desktop installation. Public upgrade checks follow publication. Full CI runs separately.",
+  "source_sha256": "9327e8eedfe612cbb450f1268ab4c74aba35d668c3c714e03855e9a414efb979"
 }
