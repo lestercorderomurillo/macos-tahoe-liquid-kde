@@ -25,7 +25,7 @@ class ImageText : public QObject
     Q_PROPERTY(State state READ state NOTIFY stateChanged)
     Q_PROPERTY(QString text READ text NOTIFY stateChanged)
 public:
-    enum State { Idle, Reading, Recognized, Empty, Unavailable };
+    enum State : int { Idle, Reading, Recognized, Empty, Unavailable };
     Q_ENUM(State)
     using QObject::QObject;
     ~ImageText() override;

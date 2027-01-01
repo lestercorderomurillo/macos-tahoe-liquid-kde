@@ -91,6 +91,14 @@ This project customizes the look and feel of your KDE desktop on Linux. It does 
 
 Press **Alt+Space** for Spotlight, or use Spotlight and Search or Ask in the menu bar.
 
+### Find settings and work with files
+
+In **System Settings**, search for a control such as **Microphone** to jump to it. **Dock**, **Menu Bar**, **Applications** and **Startup** each have their own page.
+
+Right-click **Downloads** in the Dock to pin a folder or choose **Fan**, **Grid** or **List**. Press **Space** on a focused file for Quick Look. On supported images, **Recognize Text** uses Tesseract and locally installed language data. Drag files onto the folder to collect them on the temporary **Drop Shelf**. Clearing the shelf leaves the original files in place.
+
+With a window active, choose **Window → Move & Resize** and click a region in a layout to place the window.
+
 ### Update the theme
 
 Open the Apple menu and choose **System Settings…** → **General** → **Software Update**. Click **Check for updates**. If an update is available, choose **Update now**.

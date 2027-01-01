@@ -1219,7 +1219,8 @@ def reset_layout(button_name):
     QTimer.singleShot(0, respond)
     reset = window.content.findChild(QPushButton, 'reset-dock')
     assert reset.isVisible() and not reset.isCheckable()
-    assert reset.geometry().top() > window.content.findChild(QPushButton, 'edit-dock-apps').geometry().bottom()
+    edit = window.content.findChild(QPushButton, 'edit-dock-apps')
+    assert reset.mapTo(window.content, reset.rect().topLeft()).y() > edit.mapTo(window.content, edit.rect().bottomLeft()).y()
     reset.click()
     app.processEvents()
 

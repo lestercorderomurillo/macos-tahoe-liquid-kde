@@ -17,6 +17,7 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QtConcurrentRun>
+#include <algorithm>
 
 namespace {
 // A null result means OCR could not run. An empty string means no words.
@@ -32,7 +33,7 @@ QString readImage(const QString &path, const std::atomic_bool &cancel)
     reader.setAutoTransform(true);
     const auto size = reader.size();
     if (size.isEmpty() || qint64(size.width()) * size.height() > 32000000) return {};
-    if (qMax(size.width(), size.height()) > 3600)
+    if ((std::max)(size.width(), size.height()) > 3600)
         reader.setScaledSize(size.scaled(3600, 3600, Qt::KeepAspectRatio));
     QBuffer pixels;
     if (!pixels.open(QIODevice::WriteOnly) || cancel || !reader.read().save(&pixels, "PNG")) return {};

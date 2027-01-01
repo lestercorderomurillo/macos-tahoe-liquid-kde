@@ -460,6 +460,7 @@ Item {
             if (ocr.supported || ocr.state !== Native.ImageText.Idle) return Qt.exit(6);
         }
         ocr.source = Qt.resolvedUrl("sample%20%231.png");
+        if (ocr.fileName !== "sample #1.png") return Qt.exit(8);
         ocr.recognize();
         ocr.reset();
         if (ocr.state !== Native.ImageText.Idle || ocr.text !== "") return Qt.exit(7);
