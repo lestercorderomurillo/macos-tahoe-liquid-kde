@@ -71,3 +71,50 @@ def test_window_behaviour():
     if result.returncode == 77:
         pytest.skip("needs Plasma and the theme's glass module")
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_remove_does_not_clean_up_unowned_files(sandbox, monkeypatch):
+    monkeypatch.setattr(globalmenu, "DATA_HOME", sandbox)
+    monkeypatch.setattr(globalmenu, "_refresh_applications", lambda: None)
+    folder, desktop = globalmenu._force_quit_paths()
+    desktop.parent.mkdir()
+    desktop.write_text("original")
+    globalmenu._install_force_quit()
+    (folder / "windows.js").write_text("user edit")
+    (folder / "unrelated").write_text("keep")
+    globalmenu._remove_force_quit()
+    assert desktop.read_text() == "original"
+    assert (folder / "windows.js").read_text() == "user edit"
+    assert (folder / "unrelated").read_text() == "keep"
+
+
+def test_only_kwin_can_send_the_window_list(program):
+    pytest.importorskip("PyQt6.QtDBus")
+    from types import SimpleNamespace
+    owner = SimpleNamespace(isValid=lambda: True, value=lambda: ":1.15")
+    interface = SimpleNamespace(serviceOwner=lambda name: owner if name == "org.kde.KWin" else None)
+    received = []
+    feed = program["window_feed"](SimpleNamespace(interface=lambda: interface), received.append)
+    assert not hasattr(feed, "forceQuit")
+    text = '[["test", 18, true], ["bad", -1, false], null, ["plasmashell", 43, false]]'
+    feed.windows(text, SimpleNamespace(service=lambda: ":1.16"))
+    feed.windows("bad data", SimpleNamespace(service=lambda: ":1.15"))
+    assert not received
+    feed.windows(text, SimpleNamespace(service=lambda: ":1.15"))
+    assert received == [[["test", 18, True]]]
+
+
+def test_confirmation_expires_when_process_changes(program):
+    import os
+    if not hasattr(os, "pidfd_open"):
+        pytest.skip("needs Linux pidfds")
+    processes = program["Processes"]()
+    with subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"], stdin=subprocess.PIPE) as child:
+        rows = [["test", child.pid, False]]
+        assert processes.update(rows) == rows
+        key = processes.key({"pids": [child.pid]})
+        processes.update([])
+        assert not processes.handles
+        processes.update(rows)
+        assert processes.key({"pids": [child.pid]}) != key
+        processes.update([])

@@ -921,7 +921,8 @@ def test_confirm_auto_accepts_in_no_confirm_mode(monkeypatch, capsys):
     assert "auto-accepting" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("flag,enabled", [("--terminal", True), ("--no-terminal", False)])
+@pytest.mark.parametrize("flag,enabled", [("--terminal", True), ("--no-terminal", False),
+                                           ("--shutdown-dialog", True), ("--no-shutdown-dialog", False)])
 def test_terminal_choice_survives_wizard_restart(installer_ui_module, monkeypatch, flag, enabled):
     import cli
     ui = installer_ui_module
@@ -933,7 +934,8 @@ def test_terminal_choice_survives_wizard_restart(installer_ui_module, monkeypatc
     argv = [flag, "--firefox-swipe"]
     assert ui.main(argv) == 0
     assert updates == [argv]
-    assert launches == [dict(terminal=enabled, firefox_swipe=True)]
+    option = "terminal" if flag.endswith("terminal") else "shutdown_dialog"
+    assert launches == [{option: enabled, "firefox_swipe": True}]
     for mode in ("--mode=settings", "--uninstall", "--check-update"):
         with pytest.raises(SystemExit):
             ui.main([mode, flag])

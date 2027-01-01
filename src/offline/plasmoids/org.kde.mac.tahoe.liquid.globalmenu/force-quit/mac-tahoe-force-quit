@@ -13,6 +13,7 @@ Try it safely, nothing is closed: mac-tahoe-force-quit --dry-run
 import configparser
 import json
 import os
+import select
 import shutil
 import signal
 import subprocess
@@ -26,6 +27,8 @@ DESKTOP = "plasmashell"  # always listed last, and started again instead of clos
 
 def describe(app, locale):
     """The name and icon of an application, from its desktop file."""
+    if not app or "/" in app or "\0" in app:
+        return Path(app).name, "application-x-executable"
     data = [os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share"]
     data += (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
     for folder in data:
@@ -71,8 +74,71 @@ def relaunch_desktop():
         subprocess.Popen(["plasmashell", "--replace"], start_new_session=True)
 
 
+def window_feed(bus, publish):
+    """Only KWin may update the list. Never export the UI's action slots."""
+    from PyQt6.QtCore import QObject, pyqtClassInfo, pyqtSlot
+    from PyQt6.QtDBus import QDBusMessage
+
+    @pyqtClassInfo("D-Bus Interface", NAME)
+    class WindowFeed(QObject):
+        @pyqtSlot(str, QDBusMessage)
+        def windows(self, text, message):
+            owner = bus.interface().serviceOwner("org.kde.KWin")
+            if not owner.isValid() or message.service() != owner.value():
+                return
+            try:
+                rows = json.loads(text)
+            except (ValueError, RecursionError):
+                return
+            if isinstance(rows, list):
+                publish([row for row in rows if isinstance(row, list) and len(row) == 3
+                         and isinstance(row[0], str) and row[0] and row[0] != DESKTOP
+                         and type(row[1]) is int and 1 < row[1] < 2**31
+                         and isinstance(row[2], bool)])
+
+    return WindowFeed()
+
+
+class Processes:
+    """Bind a confirmation to live processes even if a PID or app ID gets reused."""
+    def __init__(self):
+        self.handles = {}
+        self.serial = 0
+
+    def update(self, rows):
+        wanted = {pid for _, pid, _ in rows if pid != os.getpid()}
+        poll = select.poll()
+        for fd, _ in self.handles.values():
+            poll.register(fd, select.POLLIN)
+        exited = {fd for fd, _ in poll.poll(0)}
+        for pid, (fd, _) in list(self.handles.items()):
+            if pid not in wanted or fd in exited:
+                os.close(fd)
+                del self.handles[pid]
+        for pid in wanted - self.handles.keys():
+            try:
+                if os.stat(f"/proc/{pid}").st_uid != os.getuid():
+                    continue
+                fd = os.pidfd_open(pid)
+            except OSError:
+                continue
+            self.serial += 1
+            self.handles[pid] = fd, self.serial
+        return [row for row in rows if row[1] in self.handles]
+
+    def key(self, entry):
+        return ":".join(str(self.handles[pid][1]) for pid in entry["pids"])
+
+    def end(self, entry):
+        for pid in entry["pids"]:
+            try:
+                signal.pidfd_send_signal(self.handles[pid][0], signal.SIGKILL)
+            except OSError as error:
+                print(f"{entry['name']}: {error}", file=sys.stderr)
+
+
 def main(dry_run):
-    from PyQt6.QtCore import QLocale, QObject, QUrl, pyqtClassInfo, pyqtProperty, pyqtSignal, pyqtSlot
+    from PyQt6.QtCore import QLocale, QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
     from PyQt6.QtDBus import QDBusConnection, QDBusInterface
     from PyQt6.QtGui import QGuiApplication
     from PyQt6.QtQml import QQmlApplicationEngine
@@ -85,11 +151,20 @@ def main(dry_run):
         """Has KWin report the open windows, and bring ours to the front."""
         scripting = QDBusInterface("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", bus)
         scripting.call("unloadScript", NAME)
-        number = scripting.call("loadScript", str(UI / "windows.js"), NAME).arguments()[0]
-        QDBusInterface("org.kde.KWin", f"/Scripting/Script{number}", "org.kde.kwin.Script", bus).call("run")
+        result = scripting.call("loadScript", str(UI / "windows.js"), NAME)
+        if not result.arguments() or type(result.arguments()[0]) is not int or result.arguments()[0] < 0:
+            print("Could not load the window list:", result.errorMessage(), file=sys.stderr)
+            return None
+        number = result.arguments()[0]
+        reply = QDBusInterface("org.kde.KWin", f"/Scripting/Script{number}", "org.kde.kwin.Script", bus).call("run")
+        if reply.errorName():
+            print("Could not start the window list:", reply.errorMessage(), file=sys.stderr)
+            scripting.call("unloadScript", NAME)
+            return None
         return scripting
 
-    @pyqtClassInfo("D-Bus Interface", NAME)
+    processes = Processes()
+
     class Backend(QObject):
         changed = pyqtSignal()
         found = []
@@ -98,10 +173,12 @@ def main(dry_run):
         def applications(self):
             return self.found
 
-        @pyqtSlot(str)
-        def windows(self, text):
+        def windows(self, rows):
             relaunch = {"id": DESKTOP, "name": "Plasma", "icon": "start-here-kde-plasma", "pids": [], "frozen": False, "relaunch": True}
-            self.found = [*group(json.loads(text), QLocale().name()), relaunch]
+            apps = group(processes.update(rows), QLocale().name())
+            for entry in apps:
+                entry["id"] = processes.key(entry)
+            self.found = [*apps, relaunch]
             self.changed.emit()
 
         @pyqtSlot(str)
@@ -114,23 +191,23 @@ def main(dry_run):
                 elif entry["relaunch"]:
                     relaunch_desktop()
                 else:
-                    for pid in entry["pids"]:
-                        try:
-                            os.kill(pid, signal.SIGKILL)
-                        except (ProcessLookupError, PermissionError) as error:
-                            print(f"{entry['name']}: {error}", file=sys.stderr)
+                    processes.end(entry)
 
     if not bus.registerService(NAME):
-        watch()  # already open: only bring it to the front
-        return 0
+        # Never let a dry run bring a live Force Quit window to the front.
+        return 1 if dry_run or watch() is None else 0
     backend = Backend()
-    bus.registerObject("/ForceQuit", backend, QDBusConnection.RegisterOption.ExportAllSlots)
+    feed = window_feed(bus, backend.windows)
+    if not bus.registerObject("/ForceQuit", feed, QDBusConnection.RegisterOption.ExportAllSlots):
+        return 1
     engine = QQmlApplicationEngine()
     engine.setInitialProperties({"backend": backend})
     engine.load(QUrl.fromLocalFile(str(UI / "ForceQuit.qml")))
     if not engine.rootObjects():
         return 1
     scripting = watch()
+    if scripting is None:
+        return 1
     code = app.exec()
     scripting.call("unloadScript", NAME)
     return code

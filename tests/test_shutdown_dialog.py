@@ -80,3 +80,10 @@ def test_dialog_behaviour():
     if result.returncode == 77:
         pytest.skip("needs Plasma and the theme's glass module")
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_notification_monitor_ignores_unrelated_and_incomplete_messages():
+    watch = runpy.run_path(str(PROGRAM), run_name="program")["CloseWatch"]()
+    for text in ("", "bad", "null", "{}", '{"type":"method_call","payload":{"data":[]}}'):
+        assert watch.feed(text) is None
+    assert not watch.apps

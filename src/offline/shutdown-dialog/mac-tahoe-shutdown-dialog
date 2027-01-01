@@ -31,9 +31,15 @@ def stock(reason):
     print(f"Using Plasma's own screen: {reason}", file=sys.stderr)
     for folder in [*os.environ.get("XDG_DATA_DIRS", "").split(":"), "/usr/local/share", "/usr/share"]:
         service = Path(folder or "/usr/share", "dbus-1/services/org.kde.LogoutPrompt.service")
-        if service.is_file():
-            command = shlex.split(re.search(r"(?m)^Exec=(.+)$", service.read_text())[1])
-            os.execv(command[0], command)
+        if not service.is_file():
+            continue
+        try:
+            handoff = re.search(r"(?m)^Exec=(.+)$", service.read_text())
+            command = shlex.split(handoff[1]) if handoff else []
+            if command and not any(Path(arg).name == "mac-tahoe-shutdown-dialog" for arg in command):
+                os.execv(command[0], command)
+        except (OSError, ValueError):
+            continue
     sys.exit("Plasma's own screen was not found")
 
 
@@ -59,14 +65,20 @@ class CloseWatch:
 
     def feed(self, line):
         """Returns the notification's id once it is known."""
-        message = json.loads(line)
-        data = message.get("payload", {}).get("data", [])
-        if message["type"] == "method_call" and data[6].get("x-kde-eventId", {}).get("data") == "cancellogout":
-            self.cookie = message["cookie"]
-            names = re.findall(r"• (.+?)(?=<br|\n|$)", data[4])
-            self.apps = ", ".join(html.unescape(name).strip() for name in names)
-        elif message["type"] == "method_return" and self.cookie and message.get("reply_cookie") == self.cookie:
-            return data[0]
+        try:
+            message = json.loads(line)
+            data = message["payload"]["data"]
+            if message["type"] == "method_call" and data[6]["x-kde-eventId"]["data"] == "cancellogout":
+                names = re.findall(r"• (.+?)(?=<br|\n|$)", data[4])
+                self.cookie = message["cookie"]
+                self.apps = ", ".join(html.unescape(name).strip() for name in names)
+            elif (message["type"] == "method_return" and self.cookie
+                  and message.get("reply_cookie") == self.cookie and len(data) == 1
+                  and type(data[0]) is int and 0 < data[0] < 2**32):
+                self.cookie = None
+                return data[0]
+        except (KeyError, IndexError, TypeError, ValueError):
+            pass  # malformed or unrelated traffic must not terminate the prompt
         return None
 
 
@@ -140,14 +152,23 @@ def main(dry_run):
 
         @pyqtProperty(bool, constant=True)
         def reopenWindows(self):
-            mode = subprocess.run(["kreadconfig6", *config], capture_output=True, text=True).stdout.strip()
+            try:
+                mode = subprocess.run(["kreadconfig6", *config], capture_output=True, text=True,
+                                      check=True, timeout=3).stdout.strip()
+            except (OSError, subprocess.SubprocessError) as exc:
+                print(f"Could not read login mode: {exc}", file=sys.stderr, flush=True)
+                return True
             return mode != "emptySession"
 
         @pyqtSlot(str, bool)
         def confirmed(self, action, reopen):
             print(f"{action}, reopen windows: {reopen}", flush=True)
-            if not dry_run and reopen != self.reopenWindows:
-                subprocess.run(["kwriteconfig6", *config, "restorePreviousLogout" if reopen else "emptySession"])
+            if not dry_run and action != "sleep" and reopen != self.reopenWindows:
+                try:
+                    mode = "restorePreviousLogout" if reopen else "emptySession"
+                    subprocess.run(["kwriteconfig6", *config, mode], check=True, timeout=3)
+                except (OSError, subprocess.SubprocessError) as exc:
+                    print(f"Could not save login mode: {exc}", file=sys.stderr, flush=True)
 
     backend = Backend()
     engine = QQmlApplicationEngine()

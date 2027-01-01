@@ -14,7 +14,8 @@ from distro import global_menu_exporter_deps, gtk3_appmenu_module, qt6_plugins_d
 from log import note
 from paths import read_version
 import about_info
-from steps.clipboard import _desktop_exec
+from owned_assets import install as install_owned, remove_owned
+from steps.terminal import _desktop_arg, _write
 from steps._native_build import PLASMA_APPLET_SDK, cmake_build
 from steps._helpers import (
     DATA_HOME, HOME, build_dir, fail, ok, offline,
@@ -304,24 +305,25 @@ def _install_force_quit() -> None:
     """The window behind the menu's Force Quit item. Without it the item uses KWin's own tool."""
     folder, desktop = _force_quit_paths()
     try:
-        folder.mkdir(parents=True, exist_ok=True)
-        desktop.parent.mkdir(parents=True, exist_ok=True)
         for name in ("mac-tahoe-force-quit", "ForceQuit.qml", "windows.js", "warning.svg"):
-            shutil.copy2(FORCE_QUIT_SRC / name, folder / name)
-        desktop.write_text(FORCE_QUIT_DESKTOP.format(program=_desktop_exec(folder / "mac-tahoe-force-quit")), encoding="utf-8")
+            install_owned("force-quit", (FORCE_QUIT_SRC / name).read_bytes(), folder / name, _write)
+        entry = FORCE_QUIT_DESKTOP.format(program=_desktop_arg(folder / "mac-tahoe-force-quit"))
+        install_owned("force-quit", entry.encode(), desktop, _write)
     except OSError as exc:
-        warn(tr('Force Quit window could not be installed: {exc}', exc=exc))
+        fail(tr('Force Quit window could not be installed: {exc}', exc=exc))
         return
     _refresh_applications()
     ok(tr('Force Quit window installed (Meta+Alt+Esc)'))
 
 
 def _remove_force_quit() -> None:
-    folder, desktop = _force_quit_paths()
-    if not folder.is_dir() and not desktop.exists():
+    if not remove_owned("force-quit", DATA_HOME):
         return
-    shutil.rmtree(folder, ignore_errors=True)
-    desktop.unlink(missing_ok=True)
+    folder, _ = _force_quit_paths()
+    try:
+        folder.rmdir()
+    except OSError:
+        pass  # user-edited or unrelated items still occupy this directory
     _refresh_applications()
     ok(tr('Force Quit window removed'))
 
