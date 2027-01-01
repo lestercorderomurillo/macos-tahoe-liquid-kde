@@ -372,7 +372,7 @@ Window {
                     Layout.fillWidth: true
                     Layout.leftMargin: 6
                     Layout.topMargin: 16
-                    checked: root.backend.reopenWindows
+                    checked: root.backend?.reopenWindows ?? false
                     text: root.text(3)
                     implicitHeight: Math.max(16, reopenLabel.implicitHeight)
                     leftPadding: LayoutMirroring.enabled ? 0 : 22

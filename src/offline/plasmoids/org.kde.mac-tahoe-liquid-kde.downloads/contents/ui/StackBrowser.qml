@@ -107,7 +107,10 @@ FocusScope {
         id: tile
         anchors.fill: parent
         anchors.margins: 8
-        surfaceTint: Native.AdaptiveContrast.componentSurfaceTint(Window.window?.glass, tile, fillColor)
+        // Keep one readable material behind both the file names and the
+        // Quick Look toolbar, including on very transparent glass profiles.
+        surfaceTint: Qt.alpha(Kirigami.Theme.backgroundColor,
+            Math.max(0, (0.68 - fillColor.a) / Math.max(0.01, 1 - fillColor.a)))
         contentItem: Item {
             ColumnLayout {
                 id: layout

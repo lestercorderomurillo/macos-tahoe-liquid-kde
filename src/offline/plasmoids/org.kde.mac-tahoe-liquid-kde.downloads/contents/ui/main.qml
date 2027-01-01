@@ -221,6 +221,7 @@ PlasmoidItem {
         visualParent: root.fullRepresentationItem?.fanAnchor ?? null
         location: Plasmoid.location
         surfaces: browser.item?.surfaces ?? []
+        fixedForeground: content.Kirigami.Theme.textColor
         inputOnGlassOnly: false
         hideOnWindowDeactivate: !fan.dragging && !stack.dragging
         function alignFan() {
@@ -255,6 +256,10 @@ PlasmoidItem {
             readonly property string contrastProfile: "status.menu"
             implicitWidth: browser.item?.implicitWidth ?? fan.implicitWidth
             implicitHeight: browser.item?.implicitHeight ?? fan.implicitHeight
+            Layout.minimumWidth: Math.ceil(implicitWidth)
+            Layout.minimumHeight: Math.ceil(implicitHeight)
+            Layout.maximumWidth: Layout.minimumWidth
+            Layout.maximumHeight: Layout.minimumHeight
             width: implicitWidth
             height: implicitHeight
             Connections {
@@ -263,7 +268,10 @@ PlasmoidItem {
             }
             DownloadsFan {
                 id: fan
-                anchors.fill: parent
+                // Plasma may retain the first empty model's content height
+                // after the Wayland popup has grown to fit the loaded fan.
+                width: implicitWidth
+                height: implicitHeight
                 visible: !stack.showBrowser
                 customFolder: root.customFolder
                 files: recent
