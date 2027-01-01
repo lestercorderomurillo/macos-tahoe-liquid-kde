@@ -7,6 +7,64 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Experimental v0.120.0 candidate
+
+On 2027-01-01 on CachyOS, 173 installer, interface and catalog cases passed
+across focused runs. The layout sweep checked 11 views at 700 logical
+pixels across 16 languages and both editions with simulated Plasma
+instances. Another 199 checks covered Quick Look, stacks and language
+resources. The final focused Dock, layout, menu and dialog suite passed
+148 tests with existing Pillow deprecation warnings. These runs overlap.
+
+The 15 launcher checks that failed in the combined run passed with short
+test and runtime paths in a private mount namespace. A controlled repeat
+traced popup focus loss to KIO socket creation with a long runtime path.
+The native menu probe covered all eight snap targets and the transition
+from a text row into a diagram. Guest QML probes covered Force Quit and
+shutdown confirmation, countdown and cancellation with simulated actions.
+
+An isolated v0.119.0 checkout advanced to `a3d7d40e` with the normal
+Experimental updater and local release metadata and transport. It stayed
+clean, found no second update and offered no downgrade on Recommended.
+The companion wrapper verified a test archive with a temporary pin.
+
+### Installed desktop
+
+A disposable KDE neon 24.04 session used Plasma 6.8.1, Qt 6.11.1, Wayland
+and a single 1920 × 1080 virtual display. The backend installed v0.119.0
+and upgraded it to the light Tahoe candidate `a3d7d40e` with the existing
+layout preserved. Search opened Sound → Input. Meta+Alt+Esc opened Force
+Quit. Cancel kept the test Settings process alive and confirmation closed
+it. A file dragged from Dolphin to the Drop Shelf and back into a different
+folder matched the original byte for byte. Pinning Projects and returning
+to Downloads changed the active folder as expected.
+
+The Golden Gate install used `f8b791ff` with the dark appearance, explicit
+layout reset and shutdown dialog enabled. The final folder popup geometry
+from `e6b0bf47` was loaded directly into the guest applet and exercised
+after a Plasma restart. All four list rows fit above the Dock. Fan, grid,
+folder navigation, clearing the shelf, Quick Look and Spotlight were
+exercised. Tesseract 5.3.4 recovered the English text fixture exactly.
+The clipboard matched it. Dense screenshot text produced some mistakes.
+The snap diagram placed Settings at x=0, y=30 with size 960 × 971. A
+maximized Dolphin window ended three pixels above the floating Dock.
+The installed logout service opened its prompts and accepted cancellation.
+
+Full uninstall returned success and restarted Plasma. The Settings and
+Force Quit launchers, Force Quit payload and logout override were gone.
+The shutdown payload directory was empty. Both copies of the file and
+the image fixture remained intact.
+
+### Coverage limits
+
+The first older image was discarded after a Qt package mismatch. On the
+newer image the file indexer was suspended after its extractor failed to
+initialize XCB. The newer overlay used about 6.6 GiB in roughly 18 minutes
+including preparation. QEMU faulted on exit after the uninstall check and
+final capture. No physical multi-monitor, real power action or remote
+release check is claimed. The final popup change was tested in place.
+Publication and public channel verification require visual review first.
+
 ## Published Experimental v0.119.0 update
 
 On 2026-12-31 [workflow 53066171964](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53066171964)
