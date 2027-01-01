@@ -108,6 +108,10 @@ private Q_SLOTS:
             menu.popup(QPoint(20, 30));
             QTRY_VERIFY(zone->isVisible());
             QCOMPARE(zone->accessibleName(), name);
+            menu.setActiveAction(menu.actions().last());
+            QEnterEvent enter(QPointF(1, 1), QPointF(1, 1), QPointF(1, 1));
+            QApplication::sendEvent(zone, &enter);
+            QCOMPARE(menu.activeAction(), menu.actions().first());
             QTest::mouseMove(zone);
             QTest::keyClick(&menu, Qt::Key_Escape);
             QTRY_VERIFY(!menu.isVisible());

@@ -20,8 +20,8 @@
 class SnapZone final : public QToolButton
 {
 public:
-    SnapZone(QWidgetAction *strip, QAction *action, QWidget *parent)
-        : QToolButton(parent)
+    SnapZone(QMenu *menu, QWidgetAction *strip, QAction *action, QWidget *parent)
+        : QToolButton(parent), m_menu(menu), m_strip(strip)
     {
         setAccessibleName(action->text());
         setFocusPolicy(Qt::NoFocus);
@@ -57,10 +57,19 @@ protected:
         p.setPen(edge);
         p.drawRoundedRect(QRectF(rect()).adjusted(.5, .5, -.5, -.5), 3.5, 3.5);
     }
-    void enterEvent(QEnterEvent *event) override { QToolButton::enterEvent(event); update(); }
+    void enterEvent(QEnterEvent *event) override
+    {
+        QToolButton::enterEvent(event);
+        // The embedded widget receives mouse moves instead of the menu.
+        // Clear the previous text row and its preview when crossing into it.
+        m_menu->setActiveAction(m_strip);
+        update();
+    }
     void leaveEvent(QEvent *event) override { QToolButton::leaveEvent(event); update(); }
 
 private:
+    QMenu *const m_menu;
+    QWidgetAction *const m_strip;
     bool m_preview = false;
 };
 
@@ -82,7 +91,7 @@ inline void addSnapLayouts(QMenu *menu)
         for (int index = 0; index < names.size(); ++index) {
             auto *action = menu->findChild<QAction *>(names.at(index), Qt::FindDirectChildrenOnly);
             if (!action) continue;
-            auto *zone = new SnapZone(strip, action, diagrams);
+            auto *zone = new SnapZone(menu, strip, action, diagrams);
             zone->setObjectName(QStringLiteral("snap-") + names.at(index));
             grid->addWidget(zone, index / columns, index % columns);
             QObject::connect(menu, &QMenu::hovered, zone, [zone, action, group](QAction *current) {
