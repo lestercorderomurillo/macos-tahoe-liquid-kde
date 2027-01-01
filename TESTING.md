@@ -80,6 +80,38 @@ fixtures retained their original SHA-256 hashes. The overlay grew to
 about 3.1 GiB in 15 minutes. The guest powered off before QEMU faulted
 during host teardown.
 
+### Force Quit, session prompts and computer details
+
+On 2027-01-01, 257 focused About, screenshot, window control and Force
+Quit checks passed, plus six session prompt tests. The Qt tests checked
+centered text with compact values, wrapping of long processor names,
+checkbox and warning widths, cancellation, confirmation and countdown.
+Comparisons at 10 and 15 pt retained the original panel widths.
+
+An isolated KDE neon Wayland desktop (Plasma 6.8.1, Qt 6.11.1, SF Pro
+Text 10 pt, 1920 × 1080 at 100%) ran the light Tahoe and dark Golden
+Gate installers. The shared files matched Tahoe `3826938c` for light.
+Golden Gate `02e58790` used local Tahoe source with the final checkbox
+width limit from `f808d9c7` applied before installing the prompt.
+The guest Qt probe fit all 16 bundled checkbox labels on one line at
+desktop size, including French, Dutch and Turkish. English stayed at
+268 pixels in both builds. The wider test translation wrapped in bounds.
+
+Both installed editions displayed the unsaved-changes warning on one
+line and the English checkbox on one line in the full menu and all
+three timed prompts. Dry-run previews and cancellation left the session
+preference unchanged. The About preview used sample hardware data. An
+additional matched Tahoe pair used a short fixture with the previous
+and updated layouts. No real power action was requested.
+
+During the Tahoe install, Plasma crashed once in the KSvg frame mask
+path and restarted. The cause remains unresolved. The VM process was
+terminated during the first Golden Gate setup. The overlay passed
+`qemu-img check`. A fresh source export and wrapper staging completed
+the install on retry. The guest powered down before the host QEMU
+process faulted on exit. This review used a 4.4 GiB disposable overlay
+for about ten minutes, including the retry.
+
 ### Coverage limits
 
 The first older image was discarded after a Qt package mismatch. On the
