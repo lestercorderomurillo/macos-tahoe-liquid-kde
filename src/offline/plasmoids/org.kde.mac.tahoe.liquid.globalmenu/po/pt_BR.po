@@ -46,6 +46,9 @@ msgstr "&Desfazer"
 msgid "&View"
 msgstr "&Exibir"
 
+msgid "(not responding)"
+msgstr "(não está respondendo)"
+
 msgid "About %1"
 msgstr "Sobre %1"
 
@@ -97,6 +100,9 @@ msgstr "Inferior esquerdo"
 msgid "Bottom Right"
 msgstr "Inferior direito"
 
+msgid "Cancel"
+msgstr "Cancelar"
+
 msgid "Center"
 msgstr "Centralizar"
 
@@ -108,6 +114,9 @@ msgstr "Escolher…"
 
 msgid "Clear search"
 msgstr "Limpar busca"
+
+msgid "Close"
+msgstr "Fechar"
 
 msgid "Close %1"
 msgstr "Fechar %1"
@@ -148,6 +157,17 @@ msgstr "Desativado"
 msgid "Display Mode"
 msgstr "Modo de visualização"
 
+msgid "Do you want to force %1 selected app to quit?"
+msgid_plural "Do you want to force the %1 selected apps to quit?"
+msgstr[0] "Deseja forçar o encerramento de %1 aplicativo selecionado?"
+msgstr[1] "Deseja forçar o encerramento dos %1 aplicativos selecionados?"
+
+msgid "Do you want to force “%1” to quit?"
+msgstr "Deseja forçar o encerramento de “%1”?"
+
+msgid "Do you want to relaunch “%1”?"
+msgstr "Deseja reabrir “%1”?"
+
 msgid "Documents"
 msgstr "Documentos"
 
@@ -168,6 +188,12 @@ msgstr "Finder"
 
 msgid "Follow theme"
 msgstr "Seguir o tema"
+
+msgid "Force Quit"
+msgstr "Forçar encerramento"
+
+msgid "Force Quit Applications"
+msgstr "Forçar encerramento de aplicativos"
 
 msgid "Force Quit:"
 msgstr "Forçar encerramento:"
@@ -192,6 +218,9 @@ msgstr "Ajuda"
 
 msgid "Home"
 msgstr "Pasta pessoal"
+
+msgid "If an app doesn’t respond for a while, select its name and click %1."
+msgstr "Se um aplicativo não responder, selecione o nome e clique em %1."
 
 msgid "Left"
 msgstr "Esquerda"
@@ -267,6 +296,9 @@ msgstr "Itens Recentes"
 
 msgid "Recents"
 msgstr "Recentes"
+
+msgid "Relaunch"
+msgstr "Reabrir"
 
 msgid "Report a Bug…"
 msgstr "Relatar um erro…"
@@ -381,6 +413,15 @@ msgstr "Janela"
 
 msgid "Window Opacity"
 msgstr "Opacidade das janelas"
+
+msgid "You can open this window by pressing Meta-Alt-Escape."
+msgstr "Você pode abrir esta janela pressionando Meta-Alt-Escape."
+
+msgid "You will lose any unsaved changes."
+msgstr "As alterações não salvas serão perdidas."
+
+msgid "Your open apps will stay open."
+msgstr "Seus aplicativos abertos continuarão abertos."
 
 msgid "Zoom"
 msgstr "Ampliar"

@@ -45,6 +45,9 @@ msgstr "元に戻す(&U)"
 msgid "&View"
 msgstr "表示(&V)"
 
+msgid "(not responding)"
+msgstr "（応答なし）"
+
 msgid "About %1"
 msgstr "%1 について"
 
@@ -96,6 +99,9 @@ msgstr "左下"
 msgid "Bottom Right"
 msgstr "右下"
 
+msgid "Cancel"
+msgstr "キャンセル"
+
 msgid "Center"
 msgstr "中央に配置"
 
@@ -107,6 +113,9 @@ msgstr "選択する…"
 
 msgid "Clear search"
 msgstr "検索をクリア"
+
+msgid "Close"
+msgstr "閉じる"
 
 msgid "Close %1"
 msgstr "閉じる %1"
@@ -147,6 +156,16 @@ msgstr "無効"
 msgid "Display Mode"
 msgstr "表示モード"
 
+msgid "Do you want to force %1 selected app to quit?"
+msgid_plural "Do you want to force the %1 selected apps to quit?"
+msgstr[0] "選択した%1個のアプリケーションを強制終了しますか？"
+
+msgid "Do you want to force “%1” to quit?"
+msgstr "“%1”を強制終了しますか？"
+
+msgid "Do you want to relaunch “%1”?"
+msgstr "“%1”を再度開きますか？"
+
 msgid "Documents"
 msgstr "ドキュメント"
 
@@ -167,6 +186,12 @@ msgstr "Finder"
 
 msgid "Follow theme"
 msgstr "テーマに従う"
+
+msgid "Force Quit"
+msgstr "強制終了"
+
+msgid "Force Quit Applications"
+msgstr "アプリケーションの強制終了"
 
 msgid "Force Quit:"
 msgstr "強制退出:"
@@ -191,6 +216,9 @@ msgstr "ヘルプ"
 
 msgid "Home"
 msgstr "ホーム(H)"
+
+msgid "If an app doesn’t respond for a while, select its name and click %1."
+msgstr "アプリケーションがしばらく応答しない場合は、名前を選択して“%1”をクリックしてください。"
 
 msgid "Left"
 msgstr "左"
@@ -266,6 +294,9 @@ msgstr "最近使った項目"
 
 msgid "Recents"
 msgstr "最近の記事"
+
+msgid "Relaunch"
+msgstr "再度開く"
 
 msgid "Report a Bug…"
 msgstr "バグを報告…"
@@ -380,6 +411,15 @@ msgstr "ウインドウ"
 
 msgid "Window Opacity"
 msgstr "ウィンドウの不透明度"
+
+msgid "You can open this window by pressing Meta-Alt-Escape."
+msgstr "このウインドウはMeta-Alt-Escapeキーを押して開くことができます。"
+
+msgid "You will lose any unsaved changes."
+msgstr "保存されていない変更内容は失われます。"
+
+msgid "Your open apps will stay open."
+msgstr "開いているアプリケーションはそのまま残ります。"
 
 msgid "Zoom"
 msgstr "拡大する"

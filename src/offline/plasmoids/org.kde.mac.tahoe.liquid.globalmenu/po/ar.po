@@ -50,6 +50,9 @@ msgstr "&تراجع"
 msgid "&View"
 msgstr "&عرض"
 
+msgid "(not responding)"
+msgstr "(لا يستجيب)"
+
 msgid "About %1"
 msgstr "حول %1"
 
@@ -101,6 +104,9 @@ msgstr "أسفل اليسار"
 msgid "Bottom Right"
 msgstr "أسفل اليمين"
 
+msgid "Cancel"
+msgstr "ألغِ"
+
 msgid "Center"
 msgstr "توسيط"
 
@@ -112,6 +118,9 @@ msgstr "اختر…"
 
 msgid "Clear search"
 msgstr "مسح سجل البحث"
+
+msgid "Close"
+msgstr "أغلق"
 
 msgid "Close %1"
 msgstr "أغلق %1"
@@ -152,6 +161,21 @@ msgstr "معطّل"
 msgid "Display Mode"
 msgstr "وضع العرض"
 
+msgid "Do you want to force %1 selected app to quit?"
+msgid_plural "Do you want to force the %1 selected apps to quit?"
+msgstr[0] "هل تريد إنهاء التطبيقات المحددة (%1) إجباريًا؟"
+msgstr[1] "هل تريد إنهاء التطبيقات المحددة (%1) إجباريًا؟"
+msgstr[2] "هل تريد إنهاء التطبيقات المحددة (%1) إجباريًا؟"
+msgstr[3] "هل تريد إنهاء التطبيقات المحددة (%1) إجباريًا؟"
+msgstr[4] "هل تريد إنهاء التطبيقات المحددة (%1) إجباريًا؟"
+msgstr[5] "هل تريد إنهاء التطبيقات المحددة (%1) إجباريًا؟"
+
+msgid "Do you want to force “%1” to quit?"
+msgstr "هل تريد إنهاء “%1” إجباريًا؟"
+
+msgid "Do you want to relaunch “%1”?"
+msgstr "هل تريد إعادة تشغيل “%1”؟"
+
 msgid "Documents"
 msgstr "المستندات"
 
@@ -173,11 +197,17 @@ msgstr "Finder"
 msgid "Follow theme"
 msgstr "اتباع السمة"
 
+msgid "Force Quit"
+msgstr "إنهاء إجباري"
+
+msgid "Force Quit Applications"
+msgstr "إنهاء التطبيقات إجباريًا"
+
 msgid "Force Quit:"
-msgstr "القوة الإقلاع:"
+msgstr "إنهاء إجباري:"
 
 msgid "Force Quit…"
-msgstr "الإقلاع القسري…"
+msgstr "إنهاء إجباري…"
 
 msgid "Four Quarters"
 msgstr "أربعة أرباع"
@@ -196,6 +226,9 @@ msgstr "مساعدة"
 
 msgid "Home"
 msgstr "المنزل"
+
+msgid "If an app doesn’t respond for a while, select its name and click %1."
+msgstr "إذا لم يستجب تطبيق لفترة، فحدد اسمه وانقر على %1."
 
 msgid "Left"
 msgstr "اليسار"
@@ -271,6 +304,9 @@ msgstr "العناصر الأخيرة"
 
 msgid "Recents"
 msgstr "الأخيرة"
+
+msgid "Relaunch"
+msgstr "إعادة تشغيل"
 
 msgid "Report a Bug…"
 msgstr "بلغ عن علة…"
@@ -385,6 +421,15 @@ msgstr "نافذة"
 
 msgid "Window Opacity"
 msgstr "عتامة النوافذ"
+
+msgid "You can open this window by pressing Meta-Alt-Escape."
+msgstr "يمكنك فتح هذه النافذة بالضغط على Meta-Alt-Escape."
+
+msgid "You will lose any unsaved changes."
+msgstr "ستفقد أي تغييرات غير محفوظة."
+
+msgid "Your open apps will stay open."
+msgstr "ستبقى تطبيقاتك المفتوحة مفتوحة."
 
 msgid "Zoom"
 msgstr "زوم"
