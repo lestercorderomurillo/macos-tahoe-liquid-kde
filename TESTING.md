@@ -7,6 +7,32 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## General settings header for v0.120.1
+
+On 2027-01-01, the header regression test failed on v0.120.0 in both
+editions. After restoring the stack, all four focused header and
+navigation cases passed on CachyOS. The monitor, model and operating
+system shared the horizontal center of the hardware card at 700 and
+1000 logical pixels. The links were available while the hardware probe
+ran. A separate offscreen check covered the reported PRIME X870-P WIFI
+and CachyOS labels, a long model, Arabic text and an unknown operating
+system at 100%, 150% and 200% scale in both editions.
+
+A disposable KDE neon 24.04 guest ran Plasma 6.8.1 and Qt 6.11.1 on
+Wayland at 1920 × 1080, 100% scale and SF Pro Text 10 pt. The installed
+Settings launchers opened General in light Tahoe `4693b93a` and dark
+Golden Gate `72c96848`. The wrapper staged that local Tahoe source.
+Both copies of `general_settings.py` matched SHA-256 prefix
+`2254fb4e082a`. The focused captures showed the monitor above both
+centered labels, with all hardware rows and shortcuts visible. The
+original frames have SHA-256 prefixes `06a61a025b0f` and `937da2e5bc3a`
+respectively. Both launchers were removed after testing.
+
+This check used the existing guest desktop and installed the Settings
+launchers only. The guest powered down after 131 seconds. QEMU exited
+with status 139 during host teardown. The 1.2 GiB overlay passed
+`qemu-img check` and was removed.
+
 ## Published Experimental v0.120.0 update
 
 On 2027-01-01 [workflow 53201825541](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53201825541)
