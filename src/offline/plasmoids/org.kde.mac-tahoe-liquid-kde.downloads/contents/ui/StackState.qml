@@ -45,8 +45,8 @@ QtObject {
 
     function back() {
         if (previewing) preview = "";
-        else if (history.length) history = history.slice(0, -1);
         else if (shelfOpen) shelfOpen = false;
+        else if (history.length) history = history.slice(0, -1);
     }
 
     // External sources can offer a move by default. Take references only and

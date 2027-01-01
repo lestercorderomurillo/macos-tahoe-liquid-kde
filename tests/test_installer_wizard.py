@@ -182,7 +182,8 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QTabBar
 import cli, dock_preferences, general_settings, installer_choices, plasmoid_settings
 from installer_ui import _make_installer_bridge
-from wizard_window import InstallerWindow, SettingsSwitch
+from wizard_window import BootIconGrid, InstallerWindow, SettingsSwitch
+from boot_icons import LABELS
 
 # Hold back the hardware result. A new window must already have usable links.
 general_settings.load_device_information = lambda w: setattr(w, "general_device_information", None)
@@ -190,6 +191,8 @@ cli._theme_is_already_installed = lambda: True
 installer_choices.installed_choices = lambda **kwargs: installer_choices.defaults()
 sys.modules["PyQt6.QtQuickWidgets"] = None
 widgets = {"dock": {42: dock_preferences.DEFAULTS | {"_plugin": dock_preferences.DOCK_ICONS}},
+           "bar_shortcuts": {54: {"_plugin": plasmoid_settings.WIDGET_PREFIX + "battery"},
+                             55: {"_plugin": plasmoid_settings.WIDGET_PREFIX + "downloads"}},
            "control_center": {56: dict.fromkeys(plasmoid_settings.CONTROL_CENTER_FIELDS, True)}}
 plasmoid_settings.instances = lambda kind: widgets.get(kind, {})
 app = QApplication([])
@@ -226,6 +229,21 @@ assert search("Liquid Glass", "theme").objectName() == "materialBlend"
 field = search(window.t("Sort tasks"), "dock_bar", click=True)
 assert field.objectName() == "sortingStrategy" and window.scroll.verticalScrollBar().value() > 0
 assert window.section_buttons["dock_bar"].accessibleDescription() == window.t("Sort tasks")
+picker = search("Downloads", "bar_shortcuts")
+assert picker.objectName() == "widget-instance" and picker.currentData() == 55
+icon = search("openSUSE", "startup")
+assert icon.objectName() == "choice-boot_icon-opensuse-tumbleweed"
+grid = window.content.findChild(BootIconGrid)
+assert len(grid.buttons) == len(LABELS)
+for width in (1000, 700):
+    window.resize(width, 620)
+    QTest.qWait(40)
+    assert grid.y() < 55
+    assert window.scroll.horizontalScrollBar().maximum() == 0
+    for index, tile in enumerate(grid.buttons):
+        assert grid.rect().contains(tile.geometry())
+        assert not any(tile.geometry().intersects(other.geometry()) for other in grid.buttons[:index])
+        assert tile.isVisible()
 window.navigate_settings("dock_bar", widget=56, deep_link=True)
 QTest.qWait(20)
 assert not window.search.text() and window.page == "control_center"
@@ -1388,7 +1406,11 @@ assert window.content.findChild(QComboBox, 'menuIconPreset').isVisible()
 window.navigate_settings('dock_bar')
 QTest.qWait(50)
 assert window.content.findChild(QTabBar, 'dockTabs') is None
-assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 2
+panels = window.content.findChildren(QFrame, 'settingsOptionPanel')
+assert len(panels) == 3 + len(dock_preferences.SETTINGS_GROUPS)
+recovery = next(card for card in panels if card.findChild(QPushButton, 'reset-dock'))
+assert recovery.findChild(QPushButton, 'repair-missing-panels')
+assert not recovery.findChild(QComboBox, 'dock-visibility')
 captions = [label.text() for label in window.content.findChildren(QLabel)]
 for title in ('Dock preferences', 'Dock appearance', 'Network', 'Actions'):
     assert window.t(title) not in captions

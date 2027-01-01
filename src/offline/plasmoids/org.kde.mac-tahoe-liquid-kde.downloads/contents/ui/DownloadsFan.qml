@@ -101,7 +101,7 @@ FocusScope {
 
     Repeater {
         id: stack
-        model: fan.visible ? fan.files.entries : []
+        model: fan.visible || fan.dragging ? fan.files.entries : []
         delegate: FanEntry {
             required property int index
             required property var modelData

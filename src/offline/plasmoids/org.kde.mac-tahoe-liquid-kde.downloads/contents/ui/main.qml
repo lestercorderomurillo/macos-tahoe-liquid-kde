@@ -65,7 +65,7 @@ PlasmoidItem {
         id: recent
         folder: stack.folder
         opened: popup.visible && !stack.shelfOpen
-        frozen: fan.dragging || stack.dragging
+        frozen: fan.dragging || (stack.dragging && !stack.shelfOpen)
         browse: !stack.useFan
         limit: browse ? 80 : 7
     }
@@ -222,7 +222,7 @@ PlasmoidItem {
         location: Plasmoid.location
         surfaces: browser.item?.surfaces ?? []
         inputOnGlassOnly: false
-        hideOnWindowDeactivate: !recent.frozen
+        hideOnWindowDeactivate: !fan.dragging && !stack.dragging
         function alignFan() {
             if (!visible || !visualParent)
                 return;
@@ -246,7 +246,7 @@ PlasmoidItem {
             if (visible) {
                 Qt.callLater(alignFan);
                 if (!stack.showBrowser) fan.showFan();
-            } else if (!recent.frozen) {
+            } else if (!fan.dragging && !stack.dragging) {
                 stack.reset();
             }
         }

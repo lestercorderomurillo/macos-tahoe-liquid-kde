@@ -64,7 +64,7 @@ FocusScope {
         spacing: 6
         Text {
             Layout.fillWidth: true
-            text: pane.source.toString().split("/").pop()
+            text: ocr.fileName
             textFormat: Text.PlainText
             font.family: pane.textFamily
             font.bold: true
@@ -125,6 +125,7 @@ FocusScope {
             textFormat: TextEdit.PlainText
             readOnly: true
             selectByMouse: true
+            persistentSelection: true
             wrapMode: TextEdit.Wrap
             color: pane.ink
             background: null

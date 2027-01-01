@@ -26,9 +26,11 @@ FocusScope {
     readonly property var entries: shelf ? stateModel.shelf : files.entries
     readonly property var surfaces: [{x: tile.x, y: tile.y, width: tile.width, height: tile.height,
         radius: tile.cornerRadius, fill: tile.fillColor}]
+    readonly property int columns: grid ? Math.max(1, Math.floor((implicitWidth - 44) / 90)) : 1
+    readonly property int visibleRows: Math.min(grid ? 3 : 8, Math.ceil(entries.length / columns))
     implicitWidth: Math.min(Screen.desktopAvailableWidth - 32, stateModel.previewing ? 544 : grid ? 448 : 392)
     implicitHeight: Math.min(Screen.desktopAvailableHeight - 96,
-        stateModel.previewing ? 406 : 104 + (grid ? 3 * 96 : 8 * 36))
+        stateModel.previewing ? 406 : 108 + Math.max(72, visibleRows * view.cellHeight))
     focus: true
     Keys.onEscapePressed: {
         if (stateModel.previewing) stateModel.back();
@@ -56,13 +58,12 @@ FocusScope {
 
     function finishDrag(action: int, urls) {
         // Defer model changes until Qt has finished delivering the drag.
-        stateModel.dragging = false;
         if (shelf) {
             stateModel.finishDrop(action, urls);
-            if (!entries.length) dismissed();
-        } else if (action !== Qt.IgnoreAction) {
-            dismissed();
         }
+        const closeAfterDrag = shelf ? !stateModel.shelf.length : action !== Qt.IgnoreAction;
+        stateModel.dragging = false;
+        if (closeAfterDrag) dismissed();
     }
 
     component Command: QQC.AbstractButton {
@@ -117,11 +118,13 @@ FocusScope {
                     Layout.fillWidth: true
                     spacing: 6
                     Command {
+                        id: goBack
                         visible: panel.shelf || panel.stateModel.history.length > 0
                         text: i18n("Back")
                         symbol: "go-previous-symbolic"
                         onClicked: panel.stateModel.back()
                     }
+                    Item { visible: !goBack.visible; Layout.preferredWidth: goBack.implicitWidth }
                     Controls.ControlLabel {
                         id: title
                         Layout.fillWidth: true
@@ -147,7 +150,7 @@ FocusScope {
                     keyNavigationEnabled: true
                     boundsBehavior: Flickable.StopAtBounds
                     model: panel.entries
-                    cellWidth: Math.floor(width / Math.max(1, panel.grid ? Math.floor(width / 90) : 1))
+                    cellWidth: Math.floor(width / panel.columns)
                     cellHeight: panel.grid ? 96 : 36
                     QQC.ScrollBar.vertical: QQC.ScrollBar {}
                     onModelChanged: {

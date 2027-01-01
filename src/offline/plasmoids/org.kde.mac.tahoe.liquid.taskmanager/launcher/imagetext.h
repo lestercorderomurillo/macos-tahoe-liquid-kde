@@ -20,6 +20,7 @@ class ImageText : public QObject
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QUrl source READ source WRITE setSource NOTIFY sourceChanged)
+    Q_PROPERTY(QString fileName READ fileName NOTIFY sourceChanged)
     Q_PROPERTY(bool supported READ supported NOTIFY sourceChanged)
     Q_PROPERTY(State state READ state NOTIFY stateChanged)
     Q_PROPERTY(QString text READ text NOTIFY stateChanged)
@@ -29,6 +30,7 @@ public:
     using QObject::QObject;
     ~ImageText() override;
     QUrl source() const { return m_source; }
+    QString fileName() const { return m_source.fileName(); }
     void setSource(const QUrl &source);
     bool supported() const;
     State state() const { return m_state; }

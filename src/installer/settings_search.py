@@ -28,6 +28,7 @@ def build_index(translate, pages, panel_labels):
     import dock_preferences
     import launcher_preferences
     import system_menu_preferences
+    from boot_icons import LABELS as boot_icons
     from desktop_widget_settings import NAMES
     from plasmoid_settings import BAR_WIDGET_LABELS, CONTROL_CENTER_FIELDS
     from search_shortcuts import SPOTLIGHT
@@ -63,6 +64,7 @@ def build_index(translate, pages, panel_labels):
             "choice-firefox_swipe": ("Animate two-finger history swipes",),
             "general-system-settings": ("System Settings", "KDE"),
         },
+        "startup": {"choice-boot_icon-" + key: (label,) for key, label in boot_icons.items()},
         "menu_bar": {
             "choice-panel": ("Top bar",),
             "panel-contrast": ("Text and icon color", "Adapt to wallpaper"),
@@ -103,7 +105,7 @@ def build_index(translate, pages, panel_labels):
             "choice-button_position-keep": ("Keep my layout",),
         },
         "control_center": {key: (label,) for key, label in CONTROL_CENTER_FIELDS.items()},
-        "bar_shortcuts": {"widget-instance": ("Widget instance", *BAR_WIDGET_LABELS.values())},
+        "bar_shortcuts": {"widget-instance": ("Widget instance",)},
     }
     for page, forms in (("dock_bar", dock_preferences.SETTINGS_GROUPS),
                         ("preferences", launcher_preferences.FORMS),
@@ -124,6 +126,7 @@ def build_index(translate, pages, panel_labels):
             *(destination(key, labels) for key, labels in fields.items()),
             *(destination(panel, (panel_labels[panel],)) for panel in panels if panel != "layout"),
         ]
+    index["bar_shortcuts"].extend(destination("widget-instance", (label,)) for label in BAR_WIDGET_LABELS.values())
     return index
 
 

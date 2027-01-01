@@ -115,6 +115,9 @@ Item {
     find_card(panel, "Nested").forceActiveFocus()
     QTest.keyClick(window, Qt.Key.Key_Return)
     wait_for(lambda: names() == ["inside.txt"])
+    model.setProperty("shelfOpen", True)
+    model.back()
+    wait_for(lambda: names() == ["inside.txt"])
     QTest.keyClick(window, Qt.Key.Key_Backspace)
     wait_for(lambda: find_card(panel, "a #1.txt"))
     model.setProperty("viewMode", "list")
@@ -126,6 +129,7 @@ Item {
     wait_for(lambda: model.property("preview").fileName() == "b.txt")
     QTest.keyClick(window, Qt.Key.Key_Escape)
     wait_for(lambda: not model.property("previewing"))
+    assert window.activeFocusItem().property("fileName") == "b.txt"
     # An unavailable pin must never expose the shell's working directory.
     model.setProperty("shelfOpen", True)
     model.setProperty("rootFolder", QUrl.fromLocalFile(str(folder / "missing")))

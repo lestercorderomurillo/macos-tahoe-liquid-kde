@@ -526,6 +526,7 @@ def appearance_art(edition, mode):
 
 class AppearanceSample(IconStyleButton):
     """Keep the accent outline on the sample artwork, above its caption."""
+    wrap_caption = False
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -551,7 +552,50 @@ class AppearanceSample(IconStyleButton):
         font = self.font()
         font.setBold(self.isChecked())
         p.setFont(font)
-        p.drawText(self.rect().adjusted(0, h + 8, 0, 0), Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, self.text())
+        flags = Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
+        if self.wrap_caption:
+            flags |= Qt.TextFlag.TextWordWrap
+        p.drawText(self.rect().adjusted(0, h + 8, 0, 0), flags, self.text())
+
+
+class BootIconGrid(QWidget):
+    """Fit all startup choices to the Settings pane, including long distro names."""
+
+    def __init__(self):
+        super().__init__()
+        self.buttons = []
+        self.cell_width = 108
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+    def add_choice(self, button):
+        button.setParent(self)
+        button.wrap_caption = True
+        font = button.font()
+        font.setBold(True)
+        metrics = QFontMetrics(font)
+        longest = max(metrics.horizontalAdvance(word) for word in button.text().split())
+        self.cell_width = max(self.cell_width, longest + 8)
+        self.buttons.append(button)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if not self.buttons:
+            return
+        columns = min(len(self.buttons), max(1, self.width() // self.cell_width))
+        width = self.width() // columns
+        top = 0
+        for start in range(0, len(self.buttons), columns):
+            height = 0
+            for column, button in enumerate(self.buttons[start:start + columns]):
+                font = button.font()
+                font.setBold(True)
+                text = QFontMetrics(font).boundingRect(0, 0, width - 4, 4096, Qt.TextFlag.TextWordWrap, button.text())
+                button.setFixedSize(width - 4, button.iconSize().height() + 12 + text.height())
+                x = (self.width() - columns * width) // 2 + column * width + 2
+                button.move(self.width() - x - button.width() if self.isRightToLeft() else x, top)
+                height = max(height, button.height())
+            top += height + 8
+        self.setFixedHeight(top - 8)
 
 
 class ColorSwatch(AppliedChoice, QPushButton):
@@ -2370,7 +2414,7 @@ class InstallerWindow(OpaqueSurface):
         sidebar.addSpacing(12)
         self.section_list = QVBoxLayout()
         self.section_list.setSpacing(2)
-        section_scroll = QScrollArea()
+        section_scroll = self.section_scroll = QScrollArea()
         section_scroll.setWidgetResizable(True)
         section_scroll.setFrameShape(QFrame.Shape.NoFrame)
         section_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -2747,6 +2791,10 @@ class InstallerWindow(OpaqueSurface):
                     self.section_list.insertWidget(index, widget)
                 index += 1
         self.no_results.setVisible(not matches)
+        if self.settings_mode and not query and selected in matches:
+            button = self.section_buttons[selected]
+            QTimer.singleShot(0, lambda: self.section_scroll.ensureWidgetVisible(button, 0, 6)
+                              if not sip.isdeleted(button) and button.isChecked() else None)
         return matches
 
     def open_search_result(self, page=None):
@@ -2784,6 +2832,11 @@ class InstallerWindow(OpaqueSurface):
                     target = next((field for field in content.findChildren(QLineEdit)
                                    if field.property("preferenceKey") == key), None)
             if target is not None and target.isVisibleTo(content):
+                if key == "widget-instance":
+                    # Duplicate widget labels have the instance number appended.
+                    index = target.findText(hit.caption, Qt.MatchFlag.MatchStartsWith)
+                    if index >= 0:
+                        target.setCurrentIndex(index)
                 self.scroll.ensureWidgetVisible(target, 0, 22)
                 if target.isEnabled() and target.focusPolicy() != Qt.FocusPolicy.NoFocus:
                     target.setFocus(Qt.FocusReason.OtherFocusReason)
@@ -3048,7 +3101,8 @@ class InstallerWindow(OpaqueSurface):
         layout.setSpacing(4)
         selector_row = QWidget()
         selector = QHBoxLayout(selector_row)
-        selector.setContentsMargins(0, 0, 0, 0)
+        inset = SETTINGS_ROW_INSET if kind == "dock" else 0
+        selector.setContentsMargins(inset, 0, inset, 0)
         selector.addWidget(self.label("Widget instance"), 1)
         selector.addWidget(picker)
         layout.addWidget(selector_row)
@@ -4149,27 +4203,30 @@ class InstallerWindow(OpaqueSurface):
 
     def page_dock_settings(self):
         outer = self.body
+        outer.setSpacing(12)
+        section = QWidget()
+        sections = QVBoxLayout(section)
+        sections.setSpacing(12)
+        sections.setContentsMargins(0, 0, 0, 0)
+        self.panel_frames["layout"] = section
+        outer.addWidget(section)
         dock, form = self.preference_card()
-        self.panel_frames["layout"] = dock
-        outer.addWidget(dock)
-        layout_options = QWidget()
-        self.body = QVBoxLayout(layout_options)
-        self.body.setContentsMargins(0, 0, 0, 0)
-        self.body.setSpacing(form.spacing())
+        sections.addWidget(dock)
+        recovery, actions = self.preference_card()
+        self.body = form
         try:
-            self.page_layout()
+            self.page_layout(reset_layout=actions)
         finally:
             self.body = outer
-        layout_options.setEnabled(self.settings_baseline is not None)
-        form.addWidget(layout_options)
+        dock.setEnabled(self.settings_baseline is not None)
+        self.page_widget_preferences((("dock", None),), card_layout=sections)
+        self.page_widget_preferences((("trash", "Trash"),))
         repair = GlassButton(self.t("Repair a missing Dock or menu bar"))
         repair.setObjectName("repair-missing-panels")
         repair.setEnabled(getattr(self, "panel_repair_call", None) is None)
         repair.clicked.connect(self.repair_missing_panels)
-        form.addWidget(repair, alignment=Qt.AlignmentFlag.AlignRight)
-        form.addSpacing(6)
-        self.page_widget_preferences((("dock", None),), card_layout=form)
-        self.page_widget_preferences((("trash", "Trash"),))
+        actions.addWidget(repair, alignment=Qt.AlignmentFlag.AlignRight)
+        outer.addWidget(recovery)
 
     def page_menu_bar(self):
         from general_settings import link_group, settings_link
@@ -4420,8 +4477,16 @@ class InstallerWindow(OpaqueSurface):
         typed = TYPED_PREFERENCES.get(kind)
         if typed is not None:
             pages = dock_preferences.SETTINGS_GROUPS if kind == "dock" else typed.FORMS
+            groups = form
+            if kind == "dock":
+                groups.setSpacing(12)
             for label, labels in pages.items():
-                if form.count():
+                if kind == "dock":
+                    card, form = self.preference_card()
+                    groups.addWidget(card)
+                    if groups.count() == 1:
+                        shortcut_group = form
+                elif form.count():
                     self.preference_divider(form)
                 first_row = form.count()
                 for key, text in labels.items():
@@ -4590,7 +4655,7 @@ class InstallerWindow(OpaqueSurface):
             shortcut_row = QHBoxLayout()
             shortcut_row.addWidget(self.label("Activation shortcut"), 1)
             shortcut_row.addWidget(shortcut)
-            form.insertLayout(0, shortcut_row)
+            (shortcut_group if kind == "dock" else form).insertLayout(0, shortcut_row)
             controls["activationShortcut"] = shortcut
         if kind == "trash":
             storage = GlassButton(self.t("Trash Settings…"))
@@ -4920,9 +4985,12 @@ class InstallerWindow(OpaqueSurface):
         button.setFixedSize(size.width() + 6, size.height() + 12 + button.fontMetrics().height())
         button.setCheckable(True)
         group.addButton(button)
-        if selector.count():
-            selector.addStretch()
-        selector.addWidget(button)
+        if isinstance(selector, BootIconGrid):
+            selector.add_choice(button)
+        else:
+            if selector.count():
+                selector.addStretch()
+            selector.addWidget(button)
         return button
 
     def page_appearance(self):
@@ -5597,7 +5665,7 @@ class InstallerWindow(OpaqueSurface):
         settings.toggled.connect(route.setEnabled)
         self.body.addWidget(route)
 
-    def page_layout(self):
+    def page_layout(self, *, reset_layout=None):
         self.scale_selector("dock_scale", "Dock scale")
         row = QHBoxLayout()
         label = self.label("Dock visibility")
@@ -5645,7 +5713,11 @@ class InstallerWindow(OpaqueSurface):
                 row.addWidget(label, 1)
                 action.setAccessibleName(label.text())
                 row.addWidget(action)
-                self.body.addLayout(row)
+                if action is reset and reset_layout is not None:
+                    reset.setEnabled(self.settings_baseline is not None)
+                    reset_layout.addLayout(row)
+                else:
+                    self.body.addLayout(row)
             else:
                 self.body.addWidget(action, alignment=Qt.AlignmentFlag.AlignRight)
 
@@ -5913,8 +5985,12 @@ class InstallerWindow(OpaqueSurface):
         from boot_icons import render
 
         self.body.addWidget(self.label("Boot icon"))
-        strip, selector = self.image_gallery("Boot icon")
-        selector.setSpacing(3)
+        if self.settings_mode:
+            strip = selector = BootIconGrid()
+            strip.setAccessibleName(self.t("Boot icon"))
+        else:
+            strip, selector = self.image_gallery("Boot icon")
+            selector.setSpacing(3)
         self.body.addWidget(strip)
         group = QButtonGroup(strip)
         self.groups.append(group)
@@ -5950,13 +6026,15 @@ class InstallerWindow(OpaqueSurface):
 
         for key, caption in BOOT_ICONS.items():
             button = self.image_choice(selector, group, "choice-boot_icon-" + key, caption, sample(key))
-            button.setFixedWidth(max(button.width(), button.fontMetrics().horizontalAdvance(button.text()) + 8))
+            if not self.settings_mode:
+                button.setFixedWidth(max(button.width(), button.fontMetrics().horizontalAdvance(button.text()) + 8))
             button.setChecked(key == current)
             button.clicked.connect(lambda _, value=key: choose(value))
-            if key == current:
+            if key == current and not self.settings_mode:
                 QTimer.singleShot(0, lambda target=button: strip.ensureWidgetVisible(target, 4, 0)
                                   if not sip.isdeleted(target) else None)
-        strip.setFixedHeight(button.height() + strip.horizontalScrollBar().sizeHint().height())
+        if not self.settings_mode:
+            strip.setFixedHeight(button.height() + strip.horizontalScrollBar().sizeHint().height())
 
     def page_oled(self):
         if self.settings_mode:
