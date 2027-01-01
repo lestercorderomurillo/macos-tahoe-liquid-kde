@@ -5811,7 +5811,7 @@ class InstallerWindow(OpaqueSurface):
                 for x in (left, right):
                     painter.drawEllipse(QRectF(x, button_y - size/2, size, size).adjusted(1, 1, -1, -1))
                 continue
-            if not style_preview:
+            if not style_preview and not self.settings_mode:
                 painter.setBrush(QColor("#acacac" if dark else "#707070"))
                 painter.drawEllipse(target.adjusted(1, 1, -1, -1))
                 continue

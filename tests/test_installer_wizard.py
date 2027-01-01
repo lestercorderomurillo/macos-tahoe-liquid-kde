@@ -173,6 +173,95 @@ def test_spotlight_ai_default_and_override(monkeypatch, edition, default):
 
 
 @pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
+def test_settings_reveals_controls_and_keeps_navigation_interactive(repo, sandbox, edition):
+    script = r"""
+import sys
+from PyQt6 import sip
+from PyQt6.QtCore import Qt
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QTabBar
+import cli, dock_preferences, general_settings, installer_choices, plasmoid_settings
+from installer_ui import _make_installer_bridge
+from wizard_window import InstallerWindow, SettingsSwitch
+
+# Hold back the hardware result. A new window must already have usable links.
+general_settings.load_device_information = lambda w: setattr(w, "general_device_information", None)
+cli._theme_is_already_installed = lambda: True
+installer_choices.installed_choices = lambda **kwargs: installer_choices.defaults()
+sys.modules["PyQt6.QtQuickWidgets"] = None
+widgets = {"dock": {42: dock_preferences.DEFAULTS | {"_plugin": dock_preferences.DOCK_ICONS}},
+           "control_center": {56: dict.fromkeys(plasmoid_settings.CONTROL_CENTER_FIELDS, True)}}
+plasmoid_settings.instances = lambda kind: widgets.get(kind, {})
+app = QApplication([])
+bridge = _make_installer_bridge()
+bridge._language = "es"
+bridge.__class__.editionName = property(lambda _: sys.argv[1])
+bridge.checkForUpdates = lambda: None
+window = InstallerWindow(bridge, mode="settings")
+window.resize(700, 425)
+window.show()
+QTest.qWait(20)
+updates = window.content.findChild(QPushButton, "general-updates")
+assert updates.isVisible() and updates.isEnabled()
+general_settings.show_device_information(window, {"model": "Test device"})
+assert window.content.findChild(QLabel, "general-device-name").text() == "Test device"
+assert updates.isVisible() and updates.isEnabled()
+
+def search(query, page, *, click=False):
+    window.search.setText(query)
+    if click:
+        window.section_buttons[page].click()
+    else:
+        QTest.keyClick(window.search, Qt.Key.Key_Return)
+    QTest.qWait(30)
+    assert window.page == page, (query, window.page)
+    assert window.scroll.horizontalScrollBar().maximum() == 0
+    return app.focusWidget()
+
+original = dict(window.choices)
+tabs = search("microfono", "volume")
+assert isinstance(tabs, QTabBar) and tabs.currentIndex() == 1
+assert search("Output", "volume", click=True).currentIndex() == 0
+assert search("Liquid Glass", "theme").objectName() == "materialBlend"
+field = search(window.t("Sort tasks"), "dock_bar", click=True)
+assert field.objectName() == "sortingStrategy" and window.scroll.verticalScrollBar().value() > 0
+assert window.section_buttons["dock_bar"].accessibleDescription() == window.t("Sort tasks")
+window.navigate_settings("dock_bar", widget=56, deep_link=True)
+QTest.qWait(20)
+assert not window.search.text() and window.page == "control_center"
+assert window.section_buttons["menu_bar"].isChecked()
+assert window.choices == original
+
+# A style change must update the position samples before installation.
+window.navigate_settings("windows")
+left = dict(window.choice_widgets["button_position"])["left"]
+before = left.photo.pixmap.toImage()
+style = window.choices["window_controls"]
+window.select("window_controls", "flat" if style == "glassy" else "glassy")
+assert left.photo.pixmap.toImage() != before
+window.select("window_controls", style)
+for language in ("fr", "de", "pl", "uk"):
+    bridge._language = language
+    for page in ("widgets", "windows", "theme"):
+        window.navigate_settings(page)
+        for width in (900, 700):
+            window.resize(width, 425)
+            QTest.qWait(30)
+            assert window.scroll.horizontalScrollBar().maximum() == 0, (language, page, width)
+            for field in window.content.findChildren(SettingsSwitch):
+                if field.isVisible():
+                    assert field.height() >= field.heightForWidth(field.width()), field.text()
+window.close()
+sip.delete(window)
+"""
+    env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "MAC_TAHOE_NO_UPDATE_CHECK": "true",
+                        "PYTHONPATH": os.pathsep.join(("src/installer", "src/scripts"))}
+    result = subprocess.run([sys.executable, "-c", script, edition], cwd=repo, env=env, capture_output=True,
+                            text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
 def test_settings_sidebar_tracks_finder_transparency(repo, sandbox, edition):
     script = """
 import json, os

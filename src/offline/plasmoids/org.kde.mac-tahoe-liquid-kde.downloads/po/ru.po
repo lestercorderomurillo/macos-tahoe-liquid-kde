@@ -61,3 +61,6 @@ msgstr "Закрепить папку…"
 
 msgid "This folder is empty"
 msgstr "Эта папка пуста"
+
+msgid "Unavailable"
+msgstr "Недоступно"

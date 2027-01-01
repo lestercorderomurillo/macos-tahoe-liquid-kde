@@ -61,3 +61,6 @@ msgstr "Map vastmaken…"
 
 msgid "This folder is empty"
 msgstr "Deze map is leeg"
+
+msgid "Unavailable"
+msgstr "Niet beschikbaar"

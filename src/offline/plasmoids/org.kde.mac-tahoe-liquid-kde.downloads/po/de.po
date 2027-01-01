@@ -61,3 +61,6 @@ msgstr "Ordner anheften…"
 
 msgid "This folder is empty"
 msgstr "Dieser Ordner ist leer"
+
+msgid "Unavailable"
+msgstr "Nicht verfügbar"

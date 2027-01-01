@@ -61,3 +61,6 @@ msgstr "Klasörü sabitle…"
 
 msgid "This folder is empty"
 msgstr "Bu klasör boş"
+
+msgid "Unavailable"
+msgstr "Kullanılamıyor"

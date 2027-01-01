@@ -61,3 +61,6 @@ msgstr "Fixar pasta…"
 
 msgid "This folder is empty"
 msgstr "Esta pasta está vazia"
+
+msgid "Unavailable"
+msgstr "Indisponível"

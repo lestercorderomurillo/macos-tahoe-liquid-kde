@@ -61,3 +61,6 @@ msgstr "Épingler un dossier…"
 
 msgid "This folder is empty"
 msgstr "Ce dossier est vide"
+
+msgid "Unavailable"
+msgstr "Indisponible"

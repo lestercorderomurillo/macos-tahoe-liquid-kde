@@ -61,3 +61,6 @@ msgstr "फ़ोल्डर पिन करें…"
 
 msgid "This folder is empty"
 msgstr "यह फ़ोल्डर खाली है"
+
+msgid "Unavailable"
+msgstr "अनुपलब्ध"

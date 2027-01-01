@@ -61,3 +61,6 @@ msgstr "Fissa cartella…"
 
 msgid "This folder is empty"
 msgstr "Questa cartella è vuota"
+
+msgid "Unavailable"
+msgstr "Non disponibile"

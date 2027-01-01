@@ -184,7 +184,8 @@ FocusScope {
                     Controls.ControlLabel {
                         anchors.centerIn: parent
                         visible: !view.count && (panel.shelf || !panel.files.loading)
-                        text: panel.shelf ? i18n("Drop files here") : i18n("This folder is empty")
+                        text: panel.shelf ? i18n("Drop files here")
+                            : panel.files.unavailable ? i18n("Unavailable") : i18n("This folder is empty")
                     }
                 }
                 RowLayout {

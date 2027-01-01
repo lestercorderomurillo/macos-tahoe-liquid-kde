@@ -61,3 +61,6 @@ msgstr "تثبيت مجلد…"
 
 msgid "This folder is empty"
 msgstr "هذا المجلد فارغ"
+
+msgid "Unavailable"
+msgstr "غير متاح"

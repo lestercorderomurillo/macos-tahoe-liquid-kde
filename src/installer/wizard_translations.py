@@ -523,6 +523,11 @@ _UK_LABELS = {
 
 def wizard_translate(message, language):
     code = effective_language(language)
+    # Appearance labels denote automatic switching and transparent icons.
+    if message == "Auto" and code in {"ar", "ja", "pl"}:
+        return translate("Automatic", code)
+    if message == "Clear" and code in {"ar", "hi", "ja", "ko", "nl", "pl", "tr", "uk"}:
+        return translate("Transparent", code)
     if message in CATALOGS.get(code, {}):
         return CATALOGS[code][message]
     if code == "uk" and message in _UK_LABELS:

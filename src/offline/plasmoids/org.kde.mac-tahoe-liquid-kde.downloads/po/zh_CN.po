@@ -61,3 +61,6 @@ msgstr "固定文件夹…"
 
 msgid "This folder is empty"
 msgstr "此文件夹为空"
+
+msgid "Unavailable"
+msgstr "不可用"

@@ -61,3 +61,6 @@ msgstr "Закріпити теку…"
 
 msgid "This folder is empty"
 msgstr "Ця тека порожня"
+
+msgid "Unavailable"
+msgstr "Недоступно"

@@ -61,3 +61,6 @@ msgstr "Fijar carpeta…"
 
 msgid "This folder is empty"
 msgstr "Esta carpeta está vacía"
+
+msgid "Unavailable"
+msgstr "No disponible"

@@ -61,3 +61,6 @@ msgstr "フォルダを固定…"
 
 msgid "This folder is empty"
 msgstr "このフォルダは空です"
+
+msgid "Unavailable"
+msgstr "利用できません"

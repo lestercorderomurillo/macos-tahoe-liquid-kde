@@ -24,7 +24,7 @@ QtObject {
     readonly property bool showBrowser: !useFan || previewing
 
     function fileName(url: url): string {
-        const path = url.toString().replace(/\/+$/, "");
+        const path = url.toString().replace(/^file:\/\//, "").replace(/\/+$/, "");
         const name = path.slice(path.lastIndexOf("/") + 1);
         try {
             return decodeURIComponent(name) || "/";

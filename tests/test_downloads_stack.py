@@ -126,6 +126,12 @@ Item {
     wait_for(lambda: model.property("preview").fileName() == "b.txt")
     QTest.keyClick(window, Qt.Key.Key_Escape)
     wait_for(lambda: not model.property("previewing"))
+    # An unavailable pin must never expose the shell's working directory.
+    model.setProperty("shelfOpen", True)
+    model.setProperty("rootFolder", QUrl.fromLocalFile(str(folder / "missing")))
+    model.setProperty("shelfOpen", False)
+    wait_for(lambda: not files.property("loading"))
+    assert not names()
 
     def drop(urls, actions):
         mime = QMimeData()

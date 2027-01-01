@@ -61,3 +61,6 @@ msgstr "Przypnij folder…"
 
 msgid "This folder is empty"
 msgstr "Ten folder jest pusty"
+
+msgid "Unavailable"
+msgstr "Niedostępne"

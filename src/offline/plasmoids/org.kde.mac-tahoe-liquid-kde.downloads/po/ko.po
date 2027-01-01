@@ -61,3 +61,6 @@ msgstr "폴더 고정…"
 
 msgid "This folder is empty"
 msgstr "이 폴더는 비어 있습니다"
+
+msgid "Unavailable"
+msgstr "사용할 수 없음"

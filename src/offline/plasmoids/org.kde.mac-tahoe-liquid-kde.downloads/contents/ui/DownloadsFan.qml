@@ -135,7 +135,8 @@ FocusScope {
         x: Math.max(0, Math.min(fan.width - width, fan.originX - width / 2))
         y: fan.height - fan.pitch / 2 - height / 2
         padding: 6
-        text: fan.customFolder ? i18n("This folder is empty") : i18n("No completed downloads yet")
+        text: fan.files.unavailable ? i18n("Unavailable")
+            : fan.customFolder ? i18n("This folder is empty") : i18n("No completed downloads yet")
         background: Rectangle {
             radius: 4
             color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.92)

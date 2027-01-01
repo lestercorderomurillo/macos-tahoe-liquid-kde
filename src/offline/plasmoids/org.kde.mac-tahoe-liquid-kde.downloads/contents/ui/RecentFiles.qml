@@ -17,13 +17,14 @@ Loader {
     property int limit: 7
     property bool browse: false
     property int page: 0
-    readonly property bool hasNext: item?.hasNext ?? false
+    readonly property bool unavailable: !!item && !item.matchesFolder
+    readonly property bool hasNext: !unavailable && (item?.hasNext ?? false)
     readonly property bool loading: item?.status === FolderListModel.Loading
     onFolderChanged: page = 0
     onOpenedChanged: if (!opened) page = 0
     property bool opened: false
     property bool frozen: false
-    readonly property var entries: item?.entries ?? []
+    readonly property var entries: unavailable ? [] : item?.entries ?? []
 
     // Keep drag delegates alive through dismissal. A closed fan needs only
     // the folder URL, never a sorted model or a filesystem watch.
@@ -40,6 +41,8 @@ Loader {
         showDirsFirst: recent.browse
         sortReversed: false
 
+        property bool matchesFolder: true
+
         readonly property int limit: recent.limit
         readonly property int first: recent.page * limit
         property bool hasNext: false
@@ -49,6 +52,11 @@ Loader {
         function refresh() {
             if (frozen || status === FolderListModel.Loading)
                 return;
+            // Qt can silently fall back to the working directory without a
+            // folderChanged signal. Recheck the URL on every completed scan.
+            matchesFolder = folder.toString().replace(/\/+$/, "")
+                === recent.folder.toString().replace(/\/+$/, "");
+            if (!matchesFolder) return;
             const result = [];
             let skipped = 0;
             let more = false;
