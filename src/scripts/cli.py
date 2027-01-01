@@ -590,15 +590,40 @@ def auto_update_and_reexec(argv: list[str], prog: str = "install") -> None:
                 warn(f'Git maintenance could not finish: {exc}')
 
 
-def settings_release_path(commit):
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+_SETTINGS_RELEASE_ID = re.compile(r"[0-9a-f]{40}(?:-[1-9][0-9]{0,2})?")
+
+
+def settings_release_path(identity, root=None):
+    if not _SETTINGS_RELEASE_ID.fullmatch(identity):
         raise ValueError("Invalid release identity.")
-    return REPO_ROOT / "build" / ("settings-release-" + commit)
+    # After cancellation Settings still runs inside the prepared copy. Reuse
+    # its original storage only if both directories belong to the same repo.
+    from repository_history import git
+    root = root or REPO_ROOT
+    while (root.parent.name == "build" and root.name.startswith("settings-release-")
+           and _SETTINGS_RELEASE_ID.fullmatch(root.name.removeprefix("settings-release-"))):
+        parent = root.parent.parent
+        common = []
+        for directory in (root, parent):
+            result = git(directory, "rev-parse", "--show-toplevel", "--path-format=absolute", "--git-common-dir")
+            paths = result.stdout.splitlines()
+            if (result.returncode or len(paths) != 2 or paths[0] != str(directory)
+                    or (directory / ".git").is_symlink()):
+                raise ValueError("Invalid update location.")
+            common.append(paths[1])
+        if common[0] != common[1] or not (root / ".git").is_file():
+            raise ValueError("Unrelated update location.")
+        root = parent
+    return root / "build" / ("settings-release-" + identity)
 
 
-def _prepare_settings_release(commit, version):
+def _settings_update_error(reason):
+    print(f"MTTKDE_UPDATE_ERROR={reason}", file=sys.stderr)
+    return 1
+
+
+def _prepare_settings_release(commit, version, *, preserve=False):
     """Keep a verified Settings source for review, cancellation and later launches."""
-    destination = settings_release_path(commit)
 
     def checked(*args):
         result = _git(*args, capture=True)
@@ -607,49 +632,87 @@ def _prepare_settings_release(commit, version):
             raise ValueError(f"Git {args[0]} failed. {reason}")
         return result.stdout.strip()
 
-    created = False
-    try:
-        if destination.resolve() != destination or not _official_checkout():
-            raise ValueError("Unsafe update destination or changed repository origin.")
-        checked("check-ignore", "-q", "--", str(destination))
-        if not destination.exists():
-            checked("worktree", "add", "--detach", str(destination), commit)
-            created = True
+    def worktrees():
+        entries = checked("worktree", "list", "--porcelain", "-z").split("\0\0")
+        return [entry.split("\0") for entry in entries]
+
+    def verified(destination, records):
         # A previous review may have been cancelled. Never replace an occupied
         # directory or trust a checkout solely because it has the expected name.
-        records = checked("worktree", "list", "--porcelain", "-z").split("\0\0")
         expected = [f"worktree {destination}", f"HEAD {commit}", "detached"]
-        if not any(record.split("\0")[:3] == expected for record in records):
-            raise ValueError("The update destination is not the verified release worktree.")
+        if not any(record[:3] == expected for record in records):
+            return False
         common = checked("rev-parse", "--path-format=absolute", "--git-common-dir")
-        if (destination.resolve() != destination or (destination / ".git").is_symlink()
-                or not (destination / ".git").is_file()
-                or checked("-C", str(destination), "rev-parse", "--show-toplevel") != str(destination)
-                or checked("-C", str(destination), "rev-parse", "--path-format=absolute", "--git-common-dir") != common
-                or checked("-C", str(destination), "rev-parse", "HEAD") != commit
-                or checked("-C", str(destination), "status", "--porcelain", "--untracked-files=all", "--ignored")
-                or (destination / "VERSION").read_text().strip() != version
-                or not (destination / "installer").is_file()
-                or (destination / "installer").is_symlink()):
-            raise ValueError("The prepared release is incomplete or has local changes.")
-    except (OSError, RuntimeError, ValueError) as exc:
+        return (destination.resolve() == destination and not (destination / ".git").is_symlink()
+                and (destination / ".git").is_file()
+                and checked("-C", str(destination), "rev-parse", "--show-toplevel") == str(destination)
+                and checked("-C", str(destination), "rev-parse", "--path-format=absolute", "--git-common-dir") == common
+                and checked("-C", str(destination), "rev-parse", "HEAD") == commit
+                and not checked("-C", str(destination), "status", "--porcelain", "--untracked-files=all", "--ignored")
+                and (destination / "VERSION").read_text().strip() == version
+                and (destination / "installer").is_file()
+                and not (destination / "installer").is_symlink())
+
+    created = False
+    try:
+        if not _official_checkout():
+            raise ValueError("The repository origin changed.")
+        # Only the explicit preserve action may choose a different location.
+        # Check existing copies first so retrying a cancelled review reuses one.
+        base = settings_release_path(commit)
+        records = worktrees()
+        for number in range(1000 if preserve else 1):
+            identity = f"{commit}-{number}" if number else commit
+            destination = base.with_name("settings-release-" + identity)
+            if destination.resolve() != destination:
+                raise ValueError("Unsafe update destination.")
+            checked("-C", str(base.parent.parent), "check-ignore", "-q", "--", str(destination))
+            if not destination.exists():
+                # A moved or unavailable worktree can still own this path.
+                if any(record[0] == f"worktree {destination}" for record in records):
+                    continue
+                checked("worktree", "add", "--detach", str(destination), commit)
+                created = True
+                records = worktrees()
+            if verified(destination, records):
+                print(f"MTTKDE_UPDATE_READY={identity}")
+                return 0
+            if created:
+                raise ValueError("The prepared release is incomplete or has local changes.")
+        return _settings_update_error("occupied")
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         if created:
             # Never force removal if files appeared during verification.
             _git("worktree", "remove", str(destination), capture=True)
         print(f"Could not prepare Tahoe v{version}. {exc}", file=sys.stderr)
-        return 1
-    print(f"MTTKDE_UPDATE_READY={commit}")
-    return 0
+        return _settings_update_error("verification")
+
+
+def _local_path_occupied(name):
+    # An ignored file can also block a new directory. Stop at symlinks
+    # instead of testing for paths outside the checkout.
+    path = REPO_ROOT
+    for part in name.split("/"):
+        path /= part
+        if path.is_symlink():
+            return True
+        if not path.exists():
+            return False
+        if not path.is_dir():
+            return True
+    return True
 
 
 def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool = False) -> int:
+    settings = update_only and os.environ.get("MTTKDE_SETTINGS_UPDATE") == "1"
+    preserve = settings and os.environ.get("MTTKDE_SETTINGS_PRESERVE") == "1"
     if not _official_checkout():
         if update_only:
             print("This copy is updated by its package or fork maintainer.", file=sys.stderr)
-        return 1
+        return _settings_update_error("verification") if settings else 1
     current = read_version().strip()
-    if not re.fullmatch(r"\d+\.\d+(?:\.\d+|rc[1-9]\d*)", current):
-        return 1
+    if not preserve and not re.fullmatch(r"\d+\.\d+(?:\.\d+|rc[1-9]\d*)", current):
+        return _settings_update_error("version") if settings else 1
     details = {}
     latest = fetch_latest_release(details=details) if update_only else fetch_latest_release()
     from repository_cache import hint
@@ -658,15 +721,25 @@ def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool 
         if update_only:
             print(details.get("error") or "Invalid GitHub release response.", file=sys.stderr)
         return 1
-    settings = update_only and os.environ.get("MTTKDE_SETTINGS_UPDATE") == "1"
-    requested = os.environ.get("MTTKDE_SETTINGS_VERSION")
-    if settings and requested and (latest != requested or parse_semver(latest) < parse_semver(current)):
-        print("The selected release changed. Check for updates again.", file=sys.stderr)
-        return 1
+    if settings:
+        # Local edits can make VERSION newer than the installed desktop. Only
+        # an isolated update can ignore it, and never downgrade the desktop.
+        from release_updates import _installed_version
+        from settings_launcher import _installed_source_record
+        if not latest or latest != os.environ.get("MTTKDE_SETTINGS_VERSION"):
+            return _settings_update_error("changed")
+        try:
+            installed = _installed_version(_installed_source_record().with_name("installed-version"), current)
+        except (OSError, ValueError):
+            return _settings_update_error("verification")
+        if parse_semver(latest) < parse_semver(installed):
+            return _settings_update_error("changed")
+        if not preserve and parse_semver(latest) < parse_semver(current):
+            return _settings_update_error("version")
     # Settings compares against the installed desktop, which may trail a
     # checkout already advanced by git pull. Never reopen local edits as a
     # verified release just because the working VERSION file matches.
-    review_existing = settings and requested and latest == current
+    review_existing = settings and (preserve or latest == current)
     if not review_existing and (not latest or parse_semver(latest) <= parse_semver(current)):
         if update_only:
             print(f"v{current}: no newer release on this channel.")
@@ -694,25 +767,38 @@ def _update_published_checkout(argv: list[str], prog: str, *, update_only: bool 
     commit = target.stdout.strip() if target is not None else ""
     version = git_ok("show", commit + ":VERSION") if re.fullmatch(r"[0-9a-f]{40}", commit) else None
     if version is None or version.stdout.strip() != latest:
+        if settings:
+            return _settings_update_error("verification")
         warn(tr('Could not verify the published update — keeping the current checkout'))
         return 1
     if settings:
         status = _checkout_status()
-        if status is None:
-            print("Could not verify the current checkout. Refresh to try again.", file=sys.stderr)
-            return 1
         head = git_ok("rev-parse", "HEAD")
-        if head is None:
-            print("Could not verify the current commit.", file=sys.stderr)
-            return 1
-        if status or (review_existing and head.stdout.strip() != commit):
+        if status is None or head is None:
+            return _settings_update_error("verification")
+        if preserve or status or (review_existing and head.stdout.strip() != commit):
+            return _prepare_settings_release(commit, latest, preserve=preserve)
+    ancestry = _git("merge-base", "--is-ancestor", "HEAD", commit, capture=True)
+    if settings:
+        if ancestry is None or ancestry.returncode not in (0, 1):
+            return _settings_update_error("verification")
+        if ancestry.returncode == 1:
             return _prepare_settings_release(commit, latest)
-    if git_ok("merge-base", "--is-ancestor", "HEAD", commit) is None:
+        # Ignored files are absent from git status. Protect them when a release
+        # starts tracking one, while still rejecting genuine merge failures.
+        added = git_ok("diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", "HEAD", commit, "--")
+        if added is None:
+            return _settings_update_error("verification")
+        if any(_local_path_occupied(name) for name in added.stdout.split("\0") if name):
+            return _prepare_settings_release(commit, latest)
+    elif ancestry is None or ancestry.returncode:
         note(tr('Update available: {current} → {latest}', current=current, latest=latest))
         note(tr('Keeping local commits: the release is not a fast-forward'))
         return 1
     if (not _official_checkout() or not _repo_is_clean_git_checkout()
             or git_ok("merge", "--ff-only", "--no-overwrite-ignore", commit) is None):
+        if settings:
+            return _settings_update_error("local")
         warn(tr('Could not apply the published update — keeping the current checkout'))
         print("  https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v" + latest)
         return 1

@@ -26,8 +26,10 @@ def commit(root, message):
 
 @pytest.fixture
 def releases(tmp_path, monkeypatch):
-    for key in ('MAC_TAHOE_NO_UPDATE_CHECK', 'MAC_TAHOE_UPDATED'):
+    for key in ('MAC_TAHOE_NO_UPDATE_CHECK', 'MAC_TAHOE_UPDATED', 'GOLDEN_GATE_TAHOE_SOURCE',
+                'MTTKDE_SETTINGS_UPDATE', 'MTTKDE_SETTINGS_VERSION', 'MTTKDE_SETTINGS_PRESERVE'):
         monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     remote = tmp_path / 'published'
     remote.mkdir()
     git(remote, 'init', '-q')
@@ -43,19 +45,33 @@ def releases(tmp_path, monkeypatch):
     new = commit(remote, 'new release')
     git(remote, 'tag', 'v0.61.10')
     monkeypatch.setattr(cli, 'REPO_ROOT', local)
-    monkeypatch.setattr(cli, 'read_version', lambda: (local / 'VERSION').read_text().strip())
+    monkeypatch.setattr(cli, 'read_version', lambda: (cli.REPO_ROOT / 'VERSION').read_text().strip())
     monkeypatch.setattr(cli, 'fetch_latest_release', lambda: '0.61.10')
     fetches = []
     def local_git(*args, **kwargs):
         if args[0] == 'fetch':
             fetches.append(args)
             args = ('fetch', '--no-tags', str(remote), args[-1])
-        return subprocess.run(['git', '-C', str(local), *args], text=True,
+        return subprocess.run(['git', '-C', str(cli.REPO_ROOT), *args], text=True,
                               capture_output=True, check=False)
     monkeypatch.setattr(cli, '_git', local_git)
     restarts = []
     monkeypatch.setattr(cli.os, 'execv', lambda *args: restarts.append(args))
     return local, remote, old, new, fetches, restarts
+
+
+@pytest.fixture
+def settings_update(releases, monkeypatch, capsys):
+    monkeypatch.setenv("MTTKDE_SETTINGS_UPDATE", "1")
+    monkeypatch.setenv("MTTKDE_SETTINGS_VERSION", "0.61.10")
+    monkeypatch.setattr(cli, "fetch_latest_release", lambda **kw: "0.61.10")
+
+    def update():
+        rc = cli._update_published_checkout([], "installer", update_only=True)
+        captured = capsys.readouterr()
+        return rc, captured.out.strip(), captured.err.strip()
+
+    return update
 
 
 @pytest.mark.parametrize('state', ['clean', 'modified', 'staged', 'untracked', 'deleted',
@@ -172,6 +188,158 @@ def test_settings_update_isolates_local_changes(releases, monkeypatch, capsys, c
     finally:
         if (target / ".git").is_file():
             git(local, "worktree", "remove", "--force", str(target))
+
+
+@pytest.mark.parametrize("case", ["clean", "preserve", "diverged", "ignored", "ignored-parent",
+                                  "version", "occupied", "edited", "moved"])
+def test_settings_update_handles_local_history(releases, settings_update, monkeypatch, case):
+    from settings_launcher import _installed_source_record
+
+    local, remote, old, new, _, _ = releases
+    if case == "diverged":
+        (local / "installer").write_text("locally committed")
+        old = commit(local, "local work")
+    elif case in ("ignored", "ignored-parent"):
+        (local / ".git/info/exclude").write_text("notes.local\n")
+        (local / "notes.local").write_text("private")
+        added = "notes.local" if case == "ignored" else "notes.local/file"
+        (remote / added).parent.mkdir(exist_ok=True)
+        (remote / added).write_text("published")
+        new = commit(remote, "start tracking notes")
+        git(remote, "tag", "-f", "v0.61.10")
+    elif case == "version":
+        record = _installed_source_record().with_name("installed-version")
+        record.parent.mkdir(parents=True)
+        record.write_text("0.61.9")
+        (local / "VERSION").write_text("2.0.0")
+        assert "MTTKDE_UPDATE_ERROR=version" in settings_update()[2].splitlines()
+    elif case in ("occupied", "edited", "moved"):
+        (local / "installer").write_text("working copy")
+    if case == "clean":
+        assert settings_update()[0] == 0
+        assert git(local, "rev-parse", "HEAD") == new
+        assert not (local / "build").exists()
+        return
+
+    before = git(local, "status", "--porcelain")
+    branch = git(local, "symbolic-ref", "HEAD")
+    installer = (local / "installer").read_text()
+    version = (local / "VERSION").read_text()
+    target = cli.settings_release_path(new)
+    moved = target.with_name("moved")
+    identifier = new
+    try:
+        if case in ("occupied", "edited", "moved"):
+            if case != "occupied":
+                assert settings_update() == (0, "MTTKDE_UPDATE_READY=" + new, "")
+            else:
+                target.mkdir(parents=True)
+            (target / "installer").write_text("unrelated")
+            if case == "moved":
+                target.rename(moved)
+            rc, out, error = settings_update()
+            assert rc and not out and "MTTKDE_UPDATE_ERROR=occupied" in error.splitlines()
+            identifier += "-1"
+        if case in ("preserve", "version", "occupied", "edited", "moved"):
+            monkeypatch.setenv("MTTKDE_SETTINGS_PRESERVE", "1")
+        for _ in range(2):
+            assert settings_update() == (0, "MTTKDE_UPDATE_READY=" + identifier, "")
+            ready = cli.settings_release_path(identifier, local)
+            assert git(ready, "rev-parse", "HEAD") == new
+            assert (ready / "installer").read_text() == "# new installer\n"
+            assert git(local, "symbolic-ref", "HEAD") == branch
+            assert git(local, "rev-parse", "HEAD") == old
+            assert git(local, "status", "--porcelain") == before
+            assert (local / "installer").read_text() == installer
+            assert (local / "VERSION").read_text() == version
+            assert not git(local, "stash", "list")
+            if case in ("ignored", "ignored-parent"):
+                assert (local / "notes.local").read_text() == "private"
+                assert (ready / added).read_text() == "published"
+            if case in ("occupied", "edited"):
+                assert (target / "installer").read_text() == "unrelated"
+            if case == "moved":
+                assert not target.exists() and (moved / "installer").read_text() == "unrelated"
+    finally:
+        if moved.is_dir():
+            moved.rename(target)
+        for path in (target, target.with_name(target.name + "-1")):
+            if (path / ".git").is_file():
+                git(local, "worktree", "remove", "--force", str(path))
+
+
+def test_preserve_retry_from_cancelled_review_reuses_verified_copy(releases, settings_update, monkeypatch):
+    local, _, _, new, _, _ = releases
+    monkeypatch.setenv("MTTKDE_SETTINGS_PRESERVE", "1")
+    ready = cli.settings_release_path(new)
+    try:
+        expected = (0, "MTTKDE_UPDATE_READY=" + new, "")
+        assert settings_update() == expected
+        monkeypatch.setattr(cli, "REPO_ROOT", ready)
+        assert cli.settings_release_path(new) == ready
+        assert settings_update() == expected
+        assert not (ready / "build").exists()
+    finally:
+        if (ready / ".git").is_file():
+            git(local, "worktree", "remove", str(ready))
+
+
+def test_release_directory_name_alone_does_not_authorize_parent(releases):
+    local, _, _, new, _, _ = releases
+    unrelated = cli.settings_release_path(new, local)
+    unrelated.mkdir(parents=True)
+    git(unrelated, "init", "-q")
+    with pytest.raises(ValueError):
+        cli.settings_release_path(new, unrelated)
+
+
+@pytest.mark.parametrize("case", ["merge-base", "diff", "merge", "unselected", "changed",
+                                  "downgrade", "symlink", "fork", "bad-tag"])
+def test_settings_update_fails_closed(releases, settings_update, monkeypatch, case):
+    from settings_launcher import _installed_source_record
+
+    local, remote, old, new, fetches, _ = releases
+    if case in ("merge-base", "diff", "merge"):
+        original = cli._git
+        monkeypatch.setattr(cli, "_git", lambda *args, **kw:
+                            subprocess.CompletedProcess(args, 128, "", "broken history")
+                            if args[0] == case else original(*args, **kw))
+    else:
+        monkeypatch.setenv("MTTKDE_SETTINGS_PRESERVE", "1")
+    if case == "unselected":
+        monkeypatch.delenv("MTTKDE_SETTINGS_VERSION")
+    elif case == "changed":
+        monkeypatch.setenv("MTTKDE_SETTINGS_VERSION", "0.61.11")
+    elif case == "downgrade":
+        record = _installed_source_record().with_name("installed-version")
+        record.parent.mkdir(parents=True)
+        record.write_text("0.62.0")
+    elif case == "symlink":
+        (local / "build").symlink_to(remote, target_is_directory=True)
+    elif case == "fork":
+        git(local, "remote", "set-url", "origin", "https://github.com/downstream/tahoe.git")
+    elif case == "bad-tag":
+        git(remote, "tag", "-f", "v0.61.10", old)
+    rc, out, error = settings_update()
+    assert rc and "MTTKDE_UPDATE_READY" not in out
+    assert git(local, "rev-parse", "HEAD") == old
+    assert not list((local / "build").glob("settings-release-*"))
+    if case in ("unselected", "changed", "downgrade"):
+        assert "MTTKDE_UPDATE_ERROR=changed" in error.splitlines()
+        assert not fetches
+    if case in ("fork", "bad-tag", "merge-base", "diff", "symlink"):
+        assert "MTTKDE_UPDATE_ERROR=verification" in error.splitlines()
+
+
+@pytest.mark.parametrize("guard", ["GOLDEN_GATE_TAHOE_SOURCE", "MAC_TAHOE_NO_UPDATE_CHECK"])
+def test_preserve_respects_update_opt_out(releases, settings_update, monkeypatch, guard):
+    local, _, old, _, fetches, _ = releases
+    monkeypatch.setenv("MTTKDE_SETTINGS_PRESERVE", "1")
+    monkeypatch.setenv(guard, "true")
+    monkeypatch.setattr(installer_ui, "drop_root_to_invoking_user", lambda: 0)
+    assert installer_ui.main(["--update"]) != 0
+    assert not fetches and git(local, "rev-parse", "HEAD") == old
+    assert not (local / "build").exists()
 
 
 def test_edit_during_fetch_prevents_update(releases, monkeypatch):

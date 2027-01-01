@@ -432,33 +432,18 @@ def _make_installer_bridge():
     class _UpdateInstallThread(QThread):
         result = pyqtSignal(str)
 
-        def __init__(self, parent, clean_project=None):
+        def __init__(self, parent, preserve):
             super().__init__(parent)
-            self.clean_project = clean_project
+            self.preserve = preserve
             self.prepared_launcher = None
             self.requested_version = parent.requested_update
 
         def run(self) -> None:
             if self.parent().settings_updates:
-                from release_updates import save_local_changes, update_env, update_launcher
+                from release_updates import prepare_settings_update
                 try:
-                    if self.clean_project:
-                        save_local_changes(self.clean_project)
-                        self.result.emit("")
-                        return
-                    env = update_env() | {"MTTKDE_SETTINGS_UPDATE": "1",
-                                          "MTTKDE_SETTINGS_VERSION": self.requested_version}
-                    proc = subprocess.run([sys.executable, str(update_launcher()), "--update"],
-                                          env=env, capture_output=True, text=True, timeout=180)
-                    message = (proc.stdout + proc.stderr).strip()
-                    if proc.returncode == 0:
-                        ready = re.fullmatch(r"MTTKDE_UPDATE_READY=([0-9a-f]{40})", proc.stdout.strip())
-                        if ready:
-                            from cli import settings_release_path
-                            self.prepared_launcher = settings_release_path(ready[1]) / "installer"
-                        elif "MTTKDE_UPDATE_READY" in proc.stdout:
-                            raise ValueError("Invalid prepared release response.")
-                    self.result.emit("" if proc.returncode == 0 else message or "Update failed.")
+                    self.prepared_launcher = prepare_settings_update(self.requested_version, preserve=self.preserve)
+                    self.result.emit("")
                 except (OSError, ValueError, subprocess.SubprocessError) as exc:
                     self.result.emit(str(exc))
                 return
@@ -771,20 +756,13 @@ def _make_installer_bridge():
             self.updateChecked.emit(thread.status)
             thread.deleteLater()
 
-        @pyqtSlot()
-        def updateInstaller(self):
-            self._start_update_worker()
-
-        def cleanLocalUpdate(self, project):
-            self._start_update_worker(project)
-
         def preparedUpdateLauncher(self):
             return self._update_install_thread.prepared_launcher if self._update_install_thread else None
 
-        def _start_update_worker(self, project=None):
+        def updateInstaller(self, preserve=False):
             if self._running or (self._update_install_thread and self._update_install_thread.isRunning()):
                 return
-            self._update_install_thread = _UpdateInstallThread(self, project)
+            self._update_install_thread = _UpdateInstallThread(self, preserve)
             self._update_install_thread.result.connect(self.settingsUpdateFinished)
             if not self.settings_updates:
                 self._update_install_thread.finished.connect(self.updateReturned)
@@ -1010,7 +988,7 @@ def _launch_preview_pyqt(uninstall=False, *, mode="install", section=None, widge
         if read_version() == review_version:
             window.open_settings_operation("summary", reinstall=True, update_version=review_version)
         else:
-            window.update_message = "The selected release could not be loaded."
+            window.update_message = "The available version changed. Check for updates again."
             window.render()
     app.aboutToQuit.connect(bridge.waitForUpdateWorkers)
 

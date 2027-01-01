@@ -2250,8 +2250,6 @@ class InstallerWindow(OpaqueSurface):
         self.showing_general = False
         self.update_message = ""
         self.update_details = ""
-        self.blocked_update_project = ""
-        self.cleaning_update = False
         self.groups = []
         self.setObjectName("installerWindow")
         self.setWindowTitle(self.t("Install") + " " + self.edition)
@@ -3179,7 +3177,7 @@ class InstallerWindow(OpaqueSurface):
     def refresh_installed_update(self):
         # A second installer can finish while this Settings window is open.
         # The existing directory watcher also sees atomic version replacements.
-        if not self.update_available or self.checking_updates or self.updating or self.cleaning_update:
+        if not self.update_available or self.checking_updates or self.updating:
             return
         from cli import parse_semver
         try:
@@ -3187,7 +3185,6 @@ class InstallerWindow(OpaqueSurface):
         except (OSError, UnicodeError):
             return
         if installed >= parse_semver(self.update_available):
-            self.blocked_update_project = ""
             self.update_checked({"reachable": True, "available": False, "missing_releases": []})
         else:
             missing = [release for release in self.missing_releases
@@ -3209,7 +3206,7 @@ class InstallerWindow(OpaqueSurface):
             state = self.appearance_state.parent
             if str(state) not in self.config_watcher.directories() and state.is_dir():
                 self.config_watcher.addPath(str(state))
-        self.update_message = ("This copy is updated by its package or fork maintainer." if status.get("managed_externally")
+        self.update_message = ("Use your software manager to update this copy." if status.get("managed_externally")
                                else "Could not check for updates." if not status.get("reachable")
                                else "Up to date" if not self.update_available else "")
         if self.page == "updates" and not self.inline_review:
@@ -3222,10 +3219,9 @@ class InstallerWindow(OpaqueSurface):
             self.render()
 
     def check_settings_updates(self):
-        if self.updating or self.cleaning_update or self.checking_updates:
+        if self.updating or self.checking_updates:
             return
         self.update_details = ""
-        self.blocked_update_project = ""
         self.update_message = ""
         self.checking_updates = True
         if self.page != "general":
@@ -3234,24 +3230,7 @@ class InstallerWindow(OpaqueSurface):
             self.refresh_update_controls()
         self.bridge.checkForUpdates()
 
-    def clean_local_update(self):
-        if not self.blocked_update_project or self.cleaning_update or self.updating or self.checking_updates:
-            return
-        self.cleaning_update = True
-        self.refresh_update_controls()
-        self.bridge.cleanLocalUpdate(self.blocked_update_project)
-
     def settings_update_finished(self, error):
-        if self.cleaning_update:
-            self.cleaning_update = False
-            self.update_details = error
-            self.update_message = ("Could not save all local changes." if error else
-                                   "Local changes saved. You can update now.")
-            if not error:
-                self.blocked_update_project = ""
-            if self.page == "updates" and not self.inline_review:
-                self.refresh_update_controls()
-            return
         if not error:
             from release_updates import update_env, update_launcher
             import sys
@@ -3261,7 +3240,10 @@ class InstallerWindow(OpaqueSurface):
                 prepared = self.bridge.preparedUpdateLauncher()
                 if prepared and (prepared.resolve() != prepared or not prepared.is_file()
                                  or (prepared.parent / "VERSION").read_text().strip() != self.review_version):
-                    raise ValueError("The selected release could not be loaded.")
+                    raise ValueError("MTTKDE_UPDATE_ERROR=verification")
+                if prepared and self.asset_edition == "golden-gate":
+                    # Keep the wrapper on the selected release through review.
+                    env["MTTKDE_SETTINGS_PRESERVE"] = "1"
                 os.execve(sys.executable, [sys.executable, str(prepared or update_launcher()), "--mode=settings", "--section=updates"], env)
             except (OSError, RuntimeError, ValueError) as exc:
                 error = str(exc)
@@ -3269,26 +3251,24 @@ class InstallerWindow(OpaqueSurface):
         self.set_inline_review(False)
         self.review_version = ""
         self.update_details = error
-        self.blocked_update_project = next((name for name in ("Tahoe", "Golden Gate")
-                                            if "MTTKDE_UPDATE_DIRTY=" + name in error.splitlines()), "")
-        self.update_message = ("Save local changes before updating." if self.blocked_update_project
-                               else "Could not update. Refresh to try again.")
+        self.update_message = ""
         self.render()
 
     def update_returned(self):
         self.updating = False
         self.render()
 
-    def update_installer(self):
+    def update_installer(self, *, preserve=False):
         if self.settings_mode:
-            if self.updating or self.personalization_process or self.personalization_queue or not self.flush_settings_forms():
+            if (self.updating or self.checking_updates or not self.update_available or self.personalization_process
+                    or self.personalization_queue or not self.flush_settings_forms()):
                 return
             self.review_version = self.update_available
             self.bridge.requested_update = self.review_version
             self.set_inline_review(True)
         self.updating = True
         self.render()
-        self.bridge.updateInstaller()
+        self.bridge.updateInstaller(preserve)
 
     def t(self, text):
         from wizard_translations import wizard_translate
@@ -3596,7 +3576,7 @@ class InstallerWindow(OpaqueSurface):
             entered_general = general and not self.showing_general
             self.showing_general = general
             self._render()
-            if entered_general and not self.blocked_update_project and not os.environ.get("MAC_TAHOE_REVIEW_UPDATE"):
+            if entered_general and not os.environ.get("MAC_TAHOE_REVIEW_UPDATE"):
                 self.check_settings_updates()
             return
         updates_enabled = self.updatesEnabled()
@@ -4700,7 +4680,7 @@ class InstallerWindow(OpaqueSurface):
         updates.setObjectName("settingsPanel")
         grid = QGridLayout(updates)
         grid.setContentsMargins(SETTINGS_ROW_INSET, 9, SETTINGS_ROW_INSET, 9)
-        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
         channels = SettingsSwitch(self.t("Also include experimental updates"))
         channels.setToolTip(self.t("Recommended updates are always included."))
         channels.setFont(label_font)
@@ -4708,31 +4688,34 @@ class InstallerWindow(OpaqueSurface):
         def select_channel():
             try:
                 set_channel("experimental" if channels.isChecked() else "recommended")
-            except (OSError, ValueError) as exc:
+            except (OSError, ValueError):
                 channels.blockSignals(True)
                 channels.setChecked(channel() == "experimental")
                 channels.blockSignals(False)
-                self.update_message = str(exc)
+                self.update_details = ""
+                self.update_message = "Save failed"
                 self.refresh_update_controls()
                 return
             self.check_settings_updates()
         channels.toggled.connect(select_channel)
         grid.addWidget(channels, 0, 0, 1, 2)
-        action = GlassButton()
+        self.update_actions = SettingsChoices()
+        self.update_actions.row.setSpacing(8)
+        preserve = GlassButton(self.t("Keep changes and update"))
+        preserve.setFont(control_font)
+        preserve.setToolTip(self.t("Use a separate copy of the update and leave your files unchanged."))
+        preserve.clicked.connect(lambda: self.update_installer(preserve=True))
+        self.update_actions.row.addWidget(preserve)
+        action = GlassButton(self.t("Update now"))
         action.setFont(control_font)
-        action.setText(self.t("Update now"))
         action.clicked.connect(self.update_installer)
-        grid.addWidget(action, 1, 1, Qt.AlignmentFlag.AlignRight)
-        clean = GlassButton(self.t("Save and clean local changes"))
-        clean.setFont(control_font)
-        clean.setToolTip(self.t("Keep a backup in Git stash so you can update."))
-        clean.clicked.connect(self.clean_local_update)
-        grid.addWidget(clean, 3, 1, Qt.AlignmentFlag.AlignRight)
+        self.update_actions.row.addWidget(action)
+        grid.addWidget(self.update_actions, 1, 1)
         refresh = GlassButton(self.t("Check for updates"))
         refresh.setFont(control_font)
         refresh.clicked.connect(self.check_settings_updates)
-        grid.addWidget(refresh, 4, 1, Qt.AlignmentFlag.AlignRight)
-        self.update_clean, self.update_refresh = clean, refresh
+        grid.addWidget(refresh, 4, 0, 1, 2, Qt.AlignmentFlag.AlignRight)
+        self.update_preserve, self.update_refresh = preserve, refresh
         message = self.label("")
         message.setTextFormat(Qt.TextFormat.PlainText)
         message.setProperty("mutedText", True)
@@ -4742,18 +4725,16 @@ class InstallerWindow(OpaqueSurface):
         info.setSpacing(8)
         self.update_avatar = self.image(f"logo-{self.asset_edition}.png", 27, 27)
         self.update_avatar.setFixedSize(27, 27)
-        info.addWidget(self.update_avatar, 0, Qt.AlignmentFlag.AlignTop)
-        copy = QVBoxLayout()
-        copy.setSpacing(2)
+        info.addWidget(self.update_avatar)
         self.update_edition_label = self.label("")
+        self.update_edition_label.setWordWrap(False)
         self.update_note = self.label("")
         self.update_note.setFont(control_font)
         self.update_note.setProperty("mutedText", True)
-        copy.addWidget(self.update_edition_label)
-        grid.addWidget(self.update_note, 2, 0, 1, 2)
-        copy.addWidget(message)
-        info.addLayout(copy, 1)
+        info.addWidget(self.update_edition_label)
         grid.addLayout(info, 1, 0)
+        grid.addWidget(message, 2, 0, 1, 2)
+        grid.addWidget(self.update_note, 3, 0, 1, 2)
         self.channel_selector, self.update_action, self.update_status_label = channels, action, message
         self.refresh_update_controls()
         self.body.addWidget(updates)
@@ -4783,17 +4764,13 @@ class InstallerWindow(OpaqueSurface):
         self.body.addWidget(restoration)
 
     def refresh_update_controls(self):
-        # QComboBox still owns the native popup event when the selection
-        # changes. Update the existing controls without rebuilding its page.
-        enabled = not (self.checking_updates or self.updating or self.cleaning_update)
-        self.channel_selector.setEnabled(enabled)
-        self.update_action.setVisible(bool(self.update_available))
-        self.update_action.setEnabled(enabled and not self.blocked_update_project)
-        self.update_refresh.setEnabled(enabled)
-        self.update_clean.setVisible(bool(self.blocked_update_project))
-        self.update_clean.setEnabled(enabled)
-        self.update_status_label.setToolTip(self.update_details)
+        from release_updates import update_error_message
+        enabled = not (self.checking_updates or self.updating)
         available = bool(self.update_available)
+        self.channel_selector.setEnabled(enabled)
+        self.update_actions.setVisible(available)
+        self.update_actions.setEnabled(enabled)
+        self.update_refresh.setEnabled(enabled)
         self.update_avatar.setVisible(available)
         self.update_edition_label.setVisible(available)
         self.update_edition_label.setText(f"{self.edition} {self.update_available}")
@@ -4802,17 +4779,8 @@ class InstallerWindow(OpaqueSurface):
         self.update_note.setVisible(available and bool(lines))
         status = (self.t("Updating…") if self.updating else self.t("Checking…") if self.checking_updates
                   else self.t(self.update_message) if self.update_message else "")
-        if self.cleaning_update:
-            status = self.t("Saving local changes…")
-        elif self.update_message and self.update_available and enabled:
-            status = self.t(self.update_message)
-            if self.blocked_update_project:
-                status += " (" + self.blocked_update_project + ")"
-        if enabled and self.update_details and not self.blocked_update_project:
-            lines = [line for line in self.update_details.splitlines() if line.strip()
-                     and not line.strip().startswith("https://")]
-            if lines:
-                status += "\n" + lines[-1]
+        if enabled and self.update_details:
+            status = update_error_message(self.update_details, self.t, checking=not available)
         self.update_status_label.setText(status)
         self.update_status_label.setVisible(bool(status))
 

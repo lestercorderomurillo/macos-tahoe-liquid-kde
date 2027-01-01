@@ -8,6 +8,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -44,38 +45,65 @@ def update_env():
     env = os.environ.copy()
     if env.pop("GOLDEN_GATE_STAGED_UPDATE_CHECK", "") == "allowed":
         env.pop("MAC_TAHOE_NO_UPDATE_CHECK", None)
-    for key in ("GOLDEN_GATE_UPDATED", "MAC_TAHOE_UPDATED"):
+    for key in ("GOLDEN_GATE_UPDATED", "MAC_TAHOE_UPDATED", "MTTKDE_SETTINGS_UPDATE",
+                "MTTKDE_SETTINGS_VERSION", "MTTKDE_SETTINGS_PRESERVE"):
         env.pop(key, None)
     return env
 
 
-def save_local_changes(project):
-    """Stash tracked and untracked changes in the edition that blocked the update."""
-    from repository_history import _canonical_origin
-    launcher_root = update_launcher().parent.resolve()
-    golden = (REPO_ROOT / ".golden-gate-ready").is_file()
-    if os.environ.get("GOLDEN_GATE_TAHOE_SOURCE"):
-        raise ValueError("Explicit development checkout")
-    if project == "Golden Gate" and golden:
-        root, slug = launcher_root, "macos-golden-gate-liquid-kde"
-    elif project == "Tahoe":
-        slug = "macos-tahoe-liquid-kde"
-        root = launcher_root.parent / slug if golden else launcher_root
-    else:
-        raise ValueError("Unknown update checkout")
+def prepare_settings_update(version, *, preserve):
+    """Return a verified review launcher, or None for a normal in-place update."""
+    from cli import settings_release_path
+    launcher = update_launcher()
+    args = [sys.executable, str(launcher), "--update"]
+    env = update_env() | {"MTTKDE_SETTINGS_UPDATE": "1", "MTTKDE_SETTINGS_VERSION": version}
+    if preserve:
+        env["MTTKDE_SETTINGS_PRESERVE"] = "1"
+        # A previous Golden Gate wrapper could otherwise ignore the flag and
+        # update in place. Older wrappers reject extra arguments to --update.
+        if launcher.parent != REPO_ROOT:
+            args.append("--keep-changes")
+    proc = subprocess.run(args, env=env, capture_output=True, text=True, timeout=180)
+    if proc.returncode:
+        raise ValueError((proc.stdout + "\n" + proc.stderr).strip() or "Update failed.")
+    output = proc.stdout.strip()
+    if output.startswith("MTTKDE_UPDATE_READY="):
+        ready = output.removeprefix("MTTKDE_UPDATE_READY=")
+        # In Golden Gate the shared UI runs from a staged copy under the wrapper.
+        return settings_release_path(ready, launcher.parent) / "installer"
+    if preserve or "MTTKDE_UPDATE_READY" in proc.stdout:
+        raise ValueError("MTTKDE_UPDATE_ERROR=verification")
+    return None
 
-    def git(*args):
-        return subprocess.run(["git", "-C", str(root), *args], check=True, text=True,
-                              capture_output=True, timeout=120).stdout.strip()
 
-    if (not (root / ".git").exists() or Path(git("rev-parse", "--show-toplevel")) != root
-            or not _canonical_origin(git("remote", "get-url", "origin"), "lestercorderomurillo/" + slug)):
-        raise ValueError("The update checkout could not be verified.")
-    if git("status", "--porcelain", "--untracked-files=all"):
-        git("-c", "user.name=Liquid KDE Settings", "-c", "user.email=settings@localhost",
-            "stash", "push", "--include-untracked", "--message", "Liquid KDE Settings: before update")
-    if git("status", "--porcelain", "--untracked-files=all"):
-        raise ValueError("The update checkout still contains local changes.")
+def update_error_message(error, translate, *, checking=False):
+    """Only show actionable messages. Never render subprocess output or paths."""
+    details = error.lower()
+    if "rate limit reached" in details:
+        when = re.search(r"Retry at (\d{2}:\d{2} [A-Za-z0-9+:-]+)\.", error)
+        if when:
+            return translate("Too many update requests. Try again at {time}.").format(time=when[1])
+        return translate("Too many update requests. Try again later.")
+    if "update checks disabled" in details or "updates are disabled" in details:
+        return translate("Updates are turned off.")
+    if "package or fork maintainer" in details:
+        return translate("Use your software manager to update this copy.")
+    if "no space left" in details or "disk quota exceeded" in details:
+        return translate("Free up some space and try again.")
+    if any(term in details for term in ("resolve host", "name resolution", "timed out",
+                                        "connection", "network is unreachable", "urlopen error")):
+        return translate("Check your internet connection and try again.")
+    if checking:
+        return translate("Could not check for updates.")
+    lines = error.splitlines()
+    if "MTTKDE_UPDATE_ERROR=changed" in lines:
+        return translate("The available version changed. Check for updates again.")
+    if "MTTKDE_UPDATE_ERROR=verification" in lines:
+        return translate("The update couldn’t be verified. Check for updates again.")
+    if any("MTTKDE_UPDATE_ERROR=" + reason in lines for reason in ("local", "occupied", "version")):
+        return translate("Choose “{action}” to use a separate copy.").format(
+            action=translate("Keep changes and update"))
+    return translate("The update couldn’t be prepared. Try again.")
 
 
 def _installed_version(record, fallback):

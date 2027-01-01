@@ -7,6 +7,30 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Keeping local changes in Software Update
+
+On 2026-12-31, 157 focused update, maintenance and translation tests passed
+on CachyOS. Real repositories covered clean upgrades, divergent history,
+staged and unstaged edits, untracked files, ignored path conflicts and
+occupied, edited or moved review copies. Invalid releases, unsafe paths,
+disabled updates and failed history checks stopped before review. The
+component manifest was unchanged.
+
+In a disposable KDE neon 24.04 guest with Plasma 6.8.1 and Qt 6.11.1 on
+Wayland, both editions showed the two update actions in light and dark
+appearances. At 700 logical pixels all 16 installer languages fit, stacking
+the buttons where needed. Three offscreen wizard checks passed, including
+keyboard activation, retry, cancellation and clearing a completed offer.
+
+The guest used candidate code with local 0.117.0 and 0.118.0 fixtures.
+Tahoe's normal button reached review with divergent commits. A separate
+run with an occupied destination offered the preserve action and left its
+contents intact. Both editions reopened the selected release, cancelled and
+retried from the same verified copy. The final confirmation reached the
+install request. The probe substituted the Settings launcher and version
+recording steps for the privileged desktop installation and verified the
+next check was current. No public release or full desktop upgrade was tested.
+
 ## Published Experimental v0.118.0 update
 
 On 2026-12-31 [workflow 53060547822](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53060547822)

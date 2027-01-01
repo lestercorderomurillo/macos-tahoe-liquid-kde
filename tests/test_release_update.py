@@ -225,34 +225,57 @@ def test_unconfirmed_install_cannot_hide_update(sandbox, monkeypatch, changes):
     assert release_updates.installed_status()["available"]
 
 
-@pytest.mark.parametrize("project", ["Tahoe", "Golden Gate"])
-def test_save_local_update_changes_preserves_files_and_index(tmp_path, monkeypatch, project):
+@pytest.mark.parametrize("golden", [False, True])
+@pytest.mark.parametrize("suffix", ["", "-2"])
+def test_settings_prepares_verified_copy_beside_launcher(tmp_path, monkeypatch, golden, suffix):
     import release_updates
-    wrapper = tmp_path / "macos-golden-gate-liquid-kde"
-    staged = wrapper / "build/staged"
-    staged.mkdir(parents=True)
-    (staged / ".golden-gate-ready").touch()
-    monkeypatch.setattr(release_updates, "REPO_ROOT", staged)
-    monkeypatch.delenv("GOLDEN_GATE_TAHOE_SOURCE", raising=False)
-    target = wrapper if project == "Golden Gate" else tmp_path / "macos-tahoe-liquid-kde"
-    target.mkdir(exist_ok=True)
-    def git(*args):
-        return subprocess.check_output(["git", "-C", str(target), *args], text=True).strip()
-    git("init", "-q")
-    git("remote", "add", "origin", "https://github.com/lestercorderomurillo/" + target.name + ".git")
-    (target / ".gitignore").write_text("build/\n")
-    git("add", ".gitignore")
-    git("-c", "user.email=test@localhost", "-c", "user.name=Test", "commit", "-qm", "initial")
-    (target / "draft").write_text("staged")
-    git("add", "draft")
-    (target / "draft").write_text("unstaged")
-    (target / "notes").write_text("untracked")
-    release_updates.save_local_changes(project)
-    assert not git("status", "--porcelain")
-    git("stash", "apply", "--index")
-    assert git("show", ":draft") == "staged"
-    assert (target / "draft").read_text() == "unstaged"
-    assert (target / "notes").read_text() == "untracked"
+    source = tmp_path
+    if golden:
+        source = tmp_path / "build/staged"
+        source.mkdir(parents=True)
+        (source / ".golden-gate-ready").touch()
+    monkeypatch.setattr(release_updates, "REPO_ROOT", source)
+    monkeypatch.setenv("MTTKDE_SETTINGS_PRESERVE", "1")
+    identity = "a" * 40 + suffix
+
+    def run(args, *, env, **kwargs):
+        extra = ["--keep-changes"] if golden and env.get("MTTKDE_SETTINGS_PRESERVE") else []
+        assert args[1:] == [str(tmp_path / "installer"), "--update", *extra]
+        assert env["MTTKDE_SETTINGS_UPDATE"] == "1"
+        assert env["MTTKDE_SETTINGS_VERSION"] == "2.0.0"
+        output = f"MTTKDE_UPDATE_READY={identity}\n" if env.get("MTTKDE_SETTINGS_PRESERVE") else "Updated."
+        return subprocess.CompletedProcess(args, 0, output, "")
+    monkeypatch.setattr(release_updates.subprocess, "run", run)
+    assert release_updates.prepare_settings_update("2.0.0", preserve=True) == (
+        tmp_path / "build" / ("settings-release-" + identity) / "installer")
+    assert release_updates.prepare_settings_update("2.0.0", preserve=False) is None
+
+
+@pytest.mark.parametrize("output", ["Updated.", "a" * 40 + "-0", "a" * 40 + "/other", "a" * 40 + "\nextra"])
+def test_preserve_requires_verified_handoff(monkeypatch, output):
+    import release_updates
+    monkeypatch.setattr(release_updates.subprocess, "run", lambda *args, **kwargs:
+                        subprocess.CompletedProcess(args, 0, "MTTKDE_UPDATE_READY=" + output
+                                                    if output != "Updated." else output, ""))
+    with pytest.raises(ValueError):
+        release_updates.prepare_settings_update("2.0.0", preserve=True)
+
+
+@pytest.mark.parametrize("error,message", [
+    ("MTTKDE_UPDATE_ERROR=occupied\nerror: private/file", "Choose “Keep changes and update” to use a separate copy."),
+    ("MTTKDE_UPDATE_ERROR=local", "Choose “Keep changes and update” to use a separate copy."),
+    ("MTTKDE_UPDATE_ERROR=version", "Choose “Keep changes and update” to use a separate copy."),
+    ("MTTKDE_UPDATE_ERROR=verification", "The update couldn’t be verified. Check for updates again."),
+    ("MTTKDE_UPDATE_ERROR=changed", "The available version changed. Check for updates again."),
+    ("Git fetch: fatal: Could not resolve host: example.com", "Check your internet connection and try again."),
+    ("fatal: No space left on device", "Free up some space and try again."),
+    ("GitHub API rate limit reached.", "Too many update requests. Try again later."),
+    ("GitHub API rate limit reached. Retry at 15:37 CST.", "Too many update requests. Try again at 15:37 CST."),
+    ("fatal: unknown error in /private/user/file", "The update couldn’t be prepared. Try again."),
+])
+def test_update_recovery_messages_never_expose_process_output(error, message):
+    from release_updates import update_error_message
+    assert update_error_message(error, str) == message
 
 
 @pytest.mark.parametrize("change", ["upgrade", "uninstall", "unmanaged"])

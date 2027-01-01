@@ -65,13 +65,18 @@ In-place installer updates require the matching GitHub origin (HTTPS or SSH).
 Forks and archive installations receive updates from their distributor.
 Downstream maintainers can package a new upstream release on their own schedule.
 
-When Tahoe Settings finds local changes, it prepares the selected release in
-a detached Git worktree under `build/settings-release-<commit>`. The original
-branch, index, files and stashes stay in place. The review opens only after
-the checkout passes the release and workspace checks. Cancelling the review
-leaves the prepared source available for a retry. Keep it while the installed
-Settings launcher uses it. An occupied or modified destination stops the
-update. Ordinary automatic updates still skip modified checkouts.
+In Software Update, **Keep changes and update** prepares the selected release
+in a detached worktree under `build/settings-release-<commit>`. It leaves the
+original branch, index, files and stashes intact. Local edits stay in the
+original checkout and are excluded from the installation. **Update now** also
+uses a separate copy when local edits, divergent commits or conflicting ignored
+files prevent an in-place update.
+
+Settings verifies the release and workspace before opening the review. After
+cancellation it can reuse that copy. If a previous copy was edited or moved,
+**Keep changes and update** can use a numbered destination without replacing
+it. Keep the prepared source while the installed Settings launcher uses it.
+Automatic updates still skip modified and divergent checkouts.
 
 ### Installer storage maintenance
 

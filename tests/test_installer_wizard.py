@@ -1420,8 +1420,10 @@ def assert_update_card(status):
     assert [label.text() for label in card.findChildren(QLabel)][:2] == [
         f'{window.edition} (0.99.0)', window.t(status)]
 
-bridge.updateInstaller = lambda: None
-panel = window.update_action.parentWidget()
+requests = []
+bridge.updateInstaller = lambda preserve=False: requests.append(preserve)
+panel = window.update_refresh.parentWidget()
+assert window.update_actions.isHidden()
 app.processEvents()
 compact_height = panel.height()
 releases = [{'version': f'0.{n}.0', 'summary': 'Long release note ' * 12} for n in range(99, 89, -1)]
@@ -1431,10 +1433,24 @@ QTest.qWait(50)
 assert window.update_note.text().splitlines() == [r['summary'] for r in releases if r['summary']]
 assert panel.height() > compact_height
 assert window.update_note.height() >= window.update_note.heightForWidth(window.update_note.width())
+assert window.update_preserve.isVisible() and window.update_preserve.isEnabled()
+assert window.update_preserve.text() == window.t('Keep changes and update')
+assert 'git' not in window.update_preserve.toolTip().lower()
 window.update_action.click()
-assert window.updating and window.page == 'updates'
+assert window.updating and window.page == 'updates' and requests == [False]
 assert_update_card('Updating…')
-bridge.settingsUpdateFinished.emit('Test download ended')
+bridge.settingsUpdateFinished.emit('MTTKDE_UPDATE_ERROR=occupied\nGit: fatal: /private/file')
+assert window.update_status_label.text() == window.t('Choose “{action}” to use a separate copy.').format(
+    action=window.update_preserve.text())
+assert not window.update_status_label.toolTip()
+assert window.update_preserve.isEnabled() and window.update_refresh.isEnabled()
+window.update_preserve.setFocus()
+QTest.keyClick(window.update_preserve, Qt.Key.Key_Space)
+assert requests == [False, True] and window.updating
+assert_update_card('Updating…')
+bridge.settingsUpdateFinished.emit('Git fetch: could not resolve host: example.com')
+assert window.update_status_label.text() == window.t('Check your internet connection and try again.')
+assert window.update_preserve.isEnabled() and window.update_action.isEnabled()
 assert window.settings_title.text() == window.t('Software Update')
 window.open_settings_operation('summary', reinstall=True, update_version='0.99.0')
 assert_update_card('Applying these changes may reinstall components and restart Plasma.')
@@ -1457,7 +1473,7 @@ assert window.update_action.isVisible() and window.update_count == 1
 assert window.missing_releases == releases[:1]
 atomic_write(marker, b'0.99.0\n')
 QTest.qWait(400)
-assert window.update_action.isHidden() and window.update_note.isHidden()
+assert window.update_actions.isHidden() and window.update_note.isHidden()
 assert window.update_status_label.text() == window.t('Up to date')
 assert not window.update_count and not window.missing_releases
 
