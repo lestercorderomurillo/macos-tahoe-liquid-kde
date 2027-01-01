@@ -263,7 +263,9 @@ Window {
             id: box
             anchors.horizontalCenter: parent.horizontalCenter
             y: 51
-            width: 263
+            // Give the warning its natural width, leaving room for long translations to wrap.
+            width: root.onlyRelaunch(root.asking) ? 263
+                : Math.min(parent.width - 40, Math.max(263, Math.ceil(warning.implicitWidth) + 2 * words.x))
             height: words.y + words.height + 60
             radius: 26
             color: root.dark ? "#383838" : "#ededed"
@@ -288,7 +290,10 @@ Window {
                         : menu.i18n("Do you want to force “%1” to quit?", root.asking[0]?.name ?? "")
                 }
                 Label {
+                    id: warning
+                    objectName: "forceQuitWarning"
                     width: parent.width
+                    wrapMode: Text.Wrap
                     text: root.onlyRelaunch(root.asking) ? menu.i18n("Your open apps will stay open.") : menu.i18n("You will lose any unsaved changes.")
                 }
             }

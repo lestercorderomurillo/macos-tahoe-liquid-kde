@@ -204,7 +204,13 @@ Window {
 
     Item {
         id: stage
-        width: (root.blocker ? 463 : 266) + 2 * root.margin
+        // Include the indicator and both insets so a short last word stays
+        // on the checkbox line. Longer translations can still wrap.
+        readonly property int reopenWidth: Math.ceil(reopenLabel.implicitWidth
+            + reopen.leftPadding + reopen.rightPadding + reopen.Layout.leftMargin
+            + content.anchors.leftMargin + content.anchors.rightMargin)
+        readonly property int promptWidth: Math.min(root.width, 360, Math.max(266, reopenWidth))
+        width: (root.blocker ? 463 : promptWidth) + 2 * root.margin
         height: (root.blocker ? message.implicitHeight + 40 : content.implicitHeight + 37) + 2 * root.margin
         // Opens above the middle: a quarter of the free space is over the panel. Dragging stops at the screen edges.
         readonly property real restY: (root.height - height + 2 * root.margin) / 4 - root.margin
@@ -394,10 +400,11 @@ Window {
                     }
                     contentItem: Text {
                         id: reopenLabel
+                        objectName: "reopenLabel"
                         text: reopen.text
                         font { family: root.fontFamily; pixelSize: 13 }
                         color: root.ink
-                        wrapMode: Text.WordWrap
+                        wrapMode: Text.Wrap
                         verticalAlignment: Text.AlignVCenter
                     }
                 }

@@ -124,7 +124,7 @@ Window {
     readonly property real fontScale: Math.max(1, Kirigami.Theme.defaultFont.pointSize / 10)
     readonly property int workWidth: Screen.desktopAvailableWidth || 360
     readonly property int workHeight: Screen.desktopAvailableHeight || 560
-    minimumWidth: Math.min(workWidth, Math.ceil(Math.max(360, details.implicitWidth + 54,
+    minimumWidth: Math.min(workWidth, Math.ceil(Math.max(360, details.widthBudget + 54,
                                                          actions.implicitWidth + 32)))
     minimumHeight: Math.min(workHeight, Math.ceil(contentColumn.implicitHeight))
     width: minimumWidth
@@ -442,6 +442,7 @@ Window {
                     readonly property real available: Math.max(1, aboutWindow.workWidth - 54 - columnSpacing)
                     readonly property real labelWidth: Math.min(available * 0.42, 110 * aboutWindow.fontScale)
                     readonly property real valueWidth: Math.min(available - labelWidth, 180 * aboutWindow.fontScale)
+                    readonly property real widthBudget: labelWidth + columnSpacing + valueWidth
                     Layout.alignment: Qt.AlignHCenter
                     columns: 2
                     columnSpacing: 16
@@ -451,169 +452,41 @@ Window {
                     opacity: aboutWindow.infoReady ? 1.0 : 0.0
                     Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutQuad } }
 
-                    // Chip
-                    SecondaryLabel {
-                        text: translations.i18n("Chip")
-
+                    // Center the visible text as a pair of columns. Reserving the
+                    // full width for short values leaves empty space on one side.
+                    component FieldName: SecondaryLabel {
                         font.family: aboutWindow.fontFamily
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.alignment: Qt.AlignRight
-                        Layout.preferredWidth: details.labelWidth
-                        wrapMode: Text.Wrap
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        Layout.preferredWidth: Math.min(Math.ceil(implicitWidth), details.labelWidth)
                         horizontalAlignment: Text.AlignRight
-                    }
-                    PrimaryLabel {
-                        text: aboutWindow.chipDisplay
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.preferredWidth: details.valueWidth
                         wrapMode: Text.Wrap
-                        verticalAlignment: Text.AlignVCenter
                     }
-
-                    // Cores
-                    SecondaryLabel {
-                        text: translations.i18n("Cores")
-
+                    component FieldValue: PrimaryLabel {
                         font.family: aboutWindow.fontFamily
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.alignment: Qt.AlignRight
-                        Layout.preferredWidth: details.labelWidth
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignRight
-                    }
-                    PrimaryLabel {
-                        text: aboutWindow.coresDisplay
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.preferredWidth: details.valueWidth
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                        Layout.preferredWidth: Math.min(Math.ceil(implicitWidth), details.valueWidth)
+                        horizontalAlignment: Text.AlignLeft
                         wrapMode: Text.Wrap
                     }
 
-                    // Memory
-                    SecondaryLabel {
-                        text: translations.i18n("Memory")
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.alignment: Qt.AlignRight
-                        Layout.preferredWidth: details.labelWidth
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignRight
-                    }
-                    PrimaryLabel {
-                        text: aboutWindow.memoryDisplay
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.preferredWidth: details.valueWidth
-                        wrapMode: Text.Wrap
-                    }
-
-                    // Graphics
-                    SecondaryLabel {
-                        text: translations.i18n("Graphics")
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.alignment: Qt.AlignRight
-                        Layout.preferredWidth: details.labelWidth
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignRight
-                    }
-                    PrimaryLabel {
-                        text: aboutWindow.graphicsDisplay
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.preferredWidth: details.valueWidth
-                        wrapMode: Text.Wrap
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    // Startup disk
-                    SecondaryLabel {
-                        text: translations.i18n("Startup disk")
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.alignment: Qt.AlignRight
-                        Layout.preferredWidth: details.labelWidth
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignRight
-                    }
-                    PrimaryLabel {
-                        text: aboutWindow.diskDisplay
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.preferredWidth: details.valueWidth
-                        wrapMode: Text.Wrap
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    // Network address
-                    SecondaryLabel {
-                        text: translations.i18n("Network")
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.alignment: Qt.AlignRight
-                        Layout.preferredWidth: details.labelWidth
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignRight
-                    }
-                    PrimaryLabel {
-                        text: aboutWindow.networkDisplay
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.preferredWidth: details.valueWidth
-                        wrapMode: Text.Wrap
-                    }
-
-                    // Serial number
-                    SecondaryLabel {
-                        text: translations.i18n("Serial number")
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.alignment: Qt.AlignRight
-                        Layout.preferredWidth: details.labelWidth
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignRight
-                    }
-                    PrimaryLabel {
-                        text: aboutWindow.serialDisplay
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.preferredWidth: details.valueWidth
-                        wrapMode: Text.Wrap
-                    }
-
-                    // OS
-                    SecondaryLabel {
-                        text: translations.i18n("OS")
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.alignment: Qt.AlignRight
-                        Layout.preferredWidth: details.labelWidth
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignRight
-                    }
-                    PrimaryLabel {
-                        text: aboutWindow.osDisplay
-
-                        font.family: aboutWindow.fontFamily
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        Layout.preferredWidth: details.valueWidth
-                        wrapMode: Text.Wrap
-                        verticalAlignment: Text.AlignVCenter
-                    }
+                    FieldName { text: translations.i18n("Chip") }
+                    FieldValue { text: aboutWindow.chipDisplay }
+                    FieldName { text: translations.i18n("Cores") }
+                    FieldValue { text: aboutWindow.coresDisplay }
+                    FieldName { text: translations.i18n("Memory") }
+                    FieldValue { text: aboutWindow.memoryDisplay }
+                    FieldName { text: translations.i18n("Graphics") }
+                    FieldValue { text: aboutWindow.graphicsDisplay }
+                    FieldName { text: translations.i18n("Startup disk") }
+                    FieldValue { text: aboutWindow.diskDisplay }
+                    FieldName { text: translations.i18n("Network") }
+                    FieldValue { text: aboutWindow.networkDisplay }
+                    FieldName { text: translations.i18n("Serial number") }
+                    FieldValue { text: aboutWindow.serialDisplay }
+                    FieldName { text: translations.i18n("OS") }
+                    FieldValue { text: aboutWindow.osDisplay }
                 }
 
                 Item { Layout.preferredHeight: 22 }

@@ -80,6 +80,10 @@ press(Qt.Key.Key_Up, SHIFT)
 assert value("selected") == ["c", "d"]
 press(Qt.Key.Key_Return)
 assert [a["id"] for a in value("asking")] == ["c", "d"]
+warning = window.findChild(QObject, "forceQuitWarning")
+assert warning.property("text") == "You will lose any unsaved changes."
+assert warning.property("lineCount") == 1
+assert warning.property("contentWidth") <= warning.property("width")
 press(Qt.Key.Key_Return)  # Cancel has the focus
 assert value("asking") == [] and backend.ended == []
 press(Qt.Key.Key_Return)
@@ -91,4 +95,11 @@ assert backend.ended == ["d"], backend.ended
 assert click(3) == ["plasmashell"] and value("verb") == "Relaunch"
 press(Qt.Key.Key_A, CTRL)
 assert len(value("selected")) == 4 and value("verb") == "Force Quit"
+press(Qt.Key.Key_Return)
+# Simulate a longer translation without depending on installed catalogs.
+warning.setProperty("text", " ".join([warning.property("text")] * 2))
+QTest.qWait(50)
+assert warning.property("lineCount") > 1
+assert warning.property("contentWidth") <= warning.property("width")
+assert warning.property("width") < window.width() - 2 * value("margin")
 os._exit(0)  # skips Python freeing objects QML still uses

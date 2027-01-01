@@ -62,8 +62,13 @@ def show(mode):
         os._exit(77)
     window = engine.rootObjects()[0]
     assert not window.isVisible(), "must stay hidden until asked"
+    window.setProperty("language", "en")
     window.setProperty("mode", mode)
     QTest.qWait(300)
+    label = find(window.contentItem(), "reopenLabel")
+    assert label.property("text") == "Reopen windows when logging in"
+    assert label.property("lineCount") == 1, (mode, label.width(), label.implicitWidth())
+    assert label.property("contentWidth") <= label.width()
     fired.clear()
     return window
 
@@ -132,6 +137,18 @@ assert moved[0] > 80, ("must move back straight away after hitting an edge", mov
 assert drag(window, "cancelButton", 60, 60) == (0, 0) and window.isVisible(), "buttons must not drag"
 click(window, "primaryButton")
 assert fired == [("shutdown", True)], fired
+
+# Translations wider than the compact dialog must remain readable.
+window = show("all")
+check = find(window.contentItem(), "reopen")
+label = find(window.contentItem(), "reopenLabel")
+check.setProperty("text", " ".join([label.property("text")] * 3))
+QTest.qWait(80)
+assert label.property("lineCount") > 1
+assert label.property("contentWidth") <= label.width()
+assert label.height() >= label.property("contentHeight")
+click(window, "cancelButton")
+assert not fired
 
 # An application stopped the restart.
 for name, expected in {"tryAgain": [("restart", True)], "blockedCancel": []}.items():

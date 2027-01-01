@@ -66,7 +66,7 @@ def test_about_labels_and_surface_follow_appearance(repo, tmp_path, monkeypatch,
         pytest.skip('KDE QML translations are not installed')
     probe = r'''
 import sys, json
-from PyQt6.QtCore import QObject, QUrl, pyqtSlot
+from PyQt6.QtCore import QObject, QPointF, QUrl, pyqtSlot
 from PyQt6.QtGui import QGuiApplication, QColor, QImage, QPainter
 from PyQt6.QtQml import QQmlApplicationEngine, QQmlComponent, QQmlProperty, QQmlExpression
 from PyQt6.QtQuick import QQuickItem
@@ -112,6 +112,36 @@ assert not window.findChild(QQuickItem, 'aboutCopyLink').property('enabled'), 'C
 assert window.findChild(QQuickItem, 'aboutDragArea') is not None
 window.show()
 app.processEvents()
+
+# The visible columns, including the right-aligned labels, should be
+# centered even when a compact system has no long hardware descriptions.
+initial_width = window.width()
+for field, value in zip(('chip', 'cores', 'memory', 'graphics', 'disk', 'network', 'serial', 'os'),
+                        ('M2', '8', '16 GB', 'Apple M2', 'Main', 'Wi-Fi', 'XXXXXXXXXX', 'Linux')):
+    assert window.setProperty(field + 'Display', value)
+window.setProperty('infoReady', True)
+QTest.qWait(50)
+chip = next(item for item in window.findChildren(QQuickItem) if item.property('text') == 'Chip')
+grid = chip.parentItem()
+rows = [item for item in grid.childItems() if item.property('text')]
+assert len(rows) == 16
+def left(item):
+    return item.mapToScene(QPointF()).x()
+ends = [left(item) + item.width() for item in rows[::2]]
+starts = [left(item) for item in rows[1::2]]
+assert max(ends) - min(ends) < 1 and max(starts) - min(starts) < 1
+assert min(starts) > max(ends)
+edge_left = min(left(item) + item.width() - item.property('contentWidth') for item in rows[::2])
+edge_right = max(left(item) + item.property('contentWidth') for item in rows[1::2])
+assert abs(edge_left + edge_right - window.width()) < 3, (edge_left, edge_right, window.width())
+window.setProperty('chipDisplay', 'Long processor name ' * 4)
+QTest.qWait(40)
+assert window.width() == initial_width
+assert rows[1].property('lineCount') > 1
+assert left(rows[1]) + rows[1].width() <= window.width()
+window.setProperty('chipDisplay', 'M2')
+QTest.qWait(40)
+
 def luminance(color):
     def linear(value):
         return value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4
