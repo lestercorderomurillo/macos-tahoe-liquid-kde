@@ -57,7 +57,7 @@
     }
   ],
   "captures": [],
-  "approval": "The maintainer approved the first preview and requested matching glass on the sides. The revised comparison was supplied on 2026-12-31. Publication is pending visual review.",
+  "approval": "On 2026-12-31 the maintainer approved the revised side Dock glass comparison (SHA-256 prefix fd0b23fbf904) and authorized the v0.118.0 Experimental release for both editions.",
   "coverage_limits": "KDE neon 24.04, Plasma and KWin 6.8.1, Wayland x86_64. Virtual touch, generated wallpapers and a test user script. No ARM hardware, Plasma 6.6.7, MACsimize6 installation or exact reproduction of the intermittent crash. Public update checks follow publication. Clear icons still lose contrast where a maximized window overlaps an always-visible side Dock (Golden Gate #38). Both neon archives were down. Job 164299148738 used the previous week's SDK with the same recipe. Release rehearsal used local tags and simulated publication.",
   "source_sha256": "af6dda1d51efcec5aaeb0406fa076dc99c38dd0e5bea08db687815aec1e1ff51"
 }
