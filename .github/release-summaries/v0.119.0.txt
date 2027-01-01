@@ -1,0 +1,1 @@
+Choose “Keep changes and update” in Software Update to open the new version in a separate copy. Your original files stay intact. If the update stops, Settings explains what to do next.
