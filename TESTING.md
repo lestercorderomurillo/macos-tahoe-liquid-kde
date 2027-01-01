@@ -7,6 +7,25 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Experimental v0.118.0 update
+
+On 2026-12-31 [workflow 53060547822](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53060547822)
+published [Tahoe v0.118.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.118.0)
+at `bce71e51f8db4827ae8ff386e186593ed3b1c7fd` after approval of the revised Dock glass.
+
+An isolated checkout of v0.117.0 found the release and expected summary
+through the public Experimental channel without credentials. Running
+`./installer --update` reached the tagged commit, kept Experimental
+selected and left a clean checkout. The release evidence passed and a
+second check offered no further update. A separate check from v0.116.2
+kept Recommended at v0.116.2. These checks exercised the source updater
+without changing the host desktop.
+
+The downloaded source archive matched the published manifest with SHA-256
+`3ea89e12693ca53aeb426dcfe6ce94835565efe897c363dfdce801b0431015b6`.
+The icon ZIP matched GitHub's digest. All 94,238 entries matched the
+offline volumes byte for byte after decompression, including link targets.
+
 ## Experimental v0.118.0 candidate checks
 
 ### Experimental CI and packaging rehearsal
