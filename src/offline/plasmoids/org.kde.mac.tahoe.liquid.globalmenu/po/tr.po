@@ -46,6 +46,9 @@ msgstr "&Geri al"
 msgid "&View"
 msgstr "&Görünüm"
 
+msgid "(not responding)"
+msgstr "(yanıt vermiyor)"
+
 msgid "About %1"
 msgstr "%1 Hakkında"
 
@@ -97,6 +100,9 @@ msgstr "Sol alt"
 msgid "Bottom Right"
 msgstr "Sağ alt"
 
+msgid "Cancel"
+msgstr "İptal"
+
 msgid "Center"
 msgstr "Ortala"
 
@@ -108,6 +114,9 @@ msgstr "Seç…"
 
 msgid "Clear search"
 msgstr "Aramayı temizle"
+
+msgid "Close"
+msgstr "Kapat"
 
 msgid "Close %1"
 msgstr "Kapat: %1"
@@ -148,6 +157,17 @@ msgstr "Devre dışı"
 msgid "Display Mode"
 msgstr "Görüntüleme modu"
 
+msgid "Do you want to force %1 selected app to quit?"
+msgid_plural "Do you want to force the %1 selected apps to quit?"
+msgstr[0] "Seçili %1 uygulamadan zorla çıkmak istiyor musunuz?"
+msgstr[1] "Seçili %1 uygulamadan zorla çıkmak istiyor musunuz?"
+
+msgid "Do you want to force “%1” to quit?"
+msgstr "“%1” uygulamasından zorla çıkmak istiyor musunuz?"
+
+msgid "Do you want to relaunch “%1”?"
+msgstr "“%1” yeniden başlatılsın mı?"
+
 msgid "Documents"
 msgstr "Belgeler"
 
@@ -169,11 +189,17 @@ msgstr "Finder"
 msgid "Follow theme"
 msgstr "Temayı izle"
 
+msgid "Force Quit"
+msgstr "Zorla Çık"
+
+msgid "Force Quit Applications"
+msgstr "Uygulamalardan Zorla Çık"
+
 msgid "Force Quit:"
-msgstr "İptal:"
+msgstr "Zorla Çık:"
 
 msgid "Force Quit…"
-msgstr "İptal Et…"
+msgstr "Zorla Çık…"
 
 msgid "Four Quarters"
 msgstr "Dört çeyrek"
@@ -192,6 +218,9 @@ msgstr "Yardım"
 
 msgid "Home"
 msgstr "Başlangıç"
+
+msgid "If an app doesn’t respond for a while, select its name and click %1."
+msgstr "Bir uygulama bir süre yanıt vermezse adını seçip %1 düğmesini tıklayın."
 
 msgid "Left"
 msgstr "Sol"
@@ -267,6 +296,9 @@ msgstr "Son Kullanılan Öğeler"
 
 msgid "Recents"
 msgstr "Son zamanlarda"
+
+msgid "Relaunch"
+msgstr "Yeniden Başlat"
 
 msgid "Report a Bug…"
 msgstr "Hata Bildir…"
@@ -381,6 +413,15 @@ msgstr "Pencere"
 
 msgid "Window Opacity"
 msgstr "Pencere opaklığı"
+
+msgid "You can open this window by pressing Meta-Alt-Escape."
+msgstr "Bu pencereyi Meta-Alt-Escape tuşlarına basarak açabilirsiniz."
+
+msgid "You will lose any unsaved changes."
+msgstr "Kaydedilmemiş değişiklikleri kaybedeceksiniz."
+
+msgid "Your open apps will stay open."
+msgstr "Açık uygulamalarınız açık kalacak."
 
 msgid "Zoom"
 msgstr "Zoom"

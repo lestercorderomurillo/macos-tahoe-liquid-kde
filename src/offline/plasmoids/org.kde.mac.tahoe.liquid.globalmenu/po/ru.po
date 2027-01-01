@@ -47,6 +47,9 @@ msgstr "&Отменить"
 msgid "&View"
 msgstr "&Вид"
 
+msgid "(not responding)"
+msgstr "(не отвечает)"
+
 msgid "About %1"
 msgstr "О программе %1"
 
@@ -98,6 +101,9 @@ msgstr "Слева снизу"
 msgid "Bottom Right"
 msgstr "Справа снизу"
 
+msgid "Cancel"
+msgstr "Отмена"
+
 msgid "Center"
 msgstr "По центру"
 
@@ -109,6 +115,9 @@ msgstr "Выбрать…"
 
 msgid "Clear search"
 msgstr "Очистить поиск"
+
+msgid "Close"
+msgstr "Закрыть"
 
 msgid "Close %1"
 msgstr "Закрыть %1"
@@ -149,6 +158,18 @@ msgstr "Отключено"
 msgid "Display Mode"
 msgstr "Режим отображения"
 
+msgid "Do you want to force %1 selected app to quit?"
+msgid_plural "Do you want to force the %1 selected apps to quit?"
+msgstr[0] "Принудительно завершить %1 выбранную программу?"
+msgstr[1] "Принудительно завершить %1 выбранные программы?"
+msgstr[2] "Принудительно завершить %1 выбранных программ?"
+
+msgid "Do you want to force “%1” to quit?"
+msgstr "Принудительно завершить «%1»?"
+
+msgid "Do you want to relaunch “%1”?"
+msgstr "Перезапустить «%1»?"
+
 msgid "Documents"
 msgstr "Документы"
 
@@ -169,6 +190,12 @@ msgstr "Finder"
 
 msgid "Follow theme"
 msgstr "Как в теме"
+
+msgid "Force Quit"
+msgstr "Завершить"
+
+msgid "Force Quit Applications"
+msgstr "Принудительное завершение программ"
 
 msgid "Force Quit:"
 msgstr "Завершить принудительно:"
@@ -193,6 +220,9 @@ msgstr "Справка"
 
 msgid "Home"
 msgstr "Домой"
+
+msgid "If an app doesn’t respond for a while, select its name and click %1."
+msgstr "Если программа долго не отвечает, выберите ее имя и нажмите «%1»."
 
 msgid "Left"
 msgstr "Слева"
@@ -268,6 +298,9 @@ msgstr "Недавние объекты"
 
 msgid "Recents"
 msgstr "Недавние"
+
+msgid "Relaunch"
+msgstr "Перезапустить"
 
 msgid "Report a Bug…"
 msgstr "Сообщить об ошибке…"
@@ -382,6 +415,15 @@ msgstr "Окно"
 
 msgid "Window Opacity"
 msgstr "Непрозрачность окон"
+
+msgid "You can open this window by pressing Meta-Alt-Escape."
+msgstr "Это окно можно открыть, нажав Meta-Alt-Escape."
+
+msgid "You will lose any unsaved changes."
+msgstr "Несохраненные изменения будут потеряны."
+
+msgid "Your open apps will stay open."
+msgstr "Открытые программы останутся открытыми."
 
 msgid "Zoom"
 msgstr "Масштаб"

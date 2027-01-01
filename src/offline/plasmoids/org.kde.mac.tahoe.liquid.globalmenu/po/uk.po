@@ -47,6 +47,9 @@ msgstr "&Вернути"
 msgid "&View"
 msgstr "П&ерегляд"
 
+msgid "(not responding)"
+msgstr "(не відповідає)"
+
 msgid "About %1"
 msgstr "Про %1"
 
@@ -98,6 +101,9 @@ msgstr "Внизу ліворуч"
 msgid "Bottom Right"
 msgstr "Внизу праворуч"
 
+msgid "Cancel"
+msgstr "Скасувати"
+
 msgid "Center"
 msgstr "По центру"
 
@@ -109,6 +115,9 @@ msgstr "Вибрати…"
 
 msgid "Clear search"
 msgstr "Очистити пошук"
+
+msgid "Close"
+msgstr "Закрити"
 
 msgid "Close %1"
 msgstr "Закрити %1"
@@ -149,6 +158,18 @@ msgstr "Вимкнено"
 msgid "Display Mode"
 msgstr "Режим показу"
 
+msgid "Do you want to force %1 selected app to quit?"
+msgid_plural "Do you want to force the %1 selected apps to quit?"
+msgstr[0] "Примусово завершити %1 вибрану програму?"
+msgstr[1] "Примусово завершити %1 вибрані програми?"
+msgstr[2] "Примусово завершити %1 вибраних програм?"
+
+msgid "Do you want to force “%1” to quit?"
+msgstr "Примусово завершити «%1»?"
+
+msgid "Do you want to relaunch “%1”?"
+msgstr "Перезапустити «%1»?"
+
 msgid "Documents"
 msgstr "Документи"
 
@@ -169,6 +190,12 @@ msgstr "Finder"
 
 msgid "Follow theme"
 msgstr "Як у темі"
+
+msgid "Force Quit"
+msgstr "Завершити"
+
+msgid "Force Quit Applications"
+msgstr "Примусове завершення програм"
 
 msgid "Force Quit:"
 msgstr "Примусове завершення роботи:"
@@ -193,6 +220,9 @@ msgstr "Довідка"
 
 msgid "Home"
 msgstr "Домівка"
+
+msgid "If an app doesn’t respond for a while, select its name and click %1."
+msgstr "Якщо програма довго не відповідає, виберіть її назву й натисніть «%1»."
 
 msgid "Left"
 msgstr "Ліворуч"
@@ -268,6 +298,9 @@ msgstr "Нещодавні елементи"
 
 msgid "Recents"
 msgstr "Нещодавні"
+
+msgid "Relaunch"
+msgstr "Перезапустити"
 
 msgid "Report a Bug…"
 msgstr "Повідомити про ваду…"
@@ -382,6 +415,15 @@ msgstr "Вікно"
 
 msgid "Window Opacity"
 msgstr "Непрозорість вікна"
+
+msgid "You can open this window by pressing Meta-Alt-Escape."
+msgstr "Це вікно можна відкрити, натиснувши Meta-Alt-Escape."
+
+msgid "You will lose any unsaved changes."
+msgstr "Незбережені зміни буде втрачено."
+
+msgid "Your open apps will stay open."
+msgstr "Відкриті програми залишаться відкритими."
 
 msgid "Zoom"
 msgstr "Масштаб"

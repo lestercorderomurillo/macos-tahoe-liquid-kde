@@ -21,8 +21,10 @@
 #include <Plasma/Containment>
 #include <Plasma/Corona>
 #include <KConfig>
+#include <KIO/ApplicationLauncherJob>
 #include <KIO/CommandLauncherJob>
 #include <KLocalizedString>
+#include <KService>
 #include <KWindowSystem>
 #include <KUser>
 #include <QAction>
@@ -811,7 +813,15 @@ void AppMenuApplet::triggerSystemMenu(QQuickItem* ctx)
     menu->addSeparator();
 
     menu->addAction(icon("iconForceQuit", QStringLiteral("dialog-cancel")), i18n("Force Quit…"),
-        []() { runCommand(QStringLiteral("qdbus6 org.kde.KWin /KWin slotKillWindow || xkill")); });
+        []() {
+            if (const auto window = KService::serviceByDesktopName(QStringLiteral("mac-tahoe-force-quit"))) {
+                (new KIO::ApplicationLauncherJob(window))->start();
+            } else {
+                // Without the window, KWin ends whatever is clicked next.
+                callSessionDBus(QStringLiteral("org.kde.KWin"), QStringLiteral("/KWin"),
+                                QStringLiteral("org.kde.KWin"), QStringLiteral("killWindow"));
+            }
+        });
 
     menu->addSeparator();
 

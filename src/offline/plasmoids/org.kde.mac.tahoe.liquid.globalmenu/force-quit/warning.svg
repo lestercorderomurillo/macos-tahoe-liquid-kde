@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <linearGradient id="a" x2="0" y2="1"><stop stop-color="#fbd84e"/><stop offset="1" stop-color="#dfa520"/></linearGradient>
+  <linearGradient id="b" x2="0" y2="1"><stop stop-color="#fdfdfd"/><stop offset="1" stop-color="#c9c9cb"/></linearGradient>
+  <path d="M32 9 57 54H7Z" fill="url(#b)" stroke="url(#b)" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M32 11.500 54.500 52.500H9.500Z" fill="url(#a)" stroke="url(#a)" stroke-width="7.500" stroke-linejoin="round"/>
+  <path d="M32 21.500V37.500" stroke="#fff" stroke-width="5.500" stroke-linecap="round"/><circle cx="32" cy="47" r="3.300" fill="#fff"/>
+</svg>

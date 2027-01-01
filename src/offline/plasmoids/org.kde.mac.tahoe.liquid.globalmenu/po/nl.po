@@ -46,6 +46,9 @@ msgstr "&Ongedaan maken"
 msgid "&View"
 msgstr "Beel&d"
 
+msgid "(not responding)"
+msgstr "(reageert niet)"
+
 msgid "About %1"
 msgstr "Info over %1"
 
@@ -97,6 +100,9 @@ msgstr "Linksonder"
 msgid "Bottom Right"
 msgstr "Rechtsonder"
 
+msgid "Cancel"
+msgstr "Annuleren"
+
 msgid "Center"
 msgstr "Centreren"
 
@@ -108,6 +114,9 @@ msgstr "Kiezen…"
 
 msgid "Clear search"
 msgstr "Zoeken wissen"
+
+msgid "Close"
+msgstr "Sluiten"
 
 msgid "Close %1"
 msgstr "%1 sluiten"
@@ -148,6 +157,17 @@ msgstr "Uitgeschakeld"
 msgid "Display Mode"
 msgstr "Weergavemodus"
 
+msgid "Do you want to force %1 selected app to quit?"
+msgid_plural "Do you want to force the %1 selected apps to quit?"
+msgstr[0] "Wil je %1 geselecteerd programma geforceerd stoppen?"
+msgstr[1] "Wil je de %1 geselecteerde programma’s geforceerd stoppen?"
+
+msgid "Do you want to force “%1” to quit?"
+msgstr "Wil je ‘%1’ geforceerd stoppen?"
+
+msgid "Do you want to relaunch “%1”?"
+msgstr "Wil je ‘%1’ opnieuw starten?"
+
 msgid "Documents"
 msgstr "Documenten"
 
@@ -169,8 +189,14 @@ msgstr "Finder"
 msgid "Follow theme"
 msgstr "Thema volgen"
 
+msgid "Force Quit"
+msgstr "Stop geforceerd"
+
+msgid "Force Quit Applications"
+msgstr "Programma’s geforceerd stoppen"
+
 msgid "Force Quit:"
-msgstr "Force Quit:"
+msgstr "Geforceerd stoppen:"
 
 msgid "Force Quit…"
 msgstr "Geforceerd stoppen…"
@@ -192,6 +218,9 @@ msgstr "Help"
 
 msgid "Home"
 msgstr "Home"
+
+msgid "If an app doesn’t respond for a while, select its name and click %1."
+msgstr "Als een programma een tijdje niet reageert, selecteer je de naam en klik je op ‘%1’."
 
 msgid "Left"
 msgstr "Links"
@@ -267,6 +296,9 @@ msgstr "Recente onderdelen"
 
 msgid "Recents"
 msgstr "Recente"
+
+msgid "Relaunch"
+msgstr "Start opnieuw"
 
 msgid "Report a Bug…"
 msgstr "Een bug rapporteren…"
@@ -381,6 +413,15 @@ msgstr "Venster"
 
 msgid "Window Opacity"
 msgstr "Vensterdekking"
+
+msgid "You can open this window by pressing Meta-Alt-Escape."
+msgstr "Je kunt dit venster openen met Meta-Alt-Escape."
+
+msgid "You will lose any unsaved changes."
+msgstr "Niet-bewaarde wijzigingen gaan verloren."
+
+msgid "Your open apps will stay open."
+msgstr "Je geopende programma’s blijven open."
 
 msgid "Zoom"
 msgstr "Zoom"

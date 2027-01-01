@@ -61,6 +61,7 @@ def _stub_sudo_helpers(monkeypatch):
             path.unlink()
         return True
 
+    monkeypatch.setattr(globalmenu, "run_user", lambda *args, **kwargs: None)
     monkeypatch.setattr(globalmenu, "sudo_install_file", fake_install_file)
     monkeypatch.setattr(globalmenu, "sudo_install_tree", fake_install_tree)
     monkeypatch.setattr(globalmenu, "sudo_remove", fake_remove)

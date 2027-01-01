@@ -14,11 +14,13 @@ from distro import global_menu_exporter_deps, gtk3_appmenu_module, qt6_plugins_d
 from log import note
 from paths import read_version
 import about_info
+from steps.clipboard import _desktop_exec
 from steps._native_build import PLASMA_APPLET_SDK, cmake_build
 from steps._helpers import (
     DATA_HOME, HOME, build_dir, fail, ok, offline,
-    sudo_install_file, sudo_install_tree, sudo_remove, temp_dir, warn, qdbus_call,
+    run_user, sudo_install_file, sudo_install_tree, sudo_remove, temp_dir, warn, qdbus_call,
 )
+from utils import have
 
 SRC = offline("plasmoids/org.kde.mac.tahoe.liquid.globalmenu")
 BUILD = build_dir("plasmoids/org.kde.mac.tahoe.liquid.globalmenu")
@@ -34,6 +36,16 @@ _QML_RELPATH = "plasma/applet/org/kde/mac/tahoe/liquid/globalmenu"
 _GLASS_QML_RELPATH = "org/kde/mac/tahoe/launcher"
 TRANSLATION_DOMAIN = "plasma_applet_org.kde.mac.tahoe.liquid.globalmenu.mo"
 TRANSLATION_LANGUAGES = CATALOG_CODES
+FORCE_QUIT_SRC = SRC / "force-quit"
+FORCE_QUIT_DESKTOP = """[Desktop Entry]
+Type=Application
+Name=Force Quit Applications
+Exec=/usr/bin/env python3 {program}
+Icon=dialog-cancel
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=Meta+Alt+Esc
+"""
 GTK_ENV_MARKER = "# Managed by mac-tahoe-liquid-kde: GTK appmenu lifetime\n"
 GTK_ENV_TEMPLATE = offline("plasma-env/mac-tahoe-gtk-appmenu.sh.in")
 
@@ -84,6 +96,7 @@ def deps():
         "x11-cmake:libx11",
         "xtst-cmake:libxtst",
         "plasma5support-qml:plasma5support",
+        "pyqt6-quick:python-pyqt6",
         "cmake",
         "ecm:extra-cmake-modules",
         "make",
@@ -173,6 +186,7 @@ def install() -> None:
 
     _install_translations()
     _install_about_info()
+    _install_force_quit()
     _install_gtk_appmenu_environment()
     # The applet advertises the menu view; kded owns the registrar that
     # exporters need. A minimal session may not have loaded that module yet.
@@ -276,8 +290,45 @@ def _install_about_info() -> None:
     ok(tr('System info helper installed'))
 
 
+def _force_quit_paths() -> tuple[Path, Path]:
+    return DATA_HOME / "mac-tahoe-liquid-kde/force-quit", DATA_HOME / "applications/mac-tahoe-force-quit.desktop"
+
+
+def _refresh_applications() -> None:
+    """Plasma finds the window and its shortcut through this cache."""
+    if have("kbuildsycoca6"):
+        run_user(["kbuildsycoca6"], capture_output=True, check=False)
+
+
+def _install_force_quit() -> None:
+    """The window behind the menu's Force Quit item. Without it the item uses KWin's own tool."""
+    folder, desktop = _force_quit_paths()
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        desktop.parent.mkdir(parents=True, exist_ok=True)
+        for name in ("mac-tahoe-force-quit", "ForceQuit.qml", "windows.js", "warning.svg"):
+            shutil.copy2(FORCE_QUIT_SRC / name, folder / name)
+        desktop.write_text(FORCE_QUIT_DESKTOP.format(program=_desktop_exec(folder / "mac-tahoe-force-quit")), encoding="utf-8")
+    except OSError as exc:
+        warn(tr('Force Quit window could not be installed: {exc}', exc=exc))
+        return
+    _refresh_applications()
+    ok(tr('Force Quit window installed (Meta+Alt+Esc)'))
+
+
+def _remove_force_quit() -> None:
+    folder, desktop = _force_quit_paths()
+    if not folder.is_dir() and not desktop.exists():
+        return
+    shutil.rmtree(folder, ignore_errors=True)
+    desktop.unlink(missing_ok=True)
+    _refresh_applications()
+    ok(tr('Force Quit window removed'))
+
+
 def uninstall() -> None:
     _remove_gtk_appmenu_environment()
+    _remove_force_quit()
     sudo_remove(qt6_plugins_dir() / _SO_RELPATH, tr('Global Menu .so removed'))
     sudo_remove(qt6_qml_dir() / _QML_RELPATH, tr('Global Menu runtime QML removed'))
     if not (qt6_plugins_dir() / "plasma/applets/org.kde.mac.tahoe.liquid.taskmanager.so").is_file():

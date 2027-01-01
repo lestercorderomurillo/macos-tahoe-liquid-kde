@@ -195,7 +195,7 @@ Thanks to everyone who contributed code or reported issues across Tahoe and Gold
 1. **Appearance.** Coordinate light and dark themes across apps, icons, cursors and window decorations. Switch automatically and choose a wallpaper for each monitor.
 2. **Liquid Glass.** Blend the Water, Normal and Frosted presets with a slider and see the shader update in the preview. Adjust blur, tint and gradients separately for the Dock, panels, menus and other surfaces.
 3. **Dock.** Pin apps, zoom icons on hover, see notification badges and choose when the Dock hides. It follows you between displays. The installer and Settings both let you show or hide the three most recent apps.
-4. **Menu bar and Control Center.** Use the active app’s menus and reach Wi-Fi, Bluetooth and sound controls from the panel. Menu bar settings apply across displays.
+4. **Menu bar and Control Center.** Use the active app’s menus and reach Wi-Fi, Bluetooth and sound controls from the panel. Menu bar settings apply across displays. **Force Quit…**, or **Meta+Alt+Esc**, lists your open apps, marks the ones that stopped responding and closes the ones you pick.
 5. **Launchpad and Spotlight.** Browse apps by category and save favorites in Launchpad. Press **Alt+Space** to open Spotlight for app searches, calculations and system actions.
 6. **Desktop widgets.** Arrange calendars, weather, photos, media players and lyrics on the desktop. Choose a photo folder, filter media players or change which calendar events appear.
 7. **Notifications.** Review grouped notification history, act on glass banners and reply directly when the app supports it.

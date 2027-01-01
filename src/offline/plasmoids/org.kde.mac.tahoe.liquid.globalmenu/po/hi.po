@@ -46,6 +46,9 @@ msgstr "&पूर्ववत करें"
 msgid "&View"
 msgstr "&दृश्य"
 
+msgid "(not responding)"
+msgstr "(जवाब नहीं दे रहा)"
+
 msgid "About %1"
 msgstr "%1 के बारे में (A)"
 
@@ -97,6 +100,9 @@ msgstr "नीचे बाएँ"
 msgid "Bottom Right"
 msgstr "नीचे दाएँ"
 
+msgid "Cancel"
+msgstr "रद्द करना"
+
 msgid "Center"
 msgstr "बीच में रखें"
 
@@ -108,6 +114,9 @@ msgstr "चुनें…"
 
 msgid "Clear search"
 msgstr "खोज साफ़ करें"
+
+msgid "Close"
+msgstr "बंद करें (C)"
 
 msgid "Close %1"
 msgstr "बंद %1"
@@ -148,6 +157,17 @@ msgstr "अक्षम"
 msgid "Display Mode"
 msgstr "प्रदर्शन मोड"
 
+msgid "Do you want to force %1 selected app to quit?"
+msgid_plural "Do you want to force the %1 selected apps to quit?"
+msgstr[0] "क्या आप चुने गए %1 ऐप को ज़बरदस्ती बंद करना चाहते हैं?"
+msgstr[1] "क्या आप चुने गए %1 ऐप को ज़बरदस्ती बंद करना चाहते हैं?"
+
+msgid "Do you want to force “%1” to quit?"
+msgstr "क्या आप “%1” को ज़बरदस्ती बंद करना चाहते हैं?"
+
+msgid "Do you want to relaunch “%1”?"
+msgstr "क्या आप “%1” को फिर से शुरू करना चाहते हैं?"
+
 msgid "Documents"
 msgstr "दस्तावेज"
 
@@ -169,11 +189,17 @@ msgstr "Finder"
 msgid "Follow theme"
 msgstr "थीम के अनुसार"
 
+msgid "Force Quit"
+msgstr "ज़बरदस्ती बंद करें"
+
+msgid "Force Quit Applications"
+msgstr "ऐप्लिकेशन को ज़बरदस्ती बंद करें"
+
 msgid "Force Quit:"
-msgstr "बल छोड़नाः"
+msgstr "ज़बरदस्ती बंद करें:"
 
 msgid "Force Quit…"
-msgstr "बल छोड़ना…"
+msgstr "ज़बरदस्ती बंद करें…"
 
 msgid "Four Quarters"
 msgstr "चार चौथाई भाग"
@@ -192,6 +218,9 @@ msgstr "मदद"
 
 msgid "Home"
 msgstr "घर (H)"
+
+msgid "If an app doesn’t respond for a while, select its name and click %1."
+msgstr "अगर कोई ऐप कुछ देर तक जवाब न दे, तो उसका नाम चुनें और %1 पर क्लिक करें।"
 
 msgid "Left"
 msgstr "बाएं"
@@ -267,6 +296,9 @@ msgstr "हालिया आइटम"
 
 msgid "Recents"
 msgstr "हालिया"
+
+msgid "Relaunch"
+msgstr "फिर से शुरू करें"
 
 msgid "Report a Bug…"
 msgstr "एक कीट की रिपोर्ट करें…"
@@ -381,6 +413,15 @@ msgstr "विंडो"
 
 msgid "Window Opacity"
 msgstr "विंडो अपारदर्शिता"
+
+msgid "You can open this window by pressing Meta-Alt-Escape."
+msgstr "Meta-Alt-Escape दबाकर आप यह विंडो खोल सकते हैं।"
+
+msgid "You will lose any unsaved changes."
+msgstr "सहेजे न गए बदलाव खो जाएँगे।"
+
+msgid "Your open apps will stay open."
+msgstr "आपके खुले ऐप खुले रहेंगे।"
 
 msgid "Zoom"
 msgstr "ज़ूम"

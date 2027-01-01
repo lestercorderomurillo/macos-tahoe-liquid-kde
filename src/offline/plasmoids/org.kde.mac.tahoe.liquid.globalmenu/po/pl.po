@@ -47,6 +47,9 @@ msgstr "&Cofnij"
 msgid "&View"
 msgstr "&Widok"
 
+msgid "(not responding)"
+msgstr "(nie odpowiada)"
+
 msgid "About %1"
 msgstr "O %1"
 
@@ -98,6 +101,9 @@ msgstr "Lewa dolna"
 msgid "Bottom Right"
 msgstr "Prawa dolna"
 
+msgid "Cancel"
+msgstr "Anuluj"
+
 msgid "Center"
 msgstr "Wyśrodkuj"
 
@@ -109,6 +115,9 @@ msgstr "Wybierz…"
 
 msgid "Clear search"
 msgstr "Wyczyść wyszukane"
+
+msgid "Close"
+msgstr "Zamknij"
 
 msgid "Close %1"
 msgstr "Zamknij %1"
@@ -149,6 +158,18 @@ msgstr "Wyłączone"
 msgid "Display Mode"
 msgstr "Tryb wyświetlania"
 
+msgid "Do you want to force %1 selected app to quit?"
+msgid_plural "Do you want to force the %1 selected apps to quit?"
+msgstr[0] "Czy chcesz wymusić zamknięcie %1 zaznaczonego programu?"
+msgstr[1] "Czy chcesz wymusić zamknięcie %1 zaznaczonych programów?"
+msgstr[2] "Czy chcesz wymusić zamknięcie %1 zaznaczonych programów?"
+
+msgid "Do you want to force “%1” to quit?"
+msgstr "Czy chcesz wymusić zamknięcie programu „%1”?"
+
+msgid "Do you want to relaunch “%1”?"
+msgstr "Czy chcesz ponownie uruchomić „%1”?"
+
 msgid "Documents"
 msgstr "Dokumenty"
 
@@ -170,11 +191,17 @@ msgstr "Finder"
 msgid "Follow theme"
 msgstr "Zgodnie z motywem"
 
+msgid "Force Quit"
+msgstr "Wymuś zamknięcie"
+
+msgid "Force Quit Applications"
+msgstr "Wymuś zamknięcie programów"
+
 msgid "Force Quit:"
-msgstr "Zwolnienie z pracy:"
+msgstr "Wymuś zamknięcie:"
 
 msgid "Force Quit…"
-msgstr "Zwolnienie z pracy…"
+msgstr "Wymuś zamknięcie…"
 
 msgid "Four Quarters"
 msgstr "Cztery ćwiartki"
@@ -193,6 +220,9 @@ msgstr "Pomoc"
 
 msgid "Home"
 msgstr "Katalog domowy"
+
+msgid "If an app doesn’t respond for a while, select its name and click %1."
+msgstr "Jeśli program przez dłuższy czas nie odpowiada, zaznacz jego nazwę i kliknij „%1”."
 
 msgid "Left"
 msgstr "Lewy"
@@ -268,6 +298,9 @@ msgstr "Ostatnie rzeczy"
 
 msgid "Recents"
 msgstr "Ostatnie"
+
+msgid "Relaunch"
+msgstr "Uruchom ponownie"
 
 msgid "Report a Bug…"
 msgstr "Zgłoś błąd…"
@@ -382,6 +415,15 @@ msgstr "Okno"
 
 msgid "Window Opacity"
 msgstr "Krycie okien"
+
+msgid "You can open this window by pressing Meta-Alt-Escape."
+msgstr "To okno można otworzyć, naciskając Meta-Alt-Escape."
+
+msgid "You will lose any unsaved changes."
+msgstr "Niezachowane zmiany zostaną utracone."
+
+msgid "Your open apps will stay open."
+msgstr "Otwarte programy pozostaną otwarte."
 
 msgid "Zoom"
 msgstr "Zoom"
