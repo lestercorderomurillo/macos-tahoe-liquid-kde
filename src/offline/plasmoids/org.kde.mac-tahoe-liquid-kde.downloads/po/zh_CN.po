@@ -64,3 +64,6 @@ msgstr "此文件夹为空"
 
 msgid "Unavailable"
 msgstr "不可用"
+
+msgid "View content as"
+msgstr "视图内容为"

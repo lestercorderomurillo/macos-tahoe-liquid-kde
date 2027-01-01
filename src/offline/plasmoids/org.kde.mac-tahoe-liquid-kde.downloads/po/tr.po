@@ -64,3 +64,6 @@ msgstr "Bu klasör boş"
 
 msgid "Unavailable"
 msgstr "Kullanılamıyor"
+
+msgid "View content as"
+msgstr "İçeriği şöyle göster:"

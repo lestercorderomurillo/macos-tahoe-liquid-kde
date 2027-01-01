@@ -64,3 +64,6 @@ msgstr "이 폴더는 비어 있습니다"
 
 msgid "Unavailable"
 msgstr "사용할 수 없음"
+
+msgid "View content as"
+msgstr "컨텐츠를"

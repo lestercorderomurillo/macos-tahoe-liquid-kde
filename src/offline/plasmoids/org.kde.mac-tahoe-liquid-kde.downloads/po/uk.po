@@ -64,3 +64,6 @@ msgstr "Ця тека порожня"
 
 msgid "Unavailable"
 msgstr "Недоступно"
+
+msgid "View content as"
+msgstr "Вигляд вмісту"

@@ -64,3 +64,6 @@ msgstr "Dieser Ordner ist leer"
 
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
+
+msgid "View content as"
+msgstr "Inhalt anzeigen als"

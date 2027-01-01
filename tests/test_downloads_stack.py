@@ -30,7 +30,7 @@ def test_downloads_stack_and_shelf(repo, tmp_path, launcher_popup_module):
 
 
 def exercise_stack(sandbox):
-    from PyQt6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
+    from PyQt6.QtCore import QMimeData, QPoint, QPointF, QRectF, Qt, QUrl
     from PyQt6.QtGui import QDragEnterEvent, QDropEvent, QGuiApplication
     from PyQt6.QtQuick import QQuickView
     from PyQt6.QtTest import QTest
@@ -69,6 +69,7 @@ Item {
         files: recent
         stateModel: stack
         folderTitle: "Probe"
+        available: Qt.rect(0, 0, 800, 600)
     }
     Downloads.ShelfTarget {
         anchors.fill: parent
@@ -115,6 +116,7 @@ Item {
     find_card(panel, "Nested").forceActiveFocus()
     QTest.keyClick(window, Qt.Key.Key_Return)
     wait_for(lambda: names() == ["inside.txt"])
+    assert find_card(panel, "Open in Finder").property("folderAction")
     model.setProperty("shelfOpen", True)
     model.back()
     wait_for(lambda: names() == ["inside.txt"])
@@ -130,6 +132,85 @@ Item {
     QTest.keyClick(window, Qt.Key.Key_Escape)
     wait_for(lambda: not model.property("previewing"))
     assert window.activeFocusItem().property("fileName") == "b.txt"
+    # Constrain the main column to the right edge and check that a
+    # submenu opens into the free space on its left.
+    panel.setProperty("anchor", QPointF(770, 586))
+    # In List, expanding a folder leaves the parent visible and keyboard-accessible.
+    parent_card = find_card(panel, "Nested")
+    parent_card.forceActiveFocus()
+    QTest.keyClick(window, Qt.Key.Key_Right)
+    wait_for(lambda: find_card(panel, "inside.txt"))
+    assert model.property("folder").toLocalFile() == str(folder)
+    panes = panel.property("menuLayout").toVariant()
+    assert panes["tiles"][1]["x"] < panes["tiles"][0]["x"]
+    assert panes["x"] >= 0 and panes["x"] + panes["width"] <= 800
+    assert panes["y"] >= 0 and panes["y"] + panes["height"] <= 600
+    assert find_card(panel, "Nested").property("expanded")
+    assert find_card(panel, "inside.txt").height() == 24
+    QTest.keyClick(window, Qt.Key.Key_Down)
+    wait_for(lambda: window.activeFocusItem().property("fileName") == "Open in Finder")
+    assert window.activeFocusItem().property("highlighted")
+    QTest.keyClick(window, Qt.Key.Key_Up)
+    wait_for(lambda: window.activeFocusItem().property("fileName") == "inside.txt")
+    assert window.activeFocusItem().property("highlighted")
+    QTest.keyClick(window, Qt.Key.Key_Space)
+    wait_for(lambda: model.property("preview").fileName() == "inside.txt")
+    QTest.keyClick(window, Qt.Key.Key_Escape)
+    wait_for(lambda: window.activeFocusItem().property("fileName") == "inside.txt")
+    QTest.keyClick(window, Qt.Key.Key_Left)
+    wait_for(lambda: not find_card(panel, "inside.txt"))
+    assert window.activeFocusItem().property("fileName") == "Nested"
+    # Hover opens after a short pause. Backspace returns to the same folder.
+    point = find_card(panel, "Nested").mapToScene(QPointF(40, 12)).toPoint()
+    QTest.mouseMove(window, point)
+    wait_for(lambda: find_card(panel, "inside.txt"))
+    file_point = find_card(panel, "inside.txt").mapToScene(QPointF(40, 12)).toPoint()
+    QTest.mouseMove(window, file_point)
+    wait_for(lambda: window.activeFocusItem().property("fileName") == "inside.txt")
+    QTest.keyClick(window, Qt.Key.Key_Space)
+    wait_for(lambda: model.property("preview").fileName() == "inside.txt")
+    QTest.keyClick(window, Qt.Key.Key_Escape)
+    wait_for(lambda: window.activeFocusItem().property("fileName") == "inside.txt")
+    QTest.keyClick(window, Qt.Key.Key_Backspace)
+    wait_for(lambda: not find_card(panel, "inside.txt"))
+
+    # Navigate a second level by keyboard and unwind one level per Escape.
+    deeper = child / "More"
+    deeper.mkdir()
+    (deeper / "deep.txt").touch()
+    find_card(panel, "Nested").forceActiveFocus()
+    QTest.keyClick(window, Qt.Key.Key_Right)
+    wait_for(lambda: find_card(panel, "More"))
+    find_card(panel, "More").forceActiveFocus()
+    QTest.keyClick(window, Qt.Key.Key_Right)
+    wait_for(lambda: find_card(panel, "deep.txt"))
+    QTest.keyClick(window, Qt.Key.Key_Escape)
+    wait_for(lambda: not find_card(panel, "deep.txt"))
+    assert find_card(panel, "More")
+    QTest.keyClick(window, Qt.Key.Key_Escape)
+    wait_for(lambda: not find_card(panel, "More"))
+
+    # A second folder reuses the same submenu level without leaving stale
+    # contents behind. Exercise an offset display and a top-mounted Dock.
+    other = folder / "Other"
+    other.mkdir()
+    (other / "alternate.txt").touch()
+    wait_for(lambda: find_card(panel, "Other"))
+    panel.setProperty("available", QRectF(-800, 40, 800, 600))
+    panel.setProperty("above", False)
+    panel.setProperty("anchor", QPointF(-780, 94))
+    for parent, leaf in (("Nested", "More"), ("Other", "alternate.txt")):
+        point = find_card(panel, parent).mapToScene(QPointF(40, 12)).toPoint()
+        QTest.mouseMove(window, point)
+        wait_for(lambda: find_card(panel, leaf))
+    assert not find_card(panel, "More")
+    panes = panel.property("menuLayout").toVariant()
+    assert panes["tiles"][1]["x"] > panes["tiles"][0]["x"]
+    assert panes["x"] >= -800 and panes["x"] + panes["width"] <= 0
+    assert panes["y"] >= 40 and panes["y"] + panes["height"] <= 640
+    files.setProperty("page", 1)
+    wait_for(lambda: len(panel.property("menuLayout").toVariant()["tiles"]) == 1)
+
     # An unavailable pin must never expose the shell's working directory.
     model.setProperty("shelfOpen", True)
     model.setProperty("rootFolder", QUrl.fromLocalFile(str(folder / "missing")))

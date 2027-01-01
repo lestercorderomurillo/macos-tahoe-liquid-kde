@@ -64,3 +64,6 @@ msgstr "Ten folder jest pusty"
 
 msgid "Unavailable"
 msgstr "Niedostępne"
+
+msgid "View content as"
+msgstr "Wpis w treść"

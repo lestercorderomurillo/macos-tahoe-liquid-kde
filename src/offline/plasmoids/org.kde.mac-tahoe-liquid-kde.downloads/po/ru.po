@@ -64,3 +64,6 @@ msgstr "Эта папка пуста"
 
 msgid "Unavailable"
 msgstr "Недоступно"
+
+msgid "View content as"
+msgstr "Показывать содержимое как"

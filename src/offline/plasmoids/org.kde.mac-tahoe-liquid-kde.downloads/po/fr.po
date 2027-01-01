@@ -64,3 +64,6 @@ msgstr "Ce dossier est vide"
 
 msgid "Unavailable"
 msgstr "Indisponible"
+
+msgid "View content as"
+msgstr "Afficher le contenu sous forme de"

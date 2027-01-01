@@ -64,3 +64,6 @@ msgstr "यह फ़ोल्डर खाली है"
 
 msgid "Unavailable"
 msgstr "अनुपलब्ध"
+
+msgid "View content as"
+msgstr "सामग्री को इस प्रकार देखें"

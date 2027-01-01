@@ -64,3 +64,6 @@ msgstr "Deze map is leeg"
 
 msgid "Unavailable"
 msgstr "Niet beschikbaar"
+
+msgid "View content as"
+msgstr "Zie de inhoud als"

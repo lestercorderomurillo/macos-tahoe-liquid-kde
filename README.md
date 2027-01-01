@@ -95,7 +95,9 @@ Press **Alt+Space** for Spotlight, or use Spotlight and Search or Ask in the men
 
 In **System Settings**, search for a control such as **Microphone** to jump to it. **Dock**, **Menu Bar**, **Applications** and **Startup** each have their own page.
 
-Right-click **Downloads** in the Dock to pin a folder or choose **Fan**, **Grid** or **List**. Press **Space** on a focused file for Quick Look. On supported images, **Recognize Text** uses Tesseract and locally installed language data. Drag files onto the folder to collect them on the temporary **Drop Shelf**. Clearing the shelf leaves the original files in place.
+Right-click **Downloads** in the Dock to pin a folder or choose **Fan**, **Grid** or **List**. In List, hover over a folder or press **Right Arrow** to open its submenu. **Left Arrow** returns to the parent folder.
+
+Press **Space** on a focused file for Quick Look. **Escape** closes the preview and returns to the file. On supported images, **Recognize Text** uses Tesseract and locally installed language data. Drag files onto the folder to collect them on the temporary **Drop Shelf**. Clearing the shelf leaves the original files in place.
 
 With a window active, choose **Window → Move & Resize** and click a region in a layout to place the window.
 

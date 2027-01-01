@@ -64,3 +64,6 @@ msgstr "Questa cartella è vuota"
 
 msgid "Unavailable"
 msgstr "Non disponibile"
+
+msgid "View content as"
+msgstr "Visualizza il contenuto come"

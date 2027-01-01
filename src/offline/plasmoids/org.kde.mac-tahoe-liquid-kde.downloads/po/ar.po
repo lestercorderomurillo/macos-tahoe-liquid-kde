@@ -64,3 +64,6 @@ msgstr "هذا المجلد فارغ"
 
 msgid "Unavailable"
 msgstr "غير متاح"
+
+msgid "View content as"
+msgstr "عرض المحتوى على"

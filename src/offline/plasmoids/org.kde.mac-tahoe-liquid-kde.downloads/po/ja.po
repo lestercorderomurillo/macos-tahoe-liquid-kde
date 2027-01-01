@@ -64,3 +64,6 @@ msgstr "このフォルダは空です"
 
 msgid "Unavailable"
 msgstr "利用できません"
+
+msgid "View content as"
+msgstr "コンテンツを表示する"

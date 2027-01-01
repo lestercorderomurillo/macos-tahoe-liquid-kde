@@ -21,16 +21,30 @@ FocusScope {
     signal openFile(url file)
     signal dismissed()
 
+    property rect available: Qt.rect(0, 0, Screen.desktopAvailableWidth, Screen.desktopAvailableHeight)
+    property point anchor: Qt.point(available.width / 2, available.height)
+    property bool above: true
+    readonly property bool listMode: !shelf && stateModel.viewMode === "list"
+    readonly property bool showingMenus: listMode && !stateModel.previewing
+    readonly property var menuLayout: showingMenus ? cascade.item?.geometry : null
     readonly property bool shelf: stateModel.shelfOpen
     readonly property bool grid: !shelf && stateModel.viewMode !== "list"
     readonly property var entries: shelf ? stateModel.shelf : files.entries
-    readonly property var surfaces: [{x: tile.x, y: tile.y, width: tile.width, height: tile.height,
+    readonly property var surfaces: menuLayout?.tiles ?? [{x: tile.x, y: tile.y, width: tile.width, height: tile.height,
         radius: tile.cornerRadius, fill: tile.fillColor}]
-    readonly property int columns: grid ? Math.max(1, Math.floor((implicitWidth - 44) / 90)) : 1
-    readonly property int visibleRows: Math.min(grid ? 3 : 8, Math.ceil(entries.length / columns))
-    implicitWidth: Math.min(Screen.desktopAvailableWidth - 32, stateModel.previewing ? 544 : grid ? 448 : 392)
-    implicitHeight: Math.min(Screen.desktopAvailableHeight - 96,
-        stateModel.previewing ? 406 : 108 + Math.max(72, visibleRows * view.cellHeight))
+    // The final grid cell opens the folder. Keep it out of file navigation and drags.
+    readonly property int pitch: 128
+    readonly property int columns: grid ? Math.max(1, Math.min(7, Math.ceil(Math.sqrt(entries.length + 1)),
+        Math.floor((Screen.desktopAvailableWidth - 82) / pitch))) : 1
+    readonly property int visibleRows: grid ? Math.min(7, Math.ceil((entries.length + 1) / columns))
+        : Math.min(8, entries.length)
+    readonly property bool paged: !shelf && (files.page > 0 || files.hasNext)
+    implicitWidth: menuLayout?.width ?? Math.min(Screen.desktopAvailableWidth - 32,
+        stateModel.previewing ? 544 : grid ? Math.max(2, columns) * pitch + 50 : 392)
+    implicitHeight: menuLayout?.height ?? Math.min(Screen.desktopAvailableHeight - 96,
+        stateModel.previewing ? 406
+        : grid ? 69 + visibleRows * pitch + (paged ? 34 : 0) + (!entries.length ? 24 : 0)
+        : 108 + Math.max(72, visibleRows * view.cellHeight))
     focus: true
     Keys.onEscapePressed: {
         if (stateModel.previewing) stateModel.back();
@@ -44,6 +58,10 @@ FocusScope {
     }
 
     function stepPreview(direction: int) {
+        if (listMode) {
+            cascade.item.stepPreview(direction);
+            return;
+        }
         const current = stateModel.preview.toString();
         const start = entries.findIndex(item => item.url === current);
         if (start < 0) return;
@@ -103,10 +121,37 @@ FocusScope {
         QQC.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
+    Loader {
+        id: cascade
+        anchors.fill: parent
+        active: panel.listMode
+        visible: panel.showingMenus
+        focus: visible
+        sourceComponent: StackMenus {
+            stateModel: panel.stateModel
+            files: panel.files
+            available: panel.available
+            anchor: panel.anchor
+            above: panel.above
+            onOpenFile: file => panel.openFile(file)
+            onDismissed: panel.dismissed()
+            onDragFinished: (action, urls) => panel.finishDrag(action, urls)
+        }
+    }
     Controls.NotificationSurface {
         id: tile
+        visible: !panel.showingMenus
+        focus: visible
         anchors.fill: parent
         anchors.margins: 8
+        anchors.bottomMargin: gridVisible && panel.above ? 17 : 8
+        anchors.topMargin: gridVisible && !panel.above ? 17 : 8
+        cornerRadius: gridVisible ? 27 : 20
+        readonly property bool gridVisible: panel.grid && !panel.stateModel.previewing
+        leftPadding: gridVisible ? 17 : 14
+        rightPadding: leftPadding
+        topPadding: gridVisible ? 4 : 12
+        bottomPadding: gridVisible ? 6 : 12
         // Keep one readable material behind both the file names and the
         // Quick Look toolbar, including on very transparent glass profiles.
         surfaceTint: Qt.alpha(Kirigami.Theme.backgroundColor,
@@ -119,6 +164,7 @@ FocusScope {
                 visible: !panel.stateModel.previewing
                 RowLayout {
                     Layout.fillWidth: true
+                    Layout.preferredHeight: 28
                     spacing: 6
                     Command {
                         id: goBack
@@ -135,14 +181,25 @@ FocusScope {
                         text: panel.shelf ? i18n("Drop Shelf") : panel.folderTitle
                         textFormat: Text.PlainText
                         horizontalAlignment: Text.AlignHCenter
-                        font.weight: Font.DemiBold
+                        font.weight: panel.grid ? Font.Normal : Font.DemiBold
+                        font.pixelSize: panel.grid ? 14 : tile.font.pixelSize
                         elide: Text.ElideMiddle
                     }
+                    Item { visible: panel.grid; Layout.preferredWidth: goBack.implicitWidth }
                     Command {
+                        visible: !panel.grid
                         text: i18n("Close")
                         symbol: "window-close-symbolic"
                         onClicked: panel.dismissed()
                     }
+                }
+                Controls.ControlLabel {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 18
+                    visible: panel.grid && !panel.entries.length
+                    horizontalAlignment: Text.AlignHCenter
+                    text: panel.files.loading ? "" : panel.files.unavailable ? i18n("Unavailable") : i18n("This folder is empty")
+                    elide: Text.ElideRight
                 }
                 GridView {
                     id: view
@@ -152,9 +209,11 @@ FocusScope {
                     focus: true
                     keyNavigationEnabled: true
                     boundsBehavior: Flickable.StopAtBounds
-                    model: panel.entries
+                    model: panel.listMode ? [] : panel.grid && !panel.files.unavailable
+                        ? panel.entries.concat([{name: i18n("Open in Finder"), url: panel.stateModel.folder,
+                            directory: false, folderAction: true}]) : panel.entries
                     cellWidth: Math.floor(width / panel.columns)
-                    cellHeight: panel.grid ? 96 : 36
+                    cellHeight: panel.grid ? panel.pitch : 36
                     QQC.ScrollBar.vertical: QQC.ScrollBar {}
                     onModelChanged: {
                         currentIndex = count ? 0 : -1;
@@ -164,8 +223,9 @@ FocusScope {
                         id: entry
                         required property int index
                         required property var modelData
-                        width: Math.max(0, view.cellWidth - 4)
-                        height: view.cellHeight - 2
+                        width: panel.grid ? view.cellWidth : Math.max(0, view.cellWidth - 4)
+                        height: panel.grid ? view.cellHeight : view.cellHeight - 2
+                        folderAction: modelData.folderAction === true
                         directory: modelData.directory
                         fileName: modelData.name
                         fileUrl: modelData.url
@@ -182,32 +242,27 @@ FocusScope {
                         onDragBegan: panel.stateModel.dragging = true
                         onDragEnded: action => Qt.callLater(panel.finishDrag, action, [modelData.url])
                     }
-                    QQC.BusyIndicator {
-                        anchors.centerIn: parent
-                        running: !panel.shelf && panel.files.loading
-                        visible: running
-                    }
                     Controls.ControlLabel {
                         anchors.centerIn: parent
-                        visible: !view.count && (panel.shelf || !panel.files.loading)
-                        text: panel.shelf ? i18n("Drop files here")
-                            : panel.files.unavailable ? i18n("Unavailable") : i18n("This folder is empty")
+                        visible: panel.shelf && !view.count
+                        text: i18n("Drop files here")
                     }
                 }
                 RowLayout {
                     Layout.fillWidth: true
+                    visible: !panel.grid || panel.paged
                     spacing: 6
                     Command {
                         text: i18n("Back")
                         symbol: "go-previous-symbolic"
-                        visible: !panel.shelf && (panel.files.page || panel.files.hasNext)
+                        visible: panel.paged
                         enabled: panel.files.page > 0
                         onClicked: panel.files.page--
                     }
                     Command {
                         text: i18n("Next")
                         symbol: "go-next-symbolic"
-                        visible: !panel.shelf && (panel.files.page || panel.files.hasNext)
+                        visible: panel.paged
                         enabled: panel.files.hasNext
                         onClicked: panel.files.page++
                     }
@@ -218,12 +273,6 @@ FocusScope {
                         onClicked: panel.stateModel.shelf = []
                     }
                     Item { Layout.fillWidth: true }
-                    Command {
-                        visible: !panel.shelf
-                        text: i18n("Open in Finder")
-                        Layout.maximumWidth: layout.width - 80
-                        onClicked: panel.openFile(panel.stateModel.folder)
-                    }
                     Command {
                         id: bundle
                         visible: panel.shelf && view.count > 0
@@ -257,7 +306,14 @@ FocusScope {
                 active: panel.stateModel.previewing
                 focus: active
                 onLoaded: item.forceActiveFocus()
-                onActiveChanged: if (!active) view.forceActiveFocus()
+                Connections {
+                    target: panel.stateModel
+                    function onPreviewingChanged() {
+                        if (panel.stateModel.previewing) return;
+                        if (panel.listMode) Qt.callLater(() => cascade.item?.restoreFocus());
+                        else view.forceActiveFocus();
+                    }
+                }
                 sourceComponent: Native.QuickLook {
                     source: panel.stateModel.preview
                     ink: title.color
@@ -279,6 +335,14 @@ FocusScope {
                 duration: Kirigami.Units.shortDuration
             }
         }
+    }
+    StackPointer {
+        visible: tile.gridVisible && panel.anchor.x > 0
+        base: Qt.tint(tile.fillColor, tile.surfaceTint)
+        above: panel.above
+        x: Math.max(tile.x + tile.cornerRadius, Math.min(panel.anchor.x - (panel.Window.window?.x ?? 0) - width / 2,
+            tile.x + tile.width - tile.cornerRadius - width))
+        y: above ? tile.y + tile.height - 1 : tile.y - height + 1
     }
     ShelfTarget {
         anchors.fill: parent

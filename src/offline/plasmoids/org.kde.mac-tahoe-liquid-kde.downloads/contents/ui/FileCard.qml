@@ -6,6 +6,7 @@
 
 // SPDX-License-Identifier: GPL-3.0-only
 import QtQuick
+import QtQuick.Shapes
 import QtQuick.Controls as Controls
 import org.kde.mac.tahoe.launcher as NativeLauncher
 import org.kde.kirigami as Kirigami
@@ -23,6 +24,7 @@ Controls.AbstractButton {
     property string presentation: "fan"
     readonly property bool fanStyle: presentation === "fan"
     readonly property bool grid: presentation === "grid"
+    readonly property bool menuRow: presentation === "menu"
     property color panelInk: Kirigami.Theme.textColor
 
     property bool folderAction: false
@@ -31,11 +33,12 @@ Controls.AbstractButton {
     readonly property bool imageFile: /\.(png|jpe?g|webp|gif)$/i.test(fileName)
     property bool labelsOnRight: false
     property real labelLimit: 256
-    readonly property bool highlighted: hovered || visualFocus
+    property bool highlighted: hovered || visualFocus
     readonly property bool dark: Kirigami.Theme.backgroundColor.hslLightness < 0.5
     readonly property color plaque: highlighted ? Kirigami.Theme.highlightColor
-        : dark ? "#ec343438" : "#edf7fbfc"
-    readonly property color ink: highlighted ? Kirigami.Theme.highlightedTextColor
+        : dark ? "#c92c2c30" : "#bff7fbfc"
+    readonly property color ink: highlighted ? (menuRow && plaque.hslLightness < 0.56
+        ? "white" : Kirigami.Theme.highlightedTextColor)
         : !fanStyle ? panelInk : dark ? "#ffffff" : "#262628"
 
     text: fileName
@@ -64,16 +67,19 @@ Controls.AbstractButton {
         Controls.Label {
             id: label
             anchors.right: card.fanStyle ? artwork.left : parent.right
-            anchors.rightMargin: card.grid ? 0 : 8
+            anchors.rightMargin: card.grid ? 0 : card.menuRow && card.directory ? 24 : 8
             anchors.verticalCenter: card.grid ? undefined : parent.verticalCenter
             anchors.bottom: card.grid ? parent.bottom : undefined
+            anchors.bottomMargin: card.grid ? 6 : 0
             width: card.fanStyle ? Math.min(implicitWidth, card.labelLimit)
-                : card.grid ? parent.width : Math.max(0, parent.width - artwork.width - 24)
+                : card.grid ? parent.width : card.menuRow
+                    ? Math.max(0, parent.width - (card.folderAction ? 7 : 29) - anchors.rightMargin)
+                    : Math.max(0, parent.width - artwork.width - 24)
             horizontalAlignment: card.grid ? Text.AlignHCenter : Text.AlignLeft
             leftPadding: card.fanStyle ? 12 : 4
             rightPadding: leftPadding
-            topPadding: 5
-            bottomPadding: 5
+            topPadding: card.menuRow ? 0 : 5
+            bottomPadding: topPadding
             font.family: "SF Pro Text"
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -89,28 +95,64 @@ Controls.AbstractButton {
                 border.color: card.dark ? "#24ffffff" : "#18000000"
             }
         }
+        Kirigami.Icon {
+            visible: card.menuRow && card.directory
+            source: "go-next-symbolic"
+            isMask: true
+            width: 12; height: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 9
+            anchors.verticalCenter: parent.verticalCenter
+            color: card.ink
+        }
         Item {
             id: artwork
+            visible: !card.menuRow || !card.folderAction
             anchors.right: card.fanStyle ? parent.right : undefined
             anchors.horizontalCenter: card.fanStyle ? undefined : parent.horizontalCenter
             anchors.horizontalCenterOffset: card.grid || card.fanStyle ? 0 : (width - parent.width) / 2 + 8
             anchors.verticalCenter: card.grid ? undefined : parent.verticalCenter
             anchors.top: card.grid ? parent.top : undefined
-            anchors.topMargin: 6
+            anchors.topMargin: 10
             width: height
-            height: card.fanStyle ? parent.height : card.grid ? parent.height - label.height - 8 : parent.height - 8
-            Rectangle {
-                anchors.fill: parent
-                visible: card.folderAction
-                radius: width / 2
-                color: card.plaque
+            height: card.fanStyle ? parent.height : card.grid ? 80 : parent.height - 8
+            Loader {
+                anchors.centerIn: parent
+                width: card.grid ? 64 : parent.width
+                height: width
+                active: card.folderAction && !card.menuRow
+                sourceComponent: Rectangle {
+                    id: actionDisc
+                    readonly property color arrowColor: card.grid ? Qt.alpha(card.ink, 0.72) : card.ink
+                    radius: width / 2
+                    color: card.grid ? "transparent" : card.plaque
+                    border.width: card.grid ? 2 : 0
+                    border.color: arrowColor
+                    Shape {
+                        anchors.centerIn: parent
+                        width: 64
+                        height: 64
+                        scale: parent.width / width
+                        ShapePath {
+                            strokeWidth: -1
+                            fillColor: actionDisc.arrowColor
+                            PathSvg {
+                                path: "M 16 43 Q 16 25 33 25 L 33 18 Q 33 15 36 17 L 48 29 "
+                                    + "Q 50 31 48 33 L 36 44 Q 33 46 33 43 L 33 37 "
+                                    + "Q 23 36 19 44 Q 16 47 16 43 Z"
+                            }
+                        }
+                    }
+                }
             }
             Kirigami.Icon {
                 anchors.centerIn: parent
-                width: card.folderAction ? parent.width * 0.57 : parent.width
+                // Ask the icon theme for full artwork even on compact menu rows.
+                width: card.menuRow ? 48 : parent.width
                 height: width
+                scale: card.menuRow ? parent.width / width : 1
                 source: {
-                    if (card.folderAction) return "mail-forward";
+                    if (card.folderAction) return "";
                     if (card.directory) return "folder";
                     if (/\.pdf$/i.test(card.fileName)) return "application-pdf";
                     if (/\.(mp4|webm|mov|mkv)$/i.test(card.fileName)) return "video-x-generic";
@@ -118,9 +160,8 @@ Controls.AbstractButton {
                     if (/\.(zip|gz|tar|7z)$/i.test(card.fileName)) return "application-x-archive";
                     return "text-x-generic";
                 }
-                isMask: card.folderAction
                 color: card.ink
-                visible: thumbnail.status !== Image.Ready && !documentPreview.ready
+                visible: !card.folderAction && thumbnail.status !== Image.Ready && !documentPreview.ready
             }
             NativeLauncher.FilePreview {
                 id: documentPreview

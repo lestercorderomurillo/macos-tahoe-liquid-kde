@@ -64,3 +64,6 @@ msgstr "Esta pasta está vazia"
 
 msgid "Unavailable"
 msgstr "Indisponível"
+
+msgid "View content as"
+msgstr "Visualizar conteúdo como"

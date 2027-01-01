@@ -100,12 +100,9 @@ PlasmoidItem {
             function onRejected() { picker.active = false; }
         }
     }
-    PlasmaCore.ActionGroup { id: views }
     component ViewAction: PlasmaCore.Action {
         required property string mode
-        checkable: true
-        checked: stack.viewMode === mode
-        actionGroup: views
+        icon.name: stack.viewMode === mode ? "checkmark-symbolic" : ""
         onTriggered: Plasmoid.configuration.stackView = mode
     }
     Plasmoid.contextualActions: [
@@ -127,6 +124,7 @@ PlasmoidItem {
             onTriggered: Plasmoid.configuration.stackFolder = ""
         },
         PlasmaCore.Action { isSeparator: true },
+        PlasmaCore.Action { text: i18n("View content as"); enabled: false },
         ViewAction { text: i18n("Fan"); mode: "fan" },
         ViewAction { text: i18n("Grid"); mode: "grid" },
         ViewAction { text: i18n("List"); mode: "list" },
@@ -222,7 +220,10 @@ PlasmoidItem {
         location: Plasmoid.location
         surfaces: browser.item?.surfaces ?? []
         fixedForeground: content.Kirigami.Theme.textColor
-        inputOnGlassOnly: false
+        inputOnGlassOnly: browser.item?.showingMenus ?? false
+        property point dockAnchor: Qt.point(0, 0)
+        readonly property var layout: browser.item?.menuLayout ?? null
+        onLayoutChanged: if (visible) Qt.callLater(alignFan)
         hideOnWindowDeactivate: !fan.dragging && !stack.dragging
         function alignFan() {
             if (!visible || !visualParent)
@@ -232,14 +233,19 @@ PlasmoidItem {
             if (horizontal) {
                 // Plasma can center an AppletPopup on the screen instead of over its Dock item.
                 const bounds = root.screenGeometry;
-                const left = Math.round(Math.max(bounds.x, Math.min(center.x - width / 2,
+                const above = location === PlasmaCore.Types.BottomEdge;
+                const anchor = Qt.point(Math.round(center.x), Math.round(center.y +
+                    (above ? -1 : 1) * (visualParent.height / 2 + 4)));
+                if (dockAnchor.x !== anchor.x || dockAnchor.y !== anchor.y) dockAnchor = anchor;
+                const left = layout?.x ?? Math.round(Math.max(bounds.x, Math.min(center.x - width / 2,
                     bounds.x + bounds.width - width)));
                 if (bounds.width > 0 && x !== left)
                     x = left;
                 // A delayed Wayland configure can restore the empty folder's
                 // position even after the file list has grown.
-                if (location === PlasmaCore.Types.BottomEdge && bounds.height > 0) {
-                    const top = Math.round(Math.max(bounds.y, center.y - visualParent.height / 2 - height - 4));
+                if (bounds.height > 0) {
+                    const top = layout?.y ?? Math.round(Math.max(bounds.y, Math.min(
+                        bounds.y + bounds.height - height, above ? anchor.y - height : anchor.y)));
                     if (y !== top) y = top;
                 }
             }
@@ -306,6 +312,9 @@ PlasmoidItem {
                 focus: active
                 sourceComponent: StackBrowser {
                     stateModel: stack
+                    available: root.screenGeometry
+                    anchor: popup.dockAnchor
+                    above: popup.location !== PlasmaCore.Types.TopEdge
                     files: recent
                     folderTitle: stack.history.length ? stack.fileName(stack.folder) : root.toolTipMainText
                     onOpenFile: file => root.launch(file)
