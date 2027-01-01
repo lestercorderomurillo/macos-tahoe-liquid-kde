@@ -138,10 +138,20 @@ assert drag(window, "cancelButton", 60, 60) == (0, 0) and window.isVisible(), "b
 click(window, "primaryButton")
 assert fired == [("shutdown", True)], fired
 
-# Translations wider than the compact dialog must remain readable.
+# The longest bundled labels fit on a desktop. Allow wrapping when
+# a translation would exceed the available width or the wide panel.
 window = show("all")
 check = find(window.contentItem(), "reopen")
 label = find(window.contentItem(), "reopenLabel")
+for language in window.property("texts").toVariant():
+    window.setProperty("language", language)
+    QTest.qWait(40)
+    if label.implicitWidth() + 60 <= min(window.width(), 463):
+        assert label.property("lineCount") == 1, language
+    assert label.property("contentWidth") <= label.width(), language
+    assert label.property("contentHeight") <= label.height(), language
+    assert check.property("checked")
+window.setProperty("language", "en")
 check.setProperty("text", " ".join([label.property("text")] * 3))
 QTest.qWait(80)
 assert label.property("lineCount") > 1
