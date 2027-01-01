@@ -9,6 +9,33 @@
 
 ## Experimental v0.118.0 candidate checks
 
+### Experimental CI and packaging rehearsal
+
+On 2026-12-31 Tahoe `902daa63` passed all 19 [matrix jobs](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53059020182).
+The four primary shards passed 3,519 tests. All six cases skipped on
+the runners passed on an isolated CachyOS host. They exercised virtual
+Wayland outputs at 100% and 150%, a fresh Liquid Glass build in KWin X11
+and three checks with the verified Rounded Corners 0.11.0 archive.
+
+The [neon job](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53059020182/job/164299148738)
+ran native builds and passed 29 tests. Both package endpoints were down.
+The previous week's SDK used the same recipe `1e754cbdae13f0a2` and image
+digest `sha256:9709140bdeede16425b9ac19175b82106b9489e6a32195a364ca9f44b892bf5e`.
+This run did not exercise fresh packages from the unavailable archives.
+
+The separate [Dock job](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53059023546)
+passed 433 tests without skips. The workflow accepted the actual report
+and rejected 20 local variants with a missing, skipped, failed or errored
+glass, magnification or tooltip probe. Local release tests passed 101 cases.
+
+Both editions opened the installer and navigated from Display to Desktop
+offscreen. The packaging rehearsal used the Tahoe candidate archive from
+GitHub, local tags, a temporary Golden Gate pin and a simulated release
+command. The source, icon ZIP, pair, release evidence and Experimental
+flags passed verification. Anonymous public checks still reported
+v0.117.0 Experimental and v0.116.2 Recommended in both editions.
+The final public pin and upgrades require publication.
+
 ### Side Dock glass revision
 
 On 2026-12-31 the same test profile installed the first candidate and
