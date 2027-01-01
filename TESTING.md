@@ -7,7 +7,26 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
-## Experimental v0.120.0 candidate
+## Published Experimental v0.120.0 update
+
+On 2027-01-01 [workflow 53201825541](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53201825541)
+published [Tahoe v0.120.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.120.0)
+at `13e1ad47be964fb9070c1a2e0f8dfc2e25135c8f` after the maintainer approved
+the revised 69-capture review for Experimental.
+
+On CachyOS, a clean v0.119.0 checkout (`a4f5b29dfd82`) first rehearsed
+the update to `81bc219caa50` using local metadata and transport.
+After publication, a separate v0.119.0 checkout ran
+`./installer --check-update` without credentials and found v0.120.0
+with its published summary on Experimental. `./installer --update`
+advanced to the tagged commit. The fetched commit and VERSION matched,
+the checkout stayed clean and Experimental remained selected. The
+release evidence passed and a repeat check found no further update.
+A separate v0.116.2 checkout stayed current on Recommended. These
+checks exercised the source updater in isolation and left the host
+desktop unchanged.
+
+## Experimental v0.120.0 desktop checks
 
 On 2027-01-01 on CachyOS, 173 installer, interface and catalog cases passed
 across focused runs. The layout sweep checked 11 views at 700 logical
@@ -118,9 +137,9 @@ The first older image was discarded after a Qt package mismatch. On the
 newer image the file indexer was suspended after its extractor failed to
 initialize XCB. The newer overlay used about 6.6 GiB in roughly 18 minutes
 including preparation. QEMU faulted on exit after the uninstall check and
-final capture. No physical multi-monitor, real power action or remote
-release check is claimed. The final popup change was tested in place.
-Publication and public channel verification require visual review first.
+final capture. The guest runs used one virtual display and simulated
+power actions. We tested the final popup change in place and checked
+the public updater separately.
 
 ## Published Experimental v0.119.0 update
 
