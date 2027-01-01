@@ -1,27 +1,35 @@
 {
-  "version": "0.119.0",
+  "version": "0.120.0",
   "gallery_commit": "e203511a1595565ad48dfb4ff25886296608b3f9",
-  "scope": "Offer Keep changes and update before Update now in Software Update. Open a verified separate copy when local changes block the update, protect existing files and explain how to retry.",
+  "scope": "Make Settings searchable, organize controls by task and add Dock folder views with cascading submenus, Drop Shelf, Quick Look text recognition and window snapping. Include community fixes for layout retention, Dock spacing and feedback, Force Quit and optional session prompts. Center computer details and size warning and checkbox labels to their text.",
   "checks": [
     {
-      "command": "Run 157 focused updater, maintenance and localization tests on CachyOS and three wizard checks in KDE neon. Verify component-hashes.json with python3 src/scripts/component_manifest.py.",
+      "command": "On CachyOS, exercise Settings navigation and 11 layouts across both editions in 16 languages. Run the focused Dock, Quick Look, menu and localization suites and check all eight snap targets. See TESTING.md for overlapping runs and the KIO runtime path requirement.",
       "result": "passed"
     },
     {
-      "command": "Exercise Update now with divergent history and Keep changes and update with an occupied destination. Verify that the original work and occupied directory remain intact.",
+      "command": "Install v0.119.0 on an isolated KDE neon 24.04 desktop and upgrade to the early Tahoe candidate. Verify layout retention, Settings search, Force Quit cancellation and termination, pinning, drag and drop, local text recognition and window placement across the two editions.",
       "result": "passed"
     },
     {
-      "command": "On KDE neon Wayland, exercise the Settings buttons, cancel, retry, reopen the verified copy, confirm installation with the isolated launcher probe and check the recorded version. Verify the layout in 16 languages at 700 logical pixels in light and dark appearances.",
+      "command": "Run 201 focused folder, preview and localization checks and the final focused About, Force Quit, window, screenshot and session prompt checks. Verify component-hashes.json with python3 src/scripts/component_manifest.py.",
       "result": "passed"
     },
     {
-      "command": "Rehearse ./installer --check-update and ./installer --update on a clean v0.118.0 checkout using local metadata and transport. Verify the summary, exact v0.119.0 candidate c8605a6c, clean working tree and repeat check. Switch to Recommended v0.116.2 and confirm there is no downgrade.",
+      "command": "In KDE neon on Wayland, change among Fan, Grid and List, open two nested folders by pointer and keyboard, preview a file and return to it. Verify uninstall restores Plasma and preserves test files.",
+      "result": "passed"
+    },
+    {
+      "command": "Review Force Quit and session dialogs on the installed light and dark desktops. Check that both English labels fit on one line and that the hardware details stay centered with sample data.",
+      "result": "passed"
+    },
+    {
+      "command": "Rehearse ./installer --check-update and ./installer --update from a clean v0.119.0 checkout using local release metadata and transport. Verify the summary and fast-forward to 81bc219caa50, a clean checkout, the Experimental selection, no second update and no downgrade on Recommended v0.116.2.",
       "result": "passed"
     }
   ],
   "captures": [],
-  "approval": "On 2026-12-31 the maintainer authorized publication of the Software Update feature after reviewing the Tahoe and Golden Gate previews (SHA-256 prefixes 99a41a804e9d, 59413c62cddd, 939a3e69c8dd and efacd2627478). The release is Experimental.",
-  "coverage_limits": "The upgrade rehearsal used local metadata and transport. The wizard exercised 0.117.0 and 0.118.0 fixtures with candidate code. The guest ran KDE neon 24.04, Plasma 6.8.1 and Qt 6.11.1 on Wayland. The probe installed the Settings launcher and recorded the version in a test home. It skipped the privileged desktop installation. Public upgrade checks follow publication. Full CI runs separately.",
-  "source_sha256": "9327e8eedfe612cbb450f1268ab4c74aba35d668c3c714e03855e9a414efb979"
+  "approval": "On 2027-01-01 the maintainer directed an Experimental release after delivery of the revised 38-page Tahoe and Golden Gate preview with 69 captures (PDF SHA-256 7623def2857630ad85217b174b53d68438e980b19cd238c216798b2e4ef927e6). The preview includes the one-line Force Quit warning, session prompts, centered About details and cascading folder menus. The review files remain local.",
+  "coverage_limits": "The installed upgrade started with a3d7d40e as its target. Subsequent checks exercised the updated components in the guest. KDE neon 24.04, Plasma 6.8.1 and Qt 6.11.1 ran on Wayland with one virtual display. Some updated QML was loaded in place. Power actions were simulated. About used sample hardware. The final preview run encountered a Plasma crash in KSvg during Tahoe setup and a VM interruption during Golden Gate setup. Plasma restarted and the wrapper retry completed. QEMU also faulted after guest shutdown. Causes remain unresolved. See TESTING.md for revisions and limitations. The prepublication updater used local fixtures. Public channel verification follows publication. Full CI runs separately.",
+  "source_sha256": "5ddc4d20ab49094102a33508619b1a379f8490544eac34a44d8a2f7b7d6c7462"
 }
