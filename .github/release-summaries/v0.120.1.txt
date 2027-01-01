@@ -1,0 +1,1 @@
+Settings → General once again centers the computer icon above the model name and operating system.

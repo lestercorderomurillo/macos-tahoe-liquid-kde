@@ -173,6 +173,58 @@ def test_spotlight_ai_default_and_override(monkeypatch, edition, default):
 
 
 @pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
+def test_general_header_centers_computer_above_model_and_system(repo, sandbox, edition):
+    script = r"""
+import sys
+from PyQt6 import sip
+from PyQt6.QtCore import QSize, Qt
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication, QLabel, QStyle, QWidget
+import general_settings
+from installer_ui import _make_installer_bridge
+from wizard_window import InstallerWindow
+
+sys.modules["PyQt6.QtQuickWidgets"] = None
+general_settings.load_device_information = lambda w: setattr(w, "general_device_information", None)
+app = QApplication([])
+bridge = _make_installer_bridge()
+bridge.__class__.editionName = property(lambda _: sys.argv[1])
+bridge.checkForUpdates = lambda: None
+window = InstallerWindow(bridge, mode="settings", section="general")
+window.show()
+general_settings.show_device_information(window, {"model": "Test laptop", "os": "Test OS"})
+summary = window.content.findChild(QWidget, "general-device-summary")
+icon, = [label for label in summary.findChildren(QLabel) if not label.pixmap().isNull()]
+model = summary.findChild(QLabel, "general-device-name")
+system = summary.findChild(QLabel, "general-device-system")
+icon_size = icon.pixmap().deviceIndependentSize().toSize()
+assert icon_size == QSize(84, 84)
+assert (model.text(), system.text()) == ("Test laptop", "Test OS")
+for width in (700, 1000):
+    window.resize(width, 620)
+    QTest.qWait(30)
+    artwork = QStyle.alignedRect(icon.layoutDirection(), icon.alignment(), icon_size, icon.contentsRect())
+    for label in (icon, model, system):
+        assert label.isVisible()
+        bounds = artwork if label is icon else label.contentsRect()
+        center = label.mapTo(summary, bounds.center()).x()
+        assert abs(center - summary.rect().center().x()) <= 1, (width, label.text(), center)
+    for label in (model, system):
+        assert label.alignment() & Qt.AlignmentFlag.AlignHCenter
+    for above, below in ((icon, model), (model, system)):
+        bottom = above.mapTo(summary, above.rect().bottomLeft()).y()
+        assert bottom < below.mapTo(summary, below.rect().topLeft()).y()
+window.close()
+sip.delete(window)
+"""
+    env = os.environ | {"QT_QPA_PLATFORM": "offscreen", "MAC_TAHOE_NO_UPDATE_CHECK": "true",
+                        "PYTHONPATH": os.pathsep.join(("src/installer", "src/scripts"))}
+    result = subprocess.run([sys.executable, "-c", script, edition], cwd=repo, env=env, capture_output=True,
+                            text=True, timeout=15)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
 def test_settings_reveals_controls_and_keeps_navigation_interactive(repo, sandbox, edition):
     script = r"""
 import sys
