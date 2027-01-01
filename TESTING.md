@@ -7,6 +7,25 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Experimental v0.120.1 update
+
+On 2027-01-01 [workflow 53204310680](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53204310680)
+published [Tahoe v0.120.1](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.120.1)
+at `ea81c6d767eb0c419239b58f0ba40cfa4669132a` after the maintainer approved
+the centered General header in the two edition previews.
+
+On CachyOS, a clean v0.120.0 checkout (`13e1ad47be96`) first rehearsed
+the update to `63a34623dad5` using local metadata and transport.
+After publication, a separate v0.120.0 checkout ran
+`./installer --check-update` without credentials and found v0.120.1
+with its published summary on Experimental. `./installer --update`
+advanced to the tagged commit. The fetched commit and VERSION matched,
+the checkout stayed clean and Experimental remained selected. The
+release evidence passed and a repeat check found no further update.
+A separate v0.116.2 checkout stayed current on Recommended. These
+checks exercised the source updater in isolation and left the host
+desktop unchanged.
+
 ## General settings header for v0.120.1
 
 On 2027-01-01, the header regression test failed on v0.120.0 in both
