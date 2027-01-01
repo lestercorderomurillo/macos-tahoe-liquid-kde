@@ -12,8 +12,15 @@ import Qt.labs.folderlistmodel
 
 Loader {
     id: recent
-    readonly property url folder: StandardPaths.writableLocation(StandardPaths.DownloadLocation)
+    readonly property url downloads: StandardPaths.writableLocation(StandardPaths.DownloadLocation)
+    property url folder: downloads
     property int limit: 7
+    property bool browse: false
+    property int page: 0
+    readonly property bool hasNext: item?.hasNext ?? false
+    readonly property bool loading: item?.status === FolderListModel.Loading
+    onFolderChanged: page = 0
+    onOpenedChanged: if (!opened) page = 0
     property bool opened: false
     property bool frozen: false
     readonly property var entries: item?.entries ?? []
@@ -28,30 +35,47 @@ Loader {
         showHidden: false
         showDotAndDotDot: false
         showOnlyReadable: true
-        sortField: FolderListModel.Time
+        sortField: recent.browse ? FolderListModel.Name : FolderListModel.Time
+        sortCaseSensitive: false
+        showDirsFirst: recent.browse
         sortReversed: false
 
         readonly property int limit: recent.limit
+        readonly property int first: recent.page * limit
+        property bool hasNext: false
         readonly property bool frozen: recent.frozen
         property var entries: []
 
         function refresh() {
-            if (frozen)
+            if (frozen || status === FolderListModel.Loading)
                 return;
             const result = [];
-            for (let row = 0; row < count && result.length < limit; row++) {
+            let skipped = 0;
+            let more = false;
+            for (let row = 0; row < count; row++) {
                 const name = get(row, "fileName");
                 // Browsers and download managers rename these when complete.
-                if (/\.(part|crdownload|download|tmp)$/i.test(name))
+                if (/\.(part|crdownload|download|tmp)$/i.test(name) && !get(row, "fileIsDir"))
                     continue;
+                if (skipped++ < first) continue;
+                if (result.length === limit) {
+                    more = true;
+                    break;
+                }
                 result.push({name: name, url: get(row, "fileUrl").toString(), directory: get(row, "fileIsDir")});
             }
+            if (!result.length && first) {
+                recent.page = Math.max(0, Math.ceil(skipped / limit) - 1);
+                return;
+            }
+            hasNext = more;
             entries = result;
         }
 
         onCountChanged: Qt.callLater(refresh)
         onStatusChanged: Qt.callLater(refresh)
         onLimitChanged: Qt.callLater(refresh)
+        onFirstChanged: Qt.callLater(refresh)
         onFrozenChanged: Qt.callLater(refresh)
         Component.onCompleted: Qt.callLater(refresh)
 

@@ -15,7 +15,6 @@ import "../../../org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui" as Cont
 
 PlasmoidItem {
     id: root
-    Controls.SettingsEntry { id: settingsEntry; widgetId: Plasmoid.id }
     Plasmoid.hasConfigurationInterface: !settingsEntry.available
     NativeLauncher.DockCell {
         id: dockCell
@@ -34,15 +33,18 @@ PlasmoidItem {
     Layout.preferredHeight: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? dockCell.size : -1
     Layout.maximumHeight: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? dockCell.preferredSize : Infinity
 
-    Plasmoid.title: i18n("Downloads")
-    Plasmoid.icon: "folder-download"
+    readonly property bool customFolder: (Plasmoid.configuration.stackFolder ?? "").startsWith("file:///")
+    Plasmoid.title: customFolder ? stack.fileName(stack.rootFolder) : i18n("Downloads")
+    Plasmoid.icon: customFolder ? "folder" : "folder-download"
     Plasmoid.status: popup.visible ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.PassiveStatus
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    toolTipMainText: i18n("Downloads")
+    toolTipMainText: Plasmoid.title
     toolTipSubText: i18n("Open recent files or drag them into an application")
     preferredRepresentation: fullRepresentation
     Plasmoid.onActivated: {
-        if (popup.visible && fan.expanded)
+        if (popup.visible && stack.showBrowser)
+            popup.visible = false;
+        else if (popup.visible && fan.expanded)
             fan.closeFan();
         else if (popup.visible)
             fan.showFan();
@@ -50,23 +52,91 @@ PlasmoidItem {
             popup.visible = true;
     }
 
+    StackState {
+        id: stack
+        rootFolder: root.customFolder ? Plasmoid.configuration.stackFolder : recent.downloads
+        viewMode: ["grid", "list"].includes(Plasmoid.configuration.stackView)
+            ? Plasmoid.configuration.stackView : "fan"
+        onShowBrowserChanged: {
+            if (popup.visible && !showBrowser) Qt.callLater(fan.showFan);
+        }
+    }
     RecentFiles {
         id: recent
-        opened: popup.visible
-        frozen: fan.dragging
+        folder: stack.folder
+        opened: popup.visible && !stack.shelfOpen
+        frozen: fan.dragging || stack.dragging
+        browse: !stack.useFan
+        limit: browse ? 80 : 7
     }
 
-    function openFolder() {
-        Qt.openUrlExternally(recent.folder);
-        fan.closeFan();
+    function launch(url: url) {
+        Qt.openUrlExternally(url);
+        if (stack.showBrowser) popup.visible = false;
+        else fan.closeFan();
     }
-    PlasmaCore.Action {
-        id: openDownloads
-        text: i18n("Open Downloads")
-        icon.name: "folder-open"
-        onTriggered: root.openFolder()
+    function openShelf() {
+        stack.shelfOpen = true;
+        stack.preview = "";
+        popup.visible = true;
     }
-    Plasmoid.contextualActions: [settingsEntry, openDownloads]
+    // Load the native chooser only when requested, outside the applet popup.
+    Loader {
+        id: picker
+        active: false
+        source: "PinFolder.qml"
+        onLoaded: {
+            item.currentFolder = stack.rootFolder;
+            item.open();
+        }
+        Connections {
+            target: picker.item
+            function onAccepted() {
+                const folder = picker.item.selectedFolder.toString();
+                if (folder.startsWith("file:///"))
+                    Plasmoid.configuration.stackFolder = folder === recent.downloads.toString() ? "" : folder;
+                picker.active = false;
+            }
+            function onRejected() { picker.active = false; }
+        }
+    }
+    PlasmaCore.ActionGroup { id: views }
+    component ViewAction: PlasmaCore.Action {
+        required property string mode
+        checkable: true
+        checked: stack.viewMode === mode
+        actionGroup: views
+        onTriggered: Plasmoid.configuration.stackView = mode
+    }
+    Plasmoid.contextualActions: [
+        Controls.SettingsEntry { id: settingsEntry; widgetId: Plasmoid.id },
+        PlasmaCore.Action {
+            text: root.customFolder ? i18n("Open in Finder") : i18n("Open Downloads")
+            icon.name: "folder-open"
+            onTriggered: root.launch(stack.rootFolder)
+        },
+        PlasmaCore.Action {
+            text: i18n("Pin Folder…")
+            icon.name: "folder-add"
+            onTriggered: picker.active = true
+        },
+        PlasmaCore.Action {
+            text: i18n("Downloads")
+            icon.name: "folder-download"
+            visible: root.customFolder
+            onTriggered: Plasmoid.configuration.stackFolder = ""
+        },
+        PlasmaCore.Action { isSeparator: true },
+        ViewAction { text: i18n("Fan"); mode: "fan" },
+        ViewAction { text: i18n("Grid"); mode: "grid" },
+        ViewAction { text: i18n("List"); mode: "list" },
+        PlasmaCore.Action { isSeparator: true },
+        PlasmaCore.Action {
+            text: i18n("Drop Shelf")
+            icon.name: "edit-copy"
+            onTriggered: Qt.callLater(root.openShelf)
+        }
+    ]
 
     fullRepresentation: NativeLauncher.DockIcon {
         id: downloadsIcon
@@ -114,7 +184,7 @@ PlasmoidItem {
             }
         }
         Accessible.role: Accessible.Button
-        Accessible.name: i18n("Downloads")
+        Accessible.name: root.toolTipMainText
         Accessible.description: root.toolTipSubText
         Accessible.onPressAction: Plasmoid.activated()
         Keys.onSpacePressed: Plasmoid.activated()
@@ -131,13 +201,27 @@ PlasmoidItem {
                 onClicked: Plasmoid.activated()
             }
         }
+        ShelfTarget {
+            id: shelfTarget
+            anchors.fill: parent
+            stateModel: stack
+            onCollected: Qt.callLater(root.openShelf)
+            Rectangle {
+                anchors.fill: parent
+                visible: shelfTarget.containsDrag
+                radius: width * 0.23
+                color: Qt.alpha(Kirigami.Theme.highlightColor, 0.24)
+                border.width: 2
+                border.color: Kirigami.Theme.highlightColor
+            }
+        }
     }
-    PlasmaCore.Dialog {
+    Controls.ControlDialog {
         id: popup
         visualParent: root.fullRepresentationItem?.fanAnchor ?? null
         location: Plasmoid.location
-        type: PlasmaCore.Dialog.AppletPopup
-        backgroundHints: PlasmaCore.Dialog.NoBackground
+        surfaces: browser.item?.surfaces ?? []
+        inputOnGlassOnly: false
         hideOnWindowDeactivate: !recent.frozen
         function alignFan() {
             if (!visible || !visualParent)
@@ -161,24 +245,49 @@ PlasmoidItem {
         onVisibleChanged: {
             if (visible) {
                 Qt.callLater(alignFan);
-                fan.showFan();
+                if (!stack.showBrowser) fan.showFan();
+            } else if (!recent.frozen) {
+                stack.reset();
             }
         }
-        mainItem: DownloadsFan {
-            id: fan
+        mainItem: FocusScope {
+            id: content
+            readonly property string contrastProfile: "status.menu"
+            implicitWidth: browser.item?.implicitWidth ?? fan.implicitWidth
+            implicitHeight: browser.item?.implicitHeight ?? fan.implicitHeight
+            width: implicitWidth
+            height: implicitHeight
             Connections {
                 target: popup.visualParent?.Window.window ?? null
                 function onXChanged() { if (popup.visible) Qt.callLater(popup.alignFan); }
             }
-            files: recent
-            width: implicitWidth
-            height: implicitHeight
-            onOpenFile: file => {
-                Qt.openUrlExternally(file);
-                fan.closeFan();
+            DownloadsFan {
+                id: fan
+                anchors.fill: parent
+                visible: !stack.showBrowser
+                customFolder: root.customFolder
+                files: recent
+                onOpenFile: (file, directory) => {
+                    if (directory) stack.enter(file);
+                    else root.launch(file);
+                }
+                onPreviewFile: file => stack.preview = file
+                onOpenFolder: root.launch(stack.folder)
+                onDismissed: popup.visible = false
             }
-            onOpenFolder: root.openFolder()
-            onDismissed: popup.visible = false
+            Loader {
+                id: browser
+                anchors.fill: parent
+                active: stack.showBrowser && (popup.visible || stack.dragging)
+                focus: active
+                sourceComponent: StackBrowser {
+                    stateModel: stack
+                    files: recent
+                    folderTitle: stack.history.length ? stack.fileName(stack.folder) : root.toolTipMainText
+                    onOpenFile: file => root.launch(file)
+                    onDismissed: popup.visible = false
+                }
+            }
         }
     }
 }

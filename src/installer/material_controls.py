@@ -9,7 +9,7 @@ from copy import deepcopy
 
 from PyQt6.QtCore import QSignalBlocker, Qt, pyqtSignal
 from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import QFormLayout, QGridLayout, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFormLayout, QGridLayout, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 from material_templates import PARAMETERS, TITLES, anchor_values, component_gradients, initial, live_blend, material
 from wizard_window import MATERIAL_PAGES, SETTINGS_ROW_INSET, GlassButton, GlassComboBox, GlassSample, SettingsSwitch
 from acrylic_glass_editor import GradientSwatch, MaterialEndpoint, MaterialValueSlider, SettingsSlider, create_acrylic_glass_editor
@@ -76,13 +76,33 @@ class MaterialBlendRow(QWidget):
             icon.move(left, 7)
 
 
+class SettingsMaterialRow(QWidget):
+    """Keep the full preview visible even when the translated button is wide."""
+    def __init__(self):
+        super().__init__()
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.stacked = False
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        row = self.layout()
+        preview = row.itemAtPosition(0, 1).widget()
+        button = row.itemAtPosition(1, 0).widget()
+        stacked = self.width() < preview.width() + row.horizontalSpacing() + button.sizeHint().width()
+        if stacked != self.stacked:
+            self.stacked = stacked
+            row.addWidget(preview, 0, 1, 1 if stacked else 2, 1, Qt.AlignmentFlag.AlignBottom)
+            row.addWidget(button, 1, 0, 1, 2 if stacked else 1,
+                          Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignBottom)
+
+
 def material_controls(host, *, inline=False):
     state = host.choices["material_blend"] or initial(host.choices["glass_style"])
     if host.settings_mode and not host.personalization_queue and host.personalization_process is None:
         state = live_blend(host.choices)
         host.choices["material_blend"] = state
     preview = GlassSample(host)
-    section = QWidget()
+    section = SettingsMaterialRow() if host.settings_mode else QWidget()
     row = QGridLayout(section)
     row.setContentsMargins(0, 0, 0, 0)
     row.setColumnStretch(0, 1)

@@ -114,6 +114,7 @@ def add_controls(window, page, title=None):
     if page == "overview":
         _, _, title, command = ACTIONS[page]
         button = action_button(title, command[0], lambda: QProcess.startDetached(command[0], list(command[1:])))
+        button.setObjectName("overview")
         window.body.addWidget(button, alignment=Qt.AlignmentFlag.AlignRight)
         return
 

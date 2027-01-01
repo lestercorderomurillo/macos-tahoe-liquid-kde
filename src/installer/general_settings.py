@@ -21,7 +21,7 @@ SPECIFICATIONS = (("chip", "Chip"), ("graphics", "Graphics"), ("memory", "Memory
 
 
 def show_device_information(window, information, *, fade_in=False):
-    panel = window.content.findChild(QWidget, "general-page-panel")
+    panel = window.content.findChild(QWidget, "general-device-summary")
     if panel is None:
         return
 
@@ -50,7 +50,6 @@ def show_device_information(window, information, *, fade_in=False):
         fade.setEasingCurve(QEasingCurve.Type.OutCubic)
         fade.finished.connect(opacity.deleteLater)
         fade.start()
-    panel.show()
 
 
 def load_device_information(window):
@@ -87,11 +86,28 @@ def settings_link(window, title, name, action, *, external=False):
     caption = window.label(title)
     button.setAccessibleName(caption.text())
     row.addWidget(caption, 1)
-    arrow = window.label("↗" if external else "›")
+    arrow = window.label(("↖" if external else "‹") if window.isRightToLeft() else ("↗" if external else "›"))
     arrow.setObjectName("detail")
     row.addWidget(arrow)
     button.clicked.connect(action)
     return button
+
+
+def link_group(window, entries, *, layout=None):
+    card = window.option_card()
+    rows = QVBoxLayout(card)
+    rows.setContentsMargins(0, 0, 0, 0)
+    rows.setSpacing(0)
+    entries[0].setProperty("groupEdge", "top")
+    entries[-1].setProperty("groupEdge", "bottom")
+    for index, entry in enumerate(entries):
+        if index:
+            divider = QFrame()
+            divider.setObjectName("generalDivider")
+            divider.setFixedHeight(1)
+            rows.addWidget(divider)
+        rows.addWidget(entry)
+    (layout if layout is not None else window.body).addWidget(card)
 
 
 def refresh_update_badge(window):
@@ -110,9 +126,7 @@ def general_page(window, applications_title):
 
     panel = QWidget()
     panel.setObjectName("general-page-panel")
-    if window.general_device_information is None:
-        panel.hide()
-    panel.setMaximumWidth(520)
+    panel.setMaximumWidth(640)
     outer = QHBoxLayout()
     outer.addStretch()
     outer.addWidget(panel, 10)
@@ -122,22 +136,31 @@ def general_page(window, applications_title):
     column.setContentsMargins(0, 6, 0, 0)
     column.setSpacing(12)
 
-    hero = QVBoxLayout()
-    hero.setSpacing(3)
+    # Keep the links usable immediately while the hardware probe runs.
+    summary = QWidget()
+    summary.setObjectName("general-device-summary")
+    column.addWidget(summary)
+    hardware = QVBoxLayout(summary)
+    hardware.setContentsMargins(0, 0, 0, 0)
+    hardware.setSpacing(12)
+    hero = QHBoxLayout()
+    hero.setSpacing(12)
     icon = QLabel()
-    icon.setPixmap(QIcon(str(COMPUTER_ART)).pixmap(QSize(84, 84), window.devicePixelRatioF()))
-    hero.addWidget(icon, alignment=Qt.AlignmentFlag.AlignHCenter)
-    name = window.label("", heading=True)
+    icon.setPixmap(QIcon(str(COMPUTER_ART)).pixmap(QSize(72, 72), window.devicePixelRatioF()))
+    hero.addWidget(icon)
+    labels = QVBoxLayout()
+    labels.setSpacing(3)
+    labels.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+    name = window.label("Personal Computer", heading=True)
     name.setObjectName("general-device-name")
     name.setFont(relative_font(window, 1.1, QFont.Weight.DemiBold))
-    name.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-    hero.addWidget(name)
-    system = window.label("")
+    labels.addWidget(name)
+    system = window.label("…")
     system.setObjectName("general-device-system")
     system.setProperty("mutedText", True)
-    system.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-    hero.addWidget(system)
-    column.addLayout(hero)
+    labels.addWidget(system)
+    hero.addLayout(labels, 1)
+    hardware.addLayout(hero)
 
     card = window.option_card()
     details = QGridLayout(card)
@@ -147,28 +170,16 @@ def general_page(window, applications_title):
     details.setColumnStretch(1, 1)
     for index, (key, title) in enumerate(SPECIFICATIONS):
         details.addWidget(window.label(title), index, 0)
-        value = window.label("")
+        value = window.label("…")
         value.setObjectName("general-device-" + key)
         value.setProperty("mutedText", True)
         value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         details.addWidget(value, index, 1)
-    column.addWidget(card)
+    hardware.addWidget(card)
 
     def group(first, second):
-        card = window.option_card()
-        rows = QVBoxLayout(card)
-        rows.setContentsMargins(0, 0, 0, 0)
-        first.setProperty("groupEdge", "top")
-        second.setProperty("groupEdge", "bottom")
-        rows.setSpacing(0)
-        divider = QFrame()
-        divider.setObjectName("generalDivider")
-        divider.setFixedHeight(1)
-        rows.addWidget(first)
-        rows.addWidget(divider)
-        rows.addWidget(second)
-        column.addWidget(card)
+        link_group(window, (first, second), layout=column)
 
     language_row = QWidget()
     language = QHBoxLayout(language_row)

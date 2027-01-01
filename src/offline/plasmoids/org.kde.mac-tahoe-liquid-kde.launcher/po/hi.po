@@ -179,9 +179,6 @@ msgstr "पिन करें"
 msgid "Pinned"
 msgstr "पिन किया गया"
 
-msgid "Preview unavailable"
-msgstr "पूर्वावलोकन उपलब्ध नहीं है"
-
 msgid "Recents"
 msgstr "हालिया"
 

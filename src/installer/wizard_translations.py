@@ -368,6 +368,7 @@ Choose a wallpaper|Elegir un fondo de pantalla|选择壁纸|Escolher um papel de
 Categories and apps in one window.|Categorías y aplicaciones en una ventana.|分类和应用位于同一窗口。|Categorias e aplicativos em uma janela.|Kategorien und Apps in einem Fenster.
 Separate search and application grid.|Búsqueda separada y cuadrícula de aplicaciones.|独立搜索栏和应用网格。|Busca separada e grade de aplicativos.|Separate Suche und App-Raster.
 Top bar|Barra superior|顶栏|Barra superior|Obere Leiste
+Menu Bar|Barra de menús|菜单栏|Barra de menus|Menüleiste
 Global menu, clock and system controls.|Menú global, reloj y controles del sistema.|全局菜单、时钟和系统控件。|Menu global, relógio e controles do sistema.|Globales Menü, Uhr und Systemsteuerung.
 Pinned apps and open windows.|Aplicaciones fijadas y ventanas abiertas.|固定的应用和打开的窗口。|Aplicativos fixados e janelas abertas.|Angeheftete Apps und offene Fenster.
 Transparency and blur|Transparencia y desenfoque|透明和模糊|Transparência e desfoque|Transparenz und Unschärfe

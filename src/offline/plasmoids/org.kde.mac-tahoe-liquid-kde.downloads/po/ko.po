@@ -8,8 +8,38 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ko\nLanguage: ko\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=(0);\n"
 
+msgid "Back"
+msgstr "뒤로"
+
+msgid "Clear all"
+msgstr "모든 것을 정리해"
+
+msgid "Close"
+msgstr "닫기"
+
 msgid "Downloads"
 msgstr "다운로드"
+
+msgid "Drag All"
+msgstr "모두 드래그"
+
+msgid "Drop Shelf"
+msgstr "임시 보관함"
+
+msgid "Drop files here"
+msgstr "여기에 파일 놓기"
+
+msgid "Fan"
+msgstr "부채꼴"
+
+msgid "Grid"
+msgstr "격자"
+
+msgid "List"
+msgstr "목록"
+
+msgid "Next"
+msgstr "다음"
 
 msgid "No completed downloads yet"
 msgstr "아직 다운로드 완료되지 않았습니다"
@@ -25,3 +55,9 @@ msgstr "최근 파일을 열거나 응용 프로그램에 끌고"
 
 msgid "Open this file, or drag it into an application"
 msgstr "이 파일을 열거나 응용 프로그램에 끌고"
+
+msgid "Pin Folder…"
+msgstr "폴더 고정…"
+
+msgid "This folder is empty"
+msgstr "이 폴더는 비어 있습니다"

@@ -179,9 +179,6 @@ msgstr "固定"
 msgid "Pinned"
 msgstr "已固定"
 
-msgid "Preview unavailable"
-msgstr "无法预览"
-
 msgid "Recents"
 msgstr "最近的情况"
 

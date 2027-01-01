@@ -1269,7 +1269,7 @@ installer_choices.save_top_bar = lambda key, value: saved.append((key, value)) o
 read_top_bar = installer_choices.top_bar_preferences
 installer_choices.top_bar_preferences = lambda: dict(panel_contrast='fixed', panel_color='#146ad8')
 window.refresh_panel_contrast()
-window.navigate_settings('dock_bar')
+window.navigate_settings('menu_bar')
 QTest.qWait(50)
 contrast = window.content.findChild(QComboBox, 'panel-contrast')
 assert contrast.count() == 4 and contrast.currentIndex() == -1
@@ -1288,8 +1288,18 @@ assert contrast.currentData() == '#ffffff' and 'panel_contrast' not in window.pe
 installer_choices.top_bar_preferences = read_top_bar
 installer_choices.save_top_bar = save_top_bar
 window.refresh_panel_contrast()
+assert window.content.findChild(QComboBox, 'dock-visibility') is None
+window.content.findChild(QPushButton, 'menu-bar-control_center').click()
+assert window.page == 'control_center' and window.section_buttons['menu_bar'].isChecked()
+assert window.content.findChild(QCheckBox, 'showWifi').isVisible()
+window.settings_back.click()
+assert window.page == 'menu_bar'
+window.content.findChild(QPushButton, 'menu-bar-system_menu').click()
+assert window.content.findChild(QComboBox, 'menuIconPreset').isVisible()
+window.navigate_settings('dock_bar')
+QTest.qWait(50)
 assert window.content.findChild(QTabBar, 'dockTabs') is None
-assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 5
+assert len(window.content.findChildren(QFrame, 'settingsOptionPanel')) == 2
 captions = [label.text() for label in window.content.findChildren(QLabel)]
 for title in ('Dock preferences', 'Dock appearance', 'Network', 'Actions'):
     assert window.t(title) not in captions
@@ -1297,8 +1307,9 @@ for title in ('Group tasks', 'Sort tasks'):
     assert captions.count(window.t(title)) == 1
 assert any(field.isVisible() and field.accessibleName() == window.t('Empty trash icon')
            for field in window.content.findChildren(QLineEdit))
-assert window.content.findChild(QCheckBox, 'showWifi').isVisible()
-assert window.content.findChild(QComboBox, 'menuIconPreset').isVisible()
+assert window.content.findChild(QCheckBox, 'showWifi') is None
+assert window.content.findChild(QComboBox, 'menuIconPreset') is None
+assert window.content.findChild(QComboBox, 'panel-contrast') is None
 card = window.panel_frames['layout']
 _combos = card.findChildren(QComboBox)
 assert len({(combo.mapTo(card, combo.rect().topRight()).x(), combo.width())
@@ -1323,6 +1334,7 @@ from PyQt6.QtCore import QPoint
 from PyQt6 import sip
 linked = InstallerWindow(_make_installer_bridge(), mode='settings', section='dock_bar', widget=26)
 linked.show(); QTest.qWait(50)
+assert linked.page == 'system_menu' and linked.section_buttons['menu_bar'].isChecked()
 system_menu = linked.content.findChild(QComboBox, 'menuIconPreset')
 assert 0 <= system_menu.mapTo(linked.scroll.viewport(), QPoint()).y() < linked.scroll.viewport().height()
 assert linked.requested_widget is None
@@ -1367,7 +1379,7 @@ assert general_links['general-applications'].parentWidget().findChild(QComboBox,
 assert general_links['general-updates'].parentWidget() is general_links['general-report'].parentWidget()
 assert general_links['general-updates'].y() < general_links['general-report'].y()
 general_links['general-applications'].click()
-assert window.page == 'applications' and set(window.panel_frames) == {'files', 'firefox', 'boot'}
+assert window.page == 'applications' and set(window.panel_frames) == {'files', 'firefox'}
 assert window.content.findChild(QPushButton, 'general-system-settings')
 window.settings_back.click()
 assert window.page == 'general'
@@ -1503,7 +1515,7 @@ assert timer.isEnabled() and timer.isChecked()
 timer.click()
 window.navigate_settings('applications')
 QTest.qWait(50)
-assert set(window.panel_frames) == {'files', 'firefox', 'boot'}
+assert set(window.panel_frames) == {'files', 'firefox'}
 import search_shortcuts
 from PyQt6.QtGui import QKeySequence
 from wizard_window import LauncherShortcutEdit, ShortcutButton
@@ -1708,7 +1720,7 @@ QTest.keyClick(window.search, Qt.Key.Key_Return)
 assert window.page == 'display' and set(window.panel_frames) == {'oled'}
 window.search.setFocus()
 QTest.keyClick(window.search, Qt.Key.Key_Escape)
-assert not window.search.text() and window.section_buttons['wifi'].isVisible() and window.section_buttons['startup'].isHidden()
+assert not window.search.text() and window.section_buttons['wifi'].isVisible() and window.section_buttons['startup'].isVisible()
 assert not window.search.clear_action.isVisible()
 assert window.section_list.itemAt(0).widget() is window.section_buttons['wifi']
 window.select('oled_care', not window.choices['oled_care'])

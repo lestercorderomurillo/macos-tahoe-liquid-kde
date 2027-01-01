@@ -35,11 +35,20 @@ msgstr "الآلة الحاسبة"
 msgid "Calendar"
 msgstr "التقويم"
 
+msgid "Cancel"
+msgstr "ألغِ"
+
 msgid "Clear Glass"
 msgstr "زجاج شفاف"
 
+msgid "Close"
+msgstr "أغلق"
+
 msgid "Configure Dock…"
 msgstr "التشغيل Dock…"
+
+msgid "Copy"
+msgstr "انسخ"
 
 msgid "Display & Monitors"
 msgstr "الشاشات وأجهزة العرض"
@@ -53,6 +62,9 @@ msgstr "زجاج مصنفر"
 msgid "Hover magnification:"
 msgstr "التوسع:"
 
+msgid "Image"
+msgstr "الصورة"
+
 msgid "Lock Screen"
 msgstr "اقفل الشّاشة"
 
@@ -64,6 +76,9 @@ msgstr "الموسيقى"
 
 msgid "Mute / Unmute Audio"
 msgstr "كتم الصوت أو إلغاء كتمه"
+
+msgid "No text detected"
+msgstr "لم يتم اكتشاف نص"
 
 msgid "Normal Glass"
 msgstr "زجاج عادي"
@@ -79,6 +94,12 @@ msgstr "فتح الطرفية"
 
 msgid "Photos"
 msgstr "الصور"
+
+msgid "Preview unavailable"
+msgstr "المعاينة غير متاحة"
+
+msgid "Recognize Text"
+msgstr "التعرّف على النص"
 
 msgid "Reduce Transparency"
 msgstr "تقليل الشفافية"
@@ -121,6 +142,9 @@ msgstr "إعدادات النّظام"
 
 msgid "Take Screenshot"
 msgstr "التقاط صورة للشاشة"
+
+msgid "Text recognition requires Tesseract and language data."
+msgstr "يتطلب التعرّف على النص Tesseract وبيانات اللغة."
 
 msgid "The local model could not answer. Check the server and model in AI Assistance settings."
 msgstr "تعذرت على النموذج المحلي الإجابة. تحقق من الخادم والنموذج في إعدادات مساعد الذكاء الاصطناعي."

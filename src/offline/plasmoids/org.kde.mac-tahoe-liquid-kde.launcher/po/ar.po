@@ -179,9 +179,6 @@ msgstr "تثبيت"
 msgid "Pinned"
 msgstr "مثبّت"
 
-msgid "Preview unavailable"
-msgstr "المعاينة غير متاحة"
-
 msgid "Recents"
 msgstr "الأخيرة"
 

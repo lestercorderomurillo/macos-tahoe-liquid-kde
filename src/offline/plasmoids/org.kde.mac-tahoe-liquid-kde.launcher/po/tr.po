@@ -179,9 +179,6 @@ msgstr "Sabitle"
 msgid "Pinned"
 msgstr "Sabitlenmiş"
 
-msgid "Preview unavailable"
-msgstr "Önizleme kullanılamıyor"
-
 msgid "Recents"
 msgstr "Son zamanlarda"
 

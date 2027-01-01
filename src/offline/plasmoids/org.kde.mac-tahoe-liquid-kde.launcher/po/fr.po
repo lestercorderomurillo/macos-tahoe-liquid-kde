@@ -179,9 +179,6 @@ msgstr "Épingler"
 msgid "Pinned"
 msgstr "Épinglé"
 
-msgid "Preview unavailable"
-msgstr "Aperçu indisponible"
-
 msgid "Recents"
 msgstr "Récents"
 

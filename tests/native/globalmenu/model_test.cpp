@@ -6,6 +6,7 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "appmenumodel.h"
+#include "snaplayouts.h"
 #include "quickbarmenuhelpers.h"
 #include <QMenu>
 #include <QLineEdit>
@@ -88,6 +89,36 @@ private Q_SLOTS:
         exporter.terminate();
         QVERIFY(exporter.waitForFinished());
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    }
+    void snapPreviewsOnlyCommitOnClick()
+    {
+        QMenu menu;
+        const QStringList layouts = {QStringLiteral("left"), QStringLiteral("right"), QStringLiteral("top"),
+            QStringLiteral("bottom"), QStringLiteral("tl"), QStringLiteral("tr"), QStringLiteral("bl"), QStringLiteral("br")};
+        QStringList activated;
+        for (const auto &name : layouts) {
+            auto *action = menu.addAction(name);
+            action->setObjectName(name);
+            connect(action, &QAction::triggered, &menu, [name, &activated] { activated << name; });
+        }
+        addSnapLayouts(&menu);
+        for (const auto &name : layouts) {
+            auto *zone = menu.findChild<QToolButton *>(QStringLiteral("snap-") + name);
+            QVERIFY(zone);
+            menu.popup(QPoint(20, 30));
+            QTRY_VERIFY(zone->isVisible());
+            QCOMPARE(zone->accessibleName(), name);
+            QTest::mouseMove(zone);
+            QTest::keyClick(&menu, Qt::Key_Escape);
+            QTRY_VERIFY(!menu.isVisible());
+            QVERIFY(activated.isEmpty());
+            menu.popup(QPoint(20, 30));
+            QTRY_VERIFY(zone->isVisible());
+            QTest::mouseClick(zone, Qt::LeftButton);
+            QTRY_VERIFY(!menu.isVisible());
+            QCOMPARE(activated, QStringList{name});
+            activated.clear();
+        }
     }
     void genericMenuFollowsWindowAndYieldsToExporter()
     {

@@ -16,7 +16,6 @@ import math
 import os
 import re
 import shutil
-import unicodedata
 import subprocess
 import sys
 import time
@@ -31,11 +30,11 @@ from PyQt6.QtWidgets import (
     QApplication, QAbstractItemView, QMenu, QStyleOptionMenuItem, QStyleFactory, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
     QGraphicsColorizeEffect, QGraphicsDropShadowEffect, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
     QMessageBox, QAbstractButton, QDoubleSpinBox, QListWidget, QRadioButton, QScrollArea, QSizePolicy, QSpinBox, QStyle, QStyleOptionSpinBox, QStyleOptionButton, QToolButton,
-    QVBoxLayout, QWidget,
+    QFormLayout, QVBoxLayout, QWidget,
 )
 
 from glass_sample import GlassSample
-from control_settings import CONTROLS, MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views
+from control_settings import MERGED, PAGES as CONTROL_PAGES, add_page_controls, prepare_control_views
 from theme_switch import FIXED_ICON_STYLES, icon_appearance
 from boot_icons import LABELS as BOOT_ICONS, selected_icon
 from installer_choices import COLORS, GLASS_PRESETS, defaults, validate
@@ -140,7 +139,11 @@ SECTIONS = {
     "applications": ("Applications", "apps", ("files", "firefox")),
     "siri": ("AI Assistance", "siri", ()),
     "spotlight": ("Spotlight", "spotlight", ("launcher",)),
-    "preferences": ("Preferences", "notification-options", ()),
+    "preferences": ("Apps preferences", "apps", ()),
+    "menu_bar": ("Menu Bar", "controlcenter", ()),
+    "control_center": ("Control Center", "controlcenter", ()),
+    "system_menu": ("System menu", "settings", ()),
+    "bar_shortcuts": ("Widget shortcuts", "notification-options", ()),
     "startup": SUMMARY_SECTIONS["startup"],
     "display": SUMMARY_SECTIONS["display"],
 }
@@ -150,17 +153,20 @@ SETTINGS_PAGES = {
     "updates": ("Software Update", "settings", ()),
     "restoration": ("Restoration", "power", ()),
     **SECTIONS,
-    "applications": ("Applications & Startup", "apps", ("files", "firefox", "boot")),
     **CONTROL_PAGES,
 }
 # Keep desktop navigation independent of the guided install and summary order.
 SIDEBAR_ORDER = (
     "wifi", "bluetooth", "sharing", "battery",
-    "general", "theme", "dock_bar", "display", "desktop", "widgets", "windows",
-    "siri", "spotlight", "notifications", "volume",
+    "general", "theme", "menu_bar", "dock_bar", "display", "desktop", "widgets", "windows",
+    "applications", "startup", "siri", "spotlight", "notifications", "volume",
 )
 MATERIAL_PAGES = {"material-editor": "Acrylic Glass"}
-GENERAL_PAGES = ("updates", "language", "applications", "startup", "preferences", "restoration")
+MENU_PAGES = ("control_center", "system_menu", "bar_shortcuts")
+PARENT_PAGE = {
+    "updates": "general", "language": "general", "restoration": "general",
+    "preferences": "applications", **dict.fromkeys(MENU_PAGES, "menu_bar"),
+}
 SIDEBAR_COLORS = {
     "siri": "url(#assistanceTile)", "spotlight": "#168cf4",
     "updates": "#168cf4", "language": "#168cf4", "restoration": "#168cf4",
@@ -169,6 +175,8 @@ SIDEBAR_COLORS = {
     "desktop": "#29abdc", "widgets": "#8162ce", "windows": "#477cb5",
     "notifications": "#ee4945", "volume": "#ee365e", "applications": "#168cf4",
     "startup": "#77777e", "preferences": "#77777e",
+    "menu_bar": "#61616a", "control_center": "#168cf4", "system_menu": "#818187",
+    "bar_shortcuts": "#818187",
 }
 SECTION_ALIASES = {**MERGED, "support": "general", "appearance": "theme", "acrylic_glass": "theme",
                    "weather_panel": "widgets", "desktop_widget": "widgets"}
@@ -178,11 +186,13 @@ def settings_section(section, widget):
     if section == "dock_bar" and widget is not None:
         from plasmoid_settings import instances
 
-        try:
-            if widget in instances("launcher"):
-                return "preferences"
-        except RuntimeError:
-            pass
+        # Installed applets still use the original Dock and menu bar entry point.
+        for kind in ("launcher", "dock", "trash", *MENU_PAGES):
+            try:
+                if widget in instances(kind):
+                    return {"launcher": "preferences", "dock": "dock_bar", "trash": "dock_bar"}.get(kind, kind)
+            except RuntimeError:
+                continue
     return SECTION_ALIASES.get(section, section)
 
 
@@ -223,7 +233,9 @@ def settings_symbol_icon(symbol, size, color):
         glyph = (f'<g fill="none" stroke="white" stroke-width="2" stroke-linecap="round" '
                  f'stroke-linejoin="round">{SETTINGS_GLYPHS[symbol]}</g>')
     else:
-        source = (CONTROL_SYMBOLS / f"mttkde-control-{symbol}.svg").read_text()
+        path = (CONTROL_SYMBOLS.parent / "controlcenter.svg" if symbol == "controlcenter"
+                else CONTROL_SYMBOLS / f"mttkde-control-{symbol}.svg")
+        source = path.read_text()
         glyph = source.split(">", 1)[1].rsplit("</svg>", 1)[0].replace("currentColor", "white")
     contour = "M12 .5C21.8 .5 23.5 .9 23.5 12S23.1 23.5 12 23.5 .5 23.1 .5 12 .9 .5 12 .5Z"
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 24 24">'
@@ -247,6 +259,17 @@ def settings_symbol_icon(symbol, size, color):
 
 
 class SidebarButton(QPushButton):
+    detail = ""
+
+    def describe(self, title, detail):
+        self.setText(title.replace("&", "&&"))
+        self.setAccessibleDescription(detail)
+        self.setToolTip(f"{title} · {detail}" if detail else title)
+        if detail != self.detail:
+            self.detail = detail
+            self.setFixedHeight(max(46, 2 * self.fontMetrics().height() + 8) if detail else 32)
+            self.update()
+
     def paintEvent(self, event):
         option = QStyleOptionButton()
         self.initStyleOption(option)
@@ -264,15 +287,21 @@ class SidebarButton(QPushButton):
         palette = self.palette()
         palette.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.white)
         role = QPalette.ColorRole.HighlightedText if self.isChecked() else QPalette.ColorRole.ButtonText
+        if self.detail:
+            line = label.height() // 2
+            label.setHeight(line)
+            painter.save()
+            painter.setFont(relative_font(self, .87))
+            painter.setOpacity(.82)
+            painter.setPen(palette.color(role))
+            painter.drawText(QStyle.visualRect(self.layoutDirection(), self.rect(), label.translated(0, line)),
+                             Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignTop,
+                             painter.fontMetrics().elidedText(self.detail, Qt.TextElideMode.ElideRight, label.width()))
+            painter.restore()
         self.style().drawItemText(painter, QStyle.visualRect(self.layoutDirection(), self.rect(), label),
                                   Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter,
                                   palette, self.isEnabled(), self.fontMetrics().elidedText(
                                       self.text().replace("&&", "&"), Qt.TextElideMode.ElideRight, label.width()), role)
-
-
-def search_text(value):
-    return "".join(char for char in unicodedata.normalize("NFKD", value.casefold())
-                   if not unicodedata.combining(char))
 
 
 def picture(name, width, height, other=None, *, cover=False, crop=None):
@@ -1359,6 +1388,9 @@ class SettingsSwitch(QCheckBox):
 
     def __init__(self, text):
         super().__init__(text)
+        policy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
+        policy.setHeightForWidth(True)
+        self.setSizePolicy(policy)
         self.motion = QVariantAnimation(self)
         self.motion.setDuration(140)
         self.motion.valueChanged.connect(lambda _: self.update())
@@ -1379,6 +1411,21 @@ class SettingsSwitch(QCheckBox):
         return QSize(self.fontMetrics().horizontalAdvance(self.text()) + 52 + icon_space,
                      max(30, self.fontMetrics().height() + 8))
 
+    def minimumSizeHint(self):
+        size = self.sizeHint()
+        if getattr(self.window(), "settings_mode", False):
+            size.setWidth(min(size.width(), 144))
+        return size
+
+    def heightForWidth(self, width):
+        height = self.sizeHint().height()
+        if not getattr(self.window(), "settings_mode", False):
+            return height
+        available = width - 48 - (0 if self.icon().isNull() else 28)
+        bounds = self.fontMetrics().boundingRect(0, 0, max(1, available), 4096,
+                                                 Qt.TextFlag.TextWordWrap, self.text())
+        return max(height, bounds.height() + 8)
+
     def hitButton(self, point):
         return self.rect().contains(point)
 
@@ -1388,20 +1435,31 @@ class SettingsSwitch(QCheckBox):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         if not self.isEnabled():
             painter.setOpacity(.5)
+        direction = self.layoutDirection()
         label = self.rect().adjusted(0, 0, -48, 0)
         if not self.icon().isNull():
-            self.icon().paint(painter, 0, (self.height() - 20) // 2, 20, 20)
+            icon = self.rect().adjusted(0, (self.height() - 20) // 2, 0, 0)
+            icon.setSize(QSize(20, 20))
+            self.icon().paint(painter, QStyle.visualRect(direction, self.rect(), icon))
             label.adjust(28, 0, 0, 0)
         painter.setPen(palette.text().color())
-        caption = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, label.width())
-        painter.drawText(label, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, caption)
-        track = QRectF(self.width() - 36 - self.track_inset, (self.height() - 20) / 2, 36, 20)
+        flags = Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter
+        caption = self.text()
+        if getattr(self.window(), "settings_mode", False):
+            flags |= Qt.TextFlag.TextWordWrap
+        else:
+            caption = self.fontMetrics().elidedText(caption, Qt.TextElideMode.ElideRight, label.width())
+        painter.drawText(QStyle.visualRect(direction, self.rect(), label), flags, caption)
+        left = self.track_inset if self.isRightToLeft() else self.width() - 36 - self.track_inset
+        track = QRectF(left, (self.height() - 20) / 2, 36, 20)
         painter.setPen(Qt.PenStyle.NoPen)
         dark = palette.text().color().lightnessF() > .5
         painter.setBrush(palette.highlight().color() if self.isChecked() else QColor("#68686d" if dark else "#a5a5aa"))
         painter.drawRoundedRect(track, 10, 10)
         position = (self.motion.currentValue() if self.motion.state() == QAbstractAnimation.State.Running
                     else float(self.isChecked()))
+        if self.isRightToLeft():
+            position = 1 - position
         painter.setBrush(Qt.GlobalColor.white)
         painter.drawEllipse(QRectF(track.x() + 2 + 16 * position, track.y() + 2, 16, 16))
         if self.hasFocus():
@@ -2299,6 +2357,7 @@ class InstallerWindow(OpaqueSurface):
         sidebar.setContentsMargins(8, 1, 0, 12)
         sidebar.setSpacing(1)
         self.sidebar_layout.addWidget(self.navigation, 1)
+        self.search_index = None
         self.search = SettingsSearch()
         self.search.setFont(relative_font(self))
         self.search.textChanged.connect(self.filter_settings)
@@ -2338,8 +2397,8 @@ class InstallerWindow(OpaqueSurface):
         sidebar.addWidget(section_scroll, 1)
         self.section_buttons = {}
         self.section_breaks = {}
-        for page in (*SIDEBAR_ORDER, *GENERAL_PAGES):
-            if page in ("general", "notifications"):
+        for page in (*SIDEBAR_ORDER, *PARENT_PAGE):
+            if page in ("general", "applications", "notifications"):
                 gap = QWidget()
                 gap.setFixedHeight(9)
                 self.section_breaks[page] = gap
@@ -2352,7 +2411,7 @@ class InstallerWindow(OpaqueSurface):
             button.setIcon(settings_icon(page))
             button.setMinimumHeight(32)
             button.setCheckable(True)
-            button.clicked.connect(lambda _, target=page: self.navigate_settings(target))
+            button.clicked.connect(lambda _, target=page: self.open_search_result(target))
             self.section_list.addWidget(button)
             self.section_buttons[page] = button
         self.no_results = self.label("No matching settings")
@@ -2382,7 +2441,7 @@ class InstallerWindow(OpaqueSurface):
             self.history_shortcuts.append(shortcut)
         self.material_native = None
         self.material_install_path = []
-        self.settings_history = [("general", 0)] if section in GENERAL_PAGES else []
+        self.settings_history = [(PARENT_PAGE[section], 0)] if section in PARENT_PAGE else []
         self.settings_history.append((section, 0))
         self.settings_index = len(self.settings_history) - 1
         self.rendered_settings_index = None
@@ -2409,7 +2468,7 @@ class InstallerWindow(OpaqueSurface):
         self.settings_review.setFont(relative_font(self, 1, QFont.Weight.Medium))
         self.settings_review.clicked.connect(self.review_settings_changes)
         self.settings_title = self.label("")
-        self.settings_title.setFont(relative_font(self, 1, QFont.Weight.Medium))
+        self.settings_title.setFont(relative_font(self, 1, QFont.Weight.DemiBold))
         toolbar.addWidget(self.settings_title, 1)
         self.scale_button = GlassButton()
         self.scale_button.setObjectName("scaleMenuButton")
@@ -2626,6 +2685,8 @@ class InstallerWindow(OpaqueSurface):
             page = settings_section(section, widget)
         if page not in SETTINGS_PAGES and page not in MATERIAL_PAGES:
             return
+        if deep_link and self.search.text():
+            self.search.clear()
         same_page = page == self.page
         reveal = deep_link and (widget is not None or section in (
             "acrylic_glass", "weather_panel", "desktop_widget", "volume", "microphone"))
@@ -2655,57 +2716,25 @@ class InstallerWindow(OpaqueSurface):
             self.render()
 
     def filter_settings(self):
-        query = search_text(self.search.text()).split()
-        title_matches, other_matches = [], []
+        query = self.search.text().strip()
+        self.search_hits = {}
+        if query:
+            from settings_search import build_index, match
+
+            if self.search_index is None:
+                self.search_index = build_index(self.t, SETTINGS_PAGES, PANEL_LABELS)
+            self.search_hits = match(self.search_index, query)
+        matches = list(self.search_hits) if query else list(SIDEBAR_ORDER)
+        selected = self.page if query else PARENT_PAGE.get(self.page, self.page)
+        if selected in MATERIAL_PAGES:
+            selected = "theme"
         for page, button in self.section_buttons.items():
-            title, _, panels = SETTINGS_PAGES[page]
-            terms = (title, *(PANEL_LABELS[panel] for panel in panels))
-            terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
-            if page == "spotlight":
-                terms += ("Search or Ask", "Always show smart Spotlight", "Always show Spotlight search",
-                          "Spotlight and launcher scale", "Keyboard shortcuts", "Siri AI", "Alt+Space", "Meta+Space", "Command")
-            elif page == "siri":
-                terms += ("Ollama", "llama.cpp", "Server address", "Local model")
-            elif page == "restoration":
-                terms += ("Reinstall", "Uninstall")
-            elif page == "updates":
-                terms += ("Also include experimental updates",)
-            elif page == "general":
-                terms += ("Open KDE System Settings", "Use themed settings in the Apple menu",
-                          "Report a bug", "GitHub", "Chip", "Graphics", "Memory", "Startup disk")
-            elif page == "applications":
-                terms += ("System Settings", "KDE")
-            elif page == "theme":
-                terms += ("Light", "Dark", "Auto", "Icons", "Icon appearance", "Icon color palette", "Tinted",
-                          "Fonts", "Keep my icons", "Make Finder opaque")
-            elif page == "preferences":
-                from launcher_preferences import FORMS as launcher_forms
-
-                terms += tuple(label for form in launcher_forms.values() for label in form.values())
-                terms += ("Apps preferences", "Activation shortcut")
-            elif page == "widgets":
-                terms += ("Weather (Panel)", "Temperature unit",
-                          "Widget settings", "Clock", "Timer", "Photos")
-            elif page == "dock_bar":
-                from system_menu_preferences import FORMS as system_menu_forms
-
-                terms += tuple(label for form in system_menu_forms.values() for label in form.values())
-                terms += ("Dock scale", "Dock visibility", "Dock apps", "Show recent apps in the Dock", "Reset Dock and panel customization",
-                          "Trash", "Empty trash icon", "Full trash icon", "Dock icons",
-                          "System menu",
-                          "Activation shortcut", "Hover magnification", "Control Center", "Widget shortcuts",
-                          "Wi-Fi", "Bluetooth", "Battery", "Downloads", "Notifications")
-            keywords = search_text(" ".join((*terms, *(self.t(term) for term in terms))))
-            match = all(term in keywords for term in query) if query else page in SIDEBAR_ORDER
-            selected = "general" if not query and self.page in GENERAL_PAGES else self.page
-            if selected in MATERIAL_PAGES:
-                selected = "theme"
+            title = self.t(SETTINGS_PAGES[page][0])
+            hit = self.search_hits.get(page)
+            detail = hit.caption if hit and hit.target and hit.caption != title else ""
+            button.describe(title, detail)
             button.setChecked(not self.inline_review and page == selected)
-            button.setVisible(match)
-            if match:
-                exact_title = " ".join(query) in (search_text(title), search_text(self.t(title)))
-                (title_matches if exact_title else other_matches).append(page)
-        matches = title_matches + other_matches
+            button.setVisible(page in matches)
         for gap in self.section_breaks.values():
             gap.setVisible(not query)
         index = 0
@@ -2720,11 +2749,46 @@ class InstallerWindow(OpaqueSurface):
         self.no_results.setVisible(not matches)
         return matches
 
-    def open_search_result(self):
-        matches = self.filter_settings()
-        if matches:
-            self.navigate_settings(matches[0])
-            self.section_buttons[matches[0]].setFocus()
+    def open_search_result(self, page=None):
+        if page is None:
+            if not self.search_hits:
+                return
+            page = next(iter(self.search_hits))
+        hit = self.search_hits.get(page)
+        self.navigate_settings(page)
+        if self.page != page or self.inline_review:
+            return
+        self.section_buttons[page].setFocus()
+        if not hit or not hit.target:
+            return
+        # Position after Qt has installed and sized the new scroll area.
+        content = self.content
+        key = hit.target
+
+        def reveal():
+            if sip.isdeleted(content) or content is not self.content:
+                return
+            if key in ("microphone", "volume"):
+                from PyQt6.QtWidgets import QTabBar
+
+                target = content.findChild(QTabBar, "audioDirection")
+                target.setCurrentIndex(int(key == "microphone"))
+            elif key in self.choice_widgets:
+                choices = self.choice_widgets[key]
+                target = next((button for _, button in choices if button.isChecked()), choices[0][1])
+            else:
+                target = self.panel_frames.get(key) or self.control_panels.get(key)
+                if target is None:
+                    target = content.findChild(QWidget, key)
+                if target is None:
+                    target = next((field for field in content.findChildren(QLineEdit)
+                                   if field.property("preferenceKey") == key), None)
+            if target is not None and target.isVisibleTo(content):
+                self.scroll.ensureWidgetVisible(target, 0, 22)
+                if target.isEnabled() and target.focusPolicy() != Qt.FocusPolicy.NoFocus:
+                    target.setFocus(Qt.FocusReason.OtherFocusReason)
+
+        QTimer.singleShot(0, reveal)
 
     def sync_appearance_choice(self):
         from theme_switch import _read_appearance_state
@@ -2971,6 +3035,7 @@ class InstallerWindow(OpaqueSurface):
         if not names:
             return
         picker = GlassComboBox()
+        picker.setObjectName("widget-instance")
         picker.setAccessibleName(self.t("Widget instance"))
         picker.setFixedWidth(PREFERENCE_SELECTOR_WIDTH)
         for identifier, label in names.items():
@@ -3446,10 +3511,9 @@ class InstallerWindow(OpaqueSurface):
             self.choices["wallpaper_explicit"] = True
         if key == "window_controls":
             self.refresh_window_controls()
-            if not self.settings_mode:
-                for position, card in self.choice_widgets.get("button_position", ()):
-                    card.photo.pixmap = self.button_position_sample(position)
-                    card.photo.update()
+            for position, card in self.choice_widgets.get("button_position", ()):
+                card.photo.pixmap = self.button_position_sample(position)
+                card.photo.update()
         controls = self.choice_widgets.get(key, [])
         self.check_choice(key, value)
         if key == "icons" and controls:
@@ -3497,7 +3561,18 @@ class InstallerWindow(OpaqueSurface):
         compact_settings = self.settings_mode and layout is None and key != "appearance"
         window_samples = key in ("window_controls", "button_position", "shadows")
         captioned_sample = window_samples and not self.settings_mode
-        if compact_settings or window_samples:
+        if self.settings_mode and window_samples:
+            form = QFormLayout()
+            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+            form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+            form.setHorizontalSpacing(6)
+            title = self.label(PANEL_LABELS[key])
+            title.setAlignment(Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter)
+            grid.setHorizontalSpacing(8)
+            grid.setAlignment(Qt.AlignmentFlag.AlignTrailing)
+            form.addRow(title, grid)
+            self.body.addLayout(form)
+        elif compact_settings or window_samples:
             layout = QHBoxLayout()
             titles = {"glass_style": "Preset", "launcher": "Launcher layout", "": "Layout"}
             if window_samples:
@@ -3536,7 +3611,8 @@ class InstallerWindow(OpaqueSurface):
                 card.setMaximumWidth(154)
             if fixed_width is not None:
                 card.setFixedWidth(fixed_width)
-        (self.body if layout is None else layout).addLayout(grid)
+        if not (self.settings_mode and window_samples):
+            (self.body if layout is None else layout).addLayout(grid)
         if compact_settings and not window_samples:
             layout.setStretch(1, columns * 2)
         return group
@@ -3612,6 +3688,7 @@ class InstallerWindow(OpaqueSurface):
             self.setLocale(locale)
             self.setLayoutDirection(locale.textDirection())
             self._qt_language = language
+            self.search_index = None
             for panel in self.control_panels.values():
                 panel.hide()
                 panel.deleteLater()
@@ -3669,8 +3746,6 @@ class InstallerWindow(OpaqueSurface):
         self.search.setAccessibleName(self.t("Search settings"))
         self.search.clear_action.setText(self.t("Clear search"))
         self.no_results.setText(self.t("No matching settings"))
-        for page, button in self.section_buttons.items():
-            button.setText(self.t(SETTINGS_PAGES[page][0]).replace("&", "&&"))
         self.filter_settings()
         self.refresh_sidebar_material()
         field_surface = "rgba(255, 255, 255, 163)" if light else "rgba(255, 255, 255, 22)"
@@ -3962,6 +4037,12 @@ class InstallerWindow(OpaqueSurface):
         if self.settings_mode and self.page == "dock_bar":
             self.page_dock_settings()
             return
+        if self.settings_mode and self.page == "menu_bar":
+            self.page_menu_bar()
+            return
+        if self.settings_mode and self.page in MENU_PAGES:
+            self.page_widget_preferences(((self.page, None),))
+            return
         if self.page == ("windows" if self.settings_mode else "window_details"):
             frame = self.option_card()
             original.addWidget(frame)
@@ -4043,19 +4124,19 @@ class InstallerWindow(OpaqueSurface):
         if self.page == "spotlight":
             from search_shortcuts import add_shortcuts
             add_shortcuts(self)
-        if self.page in ("applications", "preferences"):
-            self.page_widget_preferences((("launcher", "Apps preferences"),))
+        if self.page == "preferences":
+            self.page_widget_preferences((("launcher", None),))
         if self.page == "applications":
-            from general_settings import settings_link
+            from general_settings import link_group, settings_link
 
-            card = self.option_card()
-            links = QVBoxLayout(card)
-            links.setContentsMargins(0, 0, 0, 0)
-            links.addWidget(settings_link(self, "Spotlight and Siri AI shortcuts", "applications-spotlight",
-                                         lambda: self.navigate_settings("spotlight")))
-            links.addWidget(settings_link(self, "System Settings", "general-system-settings",
-                                         self.open_system_settings, external=True))
-            self.body.addWidget(card)
+            link_group(self, (
+                settings_link(self, "Apps preferences", "applications-preferences",
+                              lambda: self.navigate_settings("preferences")),
+                settings_link(self, "Spotlight and Siri AI shortcuts", "applications-spotlight",
+                              lambda: self.navigate_settings("spotlight")),
+                settings_link(self, "System Settings", "general-system-settings",
+                              self.open_system_settings, external=True),
+            ))
         if self.page == "widgets":
             try:
                 self.page_weather_panel()
@@ -4088,8 +4169,25 @@ class InstallerWindow(OpaqueSurface):
         form.addWidget(repair, alignment=Qt.AlignmentFlag.AlignRight)
         form.addSpacing(6)
         self.page_widget_preferences((("dock", None),), card_layout=form)
-        self.page_widget_preferences((("trash", "Trash"), ("control_center", "Control Center"),
-                                      ("bar_shortcuts", "Widget shortcuts"), ("system_menu", "System menu")))
+        self.page_widget_preferences((("trash", "Trash"),))
+
+    def page_menu_bar(self):
+        from general_settings import link_group, settings_link
+
+        panel, form = self.preference_card()
+        self.body.addWidget(panel)
+        outer = self.body
+        self.body = form
+        try:
+            self.top_bar_options()
+        finally:
+            self.body = outer
+        panel.setEnabled(self.settings_baseline is not None)
+        link_group(self, [
+            settings_link(self, SETTINGS_PAGES[page][0], "menu-bar-" + page,
+                          lambda _, target=page: self.navigate_settings(target))
+            for page in MENU_PAGES
+        ])
 
     def repair_missing_panels(self):
         from PyQt6.QtDBus import QDBusConnection, QDBusMessage, QDBusPendingCallWatcher, QDBusPendingReply
@@ -4217,6 +4315,7 @@ class InstallerWindow(OpaqueSurface):
         shortcut_row.addWidget(shortcut)
         column.addLayout(shortcut_row)
         general = WeatherForm(self.t, panel)
+        general.setObjectName("weather-settings")
         column.addWidget(general)
         column.addWidget(weather_about(self.t, panel))
         result = self.label("")
@@ -4286,13 +4385,10 @@ class InstallerWindow(OpaqueSurface):
                 widgets = instances(kind)
             except RuntimeError:
                 widgets = {}
-            if not widgets and (kind in ("control_center", "bar_shortcuts")
-                                or (kind == "launcher" and self.page == "applications")):
-                continue
             form = card_layout
             if form is None:
                 panel, form = self.preference_card()
-                self.body.addWidget(titled_settings_card(self, self.t(title), panel))
+                self.body.addWidget(titled_settings_card(self, self.t(title), panel) if title else panel)
             if not widgets:
                 form.addWidget(self.label("No matching widgets in this Plasma session."))
                 continue
@@ -4326,7 +4422,7 @@ class InstallerWindow(OpaqueSurface):
             pages = dock_preferences.SETTINGS_GROUPS if kind == "dock" else typed.FORMS
             for label, labels in pages.items():
                 if form.count():
-                    form.addSpacing(6)
+                    self.preference_divider(form)
                 first_row = form.count()
                 for key, text in labels.items():
                     row = QWidget()
@@ -4455,7 +4551,7 @@ class InstallerWindow(OpaqueSurface):
                       ("showAudio", "showMedia", "showBattery", "showFocus", "showNotifications"))
             for keys in groups:
                 if form.count():
-                    form.addSpacing(6)
+                    self.preference_divider(form)
                 for key in keys:
                     checkbox = SettingsSwitch(self.t(CONTROL_CENTER_FIELDS[key]))
                     checkbox.setMinimumHeight(32)
@@ -4468,6 +4564,7 @@ class InstallerWindow(OpaqueSurface):
                 title_label = self.label(label)
                 field = GlassLineEdit()
                 field.setObjectName("widgetSettingField")
+                field.setProperty("preferenceKey", key)
                 field.setAccessibleName(title_label.text())
                 field.setPlaceholderText(placeholder)
                 line.addWidget(title_label, 1)
@@ -4618,6 +4715,14 @@ class InstallerWindow(OpaqueSurface):
         load()
         return panel, changes, save_widget
 
+    def preference_divider(self, form):
+        divider = QFrame()
+        divider.setObjectName("generalDivider")
+        divider.setFixedHeight(1)
+        form.addSpacing(4)
+        form.addWidget(divider)
+        form.addSpacing(4)
+
     def choose_launcher_image(self, field, enabled):
         filename, _ = QFileDialog.getOpenFileName(self, self.t("Choose an icon"), "",
                                                    self.t("Icons (*.png *.xpm *.svg *.svgz)"))
@@ -4685,6 +4790,7 @@ class InstallerWindow(OpaqueSurface):
         grid.setContentsMargins(SETTINGS_ROW_INSET, 9, SETTINGS_ROW_INSET, 9)
         grid.setColumnStretch(1, 1)
         channels = SettingsSwitch(self.t("Also include experimental updates"))
+        channels.setObjectName("update-channel")
         channels.setToolTip(self.t("Recommended updates are always included."))
         channels.setFont(label_font)
         channels.setChecked(channel() == "experimental")
@@ -4715,6 +4821,7 @@ class InstallerWindow(OpaqueSurface):
         self.update_actions.row.addWidget(action)
         grid.addWidget(self.update_actions, 1, 1)
         refresh = GlassButton(self.t("Check for updates"))
+        refresh.setObjectName("check-updates")
         refresh.setFont(control_font)
         refresh.clicked.connect(self.check_settings_updates)
         grid.addWidget(refresh, 4, 0, 1, 2, Qt.AlignmentFlag.AlignRight)
@@ -5272,6 +5379,7 @@ class InstallerWindow(OpaqueSurface):
         control = SettingsSwitch if self.settings_mode else CheckOption
         for index, name in enumerate(names):
             button = control(self.t(NAMES[name]))
+            button.setObjectName("widget-" + name)
             if name in ("calendar", "music", "photos"):
                 icon = QIcon(str(artwork / (name + ".svg")))
             elif name.startswith("city-"):
@@ -5520,7 +5628,8 @@ class InstallerWindow(OpaqueSurface):
         reset = GlassButton(self.t("Reset layout" if self.settings_mode else "Reset Dock and panel customization") + "…")
         reset.setObjectName("reset-dock")
         reset.clicked.connect(self.edit_layout_reset)
-        self.top_bar_options()
+        if not self.settings_mode:
+            self.top_bar_options()
         if not self.settings_mode and self.page == "desktop":
             actions = QHBoxLayout()
             actions.addStretch()
@@ -5778,6 +5887,7 @@ class InstallerWindow(OpaqueSurface):
             label = self.label("File manager")
             row.addWidget(label, 1)
             picker = GlassComboBox()
+            picker.setObjectName("file-manager")
             picker.setAccessibleName(label.text())
             for value, title in options:
                 picker.addItem(self.t(title), value)

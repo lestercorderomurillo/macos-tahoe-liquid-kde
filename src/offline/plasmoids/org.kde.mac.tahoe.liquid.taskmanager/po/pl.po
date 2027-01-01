@@ -35,11 +35,20 @@ msgstr "Kalkulator"
 msgid "Calendar"
 msgstr "Kalendarz"
 
+msgid "Cancel"
+msgstr "Anuluj"
+
 msgid "Clear Glass"
 msgstr "Przezroczyste szkło"
 
+msgid "Close"
+msgstr "Zamknij"
+
 msgid "Configure Dock…"
 msgstr "Konfiguracja Dock…"
+
+msgid "Copy"
+msgstr "Skopiuj"
 
 msgid "Display & Monitors"
 msgstr "Ekrany i monitory"
@@ -53,6 +62,9 @@ msgstr "Matowe szkło"
 msgid "Hover magnification:"
 msgstr "Wzrost węgla:"
 
+msgid "Image"
+msgstr "Obraz"
+
 msgid "Lock Screen"
 msgstr "Zablokuj ekran"
 
@@ -64,6 +76,9 @@ msgstr "Muzyka"
 
 msgid "Mute / Unmute Audio"
 msgstr "Wycisz lub włącz dźwięk"
+
+msgid "No text detected"
+msgstr "Nie wykryto tekstu"
 
 msgid "Normal Glass"
 msgstr "Zwykłe szkło"
@@ -79,6 +94,12 @@ msgstr "Otwórz terminal"
 
 msgid "Photos"
 msgstr "Zdjęcia"
+
+msgid "Preview unavailable"
+msgstr "Podgląd niedostępny"
+
+msgid "Recognize Text"
+msgstr "Rozpoznaj tekst"
 
 msgid "Reduce Transparency"
 msgstr "Zmniejsz przezroczystość"
@@ -121,6 +142,9 @@ msgstr "Ustawienia systemowe"
 
 msgid "Take Screenshot"
 msgstr "Zrób zrzut ekranu"
+
+msgid "Text recognition requires Tesseract and language data."
+msgstr "Rozpoznawanie tekstu wymaga programu Tesseract i danych językowych."
 
 msgid "The local model could not answer. Check the server and model in AI Assistance settings."
 msgstr "Model lokalny nie mógł odpowiedzieć. Sprawdź serwer i model w ustawieniach asystenta AI."

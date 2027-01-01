@@ -1111,6 +1111,7 @@ def main(argv: list[str]) -> int:
                         help=text("Open guided installation or installed settings."))
     from control_settings import CONTROLS as control_pages
     parser.add_argument("--section", choices=("appearance", "general", "updates", "language", "restoration", "theme", "desktop", "widgets", "preferences", "dock_bar", "windows",
+                                             "menu_bar", "control_center", "system_menu", "bar_shortcuts",
                                              "acrylic_glass", "weather_panel", "desktop_widget", "applications", "startup",
                                              "display", "siri", "spotlight", "support", *control_pages),
                         help=text("Section to open in settings mode."))
@@ -1128,7 +1129,9 @@ def main(argv: list[str]) -> int:
         parser.error(text("Shut down dialog options require the installation wizard"))
     if args.firefox_swipe is not None and not install_only:
         parser.error(text("Firefox swipe options require the installation wizard"))
-    if args.widget is not None and (args.mode != "settings" or args.section not in {"dock_bar", "weather_panel", "desktop_widget"}
+    if args.widget is not None and (args.mode != "settings" or args.section not in {
+                                        "dock_bar", "weather_panel", "desktop_widget", "preferences",
+                                        "control_center", "system_menu", "bar_shortcuts"}
                                     or args.widget <= 0):
         parser.error(text("--widget requires a positive ID in widget settings"))
     if args.mode == "settings" and (args.uninstall or args.supervise or args.check_update):

@@ -35,11 +35,20 @@ msgstr "계산기"
 msgid "Calendar"
 msgstr "달력"
 
+msgid "Cancel"
+msgstr "취소"
+
 msgid "Clear Glass"
 msgstr "투명 유리"
 
+msgid "Close"
+msgstr "닫기"
+
 msgid "Configure Dock…"
 msgstr "구성 Dock…"
+
+msgid "Copy"
+msgstr "복사"
 
 msgid "Display & Monitors"
 msgstr "화면 및 모니터"
@@ -53,6 +62,9 @@ msgstr "반투명 유리"
 msgid "Hover magnification:"
 msgstr "마우스를 올리면 확대:"
 
+msgid "Image"
+msgstr "이미지"
+
 msgid "Lock Screen"
 msgstr "잠금 화면"
 
@@ -64,6 +76,9 @@ msgstr "음악"
 
 msgid "Mute / Unmute Audio"
 msgstr "음소거 전환"
+
+msgid "No text detected"
+msgstr "감지된 텍스트 없음"
 
 msgid "Normal Glass"
 msgstr "일반 유리"
@@ -79,6 +94,12 @@ msgstr "터미널 열기"
 
 msgid "Photos"
 msgstr "사진"
+
+msgid "Preview unavailable"
+msgstr "미리 볼 수 없음"
+
+msgid "Recognize Text"
+msgstr "텍스트 인식"
 
 msgid "Reduce Transparency"
 msgstr "투명도 줄이기"
@@ -121,6 +142,9 @@ msgstr "시스템 설정"
 
 msgid "Take Screenshot"
 msgstr "스크린샷 찍기"
+
+msgid "Text recognition requires Tesseract and language data."
+msgstr "텍스트를 인식하려면 Tesseract와 언어 데이터가 필요합니다."
 
 msgid "The local model could not answer. Check the server and model in AI Assistance settings."
 msgstr "로컬 모델이 응답하지 못했습니다. AI 도우미 설정에서 서버와 모델을 확인하세요."

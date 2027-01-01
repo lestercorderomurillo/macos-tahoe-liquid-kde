@@ -179,9 +179,6 @@ msgstr "고정"
 msgid "Pinned"
 msgstr "고정됨"
 
-msgid "Preview unavailable"
-msgstr "미리 볼 수 없음"
-
 msgid "Recents"
 msgstr "최근"
 

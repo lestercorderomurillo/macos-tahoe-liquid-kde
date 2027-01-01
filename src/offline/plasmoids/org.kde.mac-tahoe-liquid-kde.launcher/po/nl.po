@@ -179,9 +179,6 @@ msgstr "Vastmaken"
 msgid "Pinned"
 msgstr "Vastgemaakt"
 
-msgid "Preview unavailable"
-msgstr "Voorbeeld niet beschikbaar"
-
 msgid "Recents"
 msgstr "Recente"
 

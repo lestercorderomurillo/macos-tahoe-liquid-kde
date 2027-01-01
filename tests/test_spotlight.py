@@ -411,3 +411,64 @@ Item {
     result = subprocess.run([str(launcher_popup_module.parent / "dockgeometryprobe"), str(qml)],
                             env=env, capture_output=True, text=True, timeout=15)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_quick_look_recognizes_only_requested_local_images(sandbox, tmp_path, launcher_popup_module):
+    """Check the actual QML control, worker input, stale results and fallback."""
+    from PyQt6.QtGui import QImage
+
+    image = QImage(64, 64, QImage.Format.Format_RGB32)
+    image.fill(0xFFFFFFFF)
+    assert image.save(str(tmp_path / "sample #1.png"))
+    tool = tmp_path / "tesseract"
+    tool.write_text("""#!/usr/bin/env python3
+import sys
+if sys.argv[1:] == ['--list-langs']:
+    print('List of available languages (1):')
+    print('eng')
+    sys.exit()
+assert sys.argv[1:] == ['stdin', 'stdout', '-l', 'eng']
+assert sys.stdin.buffer.read().startswith(bytes.fromhex('89504e47'))
+print('Local preview')
+""")
+    tool.chmod(0o755)
+    qml = tmp_path / "QuickLookProbe.qml"
+    qml.write_text("""
+import QtQuick
+import org.kde.mac.tahoe.launcher as Native
+Item {
+    width: 600; height: 400
+    Native.QuickLook { anchors.fill: parent; source: ""; ink: "white" }
+    Native.ImageText {
+        id: ocr
+        property int phase: 0
+        onStateChanged: {
+            if (state === Native.ImageText.Reading || state === Native.ImageText.Idle) return;
+            if (phase === 0) {
+                if (text !== "Local preview" || state !== Native.ImageText.Recognized) return Qt.exit(2);
+                ++phase;
+                source = Qt.resolvedUrl("missing.png");
+                if (text !== "") return Qt.exit(4);
+                recognize();
+            } else Qt.exit(state === Native.ImageText.Unavailable && text === "" ? 0 : 5);
+        }
+    }
+    Component.onCompleted: Qt.callLater(() => {
+        for (const path of ["https://example.org/image.png", "file://host/picture.jpg", "file:///a.txt"]) {
+            ocr.source = path;
+            ocr.recognize();
+            if (ocr.supported || ocr.state !== Native.ImageText.Idle) return Qt.exit(6);
+        }
+        ocr.source = Qt.resolvedUrl("sample%20%231.png");
+        ocr.recognize();
+        ocr.reset();
+        if (ocr.state !== Native.ImageText.Idle || ocr.text !== "") return Qt.exit(7);
+        ocr.recognize();
+    })
+}
+""")
+    env = os.environ | {"QML_IMPORT_PATH": str(launcher_popup_module), "QT_QPA_PLATFORM": "offscreen",
+                        "QT_QUICK_BACKEND": "software", "PATH": str(tmp_path) + os.pathsep + os.environ["PATH"]}
+    result = subprocess.run([str(launcher_popup_module.parent / "dockgeometryprobe"), str(qml)],
+                            env=env, capture_output=True, text=True, timeout=35)
+    assert result.returncode == 0, result.stdout + result.stderr

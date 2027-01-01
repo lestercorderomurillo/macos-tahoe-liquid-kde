@@ -8,8 +8,38 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: zh_CN\nLanguage: zh_CN\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=(0);\n"
 
+msgid "Back"
+msgstr "返回"
+
+msgid "Clear all"
+msgstr "清除所有"
+
+msgid "Close"
+msgstr "关闭"
+
 msgid "Downloads"
 msgstr "下载"
+
+msgid "Drag All"
+msgstr "全部拖动"
+
+msgid "Drop Shelf"
+msgstr "临时托盘"
+
+msgid "Drop files here"
+msgstr "将文件拖放到此处"
+
+msgid "Fan"
+msgstr "扇形"
+
+msgid "Grid"
+msgstr "网格"
+
+msgid "List"
+msgstr "列表"
+
+msgid "Next"
+msgstr "下一步"
 
 msgid "No completed downloads yet"
 msgstr "暂无已完成的下载"
@@ -25,3 +55,9 @@ msgstr "打开最近的文件，或将其拖入应用程序"
 
 msgid "Open this file, or drag it into an application"
 msgstr "打开此文件，或将其拖入应用程序"
+
+msgid "Pin Folder…"
+msgstr "固定文件夹…"
+
+msgid "This folder is empty"
+msgstr "此文件夹为空"

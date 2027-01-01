@@ -35,11 +35,20 @@ msgstr "计算器"
 msgid "Calendar"
 msgstr "日历"
 
+msgid "Cancel"
+msgstr "取消"
+
 msgid "Clear Glass"
 msgstr "透明玻璃"
 
+msgid "Close"
+msgstr "关闭"
+
 msgid "Configure Dock…"
 msgstr "配置程序坞…"
+
+msgid "Copy"
+msgstr "复制"
 
 msgid "Display & Monitors"
 msgstr "显示器设置"
@@ -53,6 +62,9 @@ msgstr "磨砂玻璃"
 msgid "Hover magnification:"
 msgstr "悬停放大："
 
+msgid "Image"
+msgstr "图像"
+
 msgid "Lock Screen"
 msgstr "锁定屏幕"
 
@@ -64,6 +76,9 @@ msgstr "音乐"
 
 msgid "Mute / Unmute Audio"
 msgstr "静音或取消静音"
+
+msgid "No text detected"
+msgstr "未检测到文本"
 
 msgid "Normal Glass"
 msgstr "普通玻璃"
@@ -79,6 +94,12 @@ msgstr "打开终端"
 
 msgid "Photos"
 msgstr "照片"
+
+msgid "Preview unavailable"
+msgstr "无法预览"
+
+msgid "Recognize Text"
+msgstr "识别文本"
 
 msgid "Reduce Transparency"
 msgstr "降低透明度"
@@ -121,6 +142,9 @@ msgstr "系统设置"
 
 msgid "Take Screenshot"
 msgstr "截图"
+
+msgid "Text recognition requires Tesseract and language data."
+msgstr "文本识别需要 Tesseract 和语言数据。"
 
 msgid "The local model could not answer. Check the server and model in AI Assistance settings."
 msgstr "本地模型未能回答。请在 AI 助手设置中检查服务器和模型。"

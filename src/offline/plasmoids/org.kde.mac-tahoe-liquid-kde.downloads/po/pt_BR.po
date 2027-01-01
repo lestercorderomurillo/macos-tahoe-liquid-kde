@@ -8,8 +8,38 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: pt_BR\nLanguage: pt_BR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Clear all"
+msgstr "Despejam tudo ."
+
+msgid "Close"
+msgstr "Fechar"
+
 msgid "Downloads"
 msgstr "Downloads"
+
+msgid "Drag All"
+msgstr "Arrastar tudo"
+
+msgid "Drop Shelf"
+msgstr "Bandeja temporária"
+
+msgid "Drop files here"
+msgstr "Solte os arquivos aqui"
+
+msgid "Fan"
+msgstr "Leque"
+
+msgid "Grid"
+msgstr "Grade"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Next"
+msgstr "Avançar"
 
 msgid "No completed downloads yet"
 msgstr "Ainda não há downloads concluídos"
@@ -25,3 +55,9 @@ msgstr "Abra arquivos recentes ou arraste-os para um aplicativo"
 
 msgid "Open this file, or drag it into an application"
 msgstr "Abra este arquivo ou arraste-o para um aplicativo"
+
+msgid "Pin Folder…"
+msgstr "Fixar pasta…"
+
+msgid "This folder is empty"
+msgstr "Esta pasta está vazia"

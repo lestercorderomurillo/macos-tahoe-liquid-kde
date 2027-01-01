@@ -179,9 +179,6 @@ msgstr "Fissa"
 msgid "Pinned"
 msgstr "Fissato"
 
-msgid "Preview unavailable"
-msgstr "Anteprima non disponibile"
-
 msgid "Recents"
 msgstr "Recenti"
 

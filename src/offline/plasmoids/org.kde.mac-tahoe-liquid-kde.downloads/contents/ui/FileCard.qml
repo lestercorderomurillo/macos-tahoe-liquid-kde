@@ -15,9 +15,15 @@ Controls.AbstractButton {
     required property string fileName
     required property url fileUrl
     signal fileOpened(url file)
+    signal previewRequested(url file)
     signal dragBegan()
-    signal dragEnded()
+    signal dragEnded(int action)
     property bool dragging: false
+    property bool copyOnly: false
+    property string presentation: "fan"
+    readonly property bool fanStyle: presentation === "fan"
+    readonly property bool grid: presentation === "grid"
+    property color panelInk: Kirigami.Theme.textColor
 
     property bool folderAction: false
     property bool directory: false
@@ -30,7 +36,7 @@ Controls.AbstractButton {
     readonly property color plaque: highlighted ? Kirigami.Theme.highlightColor
         : dark ? "#ec343438" : "#edf7fbfc"
     readonly property color ink: highlighted ? Kirigami.Theme.highlightedTextColor
-        : dark ? "#ffffff" : "#262628"
+        : !fanStyle ? panelInk : dark ? "#ffffff" : "#262628"
 
     text: fileName
     padding: 0
@@ -41,19 +47,31 @@ Controls.AbstractButton {
     Accessible.name: fileName
     Accessible.description: folderAction ? fileName : i18n("Open this file, or drag it into an application")
     onClicked: if (!dragging) fileOpened(fileUrl)
+    Keys.onReturnPressed: click()
+    Keys.onEnterPressed: click()
+    Keys.onSpacePressed: {
+        if (folderAction || directory) click();
+        else previewRequested(fileUrl);
+    }
 
-    background: Item {}
+    background: Rectangle {
+        radius: 8
+        color: !card.fanStyle && card.highlighted ? Kirigami.Theme.highlightColor : "transparent"
+    }
     contentItem: Item {
         LayoutMirroring.enabled: card.labelsOnRight
         LayoutMirroring.childrenInherit: true
         Controls.Label {
             id: label
-            anchors.right: artwork.left
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, card.labelLimit)
-            leftPadding: 12
-            rightPadding: 12
+            anchors.right: card.fanStyle ? artwork.left : parent.right
+            anchors.rightMargin: card.grid ? 0 : 8
+            anchors.verticalCenter: card.grid ? undefined : parent.verticalCenter
+            anchors.bottom: card.grid ? parent.bottom : undefined
+            width: card.fanStyle ? Math.min(implicitWidth, card.labelLimit)
+                : card.grid ? parent.width : Math.max(0, parent.width - artwork.width - 24)
+            horizontalAlignment: card.grid ? Text.AlignHCenter : Text.AlignLeft
+            leftPadding: card.fanStyle ? 12 : 4
+            rightPadding: leftPadding
             topPadding: 5
             bottomPadding: 5
             font.family: "SF Pro Text"
@@ -64,6 +82,7 @@ Controls.AbstractButton {
             elide: Text.ElideMiddle
             color: card.ink
             background: Rectangle {
+                visible: card.fanStyle
                 radius: height / 2
                 color: card.plaque
                 border.width: 1 / Screen.devicePixelRatio
@@ -72,9 +91,14 @@ Controls.AbstractButton {
         }
         Item {
             id: artwork
-            anchors.right: parent.right
+            anchors.right: card.fanStyle ? parent.right : undefined
+            anchors.horizontalCenter: card.fanStyle ? undefined : parent.horizontalCenter
+            anchors.horizontalCenterOffset: card.grid || card.fanStyle ? 0 : (width - parent.width) / 2 + 8
+            anchors.verticalCenter: card.grid ? undefined : parent.verticalCenter
+            anchors.top: card.grid ? parent.top : undefined
+            anchors.topMargin: 6
             width: height
-            height: parent.height
+            height: card.fanStyle ? parent.height : card.grid ? parent.height - label.height - 8 : parent.height - 8
             Rectangle {
                 anchors.fill: parent
                 visible: card.folderAction
@@ -136,7 +160,7 @@ Controls.AbstractButton {
                 const started = NativeLauncher.ItemSnapshots.grab(card, result => {
                     if (!gesture.active) {
                         card.dragging = false;
-                        card.dragEnded();
+                        card.dragEnded(0);
                         return;
                     }
                     card.Drag.imageSource = result.url;
@@ -152,12 +176,12 @@ Controls.AbstractButton {
     }
     Drag.dragType: Drag.Automatic
     Drag.mimeData: ({"text/uri-list": fileUrl.toString() + "\r\n"})
-    Drag.supportedActions: Qt.CopyAction | Qt.MoveAction | Qt.LinkAction
+    Drag.supportedActions: copyOnly ? Qt.CopyAction : Qt.CopyAction | Qt.MoveAction | Qt.LinkAction
     Drag.proposedAction: Qt.CopyAction
-    Drag.hotSpot: Qt.point(labelsOnRight ? height / 2 : width - height / 2, height / 2)
-    Drag.onDragFinished: {
+    Drag.hotSpot: Qt.point(artwork.x + artwork.width / 2, artwork.y + artwork.height / 2)
+    Drag.onDragFinished: action => {
         Drag.active = false;
         dragging = false;
-        dragEnded();
+        dragEnded(action);
     }
 }

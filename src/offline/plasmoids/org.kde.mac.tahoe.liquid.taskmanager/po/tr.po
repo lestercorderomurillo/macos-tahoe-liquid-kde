@@ -35,11 +35,20 @@ msgstr "Hesap makinesi"
 msgid "Calendar"
 msgstr "Takvim"
 
+msgid "Cancel"
+msgstr "İptal"
+
 msgid "Clear Glass"
 msgstr "Şeffaf cam"
 
+msgid "Close"
+msgstr "Kapat"
+
 msgid "Configure Dock…"
 msgstr "Yapılandırma Dock…"
+
+msgid "Copy"
+msgstr "Kopyala"
 
 msgid "Display & Monitors"
 msgstr "Ekranlar ve monitörler"
@@ -53,6 +62,9 @@ msgstr "Buzlu cam"
 msgid "Hover magnification:"
 msgstr "Uçuş büyütme:"
 
+msgid "Image"
+msgstr "Resim"
+
 msgid "Lock Screen"
 msgstr "Ekranı Kilitle"
 
@@ -64,6 +76,9 @@ msgstr "Müzik"
 
 msgid "Mute / Unmute Audio"
 msgstr "Sesi kapat veya aç"
+
+msgid "No text detected"
+msgstr "Metin algılanamadı"
 
 msgid "Normal Glass"
 msgstr "Normal cam"
@@ -79,6 +94,12 @@ msgstr "Uçbirimi aç"
 
 msgid "Photos"
 msgstr "Fotoğraflar"
+
+msgid "Preview unavailable"
+msgstr "Önizleme kullanılamıyor"
+
+msgid "Recognize Text"
+msgstr "Metni tanı"
 
 msgid "Reduce Transparency"
 msgstr "Saydamlığı azalt"
@@ -121,6 +142,9 @@ msgstr "Sistem Ayarları"
 
 msgid "Take Screenshot"
 msgstr "Ekran görüntüsü al"
+
+msgid "Text recognition requires Tesseract and language data."
+msgstr "Metin tanıma için Tesseract ve dil verileri gerekir."
 
 msgid "The local model could not answer. Check the server and model in AI Assistance settings."
 msgstr "Yerel model yanıt veremedi. Yapay zekâ yardımı ayarlarında sunucuyu ve modeli denetleyin."

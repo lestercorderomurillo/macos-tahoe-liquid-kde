@@ -53,6 +53,7 @@
 
 #include "dbusmenuimporter.h"
 #include "shellmenu.h"
+#include "snaplayouts.h"
 #include <abstracttasksmodel.h>
 
 class KDBusMenuImporter : public DBusMenuImporter
@@ -1216,6 +1217,7 @@ void AppMenuModel::refreshWindowActions(QMenu *menu)
     auto place = [this, target](QMenu *parent, const QString &label, const QString &layout, bool enabled) {
         auto *action = parent->addAction(label);
         action->setProperty("tahoeWindowAction", true);
+        action->setObjectName(layout);
         action->setEnabled(enabled);
         connect(action, &QAction::triggered, this, [this, target, layout] {
             if (target.isValid() && target == m_tasksModel->activeTask()) placeWindows(target, layout);
@@ -1246,6 +1248,7 @@ void AppMenuModel::refreshWindowActions(QMenu *menu)
     place(move, i18n("Side by Side"), QStringLiteral("columns"), resizable);
     place(move, i18n("Top and Bottom"), QStringLiteral("rows"), resizable);
     place(move, i18n("Four Quarters"), QStringLiteral("grid"), resizable);
+    addSnapLayouts(move);
 }
 
 #include "moc_appmenumodel.cpp"

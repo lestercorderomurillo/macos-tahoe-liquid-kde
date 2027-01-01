@@ -179,9 +179,6 @@ msgstr "ピン留め"
 msgid "Pinned"
 msgstr "ピン留め済み"
 
-msgid "Preview unavailable"
-msgstr "プレビューは利用できません"
-
 msgid "Recents"
 msgstr "最近の記事"
 

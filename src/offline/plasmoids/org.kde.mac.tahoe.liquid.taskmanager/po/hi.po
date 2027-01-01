@@ -35,11 +35,20 @@ msgstr "कैलकुलेटर"
 msgid "Calendar"
 msgstr "कैलेंडर"
 
+msgid "Cancel"
+msgstr "रद्द करना"
+
 msgid "Clear Glass"
 msgstr "पारदर्शी काँच"
 
+msgid "Close"
+msgstr "बंद करें (C)"
+
 msgid "Configure Dock…"
 msgstr "विन्यास Dock…"
+
+msgid "Copy"
+msgstr "नक़ल (C)"
 
 msgid "Display & Monitors"
 msgstr "डिस्प्ले और मॉनिटर"
@@ -53,6 +62,9 @@ msgstr "धुँधला काँच"
 msgid "Hover magnification:"
 msgstr "फहराव बढ़ाएँः"
 
+msgid "Image"
+msgstr "छवि"
+
 msgid "Lock Screen"
 msgstr "स्क्रीन पर ताला लगाएँ"
 
@@ -64,6 +76,9 @@ msgstr "संगीत"
 
 msgid "Mute / Unmute Audio"
 msgstr "आवाज़ बंद या चालू करें"
+
+msgid "No text detected"
+msgstr "कोई टेक्स्ट नहीं मिला"
 
 msgid "Normal Glass"
 msgstr "सामान्य काँच"
@@ -79,6 +94,12 @@ msgstr "टर्मिनल खोलें"
 
 msgid "Photos"
 msgstr "तस्वीरें"
+
+msgid "Preview unavailable"
+msgstr "पूर्वावलोकन उपलब्ध नहीं है"
+
+msgid "Recognize Text"
+msgstr "टेक्स्ट पहचानें"
 
 msgid "Reduce Transparency"
 msgstr "पारदर्शिता घटाएँ"
@@ -121,6 +142,9 @@ msgstr "तंत्र विन्यास"
 
 msgid "Take Screenshot"
 msgstr "स्क्रीनशॉट लें"
+
+msgid "Text recognition requires Tesseract and language data."
+msgstr "टेक्स्ट पहचानने के लिए Tesseract और भाषा डेटा ज़रूरी हैं।"
 
 msgid "The local model could not answer. Check the server and model in AI Assistance settings."
 msgstr "स्थानीय मॉडल जवाब नहीं दे सका। एआई सहायता की सेटिंग्स में सर्वर और मॉडल जाँचें।"

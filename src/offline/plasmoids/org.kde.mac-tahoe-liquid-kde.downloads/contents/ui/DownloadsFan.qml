@@ -12,8 +12,10 @@ import org.kde.kirigami as Kirigami
 FocusScope {
     id: fan
     required property var files
+    property bool customFolder: false
     property bool dragging: false
-    signal openFile(url file)
+    signal openFile(url file, bool directory)
+    signal previewFile(url file)
     signal openFolder()
     signal dismissed()
     property real originX: width / 2
@@ -99,7 +101,7 @@ FocusScope {
 
     Repeater {
         id: stack
-        model: fan.files.entries
+        model: fan.visible ? fan.files.entries : []
         delegate: FanEntry {
             required property int index
             required property var modelData
@@ -108,7 +110,8 @@ FocusScope {
             fileName: modelData.name
             fileUrl: modelData.url
             z: stack.count - index
-            onFileOpened: file => fan.openFile(file)
+            onFileOpened: file => fan.openFile(file, directory)
+            onPreviewRequested: file => fan.previewFile(file)
             onDragBegan: fan.dragging = true
             onDragEnded: { fan.dragging = false; fan.closeFan(); }
             KeyNavigation.up: index + 1 < stack.count ? stack.itemAt(index + 1) : folderButton
@@ -132,7 +135,7 @@ FocusScope {
         x: Math.max(0, Math.min(fan.width - width, fan.originX - width / 2))
         y: fan.height - fan.pitch / 2 - height / 2
         padding: 6
-        text: i18n("No completed downloads yet")
+        text: fan.customFolder ? i18n("This folder is empty") : i18n("No completed downloads yet")
         background: Rectangle {
             radius: 4
             color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.92)

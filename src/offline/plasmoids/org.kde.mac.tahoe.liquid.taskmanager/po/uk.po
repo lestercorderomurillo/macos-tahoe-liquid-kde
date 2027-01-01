@@ -35,11 +35,20 @@ msgstr "Калькулятор"
 msgid "Calendar"
 msgstr "Календар"
 
+msgid "Cancel"
+msgstr "Скасувати"
+
 msgid "Clear Glass"
 msgstr "Прозоре скло"
 
+msgid "Close"
+msgstr "Закрити"
+
 msgid "Configure Dock…"
 msgstr "Налаштувати Dock…"
+
+msgid "Copy"
+msgstr "Копіювати"
 
 msgid "Display & Monitors"
 msgstr "Дисплей і монітори"
@@ -53,6 +62,9 @@ msgstr "Матове скло"
 msgid "Hover magnification:"
 msgstr "Збільшення при наведенні:"
 
+msgid "Image"
+msgstr "Зображення"
+
 msgid "Lock Screen"
 msgstr "Заблокувати екран"
 
@@ -64,6 +76,9 @@ msgstr "Музика"
 
 msgid "Mute / Unmute Audio"
 msgstr "Вимкнути або ввімкнути звук"
+
+msgid "No text detected"
+msgstr "Тексту не виявлено"
 
 msgid "Normal Glass"
 msgstr "Звичайне скло"
@@ -79,6 +94,12 @@ msgstr "Відкрити термінал"
 
 msgid "Photos"
 msgstr "Фотографії"
+
+msgid "Preview unavailable"
+msgstr "Попередній перегляд недоступний"
+
+msgid "Recognize Text"
+msgstr "Розпізнати текст"
 
 msgid "Reduce Transparency"
 msgstr "Зменшити прозорість"
@@ -121,6 +142,9 @@ msgstr "Системні параметри"
 
 msgid "Take Screenshot"
 msgstr "Зробити знімок екрана"
+
+msgid "Text recognition requires Tesseract and language data."
+msgstr "Для розпізнавання тексту потрібні Tesseract і мовні дані."
 
 msgid "The local model could not answer. Check the server and model in AI Assistance settings."
 msgstr "Локальна модель не відповіла. Перевірте сервер і модель у налаштуваннях ШІ-помічника."

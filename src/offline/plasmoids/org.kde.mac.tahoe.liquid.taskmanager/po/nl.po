@@ -35,11 +35,20 @@ msgstr "Rekenmachine"
 msgid "Calendar"
 msgstr "Agenda"
 
+msgid "Cancel"
+msgstr "Annuleren"
+
 msgid "Clear Glass"
 msgstr "Helder glas"
 
+msgid "Close"
+msgstr "Sluiten"
+
 msgid "Configure Dock…"
 msgstr "Configure Dock…"
+
+msgid "Copy"
+msgstr "Kopiëren"
 
 msgid "Display & Monitors"
 msgstr "Beeldschermen"
@@ -53,6 +62,9 @@ msgstr "Matglas"
 msgid "Hover magnification:"
 msgstr "Vergrootingsmeting:"
 
+msgid "Image"
+msgstr "Beeld"
+
 msgid "Lock Screen"
 msgstr "Scherm vergrendelen"
 
@@ -64,6 +76,9 @@ msgstr "Muziek"
 
 msgid "Mute / Unmute Audio"
 msgstr "Geluid dempen of inschakelen"
+
+msgid "No text detected"
+msgstr "Geen tekst gevonden"
 
 msgid "Normal Glass"
 msgstr "Normaal glas"
@@ -79,6 +94,12 @@ msgstr "Terminal openen"
 
 msgid "Photos"
 msgstr "Foto's"
+
+msgid "Preview unavailable"
+msgstr "Voorbeeld niet beschikbaar"
+
+msgid "Recognize Text"
+msgstr "Tekst herkennen"
 
 msgid "Reduce Transparency"
 msgstr "Transparantie verminderen"
@@ -121,6 +142,9 @@ msgstr "Systeeminstellingen"
 
 msgid "Take Screenshot"
 msgstr "Schermafdruk maken"
+
+msgid "Text recognition requires Tesseract and language data."
+msgstr "Tekstherkenning vereist Tesseract en taalgegevens."
 
 msgid "The local model could not answer. Check the server and model in AI Assistance settings."
 msgstr "Het lokale model kon geen antwoord geven. Controleer de server en het model bij de instellingen voor AI-ondersteuning."

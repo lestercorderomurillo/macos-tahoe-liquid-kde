@@ -8,8 +8,38 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: nl\nLanguage: nl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Back"
+msgstr "Terug"
+
+msgid "Clear all"
+msgstr "Maak alles leeg ."
+
+msgid "Close"
+msgstr "Sluiten"
+
 msgid "Downloads"
 msgstr "Downloads"
+
+msgid "Drag All"
+msgstr "Alles slepen"
+
+msgid "Drop Shelf"
+msgstr "Tijdelijke plank"
+
+msgid "Drop files here"
+msgstr "Zet bestanden hier neer"
+
+msgid "Fan"
+msgstr "Waaier"
+
+msgid "Grid"
+msgstr "Raster"
+
+msgid "List"
+msgstr "Lijst"
+
+msgid "Next"
+msgstr "Volgende"
 
 msgid "No completed downloads yet"
 msgstr "Geen afgeladen downloads nog"
@@ -25,3 +55,9 @@ msgstr "Open recente bestanden of sleep ze in een applicatie"
 
 msgid "Open this file, or drag it into an application"
 msgstr "Open dit bestand of sleep het in een applicatie"
+
+msgid "Pin Folder…"
+msgstr "Map vastmaken…"
+
+msgid "This folder is empty"
+msgstr "Deze map is leeg"

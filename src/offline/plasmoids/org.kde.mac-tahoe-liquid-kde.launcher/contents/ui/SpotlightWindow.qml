@@ -43,6 +43,21 @@ PlasmaCore.Dialog {
     property string question: ""
     property string lastQuestion: ""
     property url previewUrl: ""
+    property int previewRow: -1
+    function showPreview(row) {
+        const url = matches.fileAt(row);
+        if (!url.toString()) return false;
+        previewRow = row;
+        previewUrl = url;
+        quickLook.forceActiveFocus();
+        return true;
+    }
+    function closePreview() {
+        previewUrl = "";
+        const view = gridResults ? files : list;
+        if (previewRow >= 0 && previewRow < view.count) view.currentIndex = previewRow;
+        input.forceActiveFocus();
+    }
     readonly property bool previewing: previewUrl.toString().length > 0
     readonly property bool chat: question.length > 0
     readonly property bool working: chat && matches.asking
@@ -243,6 +258,7 @@ PlasmaCore.Dialog {
     }
     onScopeChanged: if (input) updateSearch()
     onVisibleChanged: if (!visible) {
+        previewUrl = "";
         returnFrame = Qt.size(0, 0);
         openingBrowser = false;
         leaveBrowser();
@@ -540,12 +556,10 @@ PlasmaCore.Dialog {
                         event.accepted = true;
                         return;
                     }
-                    if (popup.previewing && (event.key === Qt.Key_Escape || event.key === Qt.Key_Space)) popup.previewUrl = "";
+                    if (popup.previewing && (event.key === Qt.Key_Escape || event.key === Qt.Key_Space)) popup.closePreview();
                     else if ((event.key === Qt.Key_Space && (list.keyboardSelection || (popup.gridResults && popup.browsingFiles)))
                              || (event.key === Qt.Key_Y && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)))) {
-                        const url = matches.fileAt(popup.gridResults ? files.currentIndex : list.currentIndex);
-                        if (!url.toString()) return;
-                        popup.previewUrl = url;
+                        if (!popup.showPreview(popup.gridResults ? files.currentIndex : list.currentIndex)) return;
                     } else if (n >= 0 && n < 4 && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) popup.choose(n);
                     else if (popup.modeChooserVisible && [Qt.Key_Left, Qt.Key_Up, Qt.Key_Right, Qt.Key_Down, Qt.Key_Tab].includes(event.key)) {
                         const backwards = [Qt.Key_Left, Qt.Key_Up].includes(event.key);
@@ -942,23 +956,19 @@ PlasmaCore.Dialog {
             height: canvas.paintedHeight
             radius: 16
             MouseArea { anchors.fill: parent }
-            Item {
+            Native.QuickLook {
+                id: quickLook
                 anchors.fill: parent
                 opacity: popup.pageReveal.progress
                 enabled: opacity > 0
-                SearchLabel {
-                    x: 18; y: 12; width: parent.width - 114; height: 26
-                    text: decodeURIComponent(popup.previewUrl.toString().split("/").pop())
-                    color: popup.ink; font.bold: true; elide: Text.ElideMiddle
+                source: popup.previewUrl
+                ink: popup.ink
+                textFamily: popup.textFamily
+                onClosed: popup.closePreview()
+                onStep: direction => {
+                    for (let row = popup.previewRow + direction; row >= 0 && row < matches.rowCount(); row += direction)
+                        if (popup.showPreview(row)) break;
                 }
-                Controls.ToolButton { anchors.right: parent.right; anchors.rightMargin: 12; text: "×"; Accessible.name: i18n("Close"); onClicked: popup.previewUrl = "" }
-                Native.FilePreview { id: preview; x: 16; y: 42; width: parent.width - 32; height: parent.height - 58; source: popup.previewUrl }
-                Controls.ScrollView {
-                    visible: preview.textPreview.length > 0
-                    anchors.fill: preview
-                    Controls.TextArea { font.family: popup.textFamily; text: preview.textPreview; textFormat: TextEdit.PlainText; readOnly: true; wrapMode: TextEdit.Wrap; color: popup.ink; background: null }
-                }
-                SearchLabel { visible: !preview.ready && !preview.textPreview; anchors.centerIn: parent; text: i18n("Preview unavailable"); color: popup.ink }
             }
         }
     }

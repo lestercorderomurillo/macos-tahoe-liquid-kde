@@ -179,9 +179,6 @@ msgstr "Przypnij"
 msgid "Pinned"
 msgstr "Przypięte"
 
-msgid "Preview unavailable"
-msgstr "Podgląd niedostępny"
-
 msgid "Recents"
 msgstr "Ostatnie"
 

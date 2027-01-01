@@ -35,11 +35,20 @@ msgstr "電卓"
 msgid "Calendar"
 msgstr "カレンダー"
 
+msgid "Cancel"
+msgstr "キャンセル"
+
 msgid "Clear Glass"
 msgstr "透明ガラス"
 
+msgid "Close"
+msgstr "閉じる"
+
 msgid "Configure Dock…"
 msgstr "設定 Dock…"
+
+msgid "Copy"
+msgstr "コピー"
 
 msgid "Display & Monitors"
 msgstr "画面とモニター"
@@ -53,6 +62,9 @@ msgstr "すりガラス"
 msgid "Hover magnification:"
 msgstr "浮遊拡大:"
 
+msgid "Image"
+msgstr "画像"
+
 msgid "Lock Screen"
 msgstr "スクリーンをロック"
 
@@ -64,6 +76,9 @@ msgstr "音楽"
 
 msgid "Mute / Unmute Audio"
 msgstr "ミュートの切り替え"
+
+msgid "No text detected"
+msgstr "テキストが検出されませんでした"
 
 msgid "Normal Glass"
 msgstr "標準ガラス"
@@ -79,6 +94,12 @@ msgstr "端末を開く"
 
 msgid "Photos"
 msgstr "写真"
+
+msgid "Preview unavailable"
+msgstr "プレビューは利用できません"
+
+msgid "Recognize Text"
+msgstr "テキストを認識"
 
 msgid "Reduce Transparency"
 msgstr "透明度を下げる"
@@ -121,6 +142,9 @@ msgstr "システム設定"
 
 msgid "Take Screenshot"
 msgstr "スクリーンショットを撮る"
+
+msgid "Text recognition requires Tesseract and language data."
+msgstr "テキスト認識には Tesseract と言語データが必要です。"
 
 msgid "The local model could not answer. Check the server and model in AI Assistance settings."
 msgstr "ローカルモデルが回答できませんでした。AI アシスタントの設定でサーバーとモデルを確認してください。"

@@ -179,9 +179,6 @@ msgstr "Закрепить"
 msgid "Pinned"
 msgstr "Закреплённые"
 
-msgid "Preview unavailable"
-msgstr "Предпросмотр недоступен"
-
 msgid "Recents"
 msgstr "Недавние"
 
