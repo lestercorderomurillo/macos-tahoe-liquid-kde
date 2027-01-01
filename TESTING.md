@@ -7,6 +7,22 @@
   A REWRITE BASED ON THIS IMPLEMENTATION STILL DRAWS ON TAHOE. CREDIT THE SOURCE.
 -->
 
+## Published Experimental v0.119.0 update
+
+On 2026-12-31 [workflow 53066171964](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/actions/runs/53066171964)
+published [Tahoe v0.119.0](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/releases/tag/v0.119.0)
+at `a4f5b29dfd824d17fdcd177cb29a362205efe8ab` after the maintainer reviewed the Software Update controls.
+
+On CachyOS, a clean, isolated v0.118.0 checkout found v0.119.0 and its
+summary through the public Experimental channel without credentials.
+`./installer --update` reached the tagged commit, preserved the channel and
+left the checkout clean. The release evidence passed. A second check found
+no newer release. A separate v0.116.2 checkout stayed current on Recommended.
+These checks covered the source updater and left the host desktop unchanged.
+
+The downloaded Tahoe source archive matched the published source record.
+Its SHA-256 was `6097e350c89683997376c48aa7463da4032bba3e33c6e5cf34470a61499a032b`.
+
 ## Keeping local changes in Software Update
 
 On 2026-12-31, 157 focused update, maintenance and translation tests passed
